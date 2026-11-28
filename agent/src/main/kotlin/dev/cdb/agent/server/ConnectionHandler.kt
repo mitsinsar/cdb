@@ -12,6 +12,7 @@ import java.net.Socket
 import java.nio.charset.StandardCharsets
 
 internal const val MAX_REQUEST_BYTES = 1_048_576
+internal const val IDLE_TIMEOUT_MS = 30_000
 
 private val tooLongResponse =
     Response(
@@ -21,12 +22,14 @@ private val tooLongResponse =
 
 internal class ConnectionHandler(
     private val dispatcher: RequestDispatcher,
+    private val idleTimeoutMs: Int = IDLE_TIMEOUT_MS,
 ) {
     fun serve(socket: Socket) {
         runCatching { socket.use(::serveLines) }.onFailure(::reportUnlessDisconnected)
     }
 
     private fun serveLines(socket: Socket) {
+        socket.soTimeout = idleTimeoutMs
         val reader = BoundedLineReader(BufferedInputStream(socket.getInputStream()), MAX_REQUEST_BYTES)
         val writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8))
         while (true) {
