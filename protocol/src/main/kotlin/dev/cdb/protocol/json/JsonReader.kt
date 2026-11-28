@@ -1,6 +1,6 @@
 package dev.cdb.protocol.json
 
-internal const val MAX_NESTING_DEPTH = 128
+internal const val MAX_NESTING_DEPTH = 1_024
 
 internal class JsonReader(
     private val cursor: JsonCursor,

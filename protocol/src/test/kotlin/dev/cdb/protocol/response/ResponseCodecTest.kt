@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
+private const val DEEP_TREE_LEVELS = 200
+
 class ResponseCodecTest {
     private fun success(result: CommandResult) = Response(id = 3L, outcome = Response.Outcome.Success(result))
 
@@ -72,6 +74,16 @@ class ResponseCodecTest {
         val deepest = sampleNode(name = "Deep")
         val tree = sampleNode(role = "Window", children = listOf(sampleNode(children = listOf(deepest))))
         val response = success(CommandResult.Tapped(node = tree))
+
+        assertEquals(DecodeResult.Decoded(response), roundTrip(response))
+    }
+
+    @Test
+    fun `round-trips a tree two hundred levels deep`() {
+        val leaf = sampleNode(name = "Leaf")
+        val chain = (1..DEEP_TREE_LEVELS).fold(leaf) { child, _ -> sampleNode(children = listOf(child)) }
+        val window = WindowTree(index = 0, title = "Main", root = chain)
+        val response = success(CommandResult.TreeResult(windows = listOf(window), hasTestTags = false))
 
         assertEquals(DecodeResult.Decoded(response), roundTrip(response))
     }
