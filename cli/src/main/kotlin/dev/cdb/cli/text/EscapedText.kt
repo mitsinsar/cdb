@@ -1,4 +1,4 @@
-package dev.cdb.cli.dump
+package dev.cdb.cli.text
 
 private val escapes = mapOf('\\' to "\\\\", '"' to "\\\"", '\t' to "\\t", '\r' to "\\r", '\n' to "\\n")
 

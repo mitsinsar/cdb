@@ -1,5 +1,8 @@
 package dev.cdb.cli.dump
 
+import dev.cdb.cli.text.escaped
+import dev.cdb.cli.text.numberText
+import dev.cdb.cli.text.quoted
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.NodeState
@@ -43,11 +46,6 @@ private fun distinctDescription(node: UiNode): String? =
 
 private fun boundsText(bounds: Bounds): String =
     "${numberText(bounds.x)},${numberText(bounds.y)} ${numberText(bounds.width)}x${numberText(bounds.height)}"
-
-private fun numberText(value: Double): String {
-    if (value == Math.rint(value)) return value.toLong().toString()
-    return value.toString()
-}
 
 private fun statesOf(states: Set<NodeState>): String =
     states.sorted().joinToString(" ") { state -> state.name.lowercase() }
