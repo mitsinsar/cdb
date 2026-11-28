@@ -9,7 +9,7 @@ class NodeMatcherTest {
     private val windows = listOf(windowOf(namedNode("Settings"), namedNode("Set up"), namedNode("Increment")))
 
     @Test
-    fun `matches exact text by default`() {
+    fun `does not match a substring with exact text`() {
         val matches = findMatches(windows, TapTarget.ByText("Set", TextMatch.EXACT, index = null))
 
         assertEquals(emptyList<String>(), matches.map { node -> node.name })
