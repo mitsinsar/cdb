@@ -1,0 +1,179 @@
+package dev.cdb.cli.tap
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.CommandResultCodec
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.Bounds
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class TapCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+    private val settings = sampleNode(name = "Settings")
+
+    @Test
+    fun `prints the tapped node and exits zero`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("tap", "Settings")) { answered(CommandResult.Tapped(settings)) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("Tapped push button \"Settings\" at 60.25,40\n", result.stdout)
+    }
+
+    @Test
+    fun `prints the protocol result when json is asked`() {
+        writePortFile(home, notes)
+        val tapped = CommandResult.Tapped(settings)
+
+        val result = run(listOf("tap", "--json", "Settings")) { answered(tapped) }
+
+        assertEquals(CommandResultCodec.encode(tapped) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `sends a contains match with its index and window`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(listOf("tap", "Sett", "--contains", "--index", "1", "-w", "Main")) { command ->
+            answered(CommandResult.Tapped(settings)).also { sent.add(command) }
+        }
+
+        val target = TapTarget.ByText("Sett", TextMatch.CONTAINS, index = 1)
+        assertEquals(listOf(Command.Tap(target, WindowSelector.ByTitle("Main"))), sent)
+    }
+
+    @Test
+    fun `sends a tag target`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(listOf("tap", "--tag", "settings")) { command ->
+            answered(CommandResult.Tapped(settings)).also { sent.add(command) }
+        }
+
+        assertEquals(listOf(Command.Tap(TapTarget.ByTag("settings", index = null), window = null)), sent)
+    }
+
+    @Test
+    fun `sends window coordinates`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(listOf("tap", "--at", "12,30.5")) { command ->
+            answered(CommandResult.Tapped(node = null)).also { sent.add(command) }
+        }
+
+        assertEquals(listOf(Command.Tap(TapTarget.At(12.0, 30.5), window = null)), sent)
+    }
+
+    @Test
+    fun `prints closest matches when nothing matches`() {
+        writePortFile(home, notes)
+        val elementMiss = AgentError.NotFound(listOf("Settings", "Set up"), MissingSubject.ELEMENT)
+
+        val result = run(listOf("tap", "Setings")) { failed(elementMiss) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals("No element \"Setings\" in Notes. Closest: \"Settings\", \"Set up\"\n", result.stderr)
+    }
+
+    @Test
+    fun `words a missing tag as a tag`() {
+        writePortFile(home, notes)
+        val elementMiss = AgentError.NotFound(listOf("settings"), MissingSubject.ELEMENT)
+
+        val result = run(listOf("tap", "--tag", "setings")) { failed(elementMiss) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals("No element tagged \"setings\" in Notes. Closest: \"settings\"\n", result.stderr)
+    }
+
+    @Test
+    fun `lists matches with indexes when ambiguous`() {
+        writePortFile(home, notes)
+        val lower = settings.copy(bounds = Bounds(x = 10.0, y = 80.0, width = 100.0, height = 40.0))
+        val ambiguous = AgentError.Ambiguous(listOf(settings, lower))
+
+        val result = run(listOf("tap", "Settings")) { failed(ambiguous) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        val expected =
+            "2 elements match in Notes; use --index to pick one:\n" +
+                "  0  push button \"Settings\" at 60.25,40\n" +
+                "  1  push button \"Settings\" at 60,100\n"
+        assertEquals(expected, result.stderr)
+    }
+
+    @Test
+    fun `exits two when both text and at are given`() {
+        val result = run(listOf("tap", "Settings", "--at", "1,2")) { answered(CommandResult.Tapped(settings)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("exactly one of"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two when no target is given`() {
+        val result = run(listOf("tap")) { answered(CommandResult.Tapped(settings)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+    }
+
+    @Test
+    fun `exits two when at is malformed`() {
+        val result = run(listOf("tap", "--at", "12")) { answered(CommandResult.Tapped(node = null)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("x,y"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two when contains is given without text`() {
+        val result = run(listOf("tap", "--tag", "settings", "--contains")) { answered(CommandResult.Tapped(settings)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+    }
+
+    @Test
+    fun `exits two when an index is given with at`() {
+        val result = run(listOf("tap", "--at", "1,2", "--index", "0")) { answered(CommandResult.Tapped(null)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+    }
+
+    private fun run(
+        arguments: List<String>,
+        send: (Command) -> ClientResult,
+    ) = CdbCommand()
+        .subcommands(TapCommand(CommandRunner(AppDirectory(home) { true }) { _, command -> send(command) }))
+        .let { command -> command.test(arguments) { argv -> command.parseWithExitCodes(argv) } }
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+
+    private fun failed(error: AgentError) = ClientResult.Answered(Response.Outcome.Failure(error))
+}

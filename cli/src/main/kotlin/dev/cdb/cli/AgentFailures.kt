@@ -1,8 +1,10 @@
 package dev.cdb.cli
 
+import dev.cdb.cli.text.summarize
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.MissingSubject
@@ -31,7 +33,7 @@ private fun describe(
         is AgentError.UnsupportedVersion -> describeUnsupportedVersion(app, error)
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
         is AgentError.NotFound -> describeNotFound(app, command, error)
-        is AgentError.Ambiguous -> MissText.severalElementsMatch(app.name, error.matches.size)
+        is AgentError.Ambiguous -> MissText.severalElementsMatch(app.name, error.matches.map(::summarize))
         is AgentError.Timeout -> AgentErrorText.agentTimedOut(labelOf(app), error.message)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
     }
@@ -48,7 +50,18 @@ private fun describeNotFound(
 ): String =
     when (error.subject) {
         MissingSubject.WINDOW -> describeMissingWindow(app, windowOf(command), error.closest)
-        MissingSubject.ELEMENT -> MissText.noElementMatches(app.name, error.closest)
+        MissingSubject.ELEMENT -> describeMissingElement(app, command, error.closest)
+    }
+
+private fun describeMissingElement(
+    app: PortFile,
+    command: Command,
+    closest: List<String>,
+): String =
+    when (val target = (command as? Command.Tap)?.target) {
+        is TapTarget.ByText -> MissText.noElementWithText(target, app.name, closest)
+        is TapTarget.ByTag -> MissText.noElementTagged(target.tag, app.name, closest)
+        is TapTarget.At, null -> MissText.noElementMatches(app.name, closest)
     }
 
 private fun windowOf(command: Command): WindowSelector? =

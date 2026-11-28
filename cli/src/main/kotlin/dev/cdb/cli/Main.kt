@@ -10,6 +10,7 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.CdbHome
 import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
+import dev.cdb.cli.tap.TapCommand
 
 fun main(arguments: Array<String>) {
     val command = cdbCommand(AppDirectory(CdbHome.resolve(), ::isProcessAlive))
@@ -20,4 +21,5 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
     CdbCommand().subcommands(
         DevicesCommand(directory, ::probeApp),
         DumpCommand(CommandRunner(directory, ::sendOnce)),
+        TapCommand(CommandRunner(directory, ::sendOnce)),
     )

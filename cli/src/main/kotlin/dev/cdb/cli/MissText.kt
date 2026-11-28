@@ -1,5 +1,8 @@
 package dev.cdb.cli
 
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+
 internal object MissText {
     fun noWindowTitled(
         title: String,
@@ -20,10 +23,36 @@ internal object MissText {
         closest: List<String>,
     ): String = "No element matches in $appName.${closestSuffix(closest)}"
 
+    fun noElementWithText(
+        target: TapTarget.ByText,
+        appName: String,
+        closest: List<String>,
+    ): String = "No element ${textSelector(target)} in $appName.${closestSuffix(closest)}"
+
+    fun noElementTagged(
+        tag: String,
+        appName: String,
+        closest: List<String>,
+    ): String = "No element tagged \"$tag\" in $appName.${closestSuffix(closest)}"
+
     fun severalElementsMatch(
         appName: String,
-        count: Int,
-    ): String = "$count elements match in $appName; narrow the selector or pass an index."
+        matchSummaries: List<String>,
+    ): String {
+        val header = "${matchSummaries.size} elements match in $appName; use --index to pick one:"
+        return (listOf(header) + indexedLines(matchSummaries)).joinToString("\n")
+    }
+}
+
+private fun textSelector(target: TapTarget.ByText): String =
+    when (target.match) {
+        TextMatch.EXACT -> "\"${target.text}\""
+        TextMatch.CONTAINS -> "containing \"${target.text}\""
+    }
+
+private fun indexedLines(summaries: List<String>): List<String> {
+    val indexWidth = summaries.lastIndex.toString().length
+    return summaries.mapIndexed { index, summary -> "  ${index.toString().padStart(indexWidth)}  $summary" }
 }
 
 private fun closestSuffix(closest: List<String>): String {
