@@ -15,6 +15,7 @@ import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -105,7 +106,8 @@ class DumpCommandTest {
     @Test
     fun `names the missing window and the closest titles when no window matches`() {
         writePortFile(home, notes)
-        val notFound = Response.Outcome.Failure(AgentError.NotFound(closest = listOf("Settings")))
+        val windowMiss = AgentError.NotFound(closest = listOf("Settings"), subject = MissingSubject.WINDOW)
+        val notFound = Response.Outcome.Failure(windowMiss)
 
         val result = run(listOf("dump", "-w", "Setings")) { ClientResult.Answered(notFound) }
 

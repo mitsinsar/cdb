@@ -5,6 +5,7 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.MissingSubject
 
 internal fun unreachableApp(
     app: PortFile,
@@ -29,7 +30,7 @@ private fun describe(
         AgentError.Unauthorized -> AgentErrorText.tokenRefused(labelOf(app))
         is AgentError.UnsupportedVersion -> describeUnsupportedVersion(app, error)
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
-        is AgentError.NotFound -> describeNotFound(app, command, error.closest)
+        is AgentError.NotFound -> describeNotFound(app, command, error)
         is AgentError.Ambiguous -> MissText.severalElementsMatch(app.name, error.matches.size)
         is AgentError.Timeout -> AgentErrorText.agentTimedOut(labelOf(app), error.message)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
@@ -43,12 +44,19 @@ private fun describeUnsupportedVersion(
 private fun describeNotFound(
     app: PortFile,
     command: Command,
-    closest: List<String>,
+    error: AgentError.NotFound,
 ): String =
+    when (error.subject) {
+        MissingSubject.WINDOW -> describeMissingWindow(app, windowOf(command), error.closest)
+        MissingSubject.ELEMENT -> MissText.noElementMatches(app.name, error.closest)
+    }
+
+private fun windowOf(command: Command): WindowSelector? =
     when (command) {
-        is Command.Dump -> describeMissingWindow(app, command.window, closest)
-        is Command.Screenshot -> describeMissingWindow(app, command.window, closest)
-        is Command.Tap, Command.Info -> MissText.noElementMatches(app.name, closest)
+        is Command.Dump -> command.window
+        is Command.Tap -> command.window
+        is Command.Screenshot -> command.window
+        Command.Info -> null
     }
 
 private fun describeMissingWindow(

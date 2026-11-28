@@ -5,9 +5,12 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -133,7 +136,7 @@ class CommandRunnerTest {
 
     @Test
     fun `names the missing window index and the showing titles when no window has that index`() {
-        val notFound = AgentError.NotFound(closest = listOf("Main"))
+        val notFound = AgentError.NotFound(closest = listOf("Main"), subject = MissingSubject.WINDOW)
 
         val failure = failureOfAgentError(notFound, Command.Dump(WindowSelector.ByIndex(3)))
 
@@ -143,10 +146,37 @@ class CommandRunnerTest {
 
     @Test
     fun `says no window is showing when no window was asked for and none is found`() {
-        val failure = failureOfAgentError(AgentError.NotFound(closest = emptyList()), Command.Dump(window = null))
+        val windowMiss = AgentError.NotFound(closest = emptyList(), subject = MissingSubject.WINDOW)
+
+        val failure = failureOfAgentError(windowMiss, Command.Dump(window = null))
 
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
         assertEquals("No window of Notes is showing.", failure.message)
+    }
+
+    @Test
+    fun `names the missing window when a tap misses its window`() {
+        val windowMiss = AgentError.NotFound(closest = listOf("Settings"), subject = MissingSubject.WINDOW)
+        val tap =
+            Command.Tap(
+                TapTarget.ByText("Save", TextMatch.EXACT, index = null),
+                WindowSelector.ByTitle("Setings"),
+            )
+
+        val failure = failureOfAgentError(windowMiss, tap)
+
+        assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
+        assertEquals("No window \"Setings\" in Notes. Closest: \"Settings\"", failure.message)
+    }
+
+    @Test
+    fun `says no element matches when a dump miss names an element`() {
+        val elementMiss = AgentError.NotFound(closest = emptyList(), subject = MissingSubject.ELEMENT)
+
+        val failure = failureOfAgentError(elementMiss, Command.Dump(WindowSelector.ByTitle("Main")))
+
+        assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
+        assertEquals("No element matches in Notes.", failure.message)
     }
 
     private fun failureOfAgentError(
