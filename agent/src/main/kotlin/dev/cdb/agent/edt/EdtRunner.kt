@@ -3,19 +3,42 @@ package dev.cdb.agent.edt
 import java.awt.EventQueue
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 internal const val EDT_TIMEOUT_MS = 5_000L
 
 internal class EdtRunner(
     private val timeoutMs: Long,
+    private val nanoTime: () -> Long,
 ) {
     val timeoutMessage: String = "The app's UI thread did not answer within $timeoutMs ms"
 
-    fun <T> run(block: () -> T): EdtOutcome<T> {
+    fun <T> run(block: (EdtRun) -> T): EdtOutcome<T> {
+        val run = EdtRun(nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs))
         val outcome = CompletableFuture<EdtOutcome<T>>()
-        EventQueue.invokeLater { outcome.complete(runCapturing(block)) }
-        return outcome.completeOnTimeout(EdtOutcome.TimedOut, timeoutMs, TimeUnit.MILLISECONDS).join()
+        EventQueue.invokeLater { runUnlessAbandoned(run, outcome, block) }
+        return awaitOutcome(run, outcome)
     }
+
+    private fun <T> runUnlessAbandoned(
+        run: EdtRun,
+        outcome: CompletableFuture<EdtOutcome<T>>,
+        block: (EdtRun) -> T,
+    ) {
+        if (run.isAbandoned) return
+        outcome.complete(runCapturing { block(run) })
+    }
+
+    private fun <T> awaitOutcome(
+        run: EdtRun,
+        outcome: CompletableFuture<EdtOutcome<T>>,
+    ): EdtOutcome<T> =
+        try {
+            outcome.get(timeoutMs, TimeUnit.MILLISECONDS)
+        } catch (ignoredTimedOut: TimeoutException) {
+            run.abandon()
+            EdtOutcome.TimedOut
+        }
 
     private fun <T> runCapturing(block: () -> T): EdtOutcome<T> =
         runCatching(block).fold(

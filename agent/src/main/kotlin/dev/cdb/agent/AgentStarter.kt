@@ -6,6 +6,7 @@ import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.info.InfoCommand
 import dev.cdb.agent.input.ClickSender
 import dev.cdb.agent.input.TapCommand
+import dev.cdb.agent.input.TapPlanner
 import dev.cdb.agent.server.AgentServer
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.server.ConnectionHandler
@@ -43,13 +44,13 @@ internal object AgentStarter {
     }
 
     private fun commandHandlers(config: AgentConfig): Map<KClass<out Command>, CommandHandler> {
-        val edtRunner = EdtRunner(EDT_TIMEOUT_MS)
+        val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
         val treeReader = AccessibilityTreeReader(TestTagReader { null }, WalkLimits(EDT_TIMEOUT_MS, System::nanoTime))
         val clickSender = ClickSender { Toolkit.getDefaultToolkit().systemEventQueue }
         return mapOf(
             Command.Info::class to InfoCommand(config.agentVersion, edtRunner),
             Command.Dump::class to DumpCommand(edtRunner, treeReader),
-            Command.Tap::class to TapCommand(edtRunner, treeReader, clickSender),
+            Command.Tap::class to TapCommand(edtRunner, TapPlanner(treeReader), clickSender),
         )
     }
 
