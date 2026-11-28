@@ -1,5 +1,6 @@
 package dev.cdb.agent.tree
 
+import dev.cdb.protocol.request.WindowSelector
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -48,5 +49,32 @@ class ClosestMatchesTest {
         val closest = closestMatches(windows, "Incremnt")
 
         assertEquals(listOf("Increment"), closest)
+    }
+
+    @Test
+    fun `ranks window titles against a title selector up to the limit`() {
+        val titles = listOf("Preferences", "cdb sample", "cdb samples", "About", "cdb")
+
+        val closest = closestWindowTitles(titles, WindowSelector.ByTitle("cdb sampel"))
+
+        assertEquals(listOf("cdb sample", "cdb samples", "cdb"), closest)
+    }
+
+    @Test
+    fun `lists every window title for an index selector`() {
+        val titles = listOf("Preferences", "cdb sample", "cdb samples", "About")
+
+        val closest = closestWindowTitles(titles, WindowSelector.ByIndex(7))
+
+        assertEquals(titles, closest)
+    }
+
+    @Test
+    fun `lists every window title when there is no selector`() {
+        val titles = listOf("Preferences", "cdb sample", "cdb samples", "About")
+
+        val closest = closestWindowTitles(titles, selector = null)
+
+        assertEquals(titles, closest)
     }
 }
