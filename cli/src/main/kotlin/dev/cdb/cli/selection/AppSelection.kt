@@ -1,0 +1,41 @@
+package dev.cdb.cli.selection
+
+import dev.cdb.protocol.discovery.PortFile
+
+sealed interface AppSelection {
+    data class Selected(
+        val app: PortFile,
+    ) : AppSelection
+
+    data object NoneRunning : AppSelection
+
+    data class NoMatch(
+        val query: String,
+        val running: List<PortFile>,
+    ) : AppSelection
+
+    data class SeveralRunning(
+        val running: List<PortFile>,
+    ) : AppSelection
+}
+
+fun selectApp(
+    running: List<PortFile>,
+    query: String?,
+): AppSelection {
+    if (running.isEmpty()) return AppSelection.NoneRunning
+    if (query == null) return selectWithoutQuery(running)
+    return selectByQuery(running, query)
+}
+
+private fun selectWithoutQuery(running: List<PortFile>): AppSelection =
+    if (running.size == 1) AppSelection.Selected(running.single()) else AppSelection.SeveralRunning(running)
+
+private fun selectByQuery(
+    running: List<PortFile>,
+    query: String,
+): AppSelection {
+    val matching = running.filter { app -> app.pid.toString() == query || app.name == query }
+    if (matching.isEmpty()) return AppSelection.NoMatch(query, running)
+    return selectWithoutQuery(matching)
+}

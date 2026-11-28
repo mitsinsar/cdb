@@ -9,8 +9,7 @@ plugins {
 }
 
 val javaToolchainVersion = 21
-val java11Release = 11
-val java11Modules = setOf("protocol", "agent")
+val javaReleaseByModule = mapOf("protocol" to 11, "agent" to 11, "cli" to 17)
 
 allprojects {
     version = "0.1.0-SNAPSHOT"
@@ -30,18 +29,20 @@ subprojects {
     }
 }
 
-configure(subprojects.filter { project -> project.name in java11Modules }) {
-    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
-        extensions.configure<KotlinJvmProjectExtension> {
-            jvmToolchain(javaToolchainVersion)
-            compilerOptions {
-                jvmTarget.set(JvmTarget.JVM_11)
-                freeCompilerArgs.add("-Xjdk-release=$java11Release")
+javaReleaseByModule.forEach { (moduleName, javaRelease) ->
+    configure(subprojects.filter { project -> project.name == moduleName }) {
+        pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+            extensions.configure<KotlinJvmProjectExtension> {
+                jvmToolchain(javaToolchainVersion)
+                compilerOptions {
+                    jvmTarget.set(JvmTarget.fromTarget(javaRelease.toString()))
+                    freeCompilerArgs.add("-Xjdk-release=$javaRelease")
+                }
             }
         }
-    }
 
-    tasks.withType<JavaCompile>().configureEach {
-        options.release.set(java11Release)
+        tasks.withType<JavaCompile>().configureEach {
+            options.release.set(javaRelease)
+        }
     }
 }

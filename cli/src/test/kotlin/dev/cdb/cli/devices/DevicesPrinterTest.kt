@@ -1,0 +1,51 @@
+package dev.cdb.cli.devices
+
+import dev.cdb.cli.discovery.AppInfo
+import dev.cdb.cli.discovery.LiveApp
+import dev.cdb.cli.samplePortFile
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class DevicesPrinterTest {
+    private val notes = LiveApp(samplePortFile(pid = 101, name = "Notes"), AppInfo.Known("0.1.0", windowCount = 2))
+    private val calendar =
+        LiveApp(samplePortFile(pid = 20_202, name = "Calendar"), AppInfo.Known("0.1.0", windowCount = 10))
+
+    @Test
+    fun `aligns devices into columns`() {
+        val text = DevicesPrinter.text(listOf(notes, calendar))
+
+        val expected =
+            "Notes     pid 101    2 windows   v0.1.0\n" +
+                "Calendar  pid 20202  10 windows  v0.1.0"
+        assertEquals(expected, text)
+    }
+
+    @Test
+    fun `shows the port file version and an unknown window count when the app did not answer`() {
+        val silent = LiveApp(samplePortFile(pid = 7, name = "Silent"), AppInfo.Unknown)
+
+        val text = DevicesPrinter.text(listOf(silent))
+
+        assertEquals("Silent  pid 7  ? windows  v0.1.0", text)
+    }
+
+    @Test
+    fun `lists devices as a json array`() {
+        val json = DevicesPrinter.json(listOf(notes, calendar))
+
+        val expected =
+            """[{"name":"Notes","pid":101,"windows":2,"agentVersion":"0.1.0"},""" +
+                """{"name":"Calendar","pid":20202,"windows":10,"agentVersion":"0.1.0"}]"""
+        assertEquals(expected, json)
+    }
+
+    @Test
+    fun `lists a null window count in json when the app did not answer`() {
+        val silent = LiveApp(samplePortFile(pid = 7, name = "Silent"), AppInfo.Unknown)
+
+        val json = DevicesPrinter.json(listOf(silent))
+
+        assertEquals("""[{"name":"Silent","pid":7,"windows":null,"agentVersion":"0.1.0"}]""", json)
+    }
+}
