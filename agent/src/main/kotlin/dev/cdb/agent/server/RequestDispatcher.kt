@@ -3,8 +3,8 @@ package dev.cdb.agent.server
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.request.Command
-import dev.cdb.protocol.request.Request
 import dev.cdb.protocol.request.RequestCodec
+import dev.cdb.protocol.request.RequestEnvelope
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.response.Response.Outcome
@@ -19,34 +19,38 @@ class RequestDispatcher(
     private val handlers: Map<KClass<out Command>, CommandHandler>,
 ) {
     fun dispatch(line: String): Response =
-        when (val decoded = RequestCodec.decode(line)) {
-            is DecodeResult.Rejected -> Response(UNKNOWN_REQUEST_ID, badRequest(decoded.reason))
-            is DecodeResult.Decoded -> Response(decoded.value.id, answer(decoded.value))
+        when (val envelope = RequestCodec.decodeEnvelope(line)) {
+            is DecodeResult.Rejected -> Response(UNKNOWN_REQUEST_ID, badRequest(envelope.reason))
+            is DecodeResult.Decoded -> Response(envelope.value.id, answer(envelope.value, line))
         }
 
-    private fun answer(request: Request): Outcome {
-        if (!hasRightToken(request)) return Outcome.Failure(AgentError.Unauthorized)
-        if (request.protocolVersion != ProtocolVersion.CURRENT) {
+    private fun answer(
+        envelope: RequestEnvelope,
+        line: String,
+    ): Outcome {
+        if (!hasRightToken(envelope)) return Outcome.Failure(AgentError.Unauthorized)
+        if (envelope.protocolVersion != ProtocolVersion.CURRENT) {
             return Outcome.Failure(AgentError.UnsupportedVersion(ProtocolVersion.CURRENT))
         }
-        val handler = handlers[request.command::class] ?: return unsupported(request.command)
-        return runHandler(handler, request.command)
+        return when (val command = RequestCodec.decodeCommand(line)) {
+            is DecodeResult.Rejected -> badRequest(command.reason)
+            is DecodeResult.Decoded -> handle(command.value)
+        }
     }
 
-    private fun hasRightToken(request: Request): Boolean {
+    private fun hasRightToken(envelope: RequestEnvelope): Boolean {
         val expected = token.toByteArray(StandardCharsets.UTF_8)
-        return MessageDigest.isEqual(request.token.toByteArray(StandardCharsets.UTF_8), expected)
+        return MessageDigest.isEqual(envelope.token.toByteArray(StandardCharsets.UTF_8), expected)
     }
 
-    private fun unsupported(command: Command): Outcome =
-        badRequest("This agent does not handle ${command::class.simpleName} requests")
+    private fun handle(command: Command): Outcome {
+        val handler = handlers[command::class] ?: return badRequest(unsupportedMessage(command))
+        return runCatching { handler.handle(command) }
+            .getOrElse { error -> Outcome.Failure(AgentError.Internal(error.message ?: error.toString())) }
+    }
+
+    private fun unsupportedMessage(command: Command): String =
+        "This agent does not handle ${command::class.simpleName} requests"
 
     private fun badRequest(reason: String): Outcome = Outcome.Failure(AgentError.BadRequest(reason))
-
-    private fun runHandler(
-        handler: CommandHandler,
-        command: Command,
-    ): Outcome =
-        runCatching { handler.handle(command) }
-            .getOrElse { error -> Outcome.Failure(AgentError.Internal(error.message ?: error.toString())) }
 }

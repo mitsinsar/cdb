@@ -39,6 +39,20 @@ class RequestDispatcherTest {
     }
 
     @Test
+    fun `refuses a request with the wrong token when the command is unknown`() {
+        val response = dispatcher.dispatch("""{"id":8,"token":"wrong-token","protocolVersion":1,"command":"fly"}""")
+
+        assertEquals(Response(8, Outcome.Failure(AgentError.Unauthorized)), response)
+    }
+
+    @Test
+    fun `reports unsupported version before decoding the command`() {
+        val response = dispatcher.dispatch("""{"id":9,"token":"$token","protocolVersion":2,"command":"fly"}""")
+
+        assertEquals(Response(9, Outcome.Failure(AgentError.UnsupportedVersion(1))), response)
+    }
+
+    @Test
     fun `answers bad_request for malformed json`() {
         val response = dispatcher.dispatch("{not json")
 

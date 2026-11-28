@@ -89,6 +89,22 @@ class AgentProcessTest {
     }
 
     @Test
+    fun `closes the connection after a wrong token even when the command is unknown`(
+        @TempDir workDirectory: Path,
+    ) {
+        startHost(workDirectory).use { host ->
+            AgentConnection(host.awaitPortFile()).use { connection ->
+                connection.sendBytes("""{"id":5,"token":"wrong-token","protocolVersion":1,"command":"fly"}""" + "\n")
+                val response = connection.readResponse()
+                val isClosed = connection.isClosedByAgent()
+
+                assertEquals(Response(5, Outcome.Failure(AgentError.Unauthorized)), response)
+                assertTrue(isClosed)
+            }
+        }
+    }
+
+    @Test
     fun `keeps the app running when cdb home is not writable`(
         @TempDir workDirectory: Path,
     ) {
