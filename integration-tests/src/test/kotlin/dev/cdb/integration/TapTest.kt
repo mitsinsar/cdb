@@ -31,7 +31,7 @@ class TapTest {
         val hasCounted =
             SampleAppProcess.start(sample, cdbHome).use { app ->
                 awaitNamedNode(app, COUNT_BEFORE_TAP)
-                app.client.send(tapByText(BUTTON_NAME))
+                assertTapped(app.client.send(tapByText(BUTTON_NAME)))
                 awaitCount(app)
             }
 
@@ -47,7 +47,7 @@ class TapTest {
         val hasCounted =
             SampleAppProcess.start(sample, cdbHome).use { app ->
                 val buttonCenter = awaitNamedNode(app, BUTTON_NAME).bounds.center
-                app.client.send(Command.Tap(TapTarget.At(buttonCenter.x, buttonCenter.y), window = null))
+                assertTapped(app.client.send(tapAt(buttonCenter.x, buttonCenter.y)))
                 awaitCount(app)
             }
 
@@ -85,6 +85,31 @@ class TapTest {
         val tapped = (result as? ClientResult.Answered)?.outcome as? Response.Outcome.Success
         assertEquals(BUTTON_NAME, (tapped?.result as? CommandResult.Tapped)?.node?.name, "Result: $result")
     }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `refuses coordinates outside the window`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, BUTTON_NAME)
+                app.client.send(tapAt(x = -1.0, y = -1.0))
+            }
+
+        assertTrue(failureOf(result) is AgentError.BadRequest, "Expected BadRequest, got $result")
+    }
+
+    private fun assertTapped(result: ClientResult) {
+        val outcome = (result as? ClientResult.Answered)?.outcome
+        assertTrue((outcome as? Response.Outcome.Success)?.result is CommandResult.Tapped, "Tap answered $result")
+    }
+
+    private fun tapAt(
+        x: Double,
+        y: Double,
+    ): Command.Tap = Command.Tap(TapTarget.At(x, y), window = null)
 
     private fun tapByText(text: String): Command.Tap =
         Command.Tap(TapTarget.ByText(text, TextMatch.EXACT, index = null), window = null)
