@@ -29,6 +29,17 @@ class AgentServerTest {
         assertEquals(END_OF_STREAM, firstRead)
     }
 
+    @Test
+    fun `closes connections beyond the pending limit`() {
+        val server = startServer(ConnectionHandler(dispatcher))
+        repeat(WORKER_POOL_SIZE + PENDING_CONNECTION_LIMIT) { connect(server) }
+        val extraClient = connect(server)
+
+        val firstRead = extraClient.getInputStream().read()
+
+        assertEquals(END_OF_STREAM, firstRead)
+    }
+
     private fun startServer(connectionHandler: ConnectionHandler): AgentServer {
         val server = AgentServer.bind(connectionHandler).also(openResources::add)
         server.startAccepting()
