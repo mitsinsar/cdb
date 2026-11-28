@@ -1,0 +1,16 @@
+package dev.cdb.cli.window
+
+import com.github.ajalt.clikt.core.ParameterHolder
+import com.github.ajalt.clikt.parameters.options.NullableOption
+import com.github.ajalt.clikt.parameters.options.convert
+import com.github.ajalt.clikt.parameters.options.option
+import dev.cdb.cli.CliText
+import dev.cdb.protocol.request.WindowSelector
+
+internal fun ParameterHolder.windowOption(): NullableOption<WindowSelector, WindowSelector> =
+    option("-w", "--window", help = CliText.WINDOW_OPTION_HELP).convert { text -> parseWindowSelector(text) }
+
+internal fun parseWindowSelector(text: String): WindowSelector {
+    val index = text.toIntOrNull() ?: return WindowSelector.ByTitle(text)
+    return WindowSelector.ByIndex(index)
+}

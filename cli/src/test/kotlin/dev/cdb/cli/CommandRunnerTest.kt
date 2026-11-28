@@ -1,0 +1,109 @@
+package dev.cdb.cli
+
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class CommandRunnerTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+    private val mail = samplePortFile(pid = 202, name = "Mail")
+    private val info = CommandResult.InfoResult("0.1.0", windowCount = 1)
+
+    @Test
+    fun `sends the command to the only running app`() {
+        writePortFile(home, notes)
+        val sentTo = mutableListOf<PortFile>()
+
+        val outcome = runner { app, _ -> answered(info).also { sentTo.add(app) } }.run(null, Command.Info)
+
+        assertEquals(RunOutcome.Succeeded(notes, info), outcome)
+        assertEquals(listOf(notes), sentTo)
+    }
+
+    @Test
+    fun `fails with exit three and the cdb home when no app is running`() {
+        val failure = failureOf(runner { _, _ -> answered(info) }.run(null, Command.Info))
+
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        assertEquals(CliText.noAppRunning(home), failure.message)
+    }
+
+    @Test
+    fun `fails with exit three and lists running apps when no app matches`() {
+        writePortFile(home, notes)
+        writePortFile(home, mail)
+
+        val failure = failureOf(runner { _, _ -> answered(info) }.run("Calendar", Command.Info))
+
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        val expected =
+            "No running app is named \"Calendar\" or has that pid. Running: Notes (pid 101), Mail (pid 202). " +
+                "Pick one with -a <name or pid>."
+        assertEquals(expected, failure.message)
+    }
+
+    @Test
+    fun `fails with exit three and asks for an app when several are running`() {
+        writePortFile(home, notes)
+        writePortFile(home, mail)
+
+        val failure = failureOf(runner { _, _ -> answered(info) }.run(null, Command.Info))
+
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        val expected = "Several apps are running: Notes (pid 101), Mail (pid 202). Pick one with -a <name or pid>."
+        assertEquals(expected, failure.message)
+    }
+
+    @Test
+    fun `fails with exit three naming the app when it cannot be reached`() {
+        writePortFile(home, notes)
+
+        val failure = failureOf(runner { _, _ -> ClientResult.Refused("Connection refused") }.run(null, Command.Info))
+
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        val expected =
+            "Could not reach Notes (pid 101): Connection refused. " +
+                "Check that the app is still running; cdb devices lists the apps that answer."
+        assertEquals(expected, failure.message)
+    }
+
+    @Test
+    fun `fails with the error exit code and the agent message when the agent fails`() {
+        writePortFile(home, notes)
+        val internal = Response.Outcome.Failure(AgentError.Internal("IllegalStateException: boom"))
+
+        val failure = failureOf(runner { _, _ -> ClientResult.Answered(internal) }.run(null, Command.Info))
+
+        assertEquals(ExitCode.AGENT_ERROR, failure.exitCode)
+        assertEquals("The cdb agent in Notes (pid 101) failed: IllegalStateException: boom", failure.message)
+    }
+
+    @Test
+    fun `fails with exit one and the agent message when the agent times out`() {
+        writePortFile(home, notes)
+        val timeout = Response.Outcome.Failure(AgentError.Timeout("The UI thread did not answer within 5000 ms"))
+
+        val failure = failureOf(runner { _, _ -> ClientResult.Answered(timeout) }.run(null, Command.Info))
+
+        assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
+        val expected = "Notes (pid 101) did not finish in time: The UI thread did not answer within 5000 ms"
+        assertEquals(expected, failure.message)
+    }
+
+    private fun runner(send: (PortFile, Command) -> ClientResult) = CommandRunner(AppDirectory(home) { true }, send)
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+
+    private fun failureOf(outcome: RunOutcome): CommandFailure = (outcome as RunOutcome.Failed).failure
+}

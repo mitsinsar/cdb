@@ -18,6 +18,7 @@ val agentJar =
 dependencies {
     testImplementation(project(":cli"))
     testImplementation(project(":protocol"))
+    testImplementation(libs.clikt)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
     agentJar(project(path = ":agent", configuration = "shadowRuntimeElements"))

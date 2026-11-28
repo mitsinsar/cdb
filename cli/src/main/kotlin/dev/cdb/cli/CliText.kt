@@ -8,7 +8,13 @@ internal object CliText {
     const val JSON_OPTION_HELP = "Print the result as JSON, for scripts."
     const val DEVICES_HELP = "List running apps that have the cdb agent."
     const val DEVICES_EXAMPLE = "Example: cdb devices"
+    const val DUMP_HELP = "Print the UI tree of the app's windows."
+    const val DUMP_EXAMPLE = "Example: cdb dump -w \"Settings\""
+    const val WINDOW_OPTION_HELP =
+        "Window to act on, by title or by index. A number is an index. All windows by default."
     const val CONNECTION_CLOSED = "the agent closed the connection"
+    const val TEST_TAGS_UNAVAILABLE = "Test tags are not available for this Compose version, so the dump shows none."
+    private const val PICK_AN_APP = "Pick one with -a <name or pid>."
 
     fun noAppRunning(cdbHome: Path): String =
         "No app with the cdb agent is running. Looked in ${cdbHome.resolve("apps")}. " +
@@ -24,7 +30,29 @@ internal object CliText {
         name: String,
         pid: Long,
         reason: String,
-    ): String = "Warning: $name (pid $pid) did not answer: $reason. Listing it without a window count."
+    ): String = "Warning: ${appLabel(name, pid)} did not answer: $reason. Listing it without a window count."
+
+    fun appLabel(
+        name: String,
+        pid: Long,
+    ): String = "$name (pid $pid)"
+
+    fun noMatchingApp(
+        query: String,
+        runningLabels: List<String>,
+    ): String =
+        "No running app is named \"$query\" or has that pid. " +
+            "Running: ${runningLabels.joinToString(", ")}. $PICK_AN_APP"
+
+    fun severalAppsRunning(runningLabels: List<String>): String =
+        "Several apps are running: ${runningLabels.joinToString(", ")}. $PICK_AN_APP"
+
+    fun unreachableApp(
+        appLabel: String,
+        reason: String,
+    ): String =
+        "Could not reach $appLabel: $reason. " +
+            "Check that the app is still running; cdb devices lists the apps that answer."
 
     fun invalidResponse(reason: String): String = "the agent sent a response that could not be read: $reason"
 

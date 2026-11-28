@@ -1,0 +1,100 @@
+package dev.cdb.cli.dump
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.CliText
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.CommandResultCodec
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class DumpCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+    private val tree = sampleTree(sampleNode())
+
+    @Test
+    fun `prints the tree as text and exits zero`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump")) { answered(tree) }
+
+        assertEquals(0, result.statusCode)
+        assertEquals(printTree(tree) + "\n", result.stdout)
+        assertEquals("", result.stderr)
+    }
+
+    @Test
+    fun `prints the tree in the protocol shape when json is asked`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump", "--json")) { answered(tree) }
+
+        assertEquals(CommandResultCodec.encode(tree) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `sends a numeric window as an index`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(listOf("dump", "-w", "1")) { command -> answered(tree).also { sent.add(command) } }
+
+        assertEquals(listOf(Command.Dump(WindowSelector.ByIndex(1))), sent)
+    }
+
+    @Test
+    fun `warns on stderr when test tags are not available`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump")) { answered(sampleTree(sampleNode(), hasTestTags = false)) }
+
+        assertEquals(CliText.TEST_TAGS_UNAVAILABLE + "\n", result.stderr)
+    }
+
+    @Test
+    fun `does not warn about test tags when no window is showing`() {
+        writePortFile(home, notes)
+        val empty = CommandResult.TreeResult(emptyList(), hasTestTags = false)
+
+        val result = run(listOf("dump")) { answered(empty) }
+
+        assertEquals("", result.stdout)
+        assertFalse(result.stderr.contains(CliText.TEST_TAGS_UNAVAILABLE))
+    }
+
+    @Test
+    fun `names the missing window and the closest titles when no window matches`() {
+        writePortFile(home, notes)
+        val notFound = Response.Outcome.Failure(AgentError.NotFound(closest = listOf("Settings")))
+
+        val result = run(listOf("dump", "-w", "Setings")) { ClientResult.Answered(notFound) }
+
+        assertEquals(1, result.statusCode)
+        assertEquals("No window \"Setings\" in Notes. Closest: \"Settings\"\n", result.stderr)
+    }
+
+    private fun run(
+        arguments: List<String>,
+        send: (Command) -> ClientResult,
+    ) = CdbCommand()
+        .subcommands(DumpCommand(CommandRunner(AppDirectory(home) { true }) { _, command -> send(command) }))
+        .test(arguments)
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+}

@@ -3,7 +3,16 @@ package dev.cdb.cli.selection
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
+import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Path
 
 internal fun noAppRunning(cdbHome: Path): CommandFailure =
     CommandFailure(ExitCode.NO_APP, CliText.noAppRunning(cdbHome))
+
+internal fun noMatchingApp(selection: AppSelection.NoMatch): CommandFailure =
+    CommandFailure(ExitCode.NO_APP, CliText.noMatchingApp(selection.query, labelsOf(selection.running)))
+
+internal fun severalAppsRunning(selection: AppSelection.SeveralRunning): CommandFailure =
+    CommandFailure(ExitCode.NO_APP, CliText.severalAppsRunning(labelsOf(selection.running)))
+
+private fun labelsOf(apps: List<PortFile>): List<String> = apps.map { app -> CliText.appLabel(app.name, app.pid) }

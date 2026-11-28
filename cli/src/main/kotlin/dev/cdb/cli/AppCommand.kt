@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.requireObject
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
+import dev.cdb.protocol.response.CommandResult
 
 internal data class ResolvedOptions(
     val app: String?,
@@ -23,4 +24,10 @@ internal abstract class AppCommand(
         echo(failure.message, err = true)
         throw ProgramResult(failure.exitCode.value)
     }
+
+    protected inline fun <reified T : CommandResult> resultOrExit(outcome: RunOutcome): T =
+        when (outcome) {
+            is RunOutcome.Failed -> exitWith(outcome.failure)
+            is RunOutcome.Succeeded -> outcome.result as? T ?: exitWith(unexpectedResult(outcome.app))
+        }
 }
