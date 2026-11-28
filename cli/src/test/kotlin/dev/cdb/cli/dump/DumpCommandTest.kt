@@ -79,6 +79,29 @@ class DumpCommandTest {
     }
 
     @Test
+    fun `says on stderr that no window is showing when the dump is empty`() {
+        writePortFile(home, notes)
+        val empty = CommandResult.TreeResult(emptyList(), hasTestTags = true)
+
+        val result = run(listOf("dump")) { answered(empty) }
+
+        assertEquals(0, result.statusCode)
+        assertEquals("", result.stdout)
+        assertEquals("No window of Notes is showing.\n", result.stderr)
+    }
+
+    @Test
+    fun `prints the empty result as json when no window is showing`() {
+        writePortFile(home, notes)
+        val empty = CommandResult.TreeResult(emptyList(), hasTestTags = true)
+
+        val result = run(listOf("dump", "--json")) { answered(empty) }
+
+        assertEquals(CommandResultCodec.encode(empty) + "\n", result.stdout)
+        assertEquals("", result.stderr)
+    }
+
+    @Test
     fun `names the missing window and the closest titles when no window matches`() {
         writePortFile(home, notes)
         val notFound = Response.Outcome.Failure(AgentError.NotFound(closest = listOf("Settings")))
