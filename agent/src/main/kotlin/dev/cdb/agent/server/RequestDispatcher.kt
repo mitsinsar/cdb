@@ -14,7 +14,7 @@ import kotlin.reflect.KClass
 
 internal const val UNKNOWN_REQUEST_ID = 0L
 
-class RequestDispatcher(
+internal class RequestDispatcher(
     private val token: String,
     private val handlers: Map<KClass<out Command>, CommandHandler>,
 ) {

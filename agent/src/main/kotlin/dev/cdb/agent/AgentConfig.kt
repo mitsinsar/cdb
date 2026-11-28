@@ -11,7 +11,7 @@ private const val FALLBACK_APP_NAME = "java"
 private const val FALLBACK_AGENT_VERSION = "dev"
 private const val JAR_EXTENSION = ".jar"
 
-data class AgentConfig(
+internal data class AgentConfig(
     val cdbHome: Path,
     val appName: String,
     val agentVersion: String,
