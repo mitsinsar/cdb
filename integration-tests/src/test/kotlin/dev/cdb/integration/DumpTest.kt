@@ -2,6 +2,8 @@ package dev.cdb.integration
 
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.UiNode
@@ -18,6 +20,8 @@ private const val SAMPLE_WINDOW_WIDTH = 600.0
 private const val SAMPLE_WINDOW_HEIGHT = 400.0
 private const val PREFILLED_PASSWORD = "hunter2"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
+private const val SAMPLE_WINDOW_TITLE = "cdb sample"
+private const val MISSPELLED_WINDOW_TITLE = "cdb sampel"
 private const val COMPOSED_CONTENT_NAME = "Count: 0"
 
 class DumpTest {
@@ -68,6 +72,22 @@ class DumpTest {
             }
 
         assertEquals(emptyList<WindowTree>(), windows)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `reports closest window titles when no window matches`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                app.awaitReady()
+                app.client.send(Command.Dump(WindowSelector.ByTitle(MISSPELLED_WINDOW_TITLE)))
+            }
+
+        val notFound = Response.Outcome.Failure(AgentError.NotFound(closest = listOf(SAMPLE_WINDOW_TITLE)))
+        assertEquals(ClientResult.Answered(notFound), result)
     }
 
     private fun dumpNodes(

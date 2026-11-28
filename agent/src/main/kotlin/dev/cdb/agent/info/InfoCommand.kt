@@ -14,7 +14,7 @@ internal class InfoCommand(
 ) : CommandHandler {
     override fun handle(command: Command): Outcome =
         edtRunner.run(::countShowingWindows).toOutcome(edtRunner.timeoutMessage) { windowCount ->
-            CommandResult.InfoResult(agentVersion, windowCount)
+            Outcome.Success(CommandResult.InfoResult(agentVersion, windowCount))
         }
 
     private fun countShowingWindows(): Int = Window.getWindows().count { window -> window.isShowing }
