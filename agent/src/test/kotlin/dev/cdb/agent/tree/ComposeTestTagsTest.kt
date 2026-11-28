@@ -1,5 +1,6 @@
 package dev.cdb.agent.tree
 
+import androidx.compose.ui.platform.a11y.ComposeAccessible
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -15,11 +16,12 @@ class ComposeTestTagsTest {
     }
 
     @Test
-    fun `cannot read tags before a compose node is seen`() {
+    fun `reads no tag and reports tags unavailable when the compose api has changed`() {
         val tagReader = ComposeTestTags()
 
-        tagReader.readTag(FakeAccessible { emptyList() })
+        val tag = tagReader.readTag(ComposeAccessible())
 
+        assertNull(tag)
         assertFalse(tagReader.canReadTags)
     }
 }
