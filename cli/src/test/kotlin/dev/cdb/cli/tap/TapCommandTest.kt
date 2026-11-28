@@ -138,6 +138,13 @@ class TapCommandTest {
     }
 
     @Test
+    fun `shows the tap usage when the target is wrong`() {
+        val result = run(listOf("tap")) { answered(CommandResult.Tapped(settings)) }
+
+        assertTrue(result.stderr.startsWith("Usage: cdb tap"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `exits two when no target is given`() {
         val result = run(listOf("tap")) { answered(CommandResult.Tapped(settings)) }
 

@@ -49,7 +49,7 @@ internal class TapCommand(
     private fun requestedTarget(): TapTarget {
         val targets = listOfNotNull(textTarget(), tagTarget(), point)
         val problem = usageProblemOf(targets)
-        if (problem != null) throw UsageError(problem)
+        if (problem != null) throw UsageError(problem).apply { context = currentContext }
         return targets.single()
     }
 
