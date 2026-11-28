@@ -13,7 +13,7 @@ private const val PORT_FILE_EXTENSION = ".json"
 
 /** Thrown by [AppDirectory.readLiveApps] when the apps folder exists but cannot be listed. */
 class AppDirectoryException(
-    message: String,
+    override val message: String,
     cause: Throwable,
 ) : RuntimeException(message, cause)
 

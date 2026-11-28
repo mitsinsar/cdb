@@ -1,13 +1,13 @@
 package dev.cdb.cli.devices
 
 import com.github.ajalt.clikt.core.Context
-import com.github.ajalt.clikt.core.ProgramResult
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CliText
-import dev.cdb.cli.ExitCode
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.AppDirectoryException
 import dev.cdb.cli.discovery.LiveApp
+import dev.cdb.cli.discovery.RunningApps
+import dev.cdb.cli.discovery.readRunningApps
+import dev.cdb.cli.selection.noAppRunning
 import dev.cdb.protocol.discovery.PortFile
 
 internal class DevicesCommand(
@@ -19,7 +19,7 @@ internal class DevicesCommand(
     override fun helpEpilog(context: Context): String = CliText.DEVICES_EXAMPLE
 
     override fun run() {
-        val apps = findLiveAppsOrExit()
+        val apps = probeAll(readPortFilesOrExit())
         if (apps.isEmpty()) exitWithNoApps()
         echo(render(apps))
     }
@@ -31,20 +31,17 @@ internal class DevicesCommand(
 
     private fun exitWithNoApps(): Nothing {
         if (options.json) echo(DevicesPrinter.json(emptyList()))
-        echo(CliText.noAppRunning(directory.home), err = true)
-        throw ProgramResult(ExitCode.NO_APP.value)
+        exitWith(noAppRunning(directory.home))
     }
 
-    private fun findLiveAppsOrExit(): List<LiveApp> =
-        try {
-            findLiveApps()
-        } catch (error: AppDirectoryException) {
-            echo(error.message, err = true)
-            throw ProgramResult(ExitCode.NO_APP.value)
+    private fun readPortFilesOrExit(): List<PortFile> =
+        when (val running = readRunningApps(directory)) {
+            is RunningApps.Listed -> running.apps
+            is RunningApps.Unreadable -> exitWith(running.failure)
         }
 
-    private fun findLiveApps(): List<LiveApp> {
-        val probed = directory.readLiveApps().map(probe)
+    private fun probeAll(portFiles: List<PortFile>): List<LiveApp> {
+        val probed = portFiles.map(probe)
         probed.filterIsInstance<ProbeResult.Stale>().forEach { stale -> directory.removeStale(stale.portFile) }
         probed.filterIsInstance<ProbeResult.Unresponsive>().forEach { silent -> warnUnresponsive(silent) }
         return probed.mapNotNull(::appOf)
