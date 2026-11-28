@@ -17,8 +17,6 @@ class HostProcess private constructor(
 ) : AutoCloseable {
     val portFilePath: Path get() = cdbHome.resolve(APPS_DIRECTORY).resolve("${process.pid()}.json")
 
-    val isAlive: Boolean get() = process.isAlive
-
     fun awaitPortFile(): PortFile {
         val hasPortFile = awaitCondition { Files.exists(portFilePath) }
         check(hasPortFile) { "No port file at $portFilePath. Stderr: ${readStderr()}" }
