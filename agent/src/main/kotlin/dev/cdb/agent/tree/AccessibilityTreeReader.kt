@@ -12,7 +12,9 @@ internal fun interface TreeReader {
     ): WindowRead
 }
 
-internal fun interface TestTagReader {
+internal interface TestTagReader {
+    val canReadTags: Boolean
+
     fun readTag(accessible: Accessible): String?
 }
 
@@ -26,7 +28,7 @@ internal class AccessibilityTreeReader(
     ): WindowRead {
         val showingWindows = indexShowingWindows(Window.getWindows().toList())
         return when (val selection = selectWindows(showingWindows, selector)) {
-            is WindowSelection.Selected -> WindowRead.Windows(readSelected(selection.windows, answerDeadlineNanos))
+            is WindowSelection.Selected -> readSelected(selection.windows, answerDeadlineNanos)
             is WindowSelection.NoMatch -> WindowRead.NoWindowMatches(selection.showingTitles)
         }
     }
@@ -34,9 +36,10 @@ internal class AccessibilityTreeReader(
     private fun readSelected(
         windows: List<IndexedValue<Window>>,
         answerDeadlineNanos: Long,
-    ): List<WindowTree> {
+    ): WindowRead.Windows {
         val walker = AccessibleTreeWalker(tagReader, WalkBudget.endingBefore(answerDeadlineNanos, nanoTime))
-        return windows.mapNotNull { window -> readWindow(window, walker) }
+        val trees = windows.mapNotNull { window -> readWindow(window, walker) }
+        return WindowRead.Windows(trees, hasTestTags = tagReader.canReadTags)
     }
 
     private fun readWindow(

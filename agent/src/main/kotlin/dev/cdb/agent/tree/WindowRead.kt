@@ -5,6 +5,7 @@ import dev.cdb.protocol.tree.WindowTree
 internal sealed interface WindowRead {
     data class Windows(
         val windows: List<WindowTree>,
+        val hasTestTags: Boolean,
     ) : WindowRead
 
     data class NoWindowMatches(

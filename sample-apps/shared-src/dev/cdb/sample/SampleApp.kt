@@ -75,7 +75,7 @@ private fun SampleContent() {
 @Composable
 private fun Counter() {
     var count by remember { mutableStateOf(0) }
-    Button(onClick = { count += 1 }) {
+    Button(onClick = { count += 1 }, modifier = Modifier.testTag("increment")) {
         Text("Increment")
     }
     Text("Count: $count")

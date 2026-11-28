@@ -69,7 +69,7 @@ class AccessibleTreeWalkerTest {
     ): UiNode? {
         val answerDeadlineNanos = nanoTime() + TimeUnit.MILLISECONDS.toNanos(WALK_TIMEOUT_MS)
         val budget = WalkBudget.endingBefore(answerDeadlineNanos, nanoTime)
-        val walker = AccessibleTreeWalker(TestTagReader { null }, budget)
+        val walker = AccessibleTreeWalker(NoTestTags, budget)
         return walker.walk(WalkTarget(root, windowIndex = 0, windowOrigin = Point(0, 0)))
     }
 
@@ -88,6 +88,12 @@ class AccessibleTreeWalkerTest {
     private fun countNodes(node: UiNode?): Int {
         if (node == null) return 0
         return 1 + node.children.sumOf(::countNodes)
+    }
+
+    private object NoTestTags : TestTagReader {
+        override val canReadTags = false
+
+        override fun readTag(accessible: Accessible): String? = null
     }
 
     private class CyclicNode {

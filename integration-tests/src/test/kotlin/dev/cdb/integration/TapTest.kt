@@ -16,6 +16,7 @@ import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
 private const val BUTTON_NAME = "Increment"
+private const val BUTTON_TAG = "increment"
 private const val MISSPELLED_BUTTON_NAME = "Incremnt"
 private const val COUNT_BEFORE_TAP = "Count: 0"
 private const val COUNT_AFTER_TAP = "Count: 1"
@@ -36,6 +37,22 @@ class TapTest {
             }
 
         assertTrue(hasCounted, "No \"$COUNT_AFTER_TAP\" within $COUNTER_TIMEOUT_MS ms of tapping $BUTTON_NAME")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `taps by test tag`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val hasCounted =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, COUNT_BEFORE_TAP)
+                assertTapped(app.client.send(tapByTag(BUTTON_TAG)))
+                awaitCount(app)
+            }
+
+        assertTrue(hasCounted, "No \"$COUNT_AFTER_TAP\" within $COUNTER_TIMEOUT_MS ms of tapping the tag $BUTTON_TAG")
     }
 
     @ParameterizedTest
@@ -113,6 +130,8 @@ class TapTest {
 
     private fun tapByText(text: String): Command.Tap =
         Command.Tap(TapTarget.ByText(text, TextMatch.EXACT, index = null), window = null)
+
+    private fun tapByTag(tag: String): Command.Tap = Command.Tap(TapTarget.ByTag(tag, index = null), window = null)
 
     private fun awaitNamedNode(
         app: SampleAppProcess,

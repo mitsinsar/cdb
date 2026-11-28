@@ -30,7 +30,7 @@ internal class DumpCommand(
     ): Outcome =
         when (windowRead) {
             is WindowRead.Windows -> {
-                Outcome.Success(treeResultOf(windowRead.windows))
+                Outcome.Success(treeResultOf(windowRead))
             }
 
             is WindowRead.NoWindowMatches -> {
@@ -38,8 +38,8 @@ internal class DumpCommand(
             }
         }
 
-    private fun treeResultOf(windows: List<WindowTree>): CommandResult.TreeResult =
-        CommandResult.TreeResult(windows.map(::maskWindow), hasTestTags = false)
+    private fun treeResultOf(windowRead: WindowRead.Windows): CommandResult.TreeResult =
+        CommandResult.TreeResult(windowRead.windows.map(::maskWindow), windowRead.hasTestTags)
 
     private fun maskWindow(window: WindowTree): WindowTree = window.copy(root = maskPasswords(window.root))
 }

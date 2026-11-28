@@ -26,6 +26,7 @@ private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
 private const val SAMPLE_WINDOW_TITLE = "cdb sample"
 private const val MISSPELLED_WINDOW_TITLE = "cdb sampel"
 private const val COMPOSED_CONTENT_NAME = "Count: 0"
+private const val LOGO_TAG = "logo"
 
 class DumpTest {
     @ParameterizedTest
@@ -105,32 +106,43 @@ class DumpTest {
         assertEquals(ClientResult.Answered(notFound), result)
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `reads the logo test tag`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val tree = SampleAppProcess.start(sample, cdbHome).use(::awaitComposedTree)
+
+        val tags = nodesOf(tree).mapNotNull { node -> node.testTag }
+        assertTrue(tags.contains(LOGO_TAG), "Tags in the dump: $tags")
+        assertTrue(tree.hasTestTags, "The dump says test tags are not available")
+    }
+
     private fun dumpNodes(
         sample: SampleAppBuild,
         cdbHome: Path,
-    ): List<UiNode> = SampleAppProcess.start(sample, cdbHome).use(::awaitComposedNodes)
+    ): List<UiNode> = nodesOf(SampleAppProcess.start(sample, cdbHome).use(::awaitComposedTree))
 
-    private fun awaitComposedNodes(app: SampleAppProcess): List<UiNode> {
-        val nodes =
-            awaitValue(STARTUP_TIMEOUT_MS) {
-                dumpWindows(app).flatMap { window -> flattenNodes(window.root) }.takeIf(::hasComposedContent)
-            }
+    private fun awaitComposedTree(app: SampleAppProcess): CommandResult.TreeResult {
+        val tree = awaitValue(STARTUP_TIMEOUT_MS) { dumpTree(app).takeIf(::hasComposedContent) }
         return checkNotNull(
-            nodes,
+            tree,
         ) { "The sample window showed no \"$COMPOSED_CONTENT_NAME\" within $STARTUP_TIMEOUT_MS ms" }
     }
 
-    private fun hasComposedContent(nodes: List<UiNode>): Boolean =
-        nodes.any { node ->
-            node.name ==
-                COMPOSED_CONTENT_NAME
-        }
+    private fun hasComposedContent(tree: CommandResult.TreeResult): Boolean =
+        nodesOf(tree).any { node -> node.name == COMPOSED_CONTENT_NAME }
 
-    private fun dumpWindows(app: SampleAppProcess): List<WindowTree> {
+    private fun nodesOf(tree: CommandResult.TreeResult): List<UiNode> =
+        tree.windows.flatMap { window -> flattenNodes(window.root) }
+
+    private fun dumpWindows(app: SampleAppProcess): List<WindowTree> = dumpTree(app).windows
+
+    private fun dumpTree(app: SampleAppProcess): CommandResult.TreeResult {
         val result = app.client.send(Command.Dump(window = null))
         val outcome = (result as? ClientResult.Answered)?.outcome
         val tree = (outcome as? Response.Outcome.Success)?.result as? CommandResult.TreeResult
-        checkNotNull(tree) { "Expected a tree from dump, got $result" }
-        return tree.windows
+        return checkNotNull(tree) { "Expected a tree from dump, got $result" }
     }
 }
