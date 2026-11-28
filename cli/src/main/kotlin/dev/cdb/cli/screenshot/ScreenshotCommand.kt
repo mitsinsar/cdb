@@ -26,7 +26,7 @@ internal class ScreenshotCommand(
         .path()
         .default(Path.of(ScreenshotText.DEFAULT_OUTPUT_FILE))
         .validate { path -> require(isInExistingFolder(path)) { ScreenshotText.missingFolder(folderOf(path) ?: path) } }
-    private val window by windowOption()
+    private val window by windowOption(ScreenshotText.WINDOW_OPTION_HELP)
 
     override fun help(context: Context): String = ScreenshotText.HELP
 

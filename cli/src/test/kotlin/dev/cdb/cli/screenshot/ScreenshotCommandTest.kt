@@ -17,6 +17,7 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -132,6 +133,14 @@ class ScreenshotCommandTest {
 
         assertEquals(ExitCode.AGENT_ERROR.value, result.statusCode)
         assertEquals(false, Files.exists(output))
+    }
+
+    @Test
+    fun `describes the default window as the first showing one`() {
+        val result = run(listOf("screenshot", "--help")) { answered(screenshotOf(pngBytes)) }
+
+        assertTrue(result.stdout.contains("first showing window"), "Help: ${result.stdout}")
+        assertFalse(result.stdout.contains("All windows"), "Help: ${result.stdout}")
     }
 
     private fun screenshotOf(

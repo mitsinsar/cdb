@@ -6,6 +6,8 @@ internal object ScreenshotText {
     const val HELP = "Save a screenshot of the app's window as a PNG."
     const val EXAMPLE = "Example: cdb screenshot -o shot.png"
     const val OUTPUT_OPTION_HELP = "File to write the PNG to. An existing file is overwritten."
+    const val WINDOW_OPTION_HELP =
+        "Window to capture, by title or by index. A number is an index. The first showing window by default."
     const val DEFAULT_OUTPUT_FILE = "cdb-screenshot.png"
     const val SCREEN_CAPTURED =
         "Warning: the window could not draw itself to an image, so this is a capture of the screen. " +
