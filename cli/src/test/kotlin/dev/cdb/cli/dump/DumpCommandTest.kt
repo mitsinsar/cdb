@@ -2,6 +2,7 @@ package dev.cdb.cli.dump
 
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.AgentErrorText
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandRunner
@@ -110,6 +111,17 @@ class DumpCommandTest {
 
         assertEquals(1, result.statusCode)
         assertEquals("No window \"Setings\" in Notes. Closest: \"Settings\"\n", result.stderr)
+    }
+
+    @Test
+    fun `exits four when the agent answers with another kind of result`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump")) { answered(CommandResult.InfoResult("0.1.0", windowCount = 1)) }
+
+        assertEquals(4, result.statusCode)
+        assertEquals("", result.stdout)
+        assertEquals(AgentErrorText.unexpectedResult("Notes (pid 101)") + "\n", result.stderr)
     }
 
     private fun run(

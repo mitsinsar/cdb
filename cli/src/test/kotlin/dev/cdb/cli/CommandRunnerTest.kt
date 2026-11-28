@@ -2,8 +2,10 @@ package dev.cdb.cli
 
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
@@ -99,6 +101,61 @@ class CommandRunnerTest {
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
         val expected = "Notes (pid 101) did not finish in time: The UI thread did not answer within 5000 ms"
         assertEquals(expected, failure.message)
+    }
+
+    @Test
+    fun `fails with exit three when the agent refuses the token`() {
+        val failure = failureOfAgentError(AgentError.Unauthorized, Command.Info)
+
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        val expected = "Notes (pid 101) refused the token from its port file. Restart the app so it writes a new one."
+        assertEquals(expected, failure.message)
+    }
+
+    @Test
+    fun `fails with exit three when the agent speaks another protocol version`() {
+        val failure = failureOfAgentError(AgentError.UnsupportedVersion(supported = 99), Command.Info)
+
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        val expected =
+            "Notes (pid 101) speaks protocol version 99, but this cdb speaks version ${ProtocolVersion.CURRENT}. " +
+                "Use a cdb that matches the agent in the app."
+        assertEquals(expected, failure.message)
+    }
+
+    @Test
+    fun `fails with exit two when the agent rejects the request`() {
+        val failure = failureOfAgentError(AgentError.BadRequest("index must not be negative"), Command.Info)
+
+        assertEquals(ExitCode.BAD_USAGE, failure.exitCode)
+        assertEquals("Notes (pid 101) rejected the request: index must not be negative", failure.message)
+    }
+
+    @Test
+    fun `names the missing window index and the showing titles when no window has that index`() {
+        val notFound = AgentError.NotFound(closest = listOf("Main"))
+
+        val failure = failureOfAgentError(notFound, Command.Dump(WindowSelector.ByIndex(3)))
+
+        assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
+        assertEquals("No window with index 3 in Notes. Closest: \"Main\"", failure.message)
+    }
+
+    @Test
+    fun `says no window is showing when no window was asked for and none is found`() {
+        val failure = failureOfAgentError(AgentError.NotFound(closest = emptyList()), Command.Dump(window = null))
+
+        assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
+        assertEquals("No window of Notes is showing.", failure.message)
+    }
+
+    private fun failureOfAgentError(
+        error: AgentError,
+        command: Command,
+    ): CommandFailure {
+        writePortFile(home, notes)
+        val answer = ClientResult.Answered(Response.Outcome.Failure(error))
+        return failureOf(runner { _, _ -> answer }.run(null, command))
     }
 
     private fun runner(send: (PortFile, Command) -> ClientResult) = CommandRunner(AppDirectory(home) { true }, send)
