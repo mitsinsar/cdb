@@ -7,6 +7,7 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.LiveApp
 import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
+import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.cli.selection.noAppRunning
 import dev.cdb.protocol.discovery.PortFile
 
@@ -37,7 +38,7 @@ internal class DevicesCommand(
     private fun readPortFilesOrExit(): List<PortFile> =
         when (val running = readRunningApps(directory)) {
             is RunningApps.Listed -> running.apps
-            is RunningApps.Unreadable -> exitWith(running.failure)
+            is RunningApps.Unreadable -> exitWith(appsUnreadable(running))
         }
 
     private fun probeAll(portFiles: List<PortFile>): List<LiveApp> {

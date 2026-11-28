@@ -5,6 +5,7 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.selection.AppSelection
+import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.cli.selection.noAppRunning
 import dev.cdb.cli.selection.noMatchingApp
 import dev.cdb.cli.selection.selectApp
@@ -23,7 +24,7 @@ internal class CommandRunner(
     ): RunOutcome =
         when (val running = readRunningApps(directory)) {
             is RunningApps.Listed -> runOnSelected(selectApp(running.apps, appQuery), command)
-            is RunningApps.Unreadable -> RunOutcome.Failed(running.failure)
+            is RunningApps.Unreadable -> RunOutcome.Failed(appsUnreadable(running))
         }
 
     private fun runOnSelected(
