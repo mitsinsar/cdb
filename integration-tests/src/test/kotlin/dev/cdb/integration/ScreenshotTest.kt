@@ -24,8 +24,6 @@ import kotlin.math.abs
 private const val RED_SQUARE_CENTER_X = 400 + 50
 private const val RED_SQUARE_CENTER_Y = 250 + 50
 private const val CHANNEL_TOLERANCE = 8
-private const val SAMPLE_WINDOW_TITLE = "cdb sample"
-private const val MISSPELLED_WINDOW_TITLE = "cdb sampel"
 private val red = Color(0xFF, 0x00, 0x00)
 
 class ScreenshotTest {

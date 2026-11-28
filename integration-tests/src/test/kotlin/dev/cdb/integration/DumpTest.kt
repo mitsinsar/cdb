@@ -23,8 +23,6 @@ private const val PASSWORD_ROLE = "password text"
 private const val PASSWORD_FIELD_NAME = "Password"
 private const val MASKED_VALUE = "***"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
-private const val SAMPLE_WINDOW_TITLE = "cdb sample"
-private const val MISSPELLED_WINDOW_TITLE = "cdb sampel"
 private const val COMPOSED_CONTENT_NAME = "Count: 0"
 private const val LOGO_TAG = "logo"
 
