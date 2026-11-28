@@ -25,7 +25,7 @@ internal class ScreenshotCommand(
     private val output by option("-o", "--output", help = ScreenshotText.OUTPUT_OPTION_HELP)
         .path()
         .default(Path.of(ScreenshotText.DEFAULT_OUTPUT_FILE))
-        .validate { path -> require(isInExistingFolder(path)) { ScreenshotText.missingFolder(folderOf(path) ?: path) } }
+        .validate { path -> outputProblemOf(path)?.let { problem -> fail(problem) } }
     private val window by windowOption(ScreenshotText.WINDOW_OPTION_HELP)
 
     override fun help(context: Context): String = ScreenshotText.HELP
@@ -61,6 +61,15 @@ internal class ScreenshotCommand(
         if (options.json) return savedScreenshotJson(savedPath, result)
         return savedPath.toString()
     }
+
+    private fun outputProblemOf(path: Path): String? {
+        if (isFolder(path)) return ScreenshotText.outputIsFolder(absolutePathOf(path))
+        if (!isInExistingFolder(path)) return ScreenshotText.missingFolder(folderOf(path) ?: path)
+        return null
+    }
+
+    private fun unwritable(reason: String): CommandFailure =
+        CommandFailure(ExitCode.BAD_USAGE, ScreenshotText.unwritable(absolutePathOf(output), reason))
 
     private fun invalidImage(app: PortFile): CommandFailure =
         CommandFailure(ExitCode.AGENT_ERROR, ScreenshotText.invalidImage(CliText.appLabel(app.name, app.pid)))

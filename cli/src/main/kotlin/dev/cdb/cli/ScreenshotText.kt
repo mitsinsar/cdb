@@ -16,6 +16,8 @@ internal object ScreenshotText {
     fun missingFolder(folder: Path): String =
         "The folder $folder does not exist. Create it, or pick another path with -o."
 
+    fun outputIsFolder(path: Path): String = "$path is a folder. Give a file path with -o, for example -o shot.png."
+
     fun unwritable(
         path: Path,
         reason: String,

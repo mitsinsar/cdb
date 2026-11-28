@@ -17,7 +17,7 @@ internal fun writePng(
     png: ByteArray,
     path: Path,
 ): PngWrite {
-    val absolutePath = path.toAbsolutePath().normalize()
+    val absolutePath = absolutePathOf(path)
     return try {
         Files.write(absolutePath, png)
         PngWrite.Written(absolutePath)
@@ -31,7 +31,11 @@ internal fun isInExistingFolder(path: Path): Boolean {
     return Files.isDirectory(folder)
 }
 
-internal fun folderOf(path: Path): Path? = path.toAbsolutePath().normalize().parent
+internal fun isFolder(path: Path): Boolean = Files.isDirectory(path)
+
+internal fun absolutePathOf(path: Path): Path = path.toAbsolutePath().normalize()
+
+internal fun folderOf(path: Path): Path? = absolutePathOf(path).parent
 
 private fun reasonOf(error: IOException): String =
     when (error) {

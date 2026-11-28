@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.Base64
 
 private val pngBytes = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
@@ -113,14 +114,33 @@ class ScreenshotCommandTest {
     }
 
     @Test
-    fun `exits two naming the path when the file cannot be written`() {
+    fun `exits two without asking the app when the output is a folder`() {
         writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
 
-        val result = run(listOf("screenshot", "-o", outputFolder.toString())) { answered(screenshotOf(pngBytes)) }
+        val result =
+            run(listOf("screenshot", "-o", outputFolder.toString())) { command ->
+                answered(screenshotOf(pngBytes)).also { sent.add(command) }
+            }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("$outputFolder is a folder"), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    @Test
+    fun `exits two naming the path and the cause when the file cannot be written`() {
+        writePortFile(home, notes)
+        val readOnlyFolder = Files.createDirectory(outputFolder.resolve("read-only"))
+        Files.setPosixFilePermissions(readOnlyFolder, PosixFilePermissions.fromString("r-xr-xr-x"))
+        val output = readOnlyFolder.resolve("shot.png")
+
+        val result = run(listOf("screenshot", "-o", output.toString())) { answered(screenshotOf(pngBytes)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
         assertEquals("", result.stdout)
-        assertTrue(result.stderr.startsWith("Could not write the screenshot to $outputFolder"), result.stderr)
+        val expected = "Could not write the screenshot to ${output.toAbsolutePath().normalize()}: AccessDeniedException"
+        assertTrue(result.stderr.startsWith(expected), "Stderr: ${result.stderr}")
     }
 
     @Test
