@@ -41,4 +41,11 @@ class NodeChoiceTest {
 
         assertEquals(NodeChoice.IndexOutOfRange(index = 2, matchCount = 2), choice)
     }
+
+    @Test
+    fun `reports an index out of range when it is negative`() {
+        val choice = chooseNode(listOf(save, saveAs), index = -1)
+
+        assertEquals(NodeChoice.IndexOutOfRange(index = -1, matchCount = 2), choice)
+    }
 }
