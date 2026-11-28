@@ -25,9 +25,14 @@ internal abstract class AppCommand(
         throw ProgramResult(failure.exitCode.value)
     }
 
-    protected inline fun <reified T : CommandResult> resultOrExit(outcome: RunOutcome): T =
+    protected inline fun <reified T : CommandResult> answerOrExit(outcome: RunOutcome): AppAnswer<T> =
         when (outcome) {
             is RunOutcome.Failed -> exitWith(outcome.failure)
-            is RunOutcome.Succeeded -> outcome.result as? T ?: exitWith(unexpectedResult(outcome.app))
+            is RunOutcome.Succeeded -> typedAnswerOrExit(outcome)
         }
+
+    protected inline fun <reified T : CommandResult> typedAnswerOrExit(outcome: RunOutcome.Succeeded): AppAnswer<T> {
+        val result = outcome.result as? T ?: exitWith(unexpectedResult(outcome.app))
+        return AppAnswer(outcome.app, result)
+    }
 }

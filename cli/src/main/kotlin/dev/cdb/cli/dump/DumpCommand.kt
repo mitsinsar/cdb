@@ -19,7 +19,7 @@ internal class DumpCommand(
     override fun helpEpilog(context: Context): String = CliText.DUMP_EXAMPLE
 
     override fun run() {
-        val tree = resultOrExit<CommandResult.TreeResult>(runner.run(options.app, Command.Dump(window)))
+        val tree = answerOrExit<CommandResult.TreeResult>(runner.run(options.app, Command.Dump(window))).result
         if (lacksTestTags(tree)) echo(CliText.TEST_TAGS_UNAVAILABLE, err = true)
         printResult(tree)
     }
