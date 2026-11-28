@@ -37,10 +37,6 @@ private fun nodeLine(node: UiNode): String =
 
 private fun nonEmpty(text: String?): String? = text?.ifEmpty { null }
 
-private fun quoted(text: String): String = "\"${escapeLineBreaks(text)}\""
-
-private fun escapeLineBreaks(text: String): String = text.replace("\r", "\\r").replace("\n", "\\n")
-
 private fun boundsText(bounds: Bounds): String =
     "${numberText(bounds.x)},${numberText(bounds.y)} ${numberText(bounds.width)}x${numberText(bounds.height)}"
 
