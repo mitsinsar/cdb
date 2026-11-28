@@ -1,12 +1,13 @@
 package dev.cdb.agent.tree
 
 import dev.cdb.protocol.tree.UiNode
+import javax.accessibility.AccessibleRole
 
-internal const val PASSWORD_ROLE = "password text"
+private val passwordRole = roleNameOf(AccessibleRole.PASSWORD_TEXT)
 internal const val MASKED_VALUE = "***"
 
 internal fun maskPasswords(node: UiNode): UiNode =
     node.copy(
-        value = if (node.role == PASSWORD_ROLE) MASKED_VALUE else node.value,
+        value = if (node.role == passwordRole) MASKED_VALUE else node.value,
         children = node.children.map(::maskPasswords),
     )

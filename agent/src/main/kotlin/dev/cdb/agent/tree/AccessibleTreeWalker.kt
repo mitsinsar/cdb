@@ -3,14 +3,12 @@ package dev.cdb.agent.tree
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.UiNode
 import java.awt.Point
-import java.util.Locale
 import javax.accessibility.Accessible
 import javax.accessibility.AccessibleContext
 import javax.accessibility.AccessibleEditableText
 import javax.accessibility.AccessibleRole
 
 internal const val MAX_TREE_DEPTH = 200
-private const val UNKNOWN_ROLE = "unknown"
 private val emptyBounds = Bounds(x = 0.0, y = 0.0, width = 0.0, height = 0.0)
 
 internal data class WalkTarget(
@@ -46,7 +44,7 @@ internal class AccessibleTreeWalker(
         budget.markVisited(context)
         val role = context.accessibleRole
         return UiNode(
-            role = role?.toDisplayString(Locale.ENGLISH) ?: UNKNOWN_ROLE,
+            role = roleNameOf(role),
             name = context.accessibleName,
             description = context.accessibleDescription,
             states = nodeStatesOf(context.accessibleStateSet),
