@@ -52,6 +52,7 @@ class ResponseCodecTest {
                 AgentError.UnsupportedVersion(supported = 1),
                 AgentError.BadRequest("bad"),
                 AgentError.NotFound(listOf("Settings", "Set up")),
+                AgentError.NotFound(listOf("Main"), MissingSubject.WINDOW),
                 AgentError.Ambiguous(listOf(sampleNode(), sampleNode(name = "Other"))),
                 AgentError.Timeout("slow"),
                 AgentError.Internal("boom"),
@@ -67,6 +68,34 @@ class ResponseCodecTest {
         val error = parseObject(ResponseCodec.encode(response)).fields.getValue("error") as JsonObject
 
         assertEquals(JsonString("not_found"), error.fields["code"])
+    }
+
+    @Test
+    fun `writes the subject of a window miss`() {
+        val response = failure(AgentError.NotFound(listOf("Main"), MissingSubject.WINDOW))
+
+        val error = parseObject(ResponseCodec.encode(response)).fields.getValue("error") as JsonObject
+
+        assertEquals(JsonString("window"), error.fields["subject"])
+    }
+
+    @Test
+    fun `decodes a not found without a subject as an element miss`() {
+        val line = """{"id":3,"error":{"code":"not_found","message":"x","closest":["Save"]}}"""
+
+        val decoded = ResponseCodec.decode(line)
+
+        val expected = failure(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT))
+        assertEquals(DecodeResult.Decoded(expected), decoded)
+    }
+
+    @Test
+    fun `rejects a not found with an unknown subject`() {
+        val error = """{"code":"not_found","message":"x","closest":[],"subject":"door"}"""
+
+        val reason = rejectionOf("""{"id":1,"error":$error}""")
+
+        assertTrue("door" in reason, reason)
     }
 
     @Test

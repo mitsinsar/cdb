@@ -4,10 +4,12 @@ import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.optionalEnumChoice
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.stringList
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.toJsonArray
+import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.toJsonObject
@@ -22,7 +24,7 @@ internal fun FieldReader.readAgentError(): AgentError =
         ErrorCode.UNAUTHORIZED -> AgentError.Unauthorized
         ErrorCode.UNSUPPORTED_VERSION -> AgentError.UnsupportedVersion(int("supported"))
         ErrorCode.BAD_REQUEST -> AgentError.BadRequest(string("message"))
-        ErrorCode.NOT_FOUND -> AgentError.NotFound(stringList("closest"))
+        ErrorCode.NOT_FOUND -> readNotFound()
         ErrorCode.AMBIGUOUS -> AgentError.Ambiguous(children("matches").map { reader -> reader.readUiNode() })
         ErrorCode.TIMEOUT -> AgentError.Timeout(string("message"))
         ErrorCode.INTERNAL -> AgentError.Internal(string("message"))
@@ -32,7 +34,16 @@ internal fun FieldReader.readAgentError(): AgentError =
 private fun AgentError.details(): JsonObject =
     when (this) {
         is AgentError.UnsupportedVersion -> jsonObject("supported" to supported.toJson())
-        is AgentError.NotFound -> jsonObject("closest" to closest.map { text -> text.toJson() }.toJsonArray())
+        is AgentError.NotFound -> notFoundDetails()
         is AgentError.Ambiguous -> jsonObject("matches" to matches.map { node -> node.toJsonObject() }.toJsonArray())
         else -> jsonObject()
     }
+
+private fun AgentError.NotFound.notFoundDetails(): JsonObject =
+    jsonObject(
+        "closest" to closest.map { text -> text.toJson() }.toJsonArray(),
+        "subject" to subject.wireName().toJson(),
+    )
+
+private fun FieldReader.readNotFound(): AgentError.NotFound =
+    AgentError.NotFound(stringList("closest"), optionalEnumChoice("subject", absent = MissingSubject.ELEMENT))

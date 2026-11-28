@@ -1,17 +1,20 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.codec.wireName
+
 internal fun AgentError.describe(): String =
     when (this) {
         AgentError.Unauthorized -> "The token is missing or wrong"
         is AgentError.UnsupportedVersion -> "Protocol version not supported; the agent speaks version $supported"
         is AgentError.BadRequest -> message
-        is AgentError.NotFound -> describeNotFound(closest)
+        is AgentError.NotFound -> describeNotFound(this)
         is AgentError.Ambiguous -> "${matches.size} elements match; narrow the selector or pass an index"
         is AgentError.Timeout -> message
         is AgentError.Internal -> message
     }
 
-private fun describeNotFound(closest: List<String>): String {
-    if (closest.isEmpty()) return "No element matches"
-    return "No element matches. Closest: ${closest.joinToString(", ") { text -> "\"$text\"" }}"
+private fun describeNotFound(error: AgentError.NotFound): String {
+    val missing = "No ${error.subject.wireName()} matches"
+    if (error.closest.isEmpty()) return missing
+    return "$missing. Closest: ${error.closest.joinToString(", ") { text -> "\"$text\"" }}"
 }
