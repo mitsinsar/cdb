@@ -13,6 +13,7 @@ import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response.Outcome
 import java.awt.Window
 import java.awt.image.BufferedImage
@@ -85,7 +86,8 @@ internal class ScreenshotCommand(
             method = shot.method,
         )
 
-    private fun notFound(closest: List<String>): Outcome = Outcome.Failure(AgentError.NotFound(closest))
+    private fun notFound(closest: List<String>): Outcome =
+        Outcome.Failure(AgentError.NotFound(closest, MissingSubject.WINDOW))
 }
 
 private sealed interface WindowShot {

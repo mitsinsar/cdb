@@ -14,6 +14,7 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
@@ -27,7 +28,7 @@ internal class TapPlanner(
     ): TapPlan =
         when (val windowRead = treeReader.readWindows(tap.window, answerDeadlineNanos)) {
             is WindowRead.Windows -> planIn(windowRead.windows, tap.target)
-            is WindowRead.NoWindowMatches -> notFound(closestWindowTitles(windowRead.showingTitles, tap.window))
+            is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, tap.window))
         }
 
     private fun planIn(
@@ -62,7 +63,7 @@ internal class TapPlanner(
             }
 
             NodeChoice.NoMatch -> {
-                notFound(closest())
+                elementMissing(closest())
             }
 
             is NodeChoice.Ambiguous -> {
@@ -77,7 +78,7 @@ internal class TapPlanner(
         }
 
     private fun planNode(node: UiNode): TapPlan {
-        val window = findShowingWindow(node.windowIndex) ?: return notFound(emptyList())
+        val window = findShowingWindow(node.windowIndex) ?: return windowMissing(emptyList())
         val center = node.bounds.center
         val outsideMessage = "The element's centre ${describe(center)} is outside its window"
         return TapPlan.Click(window, center, CommandResult.Tapped(node), outsideMessage)
@@ -89,8 +90,8 @@ internal class TapPlanner(
     ): TapPlan {
         val point = Point(target.x, target.y)
         if (windows.size > 1) return badRequest(severalWindowsMessage(windows, point))
-        val windowTree = windows.singleOrNull() ?: return notFound(emptyList())
-        val window = findShowingWindow(windowTree.index) ?: return notFound(emptyList())
+        val windowTree = windows.singleOrNull() ?: return windowMissing(emptyList())
+        val window = findShowingWindow(windowTree.index) ?: return windowMissing(emptyList())
         val outsideMessage = "${describe(point)} is outside the window \"${windowTree.title}\""
         return TapPlan.Click(window, point, CommandResult.Tapped(node = null), outsideMessage)
     }
@@ -105,7 +106,11 @@ internal class TapPlanner(
 
     private fun describe(point: Point): String = "${point.x},${point.y}"
 
-    private fun notFound(closest: List<String>): TapPlan = TapPlan.Refused(AgentError.NotFound(closest))
+    private fun windowMissing(closestTitles: List<String>): TapPlan =
+        TapPlan.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
+
+    private fun elementMissing(closest: List<String>): TapPlan =
+        TapPlan.Refused(AgentError.NotFound(closest, MissingSubject.ELEMENT))
 
     private fun badRequest(message: String): TapPlan = TapPlan.Refused(AgentError.BadRequest(message))
 }

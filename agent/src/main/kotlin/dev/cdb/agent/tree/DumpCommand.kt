@@ -7,6 +7,7 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response.Outcome
 import dev.cdb.protocol.tree.WindowTree
 
@@ -34,7 +35,8 @@ internal class DumpCommand(
             }
 
             is WindowRead.NoWindowMatches -> {
-                Outcome.Failure(AgentError.NotFound(closestWindowTitles(windowRead.showingTitles, selector)))
+                val closestTitles = closestWindowTitles(windowRead.showingTitles, selector)
+                Outcome.Failure(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
             }
         }
 

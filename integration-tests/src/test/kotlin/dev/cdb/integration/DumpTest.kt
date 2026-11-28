@@ -5,6 +5,7 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
@@ -100,7 +101,8 @@ class DumpTest {
                 app.client.send(Command.Dump(WindowSelector.ByTitle(MISSPELLED_WINDOW_TITLE)))
             }
 
-        val notFound = Response.Outcome.Failure(AgentError.NotFound(closest = listOf(SAMPLE_WINDOW_TITLE)))
+        val windowMiss = AgentError.NotFound(closest = listOf(SAMPLE_WINDOW_TITLE), subject = MissingSubject.WINDOW)
+        val notFound = Response.Outcome.Failure(windowMiss)
         assertEquals(ClientResult.Answered(notFound), result)
     }
 

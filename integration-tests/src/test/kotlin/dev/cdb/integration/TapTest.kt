@@ -4,8 +4,10 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -85,6 +87,38 @@ class TapTest {
 
         val closest = ((failureOf(result) as? AgentError.NotFound)?.closest).orEmpty()
         assertTrue(closest.contains(BUTTON_NAME), "Expected NotFound containing $BUTTON_NAME, got $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `says the element is missing when no element has the text`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, BUTTON_NAME)
+                app.client.send(tapByText(MISSPELLED_BUTTON_NAME))
+            }
+
+        assertEquals(MissingSubject.ELEMENT, (failureOf(result) as? AgentError.NotFound)?.subject, "Result: $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `reports a window miss with closest titles when no window matches`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                app.awaitReady()
+                val target = TapTarget.ByText(BUTTON_NAME, TextMatch.EXACT, index = null)
+                app.client.send(Command.Tap(target, WindowSelector.ByTitle(MISSPELLED_WINDOW_TITLE)))
+            }
+
+        val windowMiss = AgentError.NotFound(closest = listOf(SAMPLE_WINDOW_TITLE), subject = MissingSubject.WINDOW)
+        assertEquals(ClientResult.Answered(Response.Outcome.Failure(windowMiss)), result)
     }
 
     @ParameterizedTest
