@@ -7,6 +7,11 @@ import dev.cdb.agent.info.InfoCommand
 import dev.cdb.agent.input.ClickSender
 import dev.cdb.agent.input.TapCommand
 import dev.cdb.agent.input.TapPlanner
+import dev.cdb.agent.screenshot.CaptureStep
+import dev.cdb.agent.screenshot.PaintCapture
+import dev.cdb.agent.screenshot.ScreenCapture
+import dev.cdb.agent.screenshot.ScreenshotCommand
+import dev.cdb.agent.screenshot.SkikoSnapshotCapture
 import dev.cdb.agent.server.AgentServer
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.server.ConnectionHandler
@@ -18,6 +23,7 @@ import dev.cdb.agent.tree.TestTagReader
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.CaptureMethod
 import java.awt.Toolkit
 import java.time.Instant
 import kotlin.reflect.KClass
@@ -50,8 +56,16 @@ internal object AgentStarter {
             Command.Info::class to InfoCommand(config.agentVersion, edtRunner),
             Command.Dump::class to DumpCommand(edtRunner, treeReader),
             Command.Tap::class to TapCommand(edtRunner, TapPlanner(treeReader), clickSender),
+            Command.Screenshot::class to ScreenshotCommand(edtRunner, captureSteps()),
         )
     }
+
+    private fun captureSteps(): List<CaptureStep> =
+        listOf(
+            CaptureStep(CaptureMethod.SKIKO_SNAPSHOT, SkikoSnapshotCapture()),
+            CaptureStep(CaptureMethod.PAINT, PaintCapture()),
+            CaptureStep(CaptureMethod.SCREEN_CAPTURE, ScreenCapture()),
+        )
 
     private fun publishAndAccept(
         writer: PortFileWriter,

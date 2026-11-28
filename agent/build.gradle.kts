@@ -7,6 +7,7 @@ val agentEntryPoint = "dev.cdb.agent.CdbAgent"
 
 dependencies {
     implementation(project(":protocol"))
+    compileOnly(libs.skiko.awt)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
