@@ -19,6 +19,9 @@ import java.nio.file.Path
 private const val SAMPLE_WINDOW_WIDTH = 600.0
 private const val SAMPLE_WINDOW_HEIGHT = 400.0
 private const val PREFILLED_PASSWORD = "hunter2"
+private const val PASSWORD_ROLE = "password text"
+private const val PASSWORD_FIELD_NAME = "Password"
+private const val MASKED_VALUE = "***"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
 private const val SAMPLE_WINDOW_TITLE = "cdb sample"
 private const val MISSPELLED_WINDOW_TITLE = "cdb sampel"
@@ -57,6 +60,18 @@ class DumpTest {
         val values = dumpNodes(sample, cdbHome).mapNotNull { node -> node.value }
 
         assertFalse(values.any { value -> value.contains(PREFILLED_PASSWORD) }, "Values in the dump: $values")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `shows the password field with a masked value`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val passwordField = dumpNodes(sample, cdbHome).single { node -> node.role == PASSWORD_ROLE }
+
+        assertEquals(PASSWORD_FIELD_NAME, passwordField.name)
+        assertEquals(MASKED_VALUE, passwordField.value)
     }
 
     @ParameterizedTest
