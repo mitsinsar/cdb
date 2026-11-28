@@ -86,7 +86,7 @@ internal class AccessibleTreeWalker(
         windowOrigin: Point,
     ): Bounds {
         val component = context.accessibleComponent ?: return emptyBounds
-        val location = component.locationOnScreen ?: return emptyBounds
+        val location = readLocationOnScreen(component::getLocationOnScreen) ?: return emptyBounds
         val size = component.size ?: return emptyBounds
         return Bounds(
             x = (location.x - windowOrigin.x).toDouble(),

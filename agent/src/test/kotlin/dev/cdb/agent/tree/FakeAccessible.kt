@@ -2,11 +2,13 @@ package dev.cdb.agent.tree
 
 import java.util.Locale
 import javax.accessibility.Accessible
+import javax.accessibility.AccessibleComponent
 import javax.accessibility.AccessibleContext
 import javax.accessibility.AccessibleRole
 import javax.accessibility.AccessibleStateSet
 
 internal class FakeAccessible(
+    private val component: AccessibleComponent? = null,
     private val readChildren: (FakeAccessible) -> List<Accessible>,
 ) : Accessible {
     private val context = FakeContext()
@@ -25,5 +27,7 @@ internal class FakeAccessible(
         override fun getAccessibleChild(index: Int): Accessible = readChildren(this@FakeAccessible)[index]
 
         override fun getLocale(): Locale = Locale.ENGLISH
+
+        override fun getAccessibleComponent(): AccessibleComponent? = component
     }
 }

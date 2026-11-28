@@ -2,8 +2,6 @@ package dev.cdb.agent.tree
 
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.tree.WindowTree
-import java.awt.IllegalComponentStateException
-import java.awt.Point
 import java.awt.Window
 import javax.accessibility.Accessible
 
@@ -36,15 +34,8 @@ internal class AccessibilityTreeReader(
         window: IndexedValue<Window>,
         walker: AccessibleTreeWalker,
     ): WindowTree? {
-        val windowOrigin = locationOnScreenOf(window.value) ?: return null
+        val windowOrigin = readLocationOnScreen(window.value::getLocationOnScreen) ?: return null
         val root = walker.walk(WalkTarget(window.value, window.index, windowOrigin)) ?: return null
         return WindowTree(window.index, titleOf(window.value), root)
     }
-
-    private fun locationOnScreenOf(window: Window): Point? =
-        try {
-            window.locationOnScreen
-        } catch (ignoredHiddenWindow: IllegalComponentStateException) {
-            null
-        }
 }

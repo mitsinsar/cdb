@@ -5,9 +5,12 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
+import java.awt.IllegalComponentStateException
 import java.awt.Point
+import java.lang.reflect.Proxy
 import java.util.concurrent.TimeUnit
 import javax.accessibility.Accessible
+import javax.accessibility.AccessibleComponent
 
 private const val TEST_TIMEOUT_SECONDS = 10L
 private const val WALK_TIMEOUT_MS = 1_000L
@@ -43,6 +46,22 @@ class AccessibleTreeWalkerTest {
 
         assertTrue(countNodes(root) < MAX_TREE_NODES, "Nodes read: ${countNodes(root)}")
     }
+
+    @Test
+    fun `keeps a node whose screen location cannot be read`() {
+        val leaf = FakeAccessible { emptyList() }
+        val root = FakeAccessible(componentWithoutLocation()) { listOf(leaf) }
+
+        val node = walk(root, frozenClock())
+
+        assertEquals(2, countNodes(node))
+    }
+
+    private fun componentWithoutLocation(): AccessibleComponent =
+        Proxy.newProxyInstance(javaClass.classLoader, arrayOf(AccessibleComponent::class.java)) { _, method, _ ->
+            if (method.name == "getLocationOnScreen") throw IllegalComponentStateException("not showing")
+            null
+        } as AccessibleComponent
 
     private fun walk(
         root: Accessible,
