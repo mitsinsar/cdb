@@ -10,7 +10,6 @@ import java.util.concurrent.TimeUnit
 
 const val STARTUP_TIMEOUT_MS = 30_000L
 private const val EXIT_TIMEOUT_MS = 10_000L
-private const val POLL_INTERVAL_MS = 50L
 private const val STDERR_TAIL_LINES = 40
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 private const val STDERR_FILE_NAME = "sample-app.stderr"
@@ -56,13 +55,9 @@ class SampleAppProcess private constructor(
             cdbHome: Path,
         ): PortFile? {
             val appDirectory = AppDirectory(cdbHome, ::isProcessAlive)
-            val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(STARTUP_TIMEOUT_MS)
-            while (process.isAlive && System.nanoTime() < deadline) {
-                val portFile = appDirectory.readLiveApps().firstOrNull { app -> app.pid == process.pid() }
-                if (portFile != null) return portFile
-                Thread.sleep(POLL_INTERVAL_MS)
+            return awaitValue(STARTUP_TIMEOUT_MS, keepWaiting = process::isAlive) {
+                appDirectory.readLiveApps().firstOrNull { app -> app.pid == process.pid() }
             }
-            return null
         }
 
         private fun stop(process: Process) {

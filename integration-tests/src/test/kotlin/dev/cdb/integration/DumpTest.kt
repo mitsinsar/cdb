@@ -13,14 +13,12 @@ import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
-import java.util.concurrent.TimeUnit
 
 private const val SAMPLE_WINDOW_WIDTH = 600.0
 private const val SAMPLE_WINDOW_HEIGHT = 400.0
 private const val PREFILLED_PASSWORD = "hunter2"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
 private const val COMPOSED_CONTENT_NAME = "Count: 0"
-private const val POLL_INTERVAL_MS = 50L
 
 class DumpTest {
     @ParameterizedTest
@@ -77,14 +75,20 @@ class DumpTest {
     ): List<UiNode> = SampleAppProcess.start(sample, cdbHome).use(::awaitComposedNodes)
 
     private fun awaitComposedNodes(app: SampleAppProcess): List<UiNode> {
-        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(STARTUP_TIMEOUT_MS)
-        while (System.nanoTime() < deadline) {
-            val nodes = dumpWindows(app).flatMap { window -> flatten(window.root) }
-            if (nodes.any { node -> node.name == COMPOSED_CONTENT_NAME }) return nodes
-            Thread.sleep(POLL_INTERVAL_MS)
-        }
-        error("The sample window showed no \"$COMPOSED_CONTENT_NAME\" within $STARTUP_TIMEOUT_MS ms")
+        val nodes =
+            awaitValue(STARTUP_TIMEOUT_MS) {
+                dumpWindows(app).flatMap { window -> flatten(window.root) }.takeIf(::hasComposedContent)
+            }
+        return checkNotNull(
+            nodes,
+        ) { "The sample window showed no \"$COMPOSED_CONTENT_NAME\" within $STARTUP_TIMEOUT_MS ms" }
     }
+
+    private fun hasComposedContent(nodes: List<UiNode>): Boolean =
+        nodes.any { node ->
+            node.name ==
+                COMPOSED_CONTENT_NAME
+        }
 
     private fun dumpWindows(app: SampleAppProcess): List<WindowTree> {
         val result = app.client.send(Command.Dump(window = null))
