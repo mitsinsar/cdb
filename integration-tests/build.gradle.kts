@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
-val sampleAppNames = listOf("newest")
+val sampleAppNames = listOf("floor", "newest")
 val sampleAppsDirectory = rootProject.layout.projectDirectory.dir("sample-apps")
 val sampleInstallPath = "build/install/sample-app/lib"
 val composeVersionProperty = "composeVersion"

@@ -55,9 +55,9 @@ private class ConfigEntry(
 
 // Compose internal API: androidx.compose.ui.platform.a11y.ComposeAccessible is Kotlin-internal, so it is reached by
 // reflection: ComposeAccessible.getSemanticsConfig(), then SemanticsConfiguration.contains/get with the public
-// SemanticsProperties.TestTag key. Checked against Compose Desktop 1.12.2. Reflection by name also keeps the agent's
-// relocated Kotlin types out of every call. Any exception or LinkageError means "no tag", never an error in the
-// tree walk.
+// SemanticsProperties.TestTag key. Checked against Compose Desktop 1.11.0 and 1.12.2. Reflection by name also keeps
+// the agent's relocated Kotlin types out of every call. Any exception or LinkageError means "no tag", never an error
+// in the tree walk.
 private object ComposeSemantics {
     fun resolve(composeAccessibleClass: Class<*>): SemanticsLookup {
         val semantics = nullOnFailure { lookUp(composeAccessibleClass) } ?: return SemanticsLookup.Unavailable
