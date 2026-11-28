@@ -1,0 +1,150 @@
+package dev.cdb.cli.screenshot
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.CaptureMethod
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.Assertions.assertArrayEquals
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Base64
+
+private val pngBytes = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+
+class ScreenshotCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    @TempDir
+    lateinit var outputFolder: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+
+    @Test
+    fun `writes the decoded png and prints its absolute path`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png")
+
+        val result = run(listOf("screenshot", "-o", output.toString())) { answered(screenshotOf(pngBytes)) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals(output.toAbsolutePath().normalize().toString() + "\n", result.stdout)
+        assertArrayEquals(pngBytes, Files.readAllBytes(output))
+        assertEquals("", result.stderr)
+    }
+
+    @Test
+    fun `overwrites an existing file`() {
+        writePortFile(home, notes)
+        val output = Files.write(outputFolder.resolve("shot.png"), byteArrayOf(1, 2, 3))
+
+        run(listOf("screenshot", "-o", output.toString())) { answered(screenshotOf(pngBytes)) }
+
+        assertArrayEquals(pngBytes, Files.readAllBytes(output))
+    }
+
+    @Test
+    fun `sends the window to capture`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val output = outputFolder.resolve("shot.png").toString()
+
+        run(listOf("screenshot", "-o", output, "-w", "Main")) { command ->
+            answered(screenshotOf(pngBytes)).also { sent.add(command) }
+        }
+
+        assertEquals(listOf(Command.Screenshot(WindowSelector.ByTitle("Main"))), sent)
+    }
+
+    @Test
+    fun `prints json without the image when json is asked`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png")
+        val screenshot = screenshotOf(pngBytes)
+
+        val result = run(listOf("screenshot", "--json", "-o", output.toString())) { answered(screenshot) }
+
+        val absolute = output.toAbsolutePath().normalize()
+        assertEquals(savedScreenshotJson(absolute, screenshot) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `warns on stderr when the screen was captured`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png").toString()
+        val screenshot = screenshotOf(pngBytes, CaptureMethod.SCREEN_CAPTURE)
+
+        val result = run(listOf("screenshot", "-o", output)) { answered(screenshot) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertTrue(result.stderr.contains("Screen Recording"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two without asking the app when the output folder does not exist`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val output = outputFolder.resolve("missing").resolve("shot.png").toString()
+
+        val result =
+            run(listOf("screenshot", "-o", output)) { command ->
+                answered(screenshotOf(pngBytes)).also { sent.add(command) }
+            }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("does not exist"), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    @Test
+    fun `exits two naming the path when the file cannot be written`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("screenshot", "-o", outputFolder.toString())) { answered(screenshotOf(pngBytes)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals("", result.stdout)
+        assertTrue(result.stderr.startsWith("Could not write the screenshot to $outputFolder"), result.stderr)
+    }
+
+    @Test
+    fun `exits four when the image is not valid base64`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png")
+        val broken = screenshotOf(pngBytes).copy(pngBase64 = "not base64!")
+
+        val result = run(listOf("screenshot", "-o", output.toString())) { answered(broken) }
+
+        assertEquals(ExitCode.AGENT_ERROR.value, result.statusCode)
+        assertEquals(false, Files.exists(output))
+    }
+
+    private fun screenshotOf(
+        png: ByteArray,
+        method: CaptureMethod = CaptureMethod.SKIKO_SNAPSHOT,
+    ) = CommandResult.ScreenshotResult(Base64.getEncoder().encodeToString(png), 800, 600, 2.0, method)
+
+    private fun run(
+        arguments: List<String>,
+        send: (Command) -> ClientResult,
+    ) = CdbCommand()
+        .subcommands(ScreenshotCommand(CommandRunner(AppDirectory(home) { true }) { _, command -> send(command) }))
+        .let { command -> command.test(arguments) { argv -> command.parseWithExitCodes(argv) } }
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+}

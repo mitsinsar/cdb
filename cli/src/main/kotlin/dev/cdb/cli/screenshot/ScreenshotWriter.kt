@@ -1,0 +1,40 @@
+package dev.cdb.cli.screenshot
+
+import java.io.IOException
+import java.nio.file.FileSystemException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Base64
+
+internal fun decodePng(pngBase64: String): ByteArray? =
+    try {
+        Base64.getDecoder().decode(pngBase64)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+internal fun writePng(
+    png: ByteArray,
+    path: Path,
+): PngWrite {
+    val absolutePath = path.toAbsolutePath().normalize()
+    return try {
+        Files.write(absolutePath, png)
+        PngWrite.Written(absolutePath)
+    } catch (error: IOException) {
+        PngWrite.Failed(reasonOf(error))
+    }
+}
+
+internal fun isInExistingFolder(path: Path): Boolean {
+    val folder = folderOf(path) ?: return true
+    return Files.isDirectory(folder)
+}
+
+internal fun folderOf(path: Path): Path? = path.toAbsolutePath().normalize().parent
+
+private fun reasonOf(error: IOException): String =
+    when (error) {
+        is FileSystemException -> error.reason ?: error.javaClass.simpleName
+        else -> error.message ?: error.javaClass.simpleName
+    }

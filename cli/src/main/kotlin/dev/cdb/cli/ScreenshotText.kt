@@ -1,0 +1,24 @@
+package dev.cdb.cli
+
+import java.nio.file.Path
+
+internal object ScreenshotText {
+    const val HELP = "Save a screenshot of the app's window as a PNG."
+    const val EXAMPLE = "Example: cdb screenshot -o shot.png"
+    const val OUTPUT_OPTION_HELP = "File to write the PNG to. An existing file is overwritten."
+    const val DEFAULT_OUTPUT_FILE = "cdb-screenshot.png"
+    const val SCREEN_CAPTURED =
+        "Warning: the window could not draw itself to an image, so this is a capture of the screen. " +
+            "It shows whatever covers the window, and on macOS needs Screen Recording permission."
+
+    fun missingFolder(folder: Path): String =
+        "The folder $folder does not exist. Create it, or pick another path with -o."
+
+    fun unwritable(
+        path: Path,
+        reason: String,
+    ): String = "Could not write the screenshot to $path: $reason"
+
+    fun invalidImage(appLabel: String): String =
+        "$appLabel sent a screenshot that is not valid base64. Check that cdb and the agent are the same version."
+}

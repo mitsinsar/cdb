@@ -10,6 +10,7 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.CdbHome
 import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
+import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.tap.TapCommand
 
 fun main(arguments: Array<String>) {
@@ -22,4 +23,5 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         DevicesCommand(directory, ::probeApp),
         DumpCommand(CommandRunner(directory, ::sendOnce)),
         TapCommand(CommandRunner(directory, ::sendOnce)),
+        ScreenshotCommand(CommandRunner(directory, ::sendOnce)),
     )
