@@ -93,4 +93,25 @@ class RequestCodecTest {
 
         assertTrue("JSON" in reason, reason)
     }
+
+    @Test
+    fun `decodes the envelope when the command is unknown`() {
+        val envelope = RequestCodec.decodeEnvelope("""{"id":3,"token":"t","protocolVersion":2,"command":"fly"}""")
+
+        assertEquals(DecodeResult.Decoded(RequestEnvelope(id = 3, token = "t", protocolVersion = 2)), envelope)
+    }
+
+    @Test
+    fun `decodes the command apart from the envelope`() {
+        val command = RequestCodec.decodeCommand(RequestCodec.encode(request(Command.Dump(WindowSelector.ByIndex(0)))))
+
+        assertEquals(DecodeResult.Decoded(Command.Dump(WindowSelector.ByIndex(0))), command)
+    }
+
+    @Test
+    fun `rejects an envelope without a protocol version`() {
+        val envelope = RequestCodec.decodeEnvelope("""{"id":3,"token":"t","command":"info"}""")
+
+        assertTrue(envelope is DecodeResult.Rejected)
+    }
 }
