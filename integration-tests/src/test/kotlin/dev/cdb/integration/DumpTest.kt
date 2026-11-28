@@ -113,7 +113,7 @@ class DumpTest {
     private fun awaitComposedNodes(app: SampleAppProcess): List<UiNode> {
         val nodes =
             awaitValue(STARTUP_TIMEOUT_MS) {
-                dumpWindows(app).flatMap { window -> flatten(window.root) }.takeIf(::hasComposedContent)
+                dumpWindows(app).flatMap { window -> flattenNodes(window.root) }.takeIf(::hasComposedContent)
             }
         return checkNotNull(
             nodes,
@@ -133,6 +133,4 @@ class DumpTest {
         checkNotNull(tree) { "Expected a tree from dump, got $result" }
         return tree.windows
     }
-
-    private fun flatten(node: UiNode): List<UiNode> = listOf(node) + node.children.flatMap(::flatten)
 }
