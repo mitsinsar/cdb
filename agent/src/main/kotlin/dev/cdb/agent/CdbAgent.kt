@@ -1,0 +1,9 @@
+package dev.cdb.agent
+
+object CdbAgent {
+    @JvmStatic
+    fun premain(ignored: String?) = AgentStarter.start(AgentConfig::fromSystemProperties)
+
+    @JvmStatic
+    fun agentmain(ignored: String?) = AgentStarter.start(AgentConfig::fromSystemProperties)
+}

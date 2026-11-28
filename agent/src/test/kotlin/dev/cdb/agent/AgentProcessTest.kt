@@ -1,0 +1,110 @@
+package dev.cdb.agent
+
+import dev.cdb.agent.server.MAX_REQUEST_BYTES
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.response.Response.Outcome
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
+
+private const val ALIVE_CHECKS = 3
+private const val ALIVE_CHECK_INTERVAL_MS = 200L
+
+class AgentProcessTest {
+    private val expectedInfo = CommandResult.InfoResult(System.getProperty("cdb.agentVersion"), windowCount = 0)
+
+    @Test
+    fun `writes a port file and answers info when loaded`(
+        @TempDir workDirectory: Path,
+    ) {
+        startHost(workDirectory).use { host ->
+            val response = AgentConnection(host.awaitPortFile()).use { connection -> connection.sendInfo(id = 1) }
+
+            assertEquals(Response(1, Outcome.Success(expectedInfo)), response)
+        }
+    }
+
+    @Test
+    fun `deletes the port file when the app exits`(
+        @TempDir workDirectory: Path,
+    ) {
+        startHost(workDirectory).use { host ->
+            host.awaitPortFile()
+
+            val hasExited = host.stop()
+
+            assertTrue(hasExited)
+            assertFalse(Files.exists(host.portFilePath))
+        }
+    }
+
+    @Test
+    fun `keeps serving after a garbage line and an oversized line`(
+        @TempDir workDirectory: Path,
+    ) {
+        startHost(workDirectory).use { host ->
+            val portFile = host.awaitPortFile()
+            val garbageConnection = AgentConnection(portFile)
+            val oversizedConnection = AgentConnection(portFile)
+
+            garbageConnection.sendBytes("garbage\n")
+            val garbageResponse = garbageConnection.readResponse()
+            val sameConnectionResponse = garbageConnection.sendInfo(id = 2)
+            oversizedConnection.sendBytes("x".repeat(MAX_REQUEST_BYTES + 1))
+            val oversizedResponse = oversizedConnection.readResponse()
+            val isOversizedClosed = oversizedConnection.isClosedByAgent()
+            val freshResponse = AgentConnection(portFile).use { connection -> connection.sendInfo(id = 3) }
+
+            assertInstanceOf(AgentError.BadRequest::class.java, (garbageResponse.outcome as Outcome.Failure).error)
+            assertEquals(Response(2, Outcome.Success(expectedInfo)), sameConnectionResponse)
+            assertInstanceOf(AgentError.BadRequest::class.java, (oversizedResponse.outcome as Outcome.Failure).error)
+            assertTrue(isOversizedClosed)
+            assertEquals(Response(3, Outcome.Success(expectedInfo)), freshResponse)
+            garbageConnection.close()
+            oversizedConnection.close()
+        }
+    }
+
+    @Test
+    fun `closes the connection after a request with the wrong token`(
+        @TempDir workDirectory: Path,
+    ) {
+        startHost(workDirectory).use { host ->
+            AgentConnection(host.awaitPortFile().copy(token = "wrong-token")).use { connection ->
+                val response = connection.sendInfo(id = 4)
+                val isClosed = connection.isClosedByAgent()
+
+                assertEquals(Response(4, Outcome.Failure(AgentError.Unauthorized)), response)
+                assertTrue(isClosed)
+            }
+        }
+    }
+
+    @Test
+    fun `keeps the app running when cdb home is not writable`(
+        @TempDir workDirectory: Path,
+    ) {
+        val readOnlyHome = Files.createDirectory(workDirectory.resolve("read-only-home"))
+        Files.setPosixFilePermissions(readOnlyHome, PosixFilePermissions.fromString("r-x------"))
+
+        HostProcess.start(readOnlyHome, workDirectory.resolve("stderr.txt")).use { host ->
+            val hasReported = host.awaitStderrContaining("cdb:")
+            val aliveChecks = List(ALIVE_CHECKS) { host.awaitAliveFor(ALIVE_CHECK_INTERVAL_MS) }
+
+            assertTrue(hasReported)
+            assertEquals(List(ALIVE_CHECKS) { true }, aliveChecks)
+            assertFalse(Files.exists(host.portFilePath))
+        }
+    }
+
+    private fun startHost(workDirectory: Path): HostProcess =
+        HostProcess.start(Files.createDirectory(workDirectory.resolve("cdb-home")), workDirectory.resolve("stderr.txt"))
+}

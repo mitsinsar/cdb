@@ -1,0 +1,22 @@
+package dev.cdb.agent
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import java.util.zip.ZipFile
+
+class AgentJarContentsTest {
+    @Test
+    fun `ships no class outside dev cdb`() {
+        val classesOutsideCdb =
+            ZipFile(System.getProperty("cdb.agentJar")).use { jar ->
+                jar
+                    .entries()
+                    .asSequence()
+                    .map { entry -> entry.name }
+                    .filter { name -> name.endsWith(".class") && !name.startsWith("dev/cdb/") }
+                    .toList()
+            }
+
+        assertEquals(emptyList<String>(), classesOutsideCdb)
+    }
+}

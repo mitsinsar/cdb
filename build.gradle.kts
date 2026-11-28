@@ -3,13 +3,18 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.shadow) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
 }
 
 val javaToolchainVersion = 21
 val java11Release = 11
-val java11Modules = setOf("protocol")
+val java11Modules = setOf("protocol", "agent")
+
+allprojects {
+    version = "0.1.0-SNAPSHOT"
+}
 
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
