@@ -1,0 +1,20 @@
+complexity:
+  LongMethod:
+    threshold: 40
+  LongParameterList:
+    functionThreshold: 4
+    constructorThreshold: 4
+  NestedBlockDepth:
+    threshold: 3
+
+naming:
+  VariableMinLength:
+    minimumVariableNameLength: 2
+  FunctionMinLength:
+    minimumFunctionNameLength: 2
+
+style:
+  MagicNumber:
+    ignoreNamedArgument: true
+  ForbiddenComment:
+    values: ['TODO:', 'FIXME:', 'STOPSHIP:']
