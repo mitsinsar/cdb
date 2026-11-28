@@ -1,0 +1,103 @@
+package dev.cdb.sample
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.Button
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
+import androidx.compose.material.Text
+import androidx.compose.material.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+
+private const val WINDOW_TITLE = "cdb sample"
+private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
+private const val PREFILLED_PASSWORD = "hunter2"
+private val windowSize = DpSize(600.dp, 400.dp)
+private val iconPainter = ColorPainter(Color.DarkGray)
+
+fun main() {
+    val isHidden = System.getProperty(HIDDEN_PROPERTY).toBoolean()
+    application {
+        Window(
+            onCloseRequest = ::exitApplication,
+            state = rememberWindowState(size = windowSize),
+            visible = !isHidden,
+            title = WINDOW_TITLE,
+            resizable = false,
+        ) {
+            SampleContent()
+        }
+    }
+}
+
+@Composable
+private fun SampleContent() {
+    Box(Modifier.fillMaxSize()) {
+        Column {
+            Counter()
+            SearchField()
+            IconButton(onClick = {}) {
+                Icon(iconPainter, contentDescription = "Settings")
+            }
+            Icon(iconPainter, contentDescription = null, modifier = Modifier.testTag("logo"))
+            Box(Modifier.size(40.dp).clickable {})
+            PasswordField()
+        }
+        RedSquare()
+    }
+}
+
+@Composable
+private fun Counter() {
+    var count by remember { mutableStateOf(0) }
+    Button(onClick = { count += 1 }) {
+        Text("Increment")
+    }
+    Text("Count: $count")
+}
+
+@Composable
+private fun SearchField() {
+    var query by remember { mutableStateOf("") }
+    TextField(value = query, onValueChange = { query = it }, label = { Text("Search") })
+}
+
+@Composable
+private fun PasswordField() {
+    var password by remember { mutableStateOf(PREFILLED_PASSWORD) }
+    TextField(
+        value = password,
+        onValueChange = { password = it },
+        label = { Text("Password") },
+        visualTransformation = PasswordVisualTransformation(),
+    )
+}
+
+@Composable
+private fun RedSquare() {
+    Box(
+        Modifier
+            .offset(400.dp, 250.dp)
+            .size(100.dp)
+            .background(Color(0xFFFF0000)),
+    )
+}

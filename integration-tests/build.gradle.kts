@@ -1,0 +1,70 @@
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+val sampleAppNames = listOf("newest")
+val sampleAppsDirectory = rootProject.layout.projectDirectory.dir("sample-apps")
+val sampleInstallPath = "build/install/sample-app/lib"
+val composeVersionProperty = "composeVersion"
+
+val agentJar =
+    configurations.create("agentJar") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
+dependencies {
+    testImplementation(project(":cli"))
+    testImplementation(project(":protocol"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    agentJar(project(path = ":agent", configuration = "shadowRuntimeElements"))
+}
+
+fun composeVersionOf(sampleName: String): String {
+    val properties = Properties()
+    sampleAppsDirectory
+        .file("$sampleName/gradle.properties")
+        .asFile
+        .reader()
+        .use(properties::load)
+    return properties.getProperty(composeVersionProperty)
+}
+
+val installSampleApps =
+    sampleAppNames.map { sampleName ->
+        tasks.register<Exec>("installSampleApp${sampleName.replaceFirstChar(Char::uppercase)}") {
+            val sampleDirectory = sampleAppsDirectory.dir(sampleName)
+            inputs.dir(sampleAppsDirectory.dir("shared-src"))
+            inputs.files(sampleDirectory.file("settings.gradle.kts"), sampleDirectory.file("build.gradle.kts"))
+            inputs.file(sampleDirectory.file("gradle.properties"))
+            outputs.dir(sampleDirectory.dir(sampleInstallPath))
+            workingDir(rootProject.layout.projectDirectory)
+            commandLine("./gradlew", "--quiet", "-p", sampleDirectory.asFile.absolutePath, "installDist")
+        }
+    }
+
+fun installedJarsOf(sampleName: String): List<File> {
+    val libDirectory = sampleAppsDirectory.dir("$sampleName/$sampleInstallPath").asFile
+    val jars = libDirectory.listFiles().orEmpty().filter { file -> file.extension == "jar" }
+    return jars.sortedBy { jar -> jar.name }
+}
+
+fun sampleAppEntry(sampleName: String): String {
+    val classpath = installedJarsOf(sampleName).joinToString(File.pathSeparator) { jar -> jar.absolutePath }
+    return "${composeVersionOf(sampleName)}=$classpath"
+}
+
+tasks.test {
+    useJUnitPlatform()
+    inputs.files(agentJar)
+    installSampleApps.forEach { installTask -> inputs.files(installTask) }
+    jvmArgumentProviders.add {
+        listOf(
+            "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
+            "-Dcdb.sampleApps=${sampleAppNames.joinToString(",", transform = ::sampleAppEntry)}",
+        )
+    }
+}

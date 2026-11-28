@@ -9,7 +9,7 @@ plugins {
 }
 
 val javaToolchainVersion = 21
-val javaReleaseByModule = mapOf("protocol" to 11, "agent" to 11, "cli" to 17)
+val javaReleaseByModule = mapOf("protocol" to 11, "agent" to 11, "cli" to 17, "integration-tests" to 17)
 
 allprojects {
     version = "0.1.0-SNAPSHOT"
