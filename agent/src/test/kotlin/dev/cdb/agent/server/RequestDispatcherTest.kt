@@ -75,7 +75,7 @@ class RequestDispatcherTest {
         val failed = failingDispatcher.dispatch(infoLine(id = 4))
         val next = failingDispatcher.dispatch(infoLine(id = 5))
 
-        assertEquals(Response(4, Outcome.Failure(AgentError.Internal("boom"))), failed)
+        assertEquals(Response(4, Outcome.Failure(AgentError.Internal("java.lang.IllegalStateException: boom"))), failed)
         assertEquals(Response(5, infoResult), next)
     }
 

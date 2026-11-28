@@ -1,5 +1,6 @@
 package dev.cdb.agent.server
 
+import dev.cdb.agent.internalErrorOf
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.request.Command
@@ -46,7 +47,7 @@ internal class RequestDispatcher(
     private fun handle(command: Command): Outcome {
         val handler = handlers[command::class] ?: return badRequest(unsupportedMessage(command))
         return runCatching { handler.handle(command) }
-            .getOrElse { error -> Outcome.Failure(AgentError.Internal(error.message ?: error.toString())) }
+            .getOrElse { error -> Outcome.Failure(internalErrorOf(error)) }
     }
 
     private fun unsupportedMessage(command: Command): String =
