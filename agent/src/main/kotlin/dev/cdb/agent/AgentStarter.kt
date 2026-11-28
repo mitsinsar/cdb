@@ -4,6 +4,8 @@ import dev.cdb.agent.discovery.PortFileWriter
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.info.InfoCommand
+import dev.cdb.agent.input.ClickSender
+import dev.cdb.agent.input.TapCommand
 import dev.cdb.agent.server.AgentServer
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.server.ConnectionHandler
@@ -16,6 +18,7 @@ import dev.cdb.agent.tree.WalkLimits
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
+import java.awt.Toolkit
 import java.time.Instant
 import kotlin.reflect.KClass
 
@@ -42,9 +45,11 @@ internal object AgentStarter {
     private fun commandHandlers(config: AgentConfig): Map<KClass<out Command>, CommandHandler> {
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS)
         val treeReader = AccessibilityTreeReader(TestTagReader { null }, WalkLimits(EDT_TIMEOUT_MS, System::nanoTime))
+        val clickSender = ClickSender { Toolkit.getDefaultToolkit().systemEventQueue }
         return mapOf(
             Command.Info::class to InfoCommand(config.agentVersion, edtRunner),
             Command.Dump::class to DumpCommand(edtRunner, treeReader),
+            Command.Tap::class to TapCommand(edtRunner, treeReader, clickSender),
         )
     }
 

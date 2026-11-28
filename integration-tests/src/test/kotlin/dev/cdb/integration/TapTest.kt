@@ -1,0 +1,111 @@
+package dev.cdb.integration
+
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.UiNode
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.MethodSource
+import java.nio.file.Path
+
+private const val BUTTON_NAME = "Increment"
+private const val MISSPELLED_BUTTON_NAME = "Incremnt"
+private const val COUNT_BEFORE_TAP = "Count: 0"
+private const val COUNT_AFTER_TAP = "Count: 1"
+private const val COUNTER_TIMEOUT_MS = 10_000L
+
+class TapTest {
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `increments the counter when the button is tapped`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val hasCounted =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, COUNT_BEFORE_TAP)
+                app.client.send(tapByText(BUTTON_NAME))
+                awaitCount(app)
+            }
+
+        assertTrue(hasCounted, "No \"$COUNT_AFTER_TAP\" within $COUNTER_TIMEOUT_MS ms of tapping $BUTTON_NAME")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `taps window coordinates`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val hasCounted =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                val buttonCenter = awaitNamedNode(app, BUTTON_NAME).bounds.center
+                app.client.send(Command.Tap(TapTarget.At(buttonCenter.x, buttonCenter.y), window = null))
+                awaitCount(app)
+            }
+
+        assertTrue(hasCounted, "No \"$COUNT_AFTER_TAP\" within $COUNTER_TIMEOUT_MS ms of tapping the button centre")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `reports closest matches when no element has the text`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, BUTTON_NAME)
+                app.client.send(tapByText(MISSPELLED_BUTTON_NAME))
+            }
+
+        val closest = ((failureOf(result) as? AgentError.NotFound)?.closest).orEmpty()
+        assertTrue(closest.contains(BUTTON_NAME), "Expected NotFound containing $BUTTON_NAME, got $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers with the tapped node`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, BUTTON_NAME)
+                app.client.send(tapByText(BUTTON_NAME))
+            }
+
+        val tapped = (result as? ClientResult.Answered)?.outcome as? Response.Outcome.Success
+        assertEquals(BUTTON_NAME, (tapped?.result as? CommandResult.Tapped)?.node?.name, "Result: $result")
+    }
+
+    private fun tapByText(text: String): Command.Tap =
+        Command.Tap(TapTarget.ByText(text, TextMatch.EXACT, index = null), window = null)
+
+    private fun awaitNamedNode(
+        app: SampleAppProcess,
+        name: String,
+    ): UiNode {
+        val node = awaitValue(STARTUP_TIMEOUT_MS) { dumpNodes(app).firstOrNull { node -> node.name == name } }
+        return checkNotNull(node) { "The sample window showed no \"$name\" within $STARTUP_TIMEOUT_MS ms" }
+    }
+
+    private fun awaitCount(app: SampleAppProcess): Boolean =
+        awaitCondition(COUNTER_TIMEOUT_MS) { dumpNodes(app).any { node -> node.name == COUNT_AFTER_TAP } }
+
+    private fun dumpNodes(app: SampleAppProcess): List<UiNode> {
+        val outcome = (app.client.send(Command.Dump(window = null)) as? ClientResult.Answered)?.outcome
+        val tree = (outcome as? Response.Outcome.Success)?.result as? CommandResult.TreeResult
+        return tree?.windows.orEmpty().flatMap { window -> flattenNodes(window.root) }
+    }
+
+    private fun failureOf(result: ClientResult): AgentError? =
+        ((result as? ClientResult.Answered)?.outcome as? Response.Outcome.Failure)?.error
+}

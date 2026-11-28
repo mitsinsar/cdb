@@ -18,6 +18,9 @@ internal sealed interface WindowSelection {
 internal fun indexShowingWindows(windows: List<Window>): List<IndexedValue<Window>> =
     windows.filter { window -> window.isShowing }.withIndex().toList()
 
+internal fun findShowingWindow(index: Int): Window? =
+    indexShowingWindows(Window.getWindows().toList()).firstOrNull { window -> window.index == index }?.value
+
 internal fun selectWindows(
     windows: List<IndexedValue<Window>>,
     selector: WindowSelector?,
