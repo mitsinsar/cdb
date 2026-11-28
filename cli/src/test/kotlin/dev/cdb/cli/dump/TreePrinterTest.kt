@@ -48,6 +48,25 @@ class TreePrinterTest {
     }
 
     @Test
+    fun `shows the description when it differs from the name`() {
+        val button = sampleNode(name = "Settings").copy(description = "Opens the settings")
+
+        val text = printTree(sampleTree(button))
+
+        val expected = "  push button \"Settings\" desc=\"Opens the settings\" 10,20 100.5x40 enabled showing"
+        assertEquals(expected, text.lines()[1])
+    }
+
+    @Test
+    fun `omits the description when it repeats the name`() {
+        val button = sampleNode(name = "Settings").copy(description = "Settings")
+
+        val text = printTree(sampleTree(button))
+
+        assertEquals("  push button \"Settings\" 10,20 100.5x40 enabled showing", text.lines()[1])
+    }
+
+    @Test
     fun `prints each window with its own header`() {
         val windows = listOf(WindowTree(0, "Main", sampleNode()), WindowTree(1, "Prefs", sampleNode()))
 
