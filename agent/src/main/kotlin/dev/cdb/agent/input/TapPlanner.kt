@@ -21,8 +21,11 @@ import dev.cdb.protocol.tree.WindowTree
 internal class TapPlanner(
     private val treeReader: TreeReader,
 ) {
-    fun planTap(tap: Command.Tap): TapPlan =
-        when (val windowRead = treeReader.readWindows(tap.window)) {
+    fun planTap(
+        tap: Command.Tap,
+        answerDeadlineNanos: Long,
+    ): TapPlan =
+        when (val windowRead = treeReader.readWindows(tap.window, answerDeadlineNanos)) {
             is WindowRead.Windows -> planIn(windowRead.windows, tap.target)
             is WindowRead.NoWindowMatches -> notFound(closestWindowTitles(windowRead.showingTitles, tap.window))
         }

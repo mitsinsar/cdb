@@ -7,10 +7,7 @@ import javax.accessibility.AccessibleContext
 
 internal const val MAX_TREE_NODES = 20_000
 
-internal data class WalkLimits(
-    val timeoutMs: Long,
-    val nanoTime: () -> Long,
-)
+internal const val ANSWER_MARGIN_MS = 500L
 
 internal class WalkBudget private constructor(
     private val deadlineNanos: Long,
@@ -27,9 +24,9 @@ internal class WalkBudget private constructor(
     }
 
     companion object {
-        fun start(limits: WalkLimits): WalkBudget {
-            val deadlineNanos = limits.nanoTime() + TimeUnit.MILLISECONDS.toNanos(limits.timeoutMs)
-            return WalkBudget(deadlineNanos, limits.nanoTime)
-        }
+        fun endingBefore(
+            answerDeadlineNanos: Long,
+            nanoTime: () -> Long,
+        ): WalkBudget = WalkBudget(answerDeadlineNanos - TimeUnit.MILLISECONDS.toNanos(ANSWER_MARGIN_MS), nanoTime)
     }
 }

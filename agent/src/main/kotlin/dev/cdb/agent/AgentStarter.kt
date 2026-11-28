@@ -15,7 +15,6 @@ import dev.cdb.agent.server.TokenGenerator
 import dev.cdb.agent.tree.AccessibilityTreeReader
 import dev.cdb.agent.tree.DumpCommand
 import dev.cdb.agent.tree.TestTagReader
-import dev.cdb.agent.tree.WalkLimits
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
@@ -45,7 +44,7 @@ internal object AgentStarter {
 
     private fun commandHandlers(config: AgentConfig): Map<KClass<out Command>, CommandHandler> {
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
-        val treeReader = AccessibilityTreeReader(TestTagReader { null }, WalkLimits(EDT_TIMEOUT_MS, System::nanoTime))
+        val treeReader = AccessibilityTreeReader(TestTagReader { null }, System::nanoTime)
         val clickSender = ClickSender { Toolkit.getDefaultToolkit().systemEventQueue }
         return mapOf(
             Command.Info::class to InfoCommand(config.agentVersion, edtRunner),

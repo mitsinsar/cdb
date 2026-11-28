@@ -6,7 +6,10 @@ import java.awt.Window
 import javax.accessibility.Accessible
 
 internal fun interface TreeReader {
-    fun readWindows(selector: WindowSelector?): WindowRead
+    fun readWindows(
+        selector: WindowSelector?,
+        answerDeadlineNanos: Long,
+    ): WindowRead
 }
 
 internal fun interface TestTagReader {
@@ -15,18 +18,24 @@ internal fun interface TestTagReader {
 
 internal class AccessibilityTreeReader(
     private val tagReader: TestTagReader,
-    private val walkLimits: WalkLimits,
+    private val nanoTime: () -> Long,
 ) : TreeReader {
-    override fun readWindows(selector: WindowSelector?): WindowRead {
+    override fun readWindows(
+        selector: WindowSelector?,
+        answerDeadlineNanos: Long,
+    ): WindowRead {
         val showingWindows = indexShowingWindows(Window.getWindows().toList())
         return when (val selection = selectWindows(showingWindows, selector)) {
-            is WindowSelection.Selected -> WindowRead.Windows(readSelected(selection.windows))
+            is WindowSelection.Selected -> WindowRead.Windows(readSelected(selection.windows, answerDeadlineNanos))
             is WindowSelection.NoMatch -> WindowRead.NoWindowMatches(selection.showingTitles)
         }
     }
 
-    private fun readSelected(windows: List<IndexedValue<Window>>): List<WindowTree> {
-        val walker = AccessibleTreeWalker(tagReader, WalkBudget.start(walkLimits))
+    private fun readSelected(
+        windows: List<IndexedValue<Window>>,
+        answerDeadlineNanos: Long,
+    ): List<WindowTree> {
+        val walker = AccessibleTreeWalker(tagReader, WalkBudget.endingBefore(answerDeadlineNanos, nanoTime))
         return windows.mapNotNull { window -> readWindow(window, walker) }
     }
 

@@ -67,7 +67,8 @@ class AccessibleTreeWalkerTest {
         root: Accessible,
         nanoTime: () -> Long,
     ): UiNode? {
-        val budget = WalkBudget.start(WalkLimits(WALK_TIMEOUT_MS, nanoTime))
+        val answerDeadlineNanos = nanoTime() + TimeUnit.MILLISECONDS.toNanos(WALK_TIMEOUT_MS)
+        val budget = WalkBudget.endingBefore(answerDeadlineNanos, nanoTime)
         val walker = AccessibleTreeWalker(TestTagReader { null }, budget)
         return walker.walk(WalkTarget(root, windowIndex = 0, windowOrigin = Point(0, 0)))
     }

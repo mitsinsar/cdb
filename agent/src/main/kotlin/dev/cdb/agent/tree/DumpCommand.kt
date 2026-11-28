@@ -16,9 +16,12 @@ internal class DumpCommand(
 ) : CommandHandler {
     override fun handle(command: Command): Outcome {
         val selector = (command as Command.Dump).window
-        return edtRunner.run { treeReader.readWindows(selector) }.toOutcome(edtRunner.timeoutMessage) { windowRead ->
-            answer(windowRead, selector)
-        }
+        return edtRunner
+            .run { run ->
+                treeReader.readWindows(selector, run.deadlineNanos)
+            }.toOutcome(edtRunner.timeoutMessage) { windowRead ->
+                answer(windowRead, selector)
+            }
     }
 
     private fun answer(

@@ -22,7 +22,7 @@ internal class TapCommand(
         tap: Command.Tap,
         run: EdtRun,
     ): Outcome =
-        when (val plan = tapPlanner.planTap(tap)) {
+        when (val plan = tapPlanner.planTap(tap, run.deadlineNanos)) {
             is TapPlan.Click -> performClick(plan, run)
             is TapPlan.Refused -> Outcome.Failure(plan.error)
         }
