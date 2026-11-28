@@ -6,9 +6,10 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
+import dev.cdb.cli.portFilePath
 import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.discovery.PortFile
-import dev.cdb.protocol.discovery.PortFileCodec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -27,7 +28,7 @@ class DevicesCommandTest {
 
     @Test
     fun `lists the apps that answer`() {
-        write(notes)
+        writePortFile(home, notes)
 
         val result = run(listOf("devices")) { portFile -> ProbeResult.Alive(known(portFile)) }
 
@@ -37,7 +38,7 @@ class DevicesCommandTest {
 
     @Test
     fun `lists devices as json when asked`() {
-        write(notes)
+        writePortFile(home, notes)
 
         val result = run(listOf("--json", "devices")) { portFile -> ProbeResult.Alive(known(portFile)) }
 
@@ -46,8 +47,8 @@ class DevicesCommandTest {
 
     @Test
     fun `removes an app that cannot be reached and lists the rest`() {
-        write(notes)
-        write(mail)
+        writePortFile(home, notes)
+        writePortFile(home, mail)
 
         val result =
             run(listOf("devices")) { portFile ->
@@ -55,18 +56,18 @@ class DevicesCommandTest {
             }
 
         assertEquals("Mail  pid 202  3 windows  v0.1.0\n", result.stdout)
-        assertFalse(Files.exists(portFilePath(notes)))
+        assertFalse(Files.exists(portFilePath(home, notes)))
     }
 
     @Test
     fun `keeps an app that answers with an error`() {
-        write(notes)
+        writePortFile(home, notes)
 
         val result =
             run(listOf("devices")) { portFile -> ProbeResult.Alive(LiveApp(portFile, AppInfo.Unknown)) }
 
         assertEquals("Notes  pid 101  ? windows  v0.1.0\n", result.stdout)
-        assertTrue(Files.exists(portFilePath(notes)))
+        assertTrue(Files.exists(portFilePath(home, notes)))
     }
 
     @Test
@@ -80,7 +81,7 @@ class DevicesCommandTest {
 
     @Test
     fun `lists devices as json when the flag follows the subcommand`() {
-        write(notes)
+        writePortFile(home, notes)
 
         val result = run(listOf("devices", "--json")) { portFile -> ProbeResult.Alive(known(portFile)) }
 
@@ -89,7 +90,7 @@ class DevicesCommandTest {
 
     @Test
     fun `accepts the app option after the subcommand`() {
-        write(notes)
+        writePortFile(home, notes)
 
         val result = run(listOf("devices", "-a", "Notes")) { portFile -> ProbeResult.Alive(known(portFile)) }
 
@@ -106,7 +107,7 @@ class DevicesCommandTest {
 
     @Test
     fun `keeps an app that did not answer and warns on stderr`() {
-        write(notes)
+        writePortFile(home, notes)
 
         val result =
             run(listOf("devices")) { portFile ->
@@ -115,12 +116,12 @@ class DevicesCommandTest {
 
         assertEquals("Notes  pid 101  ? windows  v0.1.0\n", result.stdout)
         assertTrue(result.stderr.contains("Notes (pid 101) did not answer: Read timed out"))
-        assertTrue(Files.exists(portFilePath(notes)))
+        assertTrue(Files.exists(portFilePath(home, notes)))
     }
 
     @Test
     fun `exits 3 and names the cdb home when the apps folder cannot be listed`() {
-        write(notes)
+        writePortFile(home, notes)
         val appsDirectory = home.resolve("apps")
         Files.setPosixFilePermissions(appsDirectory, emptySet())
 
@@ -137,11 +138,4 @@ class DevicesCommandTest {
     ) = CdbCommand().subcommands(DevicesCommand(AppDirectory(home) { true }, probe)).test(arguments)
 
     private fun known(portFile: PortFile) = LiveApp(portFile, AppInfo.Known(portFile.agentVersion, windowCount = 3))
-
-    private fun portFilePath(portFile: PortFile): Path = home.resolve("apps").resolve("${portFile.pid}.json")
-
-    private fun write(portFile: PortFile) {
-        Files.createDirectories(home.resolve("apps"))
-        Files.writeString(portFilePath(portFile), PortFileCodec.encode(portFile))
-    }
 }

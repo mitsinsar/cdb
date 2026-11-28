@@ -1,8 +1,9 @@
 package dev.cdb.cli.discovery
 
+import dev.cdb.cli.portFilePath
 import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.discovery.PortFile
-import dev.cdb.protocol.discovery.PortFileCodec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -20,8 +21,8 @@ class AppDirectoryTest {
 
     @Test
     fun `reads every port file whose process is alive in pid order`() {
-        write(mail)
-        write(notes)
+        writePortFile(home, mail)
+        writePortFile(home, notes)
 
         val apps = AppDirectory(home) { true }.readLiveApps()
 
@@ -30,8 +31,8 @@ class AppDirectoryTest {
 
     @Test
     fun `ignores port files whose process is gone`() {
-        write(notes)
-        write(mail)
+        writePortFile(home, notes)
+        writePortFile(home, mail)
 
         val apps = AppDirectory(home) { pid -> pid != notes.pid }.readLiveApps()
 
@@ -40,20 +41,20 @@ class AppDirectoryTest {
 
     @Test
     fun `deletes port files whose process is gone`() {
-        write(notes)
+        writePortFile(home, notes)
 
         AppDirectory(home) { false }.readLiveApps()
 
-        assertFalse(Files.exists(portFilePath(notes)))
+        assertFalse(Files.exists(portFilePath(home, notes)))
     }
 
     @Test
     fun `deletes the port file of a stale app`() {
-        write(notes)
+        writePortFile(home, notes)
 
         AppDirectory(home) { true }.removeStale(notes)
 
-        assertFalse(Files.exists(portFilePath(notes)))
+        assertFalse(Files.exists(portFilePath(home, notes)))
     }
 
     @Test
@@ -65,19 +66,12 @@ class AppDirectoryTest {
 
     @Test
     fun `ignores a port file that is not valid`() {
-        write(notes)
-        Files.writeString(portFilePath(mail), "not json")
+        writePortFile(home, notes)
+        Files.writeString(portFilePath(home, mail), "not json")
 
         val apps = AppDirectory(home) { true }.readLiveApps()
 
         assertEquals(listOf(notes), apps)
-        assertTrue(Files.exists(portFilePath(mail)))
-    }
-
-    private fun portFilePath(portFile: PortFile): Path = home.resolve("apps").resolve("${portFile.pid}.json")
-
-    private fun write(portFile: PortFile) {
-        Files.createDirectories(home.resolve("apps"))
-        Files.writeString(portFilePath(portFile), PortFileCodec.encode(portFile))
+        assertTrue(Files.exists(portFilePath(home, mail)))
     }
 }
