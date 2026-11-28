@@ -10,11 +10,16 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 
 internal fun probeApp(portFile: PortFile): ProbeResult =
-    AgentClient(portFile).use { client ->
-        when (val result = client.send(Command.Info)) {
-            is ClientResult.Unreachable -> ProbeResult.Stale
-            is ClientResult.Answered -> ProbeResult.Alive(LiveApp(portFile, infoOf(result.outcome)))
-        }
+    AgentClient(portFile).use { client -> probeResultOf(portFile, client.send(Command.Info)) }
+
+internal fun probeResultOf(
+    portFile: PortFile,
+    result: ClientResult,
+): ProbeResult =
+    when (result) {
+        is ClientResult.Refused -> ProbeResult.Stale(portFile)
+        is ClientResult.Unreachable -> ProbeResult.Unresponsive(LiveApp(portFile, AppInfo.Unknown), result.reason)
+        is ClientResult.Answered -> ProbeResult.Alive(LiveApp(portFile, infoOf(result.outcome)))
     }
 
 private fun infoOf(outcome: Response.Outcome): AppInfo {

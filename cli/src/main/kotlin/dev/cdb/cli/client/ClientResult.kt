@@ -7,6 +7,10 @@ sealed interface ClientResult {
         val outcome: Response.Outcome,
     ) : ClientResult
 
+    data class Refused(
+        val reason: String,
+    ) : ClientResult
+
     data class Unreachable(
         val reason: String,
     ) : ClientResult

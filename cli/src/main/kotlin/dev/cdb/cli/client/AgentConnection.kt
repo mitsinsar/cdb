@@ -12,11 +12,11 @@ private const val LOOPBACK_ADDRESS = "127.0.0.1"
 
 internal class AgentConnection private constructor(
     private val socket: Socket,
-) : AutoCloseable {
+) : LineExchange {
     private val reader = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
     private val writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8))
 
-    fun exchange(requestLine: String): String? {
+    override fun exchange(requestLine: String): String? {
         writer.write(requestLine)
         writer.newLine()
         writer.flush()

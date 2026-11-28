@@ -14,6 +14,18 @@ internal object CliText {
         "No app with the cdb agent is running. Looked in ${cdbHome.resolve("apps")}. " +
             "Start the app with the cdb agent loaded, or set CDB_HOME if the agent uses another folder."
 
+    fun cdbHomeUnreadable(
+        cdbHome: Path,
+        reason: String,
+    ): String =
+        "Could not read the apps folder in $cdbHome: $reason. Check that the folder exists and is readable by you."
+
+    fun unresponsiveApp(
+        name: String,
+        pid: Long,
+        reason: String,
+    ): String = "Warning: $name (pid $pid) did not answer: $reason. Listing it without a window count."
+
     fun invalidResponse(reason: String): String = "the agent sent a response that could not be read: $reason"
 
     fun unexpectedResponseId(

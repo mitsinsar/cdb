@@ -10,28 +10,39 @@ import dev.cdb.protocol.request.RequestCodec
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.response.ResponseCodec
 import java.io.IOException
+import java.net.ConnectException
 
 const val CONNECT_TIMEOUT_MS = 2_000L
 const val REQUEST_TIMEOUT_MS = 10_000L
 
-class AgentClient(
+class AgentClient internal constructor(
     private val portFile: PortFile,
+    connect: () -> LineExchange,
 ) : AutoCloseable {
-    private val connection = lazy { AgentConnection.open(portFile.port) }
+    constructor(portFile: PortFile) : this(portFile, { AgentConnection.open(portFile.port) })
+
+    private val connection = lazy(connect)
     private var lastRequestId = 0L
 
-    fun send(command: Command): ClientResult {
-        val request = Request(++lastRequestId, portFile.token, ProtocolVersion.CURRENT, command)
-        return try {
-            exchange(request)
+    fun send(command: Command): ClientResult =
+        try {
+            exchange(nextRequest(command))
+        } catch (error: ConnectException) {
+            ClientResult.Refused(CliText.connectionFailed(describe(error)))
         } catch (error: IOException) {
-            ClientResult.Unreachable(CliText.connectionFailed(error.message ?: error.javaClass.simpleName))
+            ClientResult.Unreachable(CliText.connectionFailed(describe(error)))
         }
-    }
 
     override fun close() {
         if (connection.isInitialized()) connection.value.close()
     }
+
+    private fun nextRequest(command: Command): Request {
+        lastRequestId += 1
+        return Request(lastRequestId, portFile.token, ProtocolVersion.CURRENT, command)
+    }
+
+    private fun describe(error: IOException): String = error.message ?: error.javaClass.simpleName
 
     private fun exchange(request: Request): ClientResult {
         val line = connection.value.exchange(RequestCodec.encode(request))
