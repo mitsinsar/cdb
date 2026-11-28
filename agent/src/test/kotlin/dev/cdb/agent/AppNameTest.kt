@@ -12,6 +12,13 @@ class AppNameTest {
     }
 
     @Test
+    fun `uses the jar file name without extension when the app is launched from a jar`() {
+        val name = appNameOf("build/compose/jars/MyApp-1.0.jar --verbose")
+
+        assertEquals("MyApp-1.0", name)
+    }
+
+    @Test
     fun `falls back to java when the command is unknown`() {
         val names = listOf(appNameOf(null), appNameOf("  "))
 
