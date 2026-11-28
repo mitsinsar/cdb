@@ -1,7 +1,7 @@
 package dev.cdb.cli.devices
 
-import dev.cdb.cli.client.AgentClient
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.client.sendOnce
 import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
 import dev.cdb.protocol.discovery.PortFile
@@ -9,8 +9,7 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 
-internal fun probeApp(portFile: PortFile): ProbeResult =
-    AgentClient(portFile).use { client -> probeResultOf(portFile, client.send(Command.Info)) }
+internal fun probeApp(portFile: PortFile): ProbeResult = probeResultOf(portFile, sendOnce(portFile, Command.Info))
 
 internal fun probeResultOf(
     portFile: PortFile,
