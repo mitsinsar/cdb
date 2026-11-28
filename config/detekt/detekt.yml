@@ -14,6 +14,8 @@ naming:
     minimumFunctionNameLength: 2
 
 style:
+  ReturnCount:
+    max: 5
   MagicNumber:
     ignoreNamedArgument: true
   ForbiddenComment:
