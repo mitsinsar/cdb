@@ -90,12 +90,13 @@ class ResponseCodecTest {
     }
 
     @Test
-    fun `rejects a not found with an unknown subject`() {
+    fun `decodes an unknown subject as an element miss`() {
         val error = """{"code":"not_found","message":"x","closest":[],"subject":"door"}"""
 
-        val reason = rejectionOf("""{"id":1,"error":$error}""")
+        val decoded = ResponseCodec.decode("""{"id":3,"error":$error}""")
 
-        assertTrue("door" in reason, reason)
+        val expected = failure(AgentError.NotFound(emptyList(), MissingSubject.ELEMENT))
+        assertEquals(DecodeResult.Decoded(expected), decoded)
     }
 
     @Test

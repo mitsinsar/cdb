@@ -10,11 +10,6 @@ internal inline fun <reified E : Enum<E>> FieldReader.enumChoice(
     fallback: E,
 ): E = choice(name, wireNameOptions(), fallback)
 
-internal inline fun <reified E : Enum<E>> FieldReader.optionalEnumChoice(
-    name: String,
-    absent: E,
-): E = optionalChoice(name, wireNameOptions(), absent)
-
 internal inline fun <reified E : Enum<E>> FieldReader.enumChoices(name: String): Set<E> =
     choices(name, wireNameOptions())
 
@@ -23,15 +18,6 @@ internal fun <T> FieldReader.choice(
     options: Map<String, T>,
     fallback: T,
 ): T = optionNamed(name, string(name), options) ?: fallback
-
-internal fun <T> FieldReader.optionalChoice(
-    name: String,
-    options: Map<String, T>,
-    absent: T,
-): T {
-    val text = optionalString(name) ?: return absent
-    return optionNamed(name, text, options) ?: absent
-}
 
 internal fun <T> FieldReader.choices(
     name: String,

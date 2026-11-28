@@ -4,12 +4,13 @@ import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
-import dev.cdb.protocol.codec.optionalEnumChoice
+import dev.cdb.protocol.codec.optionalString
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.stringList
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.toJsonArray
 import dev.cdb.protocol.codec.wireName
+import dev.cdb.protocol.codec.wireNameOptions
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.toJsonObject
@@ -46,4 +47,7 @@ private fun AgentError.NotFound.notFoundDetails(): JsonObject =
     )
 
 private fun FieldReader.readNotFound(): AgentError.NotFound =
-    AgentError.NotFound(stringList("closest"), optionalEnumChoice("subject", absent = MissingSubject.ELEMENT))
+    AgentError.NotFound(stringList("closest"), subjectNamed(optionalString("subject")))
+
+private fun subjectNamed(text: String?): MissingSubject =
+    wireNameOptions<MissingSubject>()[text] ?: MissingSubject.ELEMENT
