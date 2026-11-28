@@ -56,34 +56,25 @@ private class ConfigEntry(
 // Compose internal API: androidx.compose.ui.platform.a11y.ComposeAccessible is Kotlin-internal, so it is reached by
 // reflection: ComposeAccessible.getSemanticsConfig(), then SemanticsConfiguration.contains/get with the public
 // SemanticsProperties.TestTag key. Checked against Compose Desktop 1.12.2. Reflection by name also keeps the agent's
-// relocated Kotlin types out of every call. Any failure means "no tag", never an error in the tree walk.
+// relocated Kotlin types out of every call. Any exception or LinkageError means "no tag", never an error in the
+// tree walk.
 private object ComposeSemantics {
-    fun resolve(composeAccessibleClass: Class<*>): SemanticsLookup =
-        try {
-            SemanticsLookup.Resolved(lookUp(composeAccessibleClass))
-        } catch (ignoredMissingApi: ReflectiveOperationException) {
-            SemanticsLookup.Unavailable
-        } catch (ignoredMissingApi: LinkageError) {
-            SemanticsLookup.Unavailable
-        } catch (ignoredUnexpectedApi: ClassCastException) {
-            SemanticsLookup.Unavailable
-        } catch (ignoredRefusedAccess: SecurityException) {
-            SemanticsLookup.Unavailable
-        }
+    fun resolve(composeAccessibleClass: Class<*>): SemanticsLookup {
+        val semantics = nullOnFailure { lookUp(composeAccessibleClass) } ?: return SemanticsLookup.Unavailable
+        return SemanticsLookup.Resolved(semantics)
+    }
 
     fun readTag(
         semantics: TestTagSemantics,
         accessible: Accessible,
-    ): String? =
+    ): String? = nullOnFailure { readTagOrNull(semantics, accessible) }
+
+    private inline fun <T> nullOnFailure(readFromCompose: () -> T): T? =
         try {
-            readTagOrNull(semantics, accessible)
-        } catch (ignoredUnreadableTag: ReflectiveOperationException) {
+            readFromCompose()
+        } catch (ignoredChangedApi: Exception) {
             null
-        } catch (ignoredUnreadableTag: LinkageError) {
-            null
-        } catch (ignoredUnreadableTag: IllegalArgumentException) {
-            null
-        } catch (ignoredUnreadableTag: SecurityException) {
+        } catch (ignoredMissingApi: LinkageError) {
             null
         }
 
