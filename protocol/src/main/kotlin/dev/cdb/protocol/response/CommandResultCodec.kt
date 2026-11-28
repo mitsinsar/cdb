@@ -1,8 +1,10 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.boolean
 import dev.cdb.protocol.codec.children
+import dev.cdb.protocol.codec.decodeObject
 import dev.cdb.protocol.codec.double
 import dev.cdb.protocol.codec.enumChoice
 import dev.cdb.protocol.codec.int
@@ -13,6 +15,7 @@ import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.toJsonArray
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.readWindowTree
 import dev.cdb.protocol.tree.toJsonObject
@@ -22,6 +25,12 @@ private const val KIND_INFO = "info"
 private const val KIND_TREE = "tree"
 private const val KIND_TAPPED = "tapped"
 private const val KIND_SCREENSHOT = "screenshot"
+
+object CommandResultCodec {
+    fun encode(result: CommandResult): String = result.toJsonObject().toJsonText()
+
+    fun decode(text: String): DecodeResult<CommandResult> = decodeObject(text) { reader -> reader.readCommandResult() }
+}
 
 internal fun CommandResult.toJsonObject(): JsonObject =
     when (this) {

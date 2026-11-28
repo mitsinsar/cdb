@@ -1,0 +1,35 @@
+package dev.cdb.protocol.response
+
+import dev.cdb.protocol.DecodeResult
+import dev.cdb.protocol.tree.WindowTree
+import dev.cdb.protocol.tree.sampleNode
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class CommandResultCodecTest {
+    @Test
+    fun `round-trips a tree result on its own`() {
+        val tree = CommandResult.TreeResult(listOf(WindowTree(0, "Main", sampleNode())), hasTestTags = false)
+
+        val decoded = CommandResultCodec.decode(CommandResultCodec.encode(tree))
+
+        assertEquals(DecodeResult.Decoded(tree), decoded)
+    }
+
+    @Test
+    fun `encodes a result in the same shape a response carries it`() {
+        val info = CommandResult.InfoResult(agentVersion = "0.1.0", windowCount = 2)
+
+        val responseLine = ResponseCodec.encode(Response(id = 1L, outcome = Response.Outcome.Success(info)))
+
+        assertEquals("""{"id":1,"result":${CommandResultCodec.encode(info)}}""", responseLine)
+    }
+
+    @Test
+    fun `rejects text that is not a result`() {
+        val decoded = CommandResultCodec.decode("""{"kind":"tree"}""")
+
+        assertTrue(decoded is DecodeResult.Rejected)
+    }
+}
