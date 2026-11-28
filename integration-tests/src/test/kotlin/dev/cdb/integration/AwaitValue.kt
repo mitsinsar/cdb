@@ -17,3 +17,9 @@ fun <T : Any> awaitValue(
     }
     return null
 }
+
+fun awaitCondition(
+    timeoutMs: Long,
+    keepWaiting: () -> Boolean = { true },
+    condition: () -> Boolean,
+): Boolean = awaitValue(timeoutMs, keepWaiting) { true.takeIf { condition() } } ?: false

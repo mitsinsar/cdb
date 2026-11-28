@@ -13,6 +13,7 @@ import androidx.compose.material.IconButton
 import androidx.compose.material.Text
 import androidx.compose.material.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,10 +28,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import java.awt.EventQueue
 
 private const val WINDOW_TITLE = "cdb sample"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
 private const val PREFILLED_PASSWORD = "hunter2"
+private const val READY_LINE = "cdb-sample: ready"
 private val windowSize = DpSize(600.dp, 400.dp)
 private val iconPainter = ColorPainter(Color.DarkGray)
 
@@ -45,6 +48,9 @@ fun main() {
             resizable = false,
         ) {
             SampleContent()
+            // Compose shows the window from a task it posts to the event queue after composition.
+            // Posting the line behind it means a window that should be visible is showing once the line appears.
+            LaunchedEffect(Unit) { EventQueue.invokeLater { println(READY_LINE) } }
         }
     }
 }

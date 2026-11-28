@@ -13,12 +13,24 @@ private const val EXIT_TIMEOUT_MS = 10_000L
 private const val STDERR_TAIL_LINES = 40
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 private const val STDERR_FILE_NAME = "sample-app.stderr"
+private const val STDOUT_FILE_NAME = "sample-app.stdout"
+private const val READY_LINE = "cdb-sample: ready"
 
 class SampleAppProcess private constructor(
     private val process: Process,
+    private val cdbHome: Path,
     val portFile: PortFile,
 ) : AutoCloseable {
     val client: AgentClient = AgentClient(portFile)
+
+    fun awaitReady() {
+        val stdoutFile = cdbHome.resolve(STDOUT_FILE_NAME)
+        val isReady = awaitCondition(STARTUP_TIMEOUT_MS, keepWaiting = process::isAlive) { hasReadyLine(stdoutFile) }
+        check(isReady) {
+            "Sample app printed no \"$READY_LINE\" within $STARTUP_TIMEOUT_MS ms. " +
+                "Stderr:\n${readTail(cdbHome.resolve(STDERR_FILE_NAME))}"
+        }
+    }
 
     override fun close() {
         client.close()
@@ -31,23 +43,21 @@ class SampleAppProcess private constructor(
             cdbHome: Path,
             systemProperties: Map<String, String> = emptyMap(),
         ): SampleAppProcess {
-            val stderrFile = cdbHome.resolve(STDERR_FILE_NAME)
-            val process = launch(LaunchCommand(sample, cdbHome, systemProperties), stderrFile)
+            val process = launch(LaunchCommand(sample, cdbHome, systemProperties))
             val portFile = awaitPortFile(process, cdbHome)
             if (portFile == null) {
                 stop(process)
-                error("Sample app on $sample wrote no port file. Stderr:\n${readTail(stderrFile)}")
+                error(
+                    "Sample app on $sample wrote no port file. Stderr:\n${readTail(cdbHome.resolve(STDERR_FILE_NAME))}",
+                )
             }
-            return SampleAppProcess(process, portFile)
+            return SampleAppProcess(process, cdbHome, portFile)
         }
 
-        private fun launch(
-            command: LaunchCommand,
-            stderrFile: Path,
-        ): Process =
+        private fun launch(command: LaunchCommand): Process =
             ProcessBuilder(command.arguments())
-                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                .redirectError(stderrFile.toFile())
+                .redirectOutput(command.cdbHome.resolve(STDOUT_FILE_NAME).toFile())
+                .redirectError(command.cdbHome.resolve(STDERR_FILE_NAME).toFile())
                 .start()
 
         private fun awaitPortFile(
@@ -67,6 +77,9 @@ class SampleAppProcess private constructor(
             process.descendants().forEach(ProcessHandle::destroyForcibly)
             process.destroyForcibly().waitFor(EXIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         }
+
+        private fun hasReadyLine(stdoutFile: Path): Boolean =
+            Files.exists(stdoutFile) && Files.readAllLines(stdoutFile).contains(READY_LINE)
 
         private fun readTail(file: Path): String {
             if (!Files.exists(file)) return ""
