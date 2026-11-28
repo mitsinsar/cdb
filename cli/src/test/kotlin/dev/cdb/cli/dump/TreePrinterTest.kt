@@ -30,6 +30,16 @@ class TreePrinterTest {
     }
 
     @Test
+    fun `escapes quotes tabs and backslashes so a name reads back unambiguously`() {
+        val tree = sampleTree(sampleNode(name = "Say \"hi\"\tC:\\temp"))
+
+        val text = printTree(tree)
+
+        val expected = "  push button \"Say \\\"hi\\\"\\tC:\\\\temp\" 10,20 100.5x40 enabled showing"
+        assertEquals(expected, text.lines()[1])
+    }
+
+    @Test
     fun `omits empty parts`() {
         val bare = sampleNode(name = null).copy(role = "", states = emptySet(), bounds = Bounds(0.0, 0.0, 5.0, 6.0))
 

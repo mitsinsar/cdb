@@ -31,7 +31,7 @@ private fun nodeLine(node: UiNode): String =
         nonEmpty(node.name)?.let(::quoted),
         distinctDescription(node)?.let { description -> "desc=${quoted(description)}" },
         nonEmpty(node.value)?.let { value -> "value=${quoted(value)}" },
-        nonEmpty(node.testTag)?.let { tag -> "[tag=${escapeLineBreaks(tag)}]" },
+        nonEmpty(node.testTag)?.let { tag -> "[tag=${escaped(tag)}]" },
         boundsText(node.bounds),
         statesOf(node.states).ifEmpty { null },
     ).joinToString(" ")
