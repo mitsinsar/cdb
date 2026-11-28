@@ -3,14 +3,14 @@ package dev.cdb.integration
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.cdbCommand
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.isProcessAlive
+import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.protocol.DecodeResult
-import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
-import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -18,7 +18,8 @@ import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
 private const val COMPOSED_CONTENT_LINE = "\"Count: 0\""
-private const val INCREMENT_BUTTON_TEXT = "\"Increment\" [tag=increment]"
+private const val INCREMENT_BUTTON_NAME = "Increment"
+private const val INCREMENT_BUTTON_TEXT = "\"$INCREMENT_BUTTON_NAME\" [tag=increment]"
 private const val SAMPLE_WINDOW_HEADER = "window 0 \"cdb sample\""
 private const val NO_APP_EXIT_CODE = 3
 
@@ -46,15 +47,17 @@ class CliDumpTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val (printed, sent) =
+        val printed =
             SampleAppProcess.start(sample, cdbHome).use { app ->
                 app.awaitReady()
-                awaitComposedDump(cdbHome, listOf("--json", "dump")) to app.client.send(Command.Dump(window = null))
+                awaitComposedDump(cdbHome, listOf("--json", "dump")).stdout.trim()
             }
 
-        val decoded = CommandResultCodec.decode(printed.stdout.trim())
-        val sentResult = ((sent as ClientResult.Answered).outcome as Response.Outcome.Success).result
-        assertEquals(DecodeResult.Decoded(sentResult), decoded)
+        val decoded = assertInstanceOf(DecodeResult.Decoded::class.java, CommandResultCodec.decode(printed))
+        val tree = assertInstanceOf(CommandResult.TreeResult::class.java, decoded.value)
+        assertEquals(printed, CommandResultCodec.encode(tree))
+        val names = tree.windows.flatMap { window -> flattenNodes(window.root) }.mapNotNull { node -> node.name }
+        assertTrue(names.contains(INCREMENT_BUTTON_NAME), "Names in the dump: $names")
     }
 
     @ParameterizedTest
@@ -88,5 +91,8 @@ class CliDumpTest {
     private fun runCli(
         cdbHome: Path,
         arguments: List<String>,
-    ): CliktCommandTestResult = cdbCommand(AppDirectory(cdbHome, ::isProcessAlive)).test(arguments)
+    ): CliktCommandTestResult {
+        val command = cdbCommand(AppDirectory(cdbHome, ::isProcessAlive))
+        return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+    }
 }
