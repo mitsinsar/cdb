@@ -1,6 +1,6 @@
 package dev.cdb.protocol.codec
 
-internal fun Enum<*>.wireName(): String = name.lowercase()
+fun Enum<*>.wireName(): String = name.lowercase()
 
 internal inline fun <reified E : Enum<E>> wireNameOptions(): Map<String, E> =
     enumValues<E>().associateBy { option -> option.wireName() }
