@@ -1,0 +1,57 @@
+package dev.cdb.protocol.response
+
+import dev.cdb.protocol.tree.UiNode
+
+object ErrorCode {
+    const val UNAUTHORIZED = "unauthorized"
+    const val UNSUPPORTED_VERSION = "unsupported_version"
+    const val BAD_REQUEST = "bad_request"
+    const val NOT_FOUND = "not_found"
+    const val AMBIGUOUS = "ambiguous"
+    const val TIMEOUT = "timeout"
+    const val INTERNAL = "internal"
+}
+
+sealed interface AgentError {
+    val code: String
+
+    data object Unauthorized : AgentError {
+        override val code: String = ErrorCode.UNAUTHORIZED
+    }
+
+    data class UnsupportedVersion(
+        val supported: Int,
+    ) : AgentError {
+        override val code: String = ErrorCode.UNSUPPORTED_VERSION
+    }
+
+    data class BadRequest(
+        val message: String,
+    ) : AgentError {
+        override val code: String = ErrorCode.BAD_REQUEST
+    }
+
+    data class NotFound(
+        val closest: List<String>,
+    ) : AgentError {
+        override val code: String = ErrorCode.NOT_FOUND
+    }
+
+    data class Ambiguous(
+        val matches: List<UiNode>,
+    ) : AgentError {
+        override val code: String = ErrorCode.AMBIGUOUS
+    }
+
+    data class Timeout(
+        val message: String,
+    ) : AgentError {
+        override val code: String = ErrorCode.TIMEOUT
+    }
+
+    data class Internal(
+        val message: String,
+    ) : AgentError {
+        override val code: String = ErrorCode.INTERNAL
+    }
+}

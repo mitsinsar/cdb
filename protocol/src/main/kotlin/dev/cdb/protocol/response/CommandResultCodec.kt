@@ -1,0 +1,85 @@
+package dev.cdb.protocol.response
+
+import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.boolean
+import dev.cdb.protocol.codec.children
+import dev.cdb.protocol.codec.double
+import dev.cdb.protocol.codec.enumChoice
+import dev.cdb.protocol.codec.int
+import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.optionalChild
+import dev.cdb.protocol.codec.string
+import dev.cdb.protocol.codec.toJson
+import dev.cdb.protocol.codec.toJsonArray
+import dev.cdb.protocol.codec.wireName
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.tree.readUiNode
+import dev.cdb.protocol.tree.readWindowTree
+import dev.cdb.protocol.tree.toJsonObject
+
+private const val KIND_FIELD = "kind"
+private const val KIND_INFO = "info"
+private const val KIND_TREE = "tree"
+private const val KIND_TAPPED = "tapped"
+private const val KIND_SCREENSHOT = "screenshot"
+
+internal fun CommandResult.toJsonObject(): JsonObject =
+    when (this) {
+        is CommandResult.InfoResult -> {
+            jsonObject(
+                KIND_FIELD to KIND_INFO.toJson(),
+                "agentVersion" to agentVersion.toJson(),
+                "windowCount" to windowCount.toJson(),
+            )
+        }
+
+        is CommandResult.TreeResult -> {
+            jsonObject(
+                KIND_FIELD to KIND_TREE.toJson(),
+                "windows" to windows.map { window -> window.toJsonObject() }.toJsonArray(),
+                "hasTestTags" to hasTestTags.toJson(),
+            )
+        }
+
+        is CommandResult.Tapped -> {
+            jsonObject(KIND_FIELD to KIND_TAPPED.toJson(), "node" to node?.toJsonObject())
+        }
+
+        is CommandResult.ScreenshotResult -> {
+            toScreenshotJson()
+        }
+    }
+
+internal fun FieldReader.readCommandResult(): CommandResult =
+    when (val kind = string(KIND_FIELD)) {
+        KIND_INFO -> CommandResult.InfoResult(string("agentVersion"), int("windowCount"))
+        KIND_TREE -> readTreeResult()
+        KIND_TAPPED -> CommandResult.Tapped(optionalChild("node")?.readUiNode())
+        KIND_SCREENSHOT -> readScreenshotResult()
+        else -> CommandResult.Tapped(null).also { reject(KIND_FIELD, "has unknown result kind \"$kind\"") }
+    }
+
+private fun CommandResult.ScreenshotResult.toScreenshotJson(): JsonObject =
+    jsonObject(
+        KIND_FIELD to KIND_SCREENSHOT.toJson(),
+        "pngBase64" to pngBase64.toJson(),
+        "width" to width.toJson(),
+        "height" to height.toJson(),
+        "scale" to scale.toJson(),
+        "method" to method.wireName().toJson(),
+    )
+
+private fun FieldReader.readScreenshotResult(): CommandResult.ScreenshotResult =
+    CommandResult.ScreenshotResult(
+        pngBase64 = string("pngBase64"),
+        width = int("width"),
+        height = int("height"),
+        scale = double("scale"),
+        method = enumChoice("method", CaptureMethod.PAINT),
+    )
+
+private fun FieldReader.readTreeResult(): CommandResult.TreeResult =
+    CommandResult.TreeResult(
+        windows = children("windows").map { reader -> reader.readWindowTree() },
+        hasTestTags = boolean("hasTestTags"),
+    )

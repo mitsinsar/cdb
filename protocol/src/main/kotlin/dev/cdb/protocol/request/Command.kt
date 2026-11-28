@@ -1,0 +1,48 @@
+package dev.cdb.protocol.request
+
+sealed interface Command {
+    data object Info : Command
+
+    data class Dump(
+        val window: WindowSelector?,
+    ) : Command
+
+    data class Tap(
+        val target: TapTarget,
+        val window: WindowSelector?,
+    ) : Command
+
+    data class Screenshot(
+        val window: WindowSelector?,
+    ) : Command
+}
+
+sealed interface WindowSelector {
+    data class ByTitle(
+        val title: String,
+    ) : WindowSelector
+
+    data class ByIndex(
+        val index: Int,
+    ) : WindowSelector
+}
+
+sealed interface TapTarget {
+    data class ByText(
+        val text: String,
+        val match: TextMatch,
+        val index: Int?,
+    ) : TapTarget
+
+    data class ByTag(
+        val tag: String,
+        val index: Int?,
+    ) : TapTarget
+
+    data class At(
+        val x: Double,
+        val y: Double,
+    ) : TapTarget
+}
+
+enum class TextMatch { EXACT, CONTAINS }
