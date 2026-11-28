@@ -38,4 +38,23 @@ class JsonParserTest {
 
         assertTrue(result is JsonParseResult.Invalid)
     }
+
+    @Test
+    fun `rejects nesting deeper than the limit`() {
+        val text = "[".repeat(MAX_NESTING_DEPTH + 1) + "]".repeat(MAX_NESTING_DEPTH + 1)
+
+        assertTrue(parseJson(text) is JsonParseResult.Invalid)
+    }
+
+    @Test
+    fun `rejects very deep nesting without overflowing the stack`() {
+        assertTrue(parseJson("[".repeat(100_000)) is JsonParseResult.Invalid)
+    }
+
+    @Test
+    fun `parses nesting at the limit`() {
+        val text = "[".repeat(MAX_NESTING_DEPTH) + "]".repeat(MAX_NESTING_DEPTH)
+
+        assertTrue(parseJson(text) is JsonParseResult.Parsed)
+    }
 }

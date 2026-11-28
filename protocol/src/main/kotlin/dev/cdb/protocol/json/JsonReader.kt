@@ -1,10 +1,13 @@
 package dev.cdb.protocol.json
 
+internal const val MAX_NESTING_DEPTH = 128
+
 internal class JsonReader(
     private val cursor: JsonCursor,
 ) {
     private val stringReader = JsonStringReader(cursor)
     private val scalarReader = JsonScalarReader(cursor)
+    private var depth = 0
 
     fun readDocument(): ReadOutcome<JsonValue> {
         val value = readValue().valueOrElse { return it }
@@ -16,14 +19,22 @@ internal class JsonReader(
     private fun readValue(): ReadOutcome<JsonValue> {
         cursor.skipWhitespace()
         return when (cursor.peek()) {
-            '{' -> readObject()
-            '[' -> readArray()
+            '{' -> nested { readObject() }
+            '[' -> nested { readArray() }
             '"' -> stringReader.readString().mapRead { JsonString(it) }
             't' -> scalarReader.readLiteral("true", JsonBoolean(true))
             'f' -> scalarReader.readLiteral("false", JsonBoolean(false))
             'n' -> scalarReader.readLiteral("null", JsonNull)
             else -> scalarReader.readNumber()
         }
+    }
+
+    private fun nested(readContainer: () -> ReadOutcome<JsonValue>): ReadOutcome<JsonValue> {
+        if (depth >= MAX_NESTING_DEPTH) return cursor.failure("Nesting is deeper than $MAX_NESTING_DEPTH levels")
+        depth++
+        val outcome = readContainer()
+        depth--
+        return outcome
     }
 
     private fun readObject(): ReadOutcome<JsonObject> {
