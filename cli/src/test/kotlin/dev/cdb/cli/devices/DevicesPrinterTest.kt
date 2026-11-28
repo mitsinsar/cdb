@@ -31,6 +31,21 @@ class DevicesPrinterTest {
     }
 
     @Test
+    fun `says window in the singular for one window`() {
+        val single = LiveApp(samplePortFile(pid = 7, name = "Single"), AppInfo.Known("0.1.0", windowCount = 1))
+
+        val text = DevicesPrinter.text(listOf(single))
+
+        assertEquals("Single  pid 7  1 window  v0.1.0", text)
+    }
+
+    @Test
+    fun `prints nothing for an empty list`() {
+        assertEquals("", DevicesPrinter.text(emptyList()))
+        assertEquals("[]", DevicesPrinter.json(emptyList()))
+    }
+
+    @Test
     fun `lists devices as a json array`() {
         val json = DevicesPrinter.json(listOf(notes, calendar))
 
