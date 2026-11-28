@@ -21,18 +21,28 @@ internal object AgentStarter {
         val token = TokenGenerator.generate()
         val dispatcher = RequestDispatcher(token, mapOf(Command.Info::class to InfoCommand(config.agentVersion)))
         val server = AgentServer.bind(ConnectionHandler(dispatcher))
-        runCatching { publishPortFile(config, portFileFor(config, server.port, token)) }
-            .onFailure { server.close() }
+        runCatching {
+            publishAndAccept(
+                PortFileWriter(config.cdbHome),
+                portFileFor(config, server.port, token),
+                server,
+            )
+        }.onFailure { server.close() }
             .getOrThrow()
-        server.startAccepting()
     }
 
-    private fun publishPortFile(
-        config: AgentConfig,
+    private fun publishAndAccept(
+        writer: PortFileWriter,
         portFile: PortFile,
+        server: AgentServer,
     ) {
-        val writer = PortFileWriter(config.cdbHome)
-        writer.deleteOnExit(writer.write(portFile))
+        val portFilePath = writer.pathFor(portFile.pid)
+        writer.deleteOnExit(portFilePath)
+        runCatching {
+            writer.write(portFile)
+            server.startAccepting()
+        }.onFailure { writer.delete(portFilePath) }
+            .getOrThrow()
     }
 
     private fun portFileFor(

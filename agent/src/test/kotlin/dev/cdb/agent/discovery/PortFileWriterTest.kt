@@ -26,9 +26,9 @@ class PortFileWriterTest {
     fun `writes the port file under apps named by its pid`(
         @TempDir cdbHome: Path,
     ) {
-        val path = PortFileWriter(cdbHome).write(portFile)
+        PortFileWriter(cdbHome).write(portFile)
 
-        assertEquals(cdbHome.resolve("apps").resolve("4242.json"), path)
+        val path = cdbHome.resolve("apps").resolve("4242.json")
         assertEquals(DecodeResult.Decoded(portFile), PortFileCodec.decode(Files.readString(path)))
     }
 
@@ -36,8 +36,10 @@ class PortFileWriterTest {
     fun `writes the port file readable only by its owner`(
         @TempDir cdbHome: Path,
     ) {
-        val path = PortFileWriter(cdbHome).write(portFile)
+        val writer = PortFileWriter(cdbHome)
+        writer.write(portFile)
 
+        val path = writer.pathFor(portFile.pid)
         assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(path)))
     }
 

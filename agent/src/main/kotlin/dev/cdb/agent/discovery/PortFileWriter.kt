@@ -17,19 +17,24 @@ private val ownerReadWrite = PosixFilePermissions.fromString("rw-------")
 internal class PortFileWriter(
     private val cdbHome: Path,
 ) {
-    fun write(portFile: PortFile): Path {
-        val appsDirectory = Files.createDirectories(cdbHome.resolve(APPS_DIRECTORY))
-        val target = appsDirectory.resolve("${portFile.pid}$PORT_FILE_EXTENSION")
+    fun pathFor(pid: Long): Path = cdbHome.resolve(APPS_DIRECTORY).resolve("$pid$PORT_FILE_EXTENSION")
+
+    fun write(portFile: PortFile) {
+        val target = pathFor(portFile.pid)
+        val appsDirectory = Files.createDirectories(target.parent)
         val temporary = Files.createTempFile(appsDirectory, "${portFile.pid}-", TEMPORARY_FILE_EXTENSION)
         runCatching { moveIntoPlace(temporary, target, PortFileCodec.encode(portFile)) }
             .onFailure { Files.deleteIfExists(temporary) }
             .getOrThrow()
-        return target
     }
 
     fun deleteOnExit(portFilePath: Path) {
-        val cleanup = Thread({ Files.deleteIfExists(portFilePath) }, SHUTDOWN_THREAD_NAME)
+        val cleanup = Thread({ delete(portFilePath) }, SHUTDOWN_THREAD_NAME)
         Runtime.getRuntime().addShutdownHook(cleanup)
+    }
+
+    fun delete(portFilePath: Path) {
+        Files.deleteIfExists(portFilePath)
     }
 
     private fun moveIntoPlace(
