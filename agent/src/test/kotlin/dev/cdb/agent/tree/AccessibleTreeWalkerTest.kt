@@ -1,0 +1,77 @@
+package dev.cdb.agent.tree
+
+import dev.cdb.protocol.tree.UiNode
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
+import java.awt.Point
+import java.util.concurrent.TimeUnit
+import javax.accessibility.Accessible
+
+private const val TEST_TIMEOUT_SECONDS = 10L
+private const val WALK_TIMEOUT_MS = 1_000L
+private const val CLOCK_STEP_NANOS = 1_000_000L
+private const val CHILDREN_PER_NODE = 2
+
+class AccessibleTreeWalkerTest {
+    @Test
+    @Timeout(TEST_TIMEOUT_SECONDS, unit = TimeUnit.SECONDS)
+    fun `stops walking a tree that cycles back on itself`() {
+        val first = CyclicNode()
+        val second = CyclicNode()
+        first.next = second
+        second.next = first
+
+        val root = walk(first.accessible, frozenClock())
+
+        assertEquals(2, countNodes(root))
+    }
+
+    @Test
+    @Timeout(TEST_TIMEOUT_SECONDS, unit = TimeUnit.SECONDS)
+    fun `stops walking when the node budget is spent`() {
+        val root = walk(endlessTree(), frozenClock())
+
+        assertEquals(MAX_TREE_NODES, countNodes(root))
+    }
+
+    @Test
+    @Timeout(TEST_TIMEOUT_SECONDS, unit = TimeUnit.SECONDS)
+    fun `stops walking when the deadline passes`() {
+        val root = walk(endlessTree(), advancingClock())
+
+        assertTrue(countNodes(root) < MAX_TREE_NODES, "Nodes read: ${countNodes(root)}")
+    }
+
+    private fun walk(
+        root: Accessible,
+        nanoTime: () -> Long,
+    ): UiNode? {
+        val budget = WalkBudget.start(WalkLimits(WALK_TIMEOUT_MS, nanoTime))
+        val walker = AccessibleTreeWalker(TestTagReader { null }, budget)
+        return walker.walk(WalkTarget(root, windowIndex = 0, windowOrigin = Point(0, 0)))
+    }
+
+    private fun endlessTree(): Accessible = FakeAccessible { List(CHILDREN_PER_NODE) { endlessTree() } }
+
+    private fun frozenClock(): () -> Long = { 0L }
+
+    private fun advancingClock(): () -> Long {
+        var now = 0L
+        return {
+            now += CLOCK_STEP_NANOS
+            now
+        }
+    }
+
+    private fun countNodes(node: UiNode?): Int {
+        if (node == null) return 0
+        return 1 + node.children.sumOf(::countNodes)
+    }
+
+    private class CyclicNode {
+        var next: CyclicNode? = null
+        val accessible: Accessible = FakeAccessible { List(CHILDREN_PER_NODE) { checkNotNull(next).accessible } }
+    }
+}
