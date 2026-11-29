@@ -58,6 +58,8 @@ internal class LaunchReadiness(
         return ReadinessState.WaitingFor(nextStage(stageReached))
     }
 
+    fun remainingMs(): Long = (deadlineMs - clock()).coerceAtLeast(0)
+
     private fun isReady(jvm: LaunchedJvm): Boolean =
         when (until) {
             Until.AGENT -> true

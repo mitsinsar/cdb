@@ -187,7 +187,7 @@ class LaunchCommandTest {
                 newLaunchId = { "launch-1" },
                 isStderrTerminal = false,
             )
-        val launch = LaunchCommand(allAliveAppDirectory(home), { _ -> ClientResult.Refused("unused") }, environment)
+        val launch = LaunchCommand(allAliveAppDirectory(home), { _, _ -> ClientResult.Refused("unused") }, environment)
         val command = CdbCommand().subcommands(launch)
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
     }

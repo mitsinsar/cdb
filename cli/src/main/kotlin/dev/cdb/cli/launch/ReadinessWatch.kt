@@ -1,6 +1,7 @@
 package dev.cdb.cli.launch
 
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.response.CommandResult
@@ -10,7 +11,7 @@ internal const val READINESS_POLL_MS = 100L
 
 internal class ReadinessWatch(
     private val directory: AppDirectory,
-    private val askInfo: (PortFile) -> ClientResult,
+    private val askInfo: (PortFile, Long) -> ClientResult,
     private val pause: (Long) -> Unit,
 ) {
     fun await(
@@ -20,7 +21,7 @@ internal class ReadinessWatch(
     ): ReadinessState.Settled {
         val stageReports = StageReports(onNewStage)
         while (true) {
-            when (val state = readiness.check(observe(started, readiness.until))) {
+            when (val state = readiness.check(observe(started, readiness))) {
                 is ReadinessState.Settled -> return state
                 is ReadinessState.WaitingFor -> stageReports.report(state.stage)
             }
@@ -30,19 +31,21 @@ internal class ReadinessWatch(
 
     private fun observe(
         started: StartedLaunch,
-        until: Until,
+        readiness: LaunchReadiness,
     ): ReadinessObservation {
         val exitCode = exitCodeOf(started.process)
         val apps = readLaunchedApps(directory, started.launchId)
-        return ReadinessObservation(exitCode, apps.map { app -> LaunchedJvm(app, infoFor(app, until)) })
+        return ReadinessObservation(exitCode, apps.map { app -> LaunchedJvm(app, infoFor(app, readiness)) })
     }
 
     private fun infoFor(
         app: PortFile,
-        until: Until,
+        readiness: LaunchReadiness,
     ): CommandResult.InfoResult? {
-        if (until == Until.AGENT) return null
-        val answer = askInfo(app) as? ClientResult.Answered ?: return null
+        if (readiness.until == Until.AGENT) return null
+        val remainingMs = readiness.remainingMs()
+        if (remainingMs <= 0) return null
+        val answer = askInfo(app, minOf(remainingMs, REQUEST_TIMEOUT_MS)) as? ClientResult.Answered ?: return null
         val success = answer.outcome as? Response.Outcome.Success ?: return null
         return success.result as? CommandResult.InfoResult
     }

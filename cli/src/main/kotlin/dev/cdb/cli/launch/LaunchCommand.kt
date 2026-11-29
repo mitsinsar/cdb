@@ -26,7 +26,7 @@ internal data class LaunchEnvironment(
 
 internal class LaunchCommand(
     private val directory: AppDirectory,
-    askInfo: (PortFile) -> ClientResult,
+    askInfo: (PortFile, Long) -> ClientResult,
     private val environment: LaunchEnvironment,
 ) : AppCommand(name = "launch") {
     private val flags by LaunchFlags()

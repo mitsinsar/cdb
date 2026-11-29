@@ -34,7 +34,11 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         TapCommand(CommandRunner(directory, ::sendOnce)),
         ScreenshotCommand(CommandRunner(directory, ::sendOnce)),
         WaitCommand(CommandRunner(directory, ::sendOnce), WaitEnvironment(::monotonicMillis, isStderrTerminal())),
-        LaunchCommand(directory, { app -> sendOnce(app, Command.Info) }, launchEnvironment()),
+        LaunchCommand(
+            directory,
+            { app, readTimeoutMs -> sendOnce(app, Command.Info, readTimeoutMs) },
+            launchEnvironment(),
+        ),
     )
 
 private fun launchEnvironment(): LaunchEnvironment =
