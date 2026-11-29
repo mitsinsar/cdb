@@ -31,7 +31,7 @@ internal class LaunchCommand(
 ) : AppCommand(name = "launch") {
     private val flags by LaunchFlags()
     private val command by argument(help = LaunchText.COMMAND_HELP).multiple()
-    private val launcher =
+    private val launcher by lazy {
         Launcher(
             LaunchTools(
                 AppProcessStarter(findNohup(environment.variables, Files::isExecutable), ::warn),
@@ -41,6 +41,7 @@ internal class LaunchCommand(
             ),
             ::reportStage,
         )
+    }
 
     override fun help(context: Context): String = LaunchText.HELP
 
