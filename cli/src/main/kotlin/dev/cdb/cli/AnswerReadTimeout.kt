@@ -2,13 +2,43 @@ package dev.cdb.cli
 
 import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
+import dev.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
+import dev.cdb.protocol.request.TapTarget
 
 // The agent's last check before it answers a timed-out wait can take two of its 5 s UI-thread timeouts (finding
 // Compose's class loader, then reading the windows), so the answer may arrive up to 10 s after the wait's timeout.
 internal const val WAIT_ANSWER_MARGIN_MS = 15_000L
 
-internal fun readTimeoutOf(command: Command): Long {
-    if (command !is Command.Wait) return REQUEST_TIMEOUT_MS
-    if (command.timeoutMs > Long.MAX_VALUE - WAIT_ANSWER_MARGIN_MS) return Long.MAX_VALUE
-    return command.timeoutMs + WAIT_ANSWER_MARGIN_MS
+// Each input step sends its keys on the UI thread, then waits at most LONGEST_STEP_SETTLE_MS for the app to settle.
+// Sending one step's keys takes milliseconds; this margin covers a busy UI thread.
+private const val INPUT_STEP_SENDING_MS = 100L
+private const val CLEARING_STEPS = 2
+private const val TARGET_CLICK_STEPS = 1
+private const val NO_STEPS = 0
+
+internal fun readTimeoutOf(command: Command): Long =
+    when (command) {
+        is Command.Wait -> waitReadTimeout(command)
+        is Command.Type -> inputReadTimeout(typingStepCount(command))
+        is Command.Key -> inputReadTimeout(command.keys.size + targetClickSteps(command.target))
+        else -> REQUEST_TIMEOUT_MS
+    }
+
+private fun waitReadTimeout(wait: Command.Wait): Long {
+    if (wait.timeoutMs > Long.MAX_VALUE - WAIT_ANSWER_MARGIN_MS) return Long.MAX_VALUE
+    return wait.timeoutMs + WAIT_ANSWER_MARGIN_MS
 }
+
+private fun inputReadTimeout(stepCount: Int): Long =
+    REQUEST_TIMEOUT_MS + stepCount * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
+
+private fun typingStepCount(type: Command.Type): Int {
+    val clearingSteps = if (type.clear) CLEARING_STEPS else NO_STEPS
+    return typedChunkCount(type.text) + clearingSteps + targetClickSteps(type.target)
+}
+
+// A chunk can end one unit early to keep a surrogate pair whole; the margin per step covers those few extra chunks.
+private fun typedChunkCount(text: String): Int = (text.length + MAX_TYPED_UNITS_PER_STEP - 1) / MAX_TYPED_UNITS_PER_STEP
+
+private fun targetClickSteps(target: TapTarget?): Int = if (target == null) NO_STEPS else TARGET_CLICK_STEPS

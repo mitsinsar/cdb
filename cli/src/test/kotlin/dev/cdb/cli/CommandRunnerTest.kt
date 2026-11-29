@@ -7,6 +7,10 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.KeyName
+import dev.cdb.protocol.request.KeyPress
+import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
+import dev.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -18,6 +22,7 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -201,6 +206,49 @@ class CommandRunnerTest {
         assertEquals(expected, readTimeouts)
     }
 
+    @Test
+    fun `reads a type answer for longer than its typing steps may take to settle`() {
+        val type = Command.Type("a".repeat(LONG_TEXT_UNITS), target = null, window = null)
+
+        val readTimeoutMs = readTimeoutSentFor(type)
+
+        val typingSteps = (LONG_TEXT_UNITS + MAX_TYPED_UNITS_PER_STEP - 1) / MAX_TYPED_UNITS_PER_STEP
+        val longestSettling = typingSteps * LONGEST_STEP_SETTLE_MS
+        assertTrue(readTimeoutMs >= REQUEST_TIMEOUT_MS + longestSettling, "Read timeout: $readTimeoutMs ms")
+    }
+
+    @Test
+    fun `reads a key answer for longer than its presses may take to settle`() {
+        val key = Command.Key(List(MANY_PRESSES) { KeyPress(KeyName.DOWN) }, target = null, window = null)
+
+        val readTimeoutMs = readTimeoutSentFor(key)
+
+        val longestSettling = MANY_PRESSES * LONGEST_STEP_SETTLE_MS
+        assertTrue(readTimeoutMs >= REQUEST_TIMEOUT_MS + longestSettling, "Read timeout: $readTimeoutMs ms")
+    }
+
+    @Test
+    fun `reads longer when typing first clicks a target and clears it`() {
+        val plain = Command.Type("a", target = null, window = null)
+        val target = TapTarget.ByText("Search", TextMatch.EXACT, index = null)
+
+        val extraMs = readTimeoutSentFor(plain.copy(target = target, clear = true)) - readTimeoutSentFor(plain)
+
+        assertTrue(extraMs >= CLICK_AND_CLEAR_STEPS * LONGEST_STEP_SETTLE_MS, "Extra read time: $extraMs ms")
+    }
+
+    private fun readTimeoutSentFor(command: Command): Long {
+        writePortFile(home, notes)
+        var sentTimeoutMs = 0L
+        val recordingRunner =
+            CommandRunner(allAliveAppDirectory(home)) { _, _, readTimeoutMs ->
+                sentTimeoutMs = readTimeoutMs
+                answered(info)
+            }
+        recordingRunner.run(null, command)
+        return sentTimeoutMs
+    }
+
     private fun failureOfAgentError(
         error: AgentError,
         command: Command,
@@ -217,3 +265,7 @@ class CommandRunnerTest {
 
     private fun failureOf(outcome: RunOutcome): CommandFailure = (outcome as RunOutcome.Failed).failure
 }
+
+private const val LONG_TEXT_UNITS = 2_000
+private const val MANY_PRESSES = 24
+private const val CLICK_AND_CLEAR_STEPS = 3
