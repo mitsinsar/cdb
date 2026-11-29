@@ -104,8 +104,9 @@ class KillCommandTest {
         arguments: List<String>,
         findProcess: (Long) -> ProcessHandle? = { null },
     ): CliktCommandTestResult {
-        val tools = KillTools(AppStopper(clock = { 0L }), findProcess, noAgent)
-        val command = CdbCommand().subcommands(KillCommand(allAliveAppDirectory(home), tools))
+        val directory = allAliveAppDirectory(home)
+        val tools = KillTools(AppStopper(clock = { 0L }, removePortFile = directory::removeStale), findProcess, noAgent)
+        val command = CdbCommand().subcommands(KillCommand(directory, tools))
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
     }
 }

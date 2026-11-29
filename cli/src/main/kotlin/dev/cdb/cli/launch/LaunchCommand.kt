@@ -40,7 +40,7 @@ internal class LaunchCommand(
             LaunchTools(
                 AppProcessStarter(findNohup(environment.variables, Files::isExecutable), ::warn),
                 ReadinessWatch(directory, askInfo, environment.pause),
-                LaunchStopper(directory, AppStopper(environment.clock), ::warn),
+                LaunchStopper(directory, AppStopper(environment.clock, directory::removeStale), ::warn),
                 environment.clock,
             ) { action -> onShutdown(STOP_ON_SHUTDOWN_THREAD_NAME, action) },
             ::reportStage,

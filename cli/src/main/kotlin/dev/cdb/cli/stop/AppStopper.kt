@@ -31,23 +31,39 @@ internal data class StoppedApp(
     val result: StopResult,
 )
 
+internal data class StartedProcesses(
+    val processes: List<ProcessHandle>,
+    val portFiles: List<PortFile>,
+)
+
 internal class AppStopper(
     private val clock: () -> Long,
+    private val removePortFile: (PortFile) -> Unit,
 ) {
     fun stopVerified(
         apps: List<VerifiedApp>,
         plan: StopPlan,
     ): List<StoppedApp> {
         val results = stop(apps.map(VerifiedApp::process), plan)
+        removePortFilesOfForced(apps.map(VerifiedApp::portFile), results)
         return apps.map { app -> StoppedApp(app.portFile, results.getValue(app.process.pid())) }
     }
 
     fun stopStarted(
-        processes: List<ProcessHandle>,
+        started: StartedProcesses,
         plan: StopPlan,
     ): List<StopResult> {
-        val results = stop(processes, plan)
-        return processes.map { process -> results.getValue(process.pid()) }
+        val results = stop(started.processes, plan)
+        removePortFilesOfForced(started.portFiles, results)
+        return started.processes.map { process -> results.getValue(process.pid()) }
+    }
+
+    // A forced app's shutdown hooks do not run, so its agent could not remove its own port file.
+    private fun removePortFilesOfForced(
+        portFiles: List<PortFile>,
+        results: Map<Long, StopResult>,
+    ) {
+        portFiles.filter { portFile -> results[portFile.pid] == StopResult.Forced }.forEach(removePortFile)
     }
 
     private fun stop(

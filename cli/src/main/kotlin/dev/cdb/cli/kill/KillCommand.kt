@@ -53,7 +53,6 @@ internal class KillCommand(
         val checked = selectedAppsOrExit().map(identityCheck::check)
         removeStalePortFiles(checked)
         val stopped = tools.stopper.stopVerified(verifiedAppsOf(checked), plan)
-        removePortFilesOfForced(stopped)
         report(stopped, plan)
         KillPrinter.problems(checked, stopped, plan).forEach(::warn)
         exitWithCode(exitCodeOf(checked, stopped))
@@ -81,11 +80,6 @@ internal class KillCommand(
 
     private fun removeStalePortFiles(checked: List<CheckedApp>) {
         checked.mapNotNull(::stalePortFileOf).forEach(directory::removeStale)
-    }
-
-    // The forced app's shutdown hooks did not run, so its agent could not remove its own port file.
-    private fun removePortFilesOfForced(stopped: List<StoppedApp>) {
-        stopped.filter { app -> app.result == StopResult.Forced }.forEach { app -> directory.removeStale(app.portFile) }
     }
 
     private fun report(

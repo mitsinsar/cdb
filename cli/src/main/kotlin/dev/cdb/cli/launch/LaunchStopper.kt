@@ -3,6 +3,7 @@ package dev.cdb.cli.launch
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.AppDirectoryException
 import dev.cdb.cli.stop.AppStopper
+import dev.cdb.cli.stop.StartedProcesses
 import dev.cdb.cli.stop.StopMode
 import dev.cdb.cli.stop.StopPlan
 import dev.cdb.cli.stop.StopResult
@@ -15,17 +16,18 @@ internal class LaunchStopper(
     private val appStopper: AppStopper,
     private val warn: (String) -> Unit,
 ) {
-    fun leftoversOf(started: StartedLaunch): List<ProcessHandle> {
+    fun leftoversOf(started: StartedLaunch): StartedProcesses {
         val process = started.process
-        val processes = listOf(process.toHandle()) + process.descendants().toList() + launchedProcesses(started)
-        return processes.distinctBy(ProcessHandle::pid).filter(ProcessHandle::isAlive)
+        val launchedApps = launchedAppsOrWarn(started)
+        val processes = listOf(process.toHandle()) + process.descendants().toList() + processesOf(launchedApps)
+        return StartedProcesses(processes.distinctBy(ProcessHandle::pid).filter(ProcessHandle::isAlive), launchedApps)
     }
 
-    fun stop(processes: List<ProcessHandle>): List<StopResult> =
-        appStopper.stopStarted(processes, StopPlan(StopMode.GRACEFUL_THEN_FORCED, STOP_GRACE_MS))
+    fun stop(leftovers: StartedProcesses): List<StopResult> =
+        appStopper.stopStarted(leftovers, StopPlan(StopMode.GRACEFUL_THEN_FORCED, STOP_GRACE_MS))
 
-    private fun launchedProcesses(started: StartedLaunch): List<ProcessHandle> =
-        launchedAppsOrWarn(started).mapNotNull { app -> ProcessHandle.of(app.pid).orElse(null) }
+    private fun processesOf(launchedApps: List<PortFile>): List<ProcessHandle> =
+        launchedApps.mapNotNull { app -> ProcessHandle.of(app.pid).orElse(null) }
 
     private fun launchedAppsOrWarn(started: StartedLaunch): List<PortFile> =
         try {

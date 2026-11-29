@@ -42,12 +42,12 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
             { app, readTimeoutMs -> sendOnce(app, Command.Info, readTimeoutMs) },
             launchEnvironment(),
         ),
-        KillCommand(directory, killTools()),
+        KillCommand(directory, killTools(directory)),
     )
 
-private fun killTools(): KillTools =
+private fun killTools(directory: AppDirectory): KillTools =
     KillTools(
-        stopper = AppStopper(::monotonicMillis),
+        stopper = AppStopper(::monotonicMillis, directory::removeStale),
         findProcess = { pid -> ProcessHandle.of(pid).orElse(null) },
         askInfo = { app -> sendOnce(app, Command.Info) },
     )

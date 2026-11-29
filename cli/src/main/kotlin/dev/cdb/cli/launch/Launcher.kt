@@ -171,7 +171,7 @@ internal class Launcher(
         settings: LaunchSettings,
     ): Cleanup {
         val leftovers = tools.stopper.leftoversOf(running.started)
-        if (leftovers.isEmpty()) return Cleanup.NOTHING_LEFT
+        if (leftovers.processes.isEmpty()) return Cleanup.NOTHING_LEFT
         if (settings.isKeptOnFailure) return Cleanup.KEPT
         val results = tools.stopper.stop(leftovers)
         if (StopResult.StillRunning in results) return Cleanup.STILL_RUNNING
