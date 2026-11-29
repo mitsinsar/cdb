@@ -1,0 +1,18 @@
+package dev.cdb.mcp.tools.cdb
+
+import dev.cdb.protocol.request.KeyPress
+
+data class RequestedKey(
+    val spec: String,
+    val keyPress: KeyPress,
+)
+
+data class KeyRequest(
+    val app: String? = null,
+    val window: String? = null,
+    val keys: List<RequestedKey>,
+    val on: String? = null,
+    val onTag: String? = null,
+    val contains: Boolean = false,
+    val index: Int? = null,
+)

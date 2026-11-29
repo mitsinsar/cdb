@@ -1,0 +1,101 @@
+package dev.cdb.mcp.tools.cdb
+
+import dev.cdb.mcp.tools.ToolOutcome
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonParseResult
+import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.json.parseJson
+import dev.cdb.protocol.request.KeyName
+import dev.cdb.protocol.request.KeyPress
+
+private val describedParameters =
+    listOf(
+        "app",
+        "window",
+        "jar",
+        "classpath",
+        "main",
+        "command",
+        "args",
+        "jvmArgs",
+        "env",
+        "cwd",
+        "name",
+        "dataDir",
+        "until",
+        "timeoutMs",
+        "keepOnFailure",
+        "all",
+        "force",
+        "noForce",
+        "filter",
+        "maxDepth",
+        "text",
+        "tag",
+        "at",
+        "contains",
+        "index",
+        "into",
+        "intoTag",
+        "clear",
+        "keys",
+        "on",
+        "onTag",
+        "gone",
+        "changes",
+        "idle",
+        "pollMs",
+        "quietForMs",
+    )
+
+val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("kind" to JsonString("done"))))
+
+class FakeCdbTools(
+    private val answer: ToolAnswer = defaultAnswer,
+) : CdbTools {
+    val requests = mutableListOf<Any>()
+
+    override fun describe(tool: String): ToolTexts =
+        ToolTexts("Describes $tool.", describedParameters.associateWith { parameter -> "$tool $parameter." })
+
+    override fun parseKeySpec(spec: String): KeySpecResult =
+        when (spec) {
+            "enter" -> KeySpecResult.Parsed(KeyPress(KeyName.ENTER))
+            "tab" -> KeySpecResult.Parsed(KeyPress(KeyName.TAB))
+            else -> KeySpecResult.Invalid("\"$spec\" is not a key.")
+        }
+
+    override fun devices(): ToolAnswer = answer.also { requests += Unit }
+
+    override fun launch(request: LaunchRequest): ToolAnswer = record(request)
+
+    override fun kill(request: KillRequest): ToolAnswer = record(request)
+
+    override fun dump(request: DumpRequest): ToolAnswer = record(request)
+
+    override fun tap(request: TapRequest): ToolAnswer = record(request)
+
+    override fun type(request: TypeRequest): ToolAnswer = record(request)
+
+    override fun key(request: KeyRequest): ToolAnswer = record(request)
+
+    override fun wait(request: WaitRequest): ToolAnswer = record(request)
+
+    override fun screenshot(request: ScreenshotRequest): ToolAnswer = record(request)
+
+    private fun record(request: Any): ToolAnswer {
+        requests += request
+        return answer
+    }
+}
+
+fun FakeCdbTools.call(
+    tool: String,
+    argumentsJson: String = "{}",
+): ToolOutcome {
+    val arguments = (parseJson(argumentsJson) as JsonParseResult.Parsed).value as JsonObject
+    val definition = cdbToolRegistry(this).find(tool) ?: error("No tool $tool")
+    return definition.call(arguments)
+}
+
+fun invalidMessageOf(outcome: ToolOutcome): String = (outcome as ToolOutcome.InvalidArguments).message
