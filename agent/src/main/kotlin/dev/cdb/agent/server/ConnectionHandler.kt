@@ -36,7 +36,7 @@ internal class ConnectionHandler(
         val writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8))
         while (true) {
             val reply = replyTo(reader.readLine(), client)
-            if (reply !is Reply.Answer) return
+            if (reply !is Reply.Answer || client.hasSeenDisconnect) return
             writer.writeResponse(reply.response)
             if (!reply.keepsConnectionOpen) return
         }

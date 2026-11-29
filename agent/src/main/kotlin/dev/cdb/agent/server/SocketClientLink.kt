@@ -13,7 +13,17 @@ internal class SocketClientLink(
     private val input: BufferedInputStream,
     private val idleTimeoutMs: Int,
 ) : ClientLink {
-    override fun hasDisconnected(): Boolean =
+    @Volatile
+    var hasSeenDisconnect: Boolean = false
+        private set
+
+    override fun hasDisconnected(): Boolean {
+        val isDisconnected = probeDisconnect()
+        if (isDisconnected) hasSeenDisconnect = true
+        return isDisconnected
+    }
+
+    private fun probeDisconnect(): Boolean =
         try {
             input.available() == 0 && hasReachedEndOfStream()
         } catch (ignoredBrokenConnection: IOException) {

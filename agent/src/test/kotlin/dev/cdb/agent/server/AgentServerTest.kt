@@ -1,17 +1,29 @@
 package dev.cdb.agent.server
 
+import dev.cdb.agent.awaitCondition
+import dev.cdb.protocol.ProtocolVersion
+import dev.cdb.protocol.request.COMMAND_INFO
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.Request
+import dev.cdb.protocol.request.RequestCodec
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response.Outcome
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
 import java.net.InetAddress
 import java.net.Socket
+import java.nio.charset.StandardCharsets
 
 private const val SHORT_IDLE_TIMEOUT_MS = 100
 private const val CLIENT_READ_TIMEOUT_MS = 10_000
 private const val END_OF_STREAM = -1
+private const val TOKEN = "token"
 
 class AgentServerTest {
-    private val dispatcher = RequestDispatcher("token", emptyMap())
+    private val dispatcher = RequestDispatcher(TOKEN, emptyMap())
     private val openResources = mutableListOf<AutoCloseable>()
 
     @AfterEach
@@ -38,6 +50,45 @@ class AgentServerTest {
         val firstRead = extraClient.getInputStream().read()
 
         assertEquals(END_OF_STREAM, firstRead)
+    }
+
+    @Test
+    fun `answers nothing and prints nothing when the client left during the request`() {
+        val stderr = ByteArrayOutputStream()
+        val server = startServer(ConnectionHandler(RequestDispatcher(TOKEN, mapOf(COMMAND_INFO to untilDisconnected))))
+        val client = connect(server)
+        val firstRead =
+            capturingStderr(stderr) {
+                client.getOutputStream().write(infoRequestLine())
+                client.shutdownOutput()
+                client.getInputStream().read()
+            }
+
+        assertEquals(END_OF_STREAM, firstRead)
+        assertEquals("", stderr.toString(StandardCharsets.UTF_8))
+    }
+
+    private val untilDisconnected =
+        CommandHandler { _, client ->
+            awaitCondition(client::hasDisconnected)
+            Outcome.Success(CommandResult.InfoResult(agentVersion = "test", windowCount = 0))
+        }
+
+    private fun infoRequestLine(): ByteArray =
+        (RequestCodec.encode(Request(1, TOKEN, ProtocolVersion.CURRENT, Command.Info)) + "\n")
+            .toByteArray(StandardCharsets.UTF_8)
+
+    private fun <T> capturingStderr(
+        stderr: ByteArrayOutputStream,
+        action: () -> T,
+    ): T {
+        val original = System.err
+        System.setErr(PrintStream(stderr, true, StandardCharsets.UTF_8))
+        try {
+            return action()
+        } finally {
+            System.setErr(original)
+        }
     }
 
     private fun startServer(connectionHandler: ConnectionHandler): AgentServer {
