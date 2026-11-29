@@ -17,12 +17,20 @@ class ComposeSemanticsReaderTest {
     }
 
     @Test
-    fun `reads a compose node as unreadable and reports tags unavailable when the compose api has changed`() {
+    fun `reads a compose node as unreadable when the compose api has changed`() {
         val reader = ComposeSemanticsReader()
 
         val semantics = reader.read(ComposeAccessible())
 
         assertEquals(NodeSemantics.Unreadable, semantics)
+    }
+
+    @Test
+    fun `reports semantics unavailable when the compose api has changed`() {
+        val reader = ComposeSemanticsReader()
+
+        reader.read(ComposeAccessible())
+
         assertFalse(reader.canReadSemantics)
     }
 
