@@ -128,8 +128,15 @@ class TypeCommandTest {
         val result = run(listOf("type", "")) { typed(node = null, characterCount = 0) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(InputText.NEEDS_TEXT), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(InputText.EMPTY_TEXT), "Stderr: ${result.stderr}")
         assertEquals(emptyList<Command.Type>(), sentTypes)
+    }
+
+    @Test
+    fun `shows the text as required in the usage`() {
+        val result = run(listOf("type", "--help")) { typed(search, 0) }
+
+        assertTrue(result.stdout.startsWith("Usage: cdb type [<options>] <text>\n"), "Stdout: ${result.stdout}")
     }
 
     @Test
@@ -137,7 +144,7 @@ class TypeCommandTest {
         val result = run(listOf("type", "--into", "Search")) { typed(search, 0) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(InputText.NEEDS_TEXT), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains("missing argument <text>"), "Stderr: ${result.stderr}")
     }
 
     @Test

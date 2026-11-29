@@ -18,7 +18,7 @@ internal object InputText {
     const val ON_OPTION_HELP =
         "Text of the element to tap before pressing: an exact match on its name, unless --contains is given."
     const val ON_TAG_OPTION_HELP = "Test tag of the element to tap before pressing."
-    const val NEEDS_TEXT = "Give the text to type. It cannot be empty."
+    const val EMPTY_TEXT = "The text to type is empty."
     const val EXTRA_ARGUMENT = "Give the text to type as one argument, in quotes."
     const val UNKNOWN_OPTION = "Unknown option. If the text to type starts with -, put -- before it."
 
