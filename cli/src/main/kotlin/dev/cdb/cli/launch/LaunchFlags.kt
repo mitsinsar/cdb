@@ -15,11 +15,11 @@ private const val ENV_SEPARATOR = '='
 private const val ENV_METAVAR = "KEY=VALUE"
 
 internal class LaunchFlags : OptionGroup() {
-    val jar by option("--jar", help = LaunchText.JAR_HELP).path()
-    val classpath by option("--classpath", "-cp", help = LaunchText.CLASSPATH_HELP)
-    val main by option("--main", help = LaunchText.MAIN_HELP)
-    val args by option("--arg", help = LaunchText.ARG_HELP).multiple()
-    val java by option("--java", help = LaunchText.JAVA_HELP)
+    val jar by option(LAUNCH_FLAGS.jar, help = LaunchText.JAR_HELP).path()
+    val classpath by option(LAUNCH_FLAGS.classpath, "-cp", help = LaunchText.CLASSPATH_HELP)
+    val main by option(LAUNCH_FLAGS.main, help = LaunchText.MAIN_HELP)
+    val args by option(LAUNCH_FLAGS.args, help = LaunchText.ARG_HELP).multiple()
+    val java by option(JAVA_FLAG, help = LaunchText.JAVA_HELP)
     val jvmArgs by option("--jvm-arg", help = LaunchText.JVM_ARG_HELP).multiple()
     val env by option("--env", help = LaunchText.ENV_HELP, metavar = ENV_METAVAR)
         .convert { entry -> environmentEntry(entry) ?: fail(LaunchText.notKeyValue(entry)) }

@@ -25,9 +25,6 @@ internal object LaunchText {
     const val ATTACH_HELP = "Stay attached: stream the app's output and exit with its exit code."
     const val LOG_HELP = "File for the app's output. Default when detached: <cdb home>/logs/<launch id>.log."
     const val KEEP_ON_FAILURE_HELP = "Leave the app running when it does not become ready in time."
-    const val ONE_TARGET = "Give exactly one of --jar, --classpath with --main, or a command after --."
-    const val CLASSPATH_WITH_MAIN = "--classpath and --main go together; give both."
-    const val ARG_AND_JAVA_NEED_JAR = "--arg and --java only go with --jar or --classpath and --main."
     const val ATTACH_WITH_JSON =
         "--attach streams the app's own output to stdout, so it cannot be combined with --json."
     const val NO_AGENT =

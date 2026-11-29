@@ -39,7 +39,7 @@ class LaunchCommandTest {
         val result = run(listOf("launch", "--jar", "app.jar", "--", "java", "-jar", "app.jar"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(LaunchText.ONE_TARGET), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(LaunchTargetText.oneTarget(LAUNCH_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -47,7 +47,7 @@ class LaunchCommandTest {
         val result = run(listOf("launch", "--inject", "javaagent", "--"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(LaunchText.ONE_TARGET), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(LaunchTargetText.oneTarget(LAUNCH_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -55,7 +55,7 @@ class LaunchCommandTest {
         val result = run(listOf("launch", "--main", "com.example.MainKt"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(LaunchText.CLASSPATH_WITH_MAIN), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(LaunchTargetText.classpathWithMain(LAUNCH_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -63,7 +63,7 @@ class LaunchCommandTest {
         val result = run(listOf("launch", "--arg", "one", "--", "./bin/MyApp"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(LaunchText.ARG_AND_JAVA_NEED_JAR), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(LaunchTargetText.argAndJavaNeedJar(LAUNCH_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test

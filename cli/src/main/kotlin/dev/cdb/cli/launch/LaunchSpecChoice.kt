@@ -31,7 +31,7 @@ internal fun chooseLaunchSpec(
 ): SpecChoice {
     val targetFlags = TargetFlags(flags.jar, flags.classpath, flags.main, flags.args, flags.java, command)
     val target =
-        when (val choice = chooseTarget(targetFlags)) {
+        when (val choice = chooseTarget(targetFlags, LAUNCH_FLAGS)) {
             is TargetChoice.Chosen -> choice.target
             is TargetChoice.Invalid -> return SpecChoice.Invalid(choice.problem)
         }
