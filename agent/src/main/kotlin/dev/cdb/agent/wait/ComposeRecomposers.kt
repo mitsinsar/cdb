@@ -27,14 +27,18 @@ internal class ComposeRecomposers(
     @Volatile
     private var lookup: RecomposerLookup = RecomposerLookup.NoComposeSeen
 
-    override fun read(): RecomposerReading? {
-        val members = membersOrNull() ?: return null
-        return nullOnFailure { readAll(members) }
+    override fun read(): RecomposerRead {
+        if (lookup == RecomposerLookup.NoComposeSeen) lookup = resolveLookup()
+        return when (val current = lookup) {
+            RecomposerLookup.NoComposeSeen -> RecomposerRead.NoComposeYet
+            RecomposerLookup.Unavailable -> RecomposerRead.Unavailable
+            is RecomposerLookup.Resolved -> readOrUnavailable(current.members)
+        }
     }
 
-    private fun membersOrNull(): RecomposerMembers? {
-        if (lookup == RecomposerLookup.NoComposeSeen) lookup = resolveLookup()
-        return (lookup as? RecomposerLookup.Resolved)?.members
+    private fun readOrUnavailable(members: RecomposerMembers): RecomposerRead {
+        val reading = nullOnFailure { readAll(members) } ?: return RecomposerRead.Unavailable
+        return RecomposerRead.Read(reading)
     }
 
     private fun resolveLookup(): RecomposerLookup {

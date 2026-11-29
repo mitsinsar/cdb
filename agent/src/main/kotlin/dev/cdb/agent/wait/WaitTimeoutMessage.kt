@@ -11,7 +11,15 @@ internal fun timeoutMessageOf(request: WaitRequest): String {
     return "Timed out after ${seconds}s waiting for ${describe(request.condition)}"
 }
 
-internal fun busyOf(condition: WaitCondition): String? = if (condition == WaitCondition.Idle) BUSY_MESSAGE else null
+internal const val NO_COMPOSE_MESSAGE = "No Compose window has appeared yet"
+
+internal fun busyOf(
+    condition: WaitCondition,
+    lastBusy: String?,
+): String? {
+    if (condition != WaitCondition.Idle) return null
+    return lastBusy ?: NO_COMPOSE_MESSAGE
+}
 
 private const val MILLIS_PER_SECOND = 1_000
 

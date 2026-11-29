@@ -1,7 +1,17 @@
 package dev.cdb.agent.wait
 
 internal fun interface RecomposerState {
-    fun read(): RecomposerReading?
+    fun read(): RecomposerRead
+}
+
+internal sealed interface RecomposerRead {
+    data class Read(
+        val reading: RecomposerReading,
+    ) : RecomposerRead
+
+    data object NoComposeYet : RecomposerRead
+
+    data object Unavailable : RecomposerRead
 }
 
 internal data class RecomposerReading(

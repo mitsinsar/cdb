@@ -17,7 +17,7 @@ internal class TreeWaitChecker(
     private var lastWalk: LastWalk? = null
 
     override fun check(): WaitCheck {
-        val changeCount = sources.recomposerState.read()?.changeCount
+        val changeCount = changeCountOf(sources.recomposerState.read())
         return when (val windowCheck = sources.windowReader.read(command.window, walkPolicyFor(changeCount))) {
             is WindowCheck.Unchanged -> {
                 WaitCheck.Unchanged(windowCheck.edtNanos)
@@ -34,6 +34,12 @@ internal class TreeWaitChecker(
             }
         }
     }
+
+    private fun changeCountOf(read: RecomposerRead): Long? =
+        when (read) {
+            is RecomposerRead.Read -> read.reading.changeCount
+            RecomposerRead.NoComposeYet, RecomposerRead.Unavailable -> null
+        }
 
     private fun walkPolicyFor(changeCount: Long?): WalkPolicy {
         val last = lastWalk ?: return WalkPolicy.Always

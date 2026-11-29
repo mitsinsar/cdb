@@ -134,6 +134,24 @@ class WaitTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `goes idle once a delayed ui shows`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val options = SampleAppOptions(systemProperties = mapOf(UI_DELAY_PROPERTY to UI_DELAY_MS))
+        val (isUiStartedAtSend, result) =
+            SampleAppProcess.start(sample, cdbHome, options).use { app ->
+                val isUiStarted = isUiStarted(app)
+                isUiStarted to
+                    app.client.send(waitFor(WaitCondition.Idle, WaitOptions(timeoutMs = UI_START_TIMEOUT_MS)))
+            }
+
+        assertFalse(isUiStartedAtSend, "The wait was sent after the ui started")
+        assertEquals(WaitOutcome.Idle, waitedOf(result), "Result: $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `counts a closed window as gone`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,

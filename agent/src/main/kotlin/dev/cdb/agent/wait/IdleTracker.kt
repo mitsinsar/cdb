@@ -10,8 +10,14 @@ internal class IdleTracker(
 ) : WaitChecker {
     private var lastReading: RecomposerReading? = null
 
-    override fun check(): WaitCheck {
-        val reading = recomposerState.read() ?: return WaitCheck.Failed(AgentError.BadRequest(IDLE_UNAVAILABLE_MESSAGE))
+    override fun check(): WaitCheck =
+        when (val read = recomposerState.read()) {
+            is RecomposerRead.Read -> idleReadOf(read.reading)
+            RecomposerRead.NoComposeYet -> WaitCheck.ComposeNotSeen
+            RecomposerRead.Unavailable -> WaitCheck.Failed(AgentError.BadRequest(IDLE_UNAVAILABLE_MESSAGE))
+        }
+
+    private fun idleReadOf(reading: RecomposerReading): WaitCheck {
         val isIdle = isStillIdle(lastReading, reading)
         lastReading = reading
         return WaitCheck.IdleRead(isIdle, NO_EDT_NANOS)

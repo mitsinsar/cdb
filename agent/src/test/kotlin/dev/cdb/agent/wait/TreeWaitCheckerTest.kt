@@ -29,7 +29,8 @@ class TreeWaitCheckerTest {
         val recomposers =
             RecomposerState {
                 val changeCount = if (remaining.size > 1) remaining.removeAt(0) else remaining.first()
-                changeCount?.let { count -> RecomposerReading(count, isIdle = true) }
+                changeCount?.let { count -> RecomposerRead.Read(RecomposerReading(count, isIdle = true)) }
+                    ?: RecomposerRead.Unavailable
             }
         return TreeWaitChecker(waitCommandOf(condition), WaitSources(windowReader, recomposers, clock))
     }

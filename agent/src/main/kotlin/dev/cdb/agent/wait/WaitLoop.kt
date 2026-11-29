@@ -47,6 +47,7 @@ internal class WaitLoop(
             is WaitCheck.IdleRead -> stepOfIdle(request, progress, check)
             is WaitCheck.Unchanged -> WaitStep.Continue(check.edtNanos)
             WaitCheck.UiNotStarted -> WaitStep.Continue(0)
+            WaitCheck.ComposeNotSeen -> composeNotSeen(progress)
             is WaitCheck.Failed -> WaitStep.Done(Outcome.Failure(check.error))
         }
 
@@ -85,6 +86,7 @@ internal class WaitLoop(
         progress: WaitProgress,
         check: WaitCheck.IdleRead,
     ): WaitStep {
+        progress.busy = BUSY_MESSAGE
         if (!check.isIdle) {
             progress.idleSinceNanos = null
             return WaitStep.Continue(check.edtNanos)
@@ -96,11 +98,22 @@ internal class WaitLoop(
         return WaitStep.Done(Outcome.Success(CommandResult.Waited(WaitOutcome.Idle)))
     }
 
+    private fun composeNotSeen(progress: WaitProgress): WaitStep {
+        progress.busy = NO_COMPOSE_MESSAGE
+        progress.idleSinceNanos = null
+        return WaitStep.Continue(0)
+    }
+
     private fun timedOut(
         request: WaitRequest,
         progress: WaitProgress,
     ): Outcome {
-        val error = AgentError.Timeout(timeoutMessageOf(request), progress.closest, busyOf(request.condition))
+        val error =
+            AgentError.Timeout(
+                timeoutMessageOf(request),
+                progress.closest,
+                busyOf(request.condition, progress.busy),
+            )
         return Outcome.Failure(error)
     }
 }

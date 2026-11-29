@@ -25,6 +25,8 @@ internal sealed interface WaitCheck {
 
     data object UiNotStarted : WaitCheck
 
+    data object ComposeNotSeen : WaitCheck
+
     data class Failed(
         val error: AgentError,
     ) : WaitCheck

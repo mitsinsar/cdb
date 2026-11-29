@@ -14,7 +14,10 @@ class IdleTrackerTest {
     private val idleRequest = requestOf(WaitCondition.Idle, pollMillis = 100L).copy(quietForNanos = 200 * MILLIS)
     private val reachedIdle = WaitResult.Answered(Outcome.Success(CommandResult.Waited(WaitOutcome.Idle)))
 
-    private fun readingsOf(vararg readings: RecomposerReading?): RecomposerState {
+    private fun readingsOf(vararg readings: RecomposerReading): RecomposerState =
+        readsOf(*readings.map { reading -> RecomposerRead.Read(reading) }.toTypedArray())
+
+    private fun readsOf(vararg readings: RecomposerRead): RecomposerState {
         val remaining = readings.toMutableList()
         return RecomposerState { if (remaining.size > 1) remaining.removeAt(0) else remaining.first() }
     }
@@ -47,9 +50,24 @@ class IdleTrackerTest {
 
     @Test
     fun `refuses idle when the recomposers cannot be read`() {
-        val result = waitForIdle(readingsOf(null))
+        val result = waitForIdle(readsOf(RecomposerRead.Unavailable))
 
         assertEquals(WaitResult.Answered(Outcome.Failure(AgentError.BadRequest(IDLE_UNAVAILABLE_MESSAGE))), result)
+    }
+
+    @Test
+    fun `keeps waiting while no compose window has appeared`() {
+        val result = waitForIdle(readsOf(RecomposerRead.NoComposeYet, RecomposerRead.Read(idleAt(1))))
+
+        assertEquals(reachedIdle, result)
+    }
+
+    @Test
+    fun `says no compose window has appeared when idle times out before one does`() {
+        val result = waitForIdle(readsOf(RecomposerRead.NoComposeYet))
+
+        val timeout = ((result as WaitResult.Answered).outcome as Outcome.Failure).error as AgentError.Timeout
+        assertEquals(NO_COMPOSE_MESSAGE, timeout.busy)
     }
 
     private fun idleAt(changeCount: Long) = RecomposerReading(changeCount, isIdle = true)
