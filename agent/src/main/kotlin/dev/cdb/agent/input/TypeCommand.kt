@@ -46,7 +46,7 @@ internal class TypeCommand(
     private fun typingSteps(type: Command.Type): List<KeyStep> {
         val clearSteps = if (type.clear) clearingSteps() else emptyList()
         val textSteps =
-            type.text.chunked(MAX_KEYS_PER_STEP).map<String, KeyStep> { chunk ->
+            typingChunks(type.text, MAX_KEYS_PER_STEP).map<String, KeyStep> { chunk ->
                 { component -> keySender.typeText(component, chunk) }
             }
         return clearSteps + textSteps
