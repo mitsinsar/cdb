@@ -12,7 +12,9 @@ internal object InputText {
         "Text of the element to tap before typing: an exact match on its name, unless --contains is given."
     const val INTO_TAG_OPTION_HELP = "Test tag of the element to tap before typing."
     const val CLEAR_OPTION_HELP = "Select everything in the element and delete it before typing."
-    const val KEY_HELP = "Press keys in order on the element that has keyboard focus, or on one you name."
+    const val KEY_HELP =
+        "Press keys in order on the element that has keyboard focus, or on one you name. " +
+            "Letters, space and unshifted digits also type their character, unless ctrl, alt or meta is held."
     const val KEY_EXAMPLE = "Example: cdb key cmd+a backspace --on \"Search\""
     const val KEYS_HELP =
         "Keys to press, each as modifiers and a key joined by +, for example enter, tab or ctrl+shift+k. " +

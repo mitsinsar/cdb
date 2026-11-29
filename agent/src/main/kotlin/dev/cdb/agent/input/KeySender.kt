@@ -35,7 +35,7 @@ internal class KeySender(
         component: Component,
         keyPress: KeyPress,
     ) {
-        holdThenRelease(component, heldKeysOf(keyPress))
+        holdThenRelease(component, heldKeysOf(keyPress)) { typeWhileHeld(component, keyPress) }
     }
 
     private fun typeCharacter(
@@ -53,14 +53,23 @@ internal class KeySender(
     private fun holdThenRelease(
         component: Component,
         keys: List<HeldKey>,
+        whileHeld: () -> Unit,
     ) {
-        val key = keys.firstOrNull() ?: return
+        val key = keys.firstOrNull() ?: return whileHeld()
         sendEvent(keyEvent(component, KeyEvent.KEY_PRESSED, key.pressed))
         try {
-            holdThenRelease(component, keys.drop(1))
+            holdThenRelease(component, keys.drop(1), whileHeld)
         } finally {
             sendEvent(keyEvent(component, KeyEvent.KEY_RELEASED, key.released))
         }
+    }
+
+    private fun typeWhileHeld(
+        component: Component,
+        keyPress: KeyPress,
+    ) {
+        val character = typedCharacterOf(keyPress) ?: return
+        sendEvent(typedEvent(component, character))
     }
 
     private fun heldKeysOf(keyPress: KeyPress): List<HeldKey> {

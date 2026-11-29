@@ -90,6 +90,31 @@ class KeySenderTest {
         assertEquals(listOf(KeyEvent.VK_META, KeyEvent.VK_A), pressedKeys)
     }
 
+    @Test
+    fun `types the character of a printable key between its press and release`() {
+        val sender = KeySender(postedEvents::add, selectAll)
+
+        sender.press(component, KeyPress(KeyName.Y, setOf(KeyModifier.SHIFT)))
+
+        val mainKeyEvents = postedEvents.filter { event -> event.keyCode != KeyEvent.VK_SHIFT }
+        val expected =
+            listOf(
+                SentEvent(KeyEvent.KEY_PRESSED, KeyEvent.CHAR_UNDEFINED),
+                SentEvent(KeyEvent.KEY_TYPED, 'Y'),
+                SentEvent(KeyEvent.KEY_RELEASED, KeyEvent.CHAR_UNDEFINED),
+            )
+        assertEquals(expected, mainKeyEvents.map { event -> SentEvent(event.id, event.keyChar) })
+    }
+
+    @Test
+    fun `types nothing for a shortcut`() {
+        val sender = KeySender(postedEvents::add, selectAll)
+
+        sender.press(component, KeyPress(KeyName.Y, setOf(KeyModifier.CTRL)))
+
+        assertEquals(emptyList<KeyEvent>(), postedEvents.filter { event -> event.id == KeyEvent.KEY_TYPED })
+    }
+
     private fun postingThatRefuses(refusedKeyCode: Int): (KeyEvent) -> Unit =
         { event ->
             check(!(event.id == KeyEvent.KEY_PRESSED && event.keyCode == refusedKeyCode)) { "Refused the key press" }
@@ -101,5 +126,10 @@ class KeySenderTest {
     private data class PostedKey(
         val eventId: Int,
         val keyCode: Int,
+    )
+
+    private data class SentEvent(
+        val eventId: Int,
+        val keyChar: Char,
     )
 }

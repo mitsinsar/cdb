@@ -1,6 +1,9 @@
 package dev.cdb.integration
 
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.KeyModifier
 import dev.cdb.protocol.request.KeyName
+import dev.cdb.protocol.request.KeyPress
 import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.response.WaitOutcome
 import dev.cdb.protocol.tree.NodeState
@@ -52,6 +55,44 @@ class KeyTest {
         assertEquals(NEXT_FOCUSABLE_DESCRIPTION, focusedDescription)
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `types the letter of a pressed key once into the focused field`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val value = valueAfterPressing(sample, cdbHome, PressAndTyped(KeyPress(KeyName.A), "a"))
+
+        assertEquals(TYPED_TEXT + "a", value)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `types the upper case letter once when shift is held`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val shiftY = KeyPress(KeyName.Y, setOf(KeyModifier.SHIFT))
+
+        val value = valueAfterPressing(sample, cdbHome, PressAndTyped(shiftY, "Y"))
+
+        assertEquals(TYPED_TEXT + "Y", value)
+    }
+
+    private fun valueAfterPressing(
+        sample: SampleAppBuild,
+        cdbHome: Path,
+        press: PressAndTyped,
+    ): String? =
+        withSearchField(sample, cdbHome) { app ->
+            app.client.send(typeInto(TYPED_TEXT, byText(SEARCH_FIELD_NAME)))
+            awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
+            app.client.send(Command.Key(listOf(press.keyPress), target = null, window = null))
+            awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT + press.typed)
+            app.client.send(waitFor(WaitCondition.Idle))
+            readNamedValue(app, SEARCH_FIELD_NAME)
+        }
+
     // Compose 1.5 leaves the icon button's name empty and gives it the icon's description.
     private fun focusedDescriptionOtherThan(
         app: SampleAppProcess,
@@ -61,3 +102,8 @@ class KeyTest {
             .firstOrNull { node -> NodeState.FOCUSED in node.states && node.name != name }
             ?.description
 }
+
+private data class PressAndTyped(
+    val keyPress: KeyPress,
+    val typed: String,
+)
