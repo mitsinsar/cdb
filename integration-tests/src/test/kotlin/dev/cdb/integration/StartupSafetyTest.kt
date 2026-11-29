@@ -21,7 +21,8 @@ private const val LAUNCH_ID_PROPERTY = "cdb.launchId"
 private const val LAUNCH_ID = "launch-under-test"
 private const val CLASS_LOAD_LOGGING = "-verbose:class"
 private const val CLASS_LOAD_TAG = "[class,load] "
-private const val AWT_PACKAGE_PREFIX = "java.awt."
+private val desktopPackagePrefixes =
+    listOf("java.awt.", "sun.awt.", "javax.swing.", "javax.accessibility.", "sun.java2d.", "sun.lwawt.")
 private const val SAMPLE_UI_CLASS = "dev.cdb.sample.SampleUiKt"
 private const val BUTTON_NAME = "Increment"
 
@@ -53,8 +54,8 @@ class StartupSafetyTest {
 
         val sampleUiLoad = classLoads.indexOfFirst { line -> line.startsWith(SAMPLE_UI_CLASS + " ") }
         assertTrue(sampleUiLoad >= 0, "The class-load log has no $SAMPLE_UI_CLASS")
-        val awtLoadsBeforeApp = classLoads.take(sampleUiLoad).filter { line -> line.startsWith(AWT_PACKAGE_PREFIX) }
-        assertEquals(emptyList<String>(), awtLoadsBeforeApp)
+        val desktopLoadsBeforeApp = classLoads.take(sampleUiLoad).filter(::isDesktopClass)
+        assertEquals(emptyList<String>(), desktopLoadsBeforeApp)
     }
 
     @ParameterizedTest
@@ -109,6 +110,9 @@ class StartupSafetyTest {
         val info = (outcome as? Response.Outcome.Success)?.result as? CommandResult.InfoResult
         return checkNotNull(info) { "Expected info, got $result" }
     }
+
+    private fun isDesktopClass(classLoad: String): Boolean =
+        desktopPackagePrefixes.any { prefix -> classLoad.startsWith(prefix) }
 
     private fun readClassLoads(logFile: Path): List<String> =
         Files
