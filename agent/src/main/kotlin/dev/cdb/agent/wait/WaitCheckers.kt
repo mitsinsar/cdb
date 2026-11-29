@@ -8,7 +8,15 @@ internal class WaitCheckers(
 ) : WaitCheckerFactory {
     override fun create(command: Command.Wait): WaitChecker =
         when (command.condition) {
-            WaitCondition.Idle -> IdleTracker(sources.recomposerState)
-            else -> TreeWaitChecker(command, sources)
+            WaitCondition.Idle -> {
+                IdleTracker(sources.recomposerState)
+            }
+
+            is WaitCondition.Appears, is WaitCondition.Gone, is WaitCondition.Changes -> {
+                TreeWaitChecker(
+                    command,
+                    sources,
+                )
+            }
         }
 }
