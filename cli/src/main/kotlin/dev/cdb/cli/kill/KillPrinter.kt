@@ -13,7 +13,6 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.json.JsonValue
-import dev.cdb.protocol.json.toJsonText
 
 private const val HOW_GRACEFUL = "graceful"
 private const val HOW_FORCED = "forced"
@@ -25,7 +24,7 @@ internal object KillPrinter {
         plan: StopPlan,
     ): String = stopped.joinToString("\n") { app -> lineOf(app, plan) }
 
-    fun json(stopped: List<StoppedApp>): String = JsonArray(stopped.map(::jsonOf)).toJsonText()
+    fun json(stopped: List<StoppedApp>): JsonArray = JsonArray(stopped.map(::jsonOf))
 
     fun problems(
         checked: List<CheckedApp>,

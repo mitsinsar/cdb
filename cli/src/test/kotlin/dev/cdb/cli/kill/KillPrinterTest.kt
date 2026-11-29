@@ -5,6 +5,7 @@ import dev.cdb.cli.stop.StopMode
 import dev.cdb.cli.stop.StopPlan
 import dev.cdb.cli.stop.StopResult
 import dev.cdb.cli.stop.StoppedApp
+import dev.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -44,7 +45,7 @@ class KillPrinterTest {
     fun `lists name pid and how as json`() {
         val stopped = listOf(StoppedApp(notes, StopResult.Forced), StoppedApp(mail, StopResult.StillRunning))
 
-        val json = KillPrinter.json(stopped)
+        val json = KillPrinter.json(stopped).toJsonText()
 
         assertEquals(
             """[{"name":"Notes","pid":101,"how":"forced"},{"name":"Mail","pid":202,"how":"still_running"}]""",

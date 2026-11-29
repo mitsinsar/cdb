@@ -8,31 +8,16 @@ import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.KillText
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.duration.optionalDurationOption
-import dev.cdb.cli.selection.appsUnreadable
-import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.stop.StopPlan
-import dev.cdb.cli.stop.StopResult
-import dev.cdb.cli.stop.StoppedApp
-import dev.cdb.cli.stop.VerifiedApp
-import dev.cdb.protocol.discovery.PortFile
-
-internal const val DEFAULT_KILL_TIMEOUT_MS = 5_000L
-
-internal data class KillTools(
-    val stopper: AppStopper,
-    val findProcess: (Long) -> ProcessHandle?,
-    val askInfo: (PortFile) -> ClientResult,
-)
+import dev.cdb.protocol.json.toJsonText
 
 internal class KillCommand(
-    private val directory: AppDirectory,
-    private val tools: KillTools,
+    directory: AppDirectory,
+    tools: KillTools,
 ) : AppCommand(name = "kill") {
+    private val killer = AppKiller(directory, tools)
     private val isAll by option(KILL_FLAGS.all, help = KillText.ALL_HELP).flag()
     private val givenTimeoutMs by optionalDurationOption(
         KILL_FLAGS.timeout,
@@ -46,14 +31,10 @@ internal class KillCommand(
     override fun helpEpilog(context: Context): String = KillText.EXAMPLE
 
     override fun run() {
-        val plan = planOrUsageError()
-        val identityCheck = IdentityCheck(tools.findProcess, tools.askInfo)
-        val checked = selectedAppsOrExit().map(identityCheck::check)
-        removeStalePortFiles(checked)
-        val stopped = tools.stopper.stopVerified(verifiedAppsOf(checked), plan)
-        report(stopped, plan)
-        KillPrinter.problems(checked, stopped, plan).forEach(::warn)
-        exitWithCode(exitCodeOf(checked, stopped))
+        val report = reportOrExit(planOrUsageError())
+        print(report)
+        KillPrinter.problems(report.checked, report.stopped, report.plan).forEach(::warn)
+        exitWithCode(report.exitCode())
     }
 
     private fun planOrUsageError(): StopPlan {
@@ -64,31 +45,18 @@ internal class KillCommand(
         }
     }
 
-    private fun selectedAppsOrExit(): List<PortFile> {
-        val running =
-            when (val apps = readRunningApps(directory)) {
-                is RunningApps.Listed -> apps.apps
-                is RunningApps.Unreadable -> exitWith(appsUnreadable(apps))
-            }
-        return when (val selection = selectAppsToKill(running, KillQuery(options.app, isAll), directory.home)) {
-            is KillSelection.Selected -> selection.apps
-            is KillSelection.Failed -> exitWith(selection.failure)
+    private fun reportOrExit(plan: StopPlan): KillReport =
+        when (val outcome = killer.kill(KillQuery(options.app, isAll), plan)) {
+            is KillOutcome.Done -> outcome.report
+            is KillOutcome.Failed -> exitWith(outcome.failure)
         }
-    }
 
-    private fun removeStalePortFiles(checked: List<CheckedApp>) {
-        checked.mapNotNull(::stalePortFileOf).forEach(directory::removeStale)
-    }
-
-    private fun report(
-        stopped: List<StoppedApp>,
-        plan: StopPlan,
-    ) {
+    private fun print(report: KillReport) {
         if (options.json) {
-            echo(KillPrinter.json(stopped))
+            echo(KillPrinter.json(report.stopped).toJsonText())
             return
         }
-        if (stopped.isNotEmpty()) echo(KillPrinter.text(stopped, plan))
+        if (report.stopped.isNotEmpty()) echo(KillPrinter.text(report.stopped, report.plan))
     }
 
     private fun warn(message: String) {
@@ -100,23 +68,4 @@ internal class KillCommand(
 
 private fun exitWithCode(code: ExitCode) {
     if (code != ExitCode.DONE) throw ProgramResult(code.value)
-}
-
-private fun stalePortFileOf(checked: CheckedApp): PortFile? =
-    when (checked) {
-        is CheckedApp.Stale -> checked.portFile
-        is CheckedApp.Gone -> checked.portFile
-        is CheckedApp.Verified, is CheckedApp.Unverifiable -> null
-    }
-
-private fun verifiedAppsOf(checked: List<CheckedApp>): List<VerifiedApp> =
-    checked.filterIsInstance<CheckedApp.Verified>().map { verified -> verified.app }
-
-private fun exitCodeOf(
-    checked: List<CheckedApp>,
-    stopped: List<StoppedApp>,
-): ExitCode {
-    if (checked.any { app -> app !is CheckedApp.Verified }) return ExitCode.NO_APP
-    if (stopped.any { app -> app.result == StopResult.StillRunning }) return ExitCode.CHECK_FAILED
-    return ExitCode.DONE
 }

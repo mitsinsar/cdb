@@ -1,0 +1,86 @@
+package dev.cdb.cli.kill
+
+import dev.cdb.cli.CommandFailure
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.discovery.RunningApps
+import dev.cdb.cli.discovery.readRunningApps
+import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.cli.stop.AppStopper
+import dev.cdb.cli.stop.StopPlan
+import dev.cdb.cli.stop.StopResult
+import dev.cdb.cli.stop.StoppedApp
+import dev.cdb.cli.stop.VerifiedApp
+import dev.cdb.protocol.discovery.PortFile
+
+internal const val DEFAULT_KILL_TIMEOUT_MS = 5_000L
+
+internal data class KillTools(
+    val stopper: AppStopper,
+    val findProcess: (Long) -> ProcessHandle?,
+    val askInfo: (PortFile) -> ClientResult,
+)
+
+internal data class KillReport(
+    val checked: List<CheckedApp>,
+    val stopped: List<StoppedApp>,
+    val plan: StopPlan,
+)
+
+internal sealed interface KillOutcome {
+    data class Done(
+        val report: KillReport,
+    ) : KillOutcome
+
+    data class Failed(
+        val failure: CommandFailure,
+    ) : KillOutcome
+}
+
+internal class AppKiller(
+    private val directory: AppDirectory,
+    private val tools: KillTools,
+) {
+    fun kill(
+        query: KillQuery,
+        plan: StopPlan,
+    ): KillOutcome =
+        when (val selection = selectApps(query)) {
+            is KillSelection.Selected -> KillOutcome.Done(stop(selection.apps, plan))
+            is KillSelection.Failed -> KillOutcome.Failed(selection.failure)
+        }
+
+    private fun selectApps(query: KillQuery): KillSelection =
+        when (val apps = readRunningApps(directory)) {
+            is RunningApps.Listed -> selectAppsToKill(apps.apps, query, directory.home)
+            is RunningApps.Unreadable -> KillSelection.Failed(appsUnreadable(apps))
+        }
+
+    private fun stop(
+        apps: List<PortFile>,
+        plan: StopPlan,
+    ): KillReport {
+        val identityCheck = IdentityCheck(tools.findProcess, tools.askInfo)
+        val checked = apps.map(identityCheck::check)
+        checked.mapNotNull(::stalePortFileOf).forEach(directory::removeStale)
+        val stopped = tools.stopper.stopVerified(verifiedAppsOf(checked), plan)
+        return KillReport(checked, stopped, plan)
+    }
+}
+
+internal fun KillReport.exitCode(): ExitCode {
+    if (checked.any { app -> app !is CheckedApp.Verified }) return ExitCode.NO_APP
+    if (stopped.any { app -> app.result == StopResult.StillRunning }) return ExitCode.CHECK_FAILED
+    return ExitCode.DONE
+}
+
+private fun stalePortFileOf(checked: CheckedApp): PortFile? =
+    when (checked) {
+        is CheckedApp.Stale -> checked.portFile
+        is CheckedApp.Gone -> checked.portFile
+        is CheckedApp.Verified, is CheckedApp.Unverifiable -> null
+    }
+
+private fun verifiedAppsOf(checked: List<CheckedApp>): List<VerifiedApp> =
+    checked.filterIsInstance<CheckedApp.Verified>().map { verified -> verified.app }
