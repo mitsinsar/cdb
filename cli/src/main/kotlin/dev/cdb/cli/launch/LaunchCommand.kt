@@ -11,6 +11,7 @@ import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.kill.AppStopper
 import dev.cdb.cli.onShutdown
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Files
@@ -39,7 +40,7 @@ internal class LaunchCommand(
             LaunchTools(
                 AppProcessStarter(findNohup(environment.variables, Files::isExecutable), ::warn),
                 ReadinessWatch(directory, askInfo, environment.pause),
-                LaunchStopper(directory, ::warn),
+                LaunchStopper(directory, AppStopper(environment.clock), ::warn),
                 environment.clock,
             ) { action -> onShutdown(STOP_ON_SHUTDOWN_THREAD_NAME, action) },
             ::reportStage,
