@@ -1,0 +1,51 @@
+package dev.cdb.cli.launch
+
+import com.github.ajalt.clikt.parameters.groups.OptionGroup
+import com.github.ajalt.clikt.parameters.options.convert
+import com.github.ajalt.clikt.parameters.options.default
+import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.multiple
+import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.choice
+import com.github.ajalt.clikt.parameters.types.path
+import dev.cdb.cli.duration.durationOption
+
+internal const val DEFAULT_LAUNCH_TIMEOUT_MS = 30_000L
+private const val ENV_SEPARATOR = '='
+private const val ENV_METAVAR = "KEY=VALUE"
+
+internal class LaunchFlags : OptionGroup() {
+    val jar by option("--jar", help = LaunchText.JAR_HELP).path()
+    val classpath by option("--classpath", "-cp", help = LaunchText.CLASSPATH_HELP)
+    val main by option("--main", help = LaunchText.MAIN_HELP)
+    val args by option("--arg", help = LaunchText.ARG_HELP).multiple()
+    val java by option("--java", help = LaunchText.JAVA_HELP)
+    val jvmArgs by option("--jvm-arg", help = LaunchText.JVM_ARG_HELP).multiple()
+    val env by option("--env", help = LaunchText.ENV_HELP, metavar = ENV_METAVAR)
+        .convert { entry -> environmentEntry(entry) ?: fail(LaunchText.notKeyValue(entry)) }
+        .multiple()
+    val unsetEnv by option("--unset-env", help = LaunchText.UNSET_ENV_HELP).multiple()
+    val cwd by option("--cwd", help = LaunchText.CWD_HELP).path(mustExist = true, canBeFile = false)
+    val name by option("--name", help = LaunchText.NAME_HELP)
+    val dataDir by option("--data-dir", help = LaunchText.DATA_DIR_HELP).path()
+    val agent by option("--agent", help = LaunchText.AGENT_HELP).path(mustExist = true, canBeDir = false)
+    val inject by option("--inject", help = LaunchText.INJECT_HELP)
+        .choice("javaagent" to Inject.JAVAAGENT, "env" to Inject.ENV)
+    val until by option("--until", help = LaunchText.UNTIL_HELP)
+        .choice("agent" to Until.AGENT, "window" to Until.WINDOW)
+        .default(Until.WINDOW)
+    val timeoutMs by durationOption(
+        "--timeout",
+        LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS),
+        DEFAULT_LAUNCH_TIMEOUT_MS,
+    )
+    val isAttached by option("--attach", help = LaunchText.ATTACH_HELP).flag()
+    val log by option("--log", help = LaunchText.LOG_HELP).path()
+    val isKeptOnFailure by option("--keep-on-failure", help = LaunchText.KEEP_ON_FAILURE_HELP).flag()
+}
+
+private fun environmentEntry(entry: String): Pair<String, String>? {
+    val key = entry.substringBefore(ENV_SEPARATOR, missingDelimiterValue = "")
+    if (key.isEmpty()) return null
+    return key to entry.substringAfter(ENV_SEPARATOR)
+}

@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+internal const val DOUBLE_QUOTE = '"'
 private val WHITESPACE = Regex("\\s")
 
 internal fun mergeJavaOptions(

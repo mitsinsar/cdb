@@ -6,7 +6,6 @@ import java.nio.file.Path
 private const val INSTALL_LIB_FOLDER = "lib"
 private const val INSTALL_AGENT_FOLDER = "agent"
 private const val BUNDLED_AGENT_NAME = "cdb-agent.jar"
-private const val DOUBLE_QUOTE = '"'
 
 internal fun locateBundledAgent(cliJar: Path): Path? {
     val libFolder = cliJar.parent ?: return null

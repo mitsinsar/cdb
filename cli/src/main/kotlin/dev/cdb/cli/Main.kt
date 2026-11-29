@@ -10,10 +10,16 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.CdbHome
 import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
+import dev.cdb.cli.launch.LaunchCommand
+import dev.cdb.cli.launch.LaunchEnvironment
+import dev.cdb.cli.launch.locateBundledAgent
+import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.tap.TapCommand
 import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment
+import dev.cdb.protocol.request.Command
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 fun main(arguments: Array<String>) {
@@ -27,7 +33,20 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         DumpCommand(CommandRunner(directory, ::sendOnce)),
         TapCommand(CommandRunner(directory, ::sendOnce)),
         ScreenshotCommand(CommandRunner(directory, ::sendOnce)),
-        WaitCommand(CommandRunner(directory, ::sendOnce), WaitEnvironment(::monotonicMillis, System.console() != null)),
+        WaitCommand(CommandRunner(directory, ::sendOnce), WaitEnvironment(::monotonicMillis, isStderrTerminal())),
+        LaunchCommand(directory, { app -> sendOnce(app, Command.Info) }, launchEnvironment()),
     )
+
+private fun launchEnvironment(): LaunchEnvironment =
+    LaunchEnvironment(
+        variables = System.getenv(),
+        bundledAgent = ownCliJar()?.let(::locateBundledAgent),
+        clock = ::monotonicMillis,
+        pause = Thread::sleep,
+        newLaunchId = { UUID.randomUUID().toString() },
+        isStderrTerminal = isStderrTerminal(),
+    )
+
+private fun isStderrTerminal(): Boolean = System.console() != null
 
 private fun monotonicMillis(): Long = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())

@@ -1,8 +1,15 @@
 package dev.cdb.integration
 
+import java.io.File
+import java.nio.file.Path
+
 private const val SAMPLE_APPS_PROPERTY = "cdb.sampleApps"
 private const val ENTRY_SEPARATOR = ","
 private const val VERSION_SEPARATOR = "="
+
+private const val SAMPLE_JAR_PREFIX = "sample-app-"
+private const val START_SCRIPT_NAME = "sample-app"
+private const val START_SCRIPT_FOLDER = "bin"
 
 const val SAMPLE_APPS_SOURCE = "dev.cdb.integration.SampleAppsKt#availableSampleApps"
 
@@ -10,6 +17,16 @@ data class SampleAppBuild(
     val composeVersion: String,
     val classpath: String,
 ) {
+    val appJar: Path
+        get() =
+            classpath
+                .split(File.pathSeparator)
+                .map { entry -> Path.of(entry) }
+                .first { jar -> jar.fileName.toString().startsWith(SAMPLE_JAR_PREFIX) }
+
+    val startScript: Path
+        get() = appJar.parent.resolveSibling(START_SCRIPT_FOLDER).resolve(START_SCRIPT_NAME)
+
     override fun toString(): String = "Compose $composeVersion"
 }
 

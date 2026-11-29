@@ -1,0 +1,132 @@
+package dev.cdb.cli.launch
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.parseWithExitCodes
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+
+class LaunchCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val agentJar by lazy { Files.createFile(home.resolve("cdb-agent.jar")) }
+
+    @Test
+    fun `refuses attach with json`() {
+        val result = run(listOf("launch", "--attach", "--json", "--jar", "app.jar"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LaunchText.ATTACH_WITH_JSON), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `refuses two target forms`() {
+        val result = run(listOf("launch", "--jar", "app.jar", "--", "java", "-jar", "app.jar"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LaunchText.ONE_TARGET), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `refuses an empty command`() {
+        val result = run(listOf("launch", "--inject", "javaagent", "--"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LaunchText.ONE_TARGET), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `refuses a main class without a classpath`() {
+        val result = run(listOf("launch", "--main", "com.example.MainKt"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LaunchText.CLASSPATH_WITH_MAIN), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `refuses an app argument with a command`() {
+        val result = run(listOf("launch", "--arg", "one", "--", "./bin/MyApp"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LaunchText.ARG_AND_JAVA_NEED_JAR), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `refuses an environment change without a key`() {
+        val result = run(listOf("launch", "--env", "=value", "--jar", "app.jar"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LaunchText.notKeyValue("=value")), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `refuses a packaged app before starting it`() {
+        val result = run(listOf("launch", "--", "/Applications/MyApp.app/Contents/MacOS/MyApp"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("java.instrument"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `refuses to launch without an agent jar`() {
+        val result = run(listOf("launch", "--jar", "app.jar"), bundledAgent = null)
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(LaunchText.NO_AGENT + "\n", result.stderr)
+    }
+
+    @Test
+    fun `refuses an agent path with a double quote`() {
+        val quotedAgent = Files.createFile(home.resolve("cdb\"agent.jar"))
+
+        val result = run(listOf("launch", "--jar", "app.jar"), bundledAgent = quotedAgent)
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(LaunchText.agentPathHasQuote(quotedAgent.toString()) + "\n", result.stderr)
+    }
+
+    @Test
+    fun `refuses a name with a double quote when java options carry it`() {
+        val result = run(listOf("launch", "--name", "My \"App\"", "--", "./bin/MyApp"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(LaunchText.quoteInJavaOptions("--name", "My \"App\"") + "\n", result.stderr)
+    }
+
+    @Test
+    fun `refuses a data dir with a double quote when java options carry it`() {
+        val result =
+            run(listOf("launch", "--data-dir", "/data/\"x\"", "--inject", "env", "--", "java", "-jar", "a.jar"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(LaunchText.quoteInJavaOptions("--data-dir", "/data/\"x\"") + "\n", result.stderr)
+    }
+
+    private fun run(
+        arguments: List<String>,
+        bundledAgent: Path? = agentJar,
+    ): CliktCommandTestResult {
+        val environment =
+            LaunchEnvironment(
+                variables = emptyMap(),
+                bundledAgent = bundledAgent,
+                clock = { 0L },
+                pause = { _ -> },
+                newLaunchId = { "launch-1" },
+                isStderrTerminal = false,
+            )
+        val launch = LaunchCommand(allAliveAppDirectory(home), { _ -> ClientResult.Refused("unused") }, environment)
+        val command = CdbCommand().subcommands(launch)
+        return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+    }
+}

@@ -53,6 +53,11 @@ private fun buildCommandProcess(
     return BuiltProcess(target.words, environment + (JAVA_OPTIONS_VARIABLE to javaOptions))
 }
 
+internal fun usesEnvInjection(spec: LaunchSpec): Boolean {
+    val target = spec.target as? LaunchTarget.Command ?: return false
+    return !injectsJavaAgent(target, spec.options)
+}
+
 private fun injectsJavaAgent(
     target: LaunchTarget.Command,
     options: LaunchOptions,

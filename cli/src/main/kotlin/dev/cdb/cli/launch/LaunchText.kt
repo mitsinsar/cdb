@@ -1,6 +1,42 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.DurationText
+
 internal object LaunchText {
+    const val HELP = "Start an app with the cdb agent loaded and wait until it is ready."
+    const val EXAMPLE = "Example: cdb launch --jar build/compose/jars/MyApp.jar"
+    const val COMMAND_HELP = "Any command to run, after --: a java command line or the app's start script."
+    const val JAR_HELP = "Jar to run."
+    const val CLASSPATH_HELP = "Classpath to run --main from."
+    const val MAIN_HELP = "Main class to run from --classpath."
+    const val ARG_HELP = "Argument passed to the app, with --jar or --main. Repeatable."
+    const val JAVA_HELP = "Java executable for --jar and --main. Default: \$JAVA_HOME/bin/java, else java on PATH."
+    const val JVM_ARG_HELP = "Extra JVM argument. Repeatable."
+    const val ENV_HELP = "Set an environment variable for the app, as KEY=VALUE. Repeatable."
+    const val UNSET_ENV_HELP = "Remove an environment variable from the app's environment. Repeatable."
+    const val CWD_HELP = "Working directory for the app. Default: the current one."
+    const val NAME_HELP = "Name the app shows in cdb devices (sets cdb.name)."
+    const val DATA_DIR_HELP = "Sets the system property cdb.dataDir, for apps that read it."
+    const val AGENT_HELP = "Agent jar to load. Default: the one bundled with cdb."
+    const val INJECT_HELP = "How to load the agent: javaagent inserts it after java, env sets JDK_JAVA_OPTIONS."
+    const val UNTIL_HELP = "When the app counts as ready: agent once its agent is up, window once a window shows."
+    const val ATTACH_HELP = "Stay attached: stream the app's output and exit with its exit code."
+    const val LOG_HELP = "File for the app's output. Default when detached: <cdb home>/logs/<launch id>.log."
+    const val KEEP_ON_FAILURE_HELP = "Leave the app running when it does not become ready in time."
+    const val ONE_TARGET = "Give exactly one of --jar, --classpath with --main, or a command after --."
+    const val CLASSPATH_WITH_MAIN = "--classpath and --main go together; give both."
+    const val ARG_AND_JAVA_NEED_JAR = "--arg and --java only go with --jar or --classpath and --main."
+    const val ATTACH_WITH_JSON =
+        "--attach streams the app's own output to stdout, so it cannot be combined with --json."
+    const val NO_AGENT =
+        "No agent jar found next to this cdb. Give one with --agent <cdb-agent.jar>, or reinstall cdb."
+    const val NO_NOHUP = "nohup was not found on PATH, so the app may stop when this terminal closes."
+
+    fun timeoutHelp(defaultMillis: Long): String =
+        "How long to wait for the app to be ready, as 500ms, 30s or 2m. Default: ${DurationText.of(defaultMillis)}."
+
+    fun notKeyValue(entry: String): String = "--env $entry is not KEY=VALUE."
+
     fun packagedApp(path: String): String =
         "$path looks like a packaged app. Packaged apps usually ship a runtime without the " +
             "java.instrument module, so the agent cannot load into them. " +
@@ -9,4 +45,21 @@ internal object LaunchText {
     fun agentPathHasQuote(path: String): String =
         "The agent jar path $path contains a double quote, which cannot be passed to the JVM safely. " +
             "Move the jar to a path without one, or give another with --agent."
+
+    fun quoteInJavaOptions(
+        label: String,
+        value: String,
+    ): String =
+        "$label $value contains a double quote, which JDK_JAVA_OPTIONS cannot carry. " +
+            "Remove it, or start a java command with --inject javaagent."
+
+    fun couldNotStart(
+        command: String,
+        reason: String,
+    ): String = "Could not start $command: $reason"
+
+    fun couldNotWriteLog(
+        logFile: String,
+        reason: String,
+    ): String = "Could not create the log file $logFile: $reason"
 }
