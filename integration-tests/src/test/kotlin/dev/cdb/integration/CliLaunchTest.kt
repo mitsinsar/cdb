@@ -25,6 +25,8 @@ private const val READY_LINE = "cdb-sample: ready"
 private const val SAMPLE_JAR_NAME_PREFIX = "sample-app-"
 private const val LOG_FILE_FIELD = "\"logFile\":\""
 private const val ATTACHED_WAIT_MS = 60_000L
+private const val CLI_MAIN_CLASS = "dev.cdb.cli.MainKt"
+private const val CDB_EXIT_TIMEOUT_MS = 30_000L
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 private const val NEVER_SHOWN_UI_PROPERTY = "-Dcdb.sample.uiDelayMs=60000"
 private const val BACKGROUND_JVM_SCRIPT = """
@@ -170,6 +172,26 @@ class CliLaunchTest {
         }
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `stops the half-started app when cdb is terminated during the wait`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        withLaunchCleanup(cdbHome) {
+            val arguments =
+                listOf("--agent", agentJar, "--timeout", "60s") + jarArguments(sample, NEVER_SHOWN_UI_PROPERTY)
+            val cdb = startCdbProcess(cdbHome, listOf("launch") + arguments)
+            val isAgentUp = awaitCondition(STARTUP_TIMEOUT_MS) { liveApps(cdbHome).isNotEmpty() }
+            cdb.destroy()
+            val hasCdbExited = cdb.waitFor(CDB_EXIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+
+            assertTrue(isAgentUp, "The launched app's agent never came up")
+            assertTrue(hasCdbExited, "cdb did not exit after it was terminated")
+            assertEquals(emptyList<ProcessHandle>(), processesUsing(cdbHome))
+        }
+    }
+
     @Test
     fun `reports a non-zero early exit with the log tail`(
         @TempDir cdbHome: Path,
@@ -222,6 +244,19 @@ class CliLaunchTest {
         cdbHome: Path,
         arguments: List<String>,
     ): CliktCommandTestResult = runCli(cdbHome, listOf("launch", "--agent", agentJar) + arguments)
+
+    private fun startCdbProcess(
+        cdbHome: Path,
+        arguments: List<String>,
+    ): Process {
+        val command = listOf(java, "-cp", System.getProperty("java.class.path"), CLI_MAIN_CLASS) + arguments
+        val builder =
+            ProcessBuilder(
+                command,
+            ).redirectErrorStream(true).redirectOutput(cdbHome.resolve("cdb.out").toFile())
+        builder.environment()["CDB_HOME"] = cdbHome.toString()
+        return builder.start()
+    }
 
     private fun launchBackgroundJvmScript(
         sample: SampleAppBuild,

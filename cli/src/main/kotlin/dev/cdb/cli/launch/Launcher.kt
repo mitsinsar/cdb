@@ -21,6 +21,7 @@ internal data class LaunchTools(
     val watch: ReadinessWatch,
     val stopper: LaunchStopper,
     val clock: () -> Long,
+    val onShutdown: (() -> Unit) -> AutoCloseable,
 )
 
 internal data class RunningLaunch(
@@ -111,7 +112,7 @@ internal class Launcher(
         val readiness = LaunchReadiness(settings.until, settings.timeoutMs, tools.clock)
         val state =
             try {
-                tools.watch.await(running.started, readiness, reportStage)
+                awaitStoppingOnShutdown(running, settings, readiness)
             } catch (error: AppDirectoryException) {
                 val cleanup = cleanUp(running, settings)
                 return LaunchResult.Failed(noApp(LaunchPrinter.withCleanup(error.message, cleanup)))
@@ -133,6 +134,16 @@ internal class Launcher(
                 timedOut(running, settings, state)
             }
         }
+    }
+
+    private fun awaitStoppingOnShutdown(
+        running: RunningLaunch,
+        settings: LaunchSettings,
+        readiness: LaunchReadiness,
+    ): ReadinessState.Settled {
+        if (settings.isKeptOnFailure) return tools.watch.await(running.started, readiness, reportStage)
+        val stopOnShutdown = tools.onShutdown { tools.stopper.stop(tools.stopper.leftoversOf(running.started)) }
+        return stopOnShutdown.use { tools.watch.await(running.started, readiness, reportStage) }
     }
 
     private fun failedEarly(

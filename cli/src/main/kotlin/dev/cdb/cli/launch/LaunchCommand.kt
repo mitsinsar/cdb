@@ -11,9 +11,12 @@ import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.onShutdown
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Files
 import java.nio.file.Path
+
+private const val STOP_ON_SHUTDOWN_THREAD_NAME = "cdb-launch-stop-on-shutdown"
 
 internal data class LaunchEnvironment(
     val variables: Map<String, String>,
@@ -38,7 +41,7 @@ internal class LaunchCommand(
                 ReadinessWatch(directory, askInfo, environment.pause),
                 LaunchStopper(directory, ::warn),
                 environment.clock,
-            ),
+            ) { action -> onShutdown(STOP_ON_SHUTDOWN_THREAD_NAME, action) },
             ::reportStage,
         )
     }
