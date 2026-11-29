@@ -10,7 +10,6 @@ import dev.cdb.cli.text.pointText
 import dev.cdb.cli.text.quoted
 import dev.cdb.cli.text.roleAndName
 import dev.cdb.protocol.json.JsonObject
-import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -41,9 +40,9 @@ internal fun waitedText(
 internal fun waitedJson(
     result: CommandResult.Waited,
     elapsedMs: Long,
-): String {
+): JsonObject {
     val fields = CommandResultCodec.encodeObject(result).fields + (ELAPSED_MS_FIELD to jsonNumber(elapsedMs))
-    return JsonObject(fields).toJsonText()
+    return JsonObject(fields)
 }
 
 internal fun progressLine(

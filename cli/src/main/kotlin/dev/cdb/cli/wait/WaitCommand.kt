@@ -10,20 +10,17 @@ import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.restrictTo
 import dev.cdb.cli.AppCommand
-import dev.cdb.cli.CliText
-import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.window.windowOption
+import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SHORTEST_WAIT_POLL_MS
 import dev.cdb.protocol.request.WaitCondition
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 
 internal const val DEFAULT_WAIT_TIMEOUT_MS = 10_000L
@@ -74,7 +71,7 @@ internal class WaitCommand(
         val outcome = whileShowingProgress(wait) { runner.runIfSupported(options.app, wait) }
         val elapsedMs = environment.clock() - startMs
         when (outcome) {
-            is RunOutcome.Failed -> exitWith(failureOf(outcome, wait))
+            is RunOutcome.Failed -> exitWith(waitFailureOf(outcome, wait))
             is RunOutcome.Succeeded -> echo(render(typedAnswerOrExit<CommandResult.Waited>(outcome).result, elapsedMs))
         }
     }
@@ -97,19 +94,8 @@ internal class WaitCommand(
         result: CommandResult.Waited,
         elapsedMs: Long,
     ): String {
-        if (options.json) return waitedJson(result, elapsedMs)
+        if (options.json) return waitedJson(result, elapsedMs).toJsonText()
         return waitedText(result.outcome, elapsedMs)
-    }
-
-    private fun failureOf(
-        outcome: RunOutcome.Failed,
-        wait: Command.Wait,
-    ): CommandFailure {
-        val refusal = outcome.refusal ?: return outcome.failure
-        val timeout = refusal.error as? AgentError.Timeout ?: return outcome.failure
-        if (!timeout.isWaitExpired) return outcome.failure
-        val appLabel = CliText.appLabel(refusal.app.name, refusal.app.pid)
-        return CommandFailure(ExitCode.CHECK_FAILED, gaveUpText(wait, appLabel, timeout))
     }
 
     private fun requestedCondition(): WaitCondition =
