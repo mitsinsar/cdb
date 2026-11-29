@@ -36,10 +36,12 @@ private const val PREFILLED_PASSWORD = "hunter2"
 private const val READY_LINE = "cdb-sample: ready"
 private val windowSize = DpSize(600.dp, 400.dp)
 private val iconPainter = ColorPainter(Color.DarkGray)
+private val waitTargetsOffset = 300.dp
 
 fun runSampleUi() {
     val isHidden = System.getProperty(HIDDEN_PROPERTY).toBoolean()
     application {
+        var isDialogOpen by remember { mutableStateOf(false) }
         Window(
             onCloseRequest = ::exitApplication,
             state = rememberWindowState(size = windowSize),
@@ -47,16 +49,17 @@ fun runSampleUi() {
             title = WINDOW_TITLE,
             resizable = false,
         ) {
-            SampleContent()
+            SampleContent(onOpenDialog = { isDialogOpen = true })
             // Compose shows the window from a task it posts to the event queue after composition.
             // Posting the line behind it means a window that should be visible is showing once the line appears.
             LaunchedEffect(Unit) { EventQueue.invokeLater { println(READY_LINE) } }
         }
+        if (isDialogOpen) SampleDialog(onClose = { isDialogOpen = false })
     }
 }
 
 @Composable
-private fun SampleContent() {
+private fun SampleContent(onOpenDialog: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Column {
             Counter()
@@ -72,6 +75,7 @@ private fun SampleContent() {
                 Text("now")
             }
         }
+        WaitTargets(onOpenDialog, Modifier.offset(waitTargetsOffset, 0.dp))
         RedSquare()
     }
 }
