@@ -44,6 +44,10 @@ internal fun Command.toJsonObject(): JsonObject =
         is Command.Key -> {
             toKeyJson()
         }
+
+        is GestureCommand -> {
+            toGestureJson()
+        }
     }
 
 internal fun FieldReader.readCommand(): Command =
@@ -55,7 +59,7 @@ internal fun FieldReader.readCommand(): Command =
         COMMAND_WAIT -> readWait()
         COMMAND_TYPE -> readType()
         COMMAND_KEY -> readKey()
-        else -> Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
+        else -> readGesture(name) ?: Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
     }
 
 private fun Command.Wait.toWaitJson(): JsonObject =

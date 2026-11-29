@@ -10,6 +10,13 @@ internal fun Command.elementTarget(): TapTarget? =
         is Command.Wait -> condition.elementTarget()
         is Command.Type -> target
         is Command.Key -> target
+        is Command.DoubleTap -> target
+        is Command.RightClick -> target
+        is Command.Hover -> target
+        is Command.LongPress -> target
+        is Command.Scroll -> container
+        is Command.ScrollUntil -> target
+        is Command.Drag -> from
         is Command.Dump, is Command.Screenshot, Command.Info -> null
     }
 

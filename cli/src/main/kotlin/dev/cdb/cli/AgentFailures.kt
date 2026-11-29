@@ -49,7 +49,7 @@ private fun describeNotFound(
     error: AgentError.NotFound,
 ): String =
     when (error.subject) {
-        MissingSubject.WINDOW -> describeMissingWindow(app, windowOf(command), error.closest)
+        MissingSubject.WINDOW -> describeMissingWindow(app, command.windowSelector(), error.closest)
         MissingSubject.ELEMENT -> describeMissingElement(app, command, error.closest)
     }
 
@@ -62,17 +62,6 @@ private fun describeMissingElement(
         is TapTarget.ByText -> MissText.noElementWithText(target, labelOf(app), closest)
         is TapTarget.ByTag -> MissText.noElementTagged(target.tag, labelOf(app), closest)
         is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
-    }
-
-private fun windowOf(command: Command): WindowSelector? =
-    when (command) {
-        is Command.Dump -> command.window
-        is Command.Tap -> command.window
-        is Command.Screenshot -> command.window
-        is Command.Wait -> command.window
-        is Command.Type -> command.window
-        is Command.Key -> command.window
-        Command.Info -> null
     }
 
 private fun describeMissingWindow(

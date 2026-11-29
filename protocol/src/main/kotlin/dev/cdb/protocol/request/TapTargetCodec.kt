@@ -46,12 +46,16 @@ internal fun FieldReader.readTapTarget(): TapTarget =
         else -> TapTarget.At(0.0, 0.0).also { reject(KIND_FIELD, "has unknown tap target kind \"$kind\"") }
     }
 
-internal fun FieldReader.readElementTarget(): TapTarget = child(TARGET_FIELD).readTapTarget().rejectingCoordinates(this)
+internal fun FieldReader.readElementTarget(field: String = TARGET_FIELD): TapTarget =
+    child(field).readTapTarget().rejectingCoordinates(this, field)
 
-internal fun FieldReader.readOptionalElementTarget(): TapTarget? =
-    optionalChild(TARGET_FIELD)?.readTapTarget()?.rejectingCoordinates(this)
+internal fun FieldReader.readOptionalElementTarget(field: String = TARGET_FIELD): TapTarget? =
+    optionalChild(field)?.readTapTarget()?.rejectingCoordinates(this, field)
 
-private fun TapTarget.rejectingCoordinates(reader: FieldReader): TapTarget {
-    if (this is TapTarget.At) reader.reject(TARGET_FIELD, "must name an element by text or tag, not coordinates")
+private fun TapTarget.rejectingCoordinates(
+    reader: FieldReader,
+    field: String,
+): TapTarget {
+    if (this is TapTarget.At) reader.reject(field, "must name an element by text or tag, not coordinates")
     return this
 }

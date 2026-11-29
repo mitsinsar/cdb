@@ -5,6 +5,7 @@ import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.optionalBoolean
+import dev.cdb.protocol.codec.optionalInt
 import dev.cdb.protocol.codec.optionalString
 import dev.cdb.protocol.codec.optionalStringList
 import dev.cdb.protocol.codec.string
@@ -18,6 +19,8 @@ import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.toJsonObject
 
 private const val IS_WAIT_EXPIRED_FIELD = "isWaitExpired"
+private const val REASON_FIELD = "reason"
+private const val STEPS_FIELD = "steps"
 
 internal fun AgentError.toJsonObject(): JsonObject {
     val base = jsonObject("code" to code.toJson(), "message" to describe().toJson())
@@ -49,10 +52,17 @@ private fun AgentError.NotFound.notFoundDetails(): JsonObject =
     jsonObject(
         "closest" to closest.map { text -> text.toJson() }.toJsonArray(),
         "subject" to subject.wireName().toJson(),
+        REASON_FIELD to reason?.wireName()?.toJson(),
+        STEPS_FIELD to steps?.toJson(),
     )
 
 private fun FieldReader.readNotFound(): AgentError.NotFound =
-    AgentError.NotFound(stringList("closest"), subjectNamed(optionalString("subject")))
+    AgentError.NotFound(
+        closest = stringList("closest"),
+        subject = subjectNamed(optionalString("subject")),
+        reason = wireNameOptions<NotFoundReason>()[optionalString(REASON_FIELD)],
+        steps = optionalInt(STEPS_FIELD),
+    )
 
 private fun subjectNamed(text: String?): MissingSubject =
     wireNameOptions<MissingSubject>()[text] ?: MissingSubject.ELEMENT

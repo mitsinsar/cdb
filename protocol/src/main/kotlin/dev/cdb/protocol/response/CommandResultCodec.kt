@@ -44,13 +44,7 @@ object CommandResultCodec {
 internal fun CommandResult.toJsonObject(): JsonObject =
     when (this) {
         is CommandResult.InfoResult -> {
-            jsonObject(
-                KIND_FIELD to KIND_INFO.toJson(),
-                "agentVersion" to agentVersion.toJson(),
-                "windowCount" to windowCount.toJson(),
-                "commands" to commands.map { command -> command.toJson() }.toJsonArray(),
-                "isUiStarted" to isUiStarted.toJson(),
-            )
+            toInfoJson()
         }
 
         is CommandResult.TreeResult -> {
@@ -78,6 +72,10 @@ internal fun CommandResult.toJsonObject(): JsonObject =
             jsonObject(KIND_FIELD to KIND_PRESSED.toJson(), "node" to node?.toJsonObject())
         }
 
+        is GestureResult -> {
+            toGestureJson()
+        }
+
         is CommandResult.Waited -> {
             jsonObject(KIND_FIELD to KIND_WAITED.toJson(), "outcome" to outcome.toJsonObject())
         }
@@ -96,8 +94,20 @@ internal fun FieldReader.readCommandResult(): CommandResult =
         KIND_TYPED -> CommandResult.Typed(optionalChild("node")?.readUiNode(), int("characterCount"))
         KIND_PRESSED -> CommandResult.Pressed(optionalChild("node")?.readUiNode())
         KIND_SCREENSHOT -> readScreenshotResult()
-        else -> CommandResult.Tapped(null).also { reject(KIND_FIELD, "has unknown result kind \"$kind\"") }
+        else -> readGestureResult(kind) ?: unknownResult(kind)
     }
+
+private fun FieldReader.unknownResult(kind: String): CommandResult =
+    CommandResult.Tapped(null).also { reject(KIND_FIELD, "has unknown result kind \"$kind\"") }
+
+private fun CommandResult.InfoResult.toInfoJson(): JsonObject =
+    jsonObject(
+        KIND_FIELD to KIND_INFO.toJson(),
+        "agentVersion" to agentVersion.toJson(),
+        "windowCount" to windowCount.toJson(),
+        "commands" to commands.map { command -> command.toJson() }.toJsonArray(),
+        "isUiStarted" to isUiStarted.toJson(),
+    )
 
 private fun CommandResult.ScreenshotResult.toScreenshotJson(): JsonObject =
     jsonObject(

@@ -34,6 +34,8 @@ sealed interface AgentError {
     data class NotFound(
         val closest: List<String>,
         val subject: MissingSubject = MissingSubject.ELEMENT,
+        val reason: NotFoundReason? = null,
+        val steps: Int? = null,
     ) : AgentError {
         override val code: String = ErrorCode.NOT_FOUND
     }
@@ -61,3 +63,5 @@ sealed interface AgentError {
 }
 
 enum class MissingSubject { WINDOW, ELEMENT }
+
+enum class NotFoundReason { END_OF_SCROLL }

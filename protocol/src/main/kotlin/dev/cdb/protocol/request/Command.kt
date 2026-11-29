@@ -38,7 +38,54 @@ sealed interface Command {
         val target: TapTarget?,
         val window: WindowSelector?,
     ) : Command
+
+    data class DoubleTap(
+        val target: TapTarget,
+        val window: WindowSelector?,
+    ) : GestureCommand
+
+    data class RightClick(
+        val target: TapTarget,
+        val window: WindowSelector?,
+    ) : GestureCommand
+
+    data class Hover(
+        val target: TapTarget,
+        val window: WindowSelector?,
+    ) : GestureCommand
+
+    data class LongPress(
+        val target: TapTarget,
+        val window: WindowSelector?,
+        val holdMs: Long,
+    ) : GestureCommand
+
+    data class Scroll(
+        val container: TapTarget?,
+        val window: WindowSelector?,
+        val direction: ScrollDirection,
+        val steps: Int,
+    ) : GestureCommand
+
+    data class ScrollUntil(
+        val target: TapTarget,
+        val container: TapTarget?,
+        val window: WindowSelector?,
+        val direction: ScrollDirection,
+        val maxSteps: Int,
+        val timeoutMs: Long,
+    ) : GestureCommand
+
+    data class Drag(
+        val from: TapTarget,
+        val to: TapTarget,
+        val window: WindowSelector?,
+        val steps: Int,
+        val durationMs: Long,
+    ) : GestureCommand
 }
+
+sealed interface GestureCommand : Command
 
 sealed interface WindowSelector {
     data class ByTitle(

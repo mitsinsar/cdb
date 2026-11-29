@@ -31,6 +31,37 @@ sealed interface CommandResult {
         val node: UiNode?,
     ) : CommandResult
 
+    data class DoubleTapped(
+        val node: UiNode?,
+    ) : GestureResult
+
+    data class RightClicked(
+        val node: UiNode?,
+    ) : GestureResult
+
+    data class Hovered(
+        val node: UiNode?,
+    ) : GestureResult
+
+    data class LongPressed(
+        val node: UiNode?,
+    ) : GestureResult
+
+    data class Scrolled(
+        val container: UiNode?,
+        val steps: Int,
+    ) : GestureResult
+
+    data class ScrolledTo(
+        val node: UiNode,
+        val steps: Int,
+    ) : GestureResult
+
+    data class Dragged(
+        val from: UiNode?,
+        val to: UiNode?,
+    ) : GestureResult
+
     data class Waited(
         val outcome: WaitOutcome,
     ) : CommandResult
@@ -43,5 +74,7 @@ sealed interface CommandResult {
         val method: CaptureMethod,
     ) : CommandResult
 }
+
+sealed interface GestureResult : CommandResult
 
 enum class CaptureMethod { SKIKO_SNAPSHOT, PAINT, SCREEN_CAPTURE, UNKNOWN }
