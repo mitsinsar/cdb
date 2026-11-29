@@ -41,6 +41,14 @@ class UsageErrorsTest {
         assertEquals(ExitCode.DONE.value, result.statusCode)
     }
 
+    @Test
+    fun `lists every exit code in the root help`() {
+        val result = run(listOf("--help"))
+
+        val listed = ExitCode.entries.filter { code -> result.stdout.contains(ExitCodeText.line(code)) }
+        assertEquals(ExitCode.entries, listed, "Help: ${result.stdout}")
+    }
+
     private fun run(arguments: List<String>) =
         cdbCommand(allAliveAppDirectory(home)).let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }

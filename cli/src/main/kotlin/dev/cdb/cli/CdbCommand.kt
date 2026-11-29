@@ -10,6 +10,8 @@ internal class CdbCommand : CliktCommand(name = "cdb") {
 
     override fun help(context: Context): String = CliText.CDB_HELP
 
+    override fun helpEpilog(context: Context): String = ExitCodeText.help()
+
     override fun run() {
         currentContext.findOrSetObject { options }
     }
