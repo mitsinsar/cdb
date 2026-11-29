@@ -41,7 +41,7 @@ class CommandRunnerTest {
         val failure = failureOf(runner { _, _ -> answered(info) }.run(null, Command.Info))
 
         assertEquals(ExitCode.NO_APP, failure.exitCode)
-        assertEquals(CliText.noAppRunning(home), failure.message)
+        assertEquals(DiscoveryText.noAppRunning(home), failure.message)
     }
 
     @Test

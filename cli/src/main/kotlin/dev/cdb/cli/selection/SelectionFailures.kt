@@ -2,13 +2,14 @@ package dev.cdb.cli.selection
 
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
+import dev.cdb.cli.DiscoveryText
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Path
 
 internal fun noAppRunning(cdbHome: Path): CommandFailure =
-    CommandFailure(ExitCode.NO_APP, CliText.noAppRunning(cdbHome))
+    CommandFailure(ExitCode.NO_APP, DiscoveryText.noAppRunning(cdbHome))
 
 internal fun appsUnreadable(running: RunningApps.Unreadable): CommandFailure =
     CommandFailure(ExitCode.NO_APP, running.message)

@@ -1,6 +1,6 @@
 package dev.cdb.cli.discovery
 
-import dev.cdb.cli.CliText
+import dev.cdb.cli.DiscoveryText
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileCodec
@@ -45,7 +45,7 @@ class AppDirectory(
         }
 
     private fun unreadable(listing: FolderListing.Unreadable): AppDirectoryException =
-        AppDirectoryException(CliText.cdbHomeUnreadable(home, listing.reason), listing.error)
+        AppDirectoryException(DiscoveryText.cdbHomeUnreadable(home, listing.reason), listing.error)
 
     private fun readPortFile(path: Path): PortFile? {
         val text = readText(path) ?: return null

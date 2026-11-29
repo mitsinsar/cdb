@@ -1,8 +1,5 @@
 package dev.cdb.cli
 
-import dev.cdb.protocol.discovery.PortFileLocation
-import java.nio.file.Path
-
 internal object CliText {
     const val CDB_HELP = "Inspect and drive Compose Desktop apps. Example: cdb --json devices"
     const val APP_OPTION_HELP = "App to act on, by name or pid. Not needed when only one app is running."
@@ -19,16 +16,6 @@ internal object CliText {
         "Warning: the tree was too large or the app too busy to read it all in time, so this dump is partial. " +
             "Select one window with -w, or retry."
     private const val PICK_AN_APP = "Pick one with -a <name or pid>."
-
-    fun noAppRunning(cdbHome: Path): String =
-        "No app with the cdb agent is running. Looked in ${PortFileLocation.appsDirectory(cdbHome)}. " +
-            "Start the app with the cdb agent loaded, or set CDB_HOME if the agent uses another folder."
-
-    fun cdbHomeUnreadable(
-        cdbHome: Path,
-        reason: String,
-    ): String =
-        "Could not read the apps folder in $cdbHome: $reason. Check that the folder exists and is readable by you."
 
     fun unresponsiveApp(
         name: String,
