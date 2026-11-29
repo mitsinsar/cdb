@@ -26,5 +26,18 @@ class KeyStepsTest {
         assertEquals(emptyList<String>(), stepsRun)
     }
 
+    @Test
+    fun `stops after a failed step`() {
+        val failingStep: KeyStep = { error("The app refused the key") }
+
+        val sent = keySteps.send(component, listOf(failingStep, recordingStep("second")), ClientLink { false })
+
+        assertEquals(
+            KeysSent.Stopped(AgentError.Internal("Sending key events failed: java.lang.IllegalStateException")),
+            sent,
+        )
+        assertEquals(emptyList<String>(), stepsRun)
+    }
+
     private fun recordingStep(name: String): KeyStep = { stepsRun.add(name) }
 }

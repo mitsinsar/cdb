@@ -25,11 +25,15 @@ class KeyTest {
         val result =
             withSearchField(sample, cdbHome) { app ->
                 app.client.send(typeInto(TYPED_TEXT, byText(SEARCH_FIELD_NAME)))
-                app.client.send(pressKeys(byText(SEARCH_FIELD_NAME), KeyName.ENTER))
-                app.client.send(waitFor(WaitCondition.Appears(byText("Searched: $TYPED_TEXT"))))
+                awaitTreeAfterFocusChange(app)
+                val pressed = app.client.send(pressKeys(byText(SEARCH_FIELD_NAME), KeyName.ENTER))
+                pressed to app.client.send(waitFor(WaitCondition.Appears(byText("Searched: $TYPED_TEXT"))))
             }
 
-        assertTrue(waitedOf(result) is WaitOutcome.Found, "Result: $result")
+        assertTrue(
+            waitedOf(result.second) is WaitOutcome.Found,
+            "Key answered ${result.first}; wait answered ${result.second}",
+        )
     }
 
     @ParameterizedTest

@@ -16,6 +16,8 @@ import java.nio.file.Path
 private const val TYPED_TEXT = "hello"
 private const val PASSWORD_FIELD_NAME = "Password"
 private const val TYPED_PASSWORD = "typed-secret"
+private const val PREFILLED_PASSWORD = "hunter2"
+private const val MASKED_VALUE = "***"
 private const val LONG_TEXT_LENGTH = 200
 private const val LONG_TEXT_PATTERN = "abcdefghij"
 private const val UNFOCUSABLE_LABEL_NAME = "Count: 0"
@@ -64,8 +66,7 @@ class TypeTest {
             withSearchField(sample, cdbHome) { app ->
                 app.client.send(typeInto(TYPED_TEXT, byText(SEARCH_FIELD_NAME)))
                 awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
-                // Right after a field takes focus, Compose can briefly list only that field in the tree.
-                awaitNamedNode(app, UNFOCUSABLE_LABEL_NAME)
+                awaitTreeAfterFocusChange(app)
                 val result = app.client.send(typeInto("more", byText(UNFOCUSABLE_LABEL_NAME)))
                 awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT) to result
             }
@@ -162,7 +163,8 @@ class TypeTest {
             }
 
         val typed = successOf(result) as? CommandResult.Typed
-        assertEquals(TYPED_PASSWORD.length, typed?.characterCount, "Result: $result")
+        assertEquals(MASKED_VALUE, typed?.node?.value, "Result: $result")
+        assertFalse(result.toString().contains(PREFILLED_PASSWORD), "Result: $result")
         assertFalse(result.toString().contains(TYPED_PASSWORD), "Result: $result")
     }
 }
