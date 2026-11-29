@@ -8,12 +8,17 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
+
+private const val SLEEP_SECONDS = "60"
+private const val OWNER_ALL = "rwx------"
 
 class LaunchCommandTest {
     @TempDir
@@ -111,6 +116,47 @@ class LaunchCommandTest {
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
         assertEquals(LaunchText.quoteInJavaOptions("--data-dir", "/data/\"x\"") + "\n", result.stderr)
     }
+
+    @Test
+    fun `stops the app when the apps folder cannot be read`() {
+        val result = runWithUnreadableApps(listOf("launch", "--", "sleep", SLEEP_SECONDS))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertEquals(emptyList<ProcessHandle>(), sleepingChildren())
+    }
+
+    @Test
+    fun `keeps the app with keep on failure when the apps folder cannot be read`() {
+        val result = runWithUnreadableApps(listOf("launch", "--keep-on-failure", "--", "sleep", SLEEP_SECONDS))
+        val kept = sleepingChildren()
+        kept.forEach(ProcessHandle::destroyForcibly)
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertEquals(1, kept.size)
+    }
+
+    private fun runWithUnreadableApps(arguments: List<String>): CliktCommandTestResult {
+        val apps = Files.createDirectories(PortFileLocation.appsDirectory(home))
+        Files.setPosixFilePermissions(apps, emptySet())
+        try {
+            return run(arguments)
+        } finally {
+            Files.setPosixFilePermissions(apps, PosixFilePermissions.fromString(OWNER_ALL))
+        }
+    }
+
+    private fun sleepingChildren(): List<ProcessHandle> =
+        ProcessHandle
+            .current()
+            .children()
+            .filter { child ->
+                child.isAlive &&
+                    child
+                        .info()
+                        .command()
+                        .orElse("")
+                        .endsWith("/sleep")
+            }.toList()
 
     private fun run(
         arguments: List<String>,

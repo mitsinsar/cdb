@@ -108,7 +108,7 @@ internal class Launcher(
             try {
                 tools.watch.await(running.started, readiness, reportStage)
             } catch (error: AppDirectoryException) {
-                tools.stopper.stop(running.started)
+                stopUnlessKept(running, settings)
                 return LaunchResult.Failed(noApp(error.message))
             }
         return when (state) {
