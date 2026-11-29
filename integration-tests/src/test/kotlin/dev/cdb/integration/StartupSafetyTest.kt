@@ -2,8 +2,7 @@ package dev.cdb.integration
 
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.protocol.request.Command
-import dev.cdb.protocol.request.TapTarget
-import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
@@ -29,6 +28,11 @@ private const val SAMPLE_UI_CLASS = "dev.cdb.sample.SampleUiKt"
 private const val BUTTON_NAME = "Increment"
 private val noWindowAnswer =
     ClientResult.Answered(Response.Outcome.Failure(AgentError.NotFound(emptyList(), MissingSubject.WINDOW)))
+private const val WAIT_BEFORE_UI_START_MS = 500L
+private val waitTimeoutBeforeUiStart =
+    ClientResult.Answered(
+        Response.Outcome.Failure(AgentError.Timeout("Timed out after 0.5s waiting for \"$BUTTON_NAME\" to appear")),
+    )
 private val windowAnswersBeforeUiStart =
     listOf(
         ClientResult.Answered(
@@ -36,6 +40,7 @@ private val windowAnswersBeforeUiStart =
         ),
         noWindowAnswer,
         noWindowAnswer,
+        waitTimeoutBeforeUiStart,
     )
 
 class StartupSafetyTest {
@@ -53,7 +58,7 @@ class StartupSafetyTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
-    fun `answers dump tap and screenshot without a window while the app is still starting`(
+    fun `answers dump tap screenshot and wait without a window while the app is still starting`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
@@ -126,8 +131,9 @@ class StartupSafetyTest {
     }
 
     private fun sendWindowCommands(app: SampleAppProcess): List<ClientResult> {
-        val tap = Command.Tap(TapTarget.ByText(BUTTON_NAME, TextMatch.EXACT, index = null), window = null)
-        return listOf(Command.Dump(window = null), tap, Command.Screenshot(window = null)).map(app.client::send)
+        val tap = Command.Tap(byText(BUTTON_NAME), window = null)
+        val wait = waitFor(WaitCondition.Appears(byText(BUTTON_NAME)), WaitOptions(timeoutMs = WAIT_BEFORE_UI_START_MS))
+        return listOf(Command.Dump(window = null), tap, Command.Screenshot(window = null), wait).map(app.client::send)
     }
 
     private fun readInfo(app: SampleAppProcess): CommandResult.InfoResult {

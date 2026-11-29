@@ -25,15 +25,26 @@ import dev.cdb.agent.startup.noWindowBeforeUiStart
 import dev.cdb.agent.tree.AccessibilityTreeReader
 import dev.cdb.agent.tree.ComposeSemanticsReader
 import dev.cdb.agent.tree.DumpCommand
+import dev.cdb.agent.tree.TreeReader
+import dev.cdb.agent.wait.ComposeRecomposers
+import dev.cdb.agent.wait.EdtWaitWindowReader
+import dev.cdb.agent.wait.MAX_CONCURRENT_WAITS
+import dev.cdb.agent.wait.WaitCheckers
+import dev.cdb.agent.wait.WaitClock
+import dev.cdb.agent.wait.WaitCommand
+import dev.cdb.agent.wait.WaitLoop
+import dev.cdb.agent.wait.WaitSlots
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_DUMP
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_TAP
+import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.response.CaptureMethod
 import java.awt.Toolkit
 import java.time.Instant
+import java.util.concurrent.TimeUnit
 
 internal object AgentStarter {
     fun start(readConfig: () -> AgentConfig) {
@@ -85,6 +96,26 @@ internal object AgentStarter {
                 },
             COMMAND_SCREENSHOT to
                 gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
+            COMMAND_WAIT to waitCommand(gate, edtRunner, treeReader),
+        )
+    }
+
+    private fun waitCommand(
+        gate: UiStartGate,
+        edtRunner: EdtRunner,
+        treeReader: Lazy<TreeReader>,
+    ): WaitCommand {
+        val checkers =
+            gate.guardChecks {
+                WaitCheckers(
+                    EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime),
+                    ComposeRecomposers(ClassLoader.getSystemClassLoader()),
+                )
+            }
+        return WaitCommand(
+            WaitSlots(MAX_CONCURRENT_WAITS),
+            WaitLoop(WaitClock(System::nanoTime), TimeUnit.NANOSECONDS::sleep),
+            checkers,
         )
     }
 

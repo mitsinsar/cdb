@@ -1,0 +1,61 @@
+package dev.cdb.agent.wait
+
+import dev.cdb.agent.server.ClientLink
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WaitCondition
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response.Outcome
+import dev.cdb.protocol.response.WaitOutcome
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class WaitCommandTest {
+    private val clock = FakeWaitClock()
+    private val connectedClient = ClientLink { false }
+    private val idle = Outcome.Success(CommandResult.Waited(WaitOutcome.Idle))
+
+    private fun commandWith(checker: WaitChecker) =
+        WaitCommand(WaitSlots(1), WaitLoop(clock, clock::sleep), WaitCheckerFactory { checker })
+
+    private fun idleWait(pollMs: Long = 100L) =
+        Command.Wait(WaitCondition.Idle, window = null, timeoutMs = 1_000L, pollMs = pollMs, quietForMs = 0L)
+
+    @Test
+    fun `turns an exception from a check into an internal error`() {
+        val command = commandWith { error("boom") }
+
+        val outcome = command.handle(idleWait(), connectedClient)
+
+        assertEquals(Outcome.Failure(AgentError.Internal("java.lang.IllegalStateException: boom")), outcome)
+    }
+
+    @Test
+    fun `refuses a poll interval below one millisecond`() {
+        val command = commandWith { WaitCheck.IdleRead(true, 0L) }
+
+        val outcome = command.handle(idleWait(pollMs = 0L), connectedClient)
+
+        assertEquals(Outcome.Failure(AgentError.BadRequest(POLL_TOO_SHORT_MESSAGE)), outcome)
+    }
+
+    @Test
+    fun `frees its slot when the wait ends`() {
+        val command = commandWith { WaitCheck.IdleRead(true, 0L) }
+        command.handle(idleWait(), connectedClient)
+
+        val outcome = command.handle(idleWait(), connectedClient)
+
+        assertEquals(idle, outcome)
+    }
+
+    @Test
+    fun `stops checking when the client has disconnected`() {
+        var checks = 0
+        val command = commandWith { WaitCheck.IdleRead(false, 0L).also { checks++ } }
+
+        command.handle(idleWait(), ClientLink { true })
+
+        assertEquals(0, checks)
+    }
+}

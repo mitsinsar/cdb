@@ -5,6 +5,7 @@ import dev.cdb.protocol.request.COMMAND_DUMP
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_TAP
+import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
@@ -27,7 +28,7 @@ class AgentProcessTest {
         CommandResult.InfoResult(
             System.getProperty("cdb.agentVersion"),
             windowCount = 0,
-            commands = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT),
+            commands = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT, COMMAND_WAIT),
             isUiStarted = false,
         )
 

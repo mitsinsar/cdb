@@ -1,0 +1,89 @@
+package dev.cdb.agent.wait
+
+import java.lang.reflect.Method
+
+private const val RECOMPOSER_CLASS = "androidx.compose.runtime.Recomposer"
+private const val RECOMPOSER_INFO_CLASS = "androidx.compose.runtime.RecomposerInfo"
+private const val KOTLIN_COMPANION_FIELD = "Companion"
+private const val RUNNING_RECOMPOSERS_METHOD = "getRunningRecomposers"
+private const val STATE_FLOW_VALUE_METHOD = "getValue"
+private const val HAS_PENDING_WORK_METHOD = "getHasPendingWork"
+private const val CHANGE_COUNT_METHOD = "getChangeCount"
+
+// Compose runtime API meant for tooling: the running recomposers come from
+// Recomposer.Companion.getRunningRecomposers(), a StateFlow of RecomposerInfo, read with StateFlow.getValue(),
+// RecomposerInfo.getHasPendingWork() and getChangeCount(). Their signatures name kotlinx.coroutines types, so they are
+// reached by reflection by name, which also keeps the agent's relocated Kotlin types out of every call. StateFlow is
+// found as the flow getter's return type, because the agent jar's relocation of "kotlin" also rewrites "kotlinx."
+// string literals. Checked against Compose Desktop 1.5.12 and 1.12.2. They are safe off the UI thread: the flow's
+// value is an immutable set, and getHasPendingWork() takes the recomposer's lock before getChangeCount() reads. Any
+// exception or LinkageError means "unreadable", never an error in the wait.
+internal class ComposeRecomposers(
+    private val classLoader: ClassLoader,
+) : RecomposerState {
+    private val members: RecomposerMembers? by lazy { nullOnFailure { lookUpMembers(classLoader) } }
+
+    override fun read(): RecomposerReading? {
+        val resolved = members ?: return null
+        return nullOnFailure { readAll(resolved) }
+    }
+
+    private fun readAll(members: RecomposerMembers): RecomposerReading {
+        val running = members.running
+        val infos = running.readValue.invoke(running.readFlow.invoke(running.companion)) as Collection<*>
+        return combinedReading(infos.map { info -> readOne(members.info, info) })
+    }
+
+    private fun readOne(
+        access: RecomposerInfoAccess,
+        info: Any?,
+    ): RecomposerReading {
+        val hasPendingWork = access.hasPendingWork.invoke(info) as Boolean
+        val changeCount = access.changeCount.invoke(info) as Long
+        return RecomposerReading(changeCount, isIdle = !hasPendingWork)
+    }
+}
+
+private inline fun <T> nullOnFailure(readFromCompose: () -> T): T? =
+    try {
+        readFromCompose()
+    } catch (ignoredChangedApi: Exception) {
+        null
+    } catch (ignoredMissingApi: LinkageError) {
+        null
+    }
+
+private fun lookUpMembers(loader: ClassLoader): RecomposerMembers {
+    val companion = Class.forName(RECOMPOSER_CLASS, true, loader).getField(KOTLIN_COMPANION_FIELD).get(null)
+    val infoClass = Class.forName(RECOMPOSER_INFO_CLASS, false, loader)
+    val readFlow = companion.javaClass.getMethod(RUNNING_RECOMPOSERS_METHOD)
+    return RecomposerMembers(
+        running =
+            RunningRecomposers(
+                companion = companion,
+                readFlow = readFlow,
+                readValue = readFlow.returnType.getMethod(STATE_FLOW_VALUE_METHOD),
+            ),
+        info =
+            RecomposerInfoAccess(
+                hasPendingWork = infoClass.getMethod(HAS_PENDING_WORK_METHOD),
+                changeCount = infoClass.getMethod(CHANGE_COUNT_METHOD),
+            ),
+    )
+}
+
+private class RecomposerMembers(
+    val running: RunningRecomposers,
+    val info: RecomposerInfoAccess,
+)
+
+private class RunningRecomposers(
+    val companion: Any,
+    val readFlow: Method,
+    val readValue: Method,
+)
+
+private class RecomposerInfoAccess(
+    val hasPendingWork: Method,
+    val changeCount: Method,
+)

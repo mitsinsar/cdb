@@ -155,6 +155,18 @@ class WaitLoopTest {
     }
 
     @Test
+    fun `restarts the quiet period when the app turns busy in between`() {
+        val request = requestOf(WaitCondition.Idle, pollMillis = 100L).copy(quietForNanos = 200 * MILLIS)
+        val idle = WaitCheck.IdleRead(true, 0L)
+        val idleBusyIdle = checksOf(idle, idle, WaitCheck.IdleRead(false, 0L), idle)
+
+        val outcome = run(request, idleBusyIdle)
+
+        assertEquals(Outcome.Success(CommandResult.Waited(WaitOutcome.Idle)), outcome)
+        assertEquals(500 * MILLIS, clock.nanos)
+    }
+
+    @Test
     fun `says something is busy when idle times out`() {
         val outcome = run(requestOf(WaitCondition.Idle), checksOf(WaitCheck.IdleRead(false, 0L)))
 
