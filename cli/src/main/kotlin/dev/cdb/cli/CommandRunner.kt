@@ -17,7 +17,9 @@ import dev.cdb.protocol.request.wireName
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 
-internal const val WAIT_ANSWER_MARGIN_MS = 5_000L
+// The agent's last check before it answers a timed-out wait can take two of its 5 s UI-thread timeouts (finding
+// Compose's class loader, then reading the windows), so the answer may arrive up to 10 s after the wait's timeout.
+internal const val WAIT_ANSWER_MARGIN_MS = 15_000L
 
 internal class CommandRunner(
     private val directory: AppDirectory,

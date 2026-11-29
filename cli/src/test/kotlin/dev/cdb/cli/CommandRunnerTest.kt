@@ -185,7 +185,7 @@ class CommandRunnerTest {
     }
 
     @Test
-    fun `reads a wait answer for the wait's timeout plus a margin`() {
+    fun `reads a wait answer for fifteen seconds past the wait's timeout`() {
         writePortFile(home, notes)
         val readTimeouts = mutableMapOf<String, Long>()
         val waitingInfo = info.copy(commands = SLICE_ONE_COMMANDS + COMMAND_WAIT)
@@ -197,7 +197,7 @@ class CommandRunnerTest {
 
         recordingRunner.runIfSupported(null, Command.Wait(WaitCondition.Idle, null, 30_000, 100, 300))
 
-        val expected = mapOf(COMMAND_INFO to REQUEST_TIMEOUT_MS, COMMAND_WAIT to 30_000 + WAIT_ANSWER_MARGIN_MS)
+        val expected = mapOf(COMMAND_INFO to REQUEST_TIMEOUT_MS, COMMAND_WAIT to 45_000L)
         assertEquals(expected, readTimeouts)
     }
 
