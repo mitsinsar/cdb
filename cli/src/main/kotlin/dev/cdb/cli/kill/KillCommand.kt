@@ -15,7 +15,6 @@ import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.duration.optionalDurationOption
 import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.cli.stop.AppStopper
-import dev.cdb.cli.stop.StopMode
 import dev.cdb.cli.stop.StopPlan
 import dev.cdb.cli.stop.StopResult
 import dev.cdb.cli.stop.StoppedApp
@@ -34,17 +33,20 @@ internal class KillCommand(
     private val directory: AppDirectory,
     private val tools: KillTools,
 ) : AppCommand(name = "kill") {
-    private val isAll by option("--all", help = KillText.ALL_HELP).flag()
-    private val givenTimeoutMs by optionalDurationOption("--timeout", KillText.timeoutHelp(DEFAULT_KILL_TIMEOUT_MS))
-    private val isForced by option("--force", help = KillText.FORCE_HELP).flag()
-    private val isNeverForced by option("--no-force", help = KillText.NO_FORCE_HELP).flag()
+    private val isAll by option(KILL_FLAGS.all, help = KillText.ALL_HELP).flag()
+    private val givenTimeoutMs by optionalDurationOption(
+        KILL_FLAGS.timeout,
+        KillText.timeoutHelp(DEFAULT_KILL_TIMEOUT_MS),
+    )
+    private val isForced by option(KILL_FLAGS.force, help = KillText.FORCE_HELP).flag()
+    private val isNeverForced by option(KILL_FLAGS.noForce, help = KillText.NO_FORCE_HELP).flag()
 
     override fun help(context: Context): String = KillText.HELP
 
     override fun helpEpilog(context: Context): String = KillText.EXAMPLE
 
     override fun run() {
-        val plan = StopPlan(stopMode(), givenTimeoutMs ?: DEFAULT_KILL_TIMEOUT_MS)
+        val plan = planOrUsageError()
         val identityCheck = IdentityCheck(tools.findProcess, tools.askInfo)
         val checked = selectedAppsOrExit().map(identityCheck::check)
         removeStalePortFiles(checked)
@@ -54,16 +56,15 @@ internal class KillCommand(
         exitWithCode(exitCodeOf(checked, stopped))
     }
 
-    private fun stopMode(): StopMode {
-        if (isForced && isNeverForced) throw usageError(KillText.FORCE_WITH_NO_FORCE)
-        if (isForced && givenTimeoutMs != null) throw usageError(KillText.FORCE_WITH_TIMEOUT)
-        if (isForced) return StopMode.FORCED_ONLY
-        if (isNeverForced) return StopMode.GRACEFUL_ONLY
-        return StopMode.GRACEFUL_THEN_FORCED
+    private fun planOrUsageError(): StopPlan {
+        val flags = KillFlags(options.app, isAll, givenTimeoutMs, isForced, isNeverForced)
+        return when (val choice = chooseStopPlan(flags, KILL_FLAGS)) {
+            is StopPlanChoice.Chosen -> choice.plan
+            is StopPlanChoice.Invalid -> throw usageError(choice.problem)
+        }
     }
 
     private fun selectedAppsOrExit(): List<PortFile> {
-        if (isAll && options.app != null) throw usageError(KillText.ALL_WITH_APP)
         val running =
             when (val apps = readRunningApps(directory)) {
                 is RunningApps.Listed -> apps.apps

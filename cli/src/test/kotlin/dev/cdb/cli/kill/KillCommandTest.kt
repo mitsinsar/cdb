@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CliText
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.KillRefusalText
 import dev.cdb.cli.KillText
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
@@ -39,7 +40,7 @@ class KillCommandTest {
         val result = run(listOf("kill", "--force", "--no-force"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(KillText.FORCE_WITH_NO_FORCE), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(KillRefusalText.forceWithNoForce(KILL_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -47,7 +48,7 @@ class KillCommandTest {
         val result = run(listOf("kill", "--force", "--timeout", "10s"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(KillText.FORCE_WITH_TIMEOUT), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(KillRefusalText.forceWithTimeout(KILL_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -55,7 +56,7 @@ class KillCommandTest {
         val result = run(listOf("kill", "--all", "-a", "Notes"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(KillText.ALL_WITH_APP), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(KillRefusalText.allWithApp(KILL_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
