@@ -11,6 +11,7 @@ val agentJar =
 
 dependencies {
     implementation(project(":protocol"))
+    implementation(project(":mcp"))
     implementation(libs.clikt)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
@@ -25,6 +26,12 @@ distributions {
                 rename { "cdb-agent.jar" }
             }
         }
+    }
+}
+
+tasks.jar {
+    manifest {
+        attributes("Implementation-Version" to project.version)
     }
 }
 

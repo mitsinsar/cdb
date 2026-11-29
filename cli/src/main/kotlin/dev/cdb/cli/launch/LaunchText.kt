@@ -2,18 +2,24 @@ package dev.cdb.cli.launch
 
 import dev.cdb.cli.DurationText
 
+private const val REPEATABLE = "Repeatable."
+
 internal object LaunchText {
     const val HELP = "Start an app with the cdb agent loaded and wait until it is ready."
     const val EXAMPLE = "Example: cdb launch --jar build/compose/jars/MyApp.jar"
-    const val COMMAND_HELP = "Any command to run, after --: a java command line or the app's start script."
+    const val COMMAND_MEANING = "a java command line or the app's start script."
+    const val COMMAND_HELP = "Any command to run, after --: $COMMAND_MEANING"
     const val JAR_HELP = "Jar to run."
     const val CLASSPATH_HELP = "Classpath to run --main from."
     const val MAIN_HELP = "Main class to run from --classpath."
-    const val ARG_HELP = "Argument passed to the app, with --jar or --main. Repeatable."
+    const val ARG_MEANING = "Argument passed to the app, with --jar or --main."
+    const val ARG_HELP = "$ARG_MEANING $REPEATABLE"
     const val JAVA_HELP = "Java executable for --jar and --main. Default: \$JAVA_HOME/bin/java, else java on PATH."
-    const val JVM_ARG_HELP = "Extra JVM argument. Repeatable."
-    const val ENV_HELP = "Set an environment variable for the app, as KEY=VALUE. Repeatable."
-    const val UNSET_ENV_HELP = "Remove an environment variable from the app's environment. Repeatable."
+    const val JVM_ARG_MEANING = "Extra JVM argument."
+    const val JVM_ARG_HELP = "$JVM_ARG_MEANING $REPEATABLE"
+    const val ENV_MEANING = "Set an environment variable for the app"
+    const val ENV_HELP = "$ENV_MEANING, as KEY=VALUE. $REPEATABLE"
+    const val UNSET_ENV_HELP = "Remove an environment variable from the app's environment. $REPEATABLE"
     const val CWD_HELP =
         "Working directory for the app. Default: the current one. " +
             "Relative --jar, --classpath, --agent and --data-dir paths are still read from the current one."
@@ -31,8 +37,10 @@ internal object LaunchText {
         "No agent jar found next to this cdb. Give one with --agent <cdb-agent.jar>, or reinstall cdb."
     const val NO_NOHUP = "nohup was not found on PATH, so the app may stop when this terminal closes."
 
-    fun timeoutHelp(defaultMillis: Long): String =
-        "How long to wait for the app to be ready, as 500ms, 30s or 2m. Default: ${DurationText.of(defaultMillis)}."
+    fun timeoutHelp(
+        defaultMillis: Long,
+        format: String,
+    ): String = "How long to wait for the app to be ready, $format. Default: ${DurationText.of(defaultMillis)}."
 
     fun notKeyValue(entry: String): String = "--env $entry is not KEY=VALUE."
 

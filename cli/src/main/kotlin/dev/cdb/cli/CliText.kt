@@ -11,7 +11,10 @@ internal object CliText {
     const val COMPACT_OPTION_HELP = "Print a short tree for reading: named nodes only, one per line."
     const val FILTER_OPTION_HELP =
         "Keep only nodes whose name, test tag or value contains this text (any case), and their ancestors."
-    const val MAX_DEPTH_OPTION_HELP = "With --compact, cut nodes deeper than this, counting the window root as 1."
+    const val MAX_DEPTH_RULE = "cut nodes deeper than this, counting the window root as 1."
+    const val MAX_DEPTH_OPTION_HELP = "With --compact, $MAX_DEPTH_RULE"
+    const val MCP_HELP = "Serve the cdb tools to AI agents over MCP, on stdin and stdout."
+    const val MCP_EXAMPLE = "Example: claude mcp add cdb -- cdb mcp"
     const val COMPACT_WITH_JSON = "--compact prints text, so it cannot be combined with --json."
     const val MAX_DEPTH_NEEDS_COMPACT = "--max-depth applies to the compact tree: use --compact."
     const val FILTER_NEEDS_COMPACT_OR_JSON = "--filter applies to the compact tree or to JSON: use --compact or --json."

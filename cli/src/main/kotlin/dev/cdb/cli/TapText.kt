@@ -7,7 +7,8 @@ internal object TapText {
     const val EXAMPLE = "Example: cdb tap \"Settings\""
     const val TEXT_HELP = "Text of the element to tap: an exact match on its name, unless --contains is given."
     const val TAG_OPTION_HELP = "Test tag of the element to tap."
-    const val AT_OPTION_HELP = "Window coordinates to tap, as x,y."
+    const val AT_MEANING = "Window coordinates to tap"
+    const val AT_OPTION_HELP = "$AT_MEANING, as x,y."
 
     fun needsOneTarget(names: TapTargetNames): String =
         "Give exactly one of ${names.selector.text}, ${names.selector.tag} or ${names.at}."

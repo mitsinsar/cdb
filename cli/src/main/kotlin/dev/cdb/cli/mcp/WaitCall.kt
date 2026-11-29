@@ -1,0 +1,70 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.RunOutcome
+import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.typedOutcomeOfSuccess
+import dev.cdb.cli.wait.ConditionChoice
+import dev.cdb.cli.wait.ConditionFlags
+import dev.cdb.cli.wait.DEFAULT_WAIT_POLL_MS
+import dev.cdb.cli.wait.DEFAULT_WAIT_QUIET_FOR_MS
+import dev.cdb.cli.wait.DEFAULT_WAIT_TIMEOUT_MS
+import dev.cdb.cli.wait.chooseCondition
+import dev.cdb.cli.wait.waitFailureOf
+import dev.cdb.cli.wait.waitedJson
+import dev.cdb.cli.wait.waitedText
+import dev.cdb.mcp.tools.cdb.ToolAnswer
+import dev.cdb.mcp.tools.cdb.WaitRequest
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WaitCondition
+import dev.cdb.protocol.response.CommandResult
+
+internal class WaitCall(
+    private val runner: CommandRunner,
+    private val clock: () -> Long,
+) {
+    fun waitFor(request: WaitRequest): ToolAnswer =
+        when (val choice = chooseCondition(conditionFlagsOf(request), WAIT_PARAMETERS)) {
+            is ConditionChoice.Chosen -> waitUntil(request, choice.condition)
+            is ConditionChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
+        }
+
+    private fun waitUntil(
+        request: WaitRequest,
+        condition: WaitCondition,
+    ): ToolAnswer {
+        val wait = waitCommandOf(request, condition)
+        val startMs = clock()
+        val outcome = runner.runIfSupported(request.app, wait)
+        val elapsedMs = clock() - startMs
+        return when (outcome) {
+            is RunOutcome.Failed -> failedWith(waitFailureOf(outcome, wait))
+            is RunOutcome.Succeeded -> waitedAnswer(outcome, elapsedMs)
+        }
+    }
+}
+
+private fun conditionFlagsOf(request: WaitRequest): ConditionFlags {
+    val selector = ElementSelector(request.text, request.contains, request.tag, request.index)
+    return ConditionFlags(selector, request.gone, request.changes, request.idle)
+}
+
+private fun waitCommandOf(
+    request: WaitRequest,
+    condition: WaitCondition,
+): Command.Wait =
+    Command.Wait(
+        condition,
+        windowOf(request.window),
+        request.timeoutMs ?: DEFAULT_WAIT_TIMEOUT_MS,
+        request.pollMs ?: DEFAULT_WAIT_POLL_MS,
+        request.quietForMs ?: DEFAULT_WAIT_QUIET_FOR_MS,
+    )
+
+private fun waitedAnswer(
+    outcome: RunOutcome.Succeeded,
+    elapsedMs: Long,
+): ToolAnswer =
+    typedOutcomeOfSuccess<CommandResult.Waited>(outcome).toAnswer { answer ->
+        succeeded(waitedText(answer.result.outcome, elapsedMs), waitedJson(answer.result, elapsedMs))
+    }

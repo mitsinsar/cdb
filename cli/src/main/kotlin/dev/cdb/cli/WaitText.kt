@@ -13,8 +13,10 @@ internal object WaitText {
     const val QUIET_OPTION_HELP = "Show no progress line, even in a terminal."
     private const val PROGRESS_ELLIPSIS = "…"
 
-    fun timeoutHelp(defaultMillis: Long): String =
-        "Give up after this long, as 500ms, 30s or 2m. Default: ${DurationText.of(defaultMillis)}."
+    fun timeoutHelp(
+        defaultMillis: Long,
+        format: String,
+    ): String = "Give up after this long, $format. Default: ${DurationText.of(defaultMillis)}."
 
     fun pollHelp(defaultMillis: Long): String =
         "Shortest time between checks. Default: ${DurationText.of(defaultMillis)}."

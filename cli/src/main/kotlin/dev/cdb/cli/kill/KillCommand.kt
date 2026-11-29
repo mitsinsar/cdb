@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.AppCommand
+import dev.cdb.cli.DurationText
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.KillText
 import dev.cdb.cli.discovery.AppDirectory
@@ -21,7 +22,7 @@ internal class KillCommand(
     private val isAll by option(KILL_FLAGS.all, help = KillText.ALL_HELP).flag()
     private val givenTimeoutMs by optionalDurationOption(
         KILL_FLAGS.timeout,
-        KillText.timeoutHelp(DEFAULT_KILL_TIMEOUT_MS),
+        KillText.timeoutHelp(DEFAULT_KILL_TIMEOUT_MS, DurationText.CLI_FORMAT),
     )
     private val isForced by option(KILL_FLAGS.force, help = KillText.FORCE_HELP).flag()
     private val isNeverForced by option(KILL_FLAGS.noForce, help = KillText.NO_FORCE_HELP).flag()

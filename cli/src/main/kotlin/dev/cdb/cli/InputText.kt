@@ -5,9 +5,9 @@ import dev.cdb.cli.selector.SelectorNames
 internal object InputText {
     const val TYPE_HELP = "Type text into the element that has keyboard focus, or into one you name."
     const val TYPE_EXAMPLE = "Example: cdb type \"hello world\" --into \"Search\""
+    const val TYPED_TEXT_RULE = "A newline in it is pressed as Enter and a tab as Tab."
     const val TYPE_TEXT_HELP =
-        "Text to type, as one argument. A newline in it is pressed as Enter and a tab as Tab. " +
-            "Put -- before a text that starts with -."
+        "Text to type, as one argument. $TYPED_TEXT_RULE Put -- before a text that starts with -."
     const val INTO_OPTION_HELP =
         "Text of the element to tap before typing: an exact match on its name, unless --contains is given."
     const val INTO_TAG_OPTION_HELP = "Test tag of the element to tap before typing."

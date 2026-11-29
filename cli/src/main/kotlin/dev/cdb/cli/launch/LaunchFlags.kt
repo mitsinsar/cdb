@@ -8,6 +8,7 @@ import com.github.ajalt.clikt.parameters.options.multiple
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.choice
 import com.github.ajalt.clikt.parameters.types.path
+import dev.cdb.cli.DurationText
 import dev.cdb.cli.duration.durationOption
 
 internal const val DEFAULT_LAUNCH_TIMEOUT_MS = 30_000L
@@ -36,7 +37,7 @@ internal class LaunchFlags : OptionGroup() {
         .default(Until.WINDOW)
     val timeoutMs by durationOption(
         "--timeout",
-        LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS),
+        LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, DurationText.CLI_FORMAT),
         DEFAULT_LAUNCH_TIMEOUT_MS,
     )
     val isAttached by option("--attach", help = LaunchText.ATTACH_HELP).flag()

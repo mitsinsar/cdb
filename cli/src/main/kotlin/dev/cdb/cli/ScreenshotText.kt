@@ -1,9 +1,11 @@
 package dev.cdb.cli
 
+import dev.cdb.cli.text.numberText
 import java.nio.file.Path
 
 internal object ScreenshotText {
-    const val HELP = "Save a screenshot of the app's window as a PNG."
+    const val SCREENSHOT_SUBJECT = "a screenshot of the app's window as a PNG."
+    const val HELP = "Save $SCREENSHOT_SUBJECT"
     const val EXAMPLE = "Example: cdb screenshot -o shot.png"
     const val OUTPUT_OPTION_HELP = "File to write the PNG to. An existing file is overwritten."
     const val WINDOW_OPTION_HELP =
@@ -12,6 +14,12 @@ internal object ScreenshotText {
     const val SCREEN_CAPTURED =
         "Warning: the window could not draw itself to an image, so this is a capture of the screen. " +
             "It shows whatever covers the window, and on macOS needs Screen Recording permission."
+
+    fun captured(
+        width: Int,
+        height: Int,
+        scale: Double,
+    ): String = "Captured ${width}x$height pixels at scale ${numberText(scale)}."
 
     fun missingFolder(folder: Path): String =
         "The folder $folder does not exist. Create it, or pick another path with -o."

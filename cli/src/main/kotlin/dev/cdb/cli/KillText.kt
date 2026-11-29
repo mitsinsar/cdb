@@ -7,8 +7,11 @@ internal object KillText {
     const val FORCE_HELP = "Force the app to stop at once, without asking it to quit first."
     const val NO_FORCE_HELP = "Only ask the app to quit; leave it running if it has not quit by the timeout."
 
-    fun timeoutHelp(defaultMillis: Long): String =
-        "How long to wait for the app to quit before forcing it, as 500ms, 30s or 2m. " +
+    fun timeoutHelp(
+        defaultMillis: Long,
+        format: String,
+    ): String =
+        "How long to wait for the app to quit before forcing it, $format. " +
             "Default: ${DurationText.of(defaultMillis)}."
 
     fun stopped(appLabel: String): String = "Stopped $appLabel"

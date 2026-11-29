@@ -11,6 +11,7 @@ import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.restrictTo
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.DurationText
 import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.duration.durationOption
@@ -49,7 +50,7 @@ internal class WaitCommand(
     private val window by windowOption()
     private val timeoutMs by durationOption(
         "--timeout",
-        WaitText.timeoutHelp(DEFAULT_WAIT_TIMEOUT_MS),
+        WaitText.timeoutHelp(DEFAULT_WAIT_TIMEOUT_MS, DurationText.CLI_FORMAT),
         DEFAULT_WAIT_TIMEOUT_MS,
     )
     private val pollMs by durationOption("--poll", WaitText.pollHelp(DEFAULT_WAIT_POLL_MS), DEFAULT_WAIT_POLL_MS)

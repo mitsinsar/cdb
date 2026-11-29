@@ -8,6 +8,7 @@ val sampleAppNames = listOf("floor", "newest")
 val sampleAppsDirectory = rootProject.layout.projectDirectory.dir("sample-apps")
 val sampleInstallPath = "build/install/sample-app/lib"
 val composeVersionProperty = "composeVersion"
+val cliStartScript = rootProject.layout.projectDirectory.file("cli/build/install/cdb/bin/cdb")
 
 val agentJar =
     configurations.create("agentJar") {
@@ -60,12 +61,14 @@ fun sampleAppEntry(sampleName: String): String {
 
 tasks.test {
     useJUnitPlatform()
+    dependsOn(":cli:installDist")
     inputs.files(agentJar)
     installSampleApps.forEach { installTask -> inputs.files(installTask) }
     jvmArgumentProviders.add {
         listOf(
             "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
             "-Dcdb.sampleApps=${sampleAppNames.joinToString(",", transform = ::sampleAppEntry)}",
+            "-Dcdb.cli=${cliStartScript.asFile.absolutePath}",
         )
     }
 }
