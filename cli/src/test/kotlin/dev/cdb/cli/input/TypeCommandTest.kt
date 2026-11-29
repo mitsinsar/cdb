@@ -227,6 +227,16 @@ class TypeCommandTest {
     }
 
     @Test
+    fun `exits two for a text that starts with -h`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("type", "-hh")) { typed(node = null, characterCount = 3) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(InputText.UNKNOWN_OPTION), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `says the agent is too old for type`() {
         writePortFile(home, notes)
         agentInfo = CommandResult.InfoResult("0.2.0", windowCount = 1, SLICE_ONE_COMMANDS + COMMAND_WAIT)

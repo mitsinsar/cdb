@@ -16,6 +16,9 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 
+// Only the long form, so a text such as -hunter2 is refused as an option instead of printing help.
+private const val HELP_OPTION = "--help"
+
 internal class TypeCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = "type") {
@@ -24,6 +27,7 @@ internal class TypeCommand(
         context {
             localization = TypedTextLocalization
             readArgumentFile = null
+            helpOptionNames = setOf(HELP_OPTION)
         }
     }
 
