@@ -2,6 +2,7 @@ package dev.cdb.agent.input
 
 import dev.cdb.agent.wait.RecomposerRead
 import dev.cdb.agent.wait.RecomposerReading
+import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.util.concurrent.TimeUnit
@@ -44,7 +45,7 @@ class RecompositionWaitTest {
 
         wait.awaitRecompositionSince(RecompositionMark.Counted(CHANGE_COUNT_BEFORE))
 
-        assertEquals(TimeUnit.MILLISECONDS.toNanos(RECOMPOSITION_WAIT_MS), nowNanos)
+        assertEquals(TimeUnit.MILLISECONDS.toNanos(LONGEST_STEP_SETTLE_MS), nowNanos)
     }
 
     @Test

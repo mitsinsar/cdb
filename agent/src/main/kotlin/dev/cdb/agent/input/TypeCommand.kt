@@ -5,11 +5,11 @@ import dev.cdb.agent.server.CommandHandler
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
+import dev.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
 
-internal const val MAX_KEYS_PER_STEP = 32
 internal const val MAX_TYPE_UNITS = 10_000
 internal const val NO_FOCUS_TO_TYPE_MESSAGE = "No element has keyboard focus; pass --into"
 
@@ -46,7 +46,7 @@ internal class TypeCommand(
     private fun typingSteps(type: Command.Type): List<KeyStep> {
         val clearSteps = if (type.clear) clearingSteps() else emptyList()
         val textSteps =
-            typingChunks(type.text, MAX_KEYS_PER_STEP).map<String, KeyStep> { chunk ->
+            typingChunks(type.text, MAX_TYPED_UNITS_PER_STEP).map<String, KeyStep> { chunk ->
                 { component -> keySender.typeText(component, chunk) }
             }
         return clearSteps + textSteps

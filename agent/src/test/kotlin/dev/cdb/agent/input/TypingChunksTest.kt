@@ -1,5 +1,6 @@
 package dev.cdb.agent.input
 
+import dev.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -8,11 +9,11 @@ private const val EMOJI = "😀"
 class TypingChunksTest {
     @Test
     fun `keeps a surrogate pair in one chunk when it would end a chunk`() {
-        val text = "a".repeat(MAX_KEYS_PER_STEP - 1) + EMOJI + "b"
+        val text = "a".repeat(MAX_TYPED_UNITS_PER_STEP - 1) + EMOJI + "b"
 
-        val chunks = typingChunks(text, MAX_KEYS_PER_STEP)
+        val chunks = typingChunks(text, MAX_TYPED_UNITS_PER_STEP)
 
-        assertEquals(listOf("a".repeat(MAX_KEYS_PER_STEP - 1), EMOJI + "b"), chunks)
+        assertEquals(listOf("a".repeat(MAX_TYPED_UNITS_PER_STEP - 1), EMOJI + "b"), chunks)
     }
 
     @Test

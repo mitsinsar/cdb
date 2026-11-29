@@ -2,9 +2,9 @@ package dev.cdb.agent.input
 
 import dev.cdb.agent.wait.RecomposerRead
 import dev.cdb.agent.wait.RecomposerState
+import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import java.util.concurrent.TimeUnit
 
-internal const val RECOMPOSITION_WAIT_MS = 500L
 private const val RECOMPOSITION_POLL_MS = 5L
 private val recompositionPollNanos = TimeUnit.MILLISECONDS.toNanos(RECOMPOSITION_POLL_MS)
 
@@ -33,7 +33,7 @@ internal class RecompositionWait(
 
     fun awaitRecompositionSince(mark: RecompositionMark) {
         if (mark !is RecompositionMark.Counted) return
-        val deadline = nanoTime() + TimeUnit.MILLISECONDS.toNanos(RECOMPOSITION_WAIT_MS)
+        val deadline = nanoTime() + TimeUnit.MILLISECONDS.toNanos(LONGEST_STEP_SETTLE_MS)
         while (nanoTime() < deadline && !hasRecomposedSince(mark)) {
             sleepNanos(recompositionPollNanos)
         }
