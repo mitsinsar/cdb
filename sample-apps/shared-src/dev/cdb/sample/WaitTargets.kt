@@ -24,8 +24,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 private const val SHOW_LATER_DELAY_MS = 1_000L
+private const val QUIT_LATER_DELAY_MS = 2_000L
 private const val SPIN_DURATION_MS = 1_000
 private const val FULL_TURN_DEGREES = 360f
 private const val SPINNER_TAG = "spinner"
@@ -43,6 +45,7 @@ internal fun WaitTargets(
             Text("Open dialog")
         }
         AnimateToggle()
+        QuitLater()
     }
 }
 
@@ -59,6 +62,19 @@ private fun ShowLater() {
         Text("Show later")
     }
     if (isShown) Text("Shown later")
+}
+
+@Composable
+private fun QuitLater() {
+    val scope = rememberCoroutineScope()
+    Button(onClick = {
+        scope.launch {
+            delay(QUIT_LATER_DELAY_MS)
+            exitProcess(0)
+        }
+    }) {
+        Text("Quit later")
+    }
 }
 
 @Composable
