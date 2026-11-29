@@ -12,22 +12,21 @@ internal inline fun <reified E : Enum<E>> FieldReader.enumChoice(
     fallback: E,
 ): E = choice(name, wireNameOptions(), fallback)
 
-internal inline fun <reified E : Enum<E>> FieldReader.enumChoices(name: String): Set<E> =
-    choices(name, wireNameOptions())
+internal inline fun <reified E : Enum<E>> FieldReader.enumChoiceOr(
+    name: String,
+    unknown: E,
+): E = wireNameOptions<E>()[string(name)] ?: unknown
+
+internal inline fun <reified E : Enum<E>> FieldReader.knownEnumChoices(name: String): Set<E> {
+    val options = wireNameOptions<E>()
+    return stringList(name).mapNotNull { text -> options[text] }.toSet()
+}
 
 internal fun <T> FieldReader.choice(
     name: String,
     options: Map<String, T>,
     fallback: T,
 ): T = optionNamed(name, string(name), options) ?: fallback
-
-internal fun <T> FieldReader.choices(
-    name: String,
-    options: Map<String, T>,
-): Set<T> =
-    stringList(name)
-        .mapNotNull { text -> options[text] ?: null.also { reject(name, "contains unknown value \"$text\"") } }
-        .toSet()
 
 private fun <T> FieldReader.optionNamed(
     name: String,

@@ -88,6 +88,15 @@ class RequestCodecTest {
     }
 
     @Test
+    fun `rejects a text match it does not know`() {
+        val target = """{"kind":"text","text":"Save","match":"fuzzy"}"""
+
+        val reason = rejectionOf("""{"id":1,"token":"t","protocolVersion":1,"command":"tap","target":$target}""")
+
+        assertTrue("fuzzy" in reason, reason)
+    }
+
+    @Test
     fun `rejects a line that is not json`() {
         val reason = rejectionOf("not json")
 

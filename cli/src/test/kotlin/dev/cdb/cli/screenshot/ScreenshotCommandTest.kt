@@ -98,6 +98,18 @@ class ScreenshotCommandTest {
     }
 
     @Test
+    fun `prints no screen capture warning when the capture method is unknown`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png").toString()
+        val screenshot = screenshotOf(pngBytes, CaptureMethod.UNKNOWN)
+
+        val result = run(listOf("screenshot", "-o", output)) { answered(screenshot) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("", result.stderr)
+    }
+
+    @Test
     fun `exits two without asking the app when the output folder does not exist`() {
         writePortFile(home, notes)
         val sent = mutableListOf<Command>()

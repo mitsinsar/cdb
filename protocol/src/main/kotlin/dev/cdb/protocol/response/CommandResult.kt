@@ -27,4 +27,4 @@ sealed interface CommandResult {
     ) : CommandResult
 }
 
-enum class CaptureMethod { SKIKO_SNAPSHOT, PAINT, SCREEN_CAPTURE }
+enum class CaptureMethod { SKIKO_SNAPSHOT, PAINT, SCREEN_CAPTURE, UNKNOWN }

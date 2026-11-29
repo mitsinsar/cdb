@@ -7,7 +7,7 @@ import dev.cdb.protocol.codec.boolean
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.decodeObject
 import dev.cdb.protocol.codec.double
-import dev.cdb.protocol.codec.enumChoice
+import dev.cdb.protocol.codec.enumChoiceOr
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.optionalChild
@@ -84,7 +84,7 @@ private fun FieldReader.readScreenshotResult(): CommandResult.ScreenshotResult =
         width = int("width"),
         height = int("height"),
         scale = double("scale"),
-        method = enumChoice("method", CaptureMethod.PAINT),
+        method = enumChoiceOr("method", CaptureMethod.UNKNOWN),
     )
 
 private fun FieldReader.readTreeResult(): CommandResult.TreeResult =

@@ -3,6 +3,7 @@ package dev.cdb.protocol.response
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.parseObject
 import dev.cdb.protocol.tree.sampleNode
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 private const val DEEP_TREE_LEVELS = 200
+private const val BOUNDS = """{"x":0,"y":0,"width":1,"height":1}"""
 
 class ResponseCodecTest {
     private fun success(result: CommandResult) = Response(id = 3L, outcome = Response.Outcome.Success(result))
@@ -22,6 +24,11 @@ class ResponseCodecTest {
         ResponseCodec.decode(ResponseCodec.encode(response))
 
     private fun rejectionOf(line: String): String = (ResponseCodec.decode(line) as DecodeResult.Rejected).reason
+
+    private fun decodedResultOf(line: String): CommandResult {
+        val response = (ResponseCodec.decode(line) as DecodeResult.Decoded).value
+        return (response.outcome as Response.Outcome.Success).result
+    }
 
     @Test
     fun `round-trips every command result`() {
@@ -97,6 +104,24 @@ class ResponseCodecTest {
 
         val expected = failure(AgentError.NotFound(emptyList(), MissingSubject.ELEMENT))
         assertEquals(DecodeResult.Decoded(expected), decoded)
+    }
+
+    @Test
+    fun `drops a node state it does not know`() {
+        val node = """{"role":"B","states":["enabled","hovered"],"bounds":$BOUNDS,"windowIndex":0,"children":[]}"""
+
+        val result = decodedResultOf("""{"id":3,"result":{"kind":"tapped","node":$node}}""")
+
+        assertEquals(setOf(NodeState.ENABLED), (result as CommandResult.Tapped).node?.states)
+    }
+
+    @Test
+    fun `decodes a capture method it does not know as unknown`() {
+        val screenshot = """{"kind":"screenshot","pngBase64":"","width":1,"height":1,"scale":1,"method":"x_ray"}"""
+
+        val result = decodedResultOf("""{"id":3,"result":$screenshot}""")
+
+        assertEquals(CaptureMethod.UNKNOWN, (result as CommandResult.ScreenshotResult).method)
     }
 
     @Test

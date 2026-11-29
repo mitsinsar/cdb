@@ -4,9 +4,9 @@ import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.double
-import dev.cdb.protocol.codec.enumChoices
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.knownEnumChoices
 import dev.cdb.protocol.codec.optionalString
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
@@ -32,7 +32,7 @@ internal fun FieldReader.readUiNode(): UiNode =
         role = string("role"),
         name = optionalString("name"),
         description = optionalString("description"),
-        states = enumChoices<NodeState>("states"),
+        states = knownEnumChoices<NodeState>("states"),
         value = optionalString("value"),
         bounds = child("bounds").readBounds(),
         testTag = optionalString("testTag"),
