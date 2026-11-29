@@ -1,0 +1,19 @@
+{
+  "name": "type",
+  "description": "Describes type.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "type app." },
+      "window": { "type": ["string", "integer"], "description": "type window." },
+      "text": { "type": "string", "minLength": 1, "description": "type text." },
+      "into": { "type": "string", "description": "type into." },
+      "intoTag": { "type": "string", "description": "type intoTag." },
+      "contains": { "type": "boolean", "description": "type contains." },
+      "index": { "type": "integer", "minimum": 0, "description": "type index." },
+      "clear": { "type": "boolean", "description": "type clear." }
+    },
+    "required": ["text"],
+    "additionalProperties": false
+  }
+}

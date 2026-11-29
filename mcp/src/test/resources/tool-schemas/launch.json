@@ -1,0 +1,32 @@
+{
+  "name": "launch",
+  "description": "Describes launch.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "jar": { "type": "string", "description": "launch jar." },
+      "classpath": { "type": "string", "description": "launch classpath." },
+      "main": { "type": "string", "description": "launch main." },
+      "command": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 1,
+        "description": "launch command."
+      },
+      "args": { "type": "array", "items": { "type": "string" }, "description": "launch args." },
+      "jvmArgs": { "type": "array", "items": { "type": "string" }, "description": "launch jvmArgs." },
+      "env": {
+        "type": "object",
+        "additionalProperties": { "type": "string" },
+        "description": "launch env."
+      },
+      "cwd": { "type": "string", "description": "launch cwd." },
+      "name": { "type": "string", "description": "launch name." },
+      "dataDir": { "type": "string", "description": "launch dataDir." },
+      "until": { "type": "string", "enum": ["agent", "window"], "description": "launch until." },
+      "timeoutMs": { "type": "integer", "minimum": 0, "description": "launch timeoutMs." },
+      "keepOnFailure": { "type": "boolean", "description": "launch keepOnFailure." }
+    },
+    "additionalProperties": false
+  }
+}

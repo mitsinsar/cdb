@@ -1,0 +1,12 @@
+package dev.cdb.mcp.tools
+
+data class TypeRequest(
+    val app: String? = null,
+    val window: String? = null,
+    val text: String,
+    val into: String? = null,
+    val intoTag: String? = null,
+    val contains: Boolean = false,
+    val index: Int? = null,
+    val clear: Boolean = false,
+)

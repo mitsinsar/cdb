@@ -1,0 +1,23 @@
+{
+  "name": "tap",
+  "description": "Describes tap.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "tap app." },
+      "window": { "type": ["string", "integer"], "description": "tap window." },
+      "text": { "type": "string", "description": "tap text." },
+      "tag": { "type": "string", "description": "tap tag." },
+      "at": {
+        "type": "object",
+        "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+        "required": ["x", "y"],
+        "additionalProperties": false,
+        "description": "tap at."
+      },
+      "contains": { "type": "boolean", "description": "tap contains." },
+      "index": { "type": "integer", "minimum": 0, "description": "tap index." }
+    },
+    "additionalProperties": false
+  }
+}

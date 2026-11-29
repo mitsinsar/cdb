@@ -1,0 +1,12 @@
+{
+  "name": "screenshot",
+  "description": "Describes screenshot.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "screenshot app." },
+      "window": { "type": ["string", "integer"], "description": "screenshot window." }
+    },
+    "additionalProperties": false
+  }
+}

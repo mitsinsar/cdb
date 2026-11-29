@@ -1,0 +1,15 @@
+{
+  "name": "kill",
+  "description": "Describes kill.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "kill app." },
+      "all": { "type": "boolean", "description": "kill all." },
+      "timeoutMs": { "type": "integer", "minimum": 0, "description": "kill timeoutMs." },
+      "force": { "type": "boolean", "description": "kill force." },
+      "noForce": { "type": "boolean", "description": "kill noForce." }
+    },
+    "additionalProperties": false
+  }
+}

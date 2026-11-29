@@ -1,0 +1,23 @@
+{
+  "name": "key",
+  "description": "Describes key.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "key app." },
+      "window": { "type": ["string", "integer"], "description": "key window." },
+      "keys": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 1,
+        "description": "key keys."
+      },
+      "on": { "type": "string", "description": "key on." },
+      "onTag": { "type": "string", "description": "key onTag." },
+      "contains": { "type": "boolean", "description": "key contains." },
+      "index": { "type": "integer", "minimum": 0, "description": "key index." }
+    },
+    "required": ["keys"],
+    "additionalProperties": false
+  }
+}

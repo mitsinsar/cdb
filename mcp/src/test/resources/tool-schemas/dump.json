@@ -1,0 +1,14 @@
+{
+  "name": "dump",
+  "description": "Describes dump.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "dump app." },
+      "window": { "type": ["string", "integer"], "description": "dump window." },
+      "filter": { "type": "string", "description": "dump filter." },
+      "maxDepth": { "type": "integer", "minimum": 1, "description": "dump maxDepth." }
+    },
+    "additionalProperties": false
+  }
+}
