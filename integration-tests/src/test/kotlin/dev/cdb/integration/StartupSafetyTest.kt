@@ -1,0 +1,118 @@
+package dev.cdb.integration
+
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.MethodSource
+import java.nio.file.Files
+import java.nio.file.Path
+
+private const val UI_DELAY_PROPERTY = "cdb.sample.uiDelayMs"
+private const val UI_DELAY_MS = "3000"
+private const val LAUNCH_ID_PROPERTY = "cdb.launchId"
+private const val LAUNCH_ID = "launch-under-test"
+private const val CLASS_LOAD_LOGGING = "-verbose:class"
+private const val CLASS_LOAD_TAG = "[class,load] "
+private const val AWT_PACKAGE_PREFIX = "java.awt."
+private const val SAMPLE_UI_CLASS = "dev.cdb.sample.SampleUiKt"
+private const val BUTTON_NAME = "Increment"
+
+class StartupSafetyTest {
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers info without starting the ui while the app is still starting`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val info = startDelayed(sample, cdbHome).use(::readInfo)
+
+        assertFalse(info.isUiStarted, "Info during the start-up delay: $info")
+        assertEquals(0, info.windowCount)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `loads no awt class before the app does`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val classLoads =
+            startDelayed(sample, cdbHome).use { app ->
+                sendEveryCommand(app)
+                app.awaitReady()
+                readClassLoads(app.stdoutFile)
+            }
+
+        val sampleUiLoad = classLoads.indexOfFirst { line -> line.startsWith(SAMPLE_UI_CLASS + " ") }
+        assertTrue(sampleUiLoad >= 0, "The class-load log has no $SAMPLE_UI_CLASS")
+        val awtLoadsBeforeApp = classLoads.take(sampleUiLoad).filter { line -> line.startsWith(AWT_PACKAGE_PREFIX) }
+        assertEquals(emptyList<String>(), awtLoadsBeforeApp)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `reports the ui started once the window shows`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val info =
+            startDelayed(sample, cdbHome).use { app ->
+                app.awaitReady()
+                readInfo(app)
+            }
+
+        assertTrue(info.isUiStarted, "Info after the window showed: $info")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `writes the launch id into the port file`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val options = SampleAppOptions(systemProperties = mapOf(LAUNCH_ID_PROPERTY to LAUNCH_ID))
+
+        val launchId = SampleAppProcess.start(sample, cdbHome, options).use { app -> app.portFile.launchId }
+
+        assertEquals(LAUNCH_ID, launchId)
+    }
+
+    private fun startDelayed(
+        sample: SampleAppBuild,
+        cdbHome: Path,
+    ): SampleAppProcess {
+        val options =
+            SampleAppOptions(
+                systemProperties = mapOf(UI_DELAY_PROPERTY to UI_DELAY_MS),
+                jvmArguments = listOf(CLASS_LOAD_LOGGING),
+            )
+        return SampleAppProcess.start(sample, cdbHome, options)
+    }
+
+    private fun sendEveryCommand(app: SampleAppProcess) {
+        val tap = Command.Tap(TapTarget.ByText(BUTTON_NAME, TextMatch.EXACT, index = null), window = null)
+        listOf(Command.Info, Command.Dump(window = null), tap, Command.Screenshot(window = null))
+            .forEach { command -> app.client.send(command) }
+    }
+
+    private fun readInfo(app: SampleAppProcess): CommandResult.InfoResult {
+        val result = app.client.send(Command.Info)
+        val outcome = (result as? ClientResult.Answered)?.outcome
+        val info = (outcome as? Response.Outcome.Success)?.result as? CommandResult.InfoResult
+        return checkNotNull(info) { "Expected info, got $result" }
+    }
+
+    private fun readClassLoads(logFile: Path): List<String> =
+        Files
+            .readAllLines(logFile)
+            .filter { line -> line.contains(CLASS_LOAD_TAG) }
+            .map { line -> line.substringAfter(CLASS_LOAD_TAG) }
+}

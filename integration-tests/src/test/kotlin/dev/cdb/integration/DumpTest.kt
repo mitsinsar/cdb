@@ -93,7 +93,7 @@ class DumpTest {
         @TempDir cdbHome: Path,
     ) {
         val windows =
-            SampleAppProcess.start(sample, cdbHome, mapOf(HIDDEN_PROPERTY to "true")).use { app ->
+            SampleAppProcess.start(sample, cdbHome, SampleAppOptions(mapOf(HIDDEN_PROPERTY to "true"))).use { app ->
                 app.awaitReady()
                 dumpWindows(app)
             }

@@ -19,7 +19,8 @@ private const val ALIVE_CHECKS = 3
 private const val ALIVE_CHECK_INTERVAL_MS = 200L
 
 class AgentProcessTest {
-    private val expectedInfo = CommandResult.InfoResult(System.getProperty("cdb.agentVersion"), windowCount = 0)
+    private val expectedInfo =
+        CommandResult.InfoResult(System.getProperty("cdb.agentVersion"), windowCount = 0, isUiStarted = false)
 
     @Test
     fun `writes a port file and answers info when loaded`(

@@ -10,11 +10,12 @@ import java.awt.Window
 
 internal class InfoCommand(
     private val agentVersion: String,
+    private val commands: List<String>,
     private val edtRunner: EdtRunner,
 ) : CommandHandler {
     override fun handle(command: Command): Outcome =
         edtRunner.run { countShowingWindows() }.toOutcome(edtRunner.timeoutMessage) { windowCount ->
-            Outcome.Success(CommandResult.InfoResult(agentVersion, windowCount))
+            Outcome.Success(CommandResult.InfoResult(agentVersion, windowCount, commands, isUiStarted = true))
         }
 
     private fun countShowingWindows(): Int = Window.getWindows().count { window -> window.isShowing }

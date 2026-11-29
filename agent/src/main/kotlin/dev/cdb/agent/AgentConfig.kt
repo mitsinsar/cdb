@@ -5,6 +5,7 @@ import java.nio.file.Path
 
 private const val CDB_HOME_PROPERTY = "cdb.home"
 private const val APP_NAME_PROPERTY = "cdb.name"
+private const val LAUNCH_ID_PROPERTY = "cdb.launchId"
 private const val JAVA_COMMAND_PROPERTY = "sun.java.command"
 private const val FALLBACK_APP_NAME = "java"
 private const val FALLBACK_AGENT_VERSION = "dev"
@@ -14,6 +15,7 @@ internal data class AgentConfig(
     val cdbHome: Path,
     val appName: String,
     val agentVersion: String,
+    val launchId: String?,
 ) {
     companion object {
         fun fromSystemProperties(): AgentConfig =
@@ -21,6 +23,7 @@ internal data class AgentConfig(
                 cdbHome = readCdbHome(),
                 appName = System.getProperty(APP_NAME_PROPERTY) ?: appNameOf(System.getProperty(JAVA_COMMAND_PROPERTY)),
                 agentVersion = CdbAgent::class.java.`package`?.implementationVersion ?: FALLBACK_AGENT_VERSION,
+                launchId = System.getProperty(LAUNCH_ID_PROPERTY),
             )
 
         private fun readCdbHome(): Path {

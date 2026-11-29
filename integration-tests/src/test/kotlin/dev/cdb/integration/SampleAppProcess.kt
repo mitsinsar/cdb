@@ -16,15 +16,20 @@ private const val STDERR_FILE_NAME = "sample-app.stderr"
 private const val STDOUT_FILE_NAME = "sample-app.stdout"
 private const val READY_LINE = "cdb-sample: ready"
 
+data class SampleAppOptions(
+    val systemProperties: Map<String, String> = emptyMap(),
+    val jvmArguments: List<String> = emptyList(),
+)
+
 class SampleAppProcess private constructor(
     private val process: Process,
     private val cdbHome: Path,
     val portFile: PortFile,
 ) : AutoCloseable {
     val client: AgentClient = AgentClient(portFile)
+    val stdoutFile: Path = cdbHome.resolve(STDOUT_FILE_NAME)
 
     fun awaitReady() {
-        val stdoutFile = cdbHome.resolve(STDOUT_FILE_NAME)
         val isReady = awaitCondition(STARTUP_TIMEOUT_MS, keepWaiting = process::isAlive) { hasReadyLine(stdoutFile) }
         check(isReady) {
             "Sample app printed no \"$READY_LINE\" within $STARTUP_TIMEOUT_MS ms. " +
@@ -41,9 +46,9 @@ class SampleAppProcess private constructor(
         fun start(
             sample: SampleAppBuild,
             cdbHome: Path,
-            systemProperties: Map<String, String> = emptyMap(),
+            options: SampleAppOptions = SampleAppOptions(),
         ): SampleAppProcess {
-            val process = launch(LaunchCommand(sample, cdbHome, systemProperties))
+            val process = launch(LaunchCommand(sample, cdbHome, options))
             val portFile = awaitPortFile(process, cdbHome)
             if (portFile == null) {
                 stop(process)
@@ -90,7 +95,7 @@ class SampleAppProcess private constructor(
     private data class LaunchCommand(
         val sample: SampleAppBuild,
         val cdbHome: Path,
-        val systemProperties: Map<String, String>,
+        val options: SampleAppOptions,
     ) {
         fun arguments(): List<String> =
             listOf(
@@ -98,7 +103,7 @@ class SampleAppProcess private constructor(
                 "-javaagent:${System.getProperty("cdb.agentJar")}",
                 "-Dcdb.home=$cdbHome",
                 "-Dapple.awt.UIElement=true",
-            ) + systemProperties.map { (name, value) -> "-D$name=$value" } +
+            ) + options.jvmArguments + options.systemProperties.map { (name, value) -> "-D$name=$value" } +
                 listOf("-cp", sample.classpath, SAMPLE_MAIN_CLASS)
     }
 }
