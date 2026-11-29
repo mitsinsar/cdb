@@ -11,6 +11,10 @@ internal sealed interface RecomposerRead {
 
     data object NoComposeYet : RecomposerRead
 
+    data class UiThreadTimedOut(
+        val message: String,
+    ) : RecomposerRead
+
     data object Unavailable : RecomposerRead
 }
 

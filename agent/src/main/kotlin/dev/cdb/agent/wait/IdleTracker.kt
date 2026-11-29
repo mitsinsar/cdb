@@ -14,6 +14,7 @@ internal class IdleTracker(
         when (val read = recomposerState.read()) {
             is RecomposerRead.Read -> idleReadOf(read.reading)
             RecomposerRead.NoComposeYet -> WaitCheck.ComposeNotSeen
+            is RecomposerRead.UiThreadTimedOut -> WaitCheck.Failed(AgentError.Timeout(read.message))
             RecomposerRead.Unavailable -> WaitCheck.Failed(AgentError.BadRequest(IDLE_UNAVAILABLE_MESSAGE))
         }
 

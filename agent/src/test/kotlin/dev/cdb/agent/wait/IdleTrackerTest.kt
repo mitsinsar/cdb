@@ -71,4 +71,13 @@ class IdleTrackerTest {
     }
 
     private fun idleAt(changeCount: Long) = RecomposerReading(changeCount, isIdle = true)
+
+    @Test
+    fun `ends the wait with the ui thread timeout when the search for a compose window times out`() {
+        val message = "The app's UI thread did not answer within 5000 ms"
+
+        val result = waitForIdle(readsOf(RecomposerRead.UiThreadTimedOut(message)))
+
+        assertEquals(WaitResult.Answered(Outcome.Failure(AgentError.Timeout(message))), result)
+    }
 }

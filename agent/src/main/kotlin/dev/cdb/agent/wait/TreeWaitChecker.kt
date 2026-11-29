@@ -38,7 +38,7 @@ internal class TreeWaitChecker(
     private fun changeCountOf(read: RecomposerRead): Long? =
         when (read) {
             is RecomposerRead.Read -> read.reading.changeCount
-            RecomposerRead.NoComposeYet, RecomposerRead.Unavailable -> null
+            RecomposerRead.NoComposeYet, RecomposerRead.Unavailable, is RecomposerRead.UiThreadTimedOut -> null
         }
 
     private fun walkPolicyFor(changeCount: Long?): WalkPolicy {

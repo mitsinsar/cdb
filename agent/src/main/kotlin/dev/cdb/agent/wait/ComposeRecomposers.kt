@@ -22,29 +22,38 @@ private const val CHANGE_COUNT_METHOD = "getChangeCount"
 // initialising them, through the class loader of a Compose window or panel the app shows, so an app that loads
 // Compose in a child class loader is read from its own copy.
 internal class ComposeRecomposers(
-    private val findComposeClassLoader: () -> ClassLoader?,
+    private val findComposeClassLoader: () -> ComposeLoaderSearch,
 ) : RecomposerState {
     @Volatile
     private var lookup: RecomposerLookup = RecomposerLookup.NoComposeSeen
 
     override fun read(): RecomposerRead {
-        if (lookup == RecomposerLookup.NoComposeSeen) lookup = resolveLookup()
-        return when (val current = lookup) {
+        val current = lookup
+        if (current != RecomposerLookup.NoComposeSeen) return readWith(current)
+        return when (val search = findComposeClassLoader()) {
+            is ComposeLoaderSearch.Found -> readWith(resolveLookup(search.loader))
+            ComposeLoaderSearch.NotSeen -> RecomposerRead.NoComposeYet
+            is ComposeLoaderSearch.UiThreadTimedOut -> RecomposerRead.UiThreadTimedOut(search.message)
+        }
+    }
+
+    private fun readWith(current: RecomposerLookup): RecomposerRead =
+        when (current) {
             RecomposerLookup.NoComposeSeen -> RecomposerRead.NoComposeYet
             RecomposerLookup.Unavailable -> RecomposerRead.Unavailable
             is RecomposerLookup.Resolved -> readOrUnavailable(current.members)
         }
-    }
 
     private fun readOrUnavailable(members: RecomposerMembers): RecomposerRead {
         val reading = nullOnFailure { readAll(members) } ?: return RecomposerRead.Unavailable
         return RecomposerRead.Read(reading)
     }
 
-    private fun resolveLookup(): RecomposerLookup {
-        val loader = findComposeClassLoader() ?: return RecomposerLookup.NoComposeSeen
-        val members = nullOnFailure { lookUpMembers(loader) } ?: return RecomposerLookup.Unavailable
-        return RecomposerLookup.Resolved(members)
+    private fun resolveLookup(loader: ClassLoader): RecomposerLookup {
+        val members = nullOnFailure { lookUpMembers(loader) }
+        val resolved = if (members == null) RecomposerLookup.Unavailable else RecomposerLookup.Resolved(members)
+        lookup = resolved
+        return resolved
     }
 
     private fun readAll(members: RecomposerMembers): RecomposerReading {

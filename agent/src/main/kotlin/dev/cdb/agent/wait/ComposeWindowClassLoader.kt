@@ -14,12 +14,31 @@ private val composeComponentClasses =
     )
 private const val MAX_COMPONENTS_SEARCHED = 10_000
 
+internal sealed interface ComposeLoaderSearch {
+    data class Found(
+        val loader: ClassLoader,
+    ) : ComposeLoaderSearch
+
+    data object NotSeen : ComposeLoaderSearch
+
+    data class UiThreadTimedOut(
+        val message: String,
+    ) : ComposeLoaderSearch
+}
+
 internal class ComposeWindowClassLoader(
     private val edtRunner: EdtRunner,
 ) {
-    fun find(): ClassLoader? {
-        val outcome = edtRunner.run { composeClassLoaderOf(showingWindows()) }
-        return (outcome as? EdtOutcome.Done)?.value
+    fun find(): ComposeLoaderSearch =
+        when (val outcome = edtRunner.run { composeClassLoaderOf(showingWindows()) }) {
+            is EdtOutcome.Done -> searchOf(outcome.value)
+            EdtOutcome.TimedOut -> ComposeLoaderSearch.UiThreadTimedOut(edtRunner.timeoutMessage)
+            is EdtOutcome.Failed -> ComposeLoaderSearch.NotSeen
+        }
+
+    private fun searchOf(loader: ClassLoader?): ComposeLoaderSearch {
+        if (loader == null) return ComposeLoaderSearch.NotSeen
+        return ComposeLoaderSearch.Found(loader)
     }
 
     private fun showingWindows(): List<Window> = Window.getWindows().filter { window -> window.isShowing }
