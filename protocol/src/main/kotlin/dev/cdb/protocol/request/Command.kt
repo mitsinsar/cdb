@@ -25,6 +25,19 @@ sealed interface Command {
         val pollMs: Long,
         val quietForMs: Long,
     ) : Command
+
+    data class Type(
+        val text: String,
+        val target: TapTarget?,
+        val window: WindowSelector?,
+        val clear: Boolean = false,
+    ) : Command
+
+    data class Key(
+        val keys: List<KeyPress>,
+        val target: TapTarget?,
+        val window: WindowSelector?,
+    ) : Command
 }
 
 sealed interface WindowSelector {

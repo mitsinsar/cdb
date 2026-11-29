@@ -103,4 +103,21 @@ class CommandResultWireTest {
 
         assertEquals("""{"id":3,"result":{"kind":"tapped"}}""", ResponseCodec.encode(response))
     }
+
+    @Test
+    fun `round-trips the typed and pressed results`() {
+        val results =
+            mapOf(
+                CommandResult.Typed(bareWireNode, characterCount = 5) to
+                    """{"kind":"typed","node":$BARE_NODE_JSON,"characterCount":5}""",
+                CommandResult.Typed(null, characterCount = 2) to """{"kind":"typed","characterCount":2}""",
+                CommandResult.Pressed(bareWireNode) to """{"kind":"pressed","node":$BARE_NODE_JSON}""",
+                CommandResult.Pressed(null) to """{"kind":"pressed"}""",
+            )
+
+        results.forEach { (result, json) ->
+            assertEquals(json, CommandResultCodec.encode(result))
+            assertEquals(DecodeResult.Decoded(result), CommandResultCodec.decode(json))
+        }
+    }
 }

@@ -22,6 +22,15 @@ sealed interface CommandResult {
         val node: UiNode?,
     ) : CommandResult
 
+    data class Typed(
+        val node: UiNode?,
+        val characterCount: Int,
+    ) : CommandResult
+
+    data class Pressed(
+        val node: UiNode?,
+    ) : CommandResult
+
     data class Waited(
         val outcome: WaitOutcome,
     ) : CommandResult

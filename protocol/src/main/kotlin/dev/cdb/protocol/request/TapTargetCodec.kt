@@ -2,9 +2,11 @@ package dev.cdb.protocol.request
 
 import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.KIND_FIELD
+import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.double
 import dev.cdb.protocol.codec.enumChoice
 import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.optionalChild
 import dev.cdb.protocol.codec.optionalInt
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
@@ -14,6 +16,7 @@ import dev.cdb.protocol.json.JsonObject
 private const val KIND_TEXT = "text"
 private const val KIND_TAG = "tag"
 private const val KIND_AT = "at"
+internal const val TARGET_FIELD = "target"
 
 internal fun TapTarget.toJsonObject(): JsonObject =
     when (this) {
@@ -42,3 +45,13 @@ internal fun FieldReader.readTapTarget(): TapTarget =
         KIND_AT -> TapTarget.At(double("x"), double("y"))
         else -> TapTarget.At(0.0, 0.0).also { reject(KIND_FIELD, "has unknown tap target kind \"$kind\"") }
     }
+
+internal fun FieldReader.readElementTarget(): TapTarget = child(TARGET_FIELD).readTapTarget().rejectingCoordinates(this)
+
+internal fun FieldReader.readOptionalElementTarget(): TapTarget? =
+    optionalChild(TARGET_FIELD)?.readTapTarget()?.rejectingCoordinates(this)
+
+private fun TapTarget.rejectingCoordinates(reader: FieldReader): TapTarget {
+    if (this is TapTarget.At) reader.reject(TARGET_FIELD, "must name an element by text or tag, not coordinates")
+    return this
+}

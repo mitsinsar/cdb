@@ -1,0 +1,48 @@
+package dev.cdb.protocol.request
+
+import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.children
+import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.optionalBoolean
+import dev.cdb.protocol.codec.string
+import dev.cdb.protocol.codec.toJson
+import dev.cdb.protocol.codec.toJsonArray
+import dev.cdb.protocol.json.JsonObject
+
+private const val TEXT_FIELD = "text"
+private const val KEYS_FIELD = "keys"
+private const val CLEAR_FIELD = "clear"
+
+internal fun Command.Type.toTypeJson(): JsonObject =
+    jsonObject(
+        COMMAND_FIELD to wireName.toJson(),
+        TEXT_FIELD to text.toJson(),
+        TARGET_FIELD to target?.toJsonObject(),
+        WINDOW_FIELD to window?.toJsonObject(),
+        CLEAR_FIELD to clear.takeIf { isCleared -> isCleared }?.toJson(),
+    )
+
+internal fun Command.Key.toKeyJson(): JsonObject =
+    jsonObject(
+        COMMAND_FIELD to wireName.toJson(),
+        KEYS_FIELD to keys.map { keyPress -> keyPress.toJsonObject() }.toJsonArray(),
+        TARGET_FIELD to target?.toJsonObject(),
+        WINDOW_FIELD to window?.toJsonObject(),
+    )
+
+internal fun FieldReader.readType(): Command.Type {
+    val text = string(TEXT_FIELD)
+    if (text.isEmpty()) reject(TEXT_FIELD, "must not be empty")
+    return Command.Type(
+        text = text,
+        target = readOptionalElementTarget(),
+        window = readOptionalWindow(),
+        clear = optionalBoolean(CLEAR_FIELD) ?: false,
+    )
+}
+
+internal fun FieldReader.readKey(): Command.Key {
+    val keys = children(KEYS_FIELD).map { reader -> reader.readKeyPress() }
+    if (keys.isEmpty()) reject(KEYS_FIELD, "must not be empty")
+    return Command.Key(keys = keys, target = readOptionalElementTarget(), window = readOptionalWindow())
+}

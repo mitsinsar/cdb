@@ -113,4 +113,96 @@ class RequestWireTest {
 
         assertTrue("condition.target" in reason, reason)
     }
+
+    @Test
+    fun `round-trips a type command with target and clear`() {
+        val command =
+            Command.Type("hello", TapTarget.ByTag("name_field", index = null), WindowSelector.ByIndex(0), clear = true)
+
+        val expected =
+            """$ENVELOPE"command":"type","text":"hello","target":{"kind":"tag","tag":"name_field"},""" +
+                """"window":{"index":0},"clear":true}"""
+        assertEquals(expected, encoded(command))
+        assertEquals(DecodeResult.Decoded(Request(7L, "secret", 1, command)), RequestCodec.decode(expected))
+    }
+
+    @Test
+    fun `writes a type command without clear when false`() {
+        val expected = """$ENVELOPE"command":"type","text":"hello"}"""
+
+        assertEquals(expected, encoded(Command.Type("hello", target = null, window = null)))
+        assertEquals(
+            DecodeResult.Decoded(Request(7L, "secret", 1, Command.Type("hello", null, null))),
+            RequestCodec.decode(expected),
+        )
+    }
+
+    @Test
+    fun `rejects a type command with empty text`() {
+        val reason = (RequestCodec.decode("""$ENVELOPE"command":"type","text":""}""") as DecodeResult.Rejected).reason
+
+        assertTrue("text" in reason, reason)
+    }
+
+    @Test
+    fun `rejects a type command targeting coordinates`() {
+        val line = """$ENVELOPE"command":"type","text":"a","target":{"kind":"at","x":1,"y":2}}"""
+
+        val reason = (RequestCodec.decode(line) as DecodeResult.Rejected).reason
+
+        assertTrue("target" in reason, reason)
+    }
+
+    @Test
+    fun `round-trips a key sequence with modifiers`() {
+        val keys =
+            listOf(
+                KeyPress(KeyName.A, setOf(KeyModifier.META, KeyModifier.SHIFT)),
+                KeyPress(KeyName.DIGIT_5),
+                KeyPress(KeyName.PAGE_DOWN),
+                KeyPress(KeyName.F12, setOf(KeyModifier.CTRL, KeyModifier.ALT)),
+            )
+        val command = Command.Key(keys, TapTarget.ByText("Name", TextMatch.EXACT, index = null), window = null)
+
+        val expected =
+            """$ENVELOPE"command":"key","keys":[{"key":"a","modifiers":["shift","meta"]},{"key":"5"},""" +
+                """{"key":"page_down"},{"key":"f12","modifiers":["ctrl","alt"]}],""" +
+                """"target":{"kind":"text","text":"Name","match":"exact"}}"""
+        assertEquals(expected, encoded(command))
+        assertEquals(DecodeResult.Decoded(Request(7L, "secret", 1, command)), RequestCodec.decode(expected))
+    }
+
+    @Test
+    fun `rejects an unknown key name`() {
+        val line = """$ENVELOPE"command":"key","keys":[{"key":"hyper"}]}"""
+
+        val reason = (RequestCodec.decode(line) as DecodeResult.Rejected).reason
+
+        assertTrue("hyper" in reason, reason)
+    }
+
+    @Test
+    fun `rejects an unknown key modifier`() {
+        val line = """$ENVELOPE"command":"key","keys":[{"key":"a","modifiers":["super"]}]}"""
+
+        val reason = (RequestCodec.decode(line) as DecodeResult.Rejected).reason
+
+        assertTrue("super" in reason, reason)
+    }
+
+    @Test
+    fun `rejects a key command with no keys`() {
+        val reason = (RequestCodec.decode("""$ENVELOPE"command":"key","keys":[]}""") as DecodeResult.Rejected).reason
+
+        assertTrue("keys" in reason, reason)
+    }
+
+    @Test
+    fun `rejects a key command targeting coordinates`() {
+        val line = """$ENVELOPE"command":"key","keys":[{"key":"a"}],"target":{"kind":"at","x":1,"y":2}}"""
+
+        val reason = (RequestCodec.decode(line) as DecodeResult.Rejected).reason
+
+        assertTrue("target" in reason, reason)
+    }
 }

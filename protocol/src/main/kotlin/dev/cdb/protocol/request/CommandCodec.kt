@@ -8,8 +8,7 @@ import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.json.JsonObject
 
-private const val COMMAND_FIELD = "command"
-private const val TARGET_FIELD = "target"
+internal const val COMMAND_FIELD = "command"
 private const val CONDITION_FIELD = "condition"
 
 internal fun Command.toJsonObject(): JsonObject =
@@ -37,6 +36,14 @@ internal fun Command.toJsonObject(): JsonObject =
         is Command.Wait -> {
             toWaitJson()
         }
+
+        is Command.Type -> {
+            toTypeJson()
+        }
+
+        is Command.Key -> {
+            toKeyJson()
+        }
     }
 
 internal fun FieldReader.readCommand(): Command =
@@ -46,6 +53,8 @@ internal fun FieldReader.readCommand(): Command =
         COMMAND_TAP -> Command.Tap(child(TARGET_FIELD).readTapTarget(), readOptionalWindow())
         COMMAND_SCREENSHOT -> Command.Screenshot(readOptionalWindow())
         COMMAND_WAIT -> readWait()
+        COMMAND_TYPE -> readType()
+        COMMAND_KEY -> readKey()
         else -> Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
     }
 

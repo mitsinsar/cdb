@@ -2,7 +2,6 @@ package dev.cdb.protocol.request
 
 import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.KIND_FIELD
-import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
@@ -12,7 +11,6 @@ private const val KIND_APPEARS = "appears"
 private const val KIND_GONE = "gone"
 private const val KIND_CHANGES = "changes"
 private const val KIND_IDLE = "idle"
-private const val TARGET_FIELD = "target"
 
 internal fun WaitCondition.toJsonObject(): JsonObject =
     when (this) {
@@ -35,9 +33,3 @@ private fun targetJson(
     kind: String,
     target: TapTarget,
 ): JsonObject = jsonObject(KIND_FIELD to kind.toJson(), TARGET_FIELD to target.toJsonObject())
-
-private fun FieldReader.readElementTarget(): TapTarget {
-    val target = child(TARGET_FIELD).readTapTarget()
-    if (target is TapTarget.At) reject(TARGET_FIELD, "must name an element by text or tag, not coordinates")
-    return target
-}

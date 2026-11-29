@@ -8,6 +8,8 @@ internal fun Command.elementTarget(): TapTarget? =
     when (this) {
         is Command.Tap -> target
         is Command.Wait -> condition.elementTarget()
+        is Command.Type -> target
+        is Command.Key -> target
         is Command.Dump, is Command.Screenshot, Command.Info -> null
     }
 
