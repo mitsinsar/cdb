@@ -131,6 +131,31 @@ class CliKillTest {
         }
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `stops the verified apps with all and refuses the rest`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val unrelated = ProcessBuilder("sleep", UNRELATED_PROCESS_SECONDS).start()
+        try {
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                app.awaitReady()
+                val stalePortFile = writeReusedPidPortFile(cdbHome, unrelated.pid())
+
+                val result = runCli(cdbHome, listOf("kill", "--all"))
+
+                assertEquals(NO_APP_EXIT_CODE, result.statusCode, "Stderr: ${result.stderr}")
+                assertEquals(expectedStoppedLines(app.portFile), result.stdout)
+                assertFalse(isProcessAlive(app.portFile.pid))
+                assertTrue(unrelated.isAlive)
+                assertFalse(Files.exists(stalePortFile))
+            }
+        } finally {
+            unrelated.destroyForcibly().waitFor(EXIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        }
+    }
+
     @Test
     fun `never signals a process that reused the pid`(
         @TempDir cdbHome: Path,
