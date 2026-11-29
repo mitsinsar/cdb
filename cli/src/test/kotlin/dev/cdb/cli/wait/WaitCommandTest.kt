@@ -184,6 +184,15 @@ class WaitCommandTest {
         assertTrue(result.stderr.contains("\"soon\" is not a duration"), "Stderr: ${result.stderr}")
     }
 
+    @Test
+    fun `exits two when the poll is shorter than a millisecond`() {
+        val result = run(listOf("wait", "Saved", "--poll", "0")) { answered(waitedGone()) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(WaitText.pollTooShort(SHORTEST_WAIT_POLL_MS)), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command.Wait>(), sentWaits)
+    }
+
     private fun run(
         arguments: List<String>,
         answerWait: () -> ClientResult,

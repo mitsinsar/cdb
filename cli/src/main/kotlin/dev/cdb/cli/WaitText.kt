@@ -25,6 +25,8 @@ internal object WaitText {
     fun quietForHelp(defaultMillis: Long): String =
         "How long the app must stay quiet for --idle. Default: ${DurationText.of(defaultMillis)}."
 
+    fun pollTooShort(shortestMillis: Long): String = "--poll must be at least ${DurationText.of(shortestMillis)}."
+
     fun found(
         nodeText: String,
         elapsedText: String,

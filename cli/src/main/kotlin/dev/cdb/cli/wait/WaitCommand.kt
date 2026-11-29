@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.optional
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.restrictTo
 import dev.cdb.cli.AppCommand
@@ -26,6 +27,7 @@ import dev.cdb.protocol.response.CommandResult
 
 internal const val DEFAULT_WAIT_TIMEOUT_MS = 10_000L
 internal const val DEFAULT_WAIT_POLL_MS = 100L
+internal const val SHORTEST_WAIT_POLL_MS = 1L
 internal const val DEFAULT_WAIT_QUIET_FOR_MS = 300L
 
 internal data class WaitEnvironment(
@@ -51,6 +53,7 @@ internal class WaitCommand(
         DEFAULT_WAIT_TIMEOUT_MS,
     )
     private val pollMs by durationOption("--poll", WaitText.pollHelp(DEFAULT_WAIT_POLL_MS), DEFAULT_WAIT_POLL_MS)
+        .validate { millis -> if (millis < SHORTEST_WAIT_POLL_MS) fail(WaitText.pollTooShort(SHORTEST_WAIT_POLL_MS)) }
     private val quietForMs by durationOption(
         "--quiet-for",
         WaitText.quietForHelp(DEFAULT_WAIT_QUIET_FOR_MS),
