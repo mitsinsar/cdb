@@ -31,14 +31,17 @@ private fun stopApps(
     killer: AppKiller,
 ): ToolAnswer =
     when (val outcome = killer.kill(KillQuery(request.app, request.all), plan)) {
-        is KillOutcome.Done -> reportAnswer(outcome.report)
+        is KillOutcome.Done -> killAnswerOf(outcome.report)
         is KillOutcome.Failed -> failedWith(outcome.failure)
     }
 
-private fun reportAnswer(report: KillReport): ToolAnswer {
-    if (report.exitCode() != ExitCode.DONE) {
-        val problems = KillPrinter.problems(report.checked, report.stopped, report.plan)
-        return ToolAnswer.Failed(problems.joinToString(LINE_BREAK))
-    }
+internal fun killAnswerOf(report: KillReport): ToolAnswer {
+    if (report.exitCode() != ExitCode.DONE) return ToolAnswer.Failed(partialKillMessage(report))
     return succeeded(KillPrinter.text(report.stopped, report.plan), KillPrinter.json(report.stopped))
+}
+
+private fun partialKillMessage(report: KillReport): String {
+    val stoppedLines = listOf(KillPrinter.text(report.stopped, report.plan)).filter(String::isNotEmpty)
+    val problems = KillPrinter.problems(report.checked, report.stopped, report.plan)
+    return (stoppedLines + problems).joinToString(LINE_BREAK)
 }
