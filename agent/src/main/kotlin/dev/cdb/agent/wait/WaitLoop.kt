@@ -113,6 +113,7 @@ internal class WaitLoop(
                 timeoutMessageOf(request),
                 progress.closest,
                 busyOf(request.condition, progress.busy),
+                isWaitExpired = true,
             )
         return Outcome.Failure(error)
     }

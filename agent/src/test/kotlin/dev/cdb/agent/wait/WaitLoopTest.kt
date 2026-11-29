@@ -106,6 +106,23 @@ class WaitLoopTest {
     }
 
     @Test
+    fun `marks a timeout as an expired wait when its deadline passes`() {
+        val outcome = run(requestOf(appearsSaved), checksOf(read("Other")))
+
+        val timeout = (outcome as Outcome.Failure).error as AgentError.Timeout
+        assertEquals(true, timeout.isWaitExpired)
+    }
+
+    @Test
+    fun `does not mark a timeout a check reports as an expired wait`() {
+        val stuck = AgentError.Timeout("The UI thread did not answer")
+
+        val outcome = run(requestOf(appearsSaved), checksOf(WaitCheck.Failed(stuck)))
+
+        assertEquals(false, ((outcome as Outcome.Failure).error as AgentError.Timeout).isWaitExpired)
+    }
+
+    @Test
     fun `waits at least four times the last ui thread time between checks`() {
         run(requestOf(appearsSaved, pollMillis = 100L), checksOf(read("A", edtNanos = 50 * MILLIS), read("Saved")))
 
