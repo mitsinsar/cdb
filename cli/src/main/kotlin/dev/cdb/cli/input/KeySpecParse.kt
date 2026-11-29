@@ -47,5 +47,5 @@ fun parseKeySpec(text: String): KeySpecParse {
     val keyName = parts.last()
     val key = keysByName[keyName]
     if (key == null) return KeySpecParse.Invalid(KeySpecText.unknownKey(keyName, keysByName.keys.toList()))
-    return KeySpecParse.Parsed(KeyPress(key, modifierNames.mapNotNull(modifiersByName::get).toSet()))
+    return KeySpecParse.Parsed(KeyPress(key, modifierNames.map(modifiersByName::getValue).toSet()))
 }
