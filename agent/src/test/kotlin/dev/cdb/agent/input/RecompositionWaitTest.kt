@@ -23,6 +23,22 @@ class RecompositionWaitTest {
     }
 
     @Test
+    fun `keeps waiting while the recomposer still has work`() {
+        val readings =
+            ArrayDeque(
+                listOf(
+                    readingOf(CHANGE_COUNT_BEFORE + 1, isIdle = false),
+                    readingOf(CHANGE_COUNT_BEFORE + 2, isIdle = true),
+                ),
+            )
+        val wait = waitReading { readings.removeFirst() }
+
+        wait.awaitRecompositionSince(RecompositionMark.Counted(CHANGE_COUNT_BEFORE))
+
+        assertEquals(1, sleepCount)
+    }
+
+    @Test
     fun `gives up waiting when nothing recomposes in time`() {
         val wait = waitReading { readingOf(CHANGE_COUNT_BEFORE) }
 
@@ -46,6 +62,8 @@ class RecompositionWaitTest {
             nowNanos += nanos
         }
 
-    private fun readingOf(changeCount: Long): RecomposerRead =
-        RecomposerRead.Read(RecomposerReading(changeCount, isIdle = true))
+    private fun readingOf(
+        changeCount: Long,
+        isIdle: Boolean = true,
+    ): RecomposerRead = RecomposerRead.Read(RecomposerReading(changeCount, isIdle))
 }
