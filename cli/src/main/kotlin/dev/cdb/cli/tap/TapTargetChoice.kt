@@ -1,0 +1,42 @@
+package dev.cdb.cli.tap
+
+import dev.cdb.cli.TapText
+import dev.cdb.cli.selector.CONTAINS_FLAG
+import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.selector.INDEX_FLAG
+import dev.cdb.cli.selector.SelectorNames
+import dev.cdb.cli.selector.SelectorText
+import dev.cdb.protocol.request.TapTarget
+
+internal data class TapTargetNames(
+    val selector: SelectorNames,
+    val at: String,
+)
+
+internal val TAP_FLAGS = TapTargetNames(SelectorNames("a text", "--tag", CONTAINS_FLAG, INDEX_FLAG), "--at")
+
+internal sealed interface TapTargetChoice {
+    data class Chosen(
+        val target: TapTarget,
+    ) : TapTargetChoice
+
+    data class Invalid(
+        val problem: String,
+    ) : TapTargetChoice
+}
+
+internal fun chooseTapTarget(
+    selector: ElementSelector,
+    point: TapTarget.At?,
+    names: TapTargetNames,
+): TapTargetChoice {
+    val targets = listOfNotNull(selector.textTarget(), selector.tagTarget(), point)
+    val target = targets.singleOrNull() ?: return TapTargetChoice.Invalid(TapText.needsOneTarget(names))
+    if (selector.isSubstringMatch && target !is TapTarget.ByText) {
+        return TapTargetChoice.Invalid(SelectorText.containsNeedsText(names.selector))
+    }
+    if (selector.index != null && target is TapTarget.At) {
+        return TapTargetChoice.Invalid(TapText.indexNeedsAnElement(names))
+    }
+    return TapTargetChoice.Chosen(target)
+}

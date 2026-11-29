@@ -1,12 +1,11 @@
 package dev.cdb.cli.input
 
 import dev.cdb.cli.InputText
+import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.selector.INDEX_FLAG
 import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.protocol.request.TapTarget
-
-private const val CONTAINS_FLAG = "--contains"
-private const val INDEX_FLAG = "--index"
 
 internal data class TargetFlags(
     val names: SelectorNames,

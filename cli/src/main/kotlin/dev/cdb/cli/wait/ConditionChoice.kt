@@ -1,10 +1,15 @@
 package dev.cdb.cli.wait
 
 import dev.cdb.cli.WaitText
+import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.selector.INDEX_FLAG
+import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.cli.selector.SelectorText
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WaitCondition
+
+internal val WAIT_SELECTOR_FLAGS = SelectorNames("a text", "--tag", CONTAINS_FLAG, INDEX_FLAG)
 
 internal data class ConditionFlags(
     val selector: ElementSelector,
@@ -40,7 +45,7 @@ private fun elementChoice(flags: ConditionFlags): ConditionChoice {
     val targets = listOfNotNull(selector.textTarget(), selector.tagTarget())
     val target = targets.singleOrNull() ?: return ConditionChoice.Invalid(WaitText.NEEDS_ONE_TARGET)
     if (selector.isSubstringMatch && target !is TapTarget.ByText) {
-        return ConditionChoice.Invalid(SelectorText.CONTAINS_NEEDS_TEXT)
+        return ConditionChoice.Invalid(SelectorText.containsNeedsText(WAIT_SELECTOR_FLAGS))
     }
     if (flags.isGone && selector.index != null) return ConditionChoice.Invalid(WaitText.GONE_TAKES_NO_INDEX)
     return ConditionChoice.Chosen(elementCondition(target, flags))

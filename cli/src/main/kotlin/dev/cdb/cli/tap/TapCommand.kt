@@ -23,10 +23,15 @@ internal class TapCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = "tap") {
     private val text by argument(help = TapText.TEXT_HELP).optional()
-    private val isSubstringMatch by option("--contains", help = SelectorText.CONTAINS_OPTION_HELP).flag()
-    private val tag by option("--tag", help = TapText.TAG_OPTION_HELP)
+    private val isSubstringMatch by option(
+        TAP_FLAGS.selector.contains,
+        help = SelectorText.CONTAINS_OPTION_HELP,
+    ).flag()
+    private val tag by option(TAP_FLAGS.selector.tag, help = TapText.TAG_OPTION_HELP)
     private val point by tapPointOption()
-    private val index by option("--index", help = SelectorText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
+    private val index by option(TAP_FLAGS.selector.index, help = SelectorText.INDEX_OPTION_HELP)
+        .int()
+        .restrictTo(min = 0)
     private val window by windowOption()
 
     override fun help(context: Context): String = TapText.HELP
@@ -47,18 +52,9 @@ internal class TapCommand(
         return tappedText(result, target)
     }
 
-    private fun requestedTarget(): TapTarget {
-        val selector = ElementSelector(text, isSubstringMatch, tag, index)
-        val targets = listOfNotNull(selector.textTarget(), selector.tagTarget(), point)
-        val problem = usageProblemOf(targets)
-        if (problem != null) throw UsageError(problem).apply { context = currentContext }
-        return targets.single()
-    }
-
-    private fun usageProblemOf(targets: List<TapTarget>): String? {
-        val target = targets.singleOrNull() ?: return TapText.NEEDS_ONE_TARGET
-        if (isSubstringMatch && target !is TapTarget.ByText) return SelectorText.CONTAINS_NEEDS_TEXT
-        if (index != null && target is TapTarget.At) return TapText.INDEX_NEEDS_AN_ELEMENT
-        return null
-    }
+    private fun requestedTarget(): TapTarget =
+        when (val choice = chooseTapTarget(ElementSelector(text, isSubstringMatch, tag, index), point, TAP_FLAGS)) {
+            is TapTargetChoice.Chosen -> choice.target
+            is TapTargetChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
+        }
 }

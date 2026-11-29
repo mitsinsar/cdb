@@ -177,7 +177,10 @@ class TapCommandTest {
         val result = run(listOf("tap", "--tag", "settings", "--contains")) { answered(CommandResult.Tapped(settings)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(SelectorText.CONTAINS_NEEDS_TEXT), "Stderr: ${result.stderr}")
+        assertTrue(
+            result.stderr.contains(SelectorText.containsNeedsText(TAP_FLAGS.selector)),
+            "Stderr: ${result.stderr}",
+        )
     }
 
     @Test
@@ -185,7 +188,7 @@ class TapCommandTest {
         val result = run(listOf("tap", "--at", "1,2", "--index", "0")) { answered(CommandResult.Tapped(null)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(TapText.INDEX_NEEDS_AN_ELEMENT), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(TapText.indexNeedsAnElement(TAP_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     private fun run(

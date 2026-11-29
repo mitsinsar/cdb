@@ -35,7 +35,7 @@ class ConditionChoiceTest {
 
         val choice = chooseCondition(ConditionFlags(selector, isGone = false, isChanges = false, isIdle = false))
 
-        assertEquals(ConditionChoice.Invalid(SelectorText.CONTAINS_NEEDS_TEXT), choice)
+        assertEquals(ConditionChoice.Invalid(SelectorText.containsNeedsText(WAIT_SELECTOR_FLAGS)), choice)
     }
 
     @Test

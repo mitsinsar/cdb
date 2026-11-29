@@ -11,7 +11,7 @@ private const val COORDINATE_SEPARATOR = ","
 private const val COORDINATE_COUNT = 2
 
 internal fun ParameterHolder.tapPointOption(): NullableOption<TapTarget.At, TapTarget.At> =
-    option("--at", help = TapText.AT_OPTION_HELP).convert { text ->
+    option(TAP_FLAGS.at, help = TapText.AT_OPTION_HELP).convert { text ->
         parseTapPoint(text) ?: fail(TapText.malformedPoint(text))
     }
 
