@@ -26,6 +26,7 @@ private const val MASKED_VALUE = "***"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
 private const val COMPOSED_CONTENT_NAME = "Count: 0"
 private const val LOGO_TAG = "logo"
+private const val MERGED_BUTTON_NAME = "Save, now"
 
 class DumpTest {
     @ParameterizedTest
@@ -37,6 +38,17 @@ class DumpTest {
         val names = dumpNodes(sample, cdbHome).mapNotNull { node -> node.name }
 
         assertTrue(names.containsAll(listOf("Increment", "Search", "Settings")), "Names in the dump: $names")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `joins every text merged into a button in its name`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val names = dumpNodes(sample, cdbHome).mapNotNull { node -> node.name }
+
+        assertTrue(names.contains(MERGED_BUTTON_NAME), "Names in the dump: $names")
     }
 
     @ParameterizedTest

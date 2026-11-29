@@ -67,6 +67,10 @@ private fun SampleContent() {
             Icon(iconPainter, contentDescription = null, modifier = Modifier.testTag("logo"))
             Box(Modifier.size(40.dp).clickable {})
             PasswordField()
+            Button(onClick = {}) {
+                Text("Save")
+                Text("now")
+            }
         }
         RedSquare()
     }
