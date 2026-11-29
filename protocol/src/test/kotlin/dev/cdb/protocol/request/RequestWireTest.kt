@@ -173,6 +173,23 @@ class RequestWireTest {
     }
 
     @Test
+    fun `round-trips every key name`() {
+        val command = Command.Key(KeyName.entries.map { key -> KeyPress(key) }, target = null, window = null)
+        val request = Request(7L, "secret", 1, command)
+
+        val decoded = RequestCodec.decode(RequestCodec.encode(request))
+
+        assertEquals(DecodeResult.Decoded(request), decoded)
+    }
+
+    @Test
+    fun `gives every key name its own wire text`() {
+        val wireTexts = KeyName.entries.map { key -> key.wireText() }
+
+        assertEquals(KeyName.entries.size, wireTexts.toSet().size, "Wire texts: $wireTexts")
+    }
+
+    @Test
     fun `rejects an unknown key name`() {
         val line = """$ENVELOPE"command":"key","keys":[{"key":"hyper"}]}"""
 
