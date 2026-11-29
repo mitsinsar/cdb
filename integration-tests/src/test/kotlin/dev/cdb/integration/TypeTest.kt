@@ -18,6 +18,8 @@ private const val PASSWORD_FIELD_NAME = "Password"
 private const val TYPED_PASSWORD = "typed-secret"
 private const val LONG_TEXT_LENGTH = 200
 private const val LONG_TEXT_PATTERN = "abcdefghij"
+private const val UNFOCUSABLE_LABEL_NAME = "Count: 0"
+private const val NOT_FOCUSED_MESSAGE = "The label \"Count: 0\" did not take keyboard focus"
 private const val NO_FOCUS_MESSAGE = "No element has keyboard focus; pass --into"
 
 class TypeTest {
@@ -49,6 +51,26 @@ class TypeTest {
                 awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
             }
 
+        assertEquals(TYPED_TEXT, value)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `refuses to type when the target cannot take focus`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (value, result) =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(typeInto(TYPED_TEXT, byText(SEARCH_FIELD_NAME)))
+                awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
+                // Right after a field takes focus, Compose can briefly list only that field in the tree.
+                awaitNamedNode(app, UNFOCUSABLE_LABEL_NAME)
+                val result = app.client.send(typeInto("more", byText(UNFOCUSABLE_LABEL_NAME)))
+                awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT) to result
+            }
+
+        assertEquals(AgentError.BadRequest(NOT_FOCUSED_MESSAGE), errorOf(result), "Result: $result")
         assertEquals(TYPED_TEXT, value)
     }
 

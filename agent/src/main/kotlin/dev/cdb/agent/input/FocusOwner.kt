@@ -46,12 +46,12 @@ internal fun interface FocusFinder {
 internal class FocusOwner(
     private val edtRunner: EdtRunner,
     private val treeReader: TreeReader,
-    private val targetClicker: TargetClicker,
+    private val settledClick: SettledClick,
 ) : FocusFinder {
     override fun find(request: FocusRequest): FocusLookup {
         val target = request.target ?: return onEdt { run -> findFocusedElement(request, run) }
-        return when (val click = onEdtClick(Command.Tap(target, request.window))) {
-            is TargetClick.Clicked -> onEdt { receiverAfterClick(click) }
+        return when (val click = settledClick.click(Command.Tap(target, request.window))) {
+            is TargetClick.Clicked -> onEdt { run -> receiverAfterClick(click, run) }
             is TargetClick.Refused -> FocusLookup.Refused(click.error)
             TargetClick.Abandoned -> timedOut()
         }
@@ -93,23 +93,37 @@ internal class FocusOwner(
         return FocusLookup.Refused(AgentError.BadRequest(noFocusMessage))
     }
 
-    // Runs behind the posted click, so the click has been dispatched before any key is sent.
-    private fun receiverAfterClick(click: TargetClick.Clicked): FocusLookup {
-        val receiver = click.window.mostRecentFocusOwner ?: return FocusLookup.Refused(noReceiverAfter(click))
+    // Runs once the click has been dispatched and Compose has recomposed, so the focus it moved shows in the tree.
+    private fun receiverAfterClick(
+        click: TargetClick.Clicked,
+        run: EdtRun,
+    ): FocusLookup {
+        val node = click.node ?: return receiverIn(click)
+        val windowRead = treeReader.readWindows(WindowSelector.ByIndex(node.windowIndex), run.deadlineNanos)
+        return when (windowRead) {
+            is WindowRead.NoWindowMatches -> windowMissing(emptyList())
+            is WindowRead.Windows -> receiverIfFocused(windowRead, click, node)
+        }
+    }
+
+    private fun receiverIfFocused(
+        windowRead: WindowRead.Windows,
+        click: TargetClick.Clicked,
+        node: UiNode,
+    ): FocusLookup {
+        if (isFocused(windowRead.windows, node)) return receiverIn(click)
+        if (!windowRead.isComplete) return FocusLookup.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
+        return FocusLookup.Refused(
+            AgentError.BadRequest("The ${node.role} \"${describe(node)}\" did not take keyboard focus"),
+        )
+    }
+
+    private fun receiverIn(click: TargetClick.Clicked): FocusLookup {
+        val receiver =
+            click.window.mostRecentFocusOwner
+                ?: return FocusLookup.Refused(AgentError.BadRequest("The window has no component that takes keys"))
         return FocusLookup.Found(receiver, click.node)
     }
-
-    private fun noReceiverAfter(click: TargetClick.Clicked): AgentError {
-        val node = click.node ?: return AgentError.BadRequest("The window has no component that takes keys")
-        return AgentError.BadRequest("The ${node.role} \"${node.name.orEmpty()}\" is in a window that takes no keys")
-    }
-
-    private fun onEdtClick(tap: Command.Tap): TargetClick =
-        when (val outcome = edtRunner.run { run -> targetClicker.click(tap, run) }) {
-            is EdtOutcome.Done -> outcome.value
-            EdtOutcome.TimedOut -> TargetClick.Abandoned
-            is EdtOutcome.Failed -> TargetClick.Refused(internalErrorOf(outcome.error))
-        }
 
     private fun onEdt(block: (EdtRun) -> FocusLookup): FocusLookup =
         when (val outcome = edtRunner.run(block)) {
@@ -126,3 +140,13 @@ internal class FocusOwner(
 
 private fun hasFocusedElement(windowTree: WindowTree): Boolean =
     allNodes(listOf(windowTree)).any { node -> NodeState.FOCUSED in node.states }
+
+private fun isFocused(
+    windows: List<WindowTree>,
+    target: UiNode,
+): Boolean =
+    allNodes(windows).any { node ->
+        NodeState.FOCUSED in node.states && node.role == target.role && node.bounds == target.bounds
+    }
+
+private fun describe(node: UiNode): String = node.name ?: node.testTag.orEmpty()

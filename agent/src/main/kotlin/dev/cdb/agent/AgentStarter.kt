@@ -11,6 +11,7 @@ import dev.cdb.agent.input.KeySender
 import dev.cdb.agent.input.KeySteps
 import dev.cdb.agent.input.OS_NAME_PROPERTY
 import dev.cdb.agent.input.RecompositionWait
+import dev.cdb.agent.input.SettledClick
 import dev.cdb.agent.input.TapCommand
 import dev.cdb.agent.input.TapPlanner
 import dev.cdb.agent.input.TargetClicker
@@ -98,6 +99,16 @@ internal object AgentStarter {
     ): Map<String, CommandHandler> {
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
         val clickSender = lazy { ClickSender { Toolkit.getDefaultToolkit().systemEventQueue } }
+        val recompositionWait =
+            lazy {
+                val recomposers = ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find)
+                RecompositionWait(recomposers, System::nanoTime, TimeUnit.NANOSECONDS::sleep)
+            }
+        val focusOwner =
+            lazy {
+                val targetClicker = TargetClicker(TapPlanner(treeReader.value), clickSender.value)
+                FocusOwner(edtRunner, treeReader.value, SettledClick(edtRunner, targetClicker, recompositionWait.value))
+            }
         return mapOf(
             COMMAND_DUMP to
                 gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value) },
@@ -108,27 +119,16 @@ internal object AgentStarter {
             COMMAND_SCREENSHOT to
                 gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
             COMMAND_WAIT to waitCommand(gate, edtRunner, treeReader),
-        ) + keyCommandHandlers(gate, edtRunner, lazy { focusOwner(edtRunner, treeReader.value, clickSender.value) })
+        ) + keyCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) })
     }
-
-    private fun focusOwner(
-        edtRunner: EdtRunner,
-        treeReader: TreeReader,
-        clickSender: ClickSender,
-    ): FocusOwner = FocusOwner(edtRunner, treeReader, TargetClicker(TapPlanner(treeReader), clickSender))
 
     private fun keyCommandHandlers(
         gate: UiStartGate,
-        edtRunner: EdtRunner,
         focusOwner: Lazy<FocusOwner>,
+        keySteps: Lazy<KeySteps>,
     ): Map<String, CommandHandler> {
         val keySender =
             lazy { KeySender(::dispatchToComponent, selectAllChord(System.getProperty(OS_NAME_PROPERTY).orEmpty())) }
-        val keySteps =
-            lazy {
-                val recomposers = ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find)
-                KeySteps(edtRunner, RecompositionWait(recomposers, System::nanoTime, TimeUnit.NANOSECONDS::sleep))
-            }
         return mapOf(
             COMMAND_TYPE to
                 gate.guard(noWindowBeforeUiStart) { TypeCommand(focusOwner.value, keySteps.value, keySender.value) },
