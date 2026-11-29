@@ -47,9 +47,7 @@ internal class ScreenshotCommand(
             }
 
             is PngWrite.Failed -> {
-                exitWith(
-                    CommandFailure(ExitCode.BAD_USAGE, ScreenshotText.unwritable(output, write.reason)),
-                )
+                exitWith(unwritable(write.reason))
             }
         }
     }

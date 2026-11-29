@@ -144,6 +144,20 @@ class ScreenshotCommandTest {
     }
 
     @Test
+    fun `names the absolute path when a relative output cannot be written`() {
+        writePortFile(home, notes)
+        val readOnlyFolder = Files.createDirectory(outputFolder.resolve("read-only"))
+        Files.setPosixFilePermissions(readOnlyFolder, PosixFilePermissions.fromString("r-xr-xr-x"))
+        val output = readOnlyFolder.resolve("shot.png")
+        val relativeOutput = Path.of("").toAbsolutePath().relativize(output)
+
+        val result = run(listOf("screenshot", "-o", relativeOutput.toString())) { answered(screenshotOf(pngBytes)) }
+
+        val expected = "Could not write the screenshot to ${output.toAbsolutePath().normalize()}: "
+        assertTrue(result.stderr.startsWith(expected), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `exits four when the image is not valid base64`() {
         writePortFile(home, notes)
         val output = outputFolder.resolve("shot.png")
