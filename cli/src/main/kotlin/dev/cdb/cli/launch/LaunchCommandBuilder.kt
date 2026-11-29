@@ -17,6 +17,7 @@ private fun agentOptionsOf(options: LaunchOptions): List<String> =
     listOfNotNull(
         "-javaagent:${options.agentJar}",
         "-Dcdb.launchId=${options.launchId}",
+        "-Dcdb.home=${options.cdbHome}",
         options.name?.let { name -> "-Dcdb.name=$name" },
         options.dataDir?.let { dataDir -> "-Dcdb.dataDir=$dataDir" },
     )

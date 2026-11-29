@@ -9,6 +9,7 @@ class LaunchCommandBuilderTest {
     private val agentJar = Path.of("/opt/cdb/agent/cdb-agent.jar")
     private val agentOption = "-javaagent:/opt/cdb/agent/cdb-agent.jar"
     private val launchIdOption = "-Dcdb.launchId=abc123"
+    private val homeOption = "-Dcdb.home=/home/me/.cdb"
 
     @Test
     fun `builds a jar launch with the agent and launch id before -jar`() {
@@ -17,7 +18,7 @@ class LaunchCommandBuilderTest {
 
         val built = buildProcess(spec)
 
-        val expected = listOf("java", "-Xmx2g", agentOption, launchIdOption, "-jar", "MyApp.jar", "--flag")
+        val expected = listOf("java", "-Xmx2g", agentOption, launchIdOption, homeOption, "-jar", "MyApp.jar", "--flag")
         assertEquals(expected, built.command)
     }
 
@@ -36,6 +37,7 @@ class LaunchCommandBuilderTest {
                 "java",
                 agentOption,
                 launchIdOption,
+                homeOption,
                 "-Dcdb.name=My App",
                 "-Dcdb.dataDir=/data",
                 "-cp",
@@ -52,7 +54,8 @@ class LaunchCommandBuilderTest {
 
         val built = buildProcess(spec)
 
-        val expected = listOf("/usr/bin/java", agentOption, launchIdOption, "-Xmx2g", "-cp", "app.jar", "Main")
+        val expected =
+            listOf("/usr/bin/java", agentOption, launchIdOption, homeOption, "-Xmx2g", "-cp", "app.jar", "Main")
         assertEquals(expected, built.command)
         assertNull(built.environment["JDK_JAVA_OPTIONS"])
     }
@@ -64,7 +67,7 @@ class LaunchCommandBuilderTest {
         val built = buildProcess(spec)
 
         assertEquals(listOf("./bin/MyApp", "--flag"), built.command)
-        assertEquals("$agentOption $launchIdOption", built.environment["JDK_JAVA_OPTIONS"])
+        assertEquals("$agentOption $launchIdOption $homeOption", built.environment["JDK_JAVA_OPTIONS"])
     }
 
     @Test
@@ -73,7 +76,7 @@ class LaunchCommandBuilderTest {
 
         val built = buildProcess(spec)
 
-        assertEquals("-Xmx2g $agentOption $launchIdOption", built.environment["JDK_JAVA_OPTIONS"])
+        assertEquals("-Xmx2g $agentOption $launchIdOption $homeOption", built.environment["JDK_JAVA_OPTIONS"])
     }
 
     @Test
@@ -85,7 +88,7 @@ class LaunchCommandBuilderTest {
 
         assertEquals("-javaagent:/opt/my cdb/cdb-agent.jar", jarBuilt.command[1])
         assertEquals(
-            "\"-javaagent:/opt/my cdb/cdb-agent.jar\" $launchIdOption",
+            "\"-javaagent:/opt/my cdb/cdb-agent.jar\" $launchIdOption $homeOption",
             scriptBuilt.environment["JDK_JAVA_OPTIONS"],
         )
     }
@@ -97,7 +100,7 @@ class LaunchCommandBuilderTest {
         val built = buildProcess(spec)
 
         assertEquals(listOf("java", "-jar", "a.jar"), built.command)
-        assertEquals("$agentOption $launchIdOption", built.environment["JDK_JAVA_OPTIONS"])
+        assertEquals("$agentOption $launchIdOption $homeOption", built.environment["JDK_JAVA_OPTIONS"])
     }
 
     @Test
@@ -107,7 +110,7 @@ class LaunchCommandBuilderTest {
 
         val built = buildProcess(spec)
 
-        assertEquals(listOf("./bin/MyApp", agentOption, launchIdOption, "--flag"), built.command)
+        assertEquals(listOf("./bin/MyApp", agentOption, launchIdOption, homeOption, "--flag"), built.command)
     }
 
     @Test
@@ -140,6 +143,7 @@ class LaunchCommandBuilderTest {
             agentJar = agentJar,
             inject = null,
             launchId = "abc123",
+            cdbHome = Path.of("/home/me/.cdb"),
         )
 
     private fun specOf(

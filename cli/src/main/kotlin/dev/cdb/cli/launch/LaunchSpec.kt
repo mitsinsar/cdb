@@ -38,4 +38,5 @@ internal data class LaunchOptions(
     val agentJar: Path,
     val inject: Inject?,
     val launchId: String,
+    val cdbHome: Path,
 )
