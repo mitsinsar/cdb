@@ -41,4 +41,32 @@ class PortFileCodecTest {
 
         assertTrue("port" in reason, reason)
     }
+
+    @Test
+    fun `rejects a port file whose port is zero`() {
+        val reason =
+            (
+                PortFileCodec.decode(
+                    PortFileCodec.encode(portFile.copy(port = 0)),
+                ) as DecodeResult.Rejected
+            ).reason
+
+        assertTrue("port" in reason, reason)
+    }
+
+    @Test
+    fun `rejects a port file whose port is above the highest port`() {
+        val line = PortFileCodec.encode(portFile.copy(port = 65_536))
+
+        val reason = (PortFileCodec.decode(line) as DecodeResult.Rejected).reason
+
+        assertTrue("port" in reason, reason)
+    }
+
+    @Test
+    fun `accepts the highest port`() {
+        val highest = portFile.copy(port = 65_535)
+
+        assertEquals(DecodeResult.Decoded(highest), PortFileCodec.decode(PortFileCodec.encode(highest)))
+    }
 }

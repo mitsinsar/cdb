@@ -10,11 +10,15 @@ import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.json.toJsonText
 
+private const val PORT_FIELD = "port"
+private const val LOWEST_PORT = 1
+private const val HIGHEST_PORT = 65_535
+
 object PortFileCodec {
     fun encode(portFile: PortFile): String =
         jsonObject(
             "pid" to portFile.pid.toJson(),
-            "port" to portFile.port.toJson(),
+            PORT_FIELD to portFile.port.toJson(),
             "token" to portFile.token.toJson(),
             "name" to portFile.name.toJson(),
             "agentVersion" to portFile.agentVersion.toJson(),
@@ -27,11 +31,17 @@ object PortFileCodec {
     private fun FieldReader.readPortFile(): PortFile =
         PortFile(
             pid = long("pid"),
-            port = int("port"),
+            port = readPort(),
             token = string("token"),
             name = string("name"),
             agentVersion = string("agentVersion"),
             protocolVersion = int("protocolVersion"),
             startedAt = string("startedAt"),
         )
+
+    private fun FieldReader.readPort(): Int {
+        val port = int(PORT_FIELD)
+        if (port !in LOWEST_PORT..HIGHEST_PORT) reject(PORT_FIELD, "must be between $LOWEST_PORT and $HIGHEST_PORT")
+        return port
+    }
 }
