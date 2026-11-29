@@ -10,11 +10,10 @@ import dev.cdb.cli.AppAnswer
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.MissText
 import dev.cdb.cli.window.windowOption
+import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.CommandResultCodec
 
 private const val MIN_DEPTH = 1
 
@@ -36,13 +35,12 @@ internal class DumpCommand(
     override fun run() {
         checkUsage()
         val answer = answerOrExit<CommandResult.TreeResult>(runner.run(options.app, Command.Dump(window)))
-        if (lacksTestTags(answer.result)) echo(CliText.TEST_TAGS_UNAVAILABLE, err = true)
-        if (!answer.result.isComplete) echo(CliText.PARTIAL_TREE, err = true)
+        dumpWarnings(answer.result).forEach { warning -> echo(warning, err = true) }
         if (options.json) {
-            echo(CommandResultCodec.encode(filter?.let { text -> filterTree(answer.result, text) } ?: answer.result))
+            echo(dumpJson(answer.result, filter).toJsonText())
             return
         }
-        printText(answer)
+        print(textOf(answer))
     }
 
     private fun checkUsage() {
@@ -50,18 +48,15 @@ internal class DumpCommand(
         throw UsageError(problem).apply { context = currentContext }
     }
 
-    private fun lacksTestTags(tree: CommandResult.TreeResult): Boolean = !tree.hasTestTags && tree.windows.isNotEmpty()
-
-    private fun printText(answer: AppAnswer<CommandResult.TreeResult>) {
-        if (answer.result.windows.isEmpty()) {
-            echo(MissText.noWindowShowing(CliText.appLabel(answer.app.name, answer.app.pid)), err = true)
-            return
-        }
-        if (isCompact) printCompact(answer.result) else echo(printTree(answer.result))
+    private fun textOf(answer: AppAnswer<CommandResult.TreeResult>): DumpText {
+        if (isCompact) return compactDumpText(answer, CompactOptions(filter, maxDepth))
+        return fullDumpText(answer)
     }
 
-    private fun printCompact(tree: CommandResult.TreeResult) {
-        val text = printCompactTree(tree, CompactOptions(filter, maxDepth))
-        if (text.isEmpty()) echo(CliText.noNodeMatches(filter.orEmpty()), err = true) else echo(text)
+    private fun print(text: DumpText) {
+        when (text) {
+            is DumpText.Printed -> echo(text.text)
+            is DumpText.Empty -> echo(text.warning, err = true)
+        }
     }
 }
