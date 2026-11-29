@@ -48,7 +48,7 @@ internal class AppProcessStarter(
         val builder = processBuilder(start, detachedCommand(start.built.command, nohup))
         builder.redirectErrorStream(true).redirectOutput(Redirect.appendTo(logFile.toFile()))
         val process = builder.start()
-        process.outputStream.close()
+        closeInputOrStop(process)
         return process
     }
 
@@ -83,6 +83,15 @@ internal val AppOutput.logFile: Path?
             AppOutput.Attached -> null
             is AppOutput.AttachedWithLog -> logFile
         }
+
+internal fun closeInputOrStop(process: Process) {
+    try {
+        process.outputStream.close()
+    } catch (error: IOException) {
+        process.destroyForcibly()
+        throw error
+    }
+}
 
 private fun processBuilder(
     start: ProcessStart,
