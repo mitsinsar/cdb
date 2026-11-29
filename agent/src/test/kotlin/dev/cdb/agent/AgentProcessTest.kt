@@ -1,6 +1,10 @@
 package dev.cdb.agent
 
 import dev.cdb.agent.server.MAX_REQUEST_BYTES
+import dev.cdb.protocol.request.COMMAND_DUMP
+import dev.cdb.protocol.request.COMMAND_INFO
+import dev.cdb.protocol.request.COMMAND_SCREENSHOT
+import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
@@ -20,7 +24,12 @@ private const val ALIVE_CHECK_INTERVAL_MS = 200L
 
 class AgentProcessTest {
     private val expectedInfo =
-        CommandResult.InfoResult(System.getProperty("cdb.agentVersion"), windowCount = 0, isUiStarted = false)
+        CommandResult.InfoResult(
+            System.getProperty("cdb.agentVersion"),
+            windowCount = 0,
+            commands = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT),
+            isUiStarted = false,
+        )
 
     @Test
     fun `writes a port file and answers info when loaded`(
