@@ -62,6 +62,6 @@ private fun launchEnvironment(): LaunchEnvironment =
         isStderrTerminal = isStderrTerminal(),
     )
 
-private fun isStderrTerminal(): Boolean = System.console() != null
+private fun isStderrTerminal(): Boolean = isTerminal(currentConsoleKind())
 
 private fun monotonicMillis(): Long = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
