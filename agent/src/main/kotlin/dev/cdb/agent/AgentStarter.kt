@@ -36,17 +36,18 @@ import dev.cdb.agent.startup.noWindowBeforeUiStart
 import dev.cdb.agent.tree.AccessibilityTreeReader
 import dev.cdb.agent.tree.ComposeSemanticsReader
 import dev.cdb.agent.tree.DumpCommand
-import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.wait.ComposeRecomposers
 import dev.cdb.agent.wait.ComposeWindowClassLoader
 import dev.cdb.agent.wait.EdtWaitWindowReader
 import dev.cdb.agent.wait.MAX_CONCURRENT_WAITS
+import dev.cdb.agent.wait.RecomposerState
 import dev.cdb.agent.wait.WaitCheckers
 import dev.cdb.agent.wait.WaitClock
 import dev.cdb.agent.wait.WaitCommand
 import dev.cdb.agent.wait.WaitLoop
 import dev.cdb.agent.wait.WaitSlots
 import dev.cdb.agent.wait.WaitSources
+import dev.cdb.agent.wait.WaitWindowReader
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_DUMP
@@ -99,11 +100,9 @@ internal object AgentStarter {
     ): Map<String, CommandHandler> {
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
         val clickSender = lazy { ClickSender { Toolkit.getDefaultToolkit().systemEventQueue } }
+        val recomposers = lazy { ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find) }
         val recompositionWait =
-            lazy {
-                val recomposers = ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find)
-                RecompositionWait(recomposers, System::nanoTime, TimeUnit.NANOSECONDS::sleep)
-            }
+            lazy { RecompositionWait(recomposers.value, System::nanoTime, TimeUnit.NANOSECONDS::sleep) }
         val targetClicker = lazy { TargetClicker(TapPlanner(treeReader.value), clickSender.value) }
         val focusOwner =
             lazy {
@@ -117,7 +116,12 @@ internal object AgentStarter {
                 gate.guard(noWindowBeforeUiStart) { TapCommand(edtRunner, targetClicker.value) },
             COMMAND_SCREENSHOT to
                 gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
-            COMMAND_WAIT to waitCommand(gate, edtRunner, treeReader),
+            COMMAND_WAIT to
+                waitCommand(
+                    gate,
+                    lazy { EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime) },
+                    recomposers,
+                ),
         ) + keyCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) })
     }
 
@@ -138,20 +142,11 @@ internal object AgentStarter {
 
     private fun waitCommand(
         gate: UiStartGate,
-        edtRunner: EdtRunner,
-        treeReader: Lazy<TreeReader>,
+        windowReader: Lazy<WaitWindowReader>,
+        recomposers: Lazy<RecomposerState>,
     ): WaitCommand {
         val waitClock = WaitClock(System::nanoTime)
-        val checkers =
-            gate.guardChecks {
-                WaitCheckers(
-                    WaitSources(
-                        EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime),
-                        ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find),
-                        waitClock,
-                    ),
-                )
-            }
+        val checkers = gate.guardChecks { WaitCheckers(WaitSources(windowReader.value, recomposers.value, waitClock)) }
         return WaitCommand(
             WaitSlots(MAX_CONCURRENT_WAITS),
             WaitLoop(waitClock, TimeUnit.NANOSECONDS::sleep),
