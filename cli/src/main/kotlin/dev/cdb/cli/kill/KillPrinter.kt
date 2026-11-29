@@ -5,6 +5,10 @@ import dev.cdb.cli.DurationText
 import dev.cdb.cli.KillText
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.cli.stop.StopMode
+import dev.cdb.cli.stop.StopPlan
+import dev.cdb.cli.stop.StopResult
+import dev.cdb.cli.stop.StoppedApp
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonString

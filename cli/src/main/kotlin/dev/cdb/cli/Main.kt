@@ -10,7 +10,6 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.CdbHome
 import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
-import dev.cdb.cli.kill.AppStopper
 import dev.cdb.cli.kill.KillCommand
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchCommand
@@ -18,6 +17,7 @@ import dev.cdb.cli.launch.LaunchEnvironment
 import dev.cdb.cli.launch.locateBundledAgent
 import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.screenshot.ScreenshotCommand
+import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.tap.TapCommand
 import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment

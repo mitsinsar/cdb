@@ -12,6 +12,7 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.portFilePath
 import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals

@@ -1,6 +1,10 @@
 package dev.cdb.cli.kill
 
 import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.stop.StopMode
+import dev.cdb.cli.stop.StopPlan
+import dev.cdb.cli.stop.StopResult
+import dev.cdb.cli.stop.StoppedApp
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

@@ -1,4 +1,4 @@
-package dev.cdb.cli.kill
+package dev.cdb.cli.stop
 
 import dev.cdb.protocol.discovery.PortFile
 import java.util.concurrent.TimeUnit

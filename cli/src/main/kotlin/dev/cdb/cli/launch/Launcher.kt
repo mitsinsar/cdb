@@ -3,7 +3,7 @@ package dev.cdb.cli.launch
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.discovery.AppDirectoryException
-import dev.cdb.cli.kill.StopResult
+import dev.cdb.cli.stop.StopResult
 import dev.cdb.protocol.discovery.PortFile
 import java.io.IOException
 import java.nio.file.Files
