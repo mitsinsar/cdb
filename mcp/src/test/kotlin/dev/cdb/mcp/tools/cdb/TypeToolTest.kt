@@ -39,28 +39,4 @@ class TypeToolTest {
 
         assertEquals("\"text\" must not be empty.", invalidMessageOf(outcome))
     }
-
-    @Test
-    fun `rejects into and intoTag together`() {
-        val outcome = tools.call("type", """{"text":"hi","into":"Search","intoTag":"search"}""")
-
-        assertEquals("Give at most one of \"into\" and \"intoTag\".", invalidMessageOf(outcome))
-    }
-
-    @Test
-    fun `rejects contains without into`() {
-        val outcome = tools.call("type", """{"text":"hi","intoTag":"search","contains":true}""")
-
-        assertEquals("\"contains\" matches \"into\", so it needs \"into\".", invalidMessageOf(outcome))
-    }
-
-    @Test
-    fun `rejects index without an element`() {
-        val outcome = tools.call("type", """{"text":"hi","index":0}""")
-
-        assertEquals(
-            "\"index\" picks among elements that match \"into\" or \"intoTag\", so it needs one of them.",
-            invalidMessageOf(outcome),
-        )
-    }
 }

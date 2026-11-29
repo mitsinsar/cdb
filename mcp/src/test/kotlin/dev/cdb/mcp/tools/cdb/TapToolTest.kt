@@ -1,26 +1,28 @@
 package dev.cdb.mcp.tools.cdb
 
+import dev.cdb.mcp.tools.ToolOutcome
 import dev.cdb.protocol.request.TapTarget
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class TapToolTest {
     private val tools = FakeCdbTools()
 
     @Test
-    fun `requires exactly one of text tag and at for tap`() {
-        val outcome = tools.call("tap", """{"text":"OK","tag":"ok"}""")
+    fun `leaves how the arguments combine to the cdb tools`() {
+        tools.call("tap", """{"text":"OK","tag":"ok"}""")
 
-        assertEquals("Give exactly one of \"text\", \"tag\" and \"at\".", invalidMessageOf(outcome))
-        assertTrue(tools.requests.isEmpty())
+        assertEquals(listOf(TapRequest(text = "OK", tag = "ok")), tools.requests)
     }
 
     @Test
-    fun `requires a target when none is given`() {
-        val outcome = tools.call("tap")
+    fun `returns invalid arguments from the cdb tools as invalid params`() {
+        val message = "Give exactly one of \"text\", \"tag\" and \"at\"."
+        val refusing = FakeCdbTools(ToolAnswer.InvalidArguments(message))
 
-        assertEquals("Give exactly one of \"text\", \"tag\" and \"at\".", invalidMessageOf(outcome))
+        val outcome = refusing.call("tap", """{"text":"OK","tag":"ok"}""")
+
+        assertEquals(ToolOutcome.InvalidArguments(message), outcome)
     }
 
     @Test
@@ -50,23 +52,6 @@ class TapToolTest {
         tools.call("tap", """{"text":"Save","contains":true,"index":2}""")
 
         assertEquals(listOf(TapRequest(text = "Save", contains = true, index = 2)), tools.requests)
-    }
-
-    @Test
-    fun `rejects contains without a text`() {
-        val outcome = tools.call("tap", """{"tag":"save","contains":true}""")
-
-        assertEquals("\"contains\" matches \"text\", so it needs \"text\".", invalidMessageOf(outcome))
-    }
-
-    @Test
-    fun `rejects index with at`() {
-        val outcome = tools.call("tap", """{"at":{"x":1,"y":2},"index":0}""")
-
-        assertEquals(
-            "\"index\" picks among matching elements, so it does not go with \"at\".",
-            invalidMessageOf(outcome),
-        )
     }
 
     @Test

@@ -20,10 +20,11 @@ internal fun <T> CdbTool<T>.toDefinition(tools: CdbTools): ToolDefinition {
     }
 }
 
-private fun ToolAnswer.toOutcome(): ToolOutcome.Result =
+private fun ToolAnswer.toOutcome(): ToolOutcome =
     when (this) {
         is ToolAnswer.Failed -> ToolOutcome.Result(listOf(ToolContent.Text(message)), structured = null, isError = true)
         is ToolAnswer.Succeeded -> ToolOutcome.Result(contentOf(this), structured = json, isError = false)
+        is ToolAnswer.InvalidArguments -> ToolOutcome.InvalidArguments(message)
     }
 
 private fun contentOf(answer: ToolAnswer.Succeeded): List<ToolContent> =

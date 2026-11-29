@@ -42,20 +42,10 @@ private fun readLaunchRequest(arguments: ToolArguments): ArgumentRead<LaunchRequ
             timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
             keepOnFailure = arguments.flag(ParameterName.KEEP_ON_FAILURE),
         )
-    return arguments.requestOf(request, ::launchProblem)
+    return arguments.requestOf(request)
 }
 
 private fun readUntil(arguments: ToolArguments): LaunchUntil? =
     arguments.read(ParameterName.UNTIL, ArgumentText.oneOf(untilNames)) { value ->
         LaunchUntil.entries.firstOrNull { until -> until.wireName == asString(value) }
     }
-
-private fun launchProblem(request: LaunchRequest): String? {
-    val isMainClassGiven = request.classpath != null || request.main != null
-    val givenFormCount =
-        listOf(request.jar != null, isMainClassGiven, request.command.isNotEmpty()).count { isGiven -> isGiven }
-    if (givenFormCount != 1) return ArgumentText.LAUNCH_NEEDS_ONE_TARGET
-    if (isMainClassGiven && (request.classpath == null || request.main == null)) return ArgumentText.CLASSPATH_WITH_MAIN
-    if (request.command.isNotEmpty() && request.args.isNotEmpty()) return ArgumentText.ARGS_NEED_JAR_OR_MAIN
-    return null
-}

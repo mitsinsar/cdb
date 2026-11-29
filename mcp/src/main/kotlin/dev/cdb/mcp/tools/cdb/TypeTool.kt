@@ -33,8 +33,7 @@ private fun readTypeRequest(arguments: ToolArguments): ArgumentRead<TypeRequest>
     return arguments.requestOf(request, ::typeProblem)
 }
 
-private fun typeProblem(request: TypeRequest): String? {
-    if (request.text.isEmpty()) return ArgumentText.empty(ParameterName.TEXT)
-    val target = InputTarget(request.into, request.intoTag, request.contains, request.index)
-    return inputTargetProblem(target, INTO_NAMES)
-}
+private fun typeProblem(request: TypeRequest): String? =
+    ArgumentText.empty(ParameterName.TEXT).takeIf {
+        request.text.isEmpty()
+    }

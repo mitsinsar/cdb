@@ -39,26 +39,5 @@ private fun readWaitRequest(arguments: ToolArguments): ArgumentRead<WaitRequest>
             pollMs = arguments.long(ParameterName.POLL_MS, SHORTEST_WAIT_POLL_MS),
             quietForMs = arguments.duration(ParameterName.QUIET_FOR_MS),
         )
-    return arguments.requestOf(request, ::waitProblem)
-}
-
-private fun waitProblem(request: WaitRequest): String? {
-    val givenConditionCount = listOf(request.gone, request.changes, request.idle).count { isGiven -> isGiven }
-    if (givenConditionCount > 1) {
-        return ArgumentText.atMostOne(listOf(ParameterName.GONE, ParameterName.CHANGES, ParameterName.IDLE))
-    }
-    if (request.idle) return idleProblem(request)
-    return elementProblem(request)
-}
-
-private fun idleProblem(request: WaitRequest): String? {
-    val hasSelector = request.text != null || request.tag != null || request.contains || request.index != null
-    return ArgumentText.IDLE_TAKES_NO_SELECTOR.takeIf { hasSelector }
-}
-
-private fun elementProblem(request: WaitRequest): String? {
-    if (listOfNotNull(request.text, request.tag).size != 1) return ArgumentText.WAIT_NEEDS_ONE_TARGET
-    if (request.contains && request.text == null) return ArgumentText.containsNeedsText(ParameterName.TEXT)
-    if (request.gone && request.index != null) return ArgumentText.GONE_TAKES_NO_INDEX
-    return null
+    return arguments.requestOf(request)
 }

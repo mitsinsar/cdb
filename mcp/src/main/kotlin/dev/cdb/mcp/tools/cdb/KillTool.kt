@@ -23,14 +23,5 @@ private fun readKillRequest(arguments: ToolArguments): ArgumentRead<KillRequest>
             force = arguments.flag(ParameterName.FORCE),
             noForce = arguments.flag(ParameterName.NO_FORCE),
         )
-    return arguments.requestOf(request, ::killProblem)
-}
-
-private fun killProblem(request: KillRequest): String? {
-    if (request.force && request.noForce) {
-        return ArgumentText.atMostOne(listOf(ParameterName.FORCE, ParameterName.NO_FORCE))
-    }
-    if (request.force && request.timeoutMs != null) return ArgumentText.FORCE_WITH_TIMEOUT
-    if (request.all && request.app != null) return ArgumentText.ALL_WITH_APP
-    return null
+    return arguments.requestOf(request)
 }

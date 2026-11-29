@@ -54,8 +54,4 @@ private fun readKeys(
     }
 }
 
-private fun keyProblem(request: KeyRequest): String? {
-    if (request.keys.isEmpty()) return ArgumentText.NO_KEYS
-    val target = InputTarget(request.on, request.onTag, request.contains, request.index)
-    return inputTargetProblem(target, ON_NAMES)
-}
+private fun keyProblem(request: KeyRequest): String? = ArgumentText.NO_KEYS.takeIf { request.keys.isEmpty() }

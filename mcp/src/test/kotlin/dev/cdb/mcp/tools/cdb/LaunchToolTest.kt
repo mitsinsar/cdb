@@ -38,30 +38,6 @@ class LaunchToolTest {
     }
 
     @Test
-    fun `requires exactly one way to start the app`() {
-        val outcome = tools.call("launch", """{"jar":"app.jar","command":["./run.sh"]}""")
-
-        assertEquals(
-            "Give exactly one of \"jar\", \"classpath\" with \"main\", or \"command\".",
-            invalidMessageOf(outcome),
-        )
-    }
-
-    @Test
-    fun `requires main with classpath`() {
-        val outcome = tools.call("launch", """{"classpath":"lib/*"}""")
-
-        assertEquals("\"classpath\" and \"main\" go together; give both.", invalidMessageOf(outcome))
-    }
-
-    @Test
-    fun `rejects args with a command`() {
-        val outcome = tools.call("launch", """{"command":["./run.sh"],"args":["--demo"]}""")
-
-        assertEquals("\"args\" only goes with \"jar\" or \"classpath\" and \"main\".", invalidMessageOf(outcome))
-    }
-
-    @Test
     fun `rejects an unknown until`() {
         val outcome = tools.call("launch", """{"jar":"app.jar","until":"forever"}""")
 

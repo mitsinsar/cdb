@@ -4,7 +4,11 @@ import dev.cdb.protocol.json.JsonValue
 import dev.cdb.protocol.request.KeyPress
 
 /**
- * What the cdb tools do. The MCP server validates each tool call's arguments, then calls one of these.
+ * What the cdb tools do. The MCP server checks each argument's JSON type, required arguments, minimums,
+ * allowed values and key specs, then calls one of these.
+ *
+ * Implementations must check how the arguments combine (for example that exactly one of `text`, `tag` and
+ * `at` is given) and answer [ToolAnswer.InvalidArguments] when they do not, naming the parameters.
  */
 interface CdbTools : ToolVocabulary {
     fun devices(): ToolAnswer
@@ -51,6 +55,10 @@ sealed interface ToolAnswer {
     ) : ToolAnswer
 
     data class Failed(
+        val message: String,
+    ) : ToolAnswer
+
+    data class InvalidArguments(
         val message: String,
     ) : ToolAnswer
 }

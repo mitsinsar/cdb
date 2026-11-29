@@ -27,15 +27,5 @@ private fun readTapRequest(arguments: ToolArguments): ArgumentRead<TapRequest> {
             contains = arguments.contains(),
             index = arguments.index(),
         )
-    return arguments.requestOf(request, ::tapProblem)
-}
-
-private fun tapProblem(request: TapRequest): String? {
-    val givenTargetCount = listOfNotNull(request.text, request.tag, request.at).size
-    if (givenTargetCount != 1) {
-        return ArgumentText.exactlyOne(listOf(ParameterName.TEXT, ParameterName.TAG, ParameterName.AT))
-    }
-    if (request.contains && request.text == null) return ArgumentText.containsNeedsText(ParameterName.TEXT)
-    if (request.index != null && request.at != null) return ArgumentText.INDEX_WITH_AT
-    return null
+    return arguments.requestOf(request)
 }

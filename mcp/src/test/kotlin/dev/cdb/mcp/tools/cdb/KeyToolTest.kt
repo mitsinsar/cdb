@@ -45,11 +45,4 @@ class KeyToolTest {
 
         assertEquals("\"keys\" must be an array of strings.", invalidMessageOf(outcome))
     }
-
-    @Test
-    fun `rejects on and onTag together`() {
-        val outcome = tools.call("key", """{"keys":["enter"],"on":"Search","onTag":"search"}""")
-
-        assertEquals("Give at most one of \"on\" and \"onTag\".", invalidMessageOf(outcome))
-    }
 }
