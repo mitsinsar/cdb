@@ -1,5 +1,7 @@
 package dev.cdb.protocol.request
 
+const val SHORTEST_WAIT_POLL_MS = 1L
+
 sealed interface Command {
     data object Info : Command
 
