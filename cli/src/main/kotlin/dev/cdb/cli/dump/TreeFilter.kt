@@ -32,7 +32,4 @@ private fun pruned(
 private fun matches(
     node: UiNode,
     filter: String,
-): Boolean =
-    listOf(node.name, node.testTag, node.value).any { text ->
-        text?.contains(filter, ignoreCase = true) == true
-    }
+): Boolean = ownTexts(node).any { text -> text.contains(filter, ignoreCase = true) }

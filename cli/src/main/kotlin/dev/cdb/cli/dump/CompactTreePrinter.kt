@@ -36,8 +36,7 @@ private fun placeNodes(
 
 private fun isWorthShowing(node: UiNode): Boolean = hasOwnText(node) || node.children.any(::isWorthShowing)
 
-private fun hasOwnText(node: UiNode): Boolean =
-    listOf(node.name, node.testTag, node.value).any { text -> !text.isNullOrEmpty() }
+private fun hasOwnText(node: UiNode): Boolean = ownTexts(node).any { text -> text.isNotEmpty() }
 
 private fun linesOf(
     placed: List<PlacedNode>,
