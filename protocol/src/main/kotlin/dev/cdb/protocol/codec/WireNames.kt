@@ -1,5 +1,7 @@
 package dev.cdb.protocol.codec
 
+internal const val KIND_FIELD = "kind"
+
 fun Enum<*>.wireName(): String = name.lowercase()
 
 internal inline fun <reified E : Enum<E>> wireNameOptions(): Map<String, E> =

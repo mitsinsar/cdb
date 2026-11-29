@@ -1,6 +1,7 @@
 package dev.cdb.protocol.request
 
 import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.KIND_FIELD
 import dev.cdb.protocol.codec.double
 import dev.cdb.protocol.codec.enumChoice
 import dev.cdb.protocol.codec.jsonObject
@@ -10,7 +11,6 @@ import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonObject
 
-private const val KIND_FIELD = "kind"
 private const val KIND_TEXT = "text"
 private const val KIND_TAG = "tag"
 private const val KIND_AT = "at"

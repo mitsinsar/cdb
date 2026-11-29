@@ -2,6 +2,7 @@ package dev.cdb.protocol.response
 
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.KIND_FIELD
 import dev.cdb.protocol.codec.boolean
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.decodeObject
@@ -20,7 +21,6 @@ import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.readWindowTree
 import dev.cdb.protocol.tree.toJsonObject
 
-private const val KIND_FIELD = "kind"
 private const val KIND_INFO = "info"
 private const val KIND_TREE = "tree"
 private const val KIND_TAPPED = "tapped"

@@ -2,10 +2,10 @@ package dev.cdb.protocol.codec
 
 import dev.cdb.protocol.json.JsonNumber
 import dev.cdb.protocol.json.JsonValue
+import dev.cdb.protocol.json.MAX_EXACT_INTEGER
 import kotlin.math.abs
 import kotlin.math.floor
 
-private const val MAX_EXACT_INTEGER = 9.007199254740992E15
 private const val INTEGER_DESCRIPTION = "an integer"
 
 internal fun FieldReader.long(name: String): Long = required(name, INTEGER_DESCRIPTION, ::asLong) ?: 0L

@@ -1,7 +1,7 @@
 package dev.cdb.protocol.json
 
 internal const val FIRST_PRINTABLE_CHAR = ' '
-private const val MAX_EXACT_INTEGER = 9.007199254740992E15
+internal const val MAX_EXACT_INTEGER = 9.007199254740992E15
 
 fun JsonValue.toJsonText(): String = buildString { appendJson(this@toJsonText) }
 
