@@ -40,12 +40,15 @@ internal class WaitCommand(
     private val environment: WaitEnvironment,
 ) : AppCommand(name = "wait") {
     private val text by argument(help = WaitText.TEXT_HELP).optional()
-    private val isSubstringMatch by option("--contains", help = SelectorText.CONTAINS_OPTION_HELP).flag()
-    private val tag by option("--tag", help = WaitText.TAG_OPTION_HELP)
-    private val index by option("--index", help = WaitText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
-    private val isGone by option("--gone", help = WaitText.GONE_OPTION_HELP).flag()
-    private val isChanges by option("--changes", help = WaitText.CHANGES_OPTION_HELP).flag()
-    private val isIdle by option("--idle", help = WaitText.IDLE_OPTION_HELP).flag()
+    private val isSubstringMatch by option(
+        WAIT_FLAGS.selector.contains,
+        help = SelectorText.CONTAINS_OPTION_HELP,
+    ).flag()
+    private val tag by option(WAIT_FLAGS.selector.tag, help = WaitText.TAG_OPTION_HELP)
+    private val index by option(WAIT_FLAGS.selector.index, help = WaitText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
+    private val isGone by option(WAIT_FLAGS.gone, help = WaitText.GONE_OPTION_HELP).flag()
+    private val isChanges by option(WAIT_FLAGS.changes, help = WaitText.CHANGES_OPTION_HELP).flag()
+    private val isIdle by option(WAIT_FLAGS.idle, help = WaitText.IDLE_OPTION_HELP).flag()
     private val window by windowOption()
     private val timeoutMs by durationOption(
         "--timeout",
@@ -110,10 +113,12 @@ internal class WaitCommand(
     }
 
     private fun requestedCondition(): WaitCondition =
-        when (val choice = chooseCondition(ConditionFlags(selector(), isGone, isChanges, isIdle))) {
+        when (val choice = chooseCondition(conditionFlags(), WAIT_FLAGS)) {
             is ConditionChoice.Chosen -> choice.condition
             is ConditionChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
+
+    private fun conditionFlags(): ConditionFlags = ConditionFlags(selector(), isGone, isChanges, isIdle)
 
     private fun selector(): ElementSelector = ElementSelector(text, isSubstringMatch, tag, index)
 }

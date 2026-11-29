@@ -5,6 +5,7 @@ import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.WaitRefusalText
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
@@ -169,7 +170,7 @@ class WaitCommandTest {
         val result = run(listOf("wait", "Saved", "--idle")) { answered(CommandResult.Waited(WaitOutcome.Idle)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(WaitText.IDLE_TAKES_NO_SELECTOR), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(WaitRefusalText.idleTakesNoSelector(WAIT_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -177,7 +178,7 @@ class WaitCommandTest {
         val result = run(listOf("wait", "Saved", "--gone", "--changes")) { answered(waitedGone()) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(WaitText.ONE_CONDITION), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(WaitRefusalText.oneCondition(WAIT_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -185,7 +186,7 @@ class WaitCommandTest {
         val result = run(listOf("wait")) { answered(waitedGone()) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(WaitText.NEEDS_ONE_TARGET), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(WaitRefusalText.needsOneTarget(WAIT_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -201,7 +202,7 @@ class WaitCommandTest {
         val result = run(listOf("wait", "Saved", "--gone", "--index", "1")) { answered(waitedGone()) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(WaitText.GONE_TAKES_NO_INDEX), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(WaitRefusalText.goneTakesNoIndex(WAIT_FLAGS)), "Stderr: ${result.stderr}")
         assertEquals(emptyList<Command.Wait>(), sentWaits)
     }
 

@@ -1,0 +1,18 @@
+package dev.cdb.cli
+
+import dev.cdb.cli.wait.ConditionNames
+
+internal object WaitRefusalText {
+    fun needsOneTarget(names: ConditionNames): String =
+        "Give exactly one of ${names.selector.text} or ${names.selector.tag}, or ${names.idle}."
+
+    fun oneCondition(names: ConditionNames): String =
+        "Give at most one of ${names.gone}, ${names.changes} and ${names.idle}."
+
+    fun goneTakesNoIndex(names: ConditionNames): String =
+        "${names.gone} waits until no element matches at all, so it takes no ${names.selector.index}."
+
+    fun idleTakesNoSelector(names: ConditionNames): String =
+        "${names.idle} waits for the whole app, so it takes no text, " +
+            "${names.selector.tag}, ${names.selector.contains} or ${names.selector.index}."
+}

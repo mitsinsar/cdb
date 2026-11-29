@@ -1,6 +1,6 @@
 package dev.cdb.cli.wait
 
-import dev.cdb.cli.WaitText
+import dev.cdb.cli.WaitRefusalText
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.INDEX_FLAG
@@ -9,7 +9,15 @@ import dev.cdb.cli.selector.SelectorText
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WaitCondition
 
-internal val WAIT_SELECTOR_FLAGS = SelectorNames("a text", "--tag", CONTAINS_FLAG, INDEX_FLAG)
+internal data class ConditionNames(
+    val selector: SelectorNames,
+    val gone: String,
+    val changes: String,
+    val idle: String,
+)
+
+internal val WAIT_FLAGS =
+    ConditionNames(SelectorNames("a text", "--tag", CONTAINS_FLAG, INDEX_FLAG), "--gone", "--changes", "--idle")
 
 internal data class ConditionFlags(
     val selector: ElementSelector,
@@ -28,26 +36,35 @@ internal sealed interface ConditionChoice {
     ) : ConditionChoice
 }
 
-internal fun chooseCondition(flags: ConditionFlags): ConditionChoice {
+internal fun chooseCondition(
+    flags: ConditionFlags,
+    names: ConditionNames,
+): ConditionChoice {
     val givenConditionCount = listOf(flags.isGone, flags.isChanges, flags.isIdle).count { isGiven -> isGiven }
-    if (givenConditionCount > 1) return ConditionChoice.Invalid(WaitText.ONE_CONDITION)
-    if (flags.isIdle) return idleChoice(flags.selector)
-    return elementChoice(flags)
+    if (givenConditionCount > 1) return ConditionChoice.Invalid(WaitRefusalText.oneCondition(names))
+    if (flags.isIdle) return idleChoice(flags.selector, names)
+    return elementChoice(flags, names)
 }
 
-private fun idleChoice(selector: ElementSelector): ConditionChoice {
-    if (!selector.isEmpty()) return ConditionChoice.Invalid(WaitText.IDLE_TAKES_NO_SELECTOR)
+private fun idleChoice(
+    selector: ElementSelector,
+    names: ConditionNames,
+): ConditionChoice {
+    if (!selector.isEmpty()) return ConditionChoice.Invalid(WaitRefusalText.idleTakesNoSelector(names))
     return ConditionChoice.Chosen(WaitCondition.Idle)
 }
 
-private fun elementChoice(flags: ConditionFlags): ConditionChoice {
+private fun elementChoice(
+    flags: ConditionFlags,
+    names: ConditionNames,
+): ConditionChoice {
     val selector = flags.selector
     val targets = listOfNotNull(selector.textTarget(), selector.tagTarget())
-    val target = targets.singleOrNull() ?: return ConditionChoice.Invalid(WaitText.NEEDS_ONE_TARGET)
+    val target = targets.singleOrNull() ?: return ConditionChoice.Invalid(WaitRefusalText.needsOneTarget(names))
     if (selector.isSubstringMatch && target !is TapTarget.ByText) {
-        return ConditionChoice.Invalid(SelectorText.containsNeedsText(WAIT_SELECTOR_FLAGS))
+        return ConditionChoice.Invalid(SelectorText.containsNeedsText(names.selector))
     }
-    if (flags.isGone && selector.index != null) return ConditionChoice.Invalid(WaitText.GONE_TAKES_NO_INDEX)
+    if (flags.isGone && selector.index != null) return ConditionChoice.Invalid(WaitRefusalText.goneTakesNoIndex(names))
     return ConditionChoice.Chosen(elementCondition(target, flags))
 }
 
