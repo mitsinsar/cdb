@@ -49,7 +49,10 @@ fun <T> withSearchField(
         use(app)
     }
 
-// Right after a field takes focus, Compose can briefly list only that field in the tree.
-fun awaitTreeAfterFocusChange(app: SampleAppProcess) {
-    awaitNamedNode(app, ELEMENT_OUTSIDE_SEARCH_FIELD)
+// Right after an element takes focus, Compose can briefly list only that element in the tree.
+fun awaitTreeAfterFocusChange(
+    app: SampleAppProcess,
+    elementOutsideFocus: String = ELEMENT_OUTSIDE_SEARCH_FIELD,
+) {
+    awaitNamedNode(app, elementOutsideFocus)
 }
