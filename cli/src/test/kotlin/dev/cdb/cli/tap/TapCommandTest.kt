@@ -6,8 +6,8 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.TapText
+import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
@@ -180,8 +180,10 @@ class TapCommandTest {
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ) = CdbCommand()
-        .subcommands(TapCommand(CommandRunner(AppDirectory(home) { true }) { _, command -> send(command) }))
-        .let { command -> command.test(arguments) { argv -> command.parseWithExitCodes(argv) } }
+        .subcommands(TapCommand(CommandRunner(allAliveAppDirectory(home)) { _, command -> send(command) }))
+        .let { command ->
+            command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+        }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 

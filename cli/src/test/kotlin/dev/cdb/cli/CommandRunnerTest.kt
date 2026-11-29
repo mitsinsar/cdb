@@ -1,7 +1,6 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.client.ClientResult
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
@@ -188,7 +187,7 @@ class CommandRunnerTest {
         return failureOf(runner { _, _ -> answer }.run(null, command))
     }
 
-    private fun runner(send: (PortFile, Command) -> ClientResult) = CommandRunner(AppDirectory(home) { true }, send)
+    private fun runner(send: (PortFile, Command) -> ClientResult) = CommandRunner(allAliveAppDirectory(home), send)
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 

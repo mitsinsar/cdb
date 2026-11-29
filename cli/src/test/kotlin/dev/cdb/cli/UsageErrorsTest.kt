@@ -1,7 +1,6 @@
 package dev.cdb.cli
 
 import com.github.ajalt.clikt.testing.test
-import dev.cdb.cli.discovery.AppDirectory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -43,7 +42,7 @@ class UsageErrorsTest {
     }
 
     private fun run(arguments: List<String>) =
-        cdbCommand(AppDirectory(home) { true }).let { command ->
+        cdbCommand(allAliveAppDirectory(home)).let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }
 }

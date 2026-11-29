@@ -1,5 +1,7 @@
 package dev.cdb.cli.discovery
 
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.ignoreWarning
 import dev.cdb.cli.portFilePath
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
@@ -24,7 +26,7 @@ class AppDirectoryTest {
         writePortFile(home, mail)
         writePortFile(home, notes)
 
-        val apps = AppDirectory(home) { true }.readLiveApps()
+        val apps = allAliveAppDirectory(home).readLiveApps()
 
         assertEquals(listOf(notes, mail), apps)
     }
@@ -34,7 +36,7 @@ class AppDirectoryTest {
         writePortFile(home, notes)
         writePortFile(home, mail)
 
-        val apps = AppDirectory(home) { pid -> pid != notes.pid }.readLiveApps()
+        val apps = AppDirectory(home, isAlive = { pid -> pid != notes.pid }, warn = ignoreWarning).readLiveApps()
 
         assertEquals(listOf(mail), apps)
     }
@@ -43,7 +45,7 @@ class AppDirectoryTest {
     fun `deletes port files whose process is gone`() {
         writePortFile(home, notes)
 
-        AppDirectory(home) { false }.readLiveApps()
+        AppDirectory(home, isAlive = { false }, warn = ignoreWarning).readLiveApps()
 
         assertFalse(Files.exists(portFilePath(home, notes)))
     }
@@ -52,14 +54,14 @@ class AppDirectoryTest {
     fun `deletes the port file of a stale app`() {
         writePortFile(home, notes)
 
-        AppDirectory(home) { true }.removeStale(notes)
+        allAliveAppDirectory(home).removeStale(notes)
 
         assertFalse(Files.exists(portFilePath(home, notes)))
     }
 
     @Test
     fun `returns no apps when the cdb home has no apps folder`() {
-        val apps = AppDirectory(home) { true }.readLiveApps()
+        val apps = allAliveAppDirectory(home).readLiveApps()
 
         assertEquals(emptyList<PortFile>(), apps)
     }
@@ -69,9 +71,43 @@ class AppDirectoryTest {
         writePortFile(home, notes)
         Files.writeString(portFilePath(home, mail), "not json")
 
-        val apps = AppDirectory(home) { true }.readLiveApps()
+        val apps = allAliveAppDirectory(home).readLiveApps()
 
         assertEquals(listOf(notes), apps)
         assertTrue(Files.exists(portFilePath(home, mail)))
+    }
+
+    @Test
+    fun `warns naming a port file that cannot be decoded`() {
+        writePortFile(home, notes)
+        Files.writeString(portFilePath(home, mail), "not json")
+        val warnings = mutableListOf<String>()
+
+        AppDirectory(home, isAlive = { true }, warn = warnings::add).readLiveApps()
+
+        assertEquals(1, warnings.size)
+        assertTrue(warnings.single().contains(portFilePath(home, mail).toString()), warnings.single())
+    }
+
+    @Test
+    fun `skips with a warning a port file whose port is out of range`() {
+        writePortFile(home, notes)
+        writePortFile(home, mail.copy(port = 70_000))
+        val warnings = mutableListOf<String>()
+
+        val apps = AppDirectory(home, isAlive = { true }, warn = warnings::add).readLiveApps()
+
+        assertEquals(listOf(notes), apps)
+        assertTrue(warnings.single().contains("port"), warnings.single())
+    }
+
+    @Test
+    fun `does not warn when every port file can be decoded`() {
+        writePortFile(home, notes)
+        val warnings = mutableListOf<String>()
+
+        AppDirectory(home, isAlive = { true }, warn = warnings::add).readLiveApps()
+
+        assertEquals(emptyList<String>(), warnings)
     }
 }

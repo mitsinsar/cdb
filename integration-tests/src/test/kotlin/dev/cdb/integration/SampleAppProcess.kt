@@ -64,7 +64,7 @@ class SampleAppProcess private constructor(
             process: Process,
             cdbHome: Path,
         ): PortFile? {
-            val appDirectory = AppDirectory(cdbHome, ::isProcessAlive)
+            val appDirectory = AppDirectory(cdbHome, ::isProcessAlive, System.err::println)
             return awaitValue(STARTUP_TIMEOUT_MS, keepWaiting = process::isAlive) {
                 appDirectory.readLiveApps().firstOrNull { app -> app.pid == process.pid() }
             }

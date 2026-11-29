@@ -6,8 +6,8 @@ import dev.cdb.cli.AgentErrorText
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.request.Command
@@ -153,8 +153,9 @@ class DumpCommandTest {
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ) = CdbCommand()
-        .subcommands(DumpCommand(CommandRunner(AppDirectory(home) { true }) { _, command -> send(command) }))
-        .test(arguments)
+        .subcommands(
+            DumpCommand(CommandRunner(allAliveAppDirectory(home)) { _, command -> send(command) }),
+        ).test(arguments)
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 }

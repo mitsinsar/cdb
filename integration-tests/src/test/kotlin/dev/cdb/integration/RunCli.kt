@@ -12,6 +12,6 @@ fun runCli(
     cdbHome: Path,
     arguments: List<String>,
 ): CliktCommandTestResult {
-    val command = cdbCommand(AppDirectory(cdbHome, ::isProcessAlive))
+    val command = cdbCommand(AppDirectory(cdbHome, ::isProcessAlive, System.err::println))
     return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
 }

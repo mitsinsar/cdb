@@ -8,6 +8,13 @@ internal object DiscoveryText {
         "No app with the cdb agent is running. Looked in ${PortFileLocation.appsDirectory(cdbHome)}. " +
             "Start the app with the cdb agent loaded, or set CDB_HOME if the agent uses another folder."
 
+    fun undecodablePortFile(
+        path: Path,
+        reason: String,
+    ): String =
+        "Warning: skipped the port file $path, which could not be read: $reason. " +
+            "A newer cdb agent may have written it; use a cdb that matches the agent."
+
     fun cdbHomeUnreadable(
         cdbHome: Path,
         reason: String,

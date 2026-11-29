@@ -3,7 +3,7 @@ package dev.cdb.cli.devices
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
-import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
 import dev.cdb.cli.portFilePath
@@ -136,7 +136,7 @@ class DevicesCommandTest {
     private fun run(
         arguments: List<String>,
         probe: (PortFile) -> ProbeResult,
-    ) = CdbCommand().subcommands(DevicesCommand(AppDirectory(home) { true }, probe)).test(arguments)
+    ) = CdbCommand().subcommands(DevicesCommand(allAliveAppDirectory(home), probe)).test(arguments)
 
     private fun known(portFile: PortFile) = LiveApp(portFile, AppInfo.Known(portFile.agentVersion, windowCount = 3))
 }

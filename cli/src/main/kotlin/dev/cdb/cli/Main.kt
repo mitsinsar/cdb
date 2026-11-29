@@ -14,7 +14,7 @@ import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.tap.TapCommand
 
 fun main(arguments: Array<String>) {
-    val command = cdbCommand(AppDirectory(CdbHome.resolve(), ::isProcessAlive))
+    val command = cdbCommand(AppDirectory(CdbHome.resolve(), ::isProcessAlive, System.err::println))
     CommandLineParser.main(command) { command.parseWithExitCodes(arguments.asList()) }
 }
 

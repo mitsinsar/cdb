@@ -17,6 +17,7 @@ class AppDirectoryException(
 class AppDirectory(
     val home: Path,
     private val isAlive: (Long) -> Boolean,
+    private val warn: (String) -> Unit,
 ) {
     private val appsDirectory: Path = PortFileLocation.appsDirectory(home)
 
@@ -35,7 +36,9 @@ class AppDirectory(
 
     private fun readPortFiles(): List<PortFile> {
         if (!Files.isDirectory(appsDirectory)) return emptyList()
-        return listPaths().filter(PortFileLocation::isPortFile).mapNotNull(::readPortFile)
+        val decoded = listPaths().filter(PortFileLocation::isPortFile).associateWith(::decodePortFile)
+        decoded.forEach { (path, result) -> warnIfRejected(path, result) }
+        return decoded.values.filterIsInstance<DecodeResult.Decoded<PortFile>>().map { result -> result.value }
     }
 
     private fun listPaths(): List<Path> =
@@ -47,9 +50,16 @@ class AppDirectory(
     private fun unreadable(listing: FolderListing.Unreadable): AppDirectoryException =
         AppDirectoryException(DiscoveryText.cdbHomeUnreadable(home, listing.reason), listing.error)
 
-    private fun readPortFile(path: Path): PortFile? {
+    private fun decodePortFile(path: Path): DecodeResult<PortFile>? {
         val text = readText(path) ?: return null
-        return (PortFileCodec.decode(text) as? DecodeResult.Decoded)?.value
+        return PortFileCodec.decode(text)
+    }
+
+    private fun warnIfRejected(
+        path: Path,
+        result: DecodeResult<PortFile>?,
+    ) {
+        if (result is DecodeResult.Rejected) warn(DiscoveryText.undecodablePortFile(path, result.reason))
     }
 
     private fun readText(path: Path): String? = runCatching { Files.readString(path) }.getOrNull()
