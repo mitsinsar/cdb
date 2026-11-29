@@ -6,7 +6,6 @@ internal object TapText {
     const val TEXT_HELP = "Text of the element to tap: an exact match on its name, unless --contains is given."
     const val TAG_OPTION_HELP = "Test tag of the element to tap."
     const val AT_OPTION_HELP = "Window coordinates to tap, as x,y."
-    const val INDEX_OPTION_HELP = "Which match to tap when several match, counting from 0."
     const val NEEDS_ONE_TARGET = "Give exactly one of a text, --tag or --at."
     const val INDEX_NEEDS_AN_ELEMENT = "--index picks among matching elements, so it does not go with --at."
 

@@ -26,7 +26,7 @@ internal class TapCommand(
     private val isSubstringMatch by option("--contains", help = SelectorText.CONTAINS_OPTION_HELP).flag()
     private val tag by option("--tag", help = TapText.TAG_OPTION_HELP)
     private val point by tapPointOption()
-    private val index by option("--index", help = TapText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
+    private val index by option("--index", help = SelectorText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
     private val window by windowOption()
 
     override fun help(context: Context): String = TapText.HELP
