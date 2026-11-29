@@ -1,6 +1,7 @@
 package dev.cdb.protocol.response
 
 import dev.cdb.protocol.DecodeResult
+import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.sampleNode
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -41,6 +42,15 @@ class CommandResultCodecTest {
         val responseLine = ResponseCodec.encode(Response(id = 1L, outcome = Response.Outcome.Success(info)))
 
         assertEquals("""{"id":1,"result":${CommandResultCodec.encode(info)}}""", responseLine)
+    }
+
+    @Test
+    fun `encodes a result as an object with the same fields as its text`() {
+        val waited = CommandResult.Waited(WaitOutcome.Idle)
+
+        val encoded = CommandResultCodec.encodeObject(waited)
+
+        assertEquals(CommandResultCodec.encode(waited), encoded.toJsonText())
     }
 
     @Test

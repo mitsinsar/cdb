@@ -34,6 +34,8 @@ private const val KIND_WAITED = "waited"
 object CommandResultCodec {
     fun encode(result: CommandResult): String = result.toJsonObject().toJsonText()
 
+    fun encodeObject(result: CommandResult): JsonObject = result.toJsonObject()
+
     fun decode(text: String): DecodeResult<CommandResult> = decodeObject(text) { reader -> reader.readCommandResult() }
 }
 
