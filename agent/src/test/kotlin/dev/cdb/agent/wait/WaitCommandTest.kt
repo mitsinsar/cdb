@@ -40,6 +40,24 @@ class WaitCommandTest {
     }
 
     @Test
+    fun `refuses a negative timeout`() {
+        val command = commandWith { WaitCheck.IdleRead(true, 0L) }
+
+        val outcome = command.handle(idleWait().copy(timeoutMs = -1L), connectedClient)
+
+        assertEquals(Outcome.Failure(AgentError.BadRequest(NEGATIVE_DURATION_MESSAGE)), outcome)
+    }
+
+    @Test
+    fun `refuses a negative quiet period`() {
+        val command = commandWith { WaitCheck.IdleRead(true, 0L) }
+
+        val outcome = command.handle(idleWait().copy(quietForMs = -1L), connectedClient)
+
+        assertEquals(Outcome.Failure(AgentError.BadRequest(NEGATIVE_DURATION_MESSAGE)), outcome)
+    }
+
+    @Test
     fun `waits at least the fixed minimum between checks when asked for less`() {
         val command = commandWith { WaitCheck.IdleRead(false, 0L) }
 
