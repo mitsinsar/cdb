@@ -2,7 +2,7 @@ package dev.cdb.cli
 
 import dev.cdb.cli.text.quoted
 
-private const val MILLIS_PER_SECOND = 1_000L
+internal const val MILLIS_PER_SECOND = 1_000L
 
 internal object DurationText {
     const val METAVAR = "<duration>"

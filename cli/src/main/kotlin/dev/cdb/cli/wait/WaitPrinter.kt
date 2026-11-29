@@ -2,6 +2,7 @@ package dev.cdb.cli.wait
 
 import dev.cdb.cli.AwaitedText
 import dev.cdb.cli.DurationText
+import dev.cdb.cli.MILLIS_PER_SECOND
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.closestSuffix
 import dev.cdb.cli.output.jsonNumber
@@ -22,7 +23,6 @@ import dev.cdb.protocol.tree.Point
 import java.util.Locale
 
 private const val ELAPSED_MS_FIELD = "elapsedMs"
-private const val MILLIS_PER_SECOND = 1_000L
 private const val ELAPSED_FORMAT = "%.1fs"
 
 internal fun waitedText(
