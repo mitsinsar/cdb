@@ -4,7 +4,9 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -25,6 +27,16 @@ private val desktopPackagePrefixes =
     listOf("java.awt.", "sun.awt.", "javax.swing.", "javax.accessibility.", "sun.java2d.", "sun.lwawt.")
 private const val SAMPLE_UI_CLASS = "dev.cdb.sample.SampleUiKt"
 private const val BUTTON_NAME = "Increment"
+private val noWindowAnswer =
+    ClientResult.Answered(Response.Outcome.Failure(AgentError.NotFound(emptyList(), MissingSubject.WINDOW)))
+private val windowAnswersBeforeUiStart =
+    listOf(
+        ClientResult.Answered(
+            Response.Outcome.Success(CommandResult.TreeResult(emptyList(), hasTestTags = false, isComplete = true)),
+        ),
+        noWindowAnswer,
+        noWindowAnswer,
+    )
 
 class StartupSafetyTest {
     @ParameterizedTest
@@ -41,17 +53,32 @@ class StartupSafetyTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers dump tap and screenshot without a window while the app is still starting`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val answers = startDelayed(sample, cdbHome).use(::sendWindowCommands)
+
+        assertEquals(windowAnswersBeforeUiStart, answers)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `loads no awt class before the app does`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val classLoads =
+        val startup =
             startDelayed(sample, cdbHome).use { app ->
-                sendEveryCommand(app)
+                val infoDuringDelay = readInfo(app)
+                val windowAnswersDuringDelay = sendWindowCommands(app)
                 app.awaitReady()
-                readClassLoads(app.stdoutFile)
+                StartupRun(infoDuringDelay, windowAnswersDuringDelay, readClassLoads(app.stdoutFile))
             }
 
+        assertFalse(startup.infoDuringDelay.isUiStarted, "Info did not arrive during the delay")
+        assertEquals(windowAnswersBeforeUiStart, startup.windowAnswersDuringDelay, "Commands arrived after the delay")
+        val classLoads = startup.classLoads
         val sampleUiLoad = classLoads.indexOfFirst { line -> line.startsWith(SAMPLE_UI_CLASS + " ") }
         assertTrue(sampleUiLoad >= 0, "The class-load log has no $SAMPLE_UI_CLASS")
         val desktopLoadsBeforeApp = classLoads.take(sampleUiLoad).filter(::isDesktopClass)
@@ -98,10 +125,9 @@ class StartupSafetyTest {
         return SampleAppProcess.start(sample, cdbHome, options)
     }
 
-    private fun sendEveryCommand(app: SampleAppProcess) {
+    private fun sendWindowCommands(app: SampleAppProcess): List<ClientResult> {
         val tap = Command.Tap(TapTarget.ByText(BUTTON_NAME, TextMatch.EXACT, index = null), window = null)
-        listOf(Command.Info, Command.Dump(window = null), tap, Command.Screenshot(window = null))
-            .forEach { command -> app.client.send(command) }
+        return listOf(Command.Dump(window = null), tap, Command.Screenshot(window = null)).map(app.client::send)
     }
 
     private fun readInfo(app: SampleAppProcess): CommandResult.InfoResult {
@@ -119,4 +145,10 @@ class StartupSafetyTest {
             .readAllLines(logFile)
             .filter { line -> line.contains(CLASS_LOAD_TAG) }
             .map { line -> line.substringAfter(CLASS_LOAD_TAG) }
+
+    private data class StartupRun(
+        val infoDuringDelay: CommandResult.InfoResult,
+        val windowAnswersDuringDelay: List<ClientResult>,
+        val classLoads: List<String>,
+    )
 }
