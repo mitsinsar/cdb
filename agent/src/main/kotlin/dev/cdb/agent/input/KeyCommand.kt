@@ -21,9 +21,19 @@ internal class KeyCommand(
         val key = command as Command.Key
         return when (val focus = focusFinder.find(FocusRequest(key.target, key.window, NO_FOCUS_TO_PRESS_MESSAGE))) {
             is FocusLookup.Refused -> Outcome.Failure(focus.error)
-            is FocusLookup.Found -> keySteps.run(focus.component, pressSteps(key), CommandResult.Pressed(focus.node))
+            is FocusLookup.Found -> press(focus, key, client)
         }
     }
+
+    private fun press(
+        focus: FocusLookup.Found,
+        key: Command.Key,
+        client: ClientLink,
+    ): Outcome =
+        when (val sent = keySteps.send(focus.component, pressSteps(key), client)) {
+            KeysSent.All -> Outcome.Success(CommandResult.Pressed(focus.node))
+            is KeysSent.Stopped -> Outcome.Failure(sent.error)
+        }
 
     private fun pressSteps(key: Command.Key): List<KeyStep> =
         key.keys.map<KeyPress, KeyStep> { keyPress ->

@@ -2,40 +2,47 @@ package dev.cdb.agent.input
 
 import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.server.ClientLink
 import dev.cdb.protocol.response.AgentError
-import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.Response.Outcome
 import java.awt.Component
 
+internal const val KEYS_CANCELLED_MESSAGE = "The client disconnected before every key was sent"
+
 internal typealias KeyStep = (Component) -> Unit
+
+internal sealed interface KeysSent {
+    data object All : KeysSent
+
+    data class Stopped(
+        val error: AgentError,
+    ) : KeysSent
+}
 
 internal class KeySteps(
     private val edtRunner: EdtRunner,
     private val recompositionWait: RecompositionWait,
 ) {
-    fun run(
+    fun send(
         component: Component,
         steps: List<KeyStep>,
-        result: CommandResult,
-    ): Outcome =
-        when (val outcome = sendThenAwaitDispatch(component, steps)) {
-            is EdtOutcome.Done -> Outcome.Success(result)
-            EdtOutcome.TimedOut -> Outcome.Failure(AgentError.Timeout(edtRunner.timeoutMessage))
-            is EdtOutcome.Failed -> Outcome.Failure(sendingFailed(outcome.error))
-        }
-
-    private fun sendThenAwaitDispatch(
-        component: Component,
-        steps: List<KeyStep>,
-    ): EdtOutcome<Unit> {
+        client: ClientLink,
+    ): KeysSent {
         steps.forEachIndexed { index, step ->
+            if (client.hasDisconnected()) return KeysSent.Stopped(AgentError.Timeout(KEYS_CANCELLED_MESSAGE))
             val mark = recompositionWait.mark()
-            val outcome = edtRunner.run { step(component) }
-            if (outcome !is EdtOutcome.Done) return outcome
+            val sent = keysSentBy(edtRunner.run { step(component) })
+            if (sent is KeysSent.Stopped) return sent
             if (index < steps.lastIndex) recompositionWait.awaitRecompositionSince(mark)
         }
-        return edtRunner.run { }
+        return keysSentBy(edtRunner.run { })
     }
+
+    private fun keysSentBy(outcome: EdtOutcome<Unit>): KeysSent =
+        when (outcome) {
+            is EdtOutcome.Done -> KeysSent.All
+            EdtOutcome.TimedOut -> KeysSent.Stopped(AgentError.Timeout(edtRunner.timeoutMessage))
+            is EdtOutcome.Failed -> KeysSent.Stopped(sendingFailed(outcome.error))
+        }
 
     // The error's message is left out: it may describe a key event, and so a character of what was typed.
     private fun sendingFailed(error: Throwable): AgentError =
