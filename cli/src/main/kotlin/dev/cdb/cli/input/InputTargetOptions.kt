@@ -14,12 +14,13 @@ import dev.cdb.protocol.request.TapTarget
 internal class InputTargetOptions(
     private val flags: TargetFlags,
 ) : OptionGroup() {
-    private val text by option(flags.textFlag, help = flags.textHelp)
-    private val isSubstringMatch by option("--contains", help = SelectorText.CONTAINS_OPTION_HELP).flag()
-    private val tag by option(flags.tagFlag, help = flags.tagHelp)
-    private val index by option("--index", help = SelectorText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
+    private val text by option(flags.names.text, help = flags.textHelp)
+    private val isSubstringMatch by option(flags.names.contains, help = SelectorText.CONTAINS_OPTION_HELP).flag()
+    private val tag by option(flags.names.tag, help = flags.tagHelp)
+    private val index by option(flags.names.index, help = SelectorText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
 
-    fun choice(): InputTargetChoice = chooseInputTarget(ElementSelector(text, isSubstringMatch, tag, index), flags)
+    fun choice(): InputTargetChoice =
+        chooseInputTarget(ElementSelector(text, isSubstringMatch, tag, index), flags.names)
 }
 
 internal fun CliktCommand.targetOrUsageError(choice: InputTargetChoice): TapTarget? =

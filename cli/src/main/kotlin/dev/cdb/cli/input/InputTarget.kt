@@ -2,18 +2,30 @@ package dev.cdb.cli.input
 
 import dev.cdb.cli.InputText
 import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.protocol.request.TapTarget
 
+private const val CONTAINS_FLAG = "--contains"
+private const val INDEX_FLAG = "--index"
+
 internal data class TargetFlags(
-    val textFlag: String,
-    val tagFlag: String,
+    val names: SelectorNames,
     val textHelp: String,
     val tagHelp: String,
 )
 
 internal val INTO_FLAGS =
-    TargetFlags("--into", "--into-tag", InputText.INTO_OPTION_HELP, InputText.INTO_TAG_OPTION_HELP)
-internal val ON_FLAGS = TargetFlags("--on", "--on-tag", InputText.ON_OPTION_HELP, InputText.ON_TAG_OPTION_HELP)
+    TargetFlags(
+        SelectorNames("--into", "--into-tag", CONTAINS_FLAG, INDEX_FLAG),
+        InputText.INTO_OPTION_HELP,
+        InputText.INTO_TAG_OPTION_HELP,
+    )
+internal val ON_FLAGS =
+    TargetFlags(
+        SelectorNames("--on", "--on-tag", CONTAINS_FLAG, INDEX_FLAG),
+        InputText.ON_OPTION_HELP,
+        InputText.ON_TAG_OPTION_HELP,
+    )
 
 internal sealed interface InputTargetChoice {
     data class Chosen(
@@ -27,17 +39,17 @@ internal sealed interface InputTargetChoice {
 
 internal fun chooseInputTarget(
     selector: ElementSelector,
-    flags: TargetFlags,
+    names: SelectorNames,
 ): InputTargetChoice {
     val hasTarget = selector.text != null || selector.tag != null
     if (selector.text != null && selector.tag != null) {
-        return InputTargetChoice.Invalid(InputText.oneTargetAtMost(flags.textFlag, flags.tagFlag))
+        return InputTargetChoice.Invalid(InputText.oneTargetAtMost(names))
     }
     if (selector.isSubstringMatch && selector.text == null) {
-        return InputTargetChoice.Invalid(InputText.containsNeedsText(flags.textFlag))
+        return InputTargetChoice.Invalid(InputText.containsNeedsText(names))
     }
     if (selector.index != null && !hasTarget) {
-        return InputTargetChoice.Invalid(InputText.indexNeedsTarget(flags.textFlag, flags.tagFlag))
+        return InputTargetChoice.Invalid(InputText.indexNeedsTarget(names))
     }
     return InputTargetChoice.Chosen(selector.textTarget() ?: selector.tagTarget())
 }

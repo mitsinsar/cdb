@@ -1,5 +1,7 @@
 package dev.cdb.cli
 
+import dev.cdb.cli.selector.SelectorNames
+
 internal object InputText {
     const val TYPE_HELP = "Type text into the element that has keyboard focus, or into one you name."
     const val TYPE_EXAMPLE = "Example: cdb type \"hello world\" --into \"Search\""
@@ -29,17 +31,13 @@ internal object InputText {
             else -> "$UNKNOWN_OPTION Did you mean one of ${possibilities.joinToString(", ")}?"
         }
 
-    fun oneTargetAtMost(
-        textFlag: String,
-        tagFlag: String,
-    ): String = "Give at most one of $textFlag and $tagFlag."
+    fun oneTargetAtMost(names: SelectorNames): String = "Give at most one of ${names.text} and ${names.tag}."
 
-    fun containsNeedsText(textFlag: String): String = "--contains matches the text of $textFlag, so it needs $textFlag."
+    fun containsNeedsText(names: SelectorNames): String =
+        "${names.contains} matches the text of ${names.text}, so it needs ${names.text}."
 
-    fun indexNeedsTarget(
-        textFlag: String,
-        tagFlag: String,
-    ): String = "--index picks among elements that match $textFlag or $tagFlag, so it needs one of them."
+    fun indexNeedsTarget(names: SelectorNames): String =
+        "${names.index} picks among elements that match ${names.text} or ${names.tag}, so it needs one of them."
 
     fun characters(count: Int): String = if (count == 1) "1 character" else "$count characters"
 
