@@ -14,7 +14,9 @@ internal object McpToolText {
     const val AT_HELP = "${TapText.AT_MEANING}, as an object with x and y."
     const val COMMAND_HELP = "Any command to run, as a list of words: ${LaunchText.COMMAND_MEANING}"
     const val ENV_HELP = "${LaunchText.ENV_MEANING}: one per key and value."
-    val MAX_DEPTH_HELP = CliText.MAX_DEPTH_RULE.replaceFirstChar(Char::uppercaseChar)
+    val MAX_DEPTH_HELP =
+        CliText.MAX_DEPTH_RULE.replaceFirstChar(Char::uppercaseChar) +
+            " Only the text is cut; structuredContent keeps every node the filter keeps."
 
     fun noSuchFolder(
         parameter: String,

@@ -193,10 +193,20 @@ class DumpCommandTest {
     fun `exits two when max depth is given without compact`() {
         writePortFile(home, notes)
 
-        val result = run(listOf("dump", "--json", "--max-depth", "2")) { answered(tree) }
+        val result = run(listOf("dump", "--max-depth", "2")) { answered(tree) }
 
         assertEquals(2, result.statusCode)
         assertTrue(result.stderr.contains(CliText.MAX_DEPTH_NEEDS_COMPACT))
+    }
+
+    @Test
+    fun `points to filter when max depth is given with json`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump", "--json", "--max-depth", "2")) { answered(tree) }
+
+        assertEquals(2, result.statusCode)
+        assertTrue(result.stderr.contains(CliText.MAX_DEPTH_WITH_JSON), "Stderr: ${result.stderr}")
     }
 
     @Test

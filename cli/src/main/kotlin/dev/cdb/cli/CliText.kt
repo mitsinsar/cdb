@@ -17,6 +17,8 @@ internal object CliText {
     const val MCP_EXAMPLE = "Example: claude mcp add cdb -- cdb mcp"
     const val COMPACT_WITH_JSON = "--compact prints text, so it cannot be combined with --json."
     const val MAX_DEPTH_NEEDS_COMPACT = "--max-depth applies to the compact tree: use --compact."
+    const val MAX_DEPTH_WITH_JSON =
+        "--max-depth shortens the compact text; it does not apply to --json. Use --filter to narrow JSON."
     const val FILTER_NEEDS_COMPACT_OR_JSON = "--filter applies to the compact tree or to JSON: use --compact or --json."
     const val WINDOW_OPTION_HELP =
         "Window to act on, by title or by index. A number is an index. All windows by default."
