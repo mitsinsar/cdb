@@ -25,7 +25,7 @@ class NodeNameTest {
     }
 
     @Test
-    fun `names a compose node with an empty content description list by nothing more`() {
+    fun `names a compose node with an empty string when its content description list is empty`() {
         val semantics = NodeSemantics.Read(emptyList(), listOf("Label"), testTag = null)
 
         val name = nameOf(semantics, "Label", AccessibleRole.PUSH_BUTTON)
