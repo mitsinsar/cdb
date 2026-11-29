@@ -5,7 +5,6 @@ import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileCodec
 import dev.cdb.protocol.discovery.PortFileLocation
-import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -40,12 +39,13 @@ class AppDirectory(
     }
 
     private fun listPaths(): List<Path> =
-        try {
-            Files.list(appsDirectory).use { stream -> stream.toList() }
-        } catch (error: IOException) {
-            val reason = error.message ?: error.javaClass.simpleName
-            throw AppDirectoryException(CliText.cdbHomeUnreadable(home, reason), error)
+        when (val listing = listFolder(appsDirectory, Files::list)) {
+            is FolderListing.Listed -> listing.paths
+            is FolderListing.Unreadable -> throw unreadable(listing)
         }
+
+    private fun unreadable(listing: FolderListing.Unreadable): AppDirectoryException =
+        AppDirectoryException(CliText.cdbHomeUnreadable(home, listing.reason), listing.error)
 
     private fun readPortFile(path: Path): PortFile? {
         val text = readText(path) ?: return null
