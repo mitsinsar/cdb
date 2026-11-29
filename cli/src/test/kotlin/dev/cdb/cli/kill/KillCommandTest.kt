@@ -43,6 +43,14 @@ class KillCommandTest {
     }
 
     @Test
+    fun `refuses force with a timeout`() {
+        val result = run(listOf("kill", "--force", "--timeout", "10s"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(KillText.FORCE_WITH_TIMEOUT), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `refuses all with an app`() {
         val result = run(listOf("kill", "--all", "-a", "Notes"))
 

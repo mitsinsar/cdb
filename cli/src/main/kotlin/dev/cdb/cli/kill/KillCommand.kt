@@ -12,7 +12,7 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
-import dev.cdb.cli.duration.durationOption
+import dev.cdb.cli.duration.optionalDurationOption
 import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.stop.StopMode
@@ -35,11 +35,7 @@ internal class KillCommand(
     private val tools: KillTools,
 ) : AppCommand(name = "kill") {
     private val isAll by option("--all", help = KillText.ALL_HELP).flag()
-    private val timeoutMs by durationOption(
-        "--timeout",
-        KillText.timeoutHelp(DEFAULT_KILL_TIMEOUT_MS),
-        DEFAULT_KILL_TIMEOUT_MS,
-    )
+    private val givenTimeoutMs by optionalDurationOption("--timeout", KillText.timeoutHelp(DEFAULT_KILL_TIMEOUT_MS))
     private val isForced by option("--force", help = KillText.FORCE_HELP).flag()
     private val isNeverForced by option("--no-force", help = KillText.NO_FORCE_HELP).flag()
 
@@ -48,7 +44,7 @@ internal class KillCommand(
     override fun helpEpilog(context: Context): String = KillText.EXAMPLE
 
     override fun run() {
-        val plan = StopPlan(stopMode(), timeoutMs)
+        val plan = StopPlan(stopMode(), givenTimeoutMs ?: DEFAULT_KILL_TIMEOUT_MS)
         val identityCheck = IdentityCheck(tools.findProcess, tools.askInfo)
         val checked = selectedAppsOrExit().map(identityCheck::check)
         removeStalePortFiles(checked)
@@ -60,6 +56,7 @@ internal class KillCommand(
 
     private fun stopMode(): StopMode {
         if (isForced && isNeverForced) throw usageError(KillText.FORCE_WITH_NO_FORCE)
+        if (isForced && givenTimeoutMs != null) throw usageError(KillText.FORCE_WITH_TIMEOUT)
         if (isForced) return StopMode.FORCED_ONLY
         if (isNeverForced) return StopMode.GRACEFUL_ONLY
         return StopMode.GRACEFUL_THEN_FORCED
