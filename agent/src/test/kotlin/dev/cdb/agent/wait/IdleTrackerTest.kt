@@ -31,7 +31,7 @@ class IdleTrackerTest {
     }
 
     @Test
-    fun `counts a window without compose content as idle`() {
+    fun `counts an app with no running recomposer as idle`() {
         val result = waitForIdle(readingsOf(combinedReading(emptyList())))
 
         assertEquals(reachedIdle, result)
