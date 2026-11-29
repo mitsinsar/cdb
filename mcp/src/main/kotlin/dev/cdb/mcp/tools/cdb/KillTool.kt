@@ -1,5 +1,7 @@
 package dev.cdb.mcp.tools.cdb
 
+private const val RESULTS_FIELD = "results"
+
 private val killSchema =
     ToolSchema(
         ToolName.KILL,
@@ -12,7 +14,8 @@ private val killSchema =
         ),
     )
 
-internal fun killTool(tools: CdbTools): CdbTool<KillRequest> = CdbTool(killSchema, ::readKillRequest, tools::kill)
+internal fun killTool(tools: CdbTools): CdbTool<KillRequest> =
+    CdbTool(killSchema, ::readKillRequest) { request -> tools.kill(request).withJsonUnder(RESULTS_FIELD) }
 
 private fun readKillRequest(arguments: ToolArguments): ArgumentRead<KillRequest> {
     val request =

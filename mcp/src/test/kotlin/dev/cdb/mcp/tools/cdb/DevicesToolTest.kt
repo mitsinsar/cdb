@@ -2,18 +2,24 @@ package dev.cdb.mcp.tools.cdb
 
 import dev.cdb.mcp.tools.ToolContent
 import dev.cdb.mcp.tools.ToolOutcome
+import dev.cdb.protocol.json.JsonArray
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonString
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class DevicesToolTest {
     @Test
-    fun `returns the text and the json of a success`() {
-        val outcome = FakeCdbTools().call("devices")
+    fun `returns the apps as structured content under apps`() {
+        val apps = JsonArray(listOf(JsonObject(mapOf("name" to JsonString("Notes")))))
+        val tools = FakeCdbTools(ToolAnswer.Succeeded("Notes  pid 42", apps))
+
+        val outcome = tools.call("devices")
 
         val expected =
             ToolOutcome.Result(
-                listOf(ToolContent.Text("done")),
-                (defaultAnswer as ToolAnswer.Succeeded).json,
+                listOf(ToolContent.Text("Notes  pid 42")),
+                JsonObject(mapOf("apps" to apps)),
                 isError = false,
             )
         assertEquals(expected, outcome)
