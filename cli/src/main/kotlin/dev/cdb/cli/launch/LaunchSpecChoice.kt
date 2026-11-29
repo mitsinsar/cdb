@@ -7,6 +7,7 @@ internal data class LaunchContext(
     val bundledAgent: Path?,
     val launchId: String,
     val cdbHome: Path,
+    val workingDirectory: Path,
 )
 
 internal sealed interface SpecChoice {
@@ -35,7 +36,7 @@ internal fun chooseLaunchSpec(
             is TargetChoice.Invalid -> return SpecChoice.Invalid(choice.problem)
         }
     val agentJar = flags.agent ?: context.bundledAgent ?: return SpecChoice.Refused(LaunchText.NO_AGENT)
-    val spec = LaunchSpec(target, launchOptions(flags, agentJar, context))
+    val spec = withAbsolutePaths(LaunchSpec(target, launchOptions(flags, agentJar, context)), context.workingDirectory)
     val problem = firstProblem(spec)
     if (problem != null) return SpecChoice.Refused(problem)
     return SpecChoice.Built(spec)

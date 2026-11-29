@@ -67,6 +67,7 @@ internal class LaunchCommand(
                 environment.bundledAgent,
                 environment.newLaunchId(),
                 directory.home.toAbsolutePath(),
+                Path.of("").toAbsolutePath(),
             )
         return when (val choice = chooseLaunchSpec(flags, command, context)) {
             is SpecChoice.Built -> choice.spec
