@@ -14,10 +14,20 @@ internal fun noAppRunning(cdbHome: Path): CommandFailure =
 internal fun appsUnreadable(running: RunningApps.Unreadable): CommandFailure =
     CommandFailure(ExitCode.NO_APP, running.message)
 
-internal fun noMatchingApp(selection: AppSelection.NoMatch): CommandFailure =
+internal fun selectionFailure(
+    selection: AppSelection.NotSelected,
+    cdbHome: Path,
+): CommandFailure =
+    when (selection) {
+        AppSelection.NoneRunning -> noAppRunning(cdbHome)
+        is AppSelection.NoMatch -> noMatchingApp(selection)
+        is AppSelection.SeveralRunning -> severalAppsRunning(selection)
+    }
+
+private fun noMatchingApp(selection: AppSelection.NoMatch): CommandFailure =
     CommandFailure(ExitCode.NO_APP, CliText.noMatchingApp(selection.query, labelsOf(selection.running)))
 
-internal fun severalAppsRunning(selection: AppSelection.SeveralRunning): CommandFailure =
+private fun severalAppsRunning(selection: AppSelection.SeveralRunning): CommandFailure =
     CommandFailure(ExitCode.NO_APP, CliText.severalAppsRunning(labelsOf(selection.running)))
 
 private fun labelsOf(apps: List<PortFile>): List<String> = apps.map { app -> CliText.appLabel(app.name, app.pid) }

@@ -7,10 +7,8 @@ import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.selection.AppSelection
 import dev.cdb.cli.selection.appsUnreadable
-import dev.cdb.cli.selection.noAppRunning
-import dev.cdb.cli.selection.noMatchingApp
 import dev.cdb.cli.selection.selectApp
-import dev.cdb.cli.selection.severalAppsRunning
+import dev.cdb.cli.selection.selectionFailure
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.wireName
@@ -50,9 +48,7 @@ internal class CommandRunner(
     ): RunOutcome =
         when (selection) {
             is AppSelection.Selected -> sendToApp(selection.app)
-            AppSelection.NoneRunning -> RunOutcome.Failed(noAppRunning(directory.home))
-            is AppSelection.NoMatch -> RunOutcome.Failed(noMatchingApp(selection))
-            is AppSelection.SeveralRunning -> RunOutcome.Failed(severalAppsRunning(selection))
+            is AppSelection.NotSelected -> RunOutcome.Failed(selectionFailure(selection, directory.home))
         }
 
     private fun sendIfSupported(

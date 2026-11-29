@@ -7,16 +7,18 @@ sealed interface AppSelection {
         val app: PortFile,
     ) : AppSelection
 
-    data object NoneRunning : AppSelection
+    sealed interface NotSelected : AppSelection
+
+    data object NoneRunning : NotSelected
 
     data class NoMatch(
         val query: String,
         val running: List<PortFile>,
-    ) : AppSelection
+    ) : NotSelected
 
     data class SeveralRunning(
         val running: List<PortFile>,
-    ) : AppSelection
+    ) : NotSelected
 }
 
 fun selectApp(

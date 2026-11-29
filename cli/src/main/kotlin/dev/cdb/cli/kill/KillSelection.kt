@@ -3,9 +3,8 @@ package dev.cdb.cli.kill
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.selection.AppSelection
 import dev.cdb.cli.selection.noAppRunning
-import dev.cdb.cli.selection.noMatchingApp
 import dev.cdb.cli.selection.selectApp
-import dev.cdb.cli.selection.severalAppsRunning
+import dev.cdb.cli.selection.selectionFailure
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Path
 
@@ -40,7 +39,5 @@ private fun selectionOf(
 ): KillSelection =
     when (selection) {
         is AppSelection.Selected -> KillSelection.Selected(listOf(selection.app))
-        AppSelection.NoneRunning -> KillSelection.Failed(noAppRunning(cdbHome))
-        is AppSelection.NoMatch -> KillSelection.Failed(noMatchingApp(selection))
-        is AppSelection.SeveralRunning -> KillSelection.Failed(severalAppsRunning(selection))
+        is AppSelection.NotSelected -> KillSelection.Failed(selectionFailure(selection, cdbHome))
     }
