@@ -10,6 +10,7 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CaptureMethod
@@ -82,7 +83,7 @@ class ScreenshotCommandTest {
         val result = run(listOf("screenshot", "--json", "-o", output.toString())) { answered(screenshot) }
 
         val absolute = output.toAbsolutePath().normalize()
-        assertEquals(savedScreenshotJson(absolute, screenshot) + "\n", result.stdout)
+        assertEquals(savedScreenshotJson(absolute, screenshot).toJsonText() + "\n", result.stdout)
     }
 
     @Test

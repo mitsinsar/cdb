@@ -7,13 +7,12 @@ import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.parameters.types.path
 import dev.cdb.cli.AppAnswer
 import dev.cdb.cli.AppCommand
-import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.window.windowOption
-import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
@@ -56,7 +55,7 @@ internal class ScreenshotCommand(
         savedPath: Path,
         result: CommandResult.ScreenshotResult,
     ): String {
-        if (options.json) return savedScreenshotJson(savedPath, result)
+        if (options.json) return savedScreenshotJson(savedPath, result).toJsonText()
         return savedPath.toString()
     }
 
@@ -68,7 +67,4 @@ internal class ScreenshotCommand(
 
     private fun unwritable(reason: String): CommandFailure =
         CommandFailure(ExitCode.BAD_USAGE, ScreenshotText.unwritable(absolutePathOf(output), reason))
-
-    private fun invalidImage(app: PortFile): CommandFailure =
-        CommandFailure(ExitCode.AGENT_ERROR, ScreenshotText.invalidImage(CliText.appLabel(app.name, app.pid)))
 }
