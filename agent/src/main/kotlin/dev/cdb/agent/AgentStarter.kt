@@ -5,6 +5,7 @@ import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.info.InfoCommand
 import dev.cdb.agent.input.ClickSender
+import dev.cdb.agent.input.EdtTargetClicker
 import dev.cdb.agent.input.FocusOwner
 import dev.cdb.agent.input.KeyCommand
 import dev.cdb.agent.input.KeySender
@@ -103,17 +104,18 @@ internal object AgentStarter {
         val recomposers = lazy { ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find) }
         val recompositionWait =
             lazy { RecompositionWait(recomposers.value, System::nanoTime, TimeUnit.NANOSECONDS::sleep) }
-        val targetClicker = lazy { TargetClicker(TapPlanner(treeReader.value), clickSender.value) }
+        val edtTargetClicker =
+            lazy { EdtTargetClicker(edtRunner, TargetClicker(TapPlanner(treeReader.value), clickSender.value)) }
         val focusOwner =
             lazy {
-                val settledClick = SettledClick(edtRunner, targetClicker.value, recompositionWait.value)
+                val settledClick = SettledClick(edtTargetClicker.value, recompositionWait.value)
                 FocusOwner(edtRunner, treeReader.value, settledClick)
             }
         return mapOf(
             COMMAND_DUMP to
                 gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value) },
             COMMAND_TAP to
-                gate.guard(noWindowBeforeUiStart) { TapCommand(edtRunner, targetClicker.value) },
+                gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetClicker.value) },
             COMMAND_SCREENSHOT to
                 gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
             COMMAND_WAIT to
