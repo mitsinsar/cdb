@@ -16,7 +16,8 @@ private const val CHANGE_COUNT_METHOD = "getChangeCount"
 // reached by reflection by name, which also keeps the agent's relocated Kotlin types out of every call. StateFlow is
 // found as the flow getter's return type, because the agent jar's relocation of "kotlin" also rewrites "kotlinx."
 // string literals. Checked against Compose Desktop 1.5.12 and 1.12.2. They are safe off the UI thread: the flow's
-// value is an immutable set, and getHasPendingWork() takes the recomposer's lock before getChangeCount() reads. Any
+// value is an immutable set and getHasPendingWork() takes the recomposer's lock. The change count is incremented
+// outside that lock and read racily; a stale count only costs one walk more, or one skip or idle poll later. Any
 // exception or LinkageError means "unreadable", never an error in the wait. Classes are looked up without
 // initialising them, through the class loader of a Compose window the app shows, so an app that loads Compose in a
 // child class loader is read from its own copy.
