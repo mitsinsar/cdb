@@ -27,6 +27,7 @@ import dev.cdb.agent.tree.ComposeSemanticsReader
 import dev.cdb.agent.tree.DumpCommand
 import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.wait.ComposeRecomposers
+import dev.cdb.agent.wait.ComposeWindowClassLoader
 import dev.cdb.agent.wait.EdtWaitWindowReader
 import dev.cdb.agent.wait.MAX_CONCURRENT_WAITS
 import dev.cdb.agent.wait.WaitCheckers
@@ -112,7 +113,7 @@ internal object AgentStarter {
                 WaitCheckers(
                     WaitSources(
                         EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime),
-                        ComposeRecomposers(ClassLoader.getSystemClassLoader()),
+                        ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find),
                         waitClock,
                     ),
                 )

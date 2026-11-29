@@ -17,15 +17,29 @@ private const val CHANGE_COUNT_METHOD = "getChangeCount"
 // found as the flow getter's return type, because the agent jar's relocation of "kotlin" also rewrites "kotlinx."
 // string literals. Checked against Compose Desktop 1.5.12 and 1.12.2. They are safe off the UI thread: the flow's
 // value is an immutable set, and getHasPendingWork() takes the recomposer's lock before getChangeCount() reads. Any
-// exception or LinkageError means "unreadable", never an error in the wait.
+// exception or LinkageError means "unreadable", never an error in the wait. Classes are looked up without
+// initialising them, through the class loader of a Compose window the app shows, so an app that loads Compose in a
+// child class loader is read from its own copy.
 internal class ComposeRecomposers(
-    private val classLoader: ClassLoader,
+    private val findComposeClassLoader: () -> ClassLoader?,
 ) : RecomposerState {
-    private val members: RecomposerMembers? by lazy { nullOnFailure { lookUpMembers(classLoader) } }
+    @Volatile
+    private var lookup: RecomposerLookup = RecomposerLookup.NoComposeSeen
 
     override fun read(): RecomposerReading? {
-        val resolved = members ?: return null
-        return nullOnFailure { readAll(resolved) }
+        val members = membersOrNull() ?: return null
+        return nullOnFailure { readAll(members) }
+    }
+
+    private fun membersOrNull(): RecomposerMembers? {
+        if (lookup == RecomposerLookup.NoComposeSeen) lookup = resolveLookup()
+        return (lookup as? RecomposerLookup.Resolved)?.members
+    }
+
+    private fun resolveLookup(): RecomposerLookup {
+        val loader = findComposeClassLoader() ?: return RecomposerLookup.NoComposeSeen
+        val members = nullOnFailure { lookUpMembers(loader) } ?: return RecomposerLookup.Unavailable
+        return RecomposerLookup.Resolved(members)
     }
 
     private fun readAll(members: RecomposerMembers): RecomposerReading {
@@ -54,7 +68,7 @@ private inline fun <T> nullOnFailure(readFromCompose: () -> T): T? =
     }
 
 private fun lookUpMembers(loader: ClassLoader): RecomposerMembers {
-    val companion = Class.forName(RECOMPOSER_CLASS, true, loader).getField(KOTLIN_COMPANION_FIELD).get(null)
+    val companion = Class.forName(RECOMPOSER_CLASS, false, loader).getField(KOTLIN_COMPANION_FIELD).get(null)
     val infoClass = Class.forName(RECOMPOSER_INFO_CLASS, false, loader)
     val readFlow = companion.javaClass.getMethod(RUNNING_RECOMPOSERS_METHOD)
     return RecomposerMembers(
@@ -70,6 +84,16 @@ private fun lookUpMembers(loader: ClassLoader): RecomposerMembers {
                 changeCount = infoClass.getMethod(CHANGE_COUNT_METHOD),
             ),
     )
+}
+
+private sealed interface RecomposerLookup {
+    data object NoComposeSeen : RecomposerLookup
+
+    class Resolved(
+        val members: RecomposerMembers,
+    ) : RecomposerLookup
+
+    data object Unavailable : RecomposerLookup
 }
 
 private class RecomposerMembers(
