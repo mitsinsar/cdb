@@ -40,6 +40,15 @@ class WaitCommandTest {
     }
 
     @Test
+    fun `waits at least the fixed minimum between checks when asked for less`() {
+        val command = commandWith { WaitCheck.IdleRead(false, 0L) }
+
+        command.handle(idleWait(pollMs = 5L), connectedClient)
+
+        assertEquals(MIN_POLL_MS * MILLIS, clock.sleeps.first())
+    }
+
+    @Test
     fun `frees its slot when the wait ends`() {
         val command = commandWith { WaitCheck.IdleRead(true, 0L) }
         command.handle(idleWait(), connectedClient)

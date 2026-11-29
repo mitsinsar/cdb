@@ -4,8 +4,9 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WaitCondition
 import java.util.concurrent.TimeUnit
 
-internal const val MIN_POLL_MS = 1L
-internal const val POLL_TOO_SHORT_MESSAGE = "pollMs must be at least $MIN_POLL_MS"
+internal const val MIN_REQUESTED_POLL_MS = 1L
+internal const val MIN_POLL_MS = 20L
+internal const val POLL_TOO_SHORT_MESSAGE = "pollMs must be at least $MIN_REQUESTED_POLL_MS"
 internal const val NEGATIVE_DURATION_MESSAGE = "timeoutMs and quietForMs must not be negative"
 
 internal data class WaitRequest(
@@ -26,13 +27,13 @@ internal sealed interface WaitRequestRead {
 }
 
 internal fun readWaitRequest(command: Command.Wait): WaitRequestRead {
-    if (command.pollMs < MIN_POLL_MS) return WaitRequestRead.Invalid(POLL_TOO_SHORT_MESSAGE)
+    if (command.pollMs < MIN_REQUESTED_POLL_MS) return WaitRequestRead.Invalid(POLL_TOO_SHORT_MESSAGE)
     if (command.timeoutMs < 0 || command.quietForMs < 0) return WaitRequestRead.Invalid(NEGATIVE_DURATION_MESSAGE)
     val request =
         WaitRequest(
             condition = command.condition,
             timeoutNanos = TimeUnit.MILLISECONDS.toNanos(command.timeoutMs),
-            pollNanos = TimeUnit.MILLISECONDS.toNanos(command.pollMs),
+            pollNanos = TimeUnit.MILLISECONDS.toNanos(maxOf(command.pollMs, MIN_POLL_MS)),
             quietForNanos = TimeUnit.MILLISECONDS.toNanos(command.quietForMs),
         )
     return WaitRequestRead.Valid(request)
