@@ -80,6 +80,7 @@ private fun cleanupTextOf(cleanup: Cleanup): String? =
     when (cleanup) {
         Cleanup.NOTHING_LEFT -> null
         Cleanup.STOPPED -> LaunchOutcomeText.STOPPED
+        Cleanup.STILL_RUNNING -> LaunchOutcomeText.STILL_RUNNING
         Cleanup.KEPT -> LaunchOutcomeText.KEPT_RUNNING
     }
 

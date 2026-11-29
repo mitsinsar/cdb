@@ -3,6 +3,7 @@ package dev.cdb.cli.launch
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.discovery.AppDirectoryException
+import dev.cdb.cli.kill.StopResult
 import dev.cdb.protocol.discovery.PortFile
 import java.io.IOException
 import java.nio.file.Files
@@ -31,7 +32,7 @@ internal data class RunningLaunch(
     val tee: OutputTee?,
 )
 
-internal enum class Cleanup { NOTHING_LEFT, STOPPED, KEPT }
+internal enum class Cleanup { NOTHING_LEFT, STOPPED, STILL_RUNNING, KEPT }
 
 internal sealed interface LaunchResult {
     data class Ready(
@@ -172,7 +173,8 @@ internal class Launcher(
         val leftovers = tools.stopper.leftoversOf(running.started)
         if (leftovers.isEmpty()) return Cleanup.NOTHING_LEFT
         if (settings.isKeptOnFailure) return Cleanup.KEPT
-        tools.stopper.stop(leftovers)
+        val results = tools.stopper.stop(leftovers)
+        if (StopResult.StillRunning in results) return Cleanup.STILL_RUNNING
         return Cleanup.STOPPED
     }
 }

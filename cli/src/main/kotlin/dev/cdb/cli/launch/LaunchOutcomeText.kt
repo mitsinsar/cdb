@@ -2,6 +2,8 @@ package dev.cdb.cli.launch
 
 internal object LaunchOutcomeText {
     const val STOPPED = "Stopped what this launch started; --keep-on-failure leaves it running."
+    const val STILL_RUNNING =
+        "Tried to stop what this launch started, but some of it is still running even after being forced."
     const val KEPT_RUNNING = "Left what this launch started running, because of --keep-on-failure."
     private const val LOG_TAIL_HEADING = "Last lines of the app's output"
 

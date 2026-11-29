@@ -86,6 +86,18 @@ class LaunchPrinterTest {
         assertEquals("The app exited with code 1 before it was ready. ${LaunchOutcomeText.STOPPED}", text)
     }
 
+    @Test
+    fun `says what the launch started is still running when stopping it failed`() {
+        val text =
+            LaunchPrinter.failedEarly(
+                ReadinessState.FailedEarly(1),
+                contextWithTail(emptyList()),
+                Cleanup.STILL_RUNNING,
+            )
+
+        assertEquals("The app exited with code 1 before it was ready. ${LaunchOutcomeText.STILL_RUNNING}", text)
+    }
+
     private fun contextWithTail(logTail: List<String>): FailureContext =
         FailureContext(TIMEOUT_MS, "MyApp.jar", logFile, logTail)
 }
