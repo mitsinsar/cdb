@@ -104,7 +104,7 @@ class AccessibleTreeWalkerTest {
 
     private fun walkerFor(nanoTime: () -> Long): AccessibleTreeWalker {
         val answerDeadlineNanos = nanoTime() + TimeUnit.MILLISECONDS.toNanos(WALK_TIMEOUT_MS)
-        return AccessibleTreeWalker(NoTestTags, WalkBudget.endingBefore(answerDeadlineNanos, nanoTime))
+        return AccessibleTreeWalker(NoComposeSemantics, WalkBudget.endingBefore(answerDeadlineNanos, nanoTime))
     }
 
     private fun endlessTree(): Accessible = FakeAccessible { List(CHILDREN_PER_NODE) { endlessTree() } }
@@ -124,10 +124,10 @@ class AccessibleTreeWalkerTest {
         return 1 + node.children.sumOf(::countNodes)
     }
 
-    private object NoTestTags : TestTagReader {
+    private object NoComposeSemantics : SemanticsReader {
         override val canReadTags = false
 
-        override fun readTag(accessible: Accessible): String? = null
+        override fun read(accessible: Accessible): NodeSemantics = NodeSemantics.NotCompose
     }
 
     private class CyclicNode {

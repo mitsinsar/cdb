@@ -3,7 +3,6 @@ package dev.cdb.agent.tree
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.tree.WindowTree
 import java.awt.Window
-import javax.accessibility.Accessible
 
 internal fun interface TreeReader {
     fun readWindows(
@@ -12,14 +11,8 @@ internal fun interface TreeReader {
     ): WindowRead
 }
 
-internal interface TestTagReader {
-    val canReadTags: Boolean
-
-    fun readTag(accessible: Accessible): String?
-}
-
 internal class AccessibilityTreeReader(
-    private val tagReader: TestTagReader,
+    private val semanticsReader: SemanticsReader,
     private val nanoTime: () -> Long,
 ) : TreeReader {
     override fun readWindows(
@@ -37,9 +30,9 @@ internal class AccessibilityTreeReader(
         windows: List<IndexedValue<Window>>,
         answerDeadlineNanos: Long,
     ): WindowRead.Windows {
-        val walker = AccessibleTreeWalker(tagReader, WalkBudget.endingBefore(answerDeadlineNanos, nanoTime))
+        val walker = AccessibleTreeWalker(semanticsReader, WalkBudget.endingBefore(answerDeadlineNanos, nanoTime))
         val trees = windows.mapNotNull { window -> readWindow(window, walker) }
-        return WindowRead.Windows(trees, hasTestTags = tagReader.canReadTags, isComplete = walker.isComplete)
+        return WindowRead.Windows(trees, hasTestTags = semanticsReader.canReadTags, isComplete = walker.isComplete)
     }
 
     private fun readWindow(

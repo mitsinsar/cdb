@@ -18,7 +18,7 @@ internal data class WalkTarget(
 )
 
 internal class AccessibleTreeWalker(
-    private val tagReader: TestTagReader,
+    private val semanticsReader: SemanticsReader,
     private val budget: WalkBudget,
 ) {
     private var isCutShort = false
@@ -51,6 +51,7 @@ internal class AccessibleTreeWalker(
         if (budget.hasVisited(context)) return null
         budget.markVisited(context)
         val role = context.accessibleRole
+        val semantics = semanticsReader.read(accessible)
         return UiNode(
             role = roleNameOf(role),
             name = context.accessibleName,
@@ -58,7 +59,7 @@ internal class AccessibleTreeWalker(
             states = nodeStatesOf(context.accessibleStateSet),
             value = readValue(context, role),
             bounds = readBounds(context, target.windowOrigin),
-            testTag = tagReader.readTag(accessible),
+            testTag = (semantics as? NodeSemantics.Read)?.testTag,
             windowIndex = target.windowIndex,
             children = readChildren(context, target, depth + 1),
         )

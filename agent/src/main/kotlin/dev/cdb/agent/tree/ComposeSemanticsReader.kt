@@ -1,0 +1,148 @@
+package dev.cdb.agent.tree
+
+import java.lang.reflect.Method
+import javax.accessibility.Accessible
+
+private const val COMPOSE_ACCESSIBLE_CLASS = "androidx.compose.ui.platform.a11y.ComposeAccessible"
+private const val SEMANTICS_PROPERTIES_CLASS = "androidx.compose.ui.semantics.SemanticsProperties"
+private const val SEMANTICS_CONFIGURATION_CLASS = "androidx.compose.ui.semantics.SemanticsConfiguration"
+private const val SEMANTICS_PROPERTY_KEY_CLASS = "androidx.compose.ui.semantics.SemanticsPropertyKey"
+private const val KOTLIN_OBJECT_INSTANCE_FIELD = "INSTANCE"
+private const val READ_CONFIG_METHOD = "getSemanticsConfig"
+private const val CONTAINS_KEY_METHOD = "contains"
+private const val READ_VALUE_METHOD = "get"
+private const val TEST_TAG_KEY_METHOD = "getTestTag"
+private const val CONTENT_DESCRIPTION_KEY_METHOD = "getContentDescription"
+private const val TEXT_KEY_METHOD = "getText"
+
+internal class ComposeSemanticsReader : SemanticsReader {
+    @Volatile
+    private var lookup: SemanticsLookup = SemanticsLookup.NotTried
+
+    override val canReadTags: Boolean
+        get() = lookup is SemanticsLookup.Resolved
+
+    override fun read(accessible: Accessible): NodeSemantics {
+        if (accessible.javaClass.name != COMPOSE_ACCESSIBLE_CLASS) return NodeSemantics.NotCompose
+        val members = membersFor(accessible.javaClass) ?: return NodeSemantics.Unreadable
+        return ComposeSemantics.read(members, accessible) ?: NodeSemantics.Unreadable
+    }
+
+    private fun membersFor(composeAccessibleClass: Class<*>): SemanticsMembers? {
+        if (lookup == SemanticsLookup.NotTried) lookup = ComposeSemantics.resolve(composeAccessibleClass)
+        return (lookup as? SemanticsLookup.Resolved)?.members
+    }
+}
+
+private sealed interface SemanticsLookup {
+    data object NotTried : SemanticsLookup
+
+    data class Resolved(
+        val members: SemanticsMembers,
+    ) : SemanticsLookup
+
+    data object Unavailable : SemanticsLookup
+}
+
+private class SemanticsMembers(
+    val readConfig: Method,
+    val configAccess: ConfigAccess,
+    val keys: SemanticsKeys,
+)
+
+private class ConfigAccess(
+    val containsKey: Method,
+    val readValue: Method,
+)
+
+private class SemanticsKeys(
+    val testTag: Any,
+    val contentDescription: Any,
+    val text: Any,
+)
+
+// Compose internal API: androidx.compose.ui.platform.a11y.ComposeAccessible is Kotlin-internal, so it is reached by
+// reflection: ComposeAccessible.getSemanticsConfig(), then SemanticsConfiguration.contains/get with the public
+// SemanticsProperties.TestTag, ContentDescription and Text keys. Checked against Compose Desktop 1.11.0 and 1.12.2.
+// Reflection by name also keeps the agent's relocated Kotlin types out of every call. Any exception or LinkageError
+// means "unreadable", never an error in the tree walk.
+private object ComposeSemantics {
+    fun resolve(composeAccessibleClass: Class<*>): SemanticsLookup {
+        val members = nullOnFailure { lookUp(composeAccessibleClass) } ?: return SemanticsLookup.Unavailable
+        return SemanticsLookup.Resolved(members)
+    }
+
+    fun read(
+        members: SemanticsMembers,
+        accessible: Accessible,
+    ): NodeSemantics.Read? = nullOnFailure { readOrNull(members, accessible) }
+
+    private inline fun <T> nullOnFailure(readFromCompose: () -> T): T? =
+        try {
+            readFromCompose()
+        } catch (ignoredChangedApi: Exception) {
+            null
+        } catch (ignoredMissingApi: LinkageError) {
+            null
+        }
+
+    private fun lookUp(composeAccessibleClass: Class<*>): SemanticsMembers {
+        val loader = composeAccessibleClass.classLoader
+        val configurationClass = Class.forName(SEMANTICS_CONFIGURATION_CLASS, false, loader)
+        val keyClass = Class.forName(SEMANTICS_PROPERTY_KEY_CLASS, false, loader)
+        return SemanticsMembers(
+            readConfig = composeAccessibleClass.getMethod(READ_CONFIG_METHOD),
+            configAccess =
+                ConfigAccess(
+                    containsKey = configurationClass.getMethod(CONTAINS_KEY_METHOD, keyClass),
+                    readValue = configurationClass.getMethod(READ_VALUE_METHOD, keyClass),
+                ),
+            keys = lookUpKeys(loader, keyClass),
+        )
+    }
+
+    private fun lookUpKeys(
+        loader: ClassLoader?,
+        keyClass: Class<*>,
+    ): SemanticsKeys {
+        val propertiesClass = Class.forName(SEMANTICS_PROPERTIES_CLASS, false, loader)
+        val properties = propertiesClass.getField(KOTLIN_OBJECT_INSTANCE_FIELD).get(null)
+        val readKey = { getterName: String -> keyClass.cast(propertiesClass.getMethod(getterName).invoke(properties)) }
+        return SemanticsKeys(
+            testTag = readKey(TEST_TAG_KEY_METHOD),
+            contentDescription = readKey(CONTENT_DESCRIPTION_KEY_METHOD),
+            text = readKey(TEXT_KEY_METHOD),
+        )
+    }
+
+    private fun readOrNull(
+        members: SemanticsMembers,
+        accessible: Accessible,
+    ): NodeSemantics.Read? {
+        val config = members.readConfig.invoke(accessible) ?: return null
+        return NodeSemantics.Read(
+            contentDescriptions = readStrings(members, config, members.keys.contentDescription),
+            texts = readStrings(members, config, members.keys.text),
+            testTag = readValue(members, config, members.keys.testTag) as? String,
+        )
+    }
+
+    private fun readStrings(
+        members: SemanticsMembers,
+        config: Any,
+        key: Any,
+    ): List<String>? {
+        val values = readValue(members, config, key) as? List<*> ?: return null
+        return values.mapNotNull { value -> value?.toString() }
+    }
+
+    private fun readValue(
+        members: SemanticsMembers,
+        config: Any,
+        key: Any,
+    ): Any? {
+        val access = members.configAccess
+        if (access.containsKey.invoke(config, key) != true) return null
+        return access.readValue.invoke(config, key)
+    }
+}
