@@ -7,7 +7,7 @@ shadow = "9.6.1"
 junit = "5.14.5"
 junitPlatform = "1.14.5"
 clikt = "5.2.1"
-skiko = "0.8.4"
+skiko = "0.7.85.4"
 
 [libraries]
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
