@@ -1,0 +1,15 @@
+package dev.cdb.cli.launch
+
+import java.nio.file.Path
+
+internal data class RequestedLaunch(
+    val target: TargetFlags,
+    val jvmArgs: List<String>,
+    val env: Map<String, String>,
+    val unsetEnv: List<String>,
+    val cwd: Path?,
+    val name: String?,
+    val dataDir: Path?,
+    val agent: Path?,
+    val inject: Inject?,
+)

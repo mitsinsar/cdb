@@ -11,22 +11,8 @@ import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.onShutdown
-import dev.cdb.cli.stop.AppStopper
 import dev.cdb.protocol.discovery.PortFile
-import java.nio.file.Files
-import java.nio.file.Path
-
-private const val STOP_ON_SHUTDOWN_THREAD_NAME = "cdb-launch-stop-on-shutdown"
-
-internal data class LaunchEnvironment(
-    val variables: Map<String, String>,
-    val bundledAgent: Path?,
-    val clock: () -> Long,
-    val pause: (Long) -> Unit,
-    val newLaunchId: () -> String,
-    val isStderrTerminal: Boolean,
-)
+import dev.cdb.protocol.json.toJsonText
 
 internal class LaunchCommand(
     private val directory: AppDirectory,
@@ -35,17 +21,7 @@ internal class LaunchCommand(
 ) : AppCommand(name = "launch") {
     private val flags by LaunchFlags()
     private val command by argument(help = LaunchText.COMMAND_HELP).multiple()
-    private val launcher by lazy {
-        Launcher(
-            LaunchTools(
-                AppProcessStarter(findNohup(environment.variables, Files::isExecutable), ::warn),
-                ReadinessWatch(directory, askInfo, environment.pause),
-                LaunchStopper(directory, AppStopper(environment.clock, directory::removeStale), ::warn),
-                environment.clock,
-            ) { action -> onShutdown(STOP_ON_SHUTDOWN_THREAD_NAME, action) },
-            ::reportStage,
-        )
-    }
+    private val launcher by lazy { launcherFor(LauncherSetup(directory, askInfo, environment, ::warn), ::reportStage) }
 
     override fun help(context: Context): String = LaunchText.HELP
 
@@ -61,15 +37,8 @@ internal class LaunchCommand(
     }
 
     private fun specOrExit(): LaunchSpec {
-        val context =
-            LaunchContext(
-                environment.variables,
-                environment.bundledAgent,
-                environment.newLaunchId(),
-                directory.home.toAbsolutePath(),
-                Path.of("").toAbsolutePath(),
-            )
-        return when (val choice = chooseLaunchSpec(flags, command, context)) {
+        val context = launchContextOf(environment, directory.home)
+        return when (val choice = chooseLaunchSpec(flags.requested(command), context, LAUNCH_FLAGS)) {
             is SpecChoice.Built -> choice.spec
             is SpecChoice.Invalid -> throw usageError(choice.problem)
             is SpecChoice.Refused -> exitWith(CommandFailure(ExitCode.BAD_USAGE, choice.problem))
@@ -87,7 +56,7 @@ internal class LaunchCommand(
     }
 
     private fun render(app: LaunchedApp): String {
-        if (options.json) return LaunchPrinter.json(app)
+        if (options.json) return LaunchPrinter.json(app).toJsonText()
         return LaunchPrinter.text(app)
     }
 

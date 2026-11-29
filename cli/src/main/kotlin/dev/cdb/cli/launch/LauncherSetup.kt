@@ -1,0 +1,54 @@
+package dev.cdb.cli.launch
+
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.onShutdown
+import dev.cdb.cli.stop.AppStopper
+import dev.cdb.protocol.discovery.PortFile
+import java.nio.file.Files
+import java.nio.file.Path
+
+private const val STOP_ON_SHUTDOWN_THREAD_NAME = "cdb-launch-stop-on-shutdown"
+
+internal data class LaunchEnvironment(
+    val variables: Map<String, String>,
+    val bundledAgent: Path?,
+    val clock: () -> Long,
+    val pause: (Long) -> Unit,
+    val newLaunchId: () -> String,
+    val isStderrTerminal: Boolean,
+)
+
+internal data class LauncherSetup(
+    val directory: AppDirectory,
+    val askInfo: (PortFile, Long) -> ClientResult,
+    val environment: LaunchEnvironment,
+    val warn: (String) -> Unit,
+)
+
+internal fun launcherFor(
+    setup: LauncherSetup,
+    reportStage: (LaunchStage) -> Unit,
+): Launcher {
+    val environment = setup.environment
+    val tools =
+        LaunchTools(
+            AppProcessStarter(findNohup(environment.variables, Files::isExecutable), setup.warn),
+            ReadinessWatch(setup.directory, setup.askInfo, environment.pause),
+            LaunchStopper(setup.directory, AppStopper(environment.clock, setup.directory::removeStale), setup.warn),
+            environment.clock,
+        ) { action -> onShutdown(STOP_ON_SHUTDOWN_THREAD_NAME, action) }
+    return Launcher(tools, reportStage)
+}
+
+internal fun launchContextOf(
+    environment: LaunchEnvironment,
+    cdbHome: Path,
+): LaunchContext =
+    LaunchContext(
+        environment.variables,
+        environment.bundledAgent,
+        environment.newLaunchId(),
+        cdbHome.toAbsolutePath(),
+        Path.of("").toAbsolutePath(),
+    )

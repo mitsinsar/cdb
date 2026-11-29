@@ -1,6 +1,7 @@
 package dev.cdb.cli.launch
 
 import dev.cdb.cli.samplePortFile
+import dev.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
@@ -21,7 +22,7 @@ class LaunchPrinterTest {
 
     @Test
     fun `prints the launched app as json`() {
-        val json = LaunchPrinter.json(launched)
+        val json = LaunchPrinter.json(launched).toJsonText()
 
         val expected =
             "{\"name\":\"Notes\",\"pid\":4812,\"launchId\":\"launch-1\"," +

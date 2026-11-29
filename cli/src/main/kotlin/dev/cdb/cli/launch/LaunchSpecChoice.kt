@@ -25,18 +25,18 @@ internal sealed interface SpecChoice {
 }
 
 internal fun chooseLaunchSpec(
-    flags: LaunchFlags,
-    command: List<String>,
+    requested: RequestedLaunch,
     context: LaunchContext,
+    names: LaunchTargetNames,
 ): SpecChoice {
-    val targetFlags = TargetFlags(flags.jar, flags.classpath, flags.main, flags.args, flags.java, command)
     val target =
-        when (val choice = chooseTarget(targetFlags, LAUNCH_FLAGS)) {
+        when (val choice = chooseTarget(requested.target, names)) {
             is TargetChoice.Chosen -> choice.target
             is TargetChoice.Invalid -> return SpecChoice.Invalid(choice.problem)
         }
-    val agentJar = flags.agent ?: context.bundledAgent ?: return SpecChoice.Refused(LaunchText.NO_AGENT)
-    val spec = withAbsolutePaths(LaunchSpec(target, launchOptions(flags, agentJar, context)), context.workingDirectory)
+    val agentJar = requested.agent ?: context.bundledAgent ?: return SpecChoice.Refused(LaunchText.NO_AGENT)
+    val options = launchOptions(requested, agentJar, context)
+    val spec = withAbsolutePaths(LaunchSpec(target, options), context.workingDirectory)
     val problem = firstProblem(spec)
     if (problem != null) return SpecChoice.Refused(problem)
     return SpecChoice.Built(spec)
@@ -46,23 +46,22 @@ private fun firstProblem(spec: LaunchSpec): String? =
     packagedAppProblem(spec.target) ?: agentPathProblem(spec.options.agentJar) ?: javaOptionsProblem(spec)
 
 private fun launchOptions(
-    flags: LaunchFlags,
+    requested: RequestedLaunch,
     agentJar: Path,
     context: LaunchContext,
 ): LaunchOptions {
-    val env = flags.env.toMap()
-    val appVariables = context.variables + env - flags.unsetEnv.toSet()
+    val appVariables = context.variables + requested.env - requested.unsetEnv.toSet()
     return LaunchOptions(
-        java = flags.java ?: defaultJava(appVariables),
-        jvmArgs = flags.jvmArgs,
-        env = env,
-        unsetEnv = flags.unsetEnv,
+        java = requested.target.java ?: defaultJava(appVariables),
+        jvmArgs = requested.jvmArgs,
+        env = requested.env,
+        unsetEnv = requested.unsetEnv,
         existingJavaOptions = appVariables[JAVA_OPTIONS_VARIABLE],
-        cwd = flags.cwd,
-        name = flags.name,
-        dataDir = flags.dataDir,
+        cwd = requested.cwd,
+        name = requested.name,
+        dataDir = requested.dataDir,
         agentJar = agentJar,
-        inject = flags.inject,
+        inject = requested.inject,
         launchId = context.launchId,
         cdbHome = context.cdbHome,
     )

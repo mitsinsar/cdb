@@ -42,6 +42,19 @@ internal class LaunchFlags : OptionGroup() {
     val isAttached by option("--attach", help = LaunchText.ATTACH_HELP).flag()
     val log by option("--log", help = LaunchText.LOG_HELP).path()
     val isKeptOnFailure by option("--keep-on-failure", help = LaunchText.KEEP_ON_FAILURE_HELP).flag()
+
+    fun requested(command: List<String>): RequestedLaunch =
+        RequestedLaunch(
+            target = TargetFlags(jar, classpath, main, args, java, command),
+            jvmArgs = jvmArgs,
+            env = env.toMap(),
+            unsetEnv = unsetEnv,
+            cwd = cwd,
+            name = name,
+            dataDir = dataDir,
+            agent = agent,
+            inject = inject,
+        )
 }
 
 private fun environmentEntry(entry: String): Pair<String, String>? {

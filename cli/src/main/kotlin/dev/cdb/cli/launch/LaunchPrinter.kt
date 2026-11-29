@@ -6,9 +6,9 @@ import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.JsonNull
+import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.json.JsonValue
-import dev.cdb.protocol.json.toJsonText
 import java.nio.file.Path
 
 private const val INSTRUMENT_MODULE = "java.instrument"
@@ -31,14 +31,14 @@ internal object LaunchPrinter {
     fun text(app: LaunchedApp): String =
         LaunchOutcomeText.launched(CliText.appLabel(app.portFile.name, app.portFile.pid), app.logFile?.toString())
 
-    fun json(app: LaunchedApp): String =
+    fun json(app: LaunchedApp): JsonObject =
         jsonObjectOf(
             "name" to JsonString(app.portFile.name),
             "pid" to jsonNumber(app.portFile.pid),
             "launchId" to JsonString(app.launchId),
             "logFile" to logFileJson(app.logFile),
             "agentVersion" to JsonString(app.portFile.agentVersion),
-        ).toJsonText()
+        )
 
     fun otherApps(others: List<PortFile>): String =
         LaunchOutcomeText.otherLaunchedApps(others.map { other -> CliText.appLabel(other.name, other.pid) })
