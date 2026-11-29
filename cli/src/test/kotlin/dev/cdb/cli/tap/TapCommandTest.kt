@@ -37,6 +37,17 @@ class TapCommandTest {
     private val settings = sampleNode(name = "Settings")
 
     @Test
+    fun `sends a text that starts with an at sign`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(listOf("tap", "@team")) { command -> answered(CommandResult.Tapped(settings)).also { sent.add(command) } }
+
+        val target = TapTarget.ByText("@team", TextMatch.EXACT, index = null)
+        assertEquals(listOf(Command.Tap(target, window = null)), sent)
+    }
+
+    @Test
     fun `prints the tapped node and exits zero`() {
         writePortFile(home, notes)
 

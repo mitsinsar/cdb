@@ -17,6 +17,7 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SHORTEST_WAIT_POLL_MS
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
@@ -41,6 +42,16 @@ class WaitCommandTest {
     private val sentWaits = mutableListOf<Command.Wait>()
     private var nowMs = 0L
     private var agentInfo = waitingInfo
+
+    @Test
+    fun `waits for a text that starts with an at sign`() {
+        writePortFile(home, notes)
+
+        run(listOf("wait", "@team")) { answered(CommandResult.Waited(WaitOutcome.Found(saved))) }
+
+        val appears = WaitCondition.Appears(TapTarget.ByText("@team", TextMatch.EXACT, index = null))
+        assertEquals(listOf(Command.Wait(appears, window = null, 10_000, pollMs = 100, quietForMs = 300)), sentWaits)
+    }
 
     @Test
     fun `prints found with the elapsed time`() {
