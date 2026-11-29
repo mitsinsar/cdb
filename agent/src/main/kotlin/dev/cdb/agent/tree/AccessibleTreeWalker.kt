@@ -21,6 +21,10 @@ internal class AccessibleTreeWalker(
     private val tagReader: TestTagReader,
     private val budget: WalkBudget,
 ) {
+    private var isCutShort = false
+
+    val isComplete: Boolean get() = !isCutShort
+
     fun walk(target: WalkTarget): UiNode? = readNodeOrSkip(target.root, target, depth = 0)
 
     private fun readNodeOrSkip(
@@ -40,7 +44,11 @@ internal class AccessibleTreeWalker(
         depth: Int,
     ): UiNode? {
         val context = accessible.accessibleContext ?: return null
-        if (!budget.canVisit(context)) return null
+        if (budget.isSpent()) {
+            isCutShort = true
+            return null
+        }
+        if (budget.hasVisited(context)) return null
         budget.markVisited(context)
         val role = context.accessibleRole
         return UiNode(
@@ -62,12 +70,16 @@ internal class AccessibleTreeWalker(
         depth: Int,
     ): List<UiNode> {
         if (depth > MAX_TREE_DEPTH) return emptyList()
-        return (0 until context.accessibleChildrenCount)
-            .asSequence()
-            .takeWhile { !budget.isSpent() }
-            .mapNotNull { index -> context.getAccessibleChild(index) }
-            .mapNotNull { child -> readNodeOrSkip(child, target, depth) }
-            .toList()
+        val childCount = context.accessibleChildrenCount
+        val childReads =
+            (0 until childCount)
+                .asSequence()
+                .takeWhile { !budget.isSpent() }
+                .map { index -> context.getAccessibleChild(index) }
+                .map { child -> child?.let { present -> readNodeOrSkip(present, target, depth) } }
+                .toList()
+        if (childReads.size < childCount) isCutShort = true
+        return childReads.filterNotNull()
     }
 
     private fun readValue(

@@ -19,6 +19,10 @@ import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 
+internal const val PARTIAL_TREE_MESSAGE =
+    "The window's tree was too large or busy to read in time, so the element may not have been reached. " +
+        "Select one window with -w, or retry"
+
 internal class TapPlanner(
     private val treeReader: TreeReader,
 ) {
@@ -27,35 +31,37 @@ internal class TapPlanner(
         answerDeadlineNanos: Long,
     ): TapPlan =
         when (val windowRead = treeReader.readWindows(tap.window, answerDeadlineNanos)) {
-            is WindowRead.Windows -> planIn(windowRead.windows, tap.target)
+            is WindowRead.Windows -> planIn(windowRead, tap.target)
             is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, tap.window))
         }
 
     private fun planIn(
-        windows: List<WindowTree>,
+        windowRead: WindowRead.Windows,
         target: TapTarget,
-    ): TapPlan =
-        when (target) {
+    ): TapPlan {
+        val windows = windowRead.windows
+        return when (target) {
             is TapTarget.At -> {
                 planAt(windows, target)
             }
 
             is TapTarget.ByText -> {
                 planChosen(chooseNode(findMatches(windows, target), target.index)) {
-                    closestMatches(windows, target.text)
+                    missingElement(windowRead) { closestMatches(windows, target.text) }
                 }
             }
 
             is TapTarget.ByTag -> {
                 planChosen(chooseNode(findMatches(windows, target), target.index)) {
-                    closestTags(windows, target.tag)
+                    missingElement(windowRead) { closestTags(windows, target.tag) }
                 }
             }
         }
+    }
 
     private fun planChosen(
         choice: NodeChoice,
-        closest: () -> List<String>,
+        whenMissing: () -> TapPlan,
     ): TapPlan =
         when (choice) {
             is NodeChoice.Chosen -> {
@@ -63,7 +69,7 @@ internal class TapPlanner(
             }
 
             NodeChoice.NoMatch -> {
-                elementMissing(closest())
+                whenMissing()
             }
 
             is NodeChoice.Ambiguous -> {
@@ -109,8 +115,13 @@ internal class TapPlanner(
     private fun windowMissing(closestTitles: List<String>): TapPlan =
         TapPlan.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
 
-    private fun elementMissing(closest: List<String>): TapPlan =
-        TapPlan.Refused(AgentError.NotFound(closest, MissingSubject.ELEMENT))
+    private fun missingElement(
+        windowRead: WindowRead.Windows,
+        closest: () -> List<String>,
+    ): TapPlan {
+        if (!windowRead.isComplete) return TapPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
+        return TapPlan.Refused(AgentError.NotFound(closest(), MissingSubject.ELEMENT))
+    }
 
     private fun badRequest(message: String): TapPlan = TapPlan.Refused(AgentError.BadRequest(message))
 }

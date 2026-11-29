@@ -2,6 +2,7 @@ package dev.cdb.agent.tree
 
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
@@ -48,6 +49,39 @@ class AccessibleTreeWalkerTest {
     }
 
     @Test
+    @Timeout(TEST_TIMEOUT_SECONDS, unit = TimeUnit.SECONDS)
+    fun `reports the walk incomplete when the budget cuts it short`() {
+        val walker = walkerFor(frozenClock())
+
+        walker.walk(WalkTarget(endlessTree(), windowIndex = 0, windowOrigin = Point(0, 0)))
+
+        assertFalse(walker.isComplete)
+    }
+
+    @Test
+    fun `reports the walk complete when every node is read`() {
+        val walker = walkerFor(frozenClock())
+        val root = FakeAccessible { List(CHILDREN_PER_NODE) { FakeAccessible { emptyList() } } }
+
+        walker.walk(WalkTarget(root, windowIndex = 0, windowOrigin = Point(0, 0)))
+
+        assertTrue(walker.isComplete)
+    }
+
+    @Test
+    fun `reports the walk complete when it stops at a cycle`() {
+        val first = CyclicNode()
+        val second = CyclicNode()
+        first.next = second
+        second.next = first
+        val walker = walkerFor(frozenClock())
+
+        walker.walk(WalkTarget(first.accessible, windowIndex = 0, windowOrigin = Point(0, 0)))
+
+        assertTrue(walker.isComplete)
+    }
+
+    @Test
     fun `keeps a node whose screen location cannot be read`() {
         val leaf = FakeAccessible { emptyList() }
         val root = FakeAccessible(componentWithoutLocation()) { listOf(leaf) }
@@ -66,11 +100,11 @@ class AccessibleTreeWalkerTest {
     private fun walk(
         root: Accessible,
         nanoTime: () -> Long,
-    ): UiNode? {
+    ): UiNode? = walkerFor(nanoTime).walk(WalkTarget(root, windowIndex = 0, windowOrigin = Point(0, 0)))
+
+    private fun walkerFor(nanoTime: () -> Long): AccessibleTreeWalker {
         val answerDeadlineNanos = nanoTime() + TimeUnit.MILLISECONDS.toNanos(WALK_TIMEOUT_MS)
-        val budget = WalkBudget.endingBefore(answerDeadlineNanos, nanoTime)
-        val walker = AccessibleTreeWalker(NoTestTags, budget)
-        return walker.walk(WalkTarget(root, windowIndex = 0, windowOrigin = Point(0, 0)))
+        return AccessibleTreeWalker(NoTestTags, WalkBudget.endingBefore(answerDeadlineNanos, nanoTime))
     }
 
     private fun endlessTree(): Accessible = FakeAccessible { List(CHILDREN_PER_NODE) { endlessTree() } }

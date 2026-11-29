@@ -19,7 +19,7 @@ internal class WalkBudget private constructor(
 
     fun isSpent(): Boolean = visited.size >= MAX_TREE_NODES || nanoTime() - deadlineNanos >= 0
 
-    fun canVisit(context: AccessibleContext): Boolean = !isSpent() && context !in visited
+    fun hasVisited(context: AccessibleContext): Boolean = context in visited
 
     fun markVisited(context: AccessibleContext) {
         visited.add(context)

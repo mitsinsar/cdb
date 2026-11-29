@@ -41,7 +41,7 @@ internal class DumpCommand(
         }
 
     private fun treeResultOf(windowRead: WindowRead.Windows): CommandResult.TreeResult =
-        CommandResult.TreeResult(windowRead.windows.map(::maskWindow), windowRead.hasTestTags)
+        CommandResult.TreeResult(windowRead.windows.map(::maskWindow), windowRead.hasTestTags, windowRead.isComplete)
 
     private fun maskWindow(window: WindowTree): WindowTree = window.copy(root = maskPasswords(window.root))
 }
