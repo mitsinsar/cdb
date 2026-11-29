@@ -11,12 +11,10 @@ import dev.cdb.agent.tree.selectWindows
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
-import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response.Outcome
 import java.awt.Window
-import java.awt.image.BufferedImage
 import java.util.Base64
 
 internal const val BLANK_SCREENSHOT_MESSAGE = "screenshot blank; on macOS grant Screen Recording to the app's process"
@@ -24,6 +22,7 @@ internal const val BLANK_SCREENSHOT_MESSAGE = "screenshot blank; on macOS grant 
 internal class ScreenshotCommand(
     private val edtRunner: EdtRunner,
     private val captureSteps: List<CaptureStep>,
+    private val screenGrabber: ScreenGrabber,
 ) : CommandHandler {
     override fun handle(command: Command): Outcome {
         val selector = (command as Command.Screenshot).window
@@ -60,10 +59,10 @@ internal class ScreenshotCommand(
     ): WindowShot {
         for (step in captureSteps) {
             if (run.isAbandoned) return WindowShot.Abandoned
-            val image = step.capture.capture(window)
-            if (image != null && !isBlank(image)) return WindowShot.Captured(image, step.method, scaleOf(window))
+            val image = step.capture.capture(window) ?: continue
+            return WindowShot.Captured(image, step.method, scaleOf(window))
         }
-        return WindowShot.Blank
+        return WindowShot.OnScreen(screenAreaOf(window))
     }
 
     private fun answer(
@@ -72,6 +71,7 @@ internal class ScreenshotCommand(
     ): Outcome =
         when (shot) {
             is WindowShot.Captured -> Outcome.Success(resultOf(shot))
+            is WindowShot.OnScreen -> answer(captureScreenArea(shot.area, screenGrabber), selector)
             is WindowShot.NoWindowMatches -> notFound(closestWindowTitles(shot.showingTitles, selector))
             WindowShot.Blank -> Outcome.Failure(AgentError.Internal(BLANK_SCREENSHOT_MESSAGE))
             WindowShot.Abandoned -> Outcome.Failure(AgentError.Timeout(edtRunner.timeoutMessage))
@@ -88,20 +88,4 @@ internal class ScreenshotCommand(
 
     private fun notFound(closest: List<String>): Outcome =
         Outcome.Failure(AgentError.NotFound(closest, MissingSubject.WINDOW))
-}
-
-private sealed interface WindowShot {
-    data class Captured(
-        val image: BufferedImage,
-        val method: CaptureMethod,
-        val scale: Double,
-    ) : WindowShot
-
-    data class NoWindowMatches(
-        val showingTitles: List<String>,
-    ) : WindowShot
-
-    data object Blank : WindowShot
-
-    data object Abandoned : WindowShot
 }

@@ -56,7 +56,7 @@ internal object AgentStarter {
             Command.Info::class to InfoCommand(config.agentVersion, edtRunner),
             Command.Dump::class to DumpCommand(edtRunner, treeReader),
             Command.Tap::class to TapCommand(edtRunner, TapPlanner(treeReader), clickSender),
-            Command.Screenshot::class to ScreenshotCommand(edtRunner, captureSteps()),
+            Command.Screenshot::class to ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()),
         )
     }
 
@@ -64,7 +64,6 @@ internal object AgentStarter {
         listOf(
             CaptureStep(CaptureMethod.SKIKO_SNAPSHOT, SkikoSnapshotCapture()),
             CaptureStep(CaptureMethod.PAINT, PaintCapture()),
-            CaptureStep(CaptureMethod.SCREEN_CAPTURE, ScreenCapture()),
         )
 
     private fun publishAndAccept(
