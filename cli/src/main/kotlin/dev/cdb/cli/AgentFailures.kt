@@ -33,7 +33,7 @@ private fun describe(
         is AgentError.UnsupportedVersion -> describeUnsupportedVersion(app, error)
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
         is AgentError.NotFound -> describeNotFound(app, command, error)
-        is AgentError.Ambiguous -> MissText.severalElementsMatch(app.name, error.matches.map(::summarize))
+        is AgentError.Ambiguous -> MissText.severalElementsMatch(labelOf(app), error.matches.map(::summarize))
         is AgentError.Timeout -> AgentErrorText.agentTimedOut(labelOf(app), error.message)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
     }
@@ -59,9 +59,9 @@ private fun describeMissingElement(
     closest: List<String>,
 ): String =
     when (val target = (command as? Command.Tap)?.target) {
-        is TapTarget.ByText -> MissText.noElementWithText(target, app.name, closest)
-        is TapTarget.ByTag -> MissText.noElementTagged(target.tag, app.name, closest)
-        is TapTarget.At, null -> MissText.noElementMatches(app.name, closest)
+        is TapTarget.ByText -> MissText.noElementWithText(target, labelOf(app), closest)
+        is TapTarget.ByTag -> MissText.noElementTagged(target.tag, labelOf(app), closest)
+        is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
     }
 
 private fun windowOf(command: Command): WindowSelector? =
@@ -78,9 +78,9 @@ private fun describeMissingWindow(
     closest: List<String>,
 ): String =
     when (window) {
-        is WindowSelector.ByTitle -> MissText.noWindowTitled(window.title, app.name, closest)
-        is WindowSelector.ByIndex -> MissText.noWindowAtIndex(window.index, app.name, closest)
-        null -> MissText.noWindowShowing(app.name)
+        is WindowSelector.ByTitle -> MissText.noWindowTitled(window.title, labelOf(app), closest)
+        is WindowSelector.ByIndex -> MissText.noWindowAtIndex(window.index, labelOf(app), closest)
+        null -> MissText.noWindowShowing(labelOf(app))
     }
 
 private fun labelOf(app: PortFile): String = CliText.appLabel(app.name, app.pid)

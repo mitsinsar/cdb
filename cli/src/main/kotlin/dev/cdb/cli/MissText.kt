@@ -7,40 +7,40 @@ import dev.cdb.protocol.request.TextMatch
 internal object MissText {
     fun noWindowTitled(
         title: String,
-        appName: String,
+        appLabel: String,
         closest: List<String>,
-    ): String = "No window ${quoted(title)} in $appName.${closestSuffix(closest)}"
+    ): String = "No window ${quoted(title)} in $appLabel.${closestSuffix(closest)}"
 
     fun noWindowAtIndex(
         index: Int,
-        appName: String,
+        appLabel: String,
         closest: List<String>,
-    ): String = "No window with index $index in $appName.${closestSuffix(closest)}"
+    ): String = "No window with index $index in $appLabel.${closestSuffix(closest)}"
 
-    fun noWindowShowing(appName: String): String = "No window of $appName is showing."
+    fun noWindowShowing(appLabel: String): String = "No window of $appLabel is showing."
 
     fun noElementMatches(
-        appName: String,
+        appLabel: String,
         closest: List<String>,
-    ): String = "No element matches in $appName.${closestSuffix(closest)}"
+    ): String = "No element matches in $appLabel.${closestSuffix(closest)}"
 
     fun noElementWithText(
         target: TapTarget.ByText,
-        appName: String,
+        appLabel: String,
         closest: List<String>,
-    ): String = "No element ${textSelector(target)} in $appName.${closestSuffix(closest)}"
+    ): String = "No element ${textSelector(target)} in $appLabel.${closestSuffix(closest)}"
 
     fun noElementTagged(
         tag: String,
-        appName: String,
+        appLabel: String,
         closest: List<String>,
-    ): String = "No element tagged ${quoted(tag)} in $appName.${closestSuffix(closest)}"
+    ): String = "No element tagged ${quoted(tag)} in $appLabel.${closestSuffix(closest)}"
 
     fun severalElementsMatch(
-        appName: String,
+        appLabel: String,
         matchSummaries: List<String>,
     ): String {
-        val header = "${matchSummaries.size} elements match in $appName; use --index to pick one:"
+        val header = "${matchSummaries.size} elements match in $appLabel; use --index to pick one:"
         return (listOf(header) + indexedLines(matchSummaries)).joinToString("\n")
     }
 }

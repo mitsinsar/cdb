@@ -140,7 +140,7 @@ class CommandRunnerTest {
         val failure = failureOfAgentError(notFound, Command.Dump(WindowSelector.ByIndex(3)))
 
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
-        assertEquals("No window with index 3 in Notes. Closest: \"Main\"", failure.message)
+        assertEquals("No window with index 3 in Notes (pid 101). Closest: \"Main\"", failure.message)
     }
 
     @Test
@@ -150,7 +150,7 @@ class CommandRunnerTest {
         val failure = failureOfAgentError(windowMiss, Command.Dump(window = null))
 
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
-        assertEquals("No window of Notes is showing.", failure.message)
+        assertEquals("No window of Notes (pid 101) is showing.", failure.message)
     }
 
     @Test
@@ -165,7 +165,7 @@ class CommandRunnerTest {
         val failure = failureOfAgentError(windowMiss, tap)
 
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
-        assertEquals("No window \"Setings\" in Notes. Closest: \"Settings\"", failure.message)
+        assertEquals("No window \"Setings\" in Notes (pid 101). Closest: \"Settings\"", failure.message)
     }
 
     @Test
@@ -175,7 +175,7 @@ class CommandRunnerTest {
         val failure = failureOfAgentError(elementMiss, Command.Dump(WindowSelector.ByTitle("Main")))
 
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
-        assertEquals("No element matches in Notes.", failure.message)
+        assertEquals("No element matches in Notes (pid 101).", failure.message)
     }
 
     private fun failureOfAgentError(

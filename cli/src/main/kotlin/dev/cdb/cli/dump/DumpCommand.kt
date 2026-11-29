@@ -35,7 +35,7 @@ internal class DumpCommand(
 
     private fun printText(answer: AppAnswer<CommandResult.TreeResult>) {
         if (answer.result.windows.isEmpty()) {
-            echo(MissText.noWindowShowing(answer.app.name), err = true)
+            echo(MissText.noWindowShowing(CliText.appLabel(answer.app.name, answer.app.pid)), err = true)
             return
         }
         echo(printTree(answer.result))

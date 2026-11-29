@@ -112,7 +112,7 @@ class DumpCommandTest {
 
         assertEquals(0, result.statusCode)
         assertEquals("", result.stdout)
-        assertEquals("No window of Notes is showing.\n", result.stderr)
+        assertEquals("No window of Notes (pid 101) is showing.\n", result.stderr)
     }
 
     @Test
@@ -135,7 +135,7 @@ class DumpCommandTest {
         val result = run(listOf("dump", "-w", "Setings")) { ClientResult.Answered(notFound) }
 
         assertEquals(1, result.statusCode)
-        assertEquals("No window \"Setings\" in Notes. Closest: \"Settings\"\n", result.stderr)
+        assertEquals("No window \"Setings\" in Notes (pid 101). Closest: \"Settings\"\n", result.stderr)
     }
 
     @Test

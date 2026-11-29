@@ -100,7 +100,7 @@ class TapCommandTest {
         val result = run(listOf("tap", "Setings")) { failed(elementMiss) }
 
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
-        assertEquals("No element \"Setings\" in Notes. Closest: \"Settings\", \"Set up\"\n", result.stderr)
+        assertEquals("No element \"Setings\" in Notes (pid 101). Closest: \"Settings\", \"Set up\"\n", result.stderr)
     }
 
     @Test
@@ -111,7 +111,7 @@ class TapCommandTest {
         val result = run(listOf("tap", "--tag", "setings")) { failed(elementMiss) }
 
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
-        assertEquals("No element tagged \"setings\" in Notes. Closest: \"settings\"\n", result.stderr)
+        assertEquals("No element tagged \"setings\" in Notes (pid 101). Closest: \"settings\"\n", result.stderr)
     }
 
     @Test
@@ -124,7 +124,7 @@ class TapCommandTest {
 
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
         val expected =
-            "2 elements match in Notes; use --index to pick one:\n" +
+            "2 elements match in Notes (pid 101); use --index to pick one:\n" +
                 "  0  push button \"Settings\" at 60.25,40\n" +
                 "  1  push button \"Settings\" at 60,100\n"
         assertEquals(expected, result.stderr)
