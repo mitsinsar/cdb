@@ -69,6 +69,13 @@ class TapToolTest {
     }
 
     @Test
+    fun `says an index is too large when it does not fit an int`() {
+        val outcome = tools.call("tap", """{"text":"OK","index":3000000000}""")
+
+        assertEquals("\"index\" must be at most 2147483647.", invalidMessageOf(outcome))
+    }
+
+    @Test
     fun `rejects a point without y`() {
         val outcome = tools.call("tap", """{"at":{"x":1}}""")
 

@@ -24,10 +24,11 @@ internal class ToolArguments(
     fun int(
         name: String,
         minimum: Int,
-    ): Int? =
-        read(name, ArgumentText.integerOfAtLeast(minimum.toLong())) { value ->
-            asWholeNumber(value)?.takeIf { number -> number in minimum..Int.MAX_VALUE }?.toInt()
-        }
+    ): Int? {
+        val number = long(name, minimum.toLong()) ?: return null
+        if (number > Int.MAX_VALUE) return null.also { record(ArgumentText.atMost(name, Int.MAX_VALUE.toLong())) }
+        return number.toInt()
+    }
 
     fun long(
         name: String,

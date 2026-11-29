@@ -18,6 +18,11 @@ internal object ArgumentText {
         expected: String,
     ): String = "${quoted(name)} must be $expected."
 
+    fun atMost(
+        name: String,
+        maximum: Long,
+    ): String = "${quoted(name)} must be at most $maximum."
+
     fun required(name: String): String = "${quoted(name)} is required."
 
     fun empty(name: String): String = "${quoted(name)} must not be empty."
