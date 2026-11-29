@@ -1,7 +1,9 @@
 package dev.cdb.integration
 
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import dev.cdb.cli.discovery.isProcessAlive
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -23,6 +25,14 @@ private const val READY_LINE = "cdb-sample: ready"
 private const val SAMPLE_JAR_NAME_PREFIX = "sample-app-"
 private const val LOG_FILE_FIELD = "\"logFile\":\""
 private const val ATTACHED_WAIT_MS = 60_000L
+private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
+private const val NEVER_SHOWN_UI_PROPERTY = "-Dcdb.sample.uiDelayMs=60000"
+private const val BACKGROUND_JVM_SCRIPT = """
+"${'$'}1" $HIDDEN_FROM_DOCK $NEVER_SHOWN_UI_PROPERTY -cp "${'$'}2" $SAMPLE_MAIN_CLASS &
+echo ${'$'}! > "${'$'}3"
+while [ -z "${'$'}(ls "${'$'}4" 2>/dev/null)" ]; do sleep 0.1; done
+exit 1
+"""
 private const val EXIT_AFTER_TRIGGER_SOURCE = """
 public class ExitAfterTrigger {
     public static void main(String[] arguments) throws Exception {
@@ -132,6 +142,34 @@ class CliLaunchTest {
         }
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `stops a background jvm of the launch when the command exits early`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        withLaunchCleanup(cdbHome) {
+            val (launched, backgroundPid) = launchBackgroundJvmScript(sample, cdbHome, emptyList())
+
+            assertEquals(NO_APP_EXIT_CODE, launched.statusCode, "Stderr: ${launched.stderr}")
+            assertFalse(isProcessAlive(backgroundPid), "The background JVM $backgroundPid is still running")
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `keeps a background jvm of the launch with keep on failure`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        withLaunchCleanup(cdbHome) {
+            val (launched, backgroundPid) = launchBackgroundJvmScript(sample, cdbHome, listOf("--keep-on-failure"))
+
+            assertEquals(NO_APP_EXIT_CODE, launched.statusCode, "Stderr: ${launched.stderr}")
+            assertTrue(isProcessAlive(backgroundPid), "The background JVM $backgroundPid was stopped")
+        }
+    }
+
     @Test
     fun `reports a non-zero early exit with the log tail`(
         @TempDir cdbHome: Path,
@@ -184,6 +222,19 @@ class CliLaunchTest {
         cdbHome: Path,
         arguments: List<String>,
     ): CliktCommandTestResult = runCli(cdbHome, listOf("launch", "--agent", agentJar) + arguments)
+
+    private fun launchBackgroundJvmScript(
+        sample: SampleAppBuild,
+        cdbHome: Path,
+        flags: List<String>,
+    ): Pair<CliktCommandTestResult, Long> {
+        val script = Files.writeString(cdbHome.resolve("background-jvm.sh"), BACKGROUND_JVM_SCRIPT)
+        val pidFile = cdbHome.resolve("background-jvm.pid")
+        val appsFolder = cdbHome.resolve("apps").toString()
+        val command = listOf("--", "sh", script.toString(), java, sample.classpath, pidFile.toString(), appsFolder)
+        val launched = launch(cdbHome, flags + command)
+        return launched to Files.readString(pidFile).trim().toLong()
+    }
 
     private fun jarArguments(
         sample: SampleAppBuild,

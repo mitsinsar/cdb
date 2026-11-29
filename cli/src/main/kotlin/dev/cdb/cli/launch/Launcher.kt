@@ -121,7 +121,7 @@ internal class Launcher(
             }
 
             is ReadinessState.FailedEarly -> {
-                LaunchResult.Failed(noApp(LaunchPrinter.failedEarly(state, failureContext(running, settings))))
+                failedEarly(running, settings, state)
             }
 
             is ReadinessState.TimedOut -> {
@@ -130,14 +130,30 @@ internal class Launcher(
         }
     }
 
+    private fun failedEarly(
+        running: RunningLaunch,
+        settings: LaunchSettings,
+        failed: ReadinessState.FailedEarly,
+    ): LaunchResult {
+        stopUnlessKept(running, settings)
+        return LaunchResult.Failed(noApp(LaunchPrinter.failedEarly(failed, failureContext(running, settings))))
+    }
+
     private fun timedOut(
         running: RunningLaunch,
         settings: LaunchSettings,
         timedOut: ReadinessState.TimedOut,
     ): LaunchResult {
-        if (!settings.isKeptOnFailure) tools.stopper.stop(running.started)
+        stopUnlessKept(running, settings)
         val message = LaunchPrinter.timedOut(timedOut, failureContext(running, settings), aftermathOf(settings))
         return LaunchResult.Failed(CommandFailure(ExitCode.CHECK_FAILED, message))
+    }
+
+    private fun stopUnlessKept(
+        running: RunningLaunch,
+        settings: LaunchSettings,
+    ) {
+        if (!settings.isKeptOnFailure) tools.stopper.stop(running.started)
     }
 }
 
