@@ -37,6 +37,7 @@ private const val READY_LINE = "cdb-sample: ready"
 private val windowSize = DpSize(600.dp, 400.dp)
 private val iconPainter = ColorPainter(Color.DarkGray)
 private val waitTargetsOffset = 300.dp
+private val scrollingListOffset = 450.dp
 
 fun runSampleUi() {
     val isHidden = System.getProperty(HIDDEN_PROPERTY).toBoolean()
@@ -76,6 +77,7 @@ private fun SampleContent(onOpenDialog: () -> Unit) {
             }
         }
         WaitTargets(onOpenDialog, Modifier.offset(waitTargetsOffset, 0.dp))
+        ScrollingList(Modifier.offset(scrollingListOffset, 0.dp))
         RedSquare()
     }
 }
