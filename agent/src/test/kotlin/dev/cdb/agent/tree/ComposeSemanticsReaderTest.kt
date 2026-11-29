@@ -4,6 +4,7 @@ import androidx.compose.ui.platform.a11y.ComposeAccessible
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import androidx.compose.ui.platform.ComposeAccessible as OldPackageComposeAccessible
 
 class ComposeSemanticsReaderTest {
     @Test
@@ -23,5 +24,14 @@ class ComposeSemanticsReaderTest {
 
         assertEquals(NodeSemantics.Unreadable, semantics)
         assertFalse(reader.canReadTags)
+    }
+
+    @Test
+    fun `reads a node from compose's old package as unreadable when the compose api has changed`() {
+        val reader = ComposeSemanticsReader()
+
+        val semantics = reader.read(OldPackageComposeAccessible())
+
+        assertEquals(NodeSemantics.Unreadable, semantics)
     }
 }

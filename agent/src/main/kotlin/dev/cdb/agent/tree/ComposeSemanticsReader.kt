@@ -3,7 +3,11 @@ package dev.cdb.agent.tree
 import java.lang.reflect.Method
 import javax.accessibility.Accessible
 
-private const val COMPOSE_ACCESSIBLE_CLASS = "androidx.compose.ui.platform.a11y.ComposeAccessible"
+private val composeAccessibleClasses =
+    setOf(
+        "androidx.compose.ui.platform.a11y.ComposeAccessible",
+        "androidx.compose.ui.platform.ComposeAccessible",
+    )
 private const val SEMANTICS_PROPERTIES_CLASS = "androidx.compose.ui.semantics.SemanticsProperties"
 private const val SEMANTICS_CONFIGURATION_CLASS = "androidx.compose.ui.semantics.SemanticsConfiguration"
 private const val SEMANTICS_PROPERTY_KEY_CLASS = "androidx.compose.ui.semantics.SemanticsPropertyKey"
@@ -25,7 +29,7 @@ internal class ComposeSemanticsReader : SemanticsReader {
         get() = lookup is SemanticsLookup.Resolved
 
     override fun read(accessible: Accessible): NodeSemantics {
-        if (accessible.javaClass.name != COMPOSE_ACCESSIBLE_CLASS) return NodeSemantics.NotCompose
+        if (accessible.javaClass.name !in composeAccessibleClasses) return NodeSemantics.NotCompose
         val members = membersFor(accessible.javaClass) ?: return NodeSemantics.Unreadable
         return ComposeSemantics.read(members, accessible) ?: NodeSemantics.Unreadable
     }
@@ -68,11 +72,12 @@ private class SemanticsKeys(
     val text: Any,
 )
 
-// Compose internal API: androidx.compose.ui.platform.a11y.ComposeAccessible is Kotlin-internal, so it is reached by
-// reflection: ComposeAccessible.getSemanticsNode() and SemanticsNode.getConfig(), then SemanticsConfiguration.contains
-// and get with the public SemanticsProperties.TestTag, ContentDescription and Text keys. ComposeAccessible's own
-// getSemanticsConfig() returns the same merged configuration but is private before 1.11, while getSemanticsNode() and
-// getConfig() are public on every version. Checked against Compose Desktop 1.6.11 and 1.12.2.
+// Compose internal API: ComposeAccessible is Kotlin-internal, in androidx.compose.ui.platform.a11y from 1.6 and in
+// androidx.compose.ui.platform before, so it is reached by reflection: ComposeAccessible.getSemanticsNode() and
+// SemanticsNode.getConfig(), then SemanticsConfiguration.contains and get with the public SemanticsProperties.TestTag,
+// ContentDescription and Text keys. ComposeAccessible's own getSemanticsConfig() returns the same merged configuration
+// but is private before 1.11, while getSemanticsNode() and getConfig() are public on every version. Checked against
+// Compose Desktop 1.5.12, 1.6.11 and 1.12.2.
 // Reflection by name also keeps the agent's relocated Kotlin types out of every call. Any exception or LinkageError
 // means "unreadable", never an error in the tree walk.
 private object ComposeSemantics {
