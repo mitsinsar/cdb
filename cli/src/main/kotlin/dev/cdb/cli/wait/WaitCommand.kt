@@ -81,7 +81,8 @@ internal class WaitCommand(
         work: () -> RunOutcome,
     ): RunOutcome {
         if (isQuiet || !environment.isStderrTerminal) return work()
-        val progress = WaitProgress({ elapsedMs -> progressLine(wait, elapsedMs) }, environment.clock, ::writeProgress)
+        val line = { elapsedMs: Long -> progressLine(wait, elapsedMs) }
+        val progress = WaitProgress(line, ::writeProgress, SystemProgressHost(environment.clock))
         return progress.showWhile(work)
     }
 
