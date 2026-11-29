@@ -13,6 +13,6 @@ internal object WaitRefusalText {
         "${names.gone} waits until no element matches at all, so it takes no ${names.selector.index}."
 
     fun idleTakesNoSelector(names: ConditionNames): String =
-        "${names.idle} waits for the whole app, so it takes no text, " +
+        "${names.idle} waits for the whole app, so it takes none of ${names.selector.text}, " +
             "${names.selector.tag}, ${names.selector.contains} or ${names.selector.index}."
 }
