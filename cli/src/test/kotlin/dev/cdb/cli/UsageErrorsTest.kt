@@ -20,6 +20,14 @@ class UsageErrorsTest {
     }
 
     @Test
+    fun `shows the command's usage when several usage errors occur`() {
+        val result = run(listOf("tap", "--bogus", "Settings", "extra"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.startsWith("Usage: cdb tap"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `exits two when an option has no value`() {
         val result = run(listOf("dump", "-w"))
 
