@@ -1,0 +1,31 @@
+package dev.cdb.agent.tree
+
+import java.lang.reflect.Method
+
+internal class SemanticsMembers(
+    val configReading: ConfigReading,
+    val configAccess: ConfigAccess,
+    val keys: SemanticsKeys,
+)
+
+internal sealed interface ConfigReading {
+    class Cached(
+        val readConfig: Method,
+    ) : ConfigReading
+
+    class ThroughNode(
+        val readNode: Method,
+        val readConfig: Method,
+    ) : ConfigReading
+}
+
+internal class ConfigAccess(
+    val containsKey: Method,
+    val readValue: Method,
+)
+
+internal class SemanticsKeys(
+    val testTag: Any,
+    val contentDescription: Any,
+    val text: Any,
+)
