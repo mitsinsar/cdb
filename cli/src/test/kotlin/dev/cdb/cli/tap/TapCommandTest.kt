@@ -11,6 +11,7 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
@@ -165,7 +166,7 @@ class TapCommandTest {
         val result = run(listOf("tap", "--tag", "settings", "--contains")) { answered(CommandResult.Tapped(settings)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(TapText.CONTAINS_NEEDS_TEXT), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(SelectorText.CONTAINS_NEEDS_TEXT), "Stderr: ${result.stderr}")
     }
 
     @Test

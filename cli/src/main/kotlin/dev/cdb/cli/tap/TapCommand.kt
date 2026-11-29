@@ -11,6 +11,8 @@ import com.github.ajalt.clikt.parameters.types.restrictTo
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.TapText
+import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
@@ -21,7 +23,7 @@ internal class TapCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = "tap") {
     private val text by argument(help = TapText.TEXT_HELP).optional()
-    private val isSubstringMatch by option("--contains", help = TapText.CONTAINS_OPTION_HELP).flag()
+    private val isSubstringMatch by option("--contains", help = SelectorText.CONTAINS_OPTION_HELP).flag()
     private val tag by option("--tag", help = TapText.TAG_OPTION_HELP)
     private val point by tapPointOption()
     private val index by option("--index", help = TapText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
@@ -55,7 +57,7 @@ internal class TapCommand(
 
     private fun usageProblemOf(targets: List<TapTarget>): String? {
         val target = targets.singleOrNull() ?: return TapText.NEEDS_ONE_TARGET
-        if (isSubstringMatch && target !is TapTarget.ByText) return TapText.CONTAINS_NEEDS_TEXT
+        if (isSubstringMatch && target !is TapTarget.ByText) return SelectorText.CONTAINS_NEEDS_TEXT
         if (index != null && target is TapTarget.At) return TapText.INDEX_NEEDS_AN_ELEMENT
         return null
     }

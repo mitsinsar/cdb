@@ -1,4 +1,4 @@
-package dev.cdb.cli.tap
+package dev.cdb.cli.selector
 
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch

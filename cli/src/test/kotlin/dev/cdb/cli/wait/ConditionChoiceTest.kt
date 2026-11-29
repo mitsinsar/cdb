@@ -1,8 +1,8 @@
 package dev.cdb.cli.wait
 
-import dev.cdb.cli.TapText
 import dev.cdb.cli.WaitText
-import dev.cdb.cli.tap.ElementSelector
+import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.selector.SelectorText
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WaitCondition
@@ -35,7 +35,7 @@ class ConditionChoiceTest {
 
         val choice = chooseCondition(ConditionFlags(selector, isGone = false, isChanges = false, isIdle = false))
 
-        assertEquals(ConditionChoice.Invalid(TapText.CONTAINS_NEEDS_TEXT), choice)
+        assertEquals(ConditionChoice.Invalid(SelectorText.CONTAINS_NEEDS_TEXT), choice)
     }
 
     @Test

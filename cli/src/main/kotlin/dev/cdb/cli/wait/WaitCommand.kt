@@ -14,10 +14,10 @@ import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunOutcome
-import dev.cdb.cli.TapText
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.duration.durationOption
-import dev.cdb.cli.tap.ElementSelector
+import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WaitCondition
@@ -38,7 +38,7 @@ internal class WaitCommand(
     private val environment: WaitEnvironment,
 ) : AppCommand(name = "wait") {
     private val text by argument(help = WaitText.TEXT_HELP).optional()
-    private val isSubstringMatch by option("--contains", help = TapText.CONTAINS_OPTION_HELP).flag()
+    private val isSubstringMatch by option("--contains", help = SelectorText.CONTAINS_OPTION_HELP).flag()
     private val tag by option("--tag", help = WaitText.TAG_OPTION_HELP)
     private val index by option("--index", help = WaitText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
     private val isGone by option("--gone", help = WaitText.GONE_OPTION_HELP).flag()
