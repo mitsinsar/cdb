@@ -12,7 +12,6 @@ import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 private const val CHECK_FAILED_EXIT_CODE = 1
@@ -26,6 +25,8 @@ private const val SAMPLE_JAR_NAME_PREFIX = "sample-app-"
 private const val LOG_FILE_FIELD = "\"logFile\":\""
 private const val ATTACHED_WAIT_MS = 60_000L
 private const val CLI_MAIN_CLASS = "dev.cdb.cli.MainKt"
+private const val CDB_OUTPUT_FILE = "cdb.out"
+private const val LAUNCHED_LINE_START = "Launched "
 private const val CDB_EXIT_TIMEOUT_MS = 30_000L
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 private const val NEVER_SHOWN_UI_PROPERTY = "-Dcdb.sample.uiDelayMs=60000"
@@ -42,7 +43,6 @@ public class ExitAfterTrigger {
         while (!java.nio.file.Files.exists(trigger)) {
             Thread.sleep(20);
         }
-        Thread.sleep(2000);
         System.exit(7);
     }
 }
@@ -221,29 +221,32 @@ class CliLaunchTest {
     ) {
         val source = Files.writeString(cdbHome.resolve("ExitAfterTrigger.java"), EXIT_AFTER_TRIGGER_SOURCE)
         val trigger = cdbHome.resolve("exit-now")
+        val app = listOf("--", java, source.toString(), trigger.toString())
+        val arguments = listOf("launch", "--agent", agentJar, "--attach", "--until", "agent") + app
 
-        val launched =
-            withLaunchCleanup(cdbHome) {
-                val attached =
-                    CompletableFuture.supplyAsync {
-                        launch(
-                            cdbHome,
-                            listOf("--attach", "--until", "agent", "--", java, source.toString(), trigger.toString()),
-                        )
-                    }
-                awaitCondition(STARTUP_TIMEOUT_MS) { liveApps(cdbHome).isNotEmpty() }
-                Files.createFile(trigger)
-                attached.get(ATTACHED_WAIT_MS, TimeUnit.MILLISECONDS)
-            }
+        withLaunchCleanup(cdbHome) {
+            val cdb = startCdbProcess(cdbHome, arguments)
+            val hasReportedReady =
+                awaitCondition(STARTUP_TIMEOUT_MS) { cdbOutput(cdbHome).contains(LAUNCHED_LINE_START) }
+            Files.createFile(trigger)
+            val hasCdbExited = cdb.waitFor(ATTACHED_WAIT_MS, TimeUnit.MILLISECONDS)
 
-        assertEquals(ATTACHED_APP_EXIT_CODE, launched.statusCode, "Stderr: ${launched.stderr}")
-        assertTrue(launched.stderr.startsWith("Launched "), "Stderr: ${launched.stderr}")
+            assertTrue(hasReportedReady, "cdb never reported the app ready. Output: ${cdbOutput(cdbHome)}")
+            assertTrue(hasCdbExited, "cdb did not exit after the app did")
+            assertEquals(ATTACHED_APP_EXIT_CODE, cdb.exitValue(), "Output: ${cdbOutput(cdbHome)}")
+        }
     }
 
     private fun launch(
         cdbHome: Path,
         arguments: List<String>,
     ): CliktCommandTestResult = runCli(cdbHome, listOf("launch", "--agent", agentJar) + arguments)
+
+    private fun cdbOutput(cdbHome: Path): String {
+        val output = cdbHome.resolve(CDB_OUTPUT_FILE)
+        if (!Files.exists(output)) return ""
+        return Files.readString(output)
+    }
 
     private fun startCdbProcess(
         cdbHome: Path,
@@ -253,7 +256,7 @@ class CliLaunchTest {
         val builder =
             ProcessBuilder(
                 command,
-            ).redirectErrorStream(true).redirectOutput(cdbHome.resolve("cdb.out").toFile())
+            ).redirectErrorStream(true).redirectOutput(cdbHome.resolve(CDB_OUTPUT_FILE).toFile())
         builder.environment()["CDB_HOME"] = cdbHome.toString()
         return builder.start()
     }
