@@ -6,18 +6,18 @@ import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.RequestCodec
 import dev.cdb.protocol.request.RequestEnvelope
+import dev.cdb.protocol.request.wireName
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.response.Response.Outcome
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
-import kotlin.reflect.KClass
 
 internal const val UNKNOWN_REQUEST_ID = 0L
 
 internal class RequestDispatcher(
     private val token: String,
-    private val handlers: Map<KClass<out Command>, CommandHandler>,
+    private val handlers: Map<String, CommandHandler>,
 ) {
     fun dispatch(line: String): Response =
         when (val envelope = RequestCodec.decodeEnvelope(line)) {
@@ -45,7 +45,7 @@ internal class RequestDispatcher(
     }
 
     private fun handle(command: Command): Outcome {
-        val handler = handlers[command::class] ?: return badRequest(unsupportedMessage(command))
+        val handler = handlers[command.wireName] ?: return badRequest(unsupportedMessage(command))
         return runCatching { handler.handle(command) }
             .getOrElse { error -> Outcome.Failure(internalErrorOf(error)) }
     }

@@ -27,11 +27,13 @@ import dev.cdb.agent.tree.ComposeSemanticsReader
 import dev.cdb.agent.tree.DumpCommand
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
-import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.COMMAND_DUMP
+import dev.cdb.protocol.request.COMMAND_INFO
+import dev.cdb.protocol.request.COMMAND_SCREENSHOT
+import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.response.CaptureMethod
 import java.awt.Toolkit
 import java.time.Instant
-import kotlin.reflect.KClass
 
 internal object AgentStarter {
     fun start(readConfig: () -> AgentConfig) {
@@ -53,27 +55,27 @@ internal object AgentStarter {
             .getOrThrow()
     }
 
-    private fun commandHandlers(config: AgentConfig): Map<KClass<out Command>, CommandHandler> {
+    private fun commandHandlers(config: AgentConfig): Map<String, CommandHandler> {
         val gate = UiStartGate(AwtEventQueueThreadCheck)
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
         val windowHandlers = windowCommandHandlers(gate, edtRunner)
-        val commands = wireNamesOf(listOf(Command.Info::class) + windowHandlers.keys)
+        val commands = listOf(COMMAND_INFO) + windowHandlers.keys
         val infoHandler =
             gate.guard(infoBeforeUiStart(config.agentVersion, commands)) {
                 InfoCommand(config.agentVersion, commands, edtRunner)
             }
-        return mapOf(Command.Info::class to infoHandler) + windowHandlers
+        return mapOf(COMMAND_INFO to infoHandler) + windowHandlers
     }
 
     private fun windowCommandHandlers(
         gate: UiStartGate,
         edtRunner: EdtRunner,
-    ): Map<KClass<out Command>, CommandHandler> {
+    ): Map<String, CommandHandler> {
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
         return mapOf(
-            Command.Dump::class to
+            COMMAND_DUMP to
                 gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value) },
-            Command.Tap::class to
+            COMMAND_TAP to
                 gate.guard(noWindowBeforeUiStart) {
                     TapCommand(
                         edtRunner,
@@ -81,7 +83,7 @@ internal object AgentStarter {
                         ClickSender { Toolkit.getDefaultToolkit().systemEventQueue },
                     )
                 },
-            Command.Screenshot::class to
+            COMMAND_SCREENSHOT to
                 gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
         )
     }

@@ -1,6 +1,7 @@
 package dev.cdb.agent.server
 
 import dev.cdb.protocol.ProtocolVersion
+import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.Request
 import dev.cdb.protocol.request.RequestCodec
@@ -15,7 +16,7 @@ import org.junit.jupiter.api.Test
 class RequestDispatcherTest {
     private val token = "right-token"
     private val infoResult = Outcome.Success(CommandResult.InfoResult(agentVersion = "test", windowCount = 0))
-    private val dispatcher = RequestDispatcher(token, mapOf(Command.Info::class to CommandHandler { infoResult }))
+    private val dispatcher = RequestDispatcher(token, mapOf(COMMAND_INFO to CommandHandler { infoResult }))
 
     @Test
     fun `answers with the handler outcome when the request is valid`() {
@@ -70,7 +71,7 @@ class RequestDispatcherTest {
 
     @Test
     fun `returns internal error when a handler throws`() {
-        val failingDispatcher = RequestDispatcher(token, mapOf(Command.Info::class to throwingThenAnswering()))
+        val failingDispatcher = RequestDispatcher(token, mapOf(COMMAND_INFO to throwingThenAnswering()))
 
         val failed = failingDispatcher.dispatch(infoLine(id = 4))
         val next = failingDispatcher.dispatch(infoLine(id = 5))
