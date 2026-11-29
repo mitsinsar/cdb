@@ -52,7 +52,7 @@ private fun launchOptions(
     val env = flags.env.toMap()
     val appVariables = context.variables + env - flags.unsetEnv.toSet()
     return LaunchOptions(
-        java = flags.java ?: defaultJava(context.variables),
+        java = flags.java ?: defaultJava(appVariables),
         jvmArgs = flags.jvmArgs,
         env = env,
         unsetEnv = flags.unsetEnv,

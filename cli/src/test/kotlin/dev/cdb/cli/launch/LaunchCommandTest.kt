@@ -151,6 +151,19 @@ class LaunchCommandTest {
         assertEquals(emptyList<Path>(), Files.list(home.resolve("logs")).use { logs -> logs.toList() })
     }
 
+    @Test
+    fun `runs java from the java home given with env`() {
+        val javaHome = home.resolve("no-such-jdk")
+
+        val result = run(listOf("launch", "--env", "JAVA_HOME=$javaHome", "--jar", "app.jar"))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertTrue(
+            result.stderr.contains(javaHome.resolve("bin").resolve("java").toString()),
+            "Stderr: ${result.stderr}",
+        )
+    }
+
     private fun runWithUnreadableApps(arguments: List<String>): CliktCommandTestResult {
         val apps = Files.createDirectories(PortFileLocation.appsDirectory(home))
         Files.setPosixFilePermissions(apps, emptySet())
