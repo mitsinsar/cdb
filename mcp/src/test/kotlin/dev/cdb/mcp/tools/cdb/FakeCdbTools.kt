@@ -8,7 +8,7 @@ import dev.cdb.protocol.json.parseJson
 import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
 
-private val describedParameters =
+val describedParameters =
     listOf(
         "app",
         "window",
@@ -52,11 +52,12 @@ val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("k
 
 class FakeCdbTools(
     private val answer: ToolAnswer = defaultAnswer,
+    private val parameterNames: List<String> = describedParameters,
 ) : CdbTools {
     val requests = mutableListOf<Any>()
 
     override fun describe(tool: String): ToolTexts =
-        ToolTexts("Describes $tool.", describedParameters.associateWith { parameter -> "$tool $parameter." })
+        ToolTexts("Describes $tool.", parameterNames.associateWith { parameter -> "$tool $parameter." })
 
     override fun parseKeySpec(spec: String): KeySpecResult =
         when (spec) {
