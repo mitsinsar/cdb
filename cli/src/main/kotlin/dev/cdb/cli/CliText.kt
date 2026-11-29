@@ -7,7 +7,14 @@ internal object CliText {
     const val DEVICES_HELP = "List running apps that have the cdb agent."
     const val DEVICES_EXAMPLE = "Example: cdb devices"
     const val DUMP_HELP = "Print the UI tree of the app's windows."
-    const val DUMP_EXAMPLE = "Example: cdb dump -w \"Settings\""
+    const val DUMP_EXAMPLE = "Example: cdb dump --compact --filter Settings --max-depth 4"
+    const val COMPACT_OPTION_HELP = "Print a short tree for reading: named nodes only, one per line."
+    const val FILTER_OPTION_HELP =
+        "Keep only nodes whose name, test tag or value contains this text (any case), and their ancestors."
+    const val MAX_DEPTH_OPTION_HELP = "With --compact, cut nodes deeper than this, counting the window root as 1."
+    const val COMPACT_WITH_JSON = "--compact prints text, so it cannot be combined with --json."
+    const val MAX_DEPTH_NEEDS_COMPACT = "--max-depth applies to the compact tree: use --compact."
+    const val FILTER_NEEDS_COMPACT_OR_JSON = "--filter applies to the compact tree or to JSON: use --compact or --json."
     const val WINDOW_OPTION_HELP =
         "Window to act on, by title or by index. A number is an index. All windows by default."
     const val CONNECTION_CLOSED = "the agent closed the connection"
@@ -16,6 +23,8 @@ internal object CliText {
         "Warning: the tree was too large or the app too busy to read it all in time, so this dump is partial. " +
             "Select one window with -w, or retry."
     private const val PICK_AN_APP = "Pick one with -a <name or pid>."
+
+    fun noNodeMatches(filter: String): String = "No element contains \"$filter\" in its name, test tag or value."
 
     fun unresponsiveApp(
         name: String,

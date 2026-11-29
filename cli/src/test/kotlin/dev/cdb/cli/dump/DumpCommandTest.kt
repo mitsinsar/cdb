@@ -8,6 +8,7 @@ import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.request.Command
@@ -19,6 +20,7 @@ import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -149,13 +151,73 @@ class DumpCommandTest {
         assertEquals(AgentErrorText.unexpectedResult("Notes (pid 101)") + "\n", result.stderr)
     }
 
+    @Test
+    fun `prints the compact tree when compact is asked`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump", "--compact", "--max-depth", "1")) { answered(tree) }
+
+        assertEquals(printCompactTree(tree, CompactOptions(maxDepth = 1)) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `prints the filtered tree as json when filter and json are asked`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump", "--json", "--filter", "nothing here")) { answered(tree) }
+
+        assertEquals(CommandResultCodec.encode(filterTree(tree, "nothing here")) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `says on stderr that nothing matches the filter`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump", "--compact", "--filter", "nothing here")) { answered(tree) }
+
+        assertEquals(0, result.statusCode)
+        assertEquals(CliText.noNodeMatches("nothing here") + "\n", result.stderr)
+    }
+
+    @Test
+    fun `exits two when filter is given without compact or json`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump", "--filter", "Save")) { answered(tree) }
+
+        assertEquals(2, result.statusCode)
+        assertTrue(result.stderr.contains(CliText.FILTER_NEEDS_COMPACT_OR_JSON))
+    }
+
+    @Test
+    fun `exits two when max depth is given without compact`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump", "--json", "--max-depth", "2")) { answered(tree) }
+
+        assertEquals(2, result.statusCode)
+        assertTrue(result.stderr.contains(CliText.MAX_DEPTH_NEEDS_COMPACT))
+    }
+
+    @Test
+    fun `exits two when compact is combined with json`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump", "--compact", "--json")) { answered(tree) }
+
+        assertEquals(2, result.statusCode)
+        assertTrue(result.stderr.contains(CliText.COMPACT_WITH_JSON))
+    }
+
     private fun run(
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ) = CdbCommand()
         .subcommands(
             DumpCommand(CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }),
-        ).test(arguments)
+        ).let { command ->
+            command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+        }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 }
