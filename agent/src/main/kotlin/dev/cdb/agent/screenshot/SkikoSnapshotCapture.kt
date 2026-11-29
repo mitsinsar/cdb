@@ -13,19 +13,24 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 internal class SkikoSnapshotCapture : WindowCapture {
-    override fun capture(window: Window): BufferedImage? =
-        try {
-            SkiaLayerSnapshot.capture(window)
-        } catch (ignoredMissingSkiko: LinkageError) {
-            null
-        }
+    override fun capture(window: Window): BufferedImage? = nullOnSkikoFailure { SkiaLayerSnapshot.capture(window) }
 }
+
+internal inline fun <T> nullOnSkikoFailure(snapshot: () -> T?): T? =
+    try {
+        snapshot()
+    } catch (ignoredFailedSnapshot: Exception) {
+        null
+    } catch (ignoredMissingSkiko: LinkageError) {
+        null
+    }
 
 // Skiko API: SkiaLayer.screenshot() and Bitmap.readPixels(ImageInfo, Int, Int, Int), checked against Skiko 0.144.6
 // (Compose Desktop 1.11.0) and 0.150.2 (Compose Desktop 1.12.2). Only members whose JVM signatures use JDK and
 // Skiko types are called, because the agent's relocated Kotlin types would not match Skiko's. Every Skiko reference
-// stays in this object, so a missing Skiko fails inside the LinkageError catch and not when the agent's own classes
-// load. BGRA_8888 bytes read little-endian are ARGB ints.
+// stays in this object, so a missing Skiko fails inside nullOnSkikoFailure and not when the agent's own classes
+// load, and an exception thrown by Skiko leads to the next capture method. BGRA_8888 bytes read little-endian are
+// ARGB ints.
 private object SkiaLayerSnapshot {
     fun capture(window: Window): BufferedImage? {
         val layer = findSkiaLayer(window) ?: return null
