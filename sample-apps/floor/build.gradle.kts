@@ -19,3 +19,8 @@ application {
     mainClass.set("dev.cdb.sample.SampleAppKt")
     applicationName = "sample-app"
 }
+
+tasks.jar {
+    val runtimeJarNames = configurations.runtimeClasspath.map { classpath -> classpath.joinToString(" ") { jar -> jar.name } }
+    manifest.attributes("Main-Class" to application.mainClass, "Class-Path" to runtimeJarNames)
+}
