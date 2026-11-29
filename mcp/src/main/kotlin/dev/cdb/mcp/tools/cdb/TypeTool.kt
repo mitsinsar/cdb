@@ -20,20 +20,17 @@ internal fun typeTool(tools: CdbTools): CdbTool<TypeRequest> = CdbTool(typeSchem
 
 private fun readTypeRequest(arguments: ToolArguments): ArgumentRead<TypeRequest> {
     val request =
-        TypeRequest(
-            app = arguments.app(),
-            window = arguments.window(),
-            text = arguments.requiredString(ParameterName.TEXT),
-            into = arguments.string(ParameterName.INTO),
-            intoTag = arguments.string(ParameterName.INTO_TAG),
-            contains = arguments.contains(),
-            index = arguments.index(),
-            clear = arguments.flag(ParameterName.CLEAR),
-        )
-    return arguments.requestOf(request, ::typeProblem)
+        arguments.requiredNonEmptyString(ParameterName.TEXT).map { text ->
+            TypeRequest(
+                app = arguments.app(),
+                window = arguments.window(),
+                text = text,
+                into = arguments.string(ParameterName.INTO),
+                intoTag = arguments.string(ParameterName.INTO_TAG),
+                contains = arguments.contains(),
+                index = arguments.index(),
+                clear = arguments.flag(ParameterName.CLEAR),
+            )
+        }
+    return arguments.checked(request)
 }
-
-private fun typeProblem(request: TypeRequest): String? =
-    ArgumentText.empty(ParameterName.TEXT).takeIf {
-        request.text.isEmpty()
-    }

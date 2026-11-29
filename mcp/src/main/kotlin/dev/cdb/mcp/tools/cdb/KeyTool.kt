@@ -23,35 +23,37 @@ private fun readKeyRequest(
     parseKeySpec: (String) -> KeySpecResult,
 ): ArgumentRead<KeyRequest> {
     val request =
-        KeyRequest(
-            app = arguments.app(),
-            window = arguments.window(),
-            keys = readKeys(arguments, parseKeySpec),
-            on = arguments.string(ParameterName.ON),
-            onTag = arguments.string(ParameterName.ON_TAG),
-            contains = arguments.contains(),
-            index = arguments.index(),
-        )
-    return arguments.requestOf(request, ::keyProblem)
+        readKeys(arguments, parseKeySpec).map { keys ->
+            KeyRequest(
+                app = arguments.app(),
+                window = arguments.window(),
+                keys = keys,
+                on = arguments.string(ParameterName.ON),
+                onTag = arguments.string(ParameterName.ON_TAG),
+                contains = arguments.contains(),
+                index = arguments.index(),
+            )
+        }
+    return arguments.checked(request)
 }
 
 private fun readKeys(
     arguments: ToolArguments,
     parseKeySpec: (String) -> KeySpecResult,
-): List<RequestedKey> {
-    val specs = arguments.requiredStringList(ParameterName.KEYS)
-    return specs.mapIndexedNotNull { position, spec ->
-        when (val parsed = parseKeySpec(spec)) {
-            is KeySpecResult.Parsed -> {
-                RequestedKey(spec, parsed.keyPress)
-            }
-
-            is KeySpecResult.Invalid -> {
-                arguments.reject(ArgumentText.invalidKey(position, parsed.reason))
-                null
-            }
+): ArgumentRead<List<RequestedKey>> =
+    arguments
+        .requiredStringList(ParameterName.KEYS)
+        .refusedWhen(ArgumentText.NO_KEYS) { specs -> specs.isEmpty() }
+        .flatMap { specs ->
+            allRead(specs.mapIndexed { position, spec -> requestedKey(position, spec, parseKeySpec(spec)) })
         }
-    }
-}
 
-private fun keyProblem(request: KeyRequest): String? = ArgumentText.NO_KEYS.takeIf { request.keys.isEmpty() }
+private fun requestedKey(
+    position: Int,
+    spec: String,
+    parsed: KeySpecResult,
+): ArgumentRead<RequestedKey> =
+    when (parsed) {
+        is KeySpecResult.Parsed -> ArgumentRead.Read(RequestedKey(spec, parsed.keyPress))
+        is KeySpecResult.Invalid -> ArgumentRead.Invalid(ArgumentText.invalidKey(position, parsed.reason))
+    }

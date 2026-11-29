@@ -45,24 +45,33 @@ internal class ToolArguments(
         name: String,
         expected: String,
         convert: (JsonValue) -> T?,
-    ): T? {
-        val value = arguments.fields[name]?.takeUnless { field -> field == JsonNull } ?: return null
-        return convert(value) ?: null.also { reject(ArgumentText.mustBe(name, expected)) }
+    ): T? =
+        when (val looked = lookUp(name, expected, convert)) {
+            is ArgumentRead.Read -> looked.value
+            is ArgumentRead.Invalid -> null.also { record(looked.message) }
+        }
+
+    fun <T> lookUp(
+        name: String,
+        expected: String,
+        convert: (JsonValue) -> T?,
+    ): ArgumentRead<T?> {
+        val value = arguments.fields[name]?.takeUnless { field -> field == JsonNull } ?: return ArgumentRead.Read(null)
+        val converted = convert(value) ?: return ArgumentRead.Invalid(ArgumentText.mustBe(name, expected))
+        return ArgumentRead.Read(converted)
     }
 
-    fun reject(problem: String) {
+    fun <T> checked(read: ArgumentRead<T>): ArgumentRead<T> {
+        val problem = firstProblem ?: return read
+        return ArgumentRead.Invalid(problem)
+    }
+
+    private fun record(problem: String) {
         if (firstProblem == null) firstProblem = problem
     }
-
-    fun <T> requestOf(
-        request: T,
-        ruleProblem: (T) -> String? = { _ -> null },
-    ): ArgumentRead<T> {
-        val problem = firstProblem ?: ruleProblem(request)
-        if (problem != null) return ArgumentRead.Invalid(problem)
-        return ArgumentRead.Read(request)
-    }
 }
+
+internal fun <T> ToolArguments.requestOf(request: T): ArgumentRead<T> = checked(ArgumentRead.Read(request))
 
 internal fun asString(value: JsonValue): String? = (value as? JsonString)?.value
 
@@ -74,7 +83,7 @@ internal fun asWholeNumber(value: JsonValue): Long? {
 
 private fun asBoolean(value: JsonValue): Boolean? = (value as? JsonBoolean)?.value
 
-private fun asStrings(value: JsonValue): List<String>? {
+internal fun asStrings(value: JsonValue): List<String>? {
     val items = (value as? JsonArray)?.items ?: return null
     val strings = items.mapNotNull(::asString)
     return strings.takeIf { strings.size == items.size }
