@@ -1,5 +1,6 @@
 package dev.cdb.cli.wait
 
+import dev.cdb.cli.onShutdown
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -22,20 +23,7 @@ internal class SystemProgressHost(
         }
     }
 
-    override fun onInterrupt(action: () -> Unit): AutoCloseable {
-        val hook = Thread(action, INTERRUPT_THREAD_NAME)
-        Runtime.getRuntime().addShutdownHook(hook)
-        return AutoCloseable { removeUnlessShuttingDown(hook) }
-    }
-}
-
-// Removing a hook while the JVM is already shutting down throws; the hook is then running and cleans up itself.
-private fun removeUnlessShuttingDown(hook: Thread) {
-    try {
-        Runtime.getRuntime().removeShutdownHook(hook)
-    } catch (ignoredShuttingDown: IllegalStateException) {
-        return
-    }
+    override fun onInterrupt(action: () -> Unit): AutoCloseable = onShutdown(INTERRUPT_THREAD_NAME, action)
 }
 
 private fun daemonThread(task: Runnable): Thread = Thread(task, THREAD_NAME).apply { isDaemon = true }
