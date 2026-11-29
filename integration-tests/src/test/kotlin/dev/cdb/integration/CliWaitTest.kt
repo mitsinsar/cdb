@@ -10,6 +10,7 @@ import java.nio.file.Path
 
 private const val NO_APP_EXIT_CODE = 3
 private const val LONG_WAIT = "60s"
+private const val MID_WAIT_DROP = "the agent closed the connection"
 
 class CliWaitTest {
     @ParameterizedTest
@@ -42,7 +43,8 @@ class CliWaitTest {
             }
 
         assertEquals(NO_APP_EXIT_CODE, result.statusCode, "Stderr: ${result.stderr}")
-        assertTrue(result.stderr.contains("(pid "), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.startsWith("Could not reach "), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(": $MID_WAIT_DROP"), "Stderr: ${result.stderr}")
     }
 
     private fun withReadyApp(
