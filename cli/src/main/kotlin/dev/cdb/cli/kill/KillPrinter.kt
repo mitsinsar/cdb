@@ -41,6 +41,7 @@ private fun refusalOf(checked: CheckedApp): String? =
     when (checked) {
         is CheckedApp.Verified -> null
         is CheckedApp.Stale -> KillText.staleApp(labelOf(checked.portFile), checked.portFile.pid)
+        is CheckedApp.Gone -> KillText.noProcess(labelOf(checked.portFile), checked.portFile.pid)
         is CheckedApp.Unverifiable -> KillText.unverifiable(labelOf(checked.portFile), checked.portFile.pid)
     }
 

@@ -80,7 +80,7 @@ internal class KillCommand(
     }
 
     private fun removeStalePortFiles(checked: List<CheckedApp>) {
-        checked.filterIsInstance<CheckedApp.Stale>().forEach { stale -> directory.removeStale(stale.portFile) }
+        checked.mapNotNull(::stalePortFileOf).forEach(directory::removeStale)
     }
 
     // The forced app's shutdown hooks did not run, so its agent could not remove its own port file.
@@ -109,6 +109,13 @@ internal class KillCommand(
 private fun exitWithCode(code: ExitCode) {
     if (code != ExitCode.DONE) throw ProgramResult(code.value)
 }
+
+private fun stalePortFileOf(checked: CheckedApp): PortFile? =
+    when (checked) {
+        is CheckedApp.Stale -> checked.portFile
+        is CheckedApp.Gone -> checked.portFile
+        is CheckedApp.Verified, is CheckedApp.Unverifiable -> null
+    }
 
 private fun verifiedAppsOf(checked: List<CheckedApp>): List<VerifiedApp> =
     checked.filterIsInstance<CheckedApp.Verified>().map { verified -> verified.app }

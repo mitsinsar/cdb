@@ -76,6 +76,7 @@ class KillCommandTest {
         val result = run(listOf("kill"), findProcess = { null })
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        assertEquals(KillText.noProcess(notesLabel, notes.pid) + "\n", result.stderr)
         assertFalse(Files.exists(portFilePath(home, notes)))
     }
 

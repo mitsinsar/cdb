@@ -15,6 +15,10 @@ internal sealed interface CheckedApp {
         val portFile: PortFile,
     ) : CheckedApp
 
+    data class Gone(
+        val portFile: PortFile,
+    ) : CheckedApp
+
     data class Unverifiable(
         val portFile: PortFile,
     ) : CheckedApp
@@ -25,7 +29,7 @@ internal class IdentityCheck(
     private val askInfo: (PortFile) -> ClientResult,
 ) {
     fun check(portFile: PortFile): CheckedApp {
-        val process = findProcess(portFile.pid) ?: return CheckedApp.Stale(portFile)
+        val process = findProcess(portFile.pid) ?: return CheckedApp.Gone(portFile)
         val processStart = process.info().startInstant().orElse(null)
         return when (verifyIdentity(portFile, processStart) { isProvenByAgent(portFile) }) {
             Identity.Verified -> CheckedApp.Verified(VerifiedApp(portFile, process))

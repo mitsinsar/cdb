@@ -39,6 +39,11 @@ internal object KillText {
         "Did not stop $appLabel: the process with pid $pid is not the app that wrote its port file, " +
             "so the port file was stale. Removed it."
 
+    fun noProcess(
+        appLabel: String,
+        pid: Long,
+    ): String = "Did not stop $appLabel: no process with pid $pid is running, so its port file was stale. Removed it."
+
     fun unverifiable(
         appLabel: String,
         pid: Long,
