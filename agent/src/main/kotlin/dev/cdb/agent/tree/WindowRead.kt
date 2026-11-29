@@ -7,6 +7,7 @@ internal sealed interface WindowRead {
         val windows: List<WindowTree>,
         val hasTestTags: Boolean,
         val isComplete: Boolean,
+        val isFocusBeingAnnounced: Boolean,
     ) : WindowRead
 
     data class NoWindowMatches(

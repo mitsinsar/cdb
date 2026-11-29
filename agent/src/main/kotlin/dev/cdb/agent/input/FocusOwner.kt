@@ -4,6 +4,7 @@ import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.EdtRun
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.internalErrorOf
+import dev.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.allNodes
@@ -54,6 +55,7 @@ internal class FocusOwner(
             is TargetClick.Clicked -> onEdt { run -> receiverAfterClick(click, run) }
             is TargetClick.Refused -> FocusLookup.Refused(click.error)
             TargetClick.Abandoned -> timedOut()
+            TargetClick.FocusBeingAnnounced -> FocusLookup.Refused(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }
     }
 

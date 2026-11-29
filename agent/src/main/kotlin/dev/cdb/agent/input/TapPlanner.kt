@@ -119,6 +119,7 @@ internal class TapPlanner(
         windowRead: WindowRead.Windows,
         closest: () -> List<String>,
     ): TapPlan {
+        if (windowRead.isFocusBeingAnnounced) return TapPlan.FocusBeingAnnounced
         if (!windowRead.isComplete) return TapPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
         return TapPlan.Refused(AgentError.NotFound(closest(), MissingSubject.ELEMENT))
     }

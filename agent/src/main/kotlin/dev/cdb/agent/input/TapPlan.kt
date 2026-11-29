@@ -16,4 +16,6 @@ internal sealed interface TapPlan {
     data class Refused(
         val error: AgentError,
     ) : TapPlan
+
+    data object FocusBeingAnnounced : TapPlan
 }

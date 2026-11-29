@@ -17,6 +17,7 @@ class TreeWaitCheckerTest {
             listOf(windowOf(namedNode("Saved"))),
             hasTestTags = true,
             isComplete = true,
+            isFocusBeingAnnounced = false,
         )
     private val windowReader = FakeWindowReader(mainWindow, savedTree)
     private val clock = FakeWaitClock()
@@ -43,6 +44,15 @@ class TreeWaitCheckerTest {
 
         assertInstanceOf(WaitCheck.Read::class.java, check)
         assertEquals(listOf<WalkPolicy>(WalkPolicy.Always), windowReader.policies)
+    }
+
+    @Test
+    fun `counts a read taken while compose announces a focus change as incomplete`() {
+        windowReader.read = savedTree.copy(isFocusBeingAnnounced = true)
+
+        val check = checkerFor(appearsSaved, listOf(1L)).check()
+
+        assertEquals(false, (check as? WaitCheck.Read)?.snapshot?.isComplete)
     }
 
     @Test

@@ -2,6 +2,7 @@ package dev.cdb.agent.input
 
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.tree.FocusAnnouncementRetry
 import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.namedNode
@@ -21,6 +22,7 @@ class FocusOwnerTest {
                 listOf(windowOf(namedNode("Save"))),
                 hasTestTags = true,
                 isComplete = false,
+                isFocusBeingAnnounced = false,
             )
         val focusOwner = focusOwnerReading { _, _ -> partialRead }
 
@@ -32,10 +34,8 @@ class FocusOwnerTest {
     private fun focusOwnerReading(treeReader: TreeReader): FocusOwner {
         val targetClicker = TargetClicker(TapPlanner(treeReader), ClickSender { error("No click is expected") })
         val recompositionWait = RecompositionWait({ RecomposerRead.Unavailable }, System::nanoTime, sleepNanos = {})
-        return FocusOwner(
-            edtRunner,
-            treeReader,
-            SettledClick(EdtTargetClicker(edtRunner, targetClicker), recompositionWait),
-        )
+        val announcementRetry = FocusAnnouncementRetry(System::nanoTime, sleepNanos = {})
+        val edtTargetClicker = EdtTargetClicker(edtRunner, targetClicker, announcementRetry)
+        return FocusOwner(edtRunner, treeReader, SettledClick(edtTargetClicker, recompositionWait))
     }
 }

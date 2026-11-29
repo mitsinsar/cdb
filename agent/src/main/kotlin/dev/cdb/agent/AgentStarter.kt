@@ -37,6 +37,7 @@ import dev.cdb.agent.startup.noWindowBeforeUiStart
 import dev.cdb.agent.tree.AccessibilityTreeReader
 import dev.cdb.agent.tree.ComposeSemanticsReader
 import dev.cdb.agent.tree.DumpCommand
+import dev.cdb.agent.tree.FocusAnnouncementRetry
 import dev.cdb.agent.wait.ComposeRecomposers
 import dev.cdb.agent.wait.ComposeWindowClassLoader
 import dev.cdb.agent.wait.EdtWaitWindowReader
@@ -104,8 +105,12 @@ internal object AgentStarter {
         val recomposers = lazy { ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find) }
         val recompositionWait =
             lazy { RecompositionWait(recomposers.value, System::nanoTime, TimeUnit.NANOSECONDS::sleep) }
+        val announcementRetry = FocusAnnouncementRetry(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
         val edtTargetClicker =
-            lazy { EdtTargetClicker(edtRunner, TargetClicker(TapPlanner(treeReader.value), clickSender.value)) }
+            lazy {
+                val targetClicker = TargetClicker(TapPlanner(treeReader.value), clickSender.value)
+                EdtTargetClicker(edtRunner, targetClicker, announcementRetry)
+            }
         val focusOwner =
             lazy {
                 val settledClick = SettledClick(edtTargetClicker.value, recompositionWait.value)
@@ -113,7 +118,7 @@ internal object AgentStarter {
             }
         return mapOf(
             COMMAND_DUMP to
-                gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value) },
+                gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value, announcementRetry) },
             COMMAND_TAP to
                 gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetClicker.value) },
             COMMAND_SCREENSHOT to

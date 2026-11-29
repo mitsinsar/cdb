@@ -60,9 +60,11 @@ internal class TreeWaitChecker(
 
     private fun snapshotOf(walked: WindowCheck.Walked): WaitSnapshot =
         when (val read = walked.read) {
-            is WindowRead.Windows -> WaitSnapshot(read.windows, read.isComplete, walked.edtNanos)
+            is WindowRead.Windows -> WaitSnapshot(read.windows, isWholeTree(read), walked.edtNanos)
             is WindowRead.NoWindowMatches -> missingWindowSnapshot(walked.edtNanos)
         }
+
+    private fun isWholeTree(read: WindowRead.Windows): Boolean = read.isComplete && !read.isFocusBeingAnnounced
 
     // A window that is not open yet may still open, so only a "gone" wait can conclude from its absence.
     private fun missingWindowSnapshot(edtNanos: Long): WaitSnapshot =

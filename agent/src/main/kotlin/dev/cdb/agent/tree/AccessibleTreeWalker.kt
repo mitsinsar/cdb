@@ -22,8 +22,11 @@ internal class AccessibleTreeWalker(
     private val budget: WalkBudget,
 ) {
     private var isCutShort = false
+    private var hasSeenFocusAnnouncement = false
 
     val isComplete: Boolean get() = !isCutShort
+
+    val isFocusBeingAnnounced: Boolean get() = hasSeenFocusAnnouncement
 
     fun walk(target: WalkTarget): UiNode? = readNodeOrSkip(target.root, target, depth = 0)
 
@@ -50,6 +53,7 @@ internal class AccessibleTreeWalker(
         }
         if (budget.hasVisited(context)) return null
         budget.markVisited(context)
+        if (isAnnouncingFocus(accessible, context)) hasSeenFocusAnnouncement = true
         val role = context.accessibleRole
         val semantics = semanticsReader.read(accessible)
         return UiNode(

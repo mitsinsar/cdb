@@ -17,6 +17,8 @@ internal sealed interface TargetClick {
     ) : TargetClick
 
     data object Abandoned : TargetClick
+
+    data object FocusBeingAnnounced : TargetClick
 }
 
 internal class TargetClicker(
@@ -30,6 +32,7 @@ internal class TargetClicker(
         when (val plan = tapPlanner.planTap(tap, run.deadlineNanos)) {
             is TapPlan.Refused -> TargetClick.Refused(plan.error)
             is TapPlan.Click -> clickPlanned(plan, run)
+            TapPlan.FocusBeingAnnounced -> TargetClick.FocusBeingAnnounced
         }
 
     private fun clickPlanned(

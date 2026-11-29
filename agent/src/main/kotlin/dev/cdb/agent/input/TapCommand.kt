@@ -3,6 +3,7 @@ package dev.cdb.agent.input
 import dev.cdb.agent.edt.toOutcome
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
+import dev.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
@@ -24,5 +25,6 @@ internal class TapCommand(
             is TargetClick.Clicked -> Outcome.Success(CommandResult.Tapped(click.node))
             is TargetClick.Refused -> Outcome.Failure(click.error)
             TargetClick.Abandoned -> Outcome.Failure(AgentError.Timeout(edtTargetClicker.timeoutMessage))
+            TargetClick.FocusBeingAnnounced -> Outcome.Failure(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }
 }
