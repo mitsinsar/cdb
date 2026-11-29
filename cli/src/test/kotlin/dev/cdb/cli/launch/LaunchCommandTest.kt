@@ -126,6 +126,14 @@ class LaunchCommandTest {
     }
 
     @Test
+    fun `warns that jvms of the launch may still run when the apps folder cannot be read`() {
+        val result = runWithUnreadableApps(listOf("launch", "--", "sleep", SLEEP_SECONDS))
+
+        assertTrue(result.stderr.contains("Other JVMs of this launch may still be running"), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(home.toString()), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `keeps the app with keep on failure when the apps folder cannot be read`() {
         val result = runWithUnreadableApps(listOf("launch", "--keep-on-failure", "--", "sleep", SLEEP_SECONDS))
         val kept = sleepingChildren()

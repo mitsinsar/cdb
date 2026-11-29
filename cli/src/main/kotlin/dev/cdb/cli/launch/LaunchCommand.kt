@@ -36,7 +36,7 @@ internal class LaunchCommand(
             LaunchTools(
                 AppProcessStarter(findNohup(environment.variables, Files::isExecutable), ::warn),
                 ReadinessWatch(directory, askInfo, environment.pause),
-                LaunchStopper(directory),
+                LaunchStopper(directory, ::warn),
                 environment.clock,
             ),
             ::reportStage,

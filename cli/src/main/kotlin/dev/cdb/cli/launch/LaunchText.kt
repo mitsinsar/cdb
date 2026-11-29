@@ -62,4 +62,7 @@ internal object LaunchText {
         logFile: String,
         reason: String,
     ): String = "Could not create the log file $logFile: $reason"
+
+    fun launchedAppsUnreadable(reason: String): String =
+        "Other JVMs of this launch may still be running, because cdb could not look for them. $reason"
 }
