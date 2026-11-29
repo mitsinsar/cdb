@@ -1,0 +1,66 @@
+package dev.cdb.cli.launch
+
+internal const val JAVA_OPTIONS_VARIABLE = "JDK_JAVA_OPTIONS"
+
+internal fun buildProcess(spec: LaunchSpec): BuiltProcess {
+    val options = spec.options
+    val agentOptions = agentOptionsOf(options)
+    val environment = environmentChanges(options)
+    return when (val target = spec.target) {
+        is LaunchTarget.Jar -> BuiltProcess(jarCommand(target, options, agentOptions), environment)
+        is LaunchTarget.MainClass -> BuiltProcess(mainClassCommand(target, options, agentOptions), environment)
+        is LaunchTarget.Command -> buildCommandProcess(target, options, agentOptions)
+    }
+}
+
+private fun agentOptionsOf(options: LaunchOptions): List<String> =
+    listOfNotNull(
+        "-javaagent:${options.agentJar}",
+        "-Dcdb.launchId=${options.launchId}",
+        options.name?.let { name -> "-Dcdb.name=$name" },
+        options.dataDir?.let { dataDir -> "-Dcdb.dataDir=$dataDir" },
+    )
+
+private fun jarCommand(
+    target: LaunchTarget.Jar,
+    options: LaunchOptions,
+    agentOptions: List<String>,
+): List<String> {
+    val jvmWords = listOf(options.java) + options.jvmArgs + agentOptions
+    return jvmWords + listOf("-jar", target.path.toString()) + target.args
+}
+
+private fun mainClassCommand(
+    target: LaunchTarget.MainClass,
+    options: LaunchOptions,
+    agentOptions: List<String>,
+): List<String> {
+    val jvmWords = listOf(options.java) + options.jvmArgs + agentOptions
+    return jvmWords + listOf("-cp", target.classpath, target.main) + target.args
+}
+
+private fun buildCommandProcess(
+    target: LaunchTarget.Command,
+    options: LaunchOptions,
+    agentOptions: List<String>,
+): BuiltProcess =
+    if (injectsJavaAgent(target, options)) {
+        val words = target.words
+        BuiltProcess(words.take(1) + agentOptions + words.drop(1), environmentChanges(options))
+    } else {
+        val javaOptions = mergeJavaOptions(options.existingJavaOptions, agentOptions)
+        BuiltProcess(target.words, environmentChanges(options) + (JAVA_OPTIONS_VARIABLE to javaOptions))
+    }
+
+private fun injectsJavaAgent(
+    target: LaunchTarget.Command,
+    options: LaunchOptions,
+): Boolean =
+    when (options.inject) {
+        Inject.JAVAAGENT -> true
+        Inject.ENV -> false
+        null -> target.words.firstOrNull()?.let(::isJavaExecutable) == true
+    }
+
+private fun environmentChanges(options: LaunchOptions): Map<String, String?> =
+    options.env + options.unsetEnv.associateWith { null }
