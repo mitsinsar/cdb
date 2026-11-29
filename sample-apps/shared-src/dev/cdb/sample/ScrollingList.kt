@@ -9,6 +9,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -32,7 +33,7 @@ internal fun ScrollingList(modifier: Modifier) {
         }) {
             Text("Scroll later")
         }
-        LazyColumn(Modifier.size(listSize), state = listState) {
+        LazyColumn(Modifier.testTag("rows").size(listSize), state = listState) {
             items(ROW_COUNT) { index -> Text("Row ${index + 1}") }
         }
     }

@@ -17,7 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
-private const val SAMPLE_WINDOW_WIDTH = 600.0
+private const val SAMPLE_WINDOW_WIDTH = 900.0
 private const val SAMPLE_WINDOW_HEIGHT = 400.0
 private const val PREFILLED_PASSWORD = "hunter2"
 private const val PASSWORD_ROLE = "password text"

@@ -40,10 +40,11 @@ private const val WINDOW_TITLE = "cdb sample"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
 private const val PREFILLED_PASSWORD = "hunter2"
 private const val READY_LINE = "cdb-sample: ready"
-private val windowSize = DpSize(600.dp, 400.dp)
+private val windowSize = DpSize(900.dp, 400.dp)
 private val iconPainter = ColorPainter(Color.DarkGray)
 private val waitTargetsOffset = 300.dp
 private val scrollingListOffset = 450.dp
+private val gestureTargetsOffset = 620.dp
 private val searchedLabelOffset = 300.dp
 private val searchedLabelWidth = 100.dp
 
@@ -87,6 +88,7 @@ private fun SampleContent(onOpenDialog: () -> Unit) {
         }
         WaitTargets(onOpenDialog, Modifier.offset(waitTargetsOffset, 0.dp))
         ScrollingList(Modifier.offset(scrollingListOffset, 0.dp))
+        GestureTargets(Modifier.offset(gestureTargetsOffset, 0.dp))
         RedSquare()
         searchedText?.let { query -> SearchedLabel(query) }
     }
