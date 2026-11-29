@@ -10,7 +10,6 @@ import dev.cdb.protocol.response.Response
 import java.nio.file.Path
 
 const val SEARCH_FIELD_NAME = "Search"
-private const val ELEMENT_OUTSIDE_SEARCH_FIELD = "Increment"
 private const val FIELD_VALUE_TIMEOUT_MS = 5_000L
 
 fun typeInto(
@@ -48,11 +47,3 @@ fun <T> withSearchField(
         awaitNamedNode(app, SEARCH_FIELD_NAME)
         use(app)
     }
-
-// Right after an element takes focus, Compose can briefly list only that element in the tree.
-fun awaitTreeAfterFocusChange(
-    app: SampleAppProcess,
-    elementOutsideFocus: String = ELEMENT_OUTSIDE_SEARCH_FIELD,
-) {
-    awaitNamedNode(app, elementOutsideFocus)
-}

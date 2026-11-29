@@ -66,7 +66,6 @@ class TypeTest {
             withSearchField(sample, cdbHome) { app ->
                 app.client.send(typeInto(TYPED_TEXT, byText(SEARCH_FIELD_NAME)))
                 awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
-                awaitTreeAfterFocusChange(app)
                 val result = app.client.send(typeInto("more", byText(UNFOCUSABLE_LABEL_NAME)))
                 awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT) to result
             }

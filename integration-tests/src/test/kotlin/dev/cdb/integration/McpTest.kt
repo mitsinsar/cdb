@@ -43,7 +43,6 @@ class McpTest {
                 )
                 succeeded(mcp.callTool("tap", """{"text":"Increment"}"""))
                 succeeded(mcp.callTool("wait", """{"text":"Count: 1"}"""))
-                awaitTreeAfterFocusChange(app, elementOutsideFocus = SEARCH_FIELD_NAME)
                 succeeded(mcp.callTool("type", """{"text":"$TYPED_TEXT","into":"$SEARCH_FIELD_NAME"}"""))
                 succeeded(mcp.callTool("key", """{"keys":["enter"]}"""))
                 succeeded(mcp.callTool("wait", """{"text":"Searched: $TYPED_TEXT"}"""))
