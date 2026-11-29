@@ -10,6 +10,7 @@ import dev.cdb.cli.portFilePath
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -122,7 +123,7 @@ class DevicesCommandTest {
     @Test
     fun `exits 3 and names the cdb home when the apps folder cannot be listed`() {
         writePortFile(home, notes)
-        val appsDirectory = home.resolve("apps")
+        val appsDirectory = PortFileLocation.appsDirectory(home)
         Files.setPosixFilePermissions(appsDirectory, emptySet())
 
         val result = run(listOf("devices")) { portFile -> ProbeResult.Alive(known(portFile)) }

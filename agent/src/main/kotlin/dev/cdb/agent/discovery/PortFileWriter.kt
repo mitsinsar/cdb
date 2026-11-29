@@ -2,13 +2,12 @@ package dev.cdb.agent.discovery
 
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileCodec
+import dev.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermissions
 
-private const val APPS_DIRECTORY = "apps"
-private const val PORT_FILE_EXTENSION = ".json"
 private const val TEMPORARY_FILE_EXTENSION = ".tmp"
 private const val POSIX_ATTRIBUTE_VIEW = "posix"
 private const val SHUTDOWN_THREAD_NAME = "cdb-agent-port-file-cleanup"
@@ -17,7 +16,7 @@ private val ownerReadWrite = PosixFilePermissions.fromString("rw-------")
 internal class PortFileWriter(
     private val cdbHome: Path,
 ) {
-    fun pathFor(pid: Long): Path = cdbHome.resolve(APPS_DIRECTORY).resolve("$pid$PORT_FILE_EXTENSION")
+    fun pathFor(pid: Long): Path = PortFileLocation.pathFor(cdbHome, pid)
 
     fun write(portFile: PortFile) {
         val target = pathFor(portFile.pid)

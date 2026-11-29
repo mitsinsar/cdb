@@ -3,19 +3,19 @@ package dev.cdb.agent
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileCodec
+import dev.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 
 private const val HOST_MAIN_CLASS = "dev.cdb.agent.SleepingHost"
-private const val APPS_DIRECTORY = "apps"
 
 class HostProcess private constructor(
     private val process: Process,
     private val cdbHome: Path,
     private val stderrFile: Path,
 ) : AutoCloseable {
-    val portFilePath: Path get() = cdbHome.resolve(APPS_DIRECTORY).resolve("${process.pid()}.json")
+    val portFilePath: Path get() = PortFileLocation.pathFor(cdbHome, process.pid())
 
     fun awaitPortFile(): PortFile {
         val hasPortFile = awaitCondition { Files.exists(portFilePath) }

@@ -1,5 +1,6 @@
 package dev.cdb.cli
 
+import dev.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Path
 
 internal object CliText {
@@ -17,7 +18,7 @@ internal object CliText {
     private const val PICK_AN_APP = "Pick one with -a <name or pid>."
 
     fun noAppRunning(cdbHome: Path): String =
-        "No app with the cdb agent is running. Looked in ${cdbHome.resolve("apps")}. " +
+        "No app with the cdb agent is running. Looked in ${PortFileLocation.appsDirectory(cdbHome)}. " +
             "Start the app with the cdb agent loaded, or set CDB_HOME if the agent uses another folder."
 
     fun cdbHomeUnreadable(

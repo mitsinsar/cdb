@@ -1,12 +1,11 @@
 package dev.cdb.agent
 
+import dev.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Path
 
 private const val CDB_HOME_PROPERTY = "cdb.home"
 private const val APP_NAME_PROPERTY = "cdb.name"
 private const val JAVA_COMMAND_PROPERTY = "sun.java.command"
-private const val USER_HOME_PROPERTY = "user.home"
-private const val DEFAULT_CDB_HOME_DIRECTORY = ".cdb"
 private const val FALLBACK_APP_NAME = "java"
 private const val FALLBACK_AGENT_VERSION = "dev"
 private const val JAR_EXTENSION = ".jar"
@@ -27,7 +26,7 @@ internal data class AgentConfig(
         private fun readCdbHome(): Path {
             val override = System.getProperty(CDB_HOME_PROPERTY)
             if (override != null) return Path.of(override)
-            return Path.of(System.getProperty(USER_HOME_PROPERTY), DEFAULT_CDB_HOME_DIRECTORY)
+            return PortFileLocation.defaultHome()
         }
     }
 }
