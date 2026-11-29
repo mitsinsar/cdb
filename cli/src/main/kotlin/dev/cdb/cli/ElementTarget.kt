@@ -1,0 +1,20 @@
+package dev.cdb.cli
+
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.WaitCondition
+
+internal fun Command.elementTarget(): TapTarget? =
+    when (this) {
+        is Command.Tap -> target
+        is Command.Wait -> condition.elementTarget()
+        is Command.Dump, is Command.Screenshot, Command.Info -> null
+    }
+
+private fun WaitCondition.elementTarget(): TapTarget? =
+    when (this) {
+        is WaitCondition.Appears -> target
+        is WaitCondition.Gone -> target
+        is WaitCondition.Changes -> target
+        WaitCondition.Idle -> null
+    }

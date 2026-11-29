@@ -154,7 +154,7 @@ class DumpCommandTest {
         send: (Command) -> ClientResult,
     ) = CdbCommand()
         .subcommands(
-            DumpCommand(CommandRunner(allAliveAppDirectory(home)) { _, command -> send(command) }),
+            DumpCommand(CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }),
         ).test(arguments)
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))

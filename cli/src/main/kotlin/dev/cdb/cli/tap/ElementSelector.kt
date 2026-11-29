@@ -13,5 +13,7 @@ internal data class ElementSelector(
 
     fun tagTarget(): TapTarget? = tag?.let { value -> TapTarget.ByTag(value, index) }
 
+    fun isEmpty(): Boolean = text == null && tag == null && !isSubstringMatch && index == null
+
     private fun textMatch(): TextMatch = if (isSubstringMatch) TextMatch.CONTAINS else TextMatch.EXACT
 }

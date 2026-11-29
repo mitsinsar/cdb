@@ -56,7 +56,7 @@ private fun indexedLines(summaries: List<String>): List<String> {
     return summaries.mapIndexed { index, summary -> "  ${index.toString().padStart(indexWidth)}  $summary" }
 }
 
-private fun closestSuffix(closest: List<String>): String {
+internal fun closestSuffix(closest: List<String>): String {
     if (closest.isEmpty()) return ""
     return " Closest: ${closest.joinToString(", ", transform = ::quoted)}"
 }

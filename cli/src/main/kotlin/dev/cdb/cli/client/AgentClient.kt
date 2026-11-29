@@ -24,9 +24,12 @@ class AgentClient internal constructor(
     private val connection = lazy(connect)
     private var lastRequestId = 0L
 
-    fun send(command: Command): ClientResult =
+    fun send(
+        command: Command,
+        readTimeoutMs: Long = REQUEST_TIMEOUT_MS,
+    ): ClientResult =
         try {
-            exchange(nextRequest(command))
+            exchange(nextRequest(command), readTimeoutMs)
         } catch (error: ConnectException) {
             ClientResult.Refused(CliText.connectionFailed(describe(error)))
         } catch (error: IOException) {
@@ -44,8 +47,11 @@ class AgentClient internal constructor(
 
     private fun describe(error: IOException): String = error.message ?: error.javaClass.simpleName
 
-    private fun exchange(request: Request): ClientResult {
-        val line = connection.value.exchange(RequestCodec.encode(request))
+    private fun exchange(
+        request: Request,
+        readTimeoutMs: Long,
+    ): ClientResult {
+        val line = connection.value.exchange(RequestCodec.encode(request), readTimeoutMs)
         if (line == null) return ClientResult.Unreachable(CliText.CONNECTION_CLOSED)
         return interpret(line, request.id)
     }

@@ -180,7 +180,7 @@ class TapCommandTest {
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ) = CdbCommand()
-        .subcommands(TapCommand(CommandRunner(allAliveAppDirectory(home)) { _, command -> send(command) }))
+        .subcommands(TapCommand(CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }))
         .let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }

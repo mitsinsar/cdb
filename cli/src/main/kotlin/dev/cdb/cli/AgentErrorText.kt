@@ -30,4 +30,9 @@ internal object AgentErrorText {
     fun unexpectedResult(appLabel: String): String =
         "$appLabel sent a kind of result this command does not expect. " +
             "Check that cdb and the agent are the same version."
+
+    fun agentTooOld(
+        appLabel: String,
+        commandName: String,
+    ): String = "The agent in $appLabel is older and doesn't support $commandName; relaunch it with cdb launch"
 }

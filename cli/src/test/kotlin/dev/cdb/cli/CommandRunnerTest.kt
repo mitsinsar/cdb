@@ -1,12 +1,18 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.COMMAND_INFO
+import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.request.wireName
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
@@ -178,6 +184,23 @@ class CommandRunnerTest {
         assertEquals("No element matches in Notes (pid 101).", failure.message)
     }
 
+    @Test
+    fun `reads a wait answer for the wait's timeout plus a margin`() {
+        writePortFile(home, notes)
+        val readTimeouts = mutableMapOf<String, Long>()
+        val waitingInfo = info.copy(commands = SLICE_ONE_COMMANDS + COMMAND_WAIT)
+        val recordingRunner =
+            CommandRunner(allAliveAppDirectory(home)) { _, command, readTimeoutMs ->
+                readTimeouts[command.wireName] = readTimeoutMs
+                answered(waitingInfo)
+            }
+
+        recordingRunner.runIfSupported(null, Command.Wait(WaitCondition.Idle, null, 30_000, 100, 300))
+
+        val expected = mapOf(COMMAND_INFO to REQUEST_TIMEOUT_MS, COMMAND_WAIT to 30_000 + WAIT_ANSWER_MARGIN_MS)
+        assertEquals(expected, readTimeouts)
+    }
+
     private fun failureOfAgentError(
         error: AgentError,
         command: Command,
@@ -187,7 +210,8 @@ class CommandRunnerTest {
         return failureOf(runner { _, _ -> answer }.run(null, command))
     }
 
-    private fun runner(send: (PortFile, Command) -> ClientResult) = CommandRunner(allAliveAppDirectory(home), send)
+    private fun runner(send: (PortFile, Command) -> ClientResult) =
+        CommandRunner(allAliveAppDirectory(home)) { app, command, _ -> send(app, command) }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 

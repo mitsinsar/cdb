@@ -82,6 +82,23 @@ class AgentClientTest {
         assertEquals(ClientResult.Refused("could not talk to the agent: Connection refused"), result)
     }
 
+    @Test
+    fun `reads the answer with the timeout given for the request`() {
+        val readTimeouts = mutableListOf<Long>()
+        val client =
+            AgentClient(portFile) {
+                timedFakeExchange { line, readTimeoutMs ->
+                    readTimeouts.add(readTimeoutMs)
+                    answerLine(requestIdOf(line))
+                }
+            }
+
+        client.send(Command.Info, readTimeoutMs = 42_000)
+        client.send(Command.Info)
+
+        assertEquals(listOf(42_000L, REQUEST_TIMEOUT_MS), readTimeouts)
+    }
+
     private fun clientReplying(reply: (Long) -> String): AgentClient =
         AgentClient(portFile) { fakeExchange { line -> reply(requestIdOf(line)) } }
 

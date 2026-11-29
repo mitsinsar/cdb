@@ -198,7 +198,7 @@ class ScreenshotCommandTest {
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ) = CdbCommand()
-        .subcommands(ScreenshotCommand(CommandRunner(allAliveAppDirectory(home)) { _, command -> send(command) }))
+        .subcommands(ScreenshotCommand(CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }))
         .let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }

@@ -1,0 +1,221 @@
+package dev.cdb.cli.wait
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.WaitText
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.request.COMMAND_WAIT
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.WaitCondition
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.response.WaitOutcome
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+private const val WAIT_MILLIS = 1_234L
+private const val DEFAULT_TIMEOUT_MS = 10_000L
+
+class WaitCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+    private val saved = sampleNode(name = "Saved")
+    private val waitingInfo = CommandResult.InfoResult("0.2.0", windowCount = 1, SLICE_ONE_COMMANDS + COMMAND_WAIT)
+    private val sentWaits = mutableListOf<Command.Wait>()
+    private var nowMs = 0L
+    private var agentInfo = waitingInfo
+    private var waitMillis = WAIT_MILLIS
+
+    @Test
+    fun `prints found with the elapsed time`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("wait", "Saved")) { answered(CommandResult.Waited(WaitOutcome.Found(saved))) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("Found push button \"Saved\" after 1.2s\n", result.stdout)
+    }
+
+    @Test
+    fun `prints the protocol result and the elapsed time as json`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("wait", "--idle", "--json")) { answered(CommandResult.Waited(WaitOutcome.Idle)) }
+
+        assertEquals("{\"kind\":\"waited\",\"outcome\":{\"kind\":\"idle\"},\"elapsedMs\":1234}\n", result.stdout)
+    }
+
+    @Test
+    fun `sends the condition, window and durations`() {
+        writePortFile(home, notes)
+        val arguments =
+            listOf("wait", "--tag", "spinner", "--gone", "-w", "Editor", "--timeout", "30s", "--poll", "50ms")
+
+        run(arguments) { answered(CommandResult.Waited(WaitOutcome.Gone)) }
+
+        val gone = WaitCondition.Gone(TapTarget.ByTag("spinner", index = null))
+        val expected = Command.Wait(gone, WindowSelector.ByTitle("Editor"), 30_000, pollMs = 50, quietForMs = 300)
+        assertEquals(listOf(expected), sentWaits)
+    }
+
+    @Test
+    fun `prints the closest names on timeout and exits one`() {
+        writePortFile(home, notes)
+        val timeout = AgentError.Timeout("Timed out after 10.0s", closest = listOf("Save", "Saving"))
+
+        waitMillis = DEFAULT_TIMEOUT_MS
+
+        val result = run(listOf("wait", "Saved")) { failed(timeout) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        val expected = "Gave up after 10s waiting for \"Saved\" in Notes (pid 101). Closest: \"Save\", \"Saving\"\n"
+        assertEquals(expected, result.stderr)
+    }
+
+    @Test
+    fun `says what kept the app busy when an idle wait times out`() {
+        writePortFile(home, notes)
+        val timeout = AgentError.Timeout("Timed out after 1.0s", busy = "Something keeps recomposing or animating")
+
+        waitMillis = 1_000
+
+        val result = run(listOf("wait", "--idle", "--timeout", "1s")) { failed(timeout) }
+
+        val expected =
+            "Gave up after 1s waiting for Notes (pid 101) to go idle: something keeps recomposing or animating\n"
+        assertEquals(expected, result.stderr)
+    }
+
+    @Test
+    fun `passes the agent's reason through when it times out before the wait's own timeout`() {
+        writePortFile(home, notes)
+        val slotsFull = AgentError.Timeout("The agent is already serving 2 waits")
+
+        val result = run(listOf("wait", "Saved")) { failed(slotsFull) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals("Notes (pid 101) did not finish in time: The agent is already serving 2 waits\n", result.stderr)
+    }
+
+    @Test
+    fun `names the missing element when a change has nothing to watch`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("wait", "Count", "--changes")) { failed(AgentError.NotFound(listOf("Count: 0"))) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals("No element \"Count\" in Notes (pid 101). Closest: \"Count: 0\"\n", result.stderr)
+    }
+
+    @Test
+    fun `says the agent is too old when it lacks wait`() {
+        writePortFile(home, notes)
+        agentInfo = CommandResult.InfoResult("0.1.0", windowCount = 1, commands = SLICE_ONE_COMMANDS)
+
+        val result = run(listOf("wait", "Saved")) { answered(CommandResult.Waited(WaitOutcome.Gone)) }
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        val expected =
+            "The agent in Notes (pid 101) is older and doesn't support wait; relaunch it with cdb launch\n"
+        assertEquals(expected, result.stderr)
+        assertEquals(emptyList<Command.Wait>(), sentWaits)
+    }
+
+    @Test
+    fun `exits three naming the app when the connection drops mid-wait`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("wait", "Saved")) { ClientResult.Unreachable("the agent closed the connection") }
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        assertTrue(result.stderr.startsWith("Could not reach Notes (pid 101): "), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `prints no progress when stderr is not a terminal`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("wait", "Saved")) { answered(CommandResult.Waited(WaitOutcome.Found(saved))) }
+
+        assertEquals("", result.stderr)
+    }
+
+    @Test
+    fun `exits two when a selector is given with idle`() {
+        val result = run(listOf("wait", "Saved", "--idle")) { answered(CommandResult.Waited(WaitOutcome.Idle)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(WaitText.IDLE_TAKES_NO_SELECTOR), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two when gone and changes are both given`() {
+        val result = run(listOf("wait", "Saved", "--gone", "--changes")) { answered(waitedGone()) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(WaitText.ONE_CONDITION), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two when neither a selector nor idle is given`() {
+        val result = run(listOf("wait")) { answered(waitedGone()) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(WaitText.NEEDS_ONE_TARGET), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two when a duration is invalid`() {
+        val result = run(listOf("wait", "Saved", "--timeout", "soon")) { answered(waitedGone()) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("\"soon\" is not a duration"), "Stderr: ${result.stderr}")
+    }
+
+    private fun run(
+        arguments: List<String>,
+        answerWait: () -> ClientResult,
+    ) = CdbCommand()
+        .subcommands(WaitCommand(fakeRunner(answerWait), WaitEnvironment({ nowMs }, isStderrTerminal = false)))
+        .let { command ->
+            command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+        }
+
+    private fun fakeRunner(answerWait: () -> ClientResult) =
+        CommandRunner(allAliveAppDirectory(home)) { _, command, _ ->
+            when (command) {
+                is Command.Wait -> {
+                    sentWaits.add(command)
+                    nowMs += waitMillis
+                    answerWait()
+                }
+
+                else -> {
+                    answered(agentInfo)
+                }
+            }
+        }
+
+    private fun waitedGone() = CommandResult.Waited(WaitOutcome.Gone)
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+
+    private fun failed(error: AgentError) = ClientResult.Answered(Response.Outcome.Failure(error))
+}

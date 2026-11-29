@@ -10,16 +10,23 @@ import java.net.Socket
 
 private const val LOOPBACK_ADDRESS = "127.0.0.1"
 
+// A socket timeout of 0 means waiting forever, so the shortest one is 1 ms.
+private const val SHORTEST_SOCKET_TIMEOUT_MS = 1L
+
 internal class AgentConnection private constructor(
     private val socket: Socket,
 ) : LineExchange {
     private val reader = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
     private val writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8))
 
-    override fun exchange(requestLine: String): String? {
+    override fun exchange(
+        requestLine: String,
+        readTimeoutMs: Long,
+    ): String? {
         writer.write(requestLine)
         writer.newLine()
         writer.flush()
+        socket.soTimeout = socketTimeoutOf(readTimeoutMs)
         return reader.readLine()
     }
 
@@ -32,7 +39,6 @@ internal class AgentConnection private constructor(
             val socket = Socket()
             try {
                 socket.connect(InetSocketAddress(LOOPBACK_ADDRESS, port), CONNECT_TIMEOUT_MS.toInt())
-                socket.soTimeout = REQUEST_TIMEOUT_MS.toInt()
                 return AgentConnection(socket)
             } catch (error: IOException) {
                 socket.close()
@@ -41,3 +47,6 @@ internal class AgentConnection private constructor(
         }
     }
 }
+
+private fun socketTimeoutOf(readTimeoutMs: Long): Int =
+    readTimeoutMs.coerceIn(SHORTEST_SOCKET_TIMEOUT_MS, Int.MAX_VALUE.toLong()).toInt()

@@ -6,4 +6,5 @@ import dev.cdb.protocol.request.Command
 internal fun sendOnce(
     app: PortFile,
     command: Command,
-): ClientResult = AgentClient(app).use { client -> client.send(command) }
+    readTimeoutMs: Long = REQUEST_TIMEOUT_MS,
+): ClientResult = AgentClient(app).use { client -> client.send(command, readTimeoutMs) }

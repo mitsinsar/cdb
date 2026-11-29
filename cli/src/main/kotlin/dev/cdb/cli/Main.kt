@@ -12,6 +12,9 @@ import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.tap.TapCommand
+import dev.cdb.cli.wait.WaitCommand
+import dev.cdb.cli.wait.WaitEnvironment
+import java.util.concurrent.TimeUnit
 
 fun main(arguments: Array<String>) {
     val command = cdbCommand(AppDirectory(CdbHome.resolve(), ::isProcessAlive, System.err::println))
@@ -24,4 +27,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         DumpCommand(CommandRunner(directory, ::sendOnce)),
         TapCommand(CommandRunner(directory, ::sendOnce)),
         ScreenshotCommand(CommandRunner(directory, ::sendOnce)),
+        WaitCommand(CommandRunner(directory, ::sendOnce), WaitEnvironment(::monotonicMillis, System.console() != null)),
     )
+
+private fun monotonicMillis(): Long = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())

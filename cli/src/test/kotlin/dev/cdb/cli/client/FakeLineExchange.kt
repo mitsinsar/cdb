@@ -1,8 +1,13 @@
 package dev.cdb.cli.client
 
-internal fun fakeExchange(reply: (String) -> String?): LineExchange =
+internal fun fakeExchange(reply: (String) -> String?): LineExchange = timedFakeExchange { line, _ -> reply(line) }
+
+internal fun timedFakeExchange(reply: (String, Long) -> String?): LineExchange =
     object : LineExchange {
-        override fun exchange(requestLine: String): String? = reply(requestLine)
+        override fun exchange(
+            requestLine: String,
+            readTimeoutMs: Long,
+        ): String? = reply(requestLine, readTimeoutMs)
 
         override fun close() = Unit
     }
