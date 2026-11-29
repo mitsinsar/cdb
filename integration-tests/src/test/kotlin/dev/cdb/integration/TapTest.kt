@@ -9,7 +9,6 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
-import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
@@ -167,22 +166,8 @@ class TapTest {
 
     private fun tapByTag(tag: String): Command.Tap = Command.Tap(TapTarget.ByTag(tag, index = null), window = null)
 
-    private fun awaitNamedNode(
-        app: SampleAppProcess,
-        name: String,
-    ): UiNode {
-        val node = awaitValue(STARTUP_TIMEOUT_MS) { dumpNodes(app).firstOrNull { node -> node.name == name } }
-        return checkNotNull(node) { "The sample window showed no \"$name\" within $STARTUP_TIMEOUT_MS ms" }
-    }
-
     private fun awaitCount(app: SampleAppProcess): Boolean =
         awaitCondition(COUNTER_TIMEOUT_MS) { dumpNodes(app).any { node -> node.name == COUNT_AFTER_TAP } }
-
-    private fun dumpNodes(app: SampleAppProcess): List<UiNode> {
-        val outcome = (app.client.send(Command.Dump(window = null)) as? ClientResult.Answered)?.outcome
-        val tree = (outcome as? Response.Outcome.Success)?.result as? CommandResult.TreeResult
-        return tree?.windows.orEmpty().flatMap { window -> flattenNodes(window.root) }
-    }
 
     private fun failureOf(result: ClientResult): AgentError? =
         ((result as? ClientResult.Answered)?.outcome as? Response.Outcome.Failure)?.error

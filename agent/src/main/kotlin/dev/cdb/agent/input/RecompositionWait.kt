@@ -1,0 +1,45 @@
+package dev.cdb.agent.input
+
+import dev.cdb.agent.wait.RecomposerRead
+import dev.cdb.agent.wait.RecomposerState
+import java.util.concurrent.TimeUnit
+
+internal const val RECOMPOSITION_WAIT_MS = 500L
+private const val RECOMPOSITION_POLL_MS = 5L
+private val recompositionPollNanos = TimeUnit.MILLISECONDS.toNanos(RECOMPOSITION_POLL_MS)
+
+internal sealed interface RecompositionMark {
+    data class Counted(
+        val changeCount: Long,
+    ) : RecompositionMark
+
+    data object Unreadable : RecompositionMark
+}
+
+// Compose Desktop 1.5 applies a selection change to a text field only when it next recomposes, so a key sent before
+// that acts on the old selection: select all, then backspace, deletes one character. Waiting for the recomposer to
+// apply a change between keys gives each key the state a person's next keystroke would see.
+internal class RecompositionWait(
+    private val recomposerState: RecomposerState,
+    private val nanoTime: () -> Long,
+    private val sleepNanos: (Long) -> Unit,
+) {
+    fun mark(): RecompositionMark =
+        when (val read = recomposerState.read()) {
+            is RecomposerRead.Read -> RecompositionMark.Counted(read.reading.changeCount)
+            else -> RecompositionMark.Unreadable
+        }
+
+    fun awaitRecompositionSince(mark: RecompositionMark) {
+        if (mark !is RecompositionMark.Counted) return
+        val deadline = nanoTime() + TimeUnit.MILLISECONDS.toNanos(RECOMPOSITION_WAIT_MS)
+        while (nanoTime() < deadline && !hasRecomposedSince(mark)) {
+            sleepNanos(recompositionPollNanos)
+        }
+    }
+
+    private fun hasRecomposedSince(mark: RecompositionMark.Counted): Boolean {
+        val read = recomposerState.read() as? RecomposerRead.Read ?: return true
+        return read.reading.changeCount > mark.changeCount
+    }
+}

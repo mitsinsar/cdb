@@ -3,8 +3,10 @@ package dev.cdb.agent
 import dev.cdb.agent.server.MAX_REQUEST_BYTES
 import dev.cdb.protocol.request.COMMAND_DUMP
 import dev.cdb.protocol.request.COMMAND_INFO
+import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_TAP
+import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
@@ -28,7 +30,16 @@ class AgentProcessTest {
         CommandResult.InfoResult(
             System.getProperty("cdb.agentVersion"),
             windowCount = 0,
-            commands = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT, COMMAND_WAIT),
+            commands =
+                listOf(
+                    COMMAND_INFO,
+                    COMMAND_DUMP,
+                    COMMAND_TAP,
+                    COMMAND_SCREENSHOT,
+                    COMMAND_WAIT,
+                    COMMAND_TYPE,
+                    COMMAND_KEY,
+                ),
             isUiStarted = false,
         )
 

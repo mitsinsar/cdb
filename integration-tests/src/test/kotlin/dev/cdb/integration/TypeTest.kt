@@ -1,0 +1,146 @@
+package dev.cdb.integration
+
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WaitCondition
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.WaitOutcome
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.MethodSource
+import java.nio.file.Path
+
+private const val TYPED_TEXT = "hello"
+private const val PASSWORD_FIELD_NAME = "Password"
+private const val TYPED_PASSWORD = "typed-secret"
+private const val LONG_TEXT_LENGTH = 200
+private const val LONG_TEXT_PATTERN = "abcdefghij"
+private const val NO_FOCUS_MESSAGE = "No element has keyboard focus; pass --into"
+
+class TypeTest {
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `types into the search field when it is the target`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val value =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(typeInto(TYPED_TEXT, byText(SEARCH_FIELD_NAME)))
+                awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
+            }
+
+        assertEquals(TYPED_TEXT, value)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `types into the focused field without a target`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val value =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(tapText(SEARCH_FIELD_NAME))
+                app.client.send(typeInto(TYPED_TEXT, target = null))
+                awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
+            }
+
+        assertEquals(TYPED_TEXT, value)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `reports no focus when nothing has keyboard focus`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result = withSearchField(sample, cdbHome) { app -> app.client.send(typeInto(TYPED_TEXT, target = null)) }
+
+        assertEquals(AgentError.BadRequest(NO_FOCUS_MESSAGE), errorOf(result), "Result: $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `types accented letters and emoji intact`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val text = "Crème brûlée 😀"
+        val value =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(typeInto(text, byText(SEARCH_FIELD_NAME)))
+                awaitFieldValue(app, SEARCH_FIELD_NAME, text)
+            }
+
+        assertEquals(text, value)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `presses enter for a newline`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(typeInto("$TYPED_TEXT\n", byText(SEARCH_FIELD_NAME)))
+                app.client.send(waitFor(WaitCondition.Appears(byText("Searched: $TYPED_TEXT"))))
+            }
+
+        assertTrue(waitedOf(result) is WaitOutcome.Found, "Result: $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `clears the field before typing`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (value, result) =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(typeInto("first", byText(SEARCH_FIELD_NAME)))
+                awaitFieldValue(app, SEARCH_FIELD_NAME, "first")
+                val clearAndType = Command.Type("second", byText(SEARCH_FIELD_NAME), window = null, clear = true)
+                val result = app.client.send(clearAndType)
+                awaitFieldValue(app, SEARCH_FIELD_NAME, "second") to result
+            }
+
+        assertEquals("second", value, "Type answered $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `types a long text in several steps`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val text = LONG_TEXT_PATTERN.repeat(LONG_TEXT_LENGTH / LONG_TEXT_PATTERN.length)
+        val value =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(typeInto(text, byText(SEARCH_FIELD_NAME)))
+                awaitFieldValue(app, SEARCH_FIELD_NAME, text)
+            }
+
+        assertEquals(text, value)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `never returns the typed text for a password field`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(typeInto(TYPED_PASSWORD, byText(PASSWORD_FIELD_NAME)))
+            }
+
+        val typed = successOf(result) as? CommandResult.Typed
+        assertEquals(TYPED_PASSWORD.length, typed?.characterCount, "Result: $result")
+        assertFalse(result.toString().contains(TYPED_PASSWORD), "Result: $result")
+    }
+}

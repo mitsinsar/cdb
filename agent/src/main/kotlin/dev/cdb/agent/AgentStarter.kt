@@ -5,8 +5,18 @@ import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.info.InfoCommand
 import dev.cdb.agent.input.ClickSender
+import dev.cdb.agent.input.FocusOwner
+import dev.cdb.agent.input.KeyCommand
+import dev.cdb.agent.input.KeySender
+import dev.cdb.agent.input.KeySteps
+import dev.cdb.agent.input.OS_NAME_PROPERTY
+import dev.cdb.agent.input.RecompositionWait
 import dev.cdb.agent.input.TapCommand
 import dev.cdb.agent.input.TapPlanner
+import dev.cdb.agent.input.TargetClicker
+import dev.cdb.agent.input.TypeCommand
+import dev.cdb.agent.input.dispatchToComponent
+import dev.cdb.agent.input.selectAllChord
 import dev.cdb.agent.screenshot.CaptureStep
 import dev.cdb.agent.screenshot.PaintCapture
 import dev.cdb.agent.screenshot.ScreenCapture
@@ -40,8 +50,10 @@ import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_DUMP
 import dev.cdb.protocol.request.COMMAND_INFO
+import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_TAP
+import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.response.CaptureMethod
 import java.awt.Toolkit
@@ -85,20 +97,43 @@ internal object AgentStarter {
         edtRunner: EdtRunner,
     ): Map<String, CommandHandler> {
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
+        val clickSender = lazy { ClickSender { Toolkit.getDefaultToolkit().systemEventQueue } }
         return mapOf(
             COMMAND_DUMP to
                 gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value) },
             COMMAND_TAP to
                 gate.guard(noWindowBeforeUiStart) {
-                    TapCommand(
-                        edtRunner,
-                        TapPlanner(treeReader.value),
-                        ClickSender { Toolkit.getDefaultToolkit().systemEventQueue },
-                    )
+                    TapCommand(edtRunner, TapPlanner(treeReader.value), clickSender.value)
                 },
             COMMAND_SCREENSHOT to
                 gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
             COMMAND_WAIT to waitCommand(gate, edtRunner, treeReader),
+        ) + keyCommandHandlers(gate, edtRunner, lazy { focusOwner(edtRunner, treeReader.value, clickSender.value) })
+    }
+
+    private fun focusOwner(
+        edtRunner: EdtRunner,
+        treeReader: TreeReader,
+        clickSender: ClickSender,
+    ): FocusOwner = FocusOwner(edtRunner, treeReader, TargetClicker(TapPlanner(treeReader), clickSender))
+
+    private fun keyCommandHandlers(
+        gate: UiStartGate,
+        edtRunner: EdtRunner,
+        focusOwner: Lazy<FocusOwner>,
+    ): Map<String, CommandHandler> {
+        val keySender =
+            lazy { KeySender(::dispatchToComponent, selectAllChord(System.getProperty(OS_NAME_PROPERTY).orEmpty())) }
+        val keySteps =
+            lazy {
+                val recomposers = ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find)
+                KeySteps(edtRunner, RecompositionWait(recomposers, System::nanoTime, TimeUnit.NANOSECONDS::sleep))
+            }
+        return mapOf(
+            COMMAND_TYPE to
+                gate.guard(noWindowBeforeUiStart) { TypeCommand(focusOwner.value, keySteps.value, keySender.value) },
+            COMMAND_KEY to
+                gate.guard(noWindowBeforeUiStart) { KeyCommand(focusOwner.value, keySteps.value, keySender.value) },
         )
     }
 

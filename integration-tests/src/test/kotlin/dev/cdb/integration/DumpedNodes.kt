@@ -1,0 +1,26 @@
+package dev.cdb.integration
+
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.UiNode
+
+fun dumpNodes(app: SampleAppProcess): List<UiNode> {
+    val outcome = (app.client.send(Command.Dump(window = null)) as? ClientResult.Answered)?.outcome
+    val tree = (outcome as? Response.Outcome.Success)?.result as? CommandResult.TreeResult
+    return tree?.windows.orEmpty().flatMap { window -> flattenNodes(window.root) }
+}
+
+fun awaitNamedNode(
+    app: SampleAppProcess,
+    name: String,
+): UiNode {
+    val node = awaitValue(STARTUP_TIMEOUT_MS) { dumpNodes(app).firstOrNull { node -> node.name == name } }
+    return checkNotNull(node) { "The sample window showed no \"$name\" within $STARTUP_TIMEOUT_MS ms" }
+}
+
+fun readNamedValue(
+    app: SampleAppProcess,
+    name: String,
+): String? = dumpNodes(app).firstOrNull { node -> node.name == name }?.value

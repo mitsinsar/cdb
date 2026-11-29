@@ -1,0 +1,51 @@
+package dev.cdb.agent.input
+
+import dev.cdb.agent.wait.RecomposerRead
+import dev.cdb.agent.wait.RecomposerReading
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import java.util.concurrent.TimeUnit
+
+private const val CHANGE_COUNT_BEFORE = 7L
+
+class RecompositionWaitTest {
+    private var nowNanos = 0L
+    private var sleepCount = 0
+
+    @Test
+    fun `waits until the recomposer applies a change`() {
+        val changeCounts = ArrayDeque(listOf(CHANGE_COUNT_BEFORE, CHANGE_COUNT_BEFORE + 1))
+        val wait = waitReading { readingOf(changeCounts.removeFirst()) }
+
+        wait.awaitRecompositionSince(RecompositionMark.Counted(CHANGE_COUNT_BEFORE))
+
+        assertEquals(1, sleepCount)
+    }
+
+    @Test
+    fun `gives up waiting when nothing recomposes in time`() {
+        val wait = waitReading { readingOf(CHANGE_COUNT_BEFORE) }
+
+        wait.awaitRecompositionSince(RecompositionMark.Counted(CHANGE_COUNT_BEFORE))
+
+        assertEquals(TimeUnit.MILLISECONDS.toNanos(RECOMPOSITION_WAIT_MS), nowNanos)
+    }
+
+    @Test
+    fun `does not wait when the recomposer cannot be read`() {
+        val wait = waitReading { RecomposerRead.Unavailable }
+
+        wait.awaitRecompositionSince(wait.mark())
+
+        assertEquals(0, sleepCount)
+    }
+
+    private fun waitReading(read: () -> RecomposerRead): RecompositionWait =
+        RecompositionWait(read, { nowNanos }) { nanos ->
+            sleepCount += 1
+            nowNanos += nanos
+        }
+
+    private fun readingOf(changeCount: Long): RecomposerRead =
+        RecomposerRead.Read(RecomposerReading(changeCount, isIdle = true))
+}
