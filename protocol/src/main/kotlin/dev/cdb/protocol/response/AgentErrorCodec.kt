@@ -4,6 +4,7 @@ import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.optionalBoolean
 import dev.cdb.protocol.codec.optionalString
 import dev.cdb.protocol.codec.optionalStringList
 import dev.cdb.protocol.codec.string
@@ -15,6 +16,8 @@ import dev.cdb.protocol.codec.wireNameOptions
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.toJsonObject
+
+private const val IS_WAIT_EXPIRED_FIELD = "isWaitExpired"
 
 internal fun AgentError.toJsonObject(): JsonObject {
     val base = jsonObject("code" to code.toJson(), "message" to describe().toJson())
@@ -58,6 +61,7 @@ private fun AgentError.Timeout.timeoutDetails(): JsonObject =
     jsonObject(
         "closest" to closest.takeIf { names -> names.isNotEmpty() }?.map { text -> text.toJson() }?.toJsonArray(),
         "busy" to busy?.toJson(),
+        IS_WAIT_EXPIRED_FIELD to isWaitExpired.takeIf { isExpired -> isExpired }?.toJson(),
     )
 
 private fun FieldReader.readTimeout(): AgentError.Timeout =
@@ -65,4 +69,5 @@ private fun FieldReader.readTimeout(): AgentError.Timeout =
         message = string("message"),
         closest = optionalStringList("closest") ?: emptyList(),
         busy = optionalString("busy"),
+        isWaitExpired = optionalBoolean(IS_WAIT_EXPIRED_FIELD) ?: false,
     )

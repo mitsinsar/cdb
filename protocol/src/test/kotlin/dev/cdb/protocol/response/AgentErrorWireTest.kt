@@ -78,6 +78,24 @@ class AgentErrorWireTest {
     }
 
     @Test
+    fun `writes an expired wait's timeout with isWaitExpired`() {
+        val error = AgentError.Timeout("slow", closest = listOf("Settings"), isWaitExpired = true)
+
+        val expected =
+            """{"id":3,"error":{"code":"timeout","message":"slow","closest":["Settings"],"isWaitExpired":true}}"""
+        assertEquals(expected, encodedFailure(error))
+    }
+
+    @Test
+    fun `reads isWaitExpired from a timeout`() {
+        val decoded =
+            ResponseCodec.decode("""{"id":3,"error":{"code":"timeout","message":"slow","isWaitExpired":true}}""")
+
+        val expected = Response(3L, Response.Outcome.Failure(AgentError.Timeout("slow", isWaitExpired = true)))
+        assertEquals(DecodeResult.Decoded(expected), decoded)
+    }
+
+    @Test
     fun `reads a timeout without them`() {
         val decoded = ResponseCodec.decode("""{"id":3,"error":{"code":"timeout","message":"slow"}}""")
 

@@ -48,6 +48,7 @@ sealed interface AgentError {
         val message: String,
         val closest: List<String> = emptyList(),
         val busy: String? = null,
+        val isWaitExpired: Boolean = false,
     ) : AgentError {
         override val code: String = ErrorCode.TIMEOUT
     }
