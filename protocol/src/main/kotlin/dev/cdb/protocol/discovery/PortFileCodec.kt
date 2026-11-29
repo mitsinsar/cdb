@@ -6,6 +6,7 @@ import dev.cdb.protocol.codec.decodeObject
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.long
+import dev.cdb.protocol.codec.optionalString
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.json.toJsonText
@@ -24,6 +25,7 @@ object PortFileCodec {
             "agentVersion" to portFile.agentVersion.toJson(),
             "protocolVersion" to portFile.protocolVersion.toJson(),
             "startedAt" to portFile.startedAt.toJson(),
+            "launchId" to portFile.launchId?.toJson(),
         ).toJsonText()
 
     fun decode(text: String): DecodeResult<PortFile> = decodeObject(text) { reader -> reader.readPortFile() }
@@ -37,6 +39,7 @@ object PortFileCodec {
             agentVersion = string("agentVersion"),
             protocolVersion = int("protocolVersion"),
             startedAt = string("startedAt"),
+            launchId = optionalString("launchId"),
         )
 
     private fun FieldReader.readPort(): Int {

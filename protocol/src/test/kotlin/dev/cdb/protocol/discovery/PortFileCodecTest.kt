@@ -3,6 +3,7 @@ package dev.cdb.protocol.discovery
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.tree.parseObject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -24,6 +25,21 @@ class PortFileCodecTest {
 
         val expected = setOf("pid", "port", "token", "name", "agentVersion", "protocolVersion", "startedAt")
         assertEquals(expected, keys)
+    }
+
+    @Test
+    fun `writes the launch id in the port file only when present`() {
+        val withId = parseObject(PortFileCodec.encode(portFile.copy(launchId = "abc"))).fields.keys
+
+        assertTrue("launchId" in withId)
+        assertFalse("launchId" in parseObject(PortFileCodec.encode(portFile)).fields.keys)
+    }
+
+    @Test
+    fun `round-trips a port file with a launch id`() {
+        val launched = portFile.copy(launchId = "abc")
+
+        assertEquals(DecodeResult.Decoded(launched), PortFileCodec.decode(PortFileCodec.encode(launched)))
     }
 
     @Test

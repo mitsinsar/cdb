@@ -25,6 +25,9 @@ internal fun FieldReader.children(name: String): List<FieldReader> {
 internal fun FieldReader.stringList(name: String): List<String> =
     required(name, "an array of strings", ::asTexts) ?: emptyList()
 
+internal fun FieldReader.optionalStringList(name: String): List<String>? =
+    optional(name, "an array of strings", ::asTexts)
+
 private fun asObject(value: JsonValue): JsonObject? = value as? JsonObject
 
 private fun asObjects(value: JsonValue): List<JsonObject>? {

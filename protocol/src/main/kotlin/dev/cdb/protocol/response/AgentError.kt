@@ -46,6 +46,8 @@ sealed interface AgentError {
 
     data class Timeout(
         val message: String,
+        val closest: List<String> = emptyList(),
+        val busy: String? = null,
     ) : AgentError {
         override val code: String = ErrorCode.TIMEOUT
     }

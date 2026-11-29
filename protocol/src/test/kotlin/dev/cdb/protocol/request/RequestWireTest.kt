@@ -1,6 +1,8 @@
 package dev.cdb.protocol.request
 
+import dev.cdb.protocol.DecodeResult
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 private const val ENVELOPE = """{"id":7,"token":"secret","protocolVersion":1,"""
@@ -64,5 +66,51 @@ class RequestWireTest {
         val expected = """$ENVELOPE"command":"screenshot","window":{"title":"Main"}}"""
 
         assertEquals(expected, encoded(Command.Screenshot(WindowSelector.ByTitle("Main"))))
+    }
+
+    @Test
+    fun `round-trips every wait condition`() {
+        val target = TapTarget.ByTag("save_button", index = null)
+        val targetJson = """{"kind":"tag","tag":"save_button"}"""
+        val conditions =
+            mapOf(
+                WaitCondition.Appears(target) to """{"kind":"appears","target":$targetJson}""",
+                WaitCondition.Gone(target) to """{"kind":"gone","target":$targetJson}""",
+                WaitCondition.Changes(target) to """{"kind":"changes","target":$targetJson}""",
+                WaitCondition.Idle to """{"kind":"idle"}""",
+            )
+
+        conditions.forEach { (condition, conditionJson) -> assertWaitRoundTrip(condition, conditionJson) }
+    }
+
+    private fun assertWaitRoundTrip(
+        condition: WaitCondition,
+        conditionJson: String,
+    ) {
+        val command =
+            Command.Wait(
+                condition = condition,
+                window = WindowSelector.ByIndex(0),
+                timeoutMs = 5_000L,
+                pollMs = 100L,
+                quietForMs = 300L,
+            )
+        val expected =
+            """$ENVELOPE"command":"wait","condition":$conditionJson,"window":{"index":0},""" +
+                """"timeoutMs":5000,"pollMs":100,"quietForMs":300}"""
+        assertEquals(expected, encoded(command))
+        val decoded = RequestCodec.decode(expected)
+        assertEquals(DecodeResult.Decoded(Request(7L, "secret", 1, command)), decoded)
+    }
+
+    @Test
+    fun `rejects a wait condition targeting coordinates`() {
+        val line =
+            """$ENVELOPE"command":"wait","condition":{"kind":"appears","target":{"kind":"at","x":1,"y":2}},""" +
+                """"timeoutMs":5000,"pollMs":100,"quietForMs":300}"""
+
+        val reason = (RequestCodec.decode(line) as DecodeResult.Rejected).reason
+
+        assertTrue("condition.target" in reason, reason)
     }
 }

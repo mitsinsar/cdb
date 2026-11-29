@@ -8,4 +8,5 @@ data class PortFile(
     val agentVersion: String,
     val protocolVersion: Int,
     val startedAt: String,
+    val launchId: String? = null,
 )

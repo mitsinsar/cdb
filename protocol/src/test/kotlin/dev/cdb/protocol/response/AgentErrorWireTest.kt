@@ -1,5 +1,6 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.tree.BARE_NODE_JSON
 import dev.cdb.protocol.tree.bareWireNode
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -65,6 +66,23 @@ class AgentErrorWireTest {
             """{"id":3,"error":{"code":"timeout","message":"slow"}}""",
             encodedFailure(AgentError.Timeout("slow")),
         )
+    }
+
+    @Test
+    fun `writes a timeout with closest names and busy reason`() {
+        val error = AgentError.Timeout("slow", closest = listOf("Settings"), busy = "app is busy")
+
+        val expected =
+            """{"id":3,"error":{"code":"timeout","message":"slow","closest":["Settings"],"busy":"app is busy"}}"""
+        assertEquals(expected, encodedFailure(error))
+    }
+
+    @Test
+    fun `reads a timeout without them`() {
+        val decoded = ResponseCodec.decode("""{"id":3,"error":{"code":"timeout","message":"slow"}}""")
+
+        val expected = Response(3L, Response.Outcome.Failure(AgentError.Timeout("slow", emptyList(), null)))
+        assertEquals(DecodeResult.Decoded(expected), decoded)
     }
 
     @Test

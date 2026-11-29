@@ -15,6 +15,14 @@ sealed interface Command {
     data class Screenshot(
         val window: WindowSelector?,
     ) : Command
+
+    data class Wait(
+        val condition: WaitCondition,
+        val window: WindowSelector?,
+        val timeoutMs: Long,
+        val pollMs: Long,
+        val quietForMs: Long,
+    ) : Command
 }
 
 sealed interface WindowSelector {

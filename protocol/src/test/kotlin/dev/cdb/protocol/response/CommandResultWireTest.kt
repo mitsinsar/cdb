@@ -1,6 +1,8 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.codec.wireName
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.tree.BARE_NODE_JSON
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.bareWireNode
@@ -9,10 +11,38 @@ import org.junit.jupiter.api.Test
 
 class CommandResultWireTest {
     @Test
-    fun `writes an info result with its contract names`() {
+    fun `writes the info result with commands and ui state`() {
         val info = CommandResult.InfoResult(agentVersion = "0.1.0", windowCount = 2)
 
-        assertEquals("""{"kind":"info","agentVersion":"0.1.0","windowCount":2}""", CommandResultCodec.encode(info))
+        val expected =
+            """{"kind":"info","agentVersion":"0.1.0","windowCount":2,""" +
+                """"commands":["info","dump","tap","screenshot"],"isUiStarted":true}"""
+        assertEquals(expected, CommandResultCodec.encode(info))
+    }
+
+    @Test
+    fun `reads an info result without commands as the first slice's four`() {
+        val decoded = CommandResultCodec.decode("""{"kind":"info","agentVersion":"0.1.0","windowCount":2}""")
+
+        val expected = CommandResult.InfoResult("0.1.0", 2, commands = SLICE_ONE_COMMANDS, isUiStarted = true)
+        assertEquals(DecodeResult.Decoded(expected), decoded)
+    }
+
+    @Test
+    fun `round-trips every wait outcome`() {
+        val outcomes =
+            mapOf(
+                WaitOutcome.Found(bareWireNode) to """{"kind":"found","node":$BARE_NODE_JSON}""",
+                WaitOutcome.Gone to """{"kind":"gone"}""",
+                WaitOutcome.Changed(bareWireNode) to """{"kind":"changed","node":$BARE_NODE_JSON}""",
+                WaitOutcome.Idle to """{"kind":"idle"}""",
+            )
+
+        outcomes.forEach { (outcome, outcomeJson) ->
+            val line = CommandResultCodec.encode(CommandResult.Waited(outcome))
+            assertEquals("""{"kind":"waited","outcome":$outcomeJson}""", line)
+            assertEquals(DecodeResult.Decoded(CommandResult.Waited(outcome)), CommandResultCodec.decode(line))
+        }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 
@@ -7,6 +8,8 @@ sealed interface CommandResult {
     data class InfoResult(
         val agentVersion: String,
         val windowCount: Int,
+        val commands: List<String> = SLICE_ONE_COMMANDS,
+        val isUiStarted: Boolean = true,
     ) : CommandResult
 
     data class TreeResult(
@@ -17,6 +20,10 @@ sealed interface CommandResult {
 
     data class Tapped(
         val node: UiNode?,
+    ) : CommandResult
+
+    data class Waited(
+        val outcome: WaitOutcome,
     ) : CommandResult
 
     data class ScreenshotResult(

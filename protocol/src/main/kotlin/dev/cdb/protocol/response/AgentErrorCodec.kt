@@ -5,6 +5,7 @@ import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.optionalString
+import dev.cdb.protocol.codec.optionalStringList
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.stringList
 import dev.cdb.protocol.codec.toJson
@@ -27,7 +28,7 @@ internal fun FieldReader.readAgentError(): AgentError =
         ErrorCode.BAD_REQUEST -> AgentError.BadRequest(string("message"))
         ErrorCode.NOT_FOUND -> readNotFound()
         ErrorCode.AMBIGUOUS -> AgentError.Ambiguous(children("matches").map { reader -> reader.readUiNode() })
-        ErrorCode.TIMEOUT -> AgentError.Timeout(string("message"))
+        ErrorCode.TIMEOUT -> readTimeout()
         ErrorCode.INTERNAL -> AgentError.Internal(string("message"))
         else -> AgentError.Internal(code).also { reject("code", "has unknown error code \"$code\"") }
     }
@@ -36,6 +37,7 @@ private fun AgentError.details(): JsonObject =
     when (this) {
         is AgentError.UnsupportedVersion -> jsonObject("supported" to supported.toJson())
         is AgentError.NotFound -> notFoundDetails()
+        is AgentError.Timeout -> timeoutDetails()
         is AgentError.Ambiguous -> jsonObject("matches" to matches.map { node -> node.toJsonObject() }.toJsonArray())
         else -> jsonObject()
     }
@@ -51,3 +53,16 @@ private fun FieldReader.readNotFound(): AgentError.NotFound =
 
 private fun subjectNamed(text: String?): MissingSubject =
     wireNameOptions<MissingSubject>()[text] ?: MissingSubject.ELEMENT
+
+private fun AgentError.Timeout.timeoutDetails(): JsonObject =
+    jsonObject(
+        "closest" to closest.takeIf { names -> names.isNotEmpty() }?.map { text -> text.toJson() }?.toJsonArray(),
+        "busy" to busy?.toJson(),
+    )
+
+private fun FieldReader.readTimeout(): AgentError.Timeout =
+    AgentError.Timeout(
+        message = string("message"),
+        closest = optionalStringList("closest") ?: emptyList(),
+        busy = optionalString("busy"),
+    )

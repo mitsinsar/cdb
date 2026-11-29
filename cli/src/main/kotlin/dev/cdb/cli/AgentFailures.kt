@@ -69,6 +69,7 @@ private fun windowOf(command: Command): WindowSelector? =
         is Command.Dump -> command.window
         is Command.Tap -> command.window
         is Command.Screenshot -> command.window
+        is Command.Wait -> command.window
         Command.Info -> null
     }
 

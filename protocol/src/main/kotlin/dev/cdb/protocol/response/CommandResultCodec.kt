@@ -4,6 +4,7 @@ import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.KIND_FIELD
 import dev.cdb.protocol.codec.boolean
+import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.decodeObject
 import dev.cdb.protocol.codec.double
@@ -12,12 +13,14 @@ import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.optionalBoolean
 import dev.cdb.protocol.codec.optionalChild
+import dev.cdb.protocol.codec.optionalStringList
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.toJsonArray
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.toJsonText
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.readWindowTree
 import dev.cdb.protocol.tree.toJsonObject
@@ -26,6 +29,7 @@ private const val KIND_INFO = "info"
 private const val KIND_TREE = "tree"
 private const val KIND_TAPPED = "tapped"
 private const val KIND_SCREENSHOT = "screenshot"
+private const val KIND_WAITED = "waited"
 
 object CommandResultCodec {
     fun encode(result: CommandResult): String = result.toJsonObject().toJsonText()
@@ -40,6 +44,8 @@ internal fun CommandResult.toJsonObject(): JsonObject =
                 KIND_FIELD to KIND_INFO.toJson(),
                 "agentVersion" to agentVersion.toJson(),
                 "windowCount" to windowCount.toJson(),
+                "commands" to commands.map { command -> command.toJson() }.toJsonArray(),
+                "isUiStarted" to isUiStarted.toJson(),
             )
         }
 
@@ -56,6 +62,10 @@ internal fun CommandResult.toJsonObject(): JsonObject =
             jsonObject(KIND_FIELD to KIND_TAPPED.toJson(), "node" to node?.toJsonObject())
         }
 
+        is CommandResult.Waited -> {
+            jsonObject(KIND_FIELD to KIND_WAITED.toJson(), "outcome" to outcome.toJsonObject())
+        }
+
         is CommandResult.ScreenshotResult -> {
             toScreenshotJson()
         }
@@ -63,7 +73,8 @@ internal fun CommandResult.toJsonObject(): JsonObject =
 
 internal fun FieldReader.readCommandResult(): CommandResult =
     when (val kind = string(KIND_FIELD)) {
-        KIND_INFO -> CommandResult.InfoResult(string("agentVersion"), int("windowCount"))
+        KIND_INFO -> readInfoResult()
+        KIND_WAITED -> CommandResult.Waited(child("outcome").readWaitOutcome())
         KIND_TREE -> readTreeResult()
         KIND_TAPPED -> CommandResult.Tapped(optionalChild("node")?.readUiNode())
         KIND_SCREENSHOT -> readScreenshotResult()
@@ -94,4 +105,12 @@ private fun FieldReader.readTreeResult(): CommandResult.TreeResult =
         windows = children("windows").map { reader -> reader.readWindowTree() },
         hasTestTags = boolean("hasTestTags"),
         isComplete = optionalBoolean("isComplete") ?: true,
+    )
+
+private fun FieldReader.readInfoResult(): CommandResult.InfoResult =
+    CommandResult.InfoResult(
+        agentVersion = string("agentVersion"),
+        windowCount = int("windowCount"),
+        commands = optionalStringList("commands") ?: SLICE_ONE_COMMANDS,
+        isUiStarted = optionalBoolean("isUiStarted") ?: true,
     )

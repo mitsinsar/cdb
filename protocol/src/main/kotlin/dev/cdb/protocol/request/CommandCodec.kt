@@ -3,16 +3,14 @@ package dev.cdb.protocol.request
 import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.long
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.json.JsonObject
 
 private const val COMMAND_FIELD = "command"
 private const val TARGET_FIELD = "target"
-private const val COMMAND_INFO = "info"
-private const val COMMAND_DUMP = "dump"
-private const val COMMAND_TAP = "tap"
-private const val COMMAND_SCREENSHOT = "screenshot"
+private const val CONDITION_FIELD = "condition"
 
 internal fun Command.toJsonObject(): JsonObject =
     when (this) {
@@ -35,6 +33,10 @@ internal fun Command.toJsonObject(): JsonObject =
         is Command.Screenshot -> {
             jsonObject(COMMAND_FIELD to COMMAND_SCREENSHOT.toJson(), WINDOW_FIELD to window?.toJsonObject())
         }
+
+        is Command.Wait -> {
+            toWaitJson()
+        }
     }
 
 internal fun FieldReader.readCommand(): Command =
@@ -43,5 +45,25 @@ internal fun FieldReader.readCommand(): Command =
         COMMAND_DUMP -> Command.Dump(readOptionalWindow())
         COMMAND_TAP -> Command.Tap(child(TARGET_FIELD).readTapTarget(), readOptionalWindow())
         COMMAND_SCREENSHOT -> Command.Screenshot(readOptionalWindow())
+        COMMAND_WAIT -> readWait()
         else -> Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
     }
+
+private fun Command.Wait.toWaitJson(): JsonObject =
+    jsonObject(
+        COMMAND_FIELD to COMMAND_WAIT.toJson(),
+        CONDITION_FIELD to condition.toJsonObject(),
+        WINDOW_FIELD to window?.toJsonObject(),
+        "timeoutMs" to timeoutMs.toJson(),
+        "pollMs" to pollMs.toJson(),
+        "quietForMs" to quietForMs.toJson(),
+    )
+
+private fun FieldReader.readWait(): Command.Wait =
+    Command.Wait(
+        condition = child(CONDITION_FIELD).readWaitCondition(),
+        window = readOptionalWindow(),
+        timeoutMs = long("timeoutMs"),
+        pollMs = long("pollMs"),
+        quietForMs = long("quietForMs"),
+    )
