@@ -1,0 +1,278 @@
+package dev.cdb.cli.input
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.InputText
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.request.COMMAND_KEY
+import dev.cdb.protocol.request.COMMAND_TYPE
+import dev.cdb.protocol.request.COMMAND_WAIT
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.CommandResultCodec
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.UiNode
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+private const val SECRET = "zebra-secret-42"
+
+class TypeCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+    private val search = sampleNode(name = "Search").copy(role = "text")
+    private val typingCommands = SLICE_ONE_COMMANDS + COMMAND_WAIT + COMMAND_TYPE + COMMAND_KEY
+    private val typingInfo = CommandResult.InfoResult("0.3.0", windowCount = 1, typingCommands)
+    private val sentTypes = mutableListOf<Command.Type>()
+    private var agentInfo = typingInfo
+
+    @Test
+    fun `prints the character count and the target`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("type", "hello world", "--into", "Search")) { typed(search, 11) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("Typed 11 characters into text \"Search\"\n", result.stdout)
+    }
+
+    @Test
+    fun `prints only the character count without a target`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("type", "a")) { typed(node = null, characterCount = 1) }
+
+        assertEquals("Typed 1 character\n", result.stdout)
+    }
+
+    @Test
+    fun `prints the protocol result when json is asked`() {
+        writePortFile(home, notes)
+        val typed = CommandResult.Typed(search, characterCount = 5)
+
+        val result = run(listOf("type", "hello", "--json")) { answered(typed) }
+
+        assertEquals(CommandResultCodec.encode(typed) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `sends the text with a contains target, window and clear`() {
+        writePortFile(home, notes)
+
+        run(listOf("type", "hi", "--into", "Sea", "--contains", "--index", "1", "-w", "Main", "--clear")) {
+            typed(search, 2)
+        }
+
+        val target = TapTarget.ByText("Sea", TextMatch.CONTAINS, index = 1)
+        assertEquals(listOf(Command.Type("hi", target, WindowSelector.ByTitle("Main"), clear = true)), sentTypes)
+    }
+
+    @Test
+    fun `sends a tag target`() {
+        writePortFile(home, notes)
+
+        run(listOf("type", "hi", "--into-tag", "search")) { typed(search, 2) }
+
+        assertEquals(listOf(Command.Type("hi", TapTarget.ByTag("search", index = null), window = null)), sentTypes)
+    }
+
+    @Test
+    fun `sends no target when none is given`() {
+        writePortFile(home, notes)
+
+        run(listOf("type", "hi")) { typed(node = null, characterCount = 2) }
+
+        assertEquals(listOf(Command.Type("hi", target = null, window = null)), sentTypes)
+    }
+
+    @Test
+    fun `sends a text that starts with a dash after a double dash`() {
+        writePortFile(home, notes)
+
+        run(listOf("type", "--", "-x")) { typed(node = null, characterCount = 2) }
+
+        assertEquals(listOf(Command.Type("-x", target = null, window = null)), sentTypes)
+    }
+
+    @Test
+    fun `sends a text that starts with an at sign`() {
+        writePortFile(home, notes)
+
+        run(listOf("type", "@team")) { typed(node = null, characterCount = 5) }
+
+        assertEquals(listOf(Command.Type("@team", target = null, window = null)), sentTypes)
+    }
+
+    @Test
+    fun `exits two for empty text`() {
+        val result = run(listOf("type", "")) { typed(node = null, characterCount = 0) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(InputText.NEEDS_TEXT), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command.Type>(), sentTypes)
+    }
+
+    @Test
+    fun `exits two when no text is given`() {
+        val result = run(listOf("type", "--into", "Search")) { typed(search, 0) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(InputText.NEEDS_TEXT), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two when both into and into-tag are given`() {
+        val result = run(listOf("type", "hi", "--into", "Search", "--into-tag", "search")) { typed(search, 2) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("at most one of --into and --into-tag"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two when contains is given without into`() {
+        val result = run(listOf("type", "hi", "--into-tag", "search", "--contains")) { typed(search, 2) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("--contains matches the text of --into"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits two when an index is given without a target`() {
+        val result = run(listOf("type", "hi", "--index", "0")) { typed(search, 2) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("--index picks among elements"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `never prints the typed text`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("type", SECRET, "--into", "Password")) { typed(search, SECRET.length) }
+
+        assertTextNeverShown(result)
+    }
+
+    @Test
+    fun `keeps the typed text out of a refusal`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("type", SECRET)) { failed(AgentError.BadRequest("No element has keyboard focus")) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTextNeverShown(result)
+    }
+
+    @Test
+    fun `keeps the typed text out of a flag combination error`() {
+        val result = run(listOf("type", SECRET, "--into", "Password", "--into-tag", "password")) { typed(search, 1) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTextNeverShown(result)
+    }
+
+    @Test
+    fun `keeps the typed text out of an extra argument error`() {
+        val result = run(listOf("type", "hunter2", "secret")) { typed(search, 1) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(InputText.EXTRA_ARGUMENT), "Stderr: ${result.stderr}")
+        assertFalse(result.output.contains("secret"), "Output: ${result.output}")
+    }
+
+    @Test
+    fun `keeps a text that looks like an option out of the error`() {
+        val result = run(listOf("type", "-$SECRET")) { typed(search, 1) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(InputText.UNKNOWN_OPTION), "Stderr: ${result.stderr}")
+        assertFalse(result.output.contains("-z"), "Output: ${result.output}")
+    }
+
+    @Test
+    fun `keeps a text that looks like a long option out of the error`() {
+        val result = run(listOf("type", "--$SECRET")) { typed(search, 1) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTextNeverShown(result)
+    }
+
+    @Test
+    fun `keeps the typed text out of several usage errors at once`() {
+        val result = run(listOf("type", "--$SECRET", "more", "words")) { typed(search, 1) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTextNeverShown(result)
+        assertFalse(result.output.contains("words"), "Output: ${result.output}")
+    }
+
+    @Test
+    fun `says the agent is too old for type`() {
+        writePortFile(home, notes)
+        agentInfo = CommandResult.InfoResult("0.2.0", windowCount = 1, SLICE_ONE_COMMANDS + COMMAND_WAIT)
+
+        val result = run(listOf("type", "hi")) { typed(node = null, characterCount = 2) }
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        val expected =
+            "The agent in Notes (pid 101) is older and doesn't support type; relaunch it with cdb launch\n"
+        assertEquals(expected, result.stderr)
+        assertEquals(emptyList<Command.Type>(), sentTypes)
+    }
+
+    private fun assertTextNeverShown(result: CliktCommandTestResult) {
+        assertFalse(result.output.contains(SECRET), "Output: ${result.output}")
+    }
+
+    private fun run(
+        arguments: List<String>,
+        answerType: () -> ClientResult,
+    ) = CdbCommand()
+        .subcommands(TypeCommand(fakeRunner(answerType)))
+        .let { command ->
+            command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+        }
+
+    private fun fakeRunner(answerType: () -> ClientResult) =
+        CommandRunner(allAliveAppDirectory(home)) { _, command, _ ->
+            when (command) {
+                is Command.Type -> {
+                    sentTypes.add(command)
+                    answerType()
+                }
+
+                else -> {
+                    answered(agentInfo)
+                }
+            }
+        }
+
+    private fun typed(
+        node: UiNode?,
+        characterCount: Int,
+    ) = answered(CommandResult.Typed(node, characterCount))
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+
+    private fun failed(error: AgentError) = ClientResult.Answered(Response.Outcome.Failure(error))
+}

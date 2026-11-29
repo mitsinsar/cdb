@@ -29,7 +29,7 @@ internal fun KeyPress.toJsonObject(): JsonObject =
 
 internal fun FieldReader.readKeyPress(): KeyPress = KeyPress(key = readKeyName(), modifiers = readKeyModifiers())
 
-private fun KeyName.wireText(): String = name.removePrefix(DIGIT_PREFIX).lowercase()
+fun KeyName.wireText(): String = name.removePrefix(DIGIT_PREFIX).lowercase()
 
 private fun FieldReader.readKeyName(): KeyName {
     val text = string(KEY_FIELD)

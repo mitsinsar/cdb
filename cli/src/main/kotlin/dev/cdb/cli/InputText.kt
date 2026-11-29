@@ -1,0 +1,53 @@
+package dev.cdb.cli
+
+internal object InputText {
+    const val TYPE_HELP = "Type text into the element that has keyboard focus, or into one you name."
+    const val TYPE_EXAMPLE = "Example: cdb type \"hello world\" --into \"Search\""
+    const val TYPE_TEXT_HELP =
+        "Text to type, as one argument. A newline in it is pressed as Enter and a tab as Tab. " +
+            "Put -- before a text that starts with -."
+    const val INTO_OPTION_HELP =
+        "Text of the element to tap before typing: an exact match on its name, unless --contains is given."
+    const val INTO_TAG_OPTION_HELP = "Test tag of the element to tap before typing."
+    const val CLEAR_OPTION_HELP = "Select everything in the element and delete it before typing."
+    const val KEY_HELP = "Press keys in order on the element that has keyboard focus, or on one you name."
+    const val KEY_EXAMPLE = "Example: cdb key cmd+a backspace --on \"Search\""
+    const val KEYS_HELP =
+        "Keys to press, each as modifiers and a key joined by +, for example enter, tab or ctrl+shift+k. " +
+            "Case does not matter."
+    const val ON_OPTION_HELP =
+        "Text of the element to tap before pressing: an exact match on its name, unless --contains is given."
+    const val ON_TAG_OPTION_HELP = "Test tag of the element to tap before pressing."
+    const val INDEX_OPTION_HELP = "Which match to tap when several match, counting from 0."
+    const val NEEDS_TEXT = "Give the text to type. It cannot be empty."
+    const val EXTRA_ARGUMENT = "Give the text to type as one argument, in quotes."
+    const val UNKNOWN_OPTION = "Unknown option. If the text to type starts with -, put -- before it."
+
+    fun oneTargetAtMost(
+        textFlag: String,
+        tagFlag: String,
+    ): String = "Give at most one of $textFlag and $tagFlag."
+
+    fun containsNeedsText(textFlag: String): String = "--contains matches the text of $textFlag, so it needs $textFlag."
+
+    fun indexNeedsTarget(
+        textFlag: String,
+        tagFlag: String,
+    ): String = "--index picks among elements that match $textFlag or $tagFlag, so it needs one of them."
+
+    fun characters(count: Int): String = if (count == 1) "1 character" else "$count characters"
+
+    fun typed(characterText: String): String = "Typed $characterText"
+
+    fun typedInto(
+        characterText: String,
+        elementText: String,
+    ): String = "Typed $characterText into $elementText"
+
+    fun pressed(specs: List<String>): String = "Pressed ${specs.joinToString(" ")}"
+
+    fun pressedOn(
+        specs: List<String>,
+        elementText: String,
+    ): String = "${pressed(specs)} on $elementText"
+}

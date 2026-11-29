@@ -1,0 +1,171 @@
+package dev.cdb.cli.input
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.request.COMMAND_KEY
+import dev.cdb.protocol.request.COMMAND_TYPE
+import dev.cdb.protocol.request.COMMAND_WAIT
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.KeyModifier
+import dev.cdb.protocol.request.KeyName
+import dev.cdb.protocol.request.KeyPress
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.CommandResultCodec
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.UiNode
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class KeyCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+    private val search = sampleNode(name = "Search").copy(role = "text")
+    private val typingCommands = SLICE_ONE_COMMANDS + COMMAND_WAIT + COMMAND_TYPE + COMMAND_KEY
+    private val typingInfo = CommandResult.InfoResult("0.3.0", windowCount = 1, typingCommands)
+    private val sentKeys = mutableListOf<Command.Key>()
+    private var agentInfo = typingInfo
+
+    @Test
+    fun `prints the pressed keys`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("key", "enter")) { pressed(node = null) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("Pressed enter\n", result.stdout)
+    }
+
+    @Test
+    fun `prints the pressed keys and the target`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("key", "cmd+a", "backspace", "--on", "Search")) { pressed(search) }
+
+        assertEquals("Pressed cmd+a backspace on text \"Search\"\n", result.stdout)
+    }
+
+    @Test
+    fun `prints the protocol result when json is asked`() {
+        writePortFile(home, notes)
+        val pressed = CommandResult.Pressed(search)
+
+        val result = run(listOf("key", "tab", "--json")) { answered(pressed) }
+
+        assertEquals(CommandResultCodec.encode(pressed) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `sends the keys in order with a contains target and window`() {
+        writePortFile(home, notes)
+
+        run(listOf("key", "ctrl+shift+K", "Tab", "--on", "Sea", "--contains", "--index", "1", "-w", "0")) {
+            pressed(search)
+        }
+
+        val keys = listOf(KeyPress(KeyName.K, setOf(KeyModifier.CTRL, KeyModifier.SHIFT)), KeyPress(KeyName.TAB))
+        val target = TapTarget.ByText("Sea", TextMatch.CONTAINS, index = 1)
+        assertEquals(listOf(Command.Key(keys, target, WindowSelector.ByIndex(0))), sentKeys)
+    }
+
+    @Test
+    fun `sends a tag target`() {
+        writePortFile(home, notes)
+
+        run(listOf("key", "enter", "--on-tag", "search")) { pressed(search) }
+
+        val expected = Command.Key(listOf(KeyPress(KeyName.ENTER)), TapTarget.ByTag("search", index = null), null)
+        assertEquals(listOf(expected), sentKeys)
+    }
+
+    @Test
+    fun `exits two for an unknown key listing the valid names`() {
+        val result = run(listOf("key", "entr")) { pressed(node = null) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("\"entr\" is not a key."), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains("enter, tab, escape"), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command.Key>(), sentKeys)
+    }
+
+    @Test
+    fun `exits two for a spec with a trailing plus`() {
+        val result = run(listOf("key", "cmd+")) { pressed(node = null) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(emptyList<Command.Key>(), sentKeys)
+    }
+
+    @Test
+    fun `exits two when no key is given`() {
+        val result = run(listOf("key")) { pressed(node = null) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+    }
+
+    @Test
+    fun `exits two when both on and on-tag are given`() {
+        val result = run(listOf("key", "enter", "--on", "Search", "--on-tag", "search")) { pressed(search) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("at most one of --on and --on-tag"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `says the agent is too old for key`() {
+        writePortFile(home, notes)
+        agentInfo = CommandResult.InfoResult("0.2.0", windowCount = 1, SLICE_ONE_COMMANDS + COMMAND_WAIT)
+
+        val result = run(listOf("key", "enter")) { pressed(node = null) }
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        val expected =
+            "The agent in Notes (pid 101) is older and doesn't support key; relaunch it with cdb launch\n"
+        assertEquals(expected, result.stderr)
+        assertEquals(emptyList<Command.Key>(), sentKeys)
+    }
+
+    private fun run(
+        arguments: List<String>,
+        answerKey: () -> ClientResult,
+    ) = CdbCommand()
+        .subcommands(KeyCommand(fakeRunner(answerKey)))
+        .let { command ->
+            command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+        }
+
+    private fun fakeRunner(answerKey: () -> ClientResult) =
+        CommandRunner(allAliveAppDirectory(home)) { _, command, _ ->
+            when (command) {
+                is Command.Key -> {
+                    sentKeys.add(command)
+                    answerKey()
+                }
+
+                else -> {
+                    answered(agentInfo)
+                }
+            }
+        }
+
+    private fun pressed(node: UiNode?) = answered(CommandResult.Pressed(node))
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+}

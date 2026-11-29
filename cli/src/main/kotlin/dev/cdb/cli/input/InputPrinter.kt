@@ -1,0 +1,22 @@
+package dev.cdb.cli.input
+
+import dev.cdb.cli.InputText
+import dev.cdb.cli.text.roleAndName
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.tree.UiNode
+
+internal fun typedText(result: CommandResult.Typed): String {
+    val characterText = InputText.characters(result.characterCount)
+    val elementText = elementTextOf(result.node) ?: return InputText.typed(characterText)
+    return InputText.typedInto(characterText, elementText)
+}
+
+internal fun pressedText(
+    result: CommandResult.Pressed,
+    specs: List<String>,
+): String {
+    val elementText = elementTextOf(result.node) ?: return InputText.pressed(specs)
+    return InputText.pressedOn(specs, elementText)
+}
+
+private fun elementTextOf(node: UiNode?): String? = node?.let(::roleAndName)?.ifEmpty { null }

@@ -10,6 +10,8 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.CdbHome
 import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
+import dev.cdb.cli.input.KeyCommand
+import dev.cdb.cli.input.TypeCommand
 import dev.cdb.cli.kill.KillCommand
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchCommand
@@ -35,6 +37,8 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         DevicesCommand(directory, ::probeApp),
         DumpCommand(CommandRunner(directory, ::sendOnce)),
         TapCommand(CommandRunner(directory, ::sendOnce)),
+        TypeCommand(CommandRunner(directory, ::sendOnce)),
+        KeyCommand(CommandRunner(directory, ::sendOnce)),
         ScreenshotCommand(CommandRunner(directory, ::sendOnce)),
         WaitCommand(CommandRunner(directory, ::sendOnce), WaitEnvironment(::monotonicMillis, isStderrTerminal())),
         LaunchCommand(
