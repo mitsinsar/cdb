@@ -5,8 +5,6 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
 import dev.cdb.protocol.response.WaitOutcome
 
-internal const val WAIT_CANCELLED_MESSAGE = "The wait was cancelled by the client"
-
 internal class WaitLoop(
     private val clock: WaitClock,
     private val sleeper: (Long) -> Unit,
@@ -15,22 +13,22 @@ internal class WaitLoop(
         request: WaitRequest,
         check: () -> WaitCheck,
         isCancelled: () -> Boolean,
-    ): Outcome {
+    ): WaitResult {
         val deadlineNanos = clock.nowNanos() + request.timeoutNanos
         return poll(WaitRun(request, deadlineNanos, WaitHooks(check, isCancelled)))
     }
 
-    private tailrec fun poll(run: WaitRun): Outcome {
-        if (run.hooks.isCancelled()) return Outcome.Failure(AgentError.Internal(WAIT_CANCELLED_MESSAGE))
+    private tailrec fun poll(run: WaitRun): WaitResult {
+        if (run.hooks.isCancelled()) return WaitResult.Cancelled
         return when (val step = stepOf(run.request, run.progress, run.hooks.check())) {
             is WaitStep.Done -> {
-                step.outcome
+                WaitResult.Answered(step.outcome)
             }
 
             is WaitStep.Continue -> {
                 val remainingNanos = run.deadlineNanos - clock.nowNanos()
                 if (remainingNanos <= 0) {
-                    timedOut(run.request, run.progress)
+                    WaitResult.Answered(timedOut(run.request, run.progress))
                 } else {
                     sleeper(minOf(nextPollDelayNanos(run.request.pollNanos, step.edtNanos), remainingNanos))
                     poll(run)

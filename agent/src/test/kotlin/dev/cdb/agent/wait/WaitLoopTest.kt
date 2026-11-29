@@ -31,8 +31,7 @@ class WaitLoopTest {
     private fun run(
         request: WaitRequest,
         check: () -> WaitCheck,
-        isCancelled: () -> Boolean = { false },
-    ): Outcome = loop.run(request, check, isCancelled)
+    ): Outcome = (loop.run(request, check, isCancelled = { false }) as WaitResult.Answered).outcome
 
     @Test
     fun `finds an element that appears on the third check`() {
@@ -131,9 +130,9 @@ class WaitLoopTest {
     @Test
     fun `stops when the caller cancels`() {
         var checks = 0
-        val outcome = run(requestOf(appearsSaved), countingChecks { checks++ }, isCancelled = { checks >= 2 })
+        val result = loop.run(requestOf(appearsSaved), countingChecks { checks++ }, isCancelled = { checks >= 2 })
 
-        assertInstanceOf(Outcome.Failure::class.java, outcome)
+        assertEquals(WaitResult.Cancelled, result)
         assertEquals(2, checks)
     }
 
