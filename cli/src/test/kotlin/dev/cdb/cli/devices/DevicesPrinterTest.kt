@@ -50,8 +50,8 @@ class DevicesPrinterTest {
         val json = DevicesPrinter.json(listOf(notes, calendar))
 
         val expected =
-            """[{"name":"Notes","pid":101,"windows":2,"agentVersion":"0.1.0"},""" +
-                """{"name":"Calendar","pid":20202,"windows":10,"agentVersion":"0.1.0"}]"""
+            """[{"name":"Notes","pid":101,"windowCount":2,"agentVersion":"0.1.0"},""" +
+                """{"name":"Calendar","pid":20202,"windowCount":10,"agentVersion":"0.1.0"}]"""
         assertEquals(expected, json)
     }
 
@@ -61,6 +61,6 @@ class DevicesPrinterTest {
 
         val json = DevicesPrinter.json(listOf(silent))
 
-        assertEquals("""[{"name":"Silent","pid":7,"windows":null,"agentVersion":"0.1.0"}]""", json)
+        assertEquals("""[{"name":"Silent","pid":7,"windowCount":null,"agentVersion":"0.1.0"}]""", json)
     }
 }

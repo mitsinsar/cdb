@@ -50,7 +50,7 @@ internal object DevicesPrinter {
         jsonObjectOf(
             "name" to JsonString(app.portFile.name),
             "pid" to jsonNumber(app.portFile.pid),
-            "windows" to windowCountJson(app),
+            "windowCount" to windowCountJson(app),
             "agentVersion" to JsonString(versionOf(app)),
         )
 

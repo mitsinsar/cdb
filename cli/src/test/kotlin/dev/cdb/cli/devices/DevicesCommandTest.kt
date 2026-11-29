@@ -43,7 +43,7 @@ class DevicesCommandTest {
 
         val result = run(listOf("--json", "devices")) { portFile -> ProbeResult.Alive(known(portFile)) }
 
-        assertEquals("""[{"name":"Notes","pid":101,"windows":3,"agentVersion":"0.1.0"}]""" + "\n", result.stdout)
+        assertEquals("""[{"name":"Notes","pid":101,"windowCount":3,"agentVersion":"0.1.0"}]""" + "\n", result.stdout)
     }
 
     @Test
@@ -86,7 +86,7 @@ class DevicesCommandTest {
 
         val result = run(listOf("devices", "--json")) { portFile -> ProbeResult.Alive(known(portFile)) }
 
-        assertEquals("""[{"name":"Notes","pid":101,"windows":3,"agentVersion":"0.1.0"}]""" + "\n", result.stdout)
+        assertEquals("""[{"name":"Notes","pid":101,"windowCount":3,"agentVersion":"0.1.0"}]""" + "\n", result.stdout)
     }
 
     @Test
