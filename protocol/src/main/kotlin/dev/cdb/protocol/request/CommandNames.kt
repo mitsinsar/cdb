@@ -7,3 +7,13 @@ const val COMMAND_SCREENSHOT = "screenshot"
 const val COMMAND_WAIT = "wait"
 
 val SLICE_ONE_COMMANDS: List<String> = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT)
+
+val Command.wireName: String
+    get() =
+        when (this) {
+            Command.Info -> COMMAND_INFO
+            is Command.Dump -> COMMAND_DUMP
+            is Command.Tap -> COMMAND_TAP
+            is Command.Screenshot -> COMMAND_SCREENSHOT
+            is Command.Wait -> COMMAND_WAIT
+        }

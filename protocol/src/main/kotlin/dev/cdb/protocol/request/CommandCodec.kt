@@ -15,23 +15,23 @@ private const val CONDITION_FIELD = "condition"
 internal fun Command.toJsonObject(): JsonObject =
     when (this) {
         Command.Info -> {
-            jsonObject(COMMAND_FIELD to COMMAND_INFO.toJson())
+            jsonObject(COMMAND_FIELD to wireName.toJson())
         }
 
         is Command.Dump -> {
-            jsonObject(COMMAND_FIELD to COMMAND_DUMP.toJson(), WINDOW_FIELD to window?.toJsonObject())
+            jsonObject(COMMAND_FIELD to wireName.toJson(), WINDOW_FIELD to window?.toJsonObject())
         }
 
         is Command.Tap -> {
             jsonObject(
-                COMMAND_FIELD to COMMAND_TAP.toJson(),
+                COMMAND_FIELD to wireName.toJson(),
                 TARGET_FIELD to target.toJsonObject(),
                 WINDOW_FIELD to window?.toJsonObject(),
             )
         }
 
         is Command.Screenshot -> {
-            jsonObject(COMMAND_FIELD to COMMAND_SCREENSHOT.toJson(), WINDOW_FIELD to window?.toJsonObject())
+            jsonObject(COMMAND_FIELD to wireName.toJson(), WINDOW_FIELD to window?.toJsonObject())
         }
 
         is Command.Wait -> {
@@ -51,7 +51,7 @@ internal fun FieldReader.readCommand(): Command =
 
 private fun Command.Wait.toWaitJson(): JsonObject =
     jsonObject(
-        COMMAND_FIELD to COMMAND_WAIT.toJson(),
+        COMMAND_FIELD to wireName.toJson(),
         CONDITION_FIELD to condition.toJsonObject(),
         WINDOW_FIELD to window?.toJsonObject(),
         "timeoutMs" to timeoutMs.toJson(),
