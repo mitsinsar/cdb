@@ -23,6 +23,7 @@ internal class DumpCommand(
     override fun run() {
         val answer = answerOrExit<CommandResult.TreeResult>(runner.run(options.app, Command.Dump(window)))
         if (lacksTestTags(answer.result)) echo(CliText.TEST_TAGS_UNAVAILABLE, err = true)
+        if (!answer.result.isComplete) echo(CliText.PARTIAL_TREE, err = true)
         if (options.json) {
             echo(CommandResultCodec.encode(answer.result))
             return

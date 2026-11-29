@@ -15,6 +15,9 @@ internal object CliText {
         "Window to act on, by title or by index. A number is an index. All windows by default."
     const val CONNECTION_CLOSED = "the agent closed the connection"
     const val TEST_TAGS_UNAVAILABLE = "Test tags are not available for this Compose version, so the dump shows none."
+    const val PARTIAL_TREE =
+        "Warning: the tree was too large or the app too busy to read it all in time, so this dump is partial. " +
+            "Select one window with -w, or retry."
     private const val PICK_AN_APP = "Pick one with -a <name or pid>."
 
     fun noAppRunning(cdbHome: Path): String =

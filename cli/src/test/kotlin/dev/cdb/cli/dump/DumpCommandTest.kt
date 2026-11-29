@@ -70,6 +70,29 @@ class DumpCommandTest {
     }
 
     @Test
+    fun `warns on stderr and exits zero when the tree is partial`() {
+        writePortFile(home, notes)
+        val partial = tree.copy(isComplete = false)
+
+        val result = run(listOf("dump")) { answered(partial) }
+
+        assertEquals(0, result.statusCode)
+        assertEquals(printTree(partial) + "\n", result.stdout)
+        assertEquals(CliText.PARTIAL_TREE + "\n", result.stderr)
+    }
+
+    @Test
+    fun `warns on stderr when the tree printed as json is partial`() {
+        writePortFile(home, notes)
+        val partial = tree.copy(isComplete = false)
+
+        val result = run(listOf("dump", "--json")) { answered(partial) }
+
+        assertEquals(CommandResultCodec.encode(partial) + "\n", result.stdout)
+        assertEquals(CliText.PARTIAL_TREE + "\n", result.stderr)
+    }
+
+    @Test
     fun `does not warn about test tags when no window is showing`() {
         writePortFile(home, notes)
         val empty = CommandResult.TreeResult(emptyList(), hasTestTags = false)
