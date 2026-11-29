@@ -11,7 +11,8 @@ class PackagedAppCheckTest {
     fun `refuses a mac app bundle naming java instrument`() {
         val problem = packagedAppProblem(LaunchTarget.Command(listOf("/Applications/MyApp.app")))
 
-        assertTrue(problem!!.contains("java.instrument"))
+        assertEquals(LaunchText.packagedApp("/Applications/MyApp.app"), problem)
+        assertTrue(LaunchText.packagedApp("x").contains("java.instrument"))
     }
 
     @Test
@@ -23,8 +24,23 @@ class PackagedAppCheckTest {
 
     @Test
     fun `refuses an exe and an msi`() {
-        assertTrue(packagedAppProblem(LaunchTarget.Command(listOf("C:\\Apps\\MyApp.exe"))) != null)
-        assertTrue(packagedAppProblem(LaunchTarget.Command(listOf("setup.msi"))) != null)
+        assertEquals(
+            LaunchText.packagedApp("C:\\Apps\\MyApp.exe"),
+            packagedAppProblem(LaunchTarget.Command(listOf("C:\\Apps\\MyApp.exe"))),
+        )
+        assertEquals(LaunchText.packagedApp("setup.msi"), packagedAppProblem(LaunchTarget.Command(listOf("setup.msi"))))
+    }
+
+    @Test
+    fun `refuses a mac app launcher whatever its letter case`() {
+        val path = "/Applications/MyApp.APP/contents/macos/MyApp"
+
+        assertEquals(LaunchText.packagedApp(path), packagedAppProblem(LaunchTarget.Command(listOf(path))))
+    }
+
+    @Test
+    fun `accepts a java exe command in any letter case`() {
+        assertNull(packagedAppProblem(LaunchTarget.Command(listOf("C:\\jdk\\bin\\JAVA.EXE", "-jar", "app.jar"))))
     }
 
     @Test

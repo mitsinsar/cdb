@@ -18,5 +18,5 @@ private fun packagedCandidate(target: LaunchTarget): String? =
 private fun isPackagedPath(path: String): Boolean {
     val trimmed = path.trimEnd('/', '\\')
     return PACKAGED_SUFFIXES.any { suffix -> trimmed.endsWith(suffix, ignoreCase = true) } ||
-        MAC_APP_LAUNCHER_FOLDER in path
+        path.contains(MAC_APP_LAUNCHER_FOLDER, ignoreCase = true)
 }

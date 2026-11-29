@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
@@ -9,6 +10,7 @@ class CliJarTest {
     fun `finds where the cli code is loaded from`() {
         val location = ownCliJar()
 
-        assertTrue(location != null && Files.exists(location))
+        assertNotNull(location)
+        assertTrue(Files.exists(location))
     }
 }

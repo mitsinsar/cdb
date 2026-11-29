@@ -25,32 +25,32 @@ private fun jarCommand(
     target: LaunchTarget.Jar,
     options: LaunchOptions,
     agentOptions: List<String>,
-): List<String> {
-    val jvmWords = listOf(options.java) + options.jvmArgs + agentOptions
-    return jvmWords + listOf("-jar", target.path.toString()) + target.args
-}
+): List<String> = jvmWords(options, agentOptions) + listOf("-jar", target.path.toString()) + target.args
+
+private fun jvmWords(
+    options: LaunchOptions,
+    agentOptions: List<String>,
+): List<String> = listOf(options.java) + options.jvmArgs + agentOptions
 
 private fun mainClassCommand(
     target: LaunchTarget.MainClass,
     options: LaunchOptions,
     agentOptions: List<String>,
-): List<String> {
-    val jvmWords = listOf(options.java) + options.jvmArgs + agentOptions
-    return jvmWords + listOf("-cp", target.classpath, target.main) + target.args
-}
+): List<String> = jvmWords(options, agentOptions) + listOf("-cp", target.classpath, target.main) + target.args
 
 private fun buildCommandProcess(
     target: LaunchTarget.Command,
     options: LaunchOptions,
     agentOptions: List<String>,
-): BuiltProcess =
+): BuiltProcess {
+    val environment = environmentChanges(options)
     if (injectsJavaAgent(target, options)) {
         val words = target.words
-        BuiltProcess(words.take(1) + agentOptions + words.drop(1), environmentChanges(options))
-    } else {
-        val javaOptions = mergeJavaOptions(options.existingJavaOptions, agentOptions)
-        BuiltProcess(target.words, environmentChanges(options) + (JAVA_OPTIONS_VARIABLE to javaOptions))
+        return BuiltProcess(words.take(1) + agentOptions + words.drop(1), environment)
     }
+    val javaOptions = mergeJavaOptions(options.existingJavaOptions, agentOptions)
+    return BuiltProcess(target.words, environment + (JAVA_OPTIONS_VARIABLE to javaOptions))
+}
 
 private fun injectsJavaAgent(
     target: LaunchTarget.Command,
