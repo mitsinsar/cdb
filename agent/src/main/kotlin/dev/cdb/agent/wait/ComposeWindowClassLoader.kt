@@ -2,22 +2,45 @@ package dev.cdb.agent.wait
 
 import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.EdtRunner
+import java.awt.Component
+import java.awt.Container
 import java.awt.Window
 
-private val composeWindowClasses =
-    setOf("androidx.compose.ui.awt.ComposeWindow", "androidx.compose.ui.awt.ComposeDialog")
+private val composeComponentClasses =
+    setOf(
+        "androidx.compose.ui.awt.ComposeWindow",
+        "androidx.compose.ui.awt.ComposeDialog",
+        "androidx.compose.ui.awt.ComposePanel",
+    )
+private const val MAX_COMPONENTS_SEARCHED = 10_000
 
 internal class ComposeWindowClassLoader(
     private val edtRunner: EdtRunner,
 ) {
     fun find(): ClassLoader? {
-        val outcome = edtRunner.run { composeClassLoaderOf(Window.getWindows().toList()) }
+        val outcome = edtRunner.run { composeClassLoaderOf(showingWindows()) }
         return (outcome as? EdtOutcome.Done)?.value
     }
+
+    private fun showingWindows(): List<Window> = Window.getWindows().filter { window -> window.isShowing }
 }
 
-internal fun composeClassLoaderOf(windows: List<Any>): ClassLoader? =
-    windows.firstNotNullOfOrNull { window -> composeWindowClassOf(window.javaClass) }?.classLoader
+internal fun composeClassLoaderOf(windows: List<Component>): ClassLoader? =
+    componentsUnder(windows)
+        .take(MAX_COMPONENTS_SEARCHED)
+        .firstNotNullOfOrNull { component -> composeClassOf(component.javaClass) }
+        ?.classLoader
 
-private fun composeWindowClassOf(windowClass: Class<*>): Class<*>? =
-    generateSequence(windowClass) { type -> type.superclass }.firstOrNull { type -> type.name in composeWindowClasses }
+private fun componentsUnder(roots: List<Component>): Sequence<Component> =
+    sequence {
+        val pending = ArrayDeque(roots)
+        while (pending.isNotEmpty()) {
+            val component = pending.removeFirst()
+            yield(component)
+            if (component is Container) pending.addAll(component.components)
+        }
+    }
+
+private fun composeClassOf(componentClass: Class<*>): Class<*>? =
+    generateSequence(componentClass) { type -> type.superclass }
+        .firstOrNull { type -> type.name in composeComponentClasses }

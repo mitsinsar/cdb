@@ -19,8 +19,8 @@ private const val CHANGE_COUNT_METHOD = "getChangeCount"
 // value is an immutable set and getHasPendingWork() takes the recomposer's lock. The change count is incremented
 // outside that lock and read racily; a stale count only costs one walk more, or one skip or idle poll later. Any
 // exception or LinkageError means "unreadable", never an error in the wait. Classes are looked up without
-// initialising them, through the class loader of a Compose window the app shows, so an app that loads Compose in a
-// child class loader is read from its own copy.
+// initialising them, through the class loader of a Compose window or panel the app shows, so an app that loads
+// Compose in a child class loader is read from its own copy.
 internal class ComposeRecomposers(
     private val findComposeClassLoader: () -> ClassLoader?,
 ) : RecomposerState {

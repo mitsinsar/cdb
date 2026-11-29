@@ -1,3 +1,5 @@
 package androidx.compose.ui.awt
 
-internal open class ComposeWindow
+import java.awt.Container
+
+internal open class ComposeWindow : Container()
