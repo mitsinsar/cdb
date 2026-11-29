@@ -68,7 +68,7 @@ internal class WaitCommand(
         val outcome = whileShowingProgress(wait) { runner.runIfSupported(options.app, wait) }
         val elapsedMs = environment.clock() - startMs
         when (outcome) {
-            is RunOutcome.Failed -> exitWith(failureOf(outcome, wait, elapsedMs))
+            is RunOutcome.Failed -> exitWith(failureOf(outcome, wait))
             is RunOutcome.Succeeded -> echo(render(typedAnswerOrExit<CommandResult.Waited>(outcome).result, elapsedMs))
         }
     }
@@ -97,11 +97,10 @@ internal class WaitCommand(
     private fun failureOf(
         outcome: RunOutcome.Failed,
         wait: Command.Wait,
-        elapsedMs: Long,
     ): CommandFailure {
         val refusal = outcome.refusal ?: return outcome.failure
         val timeout = refusal.error as? AgentError.Timeout ?: return outcome.failure
-        if (elapsedMs < wait.timeoutMs) return outcome.failure
+        if (!timeout.isWaitExpired) return outcome.failure
         val appLabel = CliText.appLabel(refusal.app.name, refusal.app.pid)
         return CommandFailure(ExitCode.CHECK_FAILED, gaveUpText(wait, appLabel, timeout))
     }

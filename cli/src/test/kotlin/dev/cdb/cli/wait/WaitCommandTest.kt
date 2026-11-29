@@ -29,7 +29,6 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 private const val WAIT_MILLIS = 1_234L
-private const val DEFAULT_TIMEOUT_MS = 10_000L
 
 class WaitCommandTest {
     @TempDir
@@ -41,7 +40,6 @@ class WaitCommandTest {
     private val sentWaits = mutableListOf<Command.Wait>()
     private var nowMs = 0L
     private var agentInfo = waitingInfo
-    private var waitMillis = WAIT_MILLIS
 
     @Test
     fun `prints found with the elapsed time`() {
@@ -78,9 +76,7 @@ class WaitCommandTest {
     @Test
     fun `prints the closest names on timeout and exits one`() {
         writePortFile(home, notes)
-        val timeout = AgentError.Timeout("Timed out after 10.0s", closest = listOf("Save", "Saving"))
-
-        waitMillis = DEFAULT_TIMEOUT_MS
+        val timeout = AgentError.Timeout("Timed out after 10.0s", listOf("Save", "Saving"), isWaitExpired = true)
 
         val result = run(listOf("wait", "Saved")) { failed(timeout) }
 
@@ -92,9 +88,8 @@ class WaitCommandTest {
     @Test
     fun `says what kept the app busy when an idle wait times out`() {
         writePortFile(home, notes)
-        val timeout = AgentError.Timeout("Timed out after 1.0s", busy = "Something keeps recomposing or animating")
-
-        waitMillis = 1_000
+        val busy = "Something keeps recomposing or animating"
+        val timeout = AgentError.Timeout("Timed out after 1.0s", busy = busy, isWaitExpired = true)
 
         val result = run(listOf("wait", "--idle", "--timeout", "1s")) { failed(timeout) }
 
@@ -104,11 +99,11 @@ class WaitCommandTest {
     }
 
     @Test
-    fun `passes the agent's reason through when it times out before the wait's own timeout`() {
+    fun `passes the agent's reason through when a timeout is not the wait expiring`() {
         writePortFile(home, notes)
         val slotsFull = AgentError.Timeout("The agent is already serving 2 waits")
 
-        val result = run(listOf("wait", "Saved")) { failed(slotsFull) }
+        val result = run(listOf("wait", "Saved", "--timeout", "0")) { failed(slotsFull) }
 
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
         assertEquals("Notes (pid 101) did not finish in time: The agent is already serving 2 waits\n", result.stderr)
@@ -203,7 +198,7 @@ class WaitCommandTest {
             when (command) {
                 is Command.Wait -> {
                     sentWaits.add(command)
-                    nowMs += waitMillis
+                    nowMs += WAIT_MILLIS
                     answerWait()
                 }
 
