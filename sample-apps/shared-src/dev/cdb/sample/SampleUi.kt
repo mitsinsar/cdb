@@ -108,6 +108,7 @@ private fun SearchField(onSearch: (String) -> Unit) {
         value = query,
         onValueChange = { query = it },
         label = { Text("Search") },
+        singleLine = true,
         modifier =
             Modifier.onPreviewKeyEvent { event ->
                 val isEnterDown = event.key == Key.Enter && event.type == KeyEventType.KeyDown
