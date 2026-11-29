@@ -1,5 +1,6 @@
 package dev.cdb.cli
 
+import dev.cdb.cli.text.quoted
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 
@@ -8,7 +9,7 @@ internal object MissText {
         title: String,
         appName: String,
         closest: List<String>,
-    ): String = "No window \"$title\" in $appName.${closestSuffix(closest)}"
+    ): String = "No window ${quoted(title)} in $appName.${closestSuffix(closest)}"
 
     fun noWindowAtIndex(
         index: Int,
@@ -33,7 +34,7 @@ internal object MissText {
         tag: String,
         appName: String,
         closest: List<String>,
-    ): String = "No element tagged \"$tag\" in $appName.${closestSuffix(closest)}"
+    ): String = "No element tagged ${quoted(tag)} in $appName.${closestSuffix(closest)}"
 
     fun severalElementsMatch(
         appName: String,
@@ -46,8 +47,8 @@ internal object MissText {
 
 private fun textSelector(target: TapTarget.ByText): String =
     when (target.match) {
-        TextMatch.EXACT -> "\"${target.text}\""
-        TextMatch.CONTAINS -> "containing \"${target.text}\""
+        TextMatch.EXACT -> quoted(target.text)
+        TextMatch.CONTAINS -> "containing ${quoted(target.text)}"
     }
 
 private fun indexedLines(summaries: List<String>): List<String> {
@@ -57,5 +58,5 @@ private fun indexedLines(summaries: List<String>): List<String> {
 
 private fun closestSuffix(closest: List<String>): String {
     if (closest.isEmpty()) return ""
-    return " Closest: ${closest.joinToString(", ") { text -> "\"$text\"" }}"
+    return " Closest: ${closest.joinToString(", ", transform = ::quoted)}"
 }
