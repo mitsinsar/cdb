@@ -14,7 +14,6 @@ import dev.cdb.cli.TapText
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
-import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 
@@ -47,7 +46,8 @@ internal class TapCommand(
     }
 
     private fun requestedTarget(): TapTarget {
-        val targets = listOfNotNull(textTarget(), tagTarget(), point)
+        val selector = ElementSelector(text, isSubstringMatch, tag, index)
+        val targets = listOfNotNull(selector.textTarget(), selector.tagTarget(), point)
         val problem = usageProblemOf(targets)
         if (problem != null) throw UsageError(problem).apply { context = currentContext }
         return targets.single()
@@ -59,10 +59,4 @@ internal class TapCommand(
         if (index != null && target is TapTarget.At) return TapText.INDEX_NEEDS_AN_ELEMENT
         return null
     }
-
-    private fun textTarget(): TapTarget? = text?.let { value -> TapTarget.ByText(value, textMatch(), index) }
-
-    private fun tagTarget(): TapTarget? = tag?.let { value -> TapTarget.ByTag(value, index) }
-
-    private fun textMatch(): TextMatch = if (isSubstringMatch) TextMatch.CONTAINS else TextMatch.EXACT
 }
