@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.Button
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -21,6 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.DpSize
@@ -38,6 +44,8 @@ private val windowSize = DpSize(600.dp, 400.dp)
 private val iconPainter = ColorPainter(Color.DarkGray)
 private val waitTargetsOffset = 300.dp
 private val scrollingListOffset = 450.dp
+private val searchedLabelOffset = 300.dp
+private val searchedLabelWidth = 100.dp
 
 fun runSampleUi() {
     val isHidden = System.getProperty(HIDDEN_PROPERTY).toBoolean()
@@ -61,10 +69,11 @@ fun runSampleUi() {
 
 @Composable
 private fun SampleContent(onOpenDialog: () -> Unit) {
+    var searchedText by remember { mutableStateOf<String?>(null) }
     Box(Modifier.fillMaxSize()) {
         Column {
             Counter()
-            SearchField()
+            SearchField(onSearch = { query -> searchedText = query })
             IconButton(onClick = {}) {
                 Icon(iconPainter, contentDescription = "Settings")
             }
@@ -79,6 +88,7 @@ private fun SampleContent(onOpenDialog: () -> Unit) {
         WaitTargets(onOpenDialog, Modifier.offset(waitTargetsOffset, 0.dp))
         ScrollingList(Modifier.offset(scrollingListOffset, 0.dp))
         RedSquare()
+        searchedText?.let { query -> SearchedLabel(query) }
     }
 }
 
@@ -92,9 +102,29 @@ private fun Counter() {
 }
 
 @Composable
-private fun SearchField() {
+private fun SearchField(onSearch: (String) -> Unit) {
     var query by remember { mutableStateOf("") }
-    TextField(value = query, onValueChange = { query = it }, label = { Text("Search") })
+    TextField(
+        value = query,
+        onValueChange = { query = it },
+        label = { Text("Search") },
+        modifier =
+            Modifier.onPreviewKeyEvent { event ->
+                val isEnterDown = event.key == Key.Enter && event.type == KeyEventType.KeyDown
+                if (isEnterDown) onSearch(query)
+                isEnterDown
+            },
+    )
+}
+
+// Kept to one line in the free space below the wait targets, so it never covers the red square.
+@Composable
+private fun SearchedLabel(query: String) {
+    Text(
+        "Searched: $query",
+        maxLines = 1,
+        modifier = Modifier.offset(searchedLabelOffset, searchedLabelOffset).width(searchedLabelWidth),
+    )
 }
 
 @Composable
