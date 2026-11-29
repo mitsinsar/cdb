@@ -29,10 +29,9 @@ private const val BUTTON_NAME = "Increment"
 private val noWindowAnswer =
     ClientResult.Answered(Response.Outcome.Failure(AgentError.NotFound(emptyList(), MissingSubject.WINDOW)))
 private const val WAIT_BEFORE_UI_START_MS = 500L
+private const val WAIT_TIMEOUT_MESSAGE = "Timed out after 0.5s waiting for \"$BUTTON_NAME\" to appear"
 private val waitTimeoutBeforeUiStart =
-    ClientResult.Answered(
-        Response.Outcome.Failure(AgentError.Timeout("Timed out after 0.5s waiting for \"$BUTTON_NAME\" to appear")),
-    )
+    ClientResult.Answered(Response.Outcome.Failure(AgentError.Timeout(WAIT_TIMEOUT_MESSAGE, isWaitExpired = true)))
 private val windowAnswersBeforeUiStart =
     listOf(
         ClientResult.Answered(
