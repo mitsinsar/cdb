@@ -7,8 +7,10 @@ private const val COMPOSE_ACCESSIBLE_CLASS = "androidx.compose.ui.platform.a11y.
 private const val SEMANTICS_PROPERTIES_CLASS = "androidx.compose.ui.semantics.SemanticsProperties"
 private const val SEMANTICS_CONFIGURATION_CLASS = "androidx.compose.ui.semantics.SemanticsConfiguration"
 private const val SEMANTICS_PROPERTY_KEY_CLASS = "androidx.compose.ui.semantics.SemanticsPropertyKey"
+private const val SEMANTICS_NODE_CLASS = "androidx.compose.ui.semantics.SemanticsNode"
 private const val KOTLIN_OBJECT_INSTANCE_FIELD = "INSTANCE"
-private const val READ_CONFIG_METHOD = "getSemanticsConfig"
+private const val READ_NODE_METHOD = "getSemanticsNode"
+private const val READ_CONFIG_METHOD = "getConfig"
 private const val CONTAINS_KEY_METHOD = "contains"
 private const val READ_VALUE_METHOD = "get"
 private const val TEST_TAG_KEY_METHOD = "getTestTag"
@@ -45,9 +47,14 @@ private sealed interface SemanticsLookup {
 }
 
 private class SemanticsMembers(
-    val readConfig: Method,
+    val nodeConfigAccess: NodeConfigAccess,
     val configAccess: ConfigAccess,
     val keys: SemanticsKeys,
+)
+
+private class NodeConfigAccess(
+    val readNode: Method,
+    val readConfig: Method,
 )
 
 private class ConfigAccess(
@@ -62,8 +69,10 @@ private class SemanticsKeys(
 )
 
 // Compose internal API: androidx.compose.ui.platform.a11y.ComposeAccessible is Kotlin-internal, so it is reached by
-// reflection: ComposeAccessible.getSemanticsConfig(), then SemanticsConfiguration.contains/get with the public
-// SemanticsProperties.TestTag, ContentDescription and Text keys. Checked against Compose Desktop 1.11.0 and 1.12.2.
+// reflection: ComposeAccessible.getSemanticsNode() and SemanticsNode.getConfig(), then SemanticsConfiguration.contains
+// and get with the public SemanticsProperties.TestTag, ContentDescription and Text keys. ComposeAccessible's own
+// getSemanticsConfig() returns the same merged configuration but is private before 1.11, while getSemanticsNode() and
+// getConfig() are public on every version. Checked against Compose Desktop 1.6.11 and 1.12.2.
 // Reflection by name also keeps the agent's relocated Kotlin types out of every call. Any exception or LinkageError
 // means "unreadable", never an error in the tree walk.
 private object ComposeSemantics {
@@ -91,7 +100,11 @@ private object ComposeSemantics {
         val configurationClass = Class.forName(SEMANTICS_CONFIGURATION_CLASS, false, loader)
         val keyClass = Class.forName(SEMANTICS_PROPERTY_KEY_CLASS, false, loader)
         return SemanticsMembers(
-            readConfig = composeAccessibleClass.getMethod(READ_CONFIG_METHOD),
+            nodeConfigAccess =
+                NodeConfigAccess(
+                    readNode = composeAccessibleClass.getMethod(READ_NODE_METHOD),
+                    readConfig = Class.forName(SEMANTICS_NODE_CLASS, false, loader).getMethod(READ_CONFIG_METHOD),
+                ),
             configAccess =
                 ConfigAccess(
                     containsKey = configurationClass.getMethod(CONTAINS_KEY_METHOD, keyClass),
@@ -119,7 +132,8 @@ private object ComposeSemantics {
         members: SemanticsMembers,
         accessible: Accessible,
     ): NodeSemantics.Read? {
-        val config = members.readConfig.invoke(accessible) ?: return null
+        val node = members.nodeConfigAccess.readNode.invoke(accessible) ?: return null
+        val config = members.nodeConfigAccess.readConfig.invoke(node) ?: return null
         return NodeSemantics.Read(
             contentDescriptions = readStrings(members, config, members.keys.contentDescription),
             texts = readStrings(members, config, members.keys.text),

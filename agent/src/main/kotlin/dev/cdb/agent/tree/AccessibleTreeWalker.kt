@@ -54,7 +54,7 @@ internal class AccessibleTreeWalker(
         val semantics = semanticsReader.read(accessible)
         return UiNode(
             role = roleNameOf(role),
-            name = context.accessibleName,
+            name = nameOf(semantics, context.accessibleName, role),
             description = context.accessibleDescription,
             states = nodeStatesOf(context.accessibleStateSet),
             value = readValue(context, role),

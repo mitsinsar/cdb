@@ -10,7 +10,6 @@ pluginManagement {
 
     plugins {
         id("org.jetbrains.kotlin.jvm") version kotlinVersion
-        id("org.jetbrains.kotlin.plugin.compose") version kotlinVersion
         id("org.jetbrains.compose") version composeVersion
     }
 }
