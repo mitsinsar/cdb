@@ -5,6 +5,7 @@ import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.TapText
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.dump.sampleNode
@@ -164,6 +165,7 @@ class TapCommandTest {
         val result = run(listOf("tap", "--tag", "settings", "--contains")) { answered(CommandResult.Tapped(settings)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(TapText.CONTAINS_NEEDS_TEXT), "Stderr: ${result.stderr}")
     }
 
     @Test
@@ -171,6 +173,7 @@ class TapCommandTest {
         val result = run(listOf("tap", "--at", "1,2", "--index", "0")) { answered(CommandResult.Tapped(null)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(TapText.INDEX_NEEDS_AN_ELEMENT), "Stderr: ${result.stderr}")
     }
 
     private fun run(
