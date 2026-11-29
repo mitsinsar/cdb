@@ -3,6 +3,7 @@ package dev.cdb.agent.tree
 import javax.accessibility.AccessibleRole
 
 private const val MERGED_NAME_SEPARATOR = ", "
+private val editableFieldRoles = setOf(AccessibleRole.TEXT, AccessibleRole.PASSWORD_TEXT)
 
 internal fun nameOf(
     semantics: NodeSemantics,
@@ -22,10 +23,11 @@ private fun composeNameOf(semantics: NodeSemantics.Read): String? {
     return namingStrings.joinToString(MERGED_NAME_SEPARATOR)
 }
 
+// Compose 1.6 to 1.10 name an editable field by what was typed into it, which may be private.
 private fun unreadableComposeNameOf(
     accessibleName: String?,
     role: AccessibleRole?,
 ): String? {
-    if (role == AccessibleRole.PASSWORD_TEXT) return null
+    if (role in editableFieldRoles) return null
     return accessibleName
 }

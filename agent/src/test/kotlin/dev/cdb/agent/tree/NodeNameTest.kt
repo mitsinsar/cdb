@@ -44,9 +44,16 @@ class NodeNameTest {
 
     @Test
     fun `keeps the accessible name when the compose semantics are unreadable`() {
-        val name = nameOf(NodeSemantics.Unreadable, "Search", AccessibleRole.TEXT)
+        val name = nameOf(NodeSemantics.Unreadable, "Count: 0", AccessibleRole.LABEL)
 
-        assertEquals("Search", name)
+        assertEquals("Count: 0", name)
+    }
+
+    @Test
+    fun `gives an unreadable compose text field no name`() {
+        val name = nameOf(NodeSemantics.Unreadable, "someone@example.com", AccessibleRole.TEXT)
+
+        assertNull(name)
     }
 
     @Test
