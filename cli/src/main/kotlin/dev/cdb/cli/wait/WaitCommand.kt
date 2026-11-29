@@ -53,11 +53,14 @@ internal class WaitCommand(
         WaitText.timeoutHelp(DEFAULT_WAIT_TIMEOUT_MS, DurationText.CLI_FORMAT),
         DEFAULT_WAIT_TIMEOUT_MS,
     )
-    private val pollMs by durationOption("--poll", WaitText.pollHelp(DEFAULT_WAIT_POLL_MS), DEFAULT_WAIT_POLL_MS)
-        .validate { millis -> if (millis < SHORTEST_WAIT_POLL_MS) fail(WaitText.pollTooShort(SHORTEST_WAIT_POLL_MS)) }
+    private val pollMs by durationOption(
+        "--poll",
+        WaitText.pollHelp(DEFAULT_WAIT_POLL_MS, DurationText.CLI_FORMAT),
+        DEFAULT_WAIT_POLL_MS,
+    ).validate { millis -> if (millis < SHORTEST_WAIT_POLL_MS) fail(WaitText.pollTooShort(SHORTEST_WAIT_POLL_MS)) }
     private val quietForMs by durationOption(
         "--quiet-for",
-        WaitText.quietForHelp(DEFAULT_WAIT_QUIET_FOR_MS),
+        WaitText.quietForHelp(DEFAULT_WAIT_QUIET_FOR_MS, DurationText.CLI_FORMAT),
         DEFAULT_WAIT_QUIET_FOR_MS,
     )
     private val isQuiet by option("--quiet", help = WaitText.QUIET_OPTION_HELP).flag()

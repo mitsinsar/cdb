@@ -50,7 +50,7 @@ private fun launchParameters(): Map<String, String> =
         ParameterName.ARGS to LaunchText.ARG_MEANING,
         ParameterName.JVM_ARGS to LaunchText.JVM_ARG_MEANING,
         ParameterName.ENV to McpToolText.ENV_HELP,
-        ParameterName.CWD to LaunchText.CWD_HELP,
+        ParameterName.CWD to McpToolText.CWD_HELP,
         ParameterName.NAME to LaunchText.NAME_HELP,
         ParameterName.DATA_DIR to LaunchText.DATA_DIR_HELP,
         ParameterName.UNTIL to LaunchText.UNTIL_HELP,
@@ -110,8 +110,8 @@ private fun waitParameters(): Map<String, String> =
             ParameterName.CHANGES to WaitText.CHANGES_OPTION_HELP,
             ParameterName.IDLE to WaitText.IDLE_OPTION_HELP,
             ParameterName.TIMEOUT_MS to WaitText.timeoutHelp(DEFAULT_WAIT_TIMEOUT_MS, McpToolText.MILLISECONDS),
-            ParameterName.POLL_MS to WaitText.pollHelp(DEFAULT_WAIT_POLL_MS),
-            ParameterName.QUIET_FOR_MS to WaitText.quietForHelp(DEFAULT_WAIT_QUIET_FOR_MS),
+            ParameterName.POLL_MS to WaitText.pollHelp(DEFAULT_WAIT_POLL_MS, McpToolText.MILLISECONDS),
+            ParameterName.QUIET_FOR_MS to WaitText.quietForHelp(DEFAULT_WAIT_QUIET_FOR_MS, McpToolText.MILLISECONDS),
         )
 
 private fun screenshotParameters(): Map<String, String> =

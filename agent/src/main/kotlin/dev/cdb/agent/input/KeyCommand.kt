@@ -7,7 +7,7 @@ import dev.cdb.protocol.request.KeyPress
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
 
-internal const val NO_FOCUS_TO_PRESS_MESSAGE = "No element has keyboard focus; pass --on"
+internal const val NO_FOCUS_TO_PRESS_MESSAGE = "No element has keyboard focus; name an element to press the keys on"
 
 internal class KeyCommand(
     private val focusFinder: FocusFinder,

@@ -11,7 +11,7 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
 
 internal const val MAX_TYPE_UNITS = 10_000
-internal const val NO_FOCUS_TO_TYPE_MESSAGE = "No element has keyboard focus; pass --into"
+internal const val NO_FOCUS_TO_TYPE_MESSAGE = "No element has keyboard focus; name an element to type into"
 
 internal class TypeCommand(
     private val focusFinder: FocusFinder,

@@ -20,9 +20,9 @@ internal object LaunchText {
     const val ENV_MEANING = "Set an environment variable for the app"
     const val ENV_HELP = "$ENV_MEANING, as KEY=VALUE. $REPEATABLE"
     const val UNSET_ENV_HELP = "Remove an environment variable from the app's environment. $REPEATABLE"
+    const val CWD_MEANING = "Working directory for the app. Default: the current one."
     const val CWD_HELP =
-        "Working directory for the app. Default: the current one. " +
-            "Relative --jar, --classpath, --agent and --data-dir paths are still read from the current one."
+        "$CWD_MEANING Relative --jar, --classpath, --agent and --data-dir paths are still read from the current one."
     const val NAME_HELP = "Name the app shows in cdb devices (sets cdb.name)."
     const val DATA_DIR_HELP = "Sets the system property cdb.dataDir, for apps that read it."
     const val AGENT_HELP = "Agent jar to load. Default: the one bundled with cdb."

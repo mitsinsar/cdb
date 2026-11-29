@@ -22,7 +22,7 @@ private const val LONG_TEXT_LENGTH = 200
 private const val LONG_TEXT_PATTERN = "abcdefghij"
 private const val UNFOCUSABLE_LABEL_NAME = "Count: 0"
 private const val NOT_FOCUSED_MESSAGE = "The label \"Count: 0\" did not take keyboard focus"
-private const val NO_FOCUS_MESSAGE = "No element has keyboard focus; pass --into"
+private const val NO_FOCUS_MESSAGE = "No element has keyboard focus; name an element to type into"
 
 class TypeTest {
     @ParameterizedTest

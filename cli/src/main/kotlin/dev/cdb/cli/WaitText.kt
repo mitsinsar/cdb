@@ -18,11 +18,17 @@ internal object WaitText {
         format: String,
     ): String = "Give up after this long, $format. Default: ${DurationText.of(defaultMillis)}."
 
-    fun pollHelp(defaultMillis: Long): String =
-        "Shortest time between checks. Default: ${DurationText.of(defaultMillis)}."
+    fun pollHelp(
+        defaultMillis: Long,
+        format: String,
+    ): String = "Shortest time between checks, $format. Default: ${DurationText.of(defaultMillis)}."
 
-    fun quietForHelp(defaultMillis: Long): String =
-        "How long the app must stay quiet for --idle. Default: ${DurationText.of(defaultMillis)}."
+    fun quietForHelp(
+        defaultMillis: Long,
+        format: String,
+    ): String =
+        "How long the app must stay quiet before it counts as idle, $format. " +
+            "Default: ${DurationText.of(defaultMillis)}."
 
     fun pollTooShort(shortestMillis: Long): String = "--poll must be at least ${DurationText.of(shortestMillis)}."
 

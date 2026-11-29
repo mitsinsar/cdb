@@ -5,6 +5,7 @@ import dev.cdb.cli.InputText
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.TapText
 import dev.cdb.cli.launch.LaunchText
+import dev.cdb.mcp.tools.cdb.ParameterName
 import java.nio.file.Path
 
 internal object McpToolText {
@@ -14,6 +15,9 @@ internal object McpToolText {
     const val AT_HELP = "${TapText.AT_MEANING}, as an object with x and y."
     const val COMMAND_HELP = "Any command to run, as a list of words: ${LaunchText.COMMAND_MEANING}"
     const val ENV_HELP = "${LaunchText.ENV_MEANING}: one per key and value."
+    const val CWD_HELP =
+        "${LaunchText.CWD_MEANING} Relative ${ParameterName.JAR}, ${ParameterName.CLASSPATH} and " +
+            "${ParameterName.DATA_DIR} paths are still read from the current one."
     val MAX_DEPTH_HELP =
         CliText.MAX_DEPTH_RULE.replaceFirstChar(Char::uppercaseChar) +
             " Only the text is cut; structuredContent keeps every node the filter keeps."
