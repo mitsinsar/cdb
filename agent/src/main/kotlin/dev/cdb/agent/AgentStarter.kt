@@ -104,18 +104,17 @@ internal object AgentStarter {
                 val recomposers = ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find)
                 RecompositionWait(recomposers, System::nanoTime, TimeUnit.NANOSECONDS::sleep)
             }
+        val targetClicker = lazy { TargetClicker(TapPlanner(treeReader.value), clickSender.value) }
         val focusOwner =
             lazy {
-                val targetClicker = TargetClicker(TapPlanner(treeReader.value), clickSender.value)
-                FocusOwner(edtRunner, treeReader.value, SettledClick(edtRunner, targetClicker, recompositionWait.value))
+                val settledClick = SettledClick(edtRunner, targetClicker.value, recompositionWait.value)
+                FocusOwner(edtRunner, treeReader.value, settledClick)
             }
         return mapOf(
             COMMAND_DUMP to
                 gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value) },
             COMMAND_TAP to
-                gate.guard(noWindowBeforeUiStart) {
-                    TapCommand(edtRunner, TapPlanner(treeReader.value), clickSender.value)
-                },
+                gate.guard(noWindowBeforeUiStart) { TapCommand(edtRunner, targetClicker.value) },
             COMMAND_SCREENSHOT to
                 gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
             COMMAND_WAIT to waitCommand(gate, edtRunner, treeReader),
