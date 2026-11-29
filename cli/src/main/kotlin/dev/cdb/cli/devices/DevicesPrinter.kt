@@ -8,7 +8,6 @@ import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.json.JsonValue
-import dev.cdb.protocol.json.toJsonText
 
 private const val COLUMN_SEPARATOR = "  "
 private const val UNKNOWN_WINDOW_COUNT = "?"
@@ -20,7 +19,7 @@ internal object DevicesPrinter {
         return rows.joinToString("\n") { row -> alignedLine(row, widths) }
     }
 
-    fun json(apps: List<LiveApp>): String = JsonArray(apps.map(::jsonOf)).toJsonText()
+    fun json(apps: List<LiveApp>): JsonArray = JsonArray(apps.map(::jsonOf))
 
     private fun rowOf(app: LiveApp): List<String> =
         listOf(app.portFile.name, "pid ${app.portFile.pid}", windowsLabel(app), "v${versionOf(app)}")

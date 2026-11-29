@@ -3,6 +3,7 @@ package dev.cdb.cli.devices
 import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
 import dev.cdb.cli.samplePortFile
+import dev.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -42,12 +43,12 @@ class DevicesPrinterTest {
     @Test
     fun `prints nothing for an empty list`() {
         assertEquals("", DevicesPrinter.text(emptyList()))
-        assertEquals("[]", DevicesPrinter.json(emptyList()))
+        assertEquals("[]", DevicesPrinter.json(emptyList()).toJsonText())
     }
 
     @Test
     fun `lists devices as a json array`() {
-        val json = DevicesPrinter.json(listOf(notes, calendar))
+        val json = DevicesPrinter.json(listOf(notes, calendar)).toJsonText()
 
         val expected =
             """[{"name":"Notes","pid":101,"windowCount":2,"agentVersion":"0.1.0"},""" +
@@ -59,7 +60,7 @@ class DevicesPrinterTest {
     fun `lists a null window count in json when the app did not answer`() {
         val silent = LiveApp(samplePortFile(pid = 7, name = "Silent"), AppInfo.Unknown)
 
-        val json = DevicesPrinter.json(listOf(silent))
+        val json = DevicesPrinter.json(listOf(silent)).toJsonText()
 
         assertEquals("""[{"name":"Silent","pid":7,"windowCount":null,"agentVersion":"0.1.0"}]""", json)
     }
