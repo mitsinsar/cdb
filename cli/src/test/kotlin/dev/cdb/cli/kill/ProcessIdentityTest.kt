@@ -29,8 +29,10 @@ class ProcessIdentityTest {
     }
 
     @Test
-    fun `rejects a process that started after the port file`() {
-        val identity = verifyIdentity(portFile, agentStart.plusMillis(1), agentNeverAnswers)
+    fun `rejects a process that started after the port file beyond the clock skew tolerance`() {
+        val processStart = agentStart.plus(CLOCK_SKEW_TOLERANCE).plusMillis(1)
+
+        val identity = verifyIdentity(portFile, processStart) { true }
 
         assertEquals(Identity.NotTheApp, identity)
     }
@@ -48,12 +50,26 @@ class ProcessIdentityTest {
     fun `does not ask the agent when the start time decides`() {
         var isAgentAsked = false
 
-        verifyIdentity(portFile, agentStart.plusSeconds(1)) {
+        verifyIdentity(portFile, agentStart.plus(CLOCK_SKEW_TOLERANCE).plusSeconds(1)) {
             isAgentAsked = true
             true
         }
 
         assertFalse(isAgentAsked)
+    }
+
+    @Test
+    fun `asks the agent when the process started after the port file within the clock skew tolerance`() {
+        val identity = verifyIdentity(portFile, agentStart.plus(CLOCK_SKEW_TOLERANCE)) { true }
+
+        assertEquals(Identity.Verified, identity)
+    }
+
+    @Test
+    fun `refuses a process just after the port file when the agent does not answer`() {
+        val identity = verifyIdentity(portFile, agentStart.plusMillis(1), agentNeverAnswers)
+
+        assertEquals(Identity.Unverifiable, identity)
     }
 
     @Test

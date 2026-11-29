@@ -6,8 +6,11 @@ import java.time.Instant
 import java.time.format.DateTimeParseException
 
 private const val MAX_AGENT_START_DELAY_SECONDS = 60L
+private const val CLOCK_SKEW_TOLERANCE_SECONDS = 5L
 
 internal val MAX_AGENT_START_DELAY: Duration = Duration.ofSeconds(MAX_AGENT_START_DELAY_SECONDS)
+
+internal val CLOCK_SKEW_TOLERANCE: Duration = Duration.ofSeconds(CLOCK_SKEW_TOLERANCE_SECONDS)
 
 internal sealed interface Identity {
     data object Verified : Identity
@@ -24,14 +27,9 @@ internal fun verifyIdentity(
 ): Identity {
     val agentStart = parseInstant(portFile.startedAt)
     if (processStart == null || agentStart == null) return identityByAgent(agentProof)
-    return identityByStart(processStart, agentStart)
-}
-
-private fun identityByStart(
-    processStart: Instant,
-    agentStart: Instant,
-): Identity {
-    if (processStart.isAfter(agentStart)) return Identity.NotTheApp
+    if (processStart.isAfter(agentStart.plus(CLOCK_SKEW_TOLERANCE))) return Identity.NotTheApp
+    // A wall clock set forward after the app started can make its start time read later than startedAt.
+    if (processStart.isAfter(agentStart)) return identityByAgent(agentProof)
     if (processStart.isBefore(agentStart.minus(MAX_AGENT_START_DELAY))) return Identity.NotTheApp
     return Identity.Verified
 }
