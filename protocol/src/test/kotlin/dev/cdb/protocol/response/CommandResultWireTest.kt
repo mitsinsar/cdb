@@ -29,6 +29,18 @@ class CommandResultWireTest {
     }
 
     @Test
+    fun `reads an info result whose ui has not started along with its commands`() {
+        val text =
+            """{"kind":"info","agentVersion":"0.2.0","windowCount":0,""" +
+                """"commands":["info","wait"],"isUiStarted":false}"""
+
+        val decoded = CommandResultCodec.decode(text)
+
+        val expected = CommandResult.InfoResult("0.2.0", 0, commands = listOf("info", "wait"), isUiStarted = false)
+        assertEquals(DecodeResult.Decoded(expected), decoded)
+    }
+
+    @Test
     fun `round-trips every wait outcome`() {
         val outcomes =
             mapOf(
