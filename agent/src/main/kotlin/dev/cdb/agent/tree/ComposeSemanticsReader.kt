@@ -6,7 +6,7 @@ internal class ComposeSemanticsReader : SemanticsReader {
     @Volatile
     private var lookup: SemanticsLookup = SemanticsLookup.NotTried
 
-    override val canReadTags: Boolean
+    override val canReadSemantics: Boolean
         get() = lookup is SemanticsLookup.Resolved
 
     override fun read(accessible: Accessible): NodeSemantics {

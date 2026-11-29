@@ -23,7 +23,7 @@ class ComposeSemanticsReaderTest {
         val semantics = reader.read(ComposeAccessible())
 
         assertEquals(NodeSemantics.Unreadable, semantics)
-        assertFalse(reader.canReadTags)
+        assertFalse(reader.canReadSemantics)
     }
 
     @Test

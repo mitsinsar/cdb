@@ -32,7 +32,7 @@ internal class AccessibilityTreeReader(
     ): WindowRead.Windows {
         val walker = AccessibleTreeWalker(semanticsReader, WalkBudget.endingBefore(answerDeadlineNanos, nanoTime))
         val trees = windows.mapNotNull { window -> readWindow(window, walker) }
-        return WindowRead.Windows(trees, hasTestTags = semanticsReader.canReadTags, isComplete = walker.isComplete)
+        return WindowRead.Windows(trees, hasTestTags = semanticsReader.canReadSemantics, isComplete = walker.isComplete)
     }
 
     private fun readWindow(
