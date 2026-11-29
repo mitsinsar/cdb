@@ -5,6 +5,7 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.discovery.AppDirectoryException
 import dev.cdb.protocol.discovery.PortFile
 import java.io.IOException
+import java.nio.file.Files
 import java.nio.file.Path
 
 internal data class LaunchSettings(
@@ -82,6 +83,7 @@ internal class Launcher(
         spec: LaunchSpec,
         output: AppOutput,
     ): StartAttempt {
+        val newLogFile = output.logFile?.takeIf(Files::notExists)
         val logProblem = output.logFile?.let(::createLog)
         if (logProblem != null) return StartAttempt.NotStarted(noApp(logProblem))
         return try {
@@ -89,6 +91,7 @@ internal class Launcher(
             val launch = StartedLaunch(started.process, spec.options.launchId)
             StartAttempt.Running(RunningLaunch(spec.target, launch, output.logFile, started.tee))
         } catch (error: IOException) {
+            newLogFile?.let(::deleteUnusedLog)
             StartAttempt.NotStarted(noApp(LaunchText.couldNotStart(targetLabel(spec.target), reasonOf(error))))
         }
     }

@@ -143,6 +143,14 @@ class LaunchCommandTest {
         assertEquals(1, kept.size)
     }
 
+    @Test
+    fun `deletes the log when the command cannot start`() {
+        val result = run(listOf("launch", "--", home.resolve("no-such-command").toString()))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Path>(), Files.list(home.resolve("logs")).use { logs -> logs.toList() })
+    }
+
     private fun runWithUnreadableApps(arguments: List<String>): CliktCommandTestResult {
         val apps = Files.createDirectories(PortFileLocation.appsDirectory(home))
         Files.setPosixFilePermissions(apps, emptySet())

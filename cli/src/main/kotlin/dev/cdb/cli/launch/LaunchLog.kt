@@ -31,4 +31,9 @@ internal fun readLogTail(logFile: Path): List<String> {
     return text.lines().dropLastWhile(String::isEmpty).takeLast(LOG_TAIL_LINES)
 }
 
+// A log left behind is harmless, so failing to delete it must not hide why the app did not start.
+internal fun deleteUnusedLog(logFile: Path) {
+    runCatching { Files.deleteIfExists(logFile) }
+}
+
 private fun isPosix(): Boolean = POSIX_VIEW in FileSystems.getDefault().supportedFileAttributeViews()
