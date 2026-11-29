@@ -9,6 +9,8 @@ internal const val MAX_TREE_NODES = 20_000
 
 internal const val ANSWER_MARGIN_MS = 500L
 
+internal const val MAX_EDT_WALK_MS = 500L
+
 internal class WalkBudget private constructor(
     private val deadlineNanos: Long,
     private val nanoTime: () -> Long,
@@ -27,6 +29,11 @@ internal class WalkBudget private constructor(
         fun endingBefore(
             answerDeadlineNanos: Long,
             nanoTime: () -> Long,
-        ): WalkBudget = WalkBudget(answerDeadlineNanos - TimeUnit.MILLISECONDS.toNanos(ANSWER_MARGIN_MS), nanoTime)
+        ): WalkBudget {
+            val startNanos = nanoTime()
+            val untilAnswerMargin = answerDeadlineNanos - TimeUnit.MILLISECONDS.toNanos(ANSWER_MARGIN_MS) - startNanos
+            val walkNanos = minOf(TimeUnit.MILLISECONDS.toNanos(MAX_EDT_WALK_MS), untilAnswerMargin)
+            return WalkBudget(startNanos + walkNanos, nanoTime)
+        }
     }
 }
