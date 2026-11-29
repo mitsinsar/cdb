@@ -22,6 +22,13 @@ internal object InputText {
     const val EXTRA_ARGUMENT = "Give the text to type as one argument, in quotes."
     const val UNKNOWN_OPTION = "Unknown option. If the text to type starts with -, put -- before it."
 
+    fun unknownOption(possibilities: List<String>): String =
+        when (possibilities.size) {
+            0 -> UNKNOWN_OPTION
+            1 -> "$UNKNOWN_OPTION Did you mean ${possibilities.single()}?"
+            else -> "$UNKNOWN_OPTION Did you mean one of ${possibilities.joinToString(", ")}?"
+        }
+
     fun oneTargetAtMost(
         textFlag: String,
         tagFlag: String,

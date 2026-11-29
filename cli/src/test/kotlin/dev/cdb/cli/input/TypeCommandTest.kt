@@ -237,6 +237,14 @@ class TypeCommandTest {
     }
 
     @Test
+    fun `suggests cdb's own option names for an unknown option`() {
+        val result = run(listOf("type", "hi", "--intoo", "Search")) { typed(search, 2) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("Did you mean one of --into, "), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `says the agent is too old for type`() {
         writePortFile(home, notes)
         agentInfo = CommandResult.InfoResult("0.2.0", windowCount = 1, SLICE_ONE_COMMANDS + COMMAND_WAIT)
