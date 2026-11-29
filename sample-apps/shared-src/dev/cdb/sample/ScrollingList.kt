@@ -19,8 +19,6 @@ private const val SCROLL_TARGET_INDEX = 39
 private const val SCROLL_LATER_DELAY_MS = 1_000L
 private val listSize = DpSize(120.dp, 100.dp)
 
-// Scrolling a lazy list only measures it again and composes the new rows inside the measure pass,
-// so it changes the tree without a recomposition the recomposers count.
 @Composable
 internal fun ScrollingList(modifier: Modifier) {
     val listState = rememberLazyListState()
