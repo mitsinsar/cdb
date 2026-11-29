@@ -46,13 +46,22 @@ internal object LaunchPrinter {
     fun failedEarly(
         failed: ReadinessState.FailedEarly,
         context: FailureContext,
-    ): String = withLogTail(earlyExitSummary(failed, context), context)
+        cleanup: Cleanup,
+    ): String = withLogTail(withCleanup(earlyExitSummary(failed, context), cleanup), context)
 
     fun timedOut(
         timedOut: ReadinessState.TimedOut,
         context: FailureContext,
-        aftermath: String,
-    ): String = withLogTail("${timeoutSummary(timedOut, context.timeoutMs)} $aftermath", context)
+        cleanup: Cleanup,
+    ): String = withLogTail(withCleanup(timeoutSummary(timedOut, context.timeoutMs), cleanup), context)
+
+    fun withCleanup(
+        summary: String,
+        cleanup: Cleanup,
+    ): String {
+        val cleanupText = cleanupTextOf(cleanup) ?: return summary
+        return "$summary $cleanupText"
+    }
 }
 
 internal fun targetLabel(target: LaunchTarget): String =
@@ -66,6 +75,13 @@ private fun logFileJson(logFile: Path?): JsonValue {
     if (logFile == null) return JsonNull
     return JsonString(logFile.toString())
 }
+
+private fun cleanupTextOf(cleanup: Cleanup): String? =
+    when (cleanup) {
+        Cleanup.NOTHING_LEFT -> null
+        Cleanup.STOPPED -> LaunchOutcomeText.STOPPED
+        Cleanup.KEPT -> LaunchOutcomeText.KEPT_RUNNING
+    }
 
 private fun earlyExitSummary(
     failed: ReadinessState.FailedEarly,

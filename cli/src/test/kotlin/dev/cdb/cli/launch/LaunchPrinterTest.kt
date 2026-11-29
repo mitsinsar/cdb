@@ -33,7 +33,7 @@ class LaunchPrinterTest {
     fun `reports an early exit with the log tail`() {
         val context = contextWithTail(listOf("Error: Could not find or load main class NoSuchMain"))
 
-        val text = LaunchPrinter.failedEarly(ReadinessState.FailedEarly(1), context)
+        val text = LaunchPrinter.failedEarly(ReadinessState.FailedEarly(1), context, Cleanup.NOTHING_LEFT)
 
         val expected =
             "The app exited with code 1 before it was ready.\n" +
@@ -46,7 +46,7 @@ class LaunchPrinterTest {
     fun `words a missing java instrument module as a packaged app`() {
         val context = contextWithTail(listOf("java.lang.module.FindException: Module java.instrument not found"))
 
-        val text = LaunchPrinter.failedEarly(ReadinessState.FailedEarly(1), context)
+        val text = LaunchPrinter.failedEarly(ReadinessState.FailedEarly(1), context, Cleanup.NOTHING_LEFT)
 
         assertEquals(LaunchText.packagedApp("MyApp.jar"), text.lines().first())
     }
@@ -55,11 +55,10 @@ class LaunchPrinterTest {
     fun `gives the single instance hint after a zero exit with no app`() {
         val timedOut = ReadinessState.TimedOut(LaunchStage.PROCESS_STARTED, hasExitedCleanly = true)
 
-        val text = LaunchPrinter.timedOut(timedOut, contextWithTail(emptyList()), LaunchOutcomeText.STOPPED)
+        val text = LaunchPrinter.timedOut(timedOut, contextWithTail(emptyList()), Cleanup.NOTHING_LEFT)
 
         val expected =
-            "The command exited with code 0 and no app came up within 30s; is another copy already running? " +
-                LaunchOutcomeText.STOPPED
+            "The command exited with code 0 and no app came up within 30s; is another copy already running?"
         assertEquals(expected, text)
     }
 
@@ -67,12 +66,24 @@ class LaunchPrinterTest {
     fun `names the stage reached when the app is not ready in time`() {
         val timedOut = ReadinessState.TimedOut(LaunchStage.AGENT_UP, hasExitedCleanly = false)
 
-        val text = LaunchPrinter.timedOut(timedOut, contextWithTail(emptyList()), LaunchOutcomeText.KEPT_RUNNING)
+        val text = LaunchPrinter.timedOut(timedOut, contextWithTail(emptyList()), Cleanup.KEPT)
 
         val expected =
             "The app was not ready within 30s: the agent came up, but the app's UI did not start. " +
                 LaunchOutcomeText.KEPT_RUNNING
         assertEquals(expected, text)
+    }
+
+    @Test
+    fun `says it stopped what the launch started after an early exit`() {
+        val text =
+            LaunchPrinter.failedEarly(
+                ReadinessState.FailedEarly(1),
+                contextWithTail(emptyList()),
+                Cleanup.STOPPED,
+            )
+
+        assertEquals("The app exited with code 1 before it was ready. ${LaunchOutcomeText.STOPPED}", text)
     }
 
     private fun contextWithTail(logTail: List<String>): FailureContext =

@@ -12,10 +12,14 @@ internal class LaunchStopper(
     private val directory: AppDirectory,
     private val warn: (String) -> Unit,
 ) {
-    fun stop(started: StartedLaunch) {
+    fun leftoversOf(started: StartedLaunch): List<ProcessHandle> {
         val process = started.process
         val processes = listOf(process.toHandle()) + process.descendants().toList() + launchedProcesses(started)
-        val alive = processes.distinctBy(ProcessHandle::pid).filter(ProcessHandle::isAlive)
+        return processes.distinctBy(ProcessHandle::pid).filter(ProcessHandle::isAlive)
+    }
+
+    fun stop(processes: List<ProcessHandle>) {
+        val alive = processes.filter(ProcessHandle::isAlive)
         alive.forEach(ProcessHandle::destroy)
         awaitExits(alive)
         val survivors = alive.filter(ProcessHandle::isAlive)

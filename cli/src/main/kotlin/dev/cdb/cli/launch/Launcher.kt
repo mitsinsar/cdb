@@ -29,6 +29,8 @@ internal data class RunningLaunch(
     val tee: OutputTee?,
 )
 
+internal enum class Cleanup { NOTHING_LEFT, STOPPED, KEPT }
+
 internal sealed interface LaunchResult {
     data class Ready(
         val app: LaunchedApp,
@@ -108,8 +110,8 @@ internal class Launcher(
             try {
                 tools.watch.await(running.started, readiness, reportStage)
             } catch (error: AppDirectoryException) {
-                stopUnlessKept(running, settings)
-                return LaunchResult.Failed(noApp(error.message))
+                val cleanup = cleanUp(running, settings)
+                return LaunchResult.Failed(noApp(LaunchPrinter.withCleanup(error.message, cleanup)))
             }
         return when (state) {
             is ReadinessState.Ready -> {
@@ -135,8 +137,8 @@ internal class Launcher(
         settings: LaunchSettings,
         failed: ReadinessState.FailedEarly,
     ): LaunchResult {
-        stopUnlessKept(running, settings)
-        return LaunchResult.Failed(noApp(LaunchPrinter.failedEarly(failed, failureContext(running, settings))))
+        val cleanup = cleanUp(running, settings)
+        return LaunchResult.Failed(noApp(LaunchPrinter.failedEarly(failed, failureContext(running, settings), cleanup)))
     }
 
     private fun timedOut(
@@ -144,16 +146,20 @@ internal class Launcher(
         settings: LaunchSettings,
         timedOut: ReadinessState.TimedOut,
     ): LaunchResult {
-        stopUnlessKept(running, settings)
-        val message = LaunchPrinter.timedOut(timedOut, failureContext(running, settings), aftermathOf(settings))
+        val cleanup = cleanUp(running, settings)
+        val message = LaunchPrinter.timedOut(timedOut, failureContext(running, settings), cleanup)
         return LaunchResult.Failed(CommandFailure(ExitCode.CHECK_FAILED, message))
     }
 
-    private fun stopUnlessKept(
+    private fun cleanUp(
         running: RunningLaunch,
         settings: LaunchSettings,
-    ) {
-        if (!settings.isKeptOnFailure) tools.stopper.stop(running.started)
+    ): Cleanup {
+        val leftovers = tools.stopper.leftoversOf(running.started)
+        if (leftovers.isEmpty()) return Cleanup.NOTHING_LEFT
+        if (settings.isKeptOnFailure) return Cleanup.KEPT
+        tools.stopper.stop(leftovers)
+        return Cleanup.STOPPED
     }
 }
 
@@ -163,11 +169,6 @@ private fun failureContext(
 ): FailureContext {
     val logTail = running.logFile?.let(::readLogTail).orEmpty()
     return FailureContext(settings.timeoutMs, targetLabel(running.target), running.logFile, logTail)
-}
-
-private fun aftermathOf(settings: LaunchSettings): String {
-    if (settings.isKeptOnFailure) return LaunchOutcomeText.KEPT_RUNNING
-    return LaunchOutcomeText.STOPPED
 }
 
 private fun noApp(problem: String): CommandFailure = CommandFailure(ExitCode.NO_APP, problem)
