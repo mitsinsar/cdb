@@ -19,15 +19,19 @@ internal class RequestDispatcher(
     private val token: String,
     private val handlers: Map<String, CommandHandler>,
 ) {
-    fun dispatch(line: String): Response =
+    fun dispatch(
+        line: String,
+        client: ClientLink,
+    ): Response =
         when (val envelope = RequestCodec.decodeEnvelope(line)) {
             is DecodeResult.Rejected -> Response(UNKNOWN_REQUEST_ID, badRequest(envelope.reason))
-            is DecodeResult.Decoded -> Response(envelope.value.id, answer(envelope.value, line))
+            is DecodeResult.Decoded -> Response(envelope.value.id, answer(envelope.value, line, client))
         }
 
     private fun answer(
         envelope: RequestEnvelope,
         line: String,
+        client: ClientLink,
     ): Outcome {
         if (!hasRightToken(envelope)) return Outcome.Failure(AgentError.Unauthorized)
         if (envelope.protocolVersion != ProtocolVersion.CURRENT) {
@@ -35,7 +39,7 @@ internal class RequestDispatcher(
         }
         return when (val command = RequestCodec.decodeCommand(line)) {
             is DecodeResult.Rejected -> badRequest(command.reason)
-            is DecodeResult.Decoded -> handle(command.value)
+            is DecodeResult.Decoded -> handle(command.value, client)
         }
     }
 
@@ -44,9 +48,12 @@ internal class RequestDispatcher(
         return MessageDigest.isEqual(envelope.token.toByteArray(StandardCharsets.UTF_8), expected)
     }
 
-    private fun handle(command: Command): Outcome {
+    private fun handle(
+        command: Command,
+        client: ClientLink,
+    ): Outcome {
         val handler = handlers[command.wireName] ?: return badRequest(unsupportedMessage(command))
-        return runCatching { handler.handle(command) }
+        return runCatching { handler.handle(command, client) }
             .getOrElse { error -> Outcome.Failure(internalErrorOf(error)) }
     }
 

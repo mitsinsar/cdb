@@ -3,6 +3,7 @@ package dev.cdb.agent.input
 import dev.cdb.agent.edt.EdtRun
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.edt.toOutcome
+import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.AgentError
@@ -13,7 +14,10 @@ internal class TapCommand(
     private val tapPlanner: TapPlanner,
     private val clickSender: ClickSender,
 ) : CommandHandler {
-    override fun handle(command: Command): Outcome {
+    override fun handle(
+        command: Command,
+        client: ClientLink,
+    ): Outcome {
         val tap = command as Command.Tap
         return edtRunner.run { run -> findAndTap(tap, run) }.toOutcome(edtRunner.timeoutMessage) { outcome -> outcome }
     }

@@ -1,5 +1,6 @@
 package dev.cdb.agent.startup
 
+import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
@@ -10,13 +11,14 @@ import org.junit.jupiter.api.Test
 class UiStartGateTest {
     private val answerBeforeStart = Outcome.Success(CommandResult.InfoResult("test", windowCount = 0))
     private val handlerOutcome = Outcome.Success(CommandResult.InfoResult("test", windowCount = 1))
+    private val connectedClient = ClientLink { false }
 
     @Test
     fun `answers without creating the handler when the ui has not started`() {
         var createdHandlers = 0
         val gated = UiStartGate { false }.guard(answerBeforeStart) { countingHandler { createdHandlers += 1 } }
 
-        val outcome = gated.handle(Command.Info)
+        val outcome = gated.handle(Command.Info, connectedClient)
 
         assertEquals(answerBeforeStart, outcome)
         assertEquals(0, createdHandlers)
@@ -24,9 +26,9 @@ class UiStartGateTest {
 
     @Test
     fun `hands the command to the handler once the ui has started`() {
-        val gated = UiStartGate { true }.guard(answerBeforeStart) { CommandHandler { handlerOutcome } }
+        val gated = UiStartGate { true }.guard(answerBeforeStart) { CommandHandler { _, _ -> handlerOutcome } }
 
-        val outcome = gated.handle(Command.Info)
+        val outcome = gated.handle(Command.Info, connectedClient)
 
         assertEquals(handlerOutcome, outcome)
     }
@@ -36,14 +38,14 @@ class UiStartGateTest {
         var createdHandlers = 0
         val gated = UiStartGate { true }.guard(answerBeforeStart) { countingHandler { createdHandlers += 1 } }
 
-        gated.handle(Command.Info)
-        gated.handle(Command.Info)
+        gated.handle(Command.Info, connectedClient)
+        gated.handle(Command.Info, connectedClient)
 
         assertEquals(1, createdHandlers)
     }
 
     private fun countingHandler(onCreate: () -> Unit): CommandHandler {
         onCreate()
-        return CommandHandler { handlerOutcome }
+        return CommandHandler { _, _ -> handlerOutcome }
     }
 }

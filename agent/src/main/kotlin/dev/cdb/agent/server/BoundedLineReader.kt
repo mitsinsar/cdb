@@ -4,7 +4,7 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
 
-private const val END_OF_STREAM = -1
+internal const val END_OF_STREAM = -1
 private const val NEWLINE = '\n'.code
 
 internal sealed interface LineRead {

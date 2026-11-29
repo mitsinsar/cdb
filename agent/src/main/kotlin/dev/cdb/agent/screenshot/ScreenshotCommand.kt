@@ -3,6 +3,7 @@ package dev.cdb.agent.screenshot
 import dev.cdb.agent.edt.EdtRun
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.edt.toOutcome
+import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.tree.WindowSelection
 import dev.cdb.agent.tree.closestWindowTitles
@@ -24,7 +25,10 @@ internal class ScreenshotCommand(
     private val captureSteps: List<CaptureStep>,
     private val screenGrabber: ScreenGrabber,
 ) : CommandHandler {
-    override fun handle(command: Command): Outcome {
+    override fun handle(
+        command: Command,
+        client: ClientLink,
+    ): Outcome {
         val selector = (command as Command.Screenshot).window
         return edtRunner
             .run { run ->

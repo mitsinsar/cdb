@@ -1,5 +1,6 @@
 package dev.cdb.agent.startup
 
+import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.Response.Outcome
@@ -19,8 +20,11 @@ private class GatedHandler(
     private val answerBeforeStart: Outcome,
     private val handler: Lazy<CommandHandler>,
 ) : CommandHandler {
-    override fun handle(command: Command): Outcome {
+    override fun handle(
+        command: Command,
+        client: ClientLink,
+    ): Outcome {
         if (!uiStart.isStarted()) return answerBeforeStart
-        return handler.value.handle(command)
+        return handler.value.handle(command, client)
     }
 }

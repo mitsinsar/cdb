@@ -30,21 +30,26 @@ internal class ConnectionHandler(
 
     private fun serveLines(socket: Socket) {
         socket.soTimeout = idleTimeoutMs
-        val reader = BoundedLineReader(BufferedInputStream(socket.getInputStream()), MAX_REQUEST_BYTES)
+        val input = BufferedInputStream(socket.getInputStream())
+        val reader = BoundedLineReader(input, MAX_REQUEST_BYTES)
+        val client = SocketClientLink(socket, input, idleTimeoutMs)
         val writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8))
         while (true) {
-            val reply = replyTo(reader.readLine())
+            val reply = replyTo(reader.readLine(), client)
             if (reply !is Reply.Answer) return
             writer.writeResponse(reply.response)
             if (!reply.keepsConnectionOpen) return
         }
     }
 
-    private fun replyTo(read: LineRead): Reply =
+    private fun replyTo(
+        read: LineRead,
+        client: ClientLink,
+    ): Reply =
         when (read) {
             LineRead.EndOfStream -> Reply.Close
             LineRead.TooLong -> Reply.Answer(tooLongResponse, keepsConnectionOpen = false)
-            is LineRead.Line -> answer(dispatcher.dispatch(read.text))
+            is LineRead.Line -> answer(dispatcher.dispatch(read.text, client))
         }
 
     private fun answer(response: Response): Reply {
