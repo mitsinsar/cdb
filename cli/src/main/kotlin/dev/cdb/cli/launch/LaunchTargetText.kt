@@ -11,6 +11,6 @@ internal object LaunchTargetText {
 
     fun argAndJavaNeedJar(names: LaunchTargetNames): String {
         val extras = listOfNotNull(names.args, names.java).joinToString(NAME_JOINER)
-        return "$extras only go with ${names.jar} or ${names.classpath} and ${names.main}."
+        return "Give $extras only with ${names.jar}, or with ${names.classpath} and ${names.main}."
     }
 }
