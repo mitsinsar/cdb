@@ -71,6 +71,27 @@ class CliKillTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `removes the port file of an app it forces at once`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        SampleAppProcess.start(sample, cdbHome).use { app ->
+            app.awaitReady()
+
+            val result = runCli(cdbHome, listOf("kill", "--force", "--json"))
+
+            assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
+            assertEquals(
+                """[{"name":"${app.portFile.name}","pid":${app.portFile.pid},"how":"forced"}]""" + "\n",
+                result.stdout,
+            )
+            assertFalse(isProcessAlive(app.portFile.pid))
+            assertFalse(Files.exists(PortFileLocation.pathFor(cdbHome, app.portFile.pid)))
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `leaves a blocking app running with no force and exits one`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
