@@ -16,4 +16,5 @@ rootProject.name = "cdb"
 include("protocol")
 include("agent")
 include("cli")
+include("mcp")
 include("integration-tests")
