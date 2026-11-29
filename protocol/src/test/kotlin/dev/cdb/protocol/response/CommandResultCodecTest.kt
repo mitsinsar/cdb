@@ -18,6 +18,23 @@ class CommandResultCodecTest {
     }
 
     @Test
+    fun `round-trips a tree result that is incomplete`() {
+        val tree = CommandResult.TreeResult(listOf(WindowTree(0, "Main", sampleNode())), false, isComplete = false)
+
+        val decoded = CommandResultCodec.decode(CommandResultCodec.encode(tree))
+
+        assertEquals(DecodeResult.Decoded(tree), decoded)
+    }
+
+    @Test
+    fun `decodes a tree result without isComplete as complete`() {
+        val decoded = CommandResultCodec.decode("""{"kind":"tree","windows":[],"hasTestTags":true}""")
+
+        val expected = CommandResult.TreeResult(emptyList(), hasTestTags = true, isComplete = true)
+        assertEquals(DecodeResult.Decoded(expected), decoded)
+    }
+
+    @Test
     fun `encodes a result in the same shape a response carries it`() {
         val info = CommandResult.InfoResult(agentVersion = "0.1.0", windowCount = 2)
 

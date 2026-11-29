@@ -10,6 +10,7 @@ import dev.cdb.protocol.codec.double
 import dev.cdb.protocol.codec.enumChoiceOr
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.optionalBoolean
 import dev.cdb.protocol.codec.optionalChild
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
@@ -47,6 +48,7 @@ internal fun CommandResult.toJsonObject(): JsonObject =
                 KIND_FIELD to KIND_TREE.toJson(),
                 "windows" to windows.map { window -> window.toJsonObject() }.toJsonArray(),
                 "hasTestTags" to hasTestTags.toJson(),
+                "isComplete" to isComplete.toJson(),
             )
         }
 
@@ -91,4 +93,5 @@ private fun FieldReader.readTreeResult(): CommandResult.TreeResult =
     CommandResult.TreeResult(
         windows = children("windows").map { reader -> reader.readWindowTree() },
         hasTestTags = boolean("hasTestTags"),
+        isComplete = optionalBoolean("isComplete") ?: true,
     )

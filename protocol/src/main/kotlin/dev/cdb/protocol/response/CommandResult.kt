@@ -12,6 +12,7 @@ sealed interface CommandResult {
     data class TreeResult(
         val windows: List<WindowTree>,
         val hasTestTags: Boolean,
+        val isComplete: Boolean = true,
     ) : CommandResult
 
     data class Tapped(

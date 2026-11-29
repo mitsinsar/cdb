@@ -13,6 +13,8 @@ internal fun FieldReader.double(name: String): Double = required(name, "a number
 
 internal fun FieldReader.boolean(name: String): Boolean = required(name, "a boolean", ::asBoolean) ?: false
 
+internal fun FieldReader.optionalBoolean(name: String): Boolean? = optional(name, "a boolean", ::asBoolean)
+
 private fun asText(value: JsonValue): String? = (value as? JsonString)?.value
 
 private fun asDouble(value: JsonValue): Double? = (value as? JsonNumber)?.value
