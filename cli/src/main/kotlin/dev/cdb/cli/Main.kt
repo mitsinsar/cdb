@@ -10,6 +10,9 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.CdbHome
 import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
+import dev.cdb.cli.kill.AppStopper
+import dev.cdb.cli.kill.KillCommand
+import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchCommand
 import dev.cdb.cli.launch.LaunchEnvironment
 import dev.cdb.cli.launch.locateBundledAgent
@@ -39,6 +42,14 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
             { app, readTimeoutMs -> sendOnce(app, Command.Info, readTimeoutMs) },
             launchEnvironment(),
         ),
+        KillCommand(directory, killTools()),
+    )
+
+private fun killTools(): KillTools =
+    KillTools(
+        stopper = AppStopper(::monotonicMillis),
+        findProcess = { pid -> ProcessHandle.of(pid).orElse(null) },
+        askInfo = { app -> sendOnce(app, Command.Info) },
     )
 
 private fun launchEnvironment(): LaunchEnvironment =
