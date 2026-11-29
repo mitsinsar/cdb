@@ -42,6 +42,7 @@ private fun elementChoice(flags: ConditionFlags): ConditionChoice {
     if (selector.isSubstringMatch && target !is TapTarget.ByText) {
         return ConditionChoice.Invalid(SelectorText.CONTAINS_NEEDS_TEXT)
     }
+    if (flags.isGone && selector.index != null) return ConditionChoice.Invalid(WaitText.GONE_TAKES_NO_INDEX)
     return ConditionChoice.Chosen(elementCondition(target, flags))
 }
 

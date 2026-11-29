@@ -186,6 +186,15 @@ class WaitCommandTest {
     }
 
     @Test
+    fun `exits two when an index is given with gone`() {
+        val result = run(listOf("wait", "Saved", "--gone", "--index", "1")) { answered(waitedGone()) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(WaitText.GONE_TAKES_NO_INDEX), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command.Wait>(), sentWaits)
+    }
+
+    @Test
     fun `exits two when the poll is shorter than a millisecond`() {
         val result = run(listOf("wait", "Saved", "--poll", "0")) { answered(waitedGone()) }
 

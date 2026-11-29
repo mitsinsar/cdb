@@ -55,4 +55,13 @@ class ConditionChoiceTest {
 
         assertEquals(ConditionChoice.Invalid(WaitText.IDLE_TAKES_NO_SELECTOR), choice)
     }
+
+    @Test
+    fun `refuses an index with gone`() {
+        val selector = noSelection.copy(text = "Saved", index = 1)
+
+        val choice = chooseCondition(ConditionFlags(selector, isGone = true, isChanges = false, isIdle = false))
+
+        assertEquals(ConditionChoice.Invalid(WaitText.GONE_TAKES_NO_INDEX), choice)
+    }
 }
