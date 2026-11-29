@@ -74,6 +74,16 @@ class WaitLoopTest {
         assertEquals(2, clock.sleeps.size)
     }
 
+    @Test
+    fun `keeps waiting when the timeout is too long to add to the clock`() {
+        clock.nanos = 1L
+        val request = requestOf(appearsSaved).copy(timeoutNanos = Long.MAX_VALUE)
+
+        val outcome = run(request, checksOf(read("A"), read("Saved")))
+
+        assertEquals(Outcome.Success(CommandResult.Waited(WaitOutcome.Found(namedNode("Saved")))), outcome)
+    }
+
     private fun windowCheck(node: UiNode) =
         WaitCheck.Read(WaitSnapshot(listOf(windowOf(node)), isComplete = true, edtNanos = 0L))
 

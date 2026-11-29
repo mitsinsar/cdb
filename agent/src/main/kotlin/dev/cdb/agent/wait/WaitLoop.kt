@@ -14,7 +14,7 @@ internal class WaitLoop(
         check: () -> WaitCheck,
         isCancelled: () -> Boolean,
     ): WaitResult {
-        val deadlineNanos = clock.nowNanos() + request.timeoutNanos
+        val deadlineNanos = deadlineAfter(clock.nowNanos(), request.timeoutNanos)
         return poll(WaitRun(request, deadlineNanos, WaitHooks(check, isCancelled)))
     }
 
@@ -117,6 +117,14 @@ internal class WaitLoop(
             )
         return Outcome.Failure(error)
     }
+}
+
+private fun deadlineAfter(
+    startNanos: Long,
+    timeoutNanos: Long,
+): Long {
+    if (startNanos > 0 && timeoutNanos > Long.MAX_VALUE - startNanos) return Long.MAX_VALUE
+    return startNanos + timeoutNanos
 }
 
 private class WaitRun(
