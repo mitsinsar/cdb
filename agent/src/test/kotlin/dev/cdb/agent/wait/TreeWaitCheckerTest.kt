@@ -19,6 +19,7 @@ class TreeWaitCheckerTest {
             isComplete = true,
         )
     private val windowReader = FakeWindowReader(mainWindow, savedTree)
+    private val clock = FakeWaitClock()
 
     private fun checkerFor(
         condition: WaitCondition,
@@ -30,7 +31,7 @@ class TreeWaitCheckerTest {
                 val changeCount = if (remaining.size > 1) remaining.removeAt(0) else remaining.first()
                 changeCount?.let { count -> RecomposerReading(count, isIdle = true) }
             }
-        return TreeWaitChecker(waitCommandOf(condition), windowReader, recomposers)
+        return TreeWaitChecker(waitCommandOf(condition), WaitSources(windowReader, recomposers, clock))
     }
 
     private val appearsSaved = WaitCondition.Appears(textTarget("Saved"))
@@ -52,6 +53,17 @@ class TreeWaitCheckerTest {
 
         assertInstanceOf(WaitCheck.Unchanged::class.java, check)
         assertEquals(WalkPolicy.UnlessWindowsAre(mainWindow), windowReader.policies.last())
+    }
+
+    @Test
+    fun `walks again once the last walk is older than the longest skip`() {
+        val checker = checkerFor(appearsSaved, listOf(1L))
+        checker.check()
+        clock.sleep(MAX_SKIP_MS * MILLIS)
+
+        checker.check()
+
+        assertEquals(WalkPolicy.Always, windowReader.policies.last())
     }
 
     @Test

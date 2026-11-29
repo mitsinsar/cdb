@@ -4,12 +4,11 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WaitCondition
 
 internal class WaitCheckers(
-    private val windowReader: WaitWindowReader,
-    private val recomposerState: RecomposerState,
+    private val sources: WaitSources,
 ) : WaitCheckerFactory {
     override fun create(command: Command.Wait): WaitChecker =
         when (command.condition) {
-            WaitCondition.Idle -> IdleTracker(recomposerState)
-            else -> TreeWaitChecker(command, windowReader, recomposerState)
+            WaitCondition.Idle -> IdleTracker(sources.recomposerState)
+            else -> TreeWaitChecker(command, sources)
         }
 }

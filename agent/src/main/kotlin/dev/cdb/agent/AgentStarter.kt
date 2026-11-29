@@ -34,6 +34,7 @@ import dev.cdb.agent.wait.WaitClock
 import dev.cdb.agent.wait.WaitCommand
 import dev.cdb.agent.wait.WaitLoop
 import dev.cdb.agent.wait.WaitSlots
+import dev.cdb.agent.wait.WaitSources
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_DUMP
@@ -105,16 +106,20 @@ internal object AgentStarter {
         edtRunner: EdtRunner,
         treeReader: Lazy<TreeReader>,
     ): WaitCommand {
+        val waitClock = WaitClock(System::nanoTime)
         val checkers =
             gate.guardChecks {
                 WaitCheckers(
-                    EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime),
-                    ComposeRecomposers(ClassLoader.getSystemClassLoader()),
+                    WaitSources(
+                        EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime),
+                        ComposeRecomposers(ClassLoader.getSystemClassLoader()),
+                        waitClock,
+                    ),
                 )
             }
         return WaitCommand(
             WaitSlots(MAX_CONCURRENT_WAITS),
-            WaitLoop(WaitClock(System::nanoTime), TimeUnit.NANOSECONDS::sleep),
+            WaitLoop(waitClock, TimeUnit.NANOSECONDS::sleep),
             checkers,
         )
     }

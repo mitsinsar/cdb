@@ -63,6 +63,21 @@ class WaitTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `finds a list row that scrolls into view`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            withReadyApp(sample, cdbHome) { app ->
+                app.client.send(tapText("Scroll later"))
+                app.client.send(waitFor(WaitCondition.Appears(byText("Row 40"))))
+            }
+
+        assertEquals("Row 40", (waitedOf(result) as? WaitOutcome.Found)?.node?.name, "Result: $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `reports a changed counter`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
