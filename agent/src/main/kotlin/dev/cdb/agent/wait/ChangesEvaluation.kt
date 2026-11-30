@@ -6,6 +6,7 @@ import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.indexOf
 import dev.cdb.agent.tree.maskPasswords
+import dev.cdb.agent.tree.outOfRangeError
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.MissingSubject
@@ -33,7 +34,7 @@ private fun startWatching(
         is NodeChoice.Chosen -> WaitEvaluation.Watching(changeSnapshotOf(choice.node))
         NodeChoice.NoMatch -> missingAtStart(snapshot, target)
         is NodeChoice.Ambiguous -> WaitEvaluation.Error(AgentError.Ambiguous(choice.matches.map(::maskPasswords)))
-        is NodeChoice.IndexOutOfRange -> WaitEvaluation.Error(AgentError.BadRequest(outOfRangeMessage(choice)))
+        is NodeChoice.IndexOutOfRange -> WaitEvaluation.Error(outOfRangeError(choice))
     }
 
 private fun missingAtStart(
@@ -43,6 +44,3 @@ private fun missingAtStart(
     if (!snapshot.isComplete) return WaitEvaluation.NotYet(closestIn(snapshot.windows, target))
     return WaitEvaluation.Error(AgentError.NotFound(closestIn(snapshot.windows, target), MissingSubject.ELEMENT))
 }
-
-private fun outOfRangeMessage(choice: NodeChoice.IndexOutOfRange): String =
-    "Index ${choice.index} is out of range; ${choice.matchCount} elements match"

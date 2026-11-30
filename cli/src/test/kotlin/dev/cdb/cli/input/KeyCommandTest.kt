@@ -2,10 +2,11 @@ package dev.cdb.cli.input
 
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.INDEX_FLAGS
+import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
@@ -52,6 +53,17 @@ class KeyCommandTest {
 
         assertEquals(ExitCode.DONE.value, result.statusCode)
         assertEquals("Pressed enter\n", result.stdout)
+    }
+
+    @Test
+    fun `presses on the element chosen by role`() {
+        writePortFile(home, notes)
+        agentInfo = typingInfo.copy(features = SELECTOR_FEATURES)
+
+        run(listOf("key", "enter", "--on", "Search", "--role", "text")) { pressed(search) }
+
+        val target = TapTarget.ByText("Search", TextMatch.EXACT, index = null, role = "text")
+        assertEquals(listOf(Command.Key(listOf(KeyPress(KeyName.ENTER)), target, window = null)), sentKeys)
     }
 
     @Test
@@ -153,7 +165,7 @@ class KeyCommandTest {
         }
 
     private fun fakeRunner(answerKey: () -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, _ ->
+        CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ ->
             when (command) {
                 is Command.Key -> {
                     sentKeys.add(command)

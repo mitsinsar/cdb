@@ -4,18 +4,105 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "app": { "type": "string", "description": "wait app." },
-      "window": { "type": ["string", "integer"], "description": "wait window." },
-      "text": { "type": "string", "description": "wait text." },
-      "tag": { "type": "string", "description": "wait tag." },
-      "contains": { "type": "boolean", "description": "wait contains." },
-      "index": { "type": "integer", "minimum": 0, "description": "wait index." },
-      "gone": { "type": "boolean", "description": "wait gone." },
-      "changes": { "type": "boolean", "description": "wait changes." },
-      "idle": { "type": "boolean", "description": "wait idle." },
-      "timeoutMs": { "type": "integer", "minimum": 0, "description": "wait timeoutMs." },
-      "pollMs": { "type": "integer", "minimum": 1, "description": "wait pollMs." },
-      "quietForMs": { "type": "integer", "minimum": 0, "description": "wait quietForMs." }
+      "app": {
+        "type": "string",
+        "description": "wait app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "wait window."
+      },
+      "text": {
+        "type": "string",
+        "description": "wait text."
+      },
+      "tag": {
+        "type": "string",
+        "description": "wait tag."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "wait contains."
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "wait index."
+      },
+      "role": {
+        "type": "string",
+        "description": "wait role."
+      },
+      "regex": {
+        "type": "boolean",
+        "description": "wait regex."
+      },
+      "gone": {
+        "type": "boolean",
+        "description": "wait gone."
+      },
+      "changes": {
+        "type": "boolean",
+        "description": "wait changes."
+      },
+      "idle": {
+        "type": "boolean",
+        "description": "wait idle."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "wait timeoutMs."
+      },
+      "pollMs": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "wait pollMs."
+      },
+      "quietForMs": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "wait quietForMs."
+      },
+      "value": {
+        "type": "string",
+        "description": "wait value."
+      },
+      "valueContains": {
+        "type": "string",
+        "description": "wait valueContains."
+      },
+      "valueRegex": {
+        "type": "string",
+        "description": "wait valueRegex."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "wait enabled."
+      },
+      "disabled": {
+        "type": "boolean",
+        "description": "wait disabled."
+      },
+      "focused": {
+        "type": "boolean",
+        "description": "wait focused."
+      },
+      "checked": {
+        "type": "boolean",
+        "description": "wait checked."
+      },
+      "unchecked": {
+        "type": "boolean",
+        "description": "wait unchecked."
+      },
+      "selected": {
+        "type": "boolean",
+        "description": "wait selected."
+      }
     },
     "additionalProperties": false
   }

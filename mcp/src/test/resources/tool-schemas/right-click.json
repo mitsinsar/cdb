@@ -48,6 +48,14 @@
         "type": "integer",
         "minimum": 0,
         "description": "right-click index."
+      },
+      "role": {
+        "type": "string",
+        "description": "right-click role."
+      },
+      "regex": {
+        "type": "boolean",
+        "description": "right-click regex."
       }
     },
     "additionalProperties": false

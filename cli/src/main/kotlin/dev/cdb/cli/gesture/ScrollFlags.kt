@@ -3,6 +3,8 @@ package dev.cdb.cli.gesture
 import dev.cdb.cli.ScrollText
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.INDEX_FLAG
+import dev.cdb.cli.selector.REGEX_FLAG
+import dev.cdb.cli.selector.ROLE_FLAG
 import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
@@ -22,8 +24,8 @@ internal data class ScrollFlagNames(
 
 internal val SCROLL_FLAGS =
     ScrollFlagNames(
-        until = SelectorNames("--until", "--until-tag", CONTAINS_FLAG, INDEX_FLAG),
-        container = SelectorNames("--in", "--in-tag", "--in-contains", "--in-index"),
+        until = SelectorNames("--until", "--until-tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG),
+        container = SelectorNames("--in", "--in-tag", "--in-contains", "--in-index", "--in-role", "--in-regex"),
         steps = "--steps",
         maxSteps = "--max-steps",
         timeout = "--timeout",

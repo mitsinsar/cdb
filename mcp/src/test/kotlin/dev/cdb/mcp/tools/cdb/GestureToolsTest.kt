@@ -19,6 +19,23 @@ class GestureToolsTest {
         assertEquals(listOf(expected), tools.requests)
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["double-tap", "right-click", "hover"])
+    fun `reads role and regex for a pointer gesture`(tool: String) {
+        tools.call(tool, """{"text":"^Row","role":"list item","regex":true}""")
+
+        val expected = PointerGestureRequest(text = "^Row", role = "list item", regex = true)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `reads role and regex for a long press`() {
+        tools.call("long-press", """{"text":"^Photo","role":"image","regex":true}""")
+
+        val expected = LongPressRequest(PointerGestureRequest(text = "^Photo", role = "image", regex = true))
+        assertEquals(listOf(expected), tools.requests)
+    }
+
     @Test
     fun `reads at as a point for a pointer gesture`() {
         tools.call("hover", """{"at":{"x":12.5,"y":40}}""")
@@ -59,6 +76,15 @@ class GestureToolsTest {
     }
 
     @Test
+    fun `reads role and regex for the element a scroll waits for and its container`() {
+        tools.call("scroll", """{"until":"^Item","role":"label","regex":true,"inRole":"list","inRegex":true}""")
+
+        val expected =
+            ScrollRequest(until = "^Item", role = "label", regex = true, inRole = "list", inRegex = true)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
     fun `rejects a direction that is not one of the four`() {
         val outcome = tools.call("scroll", """{"direction":"sideways"}""")
 
@@ -84,6 +110,23 @@ class GestureToolsTest {
                 toIndex = 0,
                 steps = 4,
                 durationMs = 500,
+            )
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `reads role and regex for both ends of a drag`() {
+        tools.call(
+            "drag",
+            """{"text":"^Card","role":"image","regex":true,"to":"^Done","toRole":"list","toRegex":true}""",
+        )
+
+        val expected =
+            DragRequest(
+                from = PointerGestureRequest(text = "^Card", role = "image", regex = true),
+                to = "^Done",
+                toRole = "list",
+                toRegex = true,
             )
         assertEquals(listOf(expected), tools.requests)
     }

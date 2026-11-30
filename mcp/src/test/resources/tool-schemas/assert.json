@@ -1,0 +1,86 @@
+{
+  "name": "assert",
+  "description": "Describes assert.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string",
+        "description": "assert app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "assert window."
+      },
+      "text": {
+        "type": "string",
+        "description": "assert text."
+      },
+      "tag": {
+        "type": "string",
+        "description": "assert tag."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "assert contains."
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "assert index."
+      },
+      "role": {
+        "type": "string",
+        "description": "assert role."
+      },
+      "regex": {
+        "type": "boolean",
+        "description": "assert regex."
+      },
+      "gone": {
+        "type": "boolean",
+        "description": "assert gone."
+      },
+      "value": {
+        "type": "string",
+        "description": "assert value."
+      },
+      "valueContains": {
+        "type": "string",
+        "description": "assert valueContains."
+      },
+      "valueRegex": {
+        "type": "string",
+        "description": "assert valueRegex."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "assert enabled."
+      },
+      "disabled": {
+        "type": "boolean",
+        "description": "assert disabled."
+      },
+      "focused": {
+        "type": "boolean",
+        "description": "assert focused."
+      },
+      "checked": {
+        "type": "boolean",
+        "description": "assert checked."
+      },
+      "unchecked": {
+        "type": "boolean",
+        "description": "assert unchecked."
+      },
+      "selected": {
+        "type": "boolean",
+        "description": "assert selected."
+      }
+    },
+    "additionalProperties": false
+  }
+}

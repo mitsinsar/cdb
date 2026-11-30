@@ -22,7 +22,15 @@ internal fun scrollElement(
     request: ScrollRequest,
     runner: CommandRunner,
 ): ToolAnswer {
-    val selector = ElementSelector(request.inText, request.inContains, request.inTag, request.inIndex)
+    val selector =
+        ElementSelector(
+            request.inText,
+            request.inContains,
+            request.inRegex,
+            request.inTag,
+            request.inRole,
+            request.inIndex,
+        )
     return when (val container = chooseInputTarget(selector, SCROLL_PARAMETERS.container)) {
         is InputTargetChoice.Chosen -> scrollUntilChosen(request, container.target, runner)
         is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(container.problem)
@@ -34,7 +42,8 @@ private fun scrollUntilChosen(
     container: TapTarget?,
     runner: CommandRunner,
 ): ToolAnswer {
-    val selector = ElementSelector(request.until, request.contains, request.untilTag, index = null)
+    val selector =
+        ElementSelector(request.until, request.contains, request.regex, request.untilTag, request.role, index = null)
     return when (val until = chooseInputTarget(selector, SCROLL_PARAMETERS.until)) {
         is InputTargetChoice.Chosen -> scrollChosen(request, scrollFlagsOf(request, container, until.target), runner)
         is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(until.problem)

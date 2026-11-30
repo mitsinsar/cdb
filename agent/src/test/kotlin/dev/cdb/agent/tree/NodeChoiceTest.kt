@@ -1,5 +1,6 @@
 package dev.cdb.agent.tree
 
+import dev.cdb.protocol.response.AgentError
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -47,5 +48,12 @@ class NodeChoiceTest {
         val choice = chooseNode(listOf(save, saveAs), index = -1)
 
         assertEquals(NodeChoice.IndexOutOfRange(index = -1, matchCount = 2), choice)
+    }
+
+    @Test
+    fun `words an index out of range with the match count`() {
+        val error = outOfRangeError(NodeChoice.IndexOutOfRange(index = 5, matchCount = 2))
+
+        assertEquals(AgentError.BadRequest("Index 5 is out of range; 2 elements match"), error)
     }
 }

@@ -20,6 +20,8 @@ import dev.cdb.cli.input.chooseInputTarget
 import dev.cdb.cli.input.targetOrUsageError
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
+import dev.cdb.cli.selector.regexOption
+import dev.cdb.cli.selector.roleOption
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
@@ -58,7 +60,9 @@ internal class ScrollCommand(
         SCROLL_FLAGS.until.contains,
         help = SelectorText.CONTAINS_OPTION_HELP,
     ).flag()
+    private val isUntilRegex by regexOption(SCROLL_FLAGS.until.regex)
     private val untilTag by option(SCROLL_FLAGS.until.tag, help = ScrollText.UNTIL_TAG_OPTION_HELP)
+    private val untilRole by roleOption(SCROLL_FLAGS.until.role)
     private val maxSteps by stepsOption(
         SCROLL_FLAGS.maxSteps,
         ScrollText.maxStepsHelp(
@@ -114,7 +118,8 @@ internal class ScrollCommand(
         )
 
     private fun untilChoice(): InputTargetChoice {
-        val selector = ElementSelector(untilText, isUntilSubstringMatch, untilTag, index = null)
+        val selector =
+            ElementSelector(untilText, isUntilSubstringMatch, isUntilRegex, untilTag, untilRole, index = null)
         return chooseInputTarget(selector, SCROLL_FLAGS.until)
     }
 }

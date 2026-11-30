@@ -59,4 +59,19 @@ class CommandResultCodecTest {
 
         assertTrue(decoded is DecodeResult.Rejected)
     }
+
+    @Test
+    fun `reads info without features as an empty list`() {
+        val decoded = CommandResultCodec.decode("""{"kind":"info","agentVersion":"0.1.0","windowCount":1}""")
+
+        val expected = CommandResult.InfoResult(agentVersion = "0.1.0", windowCount = 1, features = emptyList())
+        assertEquals(DecodeResult.Decoded(expected), decoded)
+    }
+
+    @Test
+    fun `round-trips the features of an info result`() {
+        val info = CommandResult.InfoResult("0.1.0", 1, features = listOf("selectorRole", "elementChecks"))
+
+        assertEquals(DecodeResult.Decoded(info), CommandResultCodec.decode(CommandResultCodec.encode(info)))
+    }
 }

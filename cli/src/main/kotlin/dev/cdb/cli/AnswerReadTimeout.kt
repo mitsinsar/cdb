@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
+import dev.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import dev.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
@@ -13,6 +14,11 @@ internal const val WAIT_ANSWER_MARGIN_MS = 15_000L
 // Each input step sends its keys or wheel event on the UI thread, then waits at most LONGEST_STEP_SETTLE_MS for the app
 // to settle. Sending one step's events takes milliseconds; this margin covers a busy UI thread.
 internal const val INPUT_STEP_SENDING_MS = 100L
+
+// A restoring paste waits for the clipboard at most four times: the snapshot, the write, the write again before
+// putting the clipboard back, and the restore itself.
+internal const val PASTE_CLIPBOARD_WAITS = 4
+private const val PASTE_CHORD_STEPS = 1
 private const val CLEARING_STEPS = 2
 private const val TARGET_CLICK_STEPS = 1
 private const val NO_STEPS = 0
@@ -22,6 +28,7 @@ internal fun readTimeoutOf(command: Command): Long =
         is Command.Wait -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
         is Command.Type -> inputReadTimeout(typingStepCount(command))
         is Command.Key -> inputReadTimeout(command.keys.size + targetClickSteps(command.target))
+        is Command.Paste -> pasteReadTimeout(command)
         is Command.LongPress -> cappedSum(REQUEST_TIMEOUT_MS, command.holdMs)
         is Command.Scroll -> inputReadTimeout(command.steps)
         is Command.ScrollUntil -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
@@ -39,6 +46,9 @@ private fun cappedSum(
 
 private fun inputReadTimeout(stepCount: Int): Long =
     REQUEST_TIMEOUT_MS + stepCount * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
+
+private fun pasteReadTimeout(paste: Command.Paste): Long =
+    inputReadTimeout(PASTE_CHORD_STEPS + targetClickSteps(paste.target)) + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS
 
 private fun typingStepCount(type: Command.Type): Int {
     val clearingSteps = if (type.clear) CLEARING_STEPS else NO_STEPS

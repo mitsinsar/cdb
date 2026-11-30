@@ -10,6 +10,9 @@ plugins {
 
 val javaToolchainVersion = 21
 val javaReleaseByModule = mapOf("protocol" to 11, "agent" to 11, "cli" to 17, "mcp" to 17, "integration-tests" to 17)
+val headlessTestProperty = "java.awt.headless" to "true"
+val hiddenTestProperty = "apple.awt.UIElement" to "true"
+val modulesNeedingRealAwt = setOf("integration-tests")
 
 allprojects {
     version = "0.1.0-SNAPSHOT"
@@ -26,6 +29,11 @@ subprojects {
     extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
         buildUponDefaultConfig = true
         config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    }
+
+    tasks.withType<Test>().configureEach {
+        val (name, value) = if (project.name in modulesNeedingRealAwt) hiddenTestProperty else headlessTestProperty
+        systemProperty(name, value)
     }
 }
 

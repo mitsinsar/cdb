@@ -1,0 +1,60 @@
+package dev.cdb.cli
+
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
+import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
+import dev.cdb.protocol.request.ScrollDirection
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WaitCondition
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class RequiredFeaturesTest {
+    private val save = TapTarget.ByText("Save", TextMatch.EXACT, index = null)
+
+    @Test
+    fun `requires the role feature for a role anywhere in the command`() {
+        val drag =
+            Command.Drag(
+                save,
+                TapTarget.ByRole("list", index = null),
+                window = null,
+                steps = 10,
+                durationMs = 300,
+            )
+
+        assertEquals(setOf(FEATURE_SELECTOR_ROLE), requiredFeatures(drag))
+    }
+
+    @Test
+    fun `requires the regex feature for a pattern in a scroll container`() {
+        val container = TapTarget.ByText("^Results", TextMatch.REGEX, index = null)
+        val scroll = Command.Scroll(container, window = null, ScrollDirection.DOWN, steps = 3)
+
+        assertEquals(setOf(FEATURE_SELECTOR_REGEX), requiredFeatures(scroll))
+    }
+
+    @Test
+    fun `requires both features for a pattern narrowed by a role`() {
+        val target = TapTarget.ByText("^Save", TextMatch.REGEX, index = null, role = "button")
+        val wait = Command.Wait(WaitCondition.Appears(target), window = null, 1_000, 100, 300)
+
+        assertEquals(setOf(FEATURE_SELECTOR_ROLE, FEATURE_SELECTOR_REGEX), requiredFeatures(wait))
+    }
+
+    @Test
+    fun `requires the role feature for a tag narrowed by a role in a scroll-until container`() {
+        val container = TapTarget.ByTag("results", index = null, role = "list")
+        val scrollUntil = Command.ScrollUntil(save, container, null, ScrollDirection.DOWN, 10, 1_000)
+
+        assertEquals(setOf(FEATURE_SELECTOR_ROLE), requiredFeatures(scrollUntil))
+    }
+
+    @Test
+    fun `requires nothing for plain text and points`() {
+        val drag = Command.Drag(save, TapTarget.At(1.0, 2.0), window = null, steps = 10, durationMs = 300)
+
+        assertEquals(emptySet<String>(), requiredFeatures(drag))
+    }
+}

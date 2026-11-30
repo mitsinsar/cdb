@@ -20,7 +20,7 @@ private const val SCROLL_TARGET_INDEX = 39
 private const val SCROLL_LATER_DELAY_MS = 1_000L
 
 // Tall enough to cover the window's centre, where cdb scrolls when it is given no container.
-private val listSize = DpSize(120.dp, 140.dp)
+private val listSize = DpSize(120.dp, 155.dp)
 
 @Composable
 internal fun ScrollingList(modifier: Modifier) {

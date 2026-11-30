@@ -1,0 +1,21 @@
+{
+  "name": "paste",
+  "description": "Describes paste.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "paste app." },
+      "window": { "type": ["string", "integer"], "description": "paste window." },
+      "text": { "type": "string", "minLength": 1, "description": "paste text." },
+      "into": { "type": "string", "description": "paste into." },
+      "intoTag": { "type": "string", "description": "paste intoTag." },
+      "contains": { "type": "boolean", "description": "paste contains." },
+      "index": { "type": "integer", "minimum": 0, "description": "paste index." },
+      "role": { "type": "string", "description": "paste role." },
+      "regex": { "type": "boolean", "description": "paste regex." },
+      "noRestore": { "type": "boolean", "description": "paste noRestore." }
+    },
+    "required": ["text"],
+    "additionalProperties": false
+  }
+}

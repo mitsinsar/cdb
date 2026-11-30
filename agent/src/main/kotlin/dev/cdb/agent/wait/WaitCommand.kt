@@ -1,6 +1,6 @@
 package dev.cdb.agent.wait
 
-import dev.cdb.agent.internalErrorOf
+import dev.cdb.agent.agentErrorOf
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.protocol.request.Command
@@ -36,5 +36,5 @@ internal class WaitCommand(
         }
 
     private fun checkSafely(checker: WaitChecker): WaitCheck =
-        runCatching { checker.check() }.getOrElse { error -> WaitCheck.Failed(internalErrorOf(error)) }
+        runCatching { checker.check() }.getOrElse { error -> WaitCheck.Failed(agentErrorOf(error)) }
 }

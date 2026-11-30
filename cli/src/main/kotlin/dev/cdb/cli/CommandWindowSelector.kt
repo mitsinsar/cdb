@@ -8,10 +8,13 @@ internal fun Command.windowSelector(): WindowSelector? =
     when (this) {
         is Command.Dump -> window
         is Command.Tap -> window
+        is Command.Find -> window
+        is Command.Assert -> window
         is Command.Screenshot -> window
         is Command.Wait -> window
         is Command.Type -> window
         is Command.Key -> window
+        is Command.Paste -> window
         is GestureCommand -> window
-        Command.Info -> null
+        Command.Info, Command.ClipboardGet, is Command.ClipboardSet -> null
     }

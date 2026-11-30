@@ -11,6 +11,8 @@
       "intoTag": { "type": "string", "description": "type intoTag." },
       "contains": { "type": "boolean", "description": "type contains." },
       "index": { "type": "integer", "minimum": 0, "description": "type index." },
+      "role": { "type": "string", "description": "type role." },
+      "regex": { "type": "boolean", "description": "type regex." },
       "clear": { "type": "boolean", "description": "type clear." }
     },
     "required": ["text"],

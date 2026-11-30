@@ -8,6 +8,7 @@ val sampleAppNames = listOf("floor", "newest")
 val sampleAppsDirectory = rootProject.layout.projectDirectory.dir("sample-apps")
 val sampleInstallPath = "build/install/sample-app/lib"
 val composeVersionProperty = "composeVersion"
+val clipboardTestsProperty = "clipboardTests"
 val cliStartScript = rootProject.layout.projectDirectory.file("cli/build/install/cdb/bin/cdb")
 
 val agentJar =
@@ -64,11 +65,15 @@ tasks.test {
     dependsOn(":cli:installDist")
     inputs.files(agentJar)
     installSampleApps.forEach { installTask -> inputs.files(installTask) }
+    val runsClipboardTests = project.hasProperty(clipboardTestsProperty)
+    inputs.property(clipboardTestsProperty, runsClipboardTests)
     jvmArgumentProviders.add {
-        listOf(
+        listOfNotNull(
             "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
             "-Dcdb.sampleApps=${sampleAppNames.joinToString(",", transform = ::sampleAppEntry)}",
             "-Dcdb.cli=${cliStartScript.asFile.absolutePath}",
+            "-Dcdb.showSampleWindows=true".takeIf { project.hasProperty("showSampleWindows") },
+            "-Dcdb.$clipboardTestsProperty=true".takeIf { runsClipboardTests },
         )
     }
 }

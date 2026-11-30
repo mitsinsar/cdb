@@ -11,6 +11,8 @@ private val keySchema =
             stringProperty(ParameterName.ON_TAG),
             containsProperty,
             indexProperty,
+            roleProperty,
+            regexProperty,
         ),
         required = listOf(ParameterName.KEYS),
     )
@@ -32,6 +34,8 @@ private fun readKeyRequest(
                 onTag = arguments.string(ParameterName.ON_TAG),
                 contains = arguments.contains(),
                 index = arguments.index(),
+                role = arguments.role(),
+                regex = arguments.regex(),
             )
         }
     return arguments.checked(request)

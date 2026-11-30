@@ -1,5 +1,6 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.gesture.GESTURE_INFO
 import dev.cdb.cli.gesture.answered
@@ -21,6 +22,8 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
 import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -40,6 +43,8 @@ private val settings =
     UiNode("button", "Settings", null, emptySet(), null, Bounds(0.0, 0.0, 80.0, 20.0), null, 0, emptyList())
 private val severalMatches = AgentError.Ambiguous(listOf(settings, settings))
 
+private val SELECTOR_GESTURE_INFO = GESTURE_INFO.copy(features = SELECTOR_FEATURES)
+
 class GestureCallsTest {
     @TempDir
     lateinit var home: Path
@@ -55,6 +60,77 @@ class GestureCallsTest {
         val target = TapTarget.ByText("Settings", TextMatch.EXACT, index = null)
         assertEquals(listOf<Command>(Command.DoubleTap(target, window = null)), sent)
         assertEquals(ToolAnswer.Succeeded("Double-tapped ${summarize(settings)}", encoded(result)), answer)
+    }
+
+    @Test
+    fun `sends the role and regex of a tap target`() {
+        val result = CommandResult.DoubleTapped(settings)
+
+        toolsAnswering(result).doubleTap(PointerGestureRequest(text = "^Set", role = "push button", regex = true))
+
+        val target = TapTarget.ByText("^Set", TextMatch.REGEX, index = null, role = "push button")
+        assertEquals(listOf<Command>(Command.DoubleTap(target, window = null)), sent)
+    }
+
+    @Test
+    fun `sends the role of a scroll container and of the element it scrolls to`() {
+        val request = ScrollRequest(until = "^Row", regex = true, inText = "^List", inRole = "list", inRegex = true)
+
+        toolsAnswering(CommandResult.ScrolledTo(laterRow, steps = 1)).scroll(request)
+
+        val until = TapTarget.ByText("^Row", TextMatch.REGEX, index = null)
+        val container = TapTarget.ByText("^List", TextMatch.REGEX, index = null, role = "list")
+        val expected =
+            Command.ScrollUntil(
+                until,
+                container,
+                window = null,
+                ScrollDirection.DOWN,
+                SCROLL_UNTIL_DEFAULT_MAX_STEPS,
+                SCROLL_UNTIL_DEFAULT_TIMEOUT_MS,
+            )
+        assertEquals(listOf<Command>(expected), sent)
+    }
+
+    @Test
+    fun `sends the role and regex of a drag end`() {
+        val request = DragRequest(PointerGestureRequest(tag = "card"), to = "^Done", toRole = "list", toRegex = true)
+
+        toolsAnswering(CommandResult.Dragged(settings, laterRow)).drag(request)
+
+        val to = TapTarget.ByText("^Done", TextMatch.REGEX, index = null, role = "list")
+        assertEquals(listOf<TapTarget>(to), sent.map { command -> (command as Command.Drag).to })
+    }
+
+    @Test
+    fun `refuses regex without text, naming the parameters`() {
+        val hover = PointerGestureRequest(tag = "a", regex = true)
+
+        val answer = toolsAnswering(CommandResult.Hovered(settings)).hover(hover)
+
+        val expected = "\"regex\" reads the text of \"text\" as a pattern, so it needs \"text\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    @Test
+    fun `names the container parameters when a scroll container gives regex without text`() {
+        val scroll = ScrollRequest(inTag = "rows", inRegex = true)
+
+        val answer = toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(scroll)
+
+        val expected = "\"inRegex\" reads the text of \"in\" as a pattern, so it needs \"in\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `refuses a drag end that gives to role without a target`() {
+        val request = DragRequest(PointerGestureRequest(tag = "a"), toRegex = true)
+
+        val answer = toolsAnswering(CommandResult.Dragged(settings, laterRow)).drag(request)
+
+        val expected = "\"toRegex\" reads the text of \"to\" as a pattern, so it needs \"to\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 
     @Test
@@ -195,7 +271,7 @@ class GestureCallsTest {
     private fun toolsAnswering(answer: ClientResult): CliCdbTools {
         writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
         return cliToolsAnswering(home) { command ->
-            if (command == Command.Info) return@cliToolsAnswering answered(GESTURE_INFO)
+            if (command == Command.Info) return@cliToolsAnswering answered(SELECTOR_GESTURE_INFO)
             sent.add(command)
             answer
         }

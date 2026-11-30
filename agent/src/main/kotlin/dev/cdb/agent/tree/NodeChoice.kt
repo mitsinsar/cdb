@@ -1,6 +1,7 @@
 package dev.cdb.agent.tree
 
 import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.tree.UiNode
 
 internal sealed interface NodeChoice {
@@ -35,5 +36,9 @@ internal fun indexOf(target: TapTarget): Int? =
     when (target) {
         is TapTarget.ByText -> target.index
         is TapTarget.ByTag -> target.index
+        is TapTarget.ByRole -> target.index
         is TapTarget.At -> null
     }
+
+internal fun outOfRangeError(choice: NodeChoice.IndexOutOfRange): AgentError.BadRequest =
+    AgentError.BadRequest("Index ${choice.index} is out of range; ${choice.matchCount} elements match")

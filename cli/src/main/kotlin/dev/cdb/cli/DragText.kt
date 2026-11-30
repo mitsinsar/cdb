@@ -2,7 +2,8 @@ package dev.cdb.cli
 
 internal object DragText {
     const val HELP = "Drag from an element or window coordinates to another, with the mouse button held down."
-    const val EXAMPLE = "Example: cdb drag \"Card A\" --to \"Done column\""
+    const val EXAMPLE =
+        "Example: cdb drag \"Card A\" --to \"Done column\"\n\nExample: cdb drag \"Card A\" --to-role list --to-index 1"
     const val TO_TAG_OPTION_HELP = "Test tag of the element to drag to."
     const val TO_INDEX_OPTION_HELP = "Which match to drag to when several match, counting from 0."
 

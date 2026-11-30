@@ -3,8 +3,13 @@ package dev.cdb.cli
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parsers.CommandLineParser
+import dev.cdb.cli.check.AssertCommand
+import dev.cdb.cli.check.FindCommand
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.client.sendOnce
+import dev.cdb.cli.clipboard.ClipboardCommand
+import dev.cdb.cli.clipboard.ClipboardGetCommand
+import dev.cdb.cli.clipboard.ClipboardSetCommand
 import dev.cdb.cli.devices.DevicesCommand
 import dev.cdb.cli.devices.probeApp
 import dev.cdb.cli.discovery.AppDirectory
@@ -20,6 +25,7 @@ import dev.cdb.cli.gesture.RIGHT_CLICK_KIND
 import dev.cdb.cli.gesture.ScrollCommand
 import dev.cdb.cli.gesture.TAP_KIND
 import dev.cdb.cli.input.KeyCommand
+import dev.cdb.cli.input.PasteCommand
 import dev.cdb.cli.input.TypeCommand
 import dev.cdb.cli.kill.KillCommand
 import dev.cdb.cli.kill.KillTools
@@ -30,7 +36,7 @@ import dev.cdb.cli.launch.locateBundledAgent
 import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
-import dev.cdb.cli.mcp.INDEX_PARAMETERS
+import dev.cdb.cli.mcp.MCP_PARAMETER_NAMES
 import dev.cdb.cli.mcp.McpCommand
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.stop.AppStopper
@@ -57,21 +63,31 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         LongPressCommand(cliRunner(directory)),
         ScrollCommand(cliRunner(directory)),
         DragCommand(cliRunner(directory)),
+        FindCommand(cliRunner(directory)),
+        AssertCommand(cliRunner(directory)),
         TypeCommand(cliRunner(directory)),
         KeyCommand(cliRunner(directory)),
+        PasteCommand(cliRunner(directory)),
+        clipboardCommand(directory),
         ScreenshotCommand(cliRunner(directory)),
-        WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isStderrTerminal())),
+        WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
         LaunchCommand(directory, ::askLaunchedInfo, launchEnvironment()),
         KillCommand(directory, killTools(directory)),
         McpCommand { CliCdbTools(cliToolsSetup(directory)) },
     )
 
-private fun cliRunner(directory: AppDirectory): CommandRunner = CommandRunner(directory, INDEX_FLAGS, ::sendOnce)
+private fun cliRunner(directory: AppDirectory): CommandRunner = CommandRunner(directory, CLI_FLAG_NAMES, ::sendOnce)
+
+private fun clipboardCommand(directory: AppDirectory): CliktCommand =
+    ClipboardCommand().subcommands(
+        ClipboardGetCommand(cliRunner(directory), isConsoleTerminal()),
+        ClipboardSetCommand(cliRunner(directory)),
+    )
 
 private fun cliToolsSetup(directory: AppDirectory): CliToolsSetup =
     CliToolsSetup(
         directory = directory,
-        runner = CommandRunner(directory, INDEX_PARAMETERS, ::sendOnce),
+        runner = CommandRunner(directory, MCP_PARAMETER_NAMES, ::sendOnce),
         probe = ::probeApp,
         killTools = killTools(directory),
         launcher = LauncherSetup(directory, ::askLaunchedInfo, launchEnvironment(), System.err::println),
@@ -97,9 +113,9 @@ private fun launchEnvironment(): LaunchEnvironment =
         clock = ::monotonicMillis,
         pause = Thread::sleep,
         newLaunchId = { UUID.randomUUID().toString() },
-        isStderrTerminal = isStderrTerminal(),
+        isStderrTerminal = isConsoleTerminal(),
     )
 
-private fun isStderrTerminal(): Boolean = isTerminal(currentConsoleKind())
+private fun isConsoleTerminal(): Boolean = isTerminal(currentConsoleKind())
 
 private fun monotonicMillis(): Long = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())

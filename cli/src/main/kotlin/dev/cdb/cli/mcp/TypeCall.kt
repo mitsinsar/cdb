@@ -1,8 +1,6 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.input.InputTargetChoice
-import dev.cdb.cli.input.chooseInputTarget
 import dev.cdb.cli.input.typedText
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOf
@@ -17,11 +15,9 @@ internal fun typeText(
     request: TypeRequest,
     runner: CommandRunner,
 ): ToolAnswer {
-    val selector = ElementSelector(request.into, request.contains, request.intoTag, request.index)
-    return when (val choice = chooseInputTarget(selector, INTO_PARAMETERS)) {
-        is InputTargetChoice.Chosen -> typeInto(request, choice.target, runner)
-        is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
-    }
+    val selector =
+        ElementSelector(request.into, request.contains, request.regex, request.intoTag, request.role, request.index)
+    return sendToInputTarget(selector, INTO_PARAMETERS) { target -> typeInto(request, target, runner) }
 }
 
 private fun typeInto(

@@ -1,6 +1,8 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.IndexNames
+import dev.cdb.cli.FlagNames
+import dev.cdb.cli.check.AssertCheckNames
+import dev.cdb.cli.check.CheckNames
 import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.kill.KillNames
@@ -10,15 +12,35 @@ import dev.cdb.cli.text.quoted
 import dev.cdb.cli.wait.ConditionNames
 import dev.cdb.mcp.tools.cdb.ParameterName
 
-private val textSelector =
+private const val CHECKS_MCP_NAME = "the value and state parameters"
+
+internal val ELEMENT_PARAMETERS =
     SelectorNames(
         quoted(ParameterName.TEXT),
         quoted(ParameterName.TAG),
         quoted(ParameterName.CONTAINS),
         quoted(ParameterName.INDEX),
+        quoted(ParameterName.ROLE),
+        quoted(ParameterName.REGEX),
     )
 
-internal val TAP_PARAMETERS = TapTargetNames(textSelector, quoted(ParameterName.AT))
+internal val MCP_CHECK_PARAMETERS =
+    CheckNames(
+        value = quoted(ParameterName.VALUE),
+        valueContains = quoted(ParameterName.VALUE_CONTAINS),
+        valueRegex = quoted(ParameterName.VALUE_REGEX),
+        enabled = quoted(ParameterName.ENABLED),
+        disabled = quoted(ParameterName.DISABLED),
+        focused = quoted(ParameterName.FOCUSED),
+        checked = quoted(ParameterName.CHECKED),
+        unchecked = quoted(ParameterName.UNCHECKED),
+        selected = quoted(ParameterName.SELECTED),
+        gone = quoted(ParameterName.GONE),
+    )
+
+internal val ASSERT_PARAMETERS = AssertCheckNames(MCP_CHECK_PARAMETERS, ELEMENT_PARAMETERS.index)
+
+internal val TAP_PARAMETERS = TapTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.AT))
 
 internal val INTO_PARAMETERS =
     SelectorNames(
@@ -26,6 +48,8 @@ internal val INTO_PARAMETERS =
         quoted(ParameterName.INTO_TAG),
         quoted(ParameterName.CONTAINS),
         quoted(ParameterName.INDEX),
+        quoted(ParameterName.ROLE),
+        quoted(ParameterName.REGEX),
     )
 
 internal val ON_PARAMETERS =
@@ -34,14 +58,17 @@ internal val ON_PARAMETERS =
         quoted(ParameterName.ON_TAG),
         quoted(ParameterName.CONTAINS),
         quoted(ParameterName.INDEX),
+        quoted(ParameterName.ROLE),
+        quoted(ParameterName.REGEX),
     )
 
 internal val WAIT_PARAMETERS =
     ConditionNames(
-        textSelector,
+        ELEMENT_PARAMETERS,
         quoted(ParameterName.GONE),
         quoted(ParameterName.CHANGES),
         quoted(ParameterName.IDLE),
+        MCP_CHECK_PARAMETERS,
     )
 
 internal val LAUNCH_PARAMETERS =
@@ -71,6 +98,8 @@ internal val SCROLL_PARAMETERS =
                 quoted(ParameterName.UNTIL_TAG),
                 quoted(ParameterName.CONTAINS),
                 quoted(ParameterName.INDEX),
+                quoted(ParameterName.ROLE),
+                quoted(ParameterName.REGEX),
             ),
         container =
             SelectorNames(
@@ -78,6 +107,8 @@ internal val SCROLL_PARAMETERS =
                 quoted(ParameterName.IN_TAG),
                 quoted(ParameterName.IN_CONTAINS),
                 quoted(ParameterName.IN_INDEX),
+                quoted(ParameterName.IN_ROLE),
+                quoted(ParameterName.IN_REGEX),
             ),
         steps = quoted(ParameterName.STEPS),
         maxSteps = quoted(ParameterName.MAX_STEPS),
@@ -91,13 +122,18 @@ internal val DRAG_END_PARAMETERS =
             quoted(ParameterName.TO_TAG),
             quoted(ParameterName.TO_CONTAINS),
             quoted(ParameterName.TO_INDEX),
+            quoted(ParameterName.TO_ROLE),
+            quoted(ParameterName.TO_REGEX),
         ),
         quoted(ParameterName.TO_AT),
     )
 
-internal val INDEX_PARAMETERS =
-    IndexNames(
+internal val MCP_PARAMETER_NAMES =
+    FlagNames(
         element = TAP_PARAMETERS.selector.index,
         container = SCROLL_PARAMETERS.container.index,
         dragTo = DRAG_END_PARAMETERS.selector.index,
+        role = TAP_PARAMETERS.selector.role,
+        regex = TAP_PARAMETERS.selector.regex,
+        checks = CHECKS_MCP_NAME,
     )

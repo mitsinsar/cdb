@@ -8,6 +8,8 @@ data class DragRequest(
     val toContains: Boolean = false,
     val toTag: String? = null,
     val toIndex: Int? = null,
+    val toRole: String? = null,
+    val toRegex: Boolean = false,
     val toAt: TapTarget.At? = null,
     val steps: Int? = null,
     val durationMs: Long? = null,

@@ -45,6 +45,18 @@ internal fun Command.toJsonObject(): JsonObject =
             toKeyJson()
         }
 
+        is Command.Find -> {
+            toFindJson()
+        }
+
+        is Command.Assert -> {
+            toAssertJson()
+        }
+
+        is ClipboardCommand -> {
+            toClipboardJson()
+        }
+
         is GestureCommand -> {
             toGestureJson()
         }
@@ -52,14 +64,46 @@ internal fun Command.toJsonObject(): JsonObject =
 
 internal fun FieldReader.readCommand(): Command =
     when (val name = string(COMMAND_FIELD)) {
-        COMMAND_INFO -> Command.Info
-        COMMAND_DUMP -> Command.Dump(readOptionalWindow())
-        COMMAND_TAP -> Command.Tap(child(TARGET_FIELD).readTapTarget(), readOptionalWindow())
-        COMMAND_SCREENSHOT -> Command.Screenshot(readOptionalWindow())
-        COMMAND_WAIT -> readWait()
-        COMMAND_TYPE -> readType()
-        COMMAND_KEY -> readKey()
-        else -> readGesture(name) ?: Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
+        COMMAND_INFO -> {
+            Command.Info
+        }
+
+        COMMAND_DUMP -> {
+            Command.Dump(readOptionalWindow())
+        }
+
+        COMMAND_TAP -> {
+            Command.Tap(child(TARGET_FIELD).readTapTarget(), readOptionalWindow())
+        }
+
+        COMMAND_SCREENSHOT -> {
+            Command.Screenshot(readOptionalWindow())
+        }
+
+        COMMAND_WAIT -> {
+            readWait()
+        }
+
+        COMMAND_TYPE -> {
+            readType()
+        }
+
+        COMMAND_KEY -> {
+            readKey()
+        }
+
+        COMMAND_FIND -> {
+            readFind()
+        }
+
+        COMMAND_ASSERT -> {
+            readAssert()
+        }
+
+        else -> {
+            readClipboard(name) ?: readGesture(name)
+                ?: Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
+        }
     }
 
 private fun Command.Wait.toWaitJson(): JsonObject =

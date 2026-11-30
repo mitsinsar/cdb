@@ -2,10 +2,11 @@ package dev.cdb.cli.gesture
 
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.INDEX_FLAGS
+import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
@@ -34,6 +35,7 @@ class TapCommandTest {
 
     private val notes = samplePortFile(pid = 101, name = "Notes")
     private val settings = sampleNode(name = "Settings")
+    private val selectorInfo = GESTURE_INFO.copy(features = SELECTOR_FEATURES)
 
     @Test
     fun `sends a text that starts with an at sign`() {
@@ -44,6 +46,19 @@ class TapCommandTest {
 
         val target = TapTarget.ByText("@team", TextMatch.EXACT, index = null)
         assertEquals(listOf(Command.Tap(target, window = null)), sent)
+    }
+
+    @Test
+    fun `sends the role and regex flags with the text`() {
+        val harness = GestureCommandHarness(home, { runner -> PointerGestureCommand(runner, TAP_KIND) }, selectorInfo)
+
+        val run =
+            harness.run(
+                listOf("tap", "^Sa", "--regex", "--role", "button"),
+            ) { answered(CommandResult.Tapped(settings)) }
+
+        val target = TapTarget.ByText("^Sa", TextMatch.REGEX, index = null, role = "button")
+        assertEquals(listOf<Command>(Command.Tap(target, window = null)), run.sent)
     }
 
     @Test
@@ -211,5 +226,5 @@ class TapCommandTest {
         }
 
     private fun tapRunner(send: (Command) -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, _ -> send(command) }
+        CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ -> send(command) }
 }

@@ -55,10 +55,25 @@ class TapToolTest {
     }
 
     @Test
+    fun `passes role and regex to the tap request`() {
+        tools.call("tap", """{"text":"^Save","role":"push button","regex":true}""")
+
+        val expected = TapRequest(text = "^Save", role = "push button", regex = true)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
     fun `names the field when an argument has the wrong type`() {
         val outcome = tools.call("tap", """{"text":5}""")
 
         assertEquals("\"text\" must be a string.", invalidMessageOf(outcome))
+    }
+
+    @Test
+    fun `rejects a regex that is not a boolean`() {
+        val outcome = tools.call("tap", """{"text":"OK","regex":"yes"}""")
+
+        assertEquals("\"regex\" must be a boolean.", invalidMessageOf(outcome))
     }
 
     @Test

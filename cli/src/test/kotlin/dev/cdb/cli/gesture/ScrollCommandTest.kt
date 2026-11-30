@@ -1,8 +1,10 @@
 package dev.cdb.cli.gesture
 
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
 import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -28,6 +30,9 @@ class ScrollCommandTest {
     lateinit var home: Path
 
     private val harness by lazy { GestureCommandHarness(home, ::ScrollCommand) }
+    private val selectorHarness by lazy {
+        GestureCommandHarness(home, ::ScrollCommand, GESTURE_INFO.copy(features = SELECTOR_FEATURES))
+    }
 
     @Test
     fun `scrolls inside the named container and prints it with the steps`() {
@@ -39,6 +44,52 @@ class ScrollCommandTest {
         val rows = TapTarget.ByTag("rows", index = null)
         assertEquals(listOf(Command.Scroll(rows, window = null, ScrollDirection.UP, steps = 5)), run.sent)
         assertEquals("Scrolled up 5 steps in list \"rows\"\n", run.result.stdout)
+    }
+
+    @Test
+    fun `sends the role and regex flags with the until text`() {
+        val arguments = listOf("scroll", "--until", "^Row 4", "--regex", "--role", "text")
+
+        val run = selectorHarness.run(arguments) { answered(CommandResult.ScrolledTo(laterRow, steps = 12)) }
+
+        val target = TapTarget.ByText("^Row 4", TextMatch.REGEX, index = null, role = "text")
+        val expected =
+            Command.ScrollUntil(
+                target,
+                null,
+                null,
+                ScrollDirection.DOWN,
+                SCROLL_UNTIL_DEFAULT_MAX_STEPS,
+                SCROLL_UNTIL_DEFAULT_TIMEOUT_MS,
+            )
+        assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `exits two naming until when regex is given without it`() {
+        val run =
+            harness.run(
+                listOf("scroll", "--regex"),
+            ) { answered(CommandResult.Scrolled(container = null, steps = 3)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected = "--regex reads the text of --until as a pattern, so it needs --until."
+        assertTrue(run.result.stderr.contains(expected), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `scrolls inside the container chosen by in-role`() {
+        val run =
+            selectorHarness.run(listOf("scroll", "--in-role", "list")) {
+                answered(CommandResult.Scrolled(rowsList, steps = 3))
+            }
+
+        val container = TapTarget.ByRole("list", index = null)
+        assertEquals(
+            listOf<Command>(Command.Scroll(container, window = null, ScrollDirection.DOWN, steps = 3)),
+            run.sent,
+        )
     }
 
     @Test

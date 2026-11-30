@@ -1,9 +1,9 @@
 package dev.cdb.agent.input
 
+import dev.cdb.agent.agentErrorOf
 import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.EdtRun
 import dev.cdb.agent.edt.EdtRunner
-import dev.cdb.agent.internalErrorOf
 import dev.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.tree.WindowRead
@@ -130,7 +130,7 @@ internal class FocusOwner(
         when (val outcome = edtRunner.run(block)) {
             is EdtOutcome.Done -> outcome.value
             EdtOutcome.TimedOut -> timedOut()
-            is EdtOutcome.Failed -> FocusLookup.Refused(internalErrorOf(outcome.error))
+            is EdtOutcome.Failed -> FocusLookup.Refused(agentErrorOf(outcome.error))
         }
 
     private fun timedOut(): FocusLookup = FocusLookup.Refused(AgentError.Timeout(edtRunner.timeoutMessage))

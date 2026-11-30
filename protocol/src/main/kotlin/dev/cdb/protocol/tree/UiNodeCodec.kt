@@ -27,6 +27,8 @@ internal fun UiNode.toJsonObject(): JsonObject =
         "children" to children.map { node -> node.toJsonObject() }.toJsonArray(),
     )
 
+internal fun UiNode.toFlatJsonObject(): JsonObject = copy(children = emptyList()).toJsonObject()
+
 internal fun FieldReader.readUiNode(): UiNode =
     UiNode(
         role = string("role"),

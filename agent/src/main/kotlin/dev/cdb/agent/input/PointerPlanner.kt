@@ -8,7 +8,9 @@ import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.closestWindowTitles
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.findShowingWindow
+import dev.cdb.agent.tree.indexOf
 import dev.cdb.agent.tree.maskPasswords
+import dev.cdb.agent.tree.outOfRangeError
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
@@ -73,8 +75,8 @@ internal class PointerPlanner(
                 }
             }
 
-            is TapTarget.ByTag -> {
-                planChosen(chooseNode(findMatches(windows, target), target.index)) {
+            is TapTarget.ByTag, is TapTarget.ByRole -> {
+                planChosen(chooseNode(findMatches(windows, target), indexOf(target))) {
                     missingElement(windowRead) { closestIn(windows, target) }
                 }
             }
@@ -99,9 +101,7 @@ internal class PointerPlanner(
             }
 
             is NodeChoice.IndexOutOfRange -> {
-                badRequest(
-                    "Index ${choice.index} is out of range; ${choice.matchCount} elements match",
-                )
+                PointerPlan.Refused(outOfRangeError(choice))
             }
         }
 

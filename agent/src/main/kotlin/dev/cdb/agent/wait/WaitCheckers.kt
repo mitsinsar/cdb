@@ -12,7 +12,7 @@ internal class WaitCheckers(
                 IdleTracker(sources.recomposerState)
             }
 
-            is WaitCondition.Appears, is WaitCondition.Gone, is WaitCondition.Changes -> {
+            is WaitCondition.Appears, is WaitCondition.Gone, is WaitCondition.Changes, is WaitCondition.Holds -> {
                 TreeWaitChecker(
                     command,
                     sources,

@@ -1,0 +1,32 @@
+package dev.cdb.cli
+
+import dev.cdb.cli.text.holdsPhrase
+import dev.cdb.protocol.request.ElementCheck
+
+private const val CHECK_VERB = "check"
+
+internal object AssertText {
+    const val HELP = "Check that an element exists, is gone, or has a value or a state."
+    const val EXAMPLE =
+        "Example: cdb assert \"Locked\" --disabled\n\nExample: cdb assert \"Volume\" --value 50\n\n" +
+            "Example: cdb assert --tag remember --checked"
+    const val TAG_HELP = "Test tag of the element to check."
+    const val INDEX_OPTION_HELP = "Which match to check when several match, counting from 0."
+    const val GONE_OPTION_HELP = "Pass when no element matches."
+    const val VALUE_OPTION_HELP = "Pass when the element's value is exactly this text."
+    const val VALUE_CONTAINS_OPTION_HELP = "Pass when the element's value contains this text."
+    const val VALUE_REGEX_OPTION_HELP = "Pass when this pattern occurs anywhere in the element's value."
+    const val ENABLED_OPTION_HELP = "Pass when the element is enabled."
+    const val DISABLED_OPTION_HELP = "Pass when the element is disabled."
+    const val FOCUSED_OPTION_HELP = "Pass when the element has focus."
+    const val CHECKED_OPTION_HELP = "Pass when the element is checked."
+    const val UNCHECKED_OPTION_HELP = "Pass when the element is not checked."
+    const val SELECTED_OPTION_HELP = "Pass when the element is selected."
+
+    fun textHelp(containsName: String): String = GestureText.textHelp(CHECK_VERB, containsName)
+
+    fun asserted(
+        subject: String,
+        check: ElementCheck,
+    ): String = "Asserted $subject ${holdsPhrase(check)}"
+}

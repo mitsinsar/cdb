@@ -39,6 +39,30 @@ sealed interface Command {
         val window: WindowSelector?,
     ) : Command
 
+    data class Find(
+        val target: TapTarget,
+        val window: WindowSelector?,
+    ) : Command
+
+    data class Assert(
+        val target: TapTarget,
+        val check: ElementCheck,
+        val window: WindowSelector?,
+    ) : Command
+
+    data object ClipboardGet : ClipboardCommand
+
+    data class ClipboardSet(
+        val text: String,
+    ) : ClipboardCommand
+
+    data class Paste(
+        val text: String,
+        val target: TapTarget?,
+        val window: WindowSelector?,
+        val restore: Boolean,
+    ) : ClipboardCommand
+
     data class DoubleTap(
         val target: TapTarget,
         override val window: WindowSelector?,
@@ -85,6 +109,8 @@ sealed interface Command {
     ) : GestureCommand
 }
 
+sealed interface ClipboardCommand : Command
+
 sealed interface GestureCommand : Command {
     val window: WindowSelector?
 }
@@ -104,10 +130,17 @@ sealed interface TapTarget {
         val text: String,
         val match: TextMatch,
         val index: Int?,
+        val role: String? = null,
     ) : TapTarget
 
     data class ByTag(
         val tag: String,
+        val index: Int?,
+        val role: String? = null,
+    ) : TapTarget
+
+    data class ByRole(
+        val role: String,
         val index: Int?,
     ) : TapTarget
 
@@ -117,4 +150,4 @@ sealed interface TapTarget {
     ) : TapTarget
 }
 
-enum class TextMatch { EXACT, CONTAINS }
+enum class TextMatch { EXACT, CONTAINS, REGEX }

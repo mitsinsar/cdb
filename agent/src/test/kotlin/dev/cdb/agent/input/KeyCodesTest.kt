@@ -26,4 +26,17 @@ class KeyCodesTest {
             )
         assertEquals(expected, chords)
     }
+
+    @Test
+    fun `uses meta for paste on mac and ctrl elsewhere`() {
+        val chords = listOf("Mac OS X", "Linux", "Windows 11").map(::pasteChord)
+
+        val expected =
+            listOf(
+                KeyPress(KeyName.V, setOf(KeyModifier.META)),
+                KeyPress(KeyName.V, setOf(KeyModifier.CTRL)),
+                KeyPress(KeyName.V, setOf(KeyModifier.CTRL)),
+            )
+        assertEquals(expected, chords)
+    }
 }

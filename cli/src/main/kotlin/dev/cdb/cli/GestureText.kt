@@ -2,13 +2,16 @@ package dev.cdb.cli
 
 internal object GestureText {
     const val DOUBLE_TAP_HELP = "Double-tap an element by its text, its test tag or window coordinates."
-    const val DOUBLE_TAP_EXAMPLE = "Example: cdb double-tap \"Settings\""
+    const val DOUBLE_TAP_EXAMPLE =
+        "Example: cdb double-tap \"Settings\"\n\nExample: cdb double-tap \"^Row [0-9]+$\" --regex --index 2"
     const val RIGHT_CLICK_HELP = "Right-click an element by its text, its test tag or window coordinates."
-    const val RIGHT_CLICK_EXAMPLE = "Example: cdb right-click \"Settings\""
+    const val RIGHT_CLICK_EXAMPLE =
+        "Example: cdb right-click \"Settings\"\n\nExample: cdb right-click --role image --index 0"
     const val HOVER_HELP = "Move the pointer over an element by its text, its test tag or window coordinates."
-    const val HOVER_EXAMPLE = "Example: cdb hover \"Settings\""
+    const val HOVER_EXAMPLE = "Example: cdb hover \"Settings\"\n\nExample: cdb hover \"Help\" --role \"push button\""
     const val LONG_PRESS_HELP = "Press and hold an element by its text, its test tag or window coordinates."
-    const val LONG_PRESS_EXAMPLE = "Example: cdb long-press \"Photo\" --hold 2s"
+    const val LONG_PRESS_EXAMPLE =
+        "Example: cdb long-press \"Photo\" --hold 2s\n\nExample: cdb long-press \"^Photo\" --regex --role image"
 
     fun textHelp(
         verb: String,

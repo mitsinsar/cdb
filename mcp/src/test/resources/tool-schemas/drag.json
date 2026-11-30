@@ -49,6 +49,14 @@
         "minimum": 0,
         "description": "drag index."
       },
+      "role": {
+        "type": "string",
+        "description": "drag role."
+      },
+      "regex": {
+        "type": "boolean",
+        "description": "drag regex."
+      },
       "to": {
         "type": "string",
         "description": "drag to."
@@ -65,6 +73,14 @@
         "type": "integer",
         "minimum": 0,
         "description": "drag toIndex."
+      },
+      "toRole": {
+        "type": "string",
+        "description": "drag toRole."
+      },
+      "toRegex": {
+        "type": "boolean",
+        "description": "drag toRegex."
       },
       "toAt": {
         "type": "object",

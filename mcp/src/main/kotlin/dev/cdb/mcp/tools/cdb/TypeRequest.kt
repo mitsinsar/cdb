@@ -8,5 +8,7 @@ data class TypeRequest(
     val intoTag: String? = null,
     val contains: Boolean = false,
     val index: Int? = null,
+    val role: String? = null,
+    val regex: Boolean = false,
     val clear: Boolean = false,
 )

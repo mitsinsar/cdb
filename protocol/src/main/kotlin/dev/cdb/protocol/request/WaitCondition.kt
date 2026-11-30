@@ -13,5 +13,10 @@ sealed interface WaitCondition {
         val target: TapTarget,
     ) : WaitCondition
 
+    data class Holds(
+        val target: TapTarget,
+        val check: ElementCheck,
+    ) : WaitCondition
+
     data object Idle : WaitCondition
 }

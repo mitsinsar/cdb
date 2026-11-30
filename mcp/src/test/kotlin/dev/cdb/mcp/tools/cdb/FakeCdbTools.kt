@@ -35,9 +35,12 @@ val describedParameters =
         "at",
         "contains",
         "index",
+        "role",
+        "regex",
         "into",
         "intoTag",
         "clear",
+        "noRestore",
         "keys",
         "on",
         "onTag",
@@ -52,6 +55,8 @@ val describedParameters =
         "inContains",
         "inTag",
         "inIndex",
+        "inRole",
+        "inRegex",
         "steps",
         "untilTag",
         "maxSteps",
@@ -59,8 +64,20 @@ val describedParameters =
         "toContains",
         "toTag",
         "toIndex",
+        "toRole",
+        "toRegex",
         "toAt",
         "durationMs",
+        "valuesOnly",
+        "value",
+        "valueContains",
+        "valueRegex",
+        "enabled",
+        "disabled",
+        "focused",
+        "checked",
+        "unchecked",
+        "selected",
     )
 
 val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("kind" to JsonString("done"))))
@@ -109,7 +126,17 @@ class FakeCdbTools(
 
     override fun wait(request: WaitRequest): ToolAnswer = record(request)
 
+    override fun find(request: FindRequest): ToolAnswer = record(request)
+
+    override fun assert(request: AssertRequest): ToolAnswer = record(request)
+
     override fun screenshot(request: ScreenshotRequest): ToolAnswer = record(request)
+
+    override fun clipboardGet(request: ClipboardGetRequest): ToolAnswer = record(request)
+
+    override fun clipboardSet(request: ClipboardSetRequest): ToolAnswer = record(request)
+
+    override fun paste(request: PasteRequest): ToolAnswer = record(request)
 
     private fun record(request: Any): ToolAnswer {
         requests += request

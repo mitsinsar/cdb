@@ -1,0 +1,13 @@
+{
+  "name": "clipboard-set",
+  "description": "Describes clipboard-set.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "clipboard-set app." },
+      "text": { "type": "string", "minLength": 1, "description": "clipboard-set text." }
+    },
+    "required": ["text"],
+    "additionalProperties": false
+  }
+}

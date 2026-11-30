@@ -7,6 +7,7 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
@@ -190,12 +191,51 @@ class CommandRunnerTest {
     }
 
     @Test
+    fun `refuses --role for an agent without the feature`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val roleTap = Command.Tap(TapTarget.ByRole("button", index = null), window = null)
+
+        val outcome = runner { _, command -> answered(info).also { sent.add(command) } }.run(null, roleTap)
+
+        val failure = failureOf(outcome)
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        val expected = "The agent in Notes (pid 101) is older and doesn't support --role; relaunch it with cdb launch"
+        assertEquals(expected, failure.message)
+        assertEquals(listOf<Command>(Command.Info), sent)
+    }
+
+    @Test
+    fun `sends a role tap when the agent lists the feature`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val roleTap = Command.Tap(TapTarget.ByRole("button", index = null), window = null)
+        val roleInfo = info.copy(features = listOf(FEATURE_SELECTOR_ROLE))
+        val answers = mapOf(Command.Info to roleInfo, roleTap to CommandResult.Tapped(null))
+
+        runner { _, command -> answered(answers.getValue(command)).also { sent.add(command) } }.run(null, roleTap)
+
+        assertEquals(listOf(Command.Info, roleTap), sent)
+    }
+
+    @Test
+    fun `sends tap directly when no feature is needed`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val tap = Command.Tap(TapTarget.ByText("Save", TextMatch.EXACT, index = null), window = null)
+
+        runner { _, command -> answered(CommandResult.Tapped(null)).also { sent.add(command) } }.run(null, tap)
+
+        assertEquals(listOf<Command>(tap), sent)
+    }
+
+    @Test
     fun `reads a wait answer for fifteen seconds past the wait's timeout`() {
         writePortFile(home, notes)
         val readTimeouts = mutableMapOf<String, Long>()
         val waitingInfo = info.copy(commands = SLICE_ONE_COMMANDS + COMMAND_WAIT)
         val recordingRunner =
-            CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, readTimeoutMs ->
+            CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, readTimeoutMs ->
                 readTimeouts[command.wireName] = readTimeoutMs
                 answered(waitingInfo)
             }
@@ -241,7 +281,7 @@ class CommandRunnerTest {
         writePortFile(home, notes)
         var sentTimeoutMs = 0L
         val recordingRunner =
-            CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, _, readTimeoutMs ->
+            CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, _, readTimeoutMs ->
                 sentTimeoutMs = readTimeoutMs
                 answered(info)
             }
@@ -259,7 +299,7 @@ class CommandRunnerTest {
     }
 
     private fun runner(send: (PortFile, Command) -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { app, command, _ -> send(app, command) }
+        CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { app, command, _ -> send(app, command) }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 

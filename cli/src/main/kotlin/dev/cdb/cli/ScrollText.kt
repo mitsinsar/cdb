@@ -4,7 +4,9 @@ import dev.cdb.cli.selector.SelectorNames
 
 internal object ScrollText {
     const val HELP = "Scroll the window, or an element in it, by wheel steps, or until an element shows."
-    const val EXAMPLE = "Example: cdb scroll --until \"Item 80\" --in-tag results"
+    const val EXAMPLE =
+        "Example: cdb scroll --until \"Item 80\" --in-tag results\n\n" +
+            "Example: cdb scroll --until \"^Item 8[0-9]$\" --regex --in-role list"
     const val DIRECTION_HELP = "Which way to scroll: up, down, left or right. Default: down."
     const val IN_TAG_OPTION_HELP = "Test tag of the element to scroll inside."
     const val IN_INDEX_OPTION_HELP = "Which match to scroll inside when several match, counting from 0."

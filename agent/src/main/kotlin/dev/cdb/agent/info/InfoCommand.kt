@@ -10,8 +10,7 @@ import dev.cdb.protocol.response.Response.Outcome
 import java.awt.Window
 
 internal class InfoCommand(
-    private val agentVersion: String,
-    private val commands: List<String>,
+    private val announcement: InfoAnnouncement,
     private val edtRunner: EdtRunner,
 ) : CommandHandler {
     override fun handle(
@@ -19,7 +18,15 @@ internal class InfoCommand(
         client: ClientLink,
     ): Outcome =
         edtRunner.run { countShowingWindows() }.toOutcome(edtRunner.timeoutMessage) { windowCount ->
-            Outcome.Success(CommandResult.InfoResult(agentVersion, windowCount, commands, isUiStarted = true))
+            Outcome.Success(
+                CommandResult.InfoResult(
+                    announcement.agentVersion,
+                    windowCount,
+                    announcement.commands,
+                    isUiStarted = true,
+                    features = announcement.features,
+                ),
+            )
         }
 
     private fun countShowingWindows(): Int = Window.getWindows().count { window -> window.isShowing }

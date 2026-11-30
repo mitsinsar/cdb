@@ -3,10 +3,10 @@ package dev.cdb.cli.screenshot
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.INDEX_FLAGS
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.parseWithExitCodes
@@ -201,7 +201,7 @@ class ScreenshotCommandTest {
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ): CliktCommandTestResult {
-        val runner = CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, _ -> send(command) }
+        val runner = CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ -> send(command) }
         val command = CdbCommand().subcommands(ScreenshotCommand(runner))
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
     }

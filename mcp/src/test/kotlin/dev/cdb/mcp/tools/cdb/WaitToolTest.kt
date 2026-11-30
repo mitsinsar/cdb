@@ -15,6 +15,13 @@ class WaitToolTest {
     }
 
     @Test
+    fun `passes role and regex with the element to wait for`() {
+        tools.call("wait", """{"text":"^Saved","role":"label","regex":true}""")
+
+        assertEquals(listOf(WaitRequest(text = "^Saved", role = "label", regex = true)), tools.requests)
+    }
+
+    @Test
     fun `leaves durations unset when they are not given`() {
         tools.call("wait", """{"idle":true}""")
 

@@ -16,12 +16,9 @@ import java.nio.file.Path
 import java.util.Base64
 import javax.imageio.ImageIO
 
-private const val INITIALIZE_PARAMS =
-    """{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}"""
-private const val TOOL_COUNT = 15
+private const val TOOL_COUNT = 20
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
-private const val HIDDEN_FROM_DOCK = "-Dapple.awt.UIElement=true"
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 
 class McpTest {
@@ -50,6 +47,31 @@ class McpTest {
                 succeeded(mcp.callTool("key", """{"keys":["enter"]}"""))
                 succeeded(mcp.callTool("wait", """{"text":"Searched: $TYPED_TEXT"}"""))
                 assertPngImage(succeeded(mcp.callTool("screenshot")))
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `finds and checks elements over mcp`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        withSearchField(sample, cdbHome) {
+            McpProcess.start(cdbHome).use { mcp ->
+                mcp.request("initialize", INITIALIZE_PARAMS)
+
+                val found = textOf(succeeded(mcp.callTool("find", """{"role":"check box"}""")))
+                assertTrue(found.contains("[tag=$REMEMBER_TAG]"), "Found: $found")
+                succeeded(mcp.callTool("assert", """{"text":"$LOCKED_TEXT","disabled":true}"""))
+                val unchecked = """{"tag":"$REMEMBER_TAG","unchecked":true,"timeoutMs":$SHORT_WAIT_MS}"""
+                succeeded(mcp.callTool("wait", unchecked))
+
+                val failed = mcp.callTool("assert", """{"tag":"$REMEMBER_TAG","checked":true}""")
+                assertEquals(JsonBoolean(true), failed.fields["isError"], "Result: $failed")
+                assertTrue(textOf(failed).startsWith("Expected"), "Result: $failed")
+                val missing = mcp.callTool("find", """{"text":"No such element"}""")
+                assertEquals(JsonBoolean(true), missing.fields["isError"], "Result: $missing")
             }
         }
     }
@@ -100,7 +122,10 @@ class McpTest {
     }
 
     private fun launchArguments(sample: SampleAppBuild): String =
-        """{"classpath":"${sample.classpath}","main":"$SAMPLE_MAIN_CLASS","jvmArgs":["$HIDDEN_FROM_DOCK"]}"""
+        """{"classpath":"${sample.classpath}","main":"$SAMPLE_MAIN_CLASS","jvmArgs":[$hiddenJvmArgumentsJson]}"""
+
+    private val hiddenJvmArgumentsJson: String =
+        hiddenSampleJvmArguments.joinToString(",") { argument -> "\"$argument\"" }
 
     private fun callLine(
         id: Int,
@@ -109,19 +134,9 @@ class McpTest {
     ): String =
         """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$tool","arguments":$argumentsJson}}"""
 
-    private fun succeeded(result: JsonObject): JsonObject {
-        assertEquals(JsonBoolean(false), result.fields["isError"], "Result: $result")
-        return result
-    }
-
     private fun toolsOf(answer: JsonObject): JsonArray = resultOf(answer).fields["tools"] as JsonArray
 
     private fun resultOf(answer: JsonObject): JsonObject = answer.fields["result"] as JsonObject
-
-    private fun contentOf(result: JsonObject): List<JsonObject> =
-        (result.fields["content"] as JsonArray).items.map { item -> item as JsonObject }
-
-    private fun textOf(result: JsonObject): String = (contentOf(result).first().fields["text"] as JsonString).value
 
     private fun assertPngImage(result: JsonObject) {
         val image = contentOf(result).single { item -> item.fields["type"] == JsonString("image") }

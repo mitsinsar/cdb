@@ -1,0 +1,62 @@
+package dev.cdb.cli
+
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
+import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
+import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
+import dev.cdb.protocol.request.GestureCommand
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WaitCondition
+
+internal fun requiredFeatures(command: Command): Set<String> {
+    val features = targetsOf(command).flatMapTo(linkedSetOf(), ::featuresOf)
+    if (command is Command.Wait && command.condition is WaitCondition.Holds) features.add(FEATURE_ELEMENT_CHECKS)
+    return features
+}
+
+private fun targetsOf(command: Command): List<TapTarget> =
+    when (command) {
+        is Command.Tap -> listOf(command.target)
+        is Command.Find -> listOf(command.target)
+        is Command.Assert -> listOf(command.target)
+        is Command.Wait -> listOfNotNull(awaitedTarget(command.condition))
+        is Command.Type -> listOfNotNull(command.target)
+        is Command.Key -> listOfNotNull(command.target)
+        is Command.Paste -> listOfNotNull(command.target)
+        is GestureCommand -> gestureTargets(command)
+        Command.Info, is Command.Dump, is Command.Screenshot -> emptyList()
+        Command.ClipboardGet, is Command.ClipboardSet -> emptyList()
+    }
+
+private fun gestureTargets(command: GestureCommand): List<TapTarget> =
+    when (command) {
+        is Command.DoubleTap -> listOf(command.target)
+        is Command.RightClick -> listOf(command.target)
+        is Command.Hover -> listOf(command.target)
+        is Command.LongPress -> listOf(command.target)
+        is Command.Scroll -> listOfNotNull(command.container)
+        is Command.ScrollUntil -> listOfNotNull(command.target, command.container)
+        is Command.Drag -> listOf(command.from, command.to)
+    }
+
+private fun awaitedTarget(condition: WaitCondition): TapTarget? =
+    when (condition) {
+        is WaitCondition.Appears -> condition.target
+        is WaitCondition.Gone -> condition.target
+        is WaitCondition.Changes -> condition.target
+        is WaitCondition.Holds -> condition.target
+        WaitCondition.Idle -> null
+    }
+
+private fun featuresOf(target: TapTarget): List<String> =
+    when (target) {
+        is TapTarget.ByText -> listOfNotNull(roleFeature(target.role), regexFeature(target.match))
+        is TapTarget.ByTag -> listOfNotNull(roleFeature(target.role))
+        is TapTarget.ByRole -> listOf(FEATURE_SELECTOR_ROLE)
+        is TapTarget.At -> emptyList()
+    }
+
+private fun roleFeature(role: String?): String? = role?.let { FEATURE_SELECTOR_ROLE }
+
+private fun regexFeature(match: TextMatch): String? = FEATURE_SELECTOR_REGEX.takeIf { match == TextMatch.REGEX }

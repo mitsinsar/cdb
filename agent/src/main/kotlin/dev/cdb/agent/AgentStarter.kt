@@ -1,8 +1,13 @@
 package dev.cdb.agent
 
+import dev.cdb.agent.check.AssertCommand
+import dev.cdb.agent.check.FindCommand
+import dev.cdb.agent.clipboard.PasteKeys
+import dev.cdb.agent.clipboard.clipboardCommandHandlers
 import dev.cdb.agent.discovery.PortFileWriter
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.info.InfoAnnouncement
 import dev.cdb.agent.info.InfoCommand
 import dev.cdb.agent.input.EdtTargetPointer
 import dev.cdb.agent.input.FocusOwner
@@ -18,6 +23,7 @@ import dev.cdb.agent.input.TargetPointer
 import dev.cdb.agent.input.TypeCommand
 import dev.cdb.agent.input.dispatchToComponent
 import dev.cdb.agent.input.osName
+import dev.cdb.agent.input.pasteChord
 import dev.cdb.agent.input.selectAllChord
 import dev.cdb.agent.screenshot.CaptureStep
 import dev.cdb.agent.screenshot.PaintCapture
@@ -53,7 +59,9 @@ import dev.cdb.agent.wait.WaitSources
 import dev.cdb.agent.wait.WaitWindowReader
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.COMMAND_ASSERT
 import dev.cdb.protocol.request.COMMAND_DUMP
+import dev.cdb.protocol.request.COMMAND_FIND
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
@@ -90,12 +98,26 @@ internal object AgentStarter {
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
         val windowHandlers = windowCommandHandlers(gate, edtRunner)
         val commands = listOf(COMMAND_INFO) + windowHandlers.keys
+        val announcement = InfoAnnouncement(config.agentVersion, commands)
         val infoHandler =
-            gate.guard(infoBeforeUiStart(config.agentVersion, commands)) {
-                InfoCommand(config.agentVersion, commands, edtRunner)
+            gate.guard(infoBeforeUiStart(announcement)) {
+                InfoCommand(announcement, edtRunner)
             }
         return mapOf(COMMAND_INFO to infoHandler) + windowHandlers
     }
+
+    private fun treeCommandHandlers(
+        gate: UiStartGate,
+        edtTreeReader: Lazy<EdtTreeReader>,
+    ): Map<String, CommandHandler> =
+        mapOf(
+            COMMAND_DUMP to
+                gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtTreeReader.value) },
+            COMMAND_FIND to
+                gate.guard(noWindowBeforeUiStart) { FindCommand(edtTreeReader.value) },
+            COMMAND_ASSERT to
+                gate.guard(noWindowBeforeUiStart) { AssertCommand(edtTreeReader.value) },
+        )
 
     private fun windowCommandHandlers(
         gate: UiStartGate,
@@ -119,39 +141,39 @@ internal object AgentStarter {
                 val settledClick = SettledClick(edtTargetPointer.value, recompositionWait.value)
                 FocusOwner(edtRunner, treeReader.value, settledClick)
             }
-        return mapOf(
-            COMMAND_DUMP to
-                gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtTreeReader.value) },
-            COMMAND_TAP to
-                gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetPointer.value) },
-            COMMAND_SCREENSHOT to
-                gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
-            COMMAND_WAIT to
-                waitCommand(
-                    gate,
-                    lazy { EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime) },
-                    recomposers,
-                ),
-        ) + keyCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
+        return treeCommandHandlers(gate, edtTreeReader) +
+            mapOf(
+                COMMAND_TAP to
+                    gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetPointer.value) },
+                COMMAND_SCREENSHOT to
+                    gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
+                COMMAND_WAIT to
+                    waitCommand(
+                        gate,
+                        lazy { EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime) },
+                        recomposers,
+                    ),
+            ) +
+            textInputCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
             gestureCommandHandlers(
                 gate,
                 GestureInput(edtTargetPointer, pointerEvents, recompositionWait, edtTreeReader),
             )
     }
 
-    private fun keyCommandHandlers(
+    private fun textInputCommandHandlers(
         gate: UiStartGate,
         focusOwner: Lazy<FocusOwner>,
         keySteps: Lazy<KeySteps>,
     ): Map<String, CommandHandler> {
-        val keySender =
-            lazy { KeySender(::dispatchToComponent, selectAllChord(osName())) }
+        val keySender = lazy { KeySender(::dispatchToComponent, selectAllChord(osName())) }
+        val pasteKeys = lazy { PasteKeys(keySteps.value, keySender.value, pasteChord(osName())) }
         return mapOf(
             COMMAND_TYPE to
                 gate.guard(noWindowBeforeUiStart) { TypeCommand(focusOwner.value, keySteps.value, keySender.value) },
             COMMAND_KEY to
                 gate.guard(noWindowBeforeUiStart) { KeyCommand(focusOwner.value, keySteps.value, keySender.value) },
-        )
+        ) + clipboardCommandHandlers(gate, focusOwner, pasteKeys)
     }
 
     private fun waitCommand(

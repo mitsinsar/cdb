@@ -28,6 +28,7 @@ private fun describe(condition: WaitCondition): String =
         is WaitCondition.Appears -> "${describe(condition.target)} to appear"
         is WaitCondition.Gone -> "${describe(condition.target)} to go"
         is WaitCondition.Changes -> "${describe(condition.target)} to change"
+        is WaitCondition.Holds -> "${describe(condition.target)} to hold"
         WaitCondition.Idle -> "the app to go idle"
     }
 
@@ -35,5 +36,6 @@ private fun describe(target: TapTarget): String =
     when (target) {
         is TapTarget.ByText -> "\"${target.text}\""
         is TapTarget.ByTag -> "tag \"${target.tag}\""
+        is TapTarget.ByRole -> "role \"${target.role}\""
         is TapTarget.At -> "${target.x},${target.y}"
     }

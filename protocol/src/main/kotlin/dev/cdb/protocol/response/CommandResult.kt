@@ -10,6 +10,7 @@ sealed interface CommandResult {
         val windowCount: Int,
         val commands: List<String> = SLICE_ONE_COMMANDS,
         val isUiStarted: Boolean = true,
+        val features: List<String> = emptyList(),
     ) : CommandResult
 
     data class TreeResult(
@@ -62,6 +63,25 @@ sealed interface CommandResult {
         val to: UiNode?,
     ) : GestureResult
 
+    data class Matches(
+        val nodes: List<UiNode>,
+    ) : CommandResult
+
+    data class Asserted(
+        val node: UiNode?,
+    ) : CommandResult
+
+    data class ClipboardText(
+        val text: String?,
+    ) : ClipboardResult
+
+    data object ClipboardWritten : ClipboardResult
+
+    data class Pasted(
+        val node: UiNode?,
+        val characterCount: Int,
+    ) : ClipboardResult
+
     data class Waited(
         val outcome: WaitOutcome,
     ) : CommandResult
@@ -74,6 +94,8 @@ sealed interface CommandResult {
         val method: CaptureMethod,
     ) : CommandResult
 }
+
+sealed interface ClipboardResult : CommandResult
 
 sealed interface GestureResult : CommandResult
 

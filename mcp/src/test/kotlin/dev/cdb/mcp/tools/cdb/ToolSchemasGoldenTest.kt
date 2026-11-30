@@ -49,7 +49,12 @@ class ToolSchemasGoldenTest {
                 "type",
                 "key",
                 "wait",
+                "find",
+                "assert",
                 "screenshot",
+                "clipboard-get",
+                "clipboard-set",
+                "paste",
             )
 
         @JvmStatic

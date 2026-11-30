@@ -1,11 +1,15 @@
 package dev.cdb.cli.input
 
 import dev.cdb.cli.InputText
+import dev.cdb.cli.PasteText
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.INDEX_FLAG
+import dev.cdb.cli.selector.REGEX_FLAG
+import dev.cdb.cli.selector.ROLE_FLAG
 import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.cli.selector.SelectorText
+import dev.cdb.cli.selector.selectorProblem
 import dev.cdb.protocol.request.TapTarget
 
 internal data class TargetFlags(
@@ -17,15 +21,20 @@ internal data class TargetFlags(
 
 internal val INTO_FLAGS =
     TargetFlags(
-        SelectorNames("--into", "--into-tag", CONTAINS_FLAG, INDEX_FLAG),
-        InputText.INTO_OPTION_HELP,
+        SelectorNames("--into", "--into-tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG),
+        InputText.intoHelp(CONTAINS_FLAG),
         InputText.INTO_TAG_OPTION_HELP,
         SelectorText.INDEX_OPTION_HELP,
     )
+internal val PASTE_FLAGS =
+    INTO_FLAGS.copy(
+        textHelp = PasteText.intoHelp(CONTAINS_FLAG),
+        tagHelp = PasteText.INTO_TAG_OPTION_HELP,
+    )
 internal val ON_FLAGS =
     TargetFlags(
-        SelectorNames("--on", "--on-tag", CONTAINS_FLAG, INDEX_FLAG),
-        InputText.ON_OPTION_HELP,
+        SelectorNames("--on", "--on-tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG),
+        InputText.onHelp(CONTAINS_FLAG),
         InputText.ON_TAG_OPTION_HELP,
         SelectorText.INDEX_OPTION_HELP,
     )
@@ -44,15 +53,13 @@ internal fun chooseInputTarget(
     selector: ElementSelector,
     names: SelectorNames,
 ): InputTargetChoice {
-    val hasTarget = selector.text != null || selector.tag != null
     if (selector.text != null && selector.tag != null) {
         return InputTargetChoice.Invalid(InputText.oneTargetAtMost(names))
     }
-    if (selector.isSubstringMatch && selector.text == null) {
-        return InputTargetChoice.Invalid(InputText.containsNeedsText(names))
-    }
-    if (selector.index != null && !hasTarget) {
+    selectorProblem(selector, names)?.let { problem -> return InputTargetChoice.Invalid(problem) }
+    val target = selector.textTarget() ?: selector.tagTarget() ?: selector.roleTarget()
+    if (selector.index != null && target == null) {
         return InputTargetChoice.Invalid(InputText.indexNeedsTarget(names))
     }
-    return InputTargetChoice.Chosen(selector.textTarget() ?: selector.tagTarget())
+    return InputTargetChoice.Chosen(target)
 }

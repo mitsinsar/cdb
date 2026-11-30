@@ -1,10 +1,14 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.AssertText
 import dev.cdb.cli.CliText
+import dev.cdb.cli.ClipboardText
 import dev.cdb.cli.DragText
+import dev.cdb.cli.FindText
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.InputText
 import dev.cdb.cli.KillText
+import dev.cdb.cli.PasteText
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.ScrollText
 import dev.cdb.cli.TapText
@@ -20,6 +24,7 @@ import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.wait.DEFAULT_WAIT_POLL_MS
 import dev.cdb.cli.wait.DEFAULT_WAIT_QUIET_FOR_MS
 import dev.cdb.cli.wait.DEFAULT_WAIT_TIMEOUT_MS
+import dev.cdb.cli.wait.waitIndexHelp
 import dev.cdb.mcp.tools.cdb.ParameterName
 import dev.cdb.mcp.tools.cdb.ToolName
 import dev.cdb.mcp.tools.cdb.ToolTexts
@@ -31,6 +36,8 @@ internal val selectorParameters =
     mapOf(
         ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
         ParameterName.INDEX to SelectorText.INDEX_OPTION_HELP,
+        ParameterName.ROLE to SelectorText.ROLE_OPTION_HELP,
+        ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
     )
 
 private val descriptions: Map<String, ToolTexts> =
@@ -49,7 +56,12 @@ private val descriptions: Map<String, ToolTexts> =
         ToolName.TYPE to ToolTexts(InputText.TYPE_HELP, typeParameters()),
         ToolName.KEY to ToolTexts(InputText.KEY_HELP, keyParameters()),
         ToolName.WAIT to ToolTexts(WaitText.HELP, waitParameters()),
+        ToolName.FIND to ToolTexts(FindText.HELP, findParameters()),
+        ToolName.ASSERT to ToolTexts(AssertText.HELP, assertParameters()),
         ToolName.SCREENSHOT to ToolTexts(McpToolText.SCREENSHOT_HELP, screenshotParameters()),
+        ToolName.CLIPBOARD_GET to ToolTexts(ClipboardText.GET_HELP, clipboardGetParameters()),
+        ToolName.CLIPBOARD_SET to ToolTexts(ClipboardText.SET_HELP, clipboardSetParameters()),
+        ToolName.PASTE to ToolTexts(PasteText.HELP, pasteParameters()),
     )
 
 internal fun describeTool(tool: String): ToolTexts = descriptions[tool] ?: error("No description of the tool \"$tool\"")
@@ -99,7 +111,7 @@ private fun typeParameters(): Map<String, String> =
     appParameters + selectorParameters +
         mapOf(
             ParameterName.TEXT to McpToolText.TYPED_TEXT_HELP,
-            ParameterName.INTO to InputText.INTO_OPTION_HELP,
+            ParameterName.INTO to InputText.intoHelp(ParameterName.CONTAINS),
             ParameterName.INTO_TAG to InputText.INTO_TAG_OPTION_HELP,
             ParameterName.CLEAR to InputText.CLEAR_OPTION_HELP,
         )
@@ -108,24 +120,26 @@ private fun keyParameters(): Map<String, String> =
     appParameters + selectorParameters +
         mapOf(
             ParameterName.KEYS to InputText.KEYS_HELP,
-            ParameterName.ON to InputText.ON_OPTION_HELP,
+            ParameterName.ON to InputText.onHelp(ParameterName.CONTAINS),
             ParameterName.ON_TAG to InputText.ON_TAG_OPTION_HELP,
         )
 
 private fun waitParameters(): Map<String, String> =
     appParameters +
         mapOf(
-            ParameterName.TEXT to WaitText.TEXT_HELP,
+            ParameterName.TEXT to GestureText.textHelp(WaitText.ELEMENT_VERB, ParameterName.CONTAINS),
             ParameterName.TAG to WaitText.TAG_OPTION_HELP,
             ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
-            ParameterName.INDEX to WaitText.INDEX_OPTION_HELP,
+            ParameterName.INDEX to waitIndexHelp(ParameterName.CHANGES, ParameterName.GONE),
+            ParameterName.ROLE to SelectorText.ROLE_OPTION_HELP,
+            ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
             ParameterName.GONE to WaitText.GONE_OPTION_HELP,
             ParameterName.CHANGES to WaitText.CHANGES_OPTION_HELP,
             ParameterName.IDLE to WaitText.IDLE_OPTION_HELP,
             ParameterName.TIMEOUT_MS to WaitText.timeoutHelp(DEFAULT_WAIT_TIMEOUT_MS, McpToolText.MILLISECONDS),
             ParameterName.POLL_MS to WaitText.pollHelp(DEFAULT_WAIT_POLL_MS, McpToolText.MILLISECONDS),
             ParameterName.QUIET_FOR_MS to WaitText.quietForHelp(DEFAULT_WAIT_QUIET_FOR_MS, McpToolText.MILLISECONDS),
-        )
+        ) + checkParameters
 
 private fun screenshotParameters(): Map<String, String> =
     mapOf(ParameterName.APP to CliText.APP_OPTION_HELP, ParameterName.WINDOW to ScreenshotText.WINDOW_OPTION_HELP)

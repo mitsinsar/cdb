@@ -2,10 +2,11 @@ package dev.cdb.cli.wait
 
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.INDEX_FLAGS
+import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.WaitRefusalText
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.allAliveAppDirectory
@@ -52,6 +53,17 @@ class WaitCommandTest {
         run(listOf("wait", "@team")) { answered(CommandResult.Waited(WaitOutcome.Found(saved))) }
 
         val appears = WaitCondition.Appears(TapTarget.ByText("@team", TextMatch.EXACT, index = null))
+        assertEquals(listOf(Command.Wait(appears, window = null, 10_000, pollMs = 100, quietForMs = 300)), sentWaits)
+    }
+
+    @Test
+    fun `waits for the element chosen by role`() {
+        writePortFile(home, notes)
+        agentInfo = waitingInfo.copy(features = SELECTOR_FEATURES)
+
+        run(listOf("wait", "--role", "button")) { answered(CommandResult.Waited(WaitOutcome.Found(saved))) }
+
+        val appears = WaitCondition.Appears(TapTarget.ByRole("button", index = null))
         assertEquals(listOf(Command.Wait(appears, window = null, 10_000, pollMs = 100, quietForMs = 300)), sentWaits)
     }
 
@@ -226,7 +238,7 @@ class WaitCommandTest {
         }
 
     private fun fakeRunner(answerWait: () -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, _ ->
+        CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ ->
             when (command) {
                 is Command.Wait -> {
                     sentWaits.add(command)

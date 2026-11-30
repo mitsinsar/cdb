@@ -1,5 +1,7 @@
 package dev.cdb.cli
 
+import dev.cdb.cli.selector.SelectorText
+import dev.cdb.cli.text.joinedWithAnd
 import dev.cdb.cli.wait.ConditionNames
 
 internal object WaitRefusalText {
@@ -7,12 +9,14 @@ internal object WaitRefusalText {
         "Give exactly one of ${names.selector.text} or ${names.selector.tag}, or ${names.idle}."
 
     fun oneCondition(names: ConditionNames): String =
-        "Give at most one of ${names.gone}, ${names.changes} and ${names.idle}."
+        "Give at most one of " +
+            joinedWithAnd(listOf(names.gone, names.changes, names.idle) + names.check.valueAndState()) + "."
 
     fun goneTakesNoIndex(names: ConditionNames): String =
-        "${names.gone} waits until no element matches at all, so it takes no ${names.selector.index}."
+        SelectorText.goneTakesNoIndex(names.gone, names.selector.index)
 
     fun idleTakesNoSelector(names: ConditionNames): String =
         "${names.idle} waits for the whole app, so it takes none of ${names.selector.text}, " +
-            "${names.selector.tag}, ${names.selector.contains} or ${names.selector.index}."
+            "${names.selector.tag}, ${names.selector.role}, ${names.selector.contains}, " +
+            "${names.selector.regex} or ${names.selector.index}."
 }

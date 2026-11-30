@@ -6,15 +6,13 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Window
-import androidx.compose.ui.window.rememberWindowState
 
 private const val DIALOG_TITLE = "Dialog"
 private val dialogSize = DpSize(300.dp, 200.dp)
 
 @Composable
 internal fun SampleDialog(onClose: () -> Unit) {
-    Window(onCloseRequest = onClose, state = rememberWindowState(size = dialogSize), title = DIALOG_TITLE) {
+    SampleWindow(SampleWindowSpec(DIALOG_TITLE, dialogSize, isResizable = true), onCloseRequest = onClose) {
         Column {
             Text("In dialog")
             Button(onClick = onClose) {

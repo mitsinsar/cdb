@@ -1,5 +1,6 @@
 package dev.cdb.agent.startup
 
+import dev.cdb.agent.info.InfoAnnouncement
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
@@ -11,10 +12,13 @@ internal val emptyTreeBeforeUiStart: Outcome =
 internal val noWindowBeforeUiStart: Outcome =
     Outcome.Failure(AgentError.NotFound(closest = emptyList(), subject = MissingSubject.WINDOW))
 
-internal fun infoBeforeUiStart(
-    agentVersion: String,
-    commands: List<String>,
-): Outcome =
+internal fun infoBeforeUiStart(announcement: InfoAnnouncement): Outcome =
     Outcome.Success(
-        CommandResult.InfoResult(agentVersion, windowCount = 0, commands = commands, isUiStarted = false),
+        CommandResult.InfoResult(
+            announcement.agentVersion,
+            windowCount = 0,
+            commands = announcement.commands,
+            isUiStarted = false,
+            features = announcement.features,
+        ),
     )

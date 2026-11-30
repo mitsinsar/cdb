@@ -65,6 +65,7 @@ internal fun candidateTextsOf(
     when (target) {
         is TapTarget.ByText -> allNodes(windows).mapNotNull { node -> node.name }
         is TapTarget.ByTag -> allNodes(windows).mapNotNull { node -> node.testTag }
+        is TapTarget.ByRole -> allNodes(windows).map { node -> node.role }
         is TapTarget.At -> emptyList()
     }
 
@@ -75,5 +76,6 @@ internal fun closestTo(
     when (target) {
         is TapTarget.ByText -> rankClosest(candidates.toList(), target.text, CLOSEST_LIMIT)
         is TapTarget.ByTag -> rankClosest(candidates.toList(), target.tag, CLOSEST_LIMIT)
+        is TapTarget.ByRole -> rankClosest(candidates.toList(), target.role, CLOSEST_LIMIT)
         is TapTarget.At -> emptyList()
     }

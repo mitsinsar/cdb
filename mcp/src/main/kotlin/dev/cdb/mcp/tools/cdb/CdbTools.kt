@@ -12,7 +12,9 @@ import dev.cdb.protocol.request.KeyPress
  */
 interface CdbTools :
     ToolVocabulary,
-    GestureTools {
+    GestureTools,
+    CheckTools,
+    ClipboardTools {
     fun devices(): ToolAnswer
 
     fun launch(request: LaunchRequest): ToolAnswer

@@ -1,13 +1,18 @@
 package dev.cdb.agent
 
 import dev.cdb.agent.server.MAX_REQUEST_BYTES
+import dev.cdb.protocol.request.COMMAND_ASSERT
+import dev.cdb.protocol.request.COMMAND_CLIPBOARD_GET
+import dev.cdb.protocol.request.COMMAND_CLIPBOARD_SET
 import dev.cdb.protocol.request.COMMAND_DOUBLE_TAP
 import dev.cdb.protocol.request.COMMAND_DRAG
 import dev.cdb.protocol.request.COMMAND_DUMP
+import dev.cdb.protocol.request.COMMAND_FIND
 import dev.cdb.protocol.request.COMMAND_HOVER
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_LONG_PRESS
+import dev.cdb.protocol.request.COMMAND_PASTE
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_SCROLL
@@ -15,6 +20,9 @@ import dev.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
+import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
+import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
+import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
@@ -41,11 +49,16 @@ class AgentProcessTest {
                 listOf(
                     COMMAND_INFO,
                     COMMAND_DUMP,
+                    COMMAND_FIND,
+                    COMMAND_ASSERT,
                     COMMAND_TAP,
                     COMMAND_SCREENSHOT,
                     COMMAND_WAIT,
                     COMMAND_TYPE,
                     COMMAND_KEY,
+                    COMMAND_CLIPBOARD_GET,
+                    COMMAND_CLIPBOARD_SET,
+                    COMMAND_PASTE,
                     COMMAND_RIGHT_CLICK,
                     COMMAND_DOUBLE_TAP,
                     COMMAND_HOVER,
@@ -55,6 +68,7 @@ class AgentProcessTest {
                     COMMAND_DRAG,
                 ),
             isUiStarted = false,
+            features = listOf(FEATURE_SELECTOR_ROLE, FEATURE_SELECTOR_REGEX, FEATURE_ELEMENT_CHECKS),
         )
 
     @Test

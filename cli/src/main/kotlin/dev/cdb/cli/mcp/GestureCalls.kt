@@ -57,7 +57,8 @@ internal fun pointerGesture(
     }
 
 internal fun chooseGestureTarget(request: PointerGestureRequest): TapTargetChoice {
-    val selector = ElementSelector(request.text, request.contains, request.tag, request.index)
+    val selector =
+        ElementSelector(request.text, request.contains, request.regex, request.tag, request.role, request.index)
     return chooseTapTarget(selector, request.at, TAP_PARAMETERS)
 }
 

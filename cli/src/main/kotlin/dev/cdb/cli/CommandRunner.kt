@@ -16,13 +16,16 @@ import dev.cdb.protocol.response.Response
 
 internal class CommandRunner(
     private val directory: AppDirectory,
-    private val indexNames: IndexNames,
+    private val flagNames: FlagNames,
     private val send: (PortFile, Command, Long) -> ClientResult,
 ) {
     fun run(
         appQuery: String?,
         command: Command,
-    ): RunOutcome = runOnApp(appQuery) { app -> sendTo(app, command) }
+    ): RunOutcome {
+        if (requiredFeatures(command).isNotEmpty()) return runIfSupported(appQuery, command)
+        return runOnApp(appQuery) { app -> sendTo(app, command) }
+    }
 
     fun runIfSupported(
         appQuery: String?,
@@ -53,9 +56,9 @@ internal class CommandRunner(
     ): RunOutcome {
         val info = sendTo(app, Command.Info)
         if (info !is RunOutcome.Succeeded) return info
-        val commands = (info.result as? CommandResult.InfoResult)?.commands ?: return failed(unexpectedResult(app))
-        if (command.wireName !in commands) return failed(unsupportedCommand(app, command.wireName))
-        return sendTo(app, command)
+        val agentInfo = info.result as? CommandResult.InfoResult ?: return failed(unexpectedResult(app))
+        val unsupported = unsupportedPartOf(command, agentInfo, flagNames) ?: return sendTo(app, command)
+        return failed(agentTooOld(app, unsupported))
     }
 
     private fun sendTo(
@@ -90,14 +93,24 @@ internal class CommandRunner(
         failure: Response.Outcome.Failure,
     ): RunOutcome {
         val refusal = AgentRefusal(app, failure.error)
-        return RunOutcome.Failed(agentFailure(refusal, command, indexNames), refusal)
+        return RunOutcome.Failed(agentFailure(refusal, command, flagNames), refusal)
     }
 
     private fun failed(failure: CommandFailure): RunOutcome = RunOutcome.Failed(failure)
 }
 
-private fun unsupportedCommand(
+private fun agentTooOld(
     app: PortFile,
-    commandName: String,
+    unsupported: String,
 ): CommandFailure =
-    CommandFailure(ExitCode.NO_APP, AgentErrorText.agentTooOld(CliText.appLabel(app.name, app.pid), commandName))
+    CommandFailure(ExitCode.NO_APP, AgentErrorText.agentTooOld(CliText.appLabel(app.name, app.pid), unsupported))
+
+private fun unsupportedPartOf(
+    command: Command,
+    agentInfo: CommandResult.InfoResult,
+    flagNames: FlagNames,
+): String? {
+    if (command.wireName !in agentInfo.commands) return command.wireName
+    val missingFeature = requiredFeatures(command).firstOrNull { feature -> feature !in agentInfo.features }
+    return missingFeature?.let { feature -> flagNameFor(feature, flagNames) }
+}

@@ -1,7 +1,7 @@
 package dev.cdb.agent.input
 
+import dev.cdb.agent.agentErrorOf
 import dev.cdb.agent.edt.EdtOutcome
-import dev.cdb.agent.internalErrorOf
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.tree.EdtTreeReader
 import dev.cdb.protocol.request.Command
@@ -64,7 +64,7 @@ internal class ScrollUntilLoop(
         when (val outcome = edtTreeReader.read(request.window)) {
             is EdtOutcome.Done -> sightOf(outcome.value, request)
             EdtOutcome.TimedOut -> ScrollSight.Failed(AgentError.Timeout(edtTreeReader.timeoutMessage))
-            is EdtOutcome.Failed -> ScrollSight.Failed(internalErrorOf(outcome.error))
+            is EdtOutcome.Failed -> ScrollSight.Failed(agentErrorOf(outcome.error))
         }
 
     private fun stepAfter(

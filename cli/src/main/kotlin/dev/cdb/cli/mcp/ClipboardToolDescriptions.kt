@@ -1,0 +1,19 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.CliText
+import dev.cdb.cli.PasteText
+import dev.cdb.mcp.tools.cdb.ParameterName
+
+internal fun clipboardGetParameters(): Map<String, String> = mapOf(ParameterName.APP to CliText.APP_OPTION_HELP)
+
+internal fun clipboardSetParameters(): Map<String, String> =
+    clipboardGetParameters() + mapOf(ParameterName.TEXT to McpToolText.CLIPBOARD_TEXT_HELP)
+
+internal fun pasteParameters(): Map<String, String> =
+    appParameters + selectorParameters +
+        mapOf(
+            ParameterName.TEXT to McpToolText.PASTED_TEXT_HELP,
+            ParameterName.INTO to PasteText.intoHelp(ParameterName.CONTAINS),
+            ParameterName.INTO_TAG to PasteText.INTO_TAG_OPTION_HELP,
+            ParameterName.NO_RESTORE to PasteText.NO_RESTORE_OPTION_HELP,
+        )

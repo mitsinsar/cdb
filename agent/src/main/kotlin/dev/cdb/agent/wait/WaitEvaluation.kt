@@ -7,7 +7,6 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.WaitOutcome
-import dev.cdb.protocol.tree.UiNode
 
 internal sealed interface WaitEvaluation {
     data class Met(
@@ -39,6 +38,7 @@ internal fun evaluate(
         is WaitCondition.Appears -> evaluateAppears(condition.target, snapshot)
         is WaitCondition.Gone -> evaluateGone(condition.target, snapshot)
         is WaitCondition.Changes -> evaluateChanges(condition.target, snapshot, baseline)
+        is WaitCondition.Holds -> evaluateHolds(condition.target, condition.check, snapshot)
         WaitCondition.Idle -> WaitEvaluation.Error(AgentError.Internal(WAIT_IDLE_MESSAGE))
     }
 
