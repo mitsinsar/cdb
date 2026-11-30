@@ -9,7 +9,6 @@ import dev.cdb.agent.input.FocusOwner
 import dev.cdb.agent.input.KeyCommand
 import dev.cdb.agent.input.KeySender
 import dev.cdb.agent.input.KeySteps
-import dev.cdb.agent.input.OS_NAME_PROPERTY
 import dev.cdb.agent.input.PointerEvents
 import dev.cdb.agent.input.PointerPlanner
 import dev.cdb.agent.input.RecompositionWait
@@ -18,6 +17,7 @@ import dev.cdb.agent.input.TapCommand
 import dev.cdb.agent.input.TargetPointer
 import dev.cdb.agent.input.TypeCommand
 import dev.cdb.agent.input.dispatchToComponent
+import dev.cdb.agent.input.osName
 import dev.cdb.agent.input.selectAllChord
 import dev.cdb.agent.screenshot.CaptureStep
 import dev.cdb.agent.screenshot.PaintCapture
@@ -140,7 +140,7 @@ internal object AgentStarter {
         keySteps: Lazy<KeySteps>,
     ): Map<String, CommandHandler> {
         val keySender =
-            lazy { KeySender(::dispatchToComponent, selectAllChord(System.getProperty(OS_NAME_PROPERTY).orEmpty())) }
+            lazy { KeySender(::dispatchToComponent, selectAllChord(osName())) }
         return mapOf(
             COMMAND_TYPE to
                 gate.guard(noWindowBeforeUiStart) { TypeCommand(focusOwner.value, keySteps.value, keySender.value) },

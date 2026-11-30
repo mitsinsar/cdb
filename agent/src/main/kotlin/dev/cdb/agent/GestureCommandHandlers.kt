@@ -1,8 +1,8 @@
 package dev.cdb.agent
 
 import dev.cdb.agent.input.EdtTargetPointer
-import dev.cdb.agent.input.OS_NAME_PROPERTY
 import dev.cdb.agent.input.RightClickCommand
+import dev.cdb.agent.input.osName
 import dev.cdb.agent.input.popupTriggerOf
 import dev.cdb.agent.input.rightClickGesture
 import dev.cdb.agent.server.CommandHandler
@@ -19,6 +19,6 @@ internal fun gestureCommandHandlers(
     )
 
 private fun rightClickCommand(edtTargetPointer: EdtTargetPointer): RightClickCommand {
-    val popupTrigger = popupTriggerOf(System.getProperty(OS_NAME_PROPERTY).orEmpty())
+    val popupTrigger = popupTriggerOf(osName())
     return RightClickCommand(edtTargetPointer, rightClickGesture(popupTrigger))
 }

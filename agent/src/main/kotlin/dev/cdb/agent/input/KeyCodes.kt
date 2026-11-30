@@ -6,8 +6,10 @@ import dev.cdb.protocol.request.KeyPress
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 
-internal const val OS_NAME_PROPERTY = "os.name"
+private const val OS_NAME_PROPERTY = "os.name"
 private const val MAC_OS_NAME_PREFIX = "Mac"
+
+internal fun osName(): String = System.getProperty(OS_NAME_PROPERTY).orEmpty()
 
 internal data class ModifierKey(
     val keyCode: Int,
