@@ -1,0 +1,14 @@
+package dev.cdb.mcp.tools.cdb
+
+import dev.cdb.protocol.request.TapTarget
+
+data class DragRequest(
+    val from: PointerGestureRequest = PointerGestureRequest(),
+    val to: String? = null,
+    val toContains: Boolean = false,
+    val toTag: String? = null,
+    val toIndex: Int? = null,
+    val toAt: TapTarget.At? = null,
+    val steps: Int? = null,
+    val durationMs: Long? = null,
+)

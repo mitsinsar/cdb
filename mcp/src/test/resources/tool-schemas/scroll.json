@@ -1,0 +1,77 @@
+{
+  "name": "scroll",
+  "description": "Describes scroll.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string",
+        "description": "scroll app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "scroll window."
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "up",
+          "down",
+          "left",
+          "right"
+        ],
+        "description": "scroll direction."
+      },
+      "in": {
+        "type": "string",
+        "description": "scroll in."
+      },
+      "inContains": {
+        "type": "boolean",
+        "description": "scroll inContains."
+      },
+      "inTag": {
+        "type": "string",
+        "description": "scroll inTag."
+      },
+      "inIndex": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "scroll inIndex."
+      },
+      "steps": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "scroll steps."
+      },
+      "until": {
+        "type": "string",
+        "description": "scroll until."
+      },
+      "untilTag": {
+        "type": "string",
+        "description": "scroll untilTag."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "scroll contains."
+      },
+      "maxSteps": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "scroll maxSteps."
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "scroll timeoutMs."
+      }
+    },
+    "additionalProperties": false
+  }
+}

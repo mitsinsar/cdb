@@ -46,6 +46,21 @@ val describedParameters =
         "idle",
         "pollMs",
         "quietForMs",
+        "holdMs",
+        "direction",
+        "in",
+        "inContains",
+        "inTag",
+        "inIndex",
+        "steps",
+        "untilTag",
+        "maxSteps",
+        "to",
+        "toContains",
+        "toTag",
+        "toIndex",
+        "toAt",
+        "durationMs",
     )
 
 val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("kind" to JsonString("done"))))
@@ -75,6 +90,18 @@ class FakeCdbTools(
     override fun dump(request: DumpRequest): ToolAnswer = record(request)
 
     override fun tap(request: TapRequest): ToolAnswer = record(request)
+
+    override fun doubleTap(request: PointerGestureRequest): ToolAnswer = record(request)
+
+    override fun rightClick(request: PointerGestureRequest): ToolAnswer = record(request)
+
+    override fun hover(request: PointerGestureRequest): ToolAnswer = record(request)
+
+    override fun longPress(request: LongPressRequest): ToolAnswer = record(request)
+
+    override fun scroll(request: ScrollRequest): ToolAnswer = record(request)
+
+    override fun drag(request: DragRequest): ToolAnswer = record(request)
 
     override fun type(request: TypeRequest): ToolAnswer = record(request)
 

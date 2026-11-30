@@ -11,6 +11,8 @@ internal object ArgumentText {
 
     fun integerOfAtLeast(minimum: Long): String = "an integer of at least $minimum"
 
+    fun integerWithin(range: LongRange): String = "an integer from ${range.first} to ${range.last}"
+
     fun oneOf(values: List<String>): String = "one of ${values.joinToString(", ")}"
 
     fun mustBe(

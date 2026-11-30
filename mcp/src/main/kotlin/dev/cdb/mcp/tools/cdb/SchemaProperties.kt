@@ -21,6 +21,17 @@ internal fun integerProperty(
     minimum: Long,
 ): SchemaProperty = property(name, SCHEMA_TYPE to INTEGER_TYPE.toJson(), "minimum" to JsonNumber(minimum.toDouble()))
 
+internal fun integerProperty(
+    name: String,
+    range: LongRange,
+): SchemaProperty =
+    property(
+        name,
+        SCHEMA_TYPE to INTEGER_TYPE.toJson(),
+        "minimum" to JsonNumber(range.first.toDouble()),
+        "maximum" to JsonNumber(range.last.toDouble()),
+    )
+
 internal fun stringArrayProperty(name: String): SchemaProperty =
     property(name, SCHEMA_TYPE to ARRAY.toJson(), ITEMS to typeOf(STRING_TYPE))
 

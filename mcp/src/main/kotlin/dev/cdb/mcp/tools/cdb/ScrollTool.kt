@@ -1,0 +1,56 @@
+package dev.cdb.mcp.tools.cdb
+
+import dev.cdb.protocol.codec.wireName
+import dev.cdb.protocol.request.SCROLL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+import dev.cdb.protocol.request.ScrollDirection
+
+private val directionNames = ScrollDirection.entries.map(ScrollDirection::wireName)
+
+private val scrollSchema =
+    ToolSchema(
+        ToolName.SCROLL,
+        listOf(
+            appProperty,
+            windowProperty,
+            choiceProperty(ParameterName.DIRECTION, directionNames),
+            stringProperty(ParameterName.IN),
+            booleanProperty(ParameterName.IN_CONTAINS),
+            stringProperty(ParameterName.IN_TAG),
+            integerProperty(ParameterName.IN_INDEX, FIRST_INDEX.toLong()),
+            stepsProperty(ParameterName.STEPS, SCROLL_MAX_STEPS),
+            stringProperty(ParameterName.UNTIL),
+            stringProperty(ParameterName.UNTIL_TAG),
+            containsProperty,
+            stepsProperty(ParameterName.MAX_STEPS, SCROLL_UNTIL_MAX_STEPS),
+            durationProperty(ParameterName.TIMEOUT_MS),
+        ),
+    )
+
+internal fun scrollTool(tools: CdbTools): CdbTool<ScrollRequest> =
+    CdbTool(scrollSchema, ::readScrollRequest, tools::scroll)
+
+private fun readScrollRequest(arguments: ToolArguments): ArgumentRead<ScrollRequest> {
+    val request =
+        ScrollRequest(
+            app = arguments.app(),
+            window = arguments.window(),
+            direction = readDirection(arguments),
+            inText = arguments.string(ParameterName.IN),
+            inContains = arguments.flag(ParameterName.IN_CONTAINS),
+            inTag = arguments.string(ParameterName.IN_TAG),
+            inIndex = arguments.int(ParameterName.IN_INDEX, FIRST_INDEX),
+            steps = arguments.steps(ParameterName.STEPS, SCROLL_MAX_STEPS),
+            until = arguments.string(ParameterName.UNTIL),
+            untilTag = arguments.string(ParameterName.UNTIL_TAG),
+            contains = arguments.contains(),
+            maxSteps = arguments.steps(ParameterName.MAX_STEPS, SCROLL_UNTIL_MAX_STEPS),
+            timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
+        )
+    return arguments.requestOf(request)
+}
+
+private fun readDirection(arguments: ToolArguments): ScrollDirection? =
+    arguments.read(ParameterName.DIRECTION, ArgumentText.oneOf(directionNames)) { value ->
+        ScrollDirection.entries.firstOrNull { direction -> direction.wireName() == asString(value) }
+    }

@@ -1,0 +1,76 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.DragText
+import dev.cdb.cli.GestureText
+import dev.cdb.cli.ScrollText
+import dev.cdb.cli.gesture.DRAG_NAME
+import dev.cdb.cli.gesture.DRAG_TO_VERB
+import dev.cdb.cli.gesture.FEWEST_STEPS
+import dev.cdb.cli.gesture.LONG_PRESS_NAME
+import dev.cdb.cli.gesture.PointerGestureKind
+import dev.cdb.cli.selector.SelectorText
+import dev.cdb.mcp.tools.cdb.ParameterName
+import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
+import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
+import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
+import dev.cdb.protocol.request.DRAG_MAX_STEPS
+import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
+import dev.cdb.protocol.request.LONG_PRESS_MAX_MS
+import dev.cdb.protocol.request.LONG_PRESS_MIN_MS
+import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
+import dev.cdb.protocol.request.SCROLL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
+import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+
+internal fun pointerGestureParameters(kind: PointerGestureKind): Map<String, String> = targetParameters(kind.name)
+
+private fun targetParameters(verb: String): Map<String, String> =
+    appParameters + selectorParameters +
+        mapOf(
+            ParameterName.TEXT to GestureText.textHelp(verb),
+            ParameterName.TAG to GestureText.tagHelp(verb),
+            ParameterName.AT to McpToolText.pointHelp(GestureText.atMeaning(verb)),
+        )
+
+internal fun longPressParameters(): Map<String, String> =
+    targetParameters(LONG_PRESS_NAME) +
+        mapOf(
+            ParameterName.HOLD_MS to
+                GestureText.holdHelp(
+                    LONG_PRESS_MIN_MS..LONG_PRESS_MAX_MS,
+                    LONG_PRESS_DEFAULT_MS,
+                    McpToolText.MILLISECONDS,
+                ),
+        )
+
+internal fun scrollParameters(): Map<String, String> =
+    appParameters +
+        mapOf(
+            ParameterName.DIRECTION to ScrollText.DIRECTION_HELP,
+            ParameterName.IN to ScrollText.IN_OPTION_HELP,
+            ParameterName.IN_CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
+            ParameterName.IN_TAG to ScrollText.IN_TAG_OPTION_HELP,
+            ParameterName.IN_INDEX to ScrollText.IN_INDEX_OPTION_HELP,
+            ParameterName.STEPS to ScrollText.stepsHelp(FEWEST_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
+            ParameterName.UNTIL to ScrollText.UNTIL_OPTION_HELP,
+            ParameterName.UNTIL_TAG to ScrollText.UNTIL_TAG_OPTION_HELP,
+            ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
+            ParameterName.MAX_STEPS to
+                ScrollText.maxStepsHelp(FEWEST_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
+            ParameterName.TIMEOUT_MS to
+                ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, McpToolText.MILLISECONDS),
+        )
+
+internal fun dragParameters(): Map<String, String> =
+    targetParameters(DRAG_NAME) +
+        mapOf(
+            ParameterName.TO to DragText.TO_OPTION_HELP,
+            ParameterName.TO_CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
+            ParameterName.TO_TAG to DragText.TO_TAG_OPTION_HELP,
+            ParameterName.TO_INDEX to DragText.TO_INDEX_OPTION_HELP,
+            ParameterName.TO_AT to McpToolText.pointHelp(GestureText.atMeaning(DRAG_TO_VERB)),
+            ParameterName.STEPS to DragText.stepsHelp(FEWEST_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
+            ParameterName.DURATION_MS to
+                DragText.durationHelp(DRAG_DEFAULT_DURATION_MS, DRAG_MAX_DURATION_MS, McpToolText.MILLISECONDS),
+        )

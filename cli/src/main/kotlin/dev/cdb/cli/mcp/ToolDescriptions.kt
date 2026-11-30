@@ -1,11 +1,17 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CliText
+import dev.cdb.cli.DragText
+import dev.cdb.cli.GestureText
 import dev.cdb.cli.InputText
 import dev.cdb.cli.KillText
 import dev.cdb.cli.ScreenshotText
+import dev.cdb.cli.ScrollText
 import dev.cdb.cli.TapText
 import dev.cdb.cli.WaitText
+import dev.cdb.cli.gesture.DOUBLE_TAP_KIND
+import dev.cdb.cli.gesture.HOVER_KIND
+import dev.cdb.cli.gesture.RIGHT_CLICK_KIND
 import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launch.LaunchText
@@ -17,10 +23,10 @@ import dev.cdb.mcp.tools.cdb.ParameterName
 import dev.cdb.mcp.tools.cdb.ToolName
 import dev.cdb.mcp.tools.cdb.ToolTexts
 
-private val appParameters =
+internal val appParameters =
     mapOf(ParameterName.APP to CliText.APP_OPTION_HELP, ParameterName.WINDOW to CliText.WINDOW_OPTION_HELP)
 
-private val selectorParameters =
+internal val selectorParameters =
     mapOf(
         ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
         ParameterName.INDEX to SelectorText.INDEX_OPTION_HELP,
@@ -33,6 +39,12 @@ private val descriptions: Map<String, ToolTexts> =
         ToolName.KILL to ToolTexts(KillText.HELP, killParameters()),
         ToolName.DUMP to ToolTexts(CliText.DUMP_HELP, dumpParameters()),
         ToolName.TAP to ToolTexts(TapText.HELP, tapParameters()),
+        ToolName.DOUBLE_TAP to ToolTexts(DOUBLE_TAP_KIND.help, pointerGestureParameters(DOUBLE_TAP_KIND)),
+        ToolName.RIGHT_CLICK to ToolTexts(RIGHT_CLICK_KIND.help, pointerGestureParameters(RIGHT_CLICK_KIND)),
+        ToolName.HOVER to ToolTexts(HOVER_KIND.help, pointerGestureParameters(HOVER_KIND)),
+        ToolName.LONG_PRESS to ToolTexts(GestureText.LONG_PRESS_HELP, longPressParameters()),
+        ToolName.SCROLL to ToolTexts(ScrollText.HELP, scrollParameters()),
+        ToolName.DRAG to ToolTexts(DragText.HELP, dragParameters()),
         ToolName.TYPE to ToolTexts(InputText.TYPE_HELP, typeParameters()),
         ToolName.KEY to ToolTexts(InputText.KEY_HELP, keyParameters()),
         ToolName.WAIT to ToolTexts(WaitText.HELP, waitParameters()),

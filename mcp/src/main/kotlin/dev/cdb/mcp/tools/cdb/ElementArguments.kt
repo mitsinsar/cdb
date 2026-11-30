@@ -1,6 +1,6 @@
 package dev.cdb.mcp.tools.cdb
 
-private const val FIRST_INDEX = 0
+internal const val FIRST_INDEX = 0
 
 internal val containsProperty: SchemaProperty = booleanProperty(ParameterName.CONTAINS)
 

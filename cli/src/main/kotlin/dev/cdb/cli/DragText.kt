@@ -17,8 +17,9 @@ internal object DragText {
     fun durationHelp(
         defaultMillis: Long,
         longestMillis: Long,
+        format: String,
     ): String =
-        "How long the drag takes, ${DurationText.CLI_FORMAT}, at most ${DurationText.of(longestMillis)}. " +
+        "How long the drag takes, $format, at most ${DurationText.of(longestMillis)}. " +
             "Default: ${DurationText.of(defaultMillis)}."
 
     fun durationTooLong(longestMillis: Long): String = "--duration must be at most ${DurationText.of(longestMillis)}."

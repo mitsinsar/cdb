@@ -1,0 +1,38 @@
+package dev.cdb.mcp.tools.cdb
+
+import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
+import dev.cdb.protocol.request.DRAG_MAX_STEPS
+
+private const val SHORTEST_DRAG_MS = 0L
+
+private val dragSchema =
+    ToolSchema(
+        ToolName.DRAG,
+        pointerGestureProperties() +
+            listOf(
+                stringProperty(ParameterName.TO),
+                booleanProperty(ParameterName.TO_CONTAINS),
+                stringProperty(ParameterName.TO_TAG),
+                integerProperty(ParameterName.TO_INDEX, FIRST_INDEX.toLong()),
+                pointProperty(ParameterName.TO_AT),
+                stepsProperty(ParameterName.STEPS, DRAG_MAX_STEPS),
+                integerProperty(ParameterName.DURATION_MS, SHORTEST_DRAG_MS..DRAG_MAX_DURATION_MS),
+            ),
+    )
+
+internal fun dragTool(tools: CdbTools): CdbTool<DragRequest> = CdbTool(dragSchema, ::readDragRequest, tools::drag)
+
+private fun readDragRequest(arguments: ToolArguments): ArgumentRead<DragRequest> {
+    val request =
+        DragRequest(
+            from = arguments.pointerGesture(),
+            to = arguments.string(ParameterName.TO),
+            toContains = arguments.flag(ParameterName.TO_CONTAINS),
+            toTag = arguments.string(ParameterName.TO_TAG),
+            toIndex = arguments.int(ParameterName.TO_INDEX, FIRST_INDEX),
+            toAt = arguments.point(ParameterName.TO_AT),
+            steps = arguments.steps(ParameterName.STEPS, DRAG_MAX_STEPS),
+            durationMs = arguments.longWithin(ParameterName.DURATION_MS, SHORTEST_DRAG_MS..DRAG_MAX_DURATION_MS),
+        )
+    return arguments.requestOf(request)
+}

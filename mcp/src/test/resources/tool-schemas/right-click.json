@@ -1,0 +1,55 @@
+{
+  "name": "right-click",
+  "description": "Describes right-click.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string",
+        "description": "right-click app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "right-click window."
+      },
+      "text": {
+        "type": "string",
+        "description": "right-click text."
+      },
+      "tag": {
+        "type": "string",
+        "description": "right-click tag."
+      },
+      "at": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "description": "right-click at."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "right-click contains."
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "right-click index."
+      }
+    },
+    "additionalProperties": false
+  }
+}

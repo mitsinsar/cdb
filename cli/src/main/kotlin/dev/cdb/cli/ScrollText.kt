@@ -27,8 +27,10 @@ internal object ScrollText {
         defaultSteps: Int,
     ): String = "Most wheel steps to take with --until, from $fewestSteps to $mostSteps. Default: $defaultSteps."
 
-    fun timeoutHelp(defaultMillis: Long): String =
-        "Give up --until after this long, ${DurationText.CLI_FORMAT}. Default: ${DurationText.of(defaultMillis)}."
+    fun timeoutHelp(
+        defaultMillis: Long,
+        format: String,
+    ): String = "Give up --until after this long, $format. Default: ${DurationText.of(defaultMillis)}."
 
     fun stepsWithUntil(
         stepsFlag: String,

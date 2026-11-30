@@ -1,0 +1,61 @@
+{
+  "name": "long-press",
+  "description": "Describes long-press.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string",
+        "description": "long-press app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "long-press window."
+      },
+      "text": {
+        "type": "string",
+        "description": "long-press text."
+      },
+      "tag": {
+        "type": "string",
+        "description": "long-press tag."
+      },
+      "at": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "description": "long-press at."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "long-press contains."
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "long-press index."
+      },
+      "holdMs": {
+        "type": "integer",
+        "minimum": 600,
+        "maximum": 30000,
+        "description": "long-press holdMs."
+      }
+    },
+    "additionalProperties": false
+  }
+}

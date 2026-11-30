@@ -1,0 +1,55 @@
+{
+  "name": "double-tap",
+  "description": "Describes double-tap.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string",
+        "description": "double-tap app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "double-tap window."
+      },
+      "text": {
+        "type": "string",
+        "description": "double-tap text."
+      },
+      "tag": {
+        "type": "string",
+        "description": "double-tap tag."
+      },
+      "at": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "description": "double-tap at."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "double-tap contains."
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "double-tap index."
+      }
+    },
+    "additionalProperties": false
+  }
+}

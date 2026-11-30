@@ -1,0 +1,34 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.devices.ProbeResult
+import dev.cdb.cli.ignoreWarning
+import dev.cdb.cli.kill.KillTools
+import dev.cdb.cli.launch.LaunchEnvironment
+import dev.cdb.cli.launch.LauncherSetup
+import dev.cdb.cli.stop.AppStopper
+import dev.cdb.protocol.request.Command
+import java.nio.file.Path
+
+private val notAsked = ClientResult.Refused("not asked in these tests")
+
+internal fun cliToolsAnswering(
+    home: Path,
+    send: (Command) -> ClientResult,
+): CliCdbTools {
+    val directory = allAliveAppDirectory(home)
+    val stopper = AppStopper({ 0L }, directory::removeStale)
+    val environment = LaunchEnvironment(emptyMap(), null, { 0L }, { _ -> }, { "launch-1" }, false)
+    return CliCdbTools(
+        CliToolsSetup(
+            directory = directory,
+            runner = CommandRunner(directory) { _, command, _ -> send(command) },
+            probe = { portFile -> ProbeResult.Stale(portFile) },
+            killTools = KillTools(stopper, { _ -> null }, { _ -> notAsked }),
+            launcher = LauncherSetup(directory, { _, _ -> notAsked }, environment, ignoreWarning),
+            clock = { 0L },
+        ),
+    )
+}

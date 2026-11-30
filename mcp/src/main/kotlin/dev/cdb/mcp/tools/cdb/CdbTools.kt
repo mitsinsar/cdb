@@ -10,7 +10,9 @@ import dev.cdb.protocol.request.KeyPress
  * Implementations must check how the arguments combine (for example that exactly one of `text`, `tag` and
  * `at` is given) and answer [ToolAnswer.InvalidArguments] when they do not, naming the parameters.
  */
-interface CdbTools : ToolVocabulary {
+interface CdbTools :
+    ToolVocabulary,
+    GestureTools {
     fun devices(): ToolAnswer
 
     fun launch(request: LaunchRequest): ToolAnswer

@@ -7,7 +7,7 @@ import dev.cdb.protocol.json.parseJson
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
+import org.junit.jupiter.params.provider.MethodSource
 
 class ToolSchemasGoldenTest {
     private val registry = cdbToolRegistry(FakeCdbTools())
@@ -16,11 +16,11 @@ class ToolSchemasGoldenTest {
     fun `lists the cdb tools in order`() {
         val names = registry.definitions.map { definition -> definition.name }
 
-        assertEquals(listOf("devices", "launch", "kill", "dump", "tap", "type", "key", "wait", "screenshot"), names)
+        assertEquals(TOOL_NAMES, names)
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["devices", "launch", "kill", "dump", "tap", "type", "key", "wait", "screenshot"])
+    @MethodSource("toolNames")
     fun `lists every tool with its schema`(tool: String) {
         val listed = registry.find(tool)?.toListedJson()
 
@@ -30,5 +30,29 @@ class ToolSchemasGoldenTest {
     private fun golden(tool: String): JsonValue {
         val resource = javaClass.getResource("/tool-schemas/$tool.json") ?: error("No golden schema for $tool")
         return (parseJson(resource.readText()) as JsonParseResult.Parsed).value
+    }
+
+    companion object {
+        private val TOOL_NAMES =
+            listOf(
+                "devices",
+                "launch",
+                "kill",
+                "dump",
+                "tap",
+                "double-tap",
+                "right-click",
+                "hover",
+                "long-press",
+                "scroll",
+                "drag",
+                "type",
+                "key",
+                "wait",
+                "screenshot",
+            )
+
+        @JvmStatic
+        fun toolNames(): List<String> = TOOL_NAMES
     }
 }

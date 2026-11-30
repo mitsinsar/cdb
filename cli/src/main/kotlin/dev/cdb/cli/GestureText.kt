@@ -21,11 +21,11 @@ internal object GestureText {
     fun atHelp(verb: String): String = "${atMeaning(verb)}, as x,y."
 
     fun holdHelp(
+        range: LongRange,
         defaultMillis: Long,
-        shortestMillis: Long,
-        longestMillis: Long,
+        format: String,
     ): String =
-        "How long to hold, ${DurationText.CLI_FORMAT}, within ${rangeText(shortestMillis, longestMillis)}. " +
+        "How long to hold, $format, within ${rangeText(range.first, range.last)}. " +
             "Default: ${DurationText.of(defaultMillis)}."
 
     fun holdOutOfRange(

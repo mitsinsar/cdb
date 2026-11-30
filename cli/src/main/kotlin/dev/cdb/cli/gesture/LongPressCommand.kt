@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import com.github.ajalt.clikt.parameters.options.validate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.DurationText
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.window.windowOption
@@ -18,8 +19,8 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 
-private const val LONG_PRESS_NAME = "long-press"
-private const val LONG_PRESSED = "Long-pressed"
+internal const val LONG_PRESS_NAME = "long-press"
+internal const val LONG_PRESSED = "Long-pressed"
 
 internal class LongPressCommand(
     private val runner: CommandRunner,
@@ -28,7 +29,7 @@ internal class LongPressCommand(
     private val targetOptions by TapTargetOptions(LONG_PRESS_NAME)
     private val holdMs by durationOption(
         "--hold",
-        GestureText.holdHelp(LONG_PRESS_DEFAULT_MS, LONG_PRESS_MIN_MS, LONG_PRESS_MAX_MS),
+        GestureText.holdHelp(LONG_PRESS_MIN_MS..LONG_PRESS_MAX_MS, LONG_PRESS_DEFAULT_MS, DurationText.CLI_FORMAT),
         LONG_PRESS_DEFAULT_MS,
     ).validate { millis ->
         if (millis !in LONG_PRESS_MIN_MS..LONG_PRESS_MAX_MS) {

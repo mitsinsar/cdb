@@ -10,6 +10,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.enum
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.DurationText
 import dev.cdb.cli.ScrollText
 import dev.cdb.cli.duration.optionalDurationOption
 import dev.cdb.cli.input.InputTargetChoice
@@ -63,7 +64,7 @@ internal class ScrollCommand(
     )
     private val timeoutMs by optionalDurationOption(
         SCROLL_FLAGS.timeout,
-        ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS),
+        ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, DurationText.CLI_FORMAT),
     )
     private val window by windowOption()
 

@@ -1,0 +1,106 @@
+package dev.cdb.mcp.tools.cdb
+
+import dev.cdb.protocol.request.ScrollDirection
+import dev.cdb.protocol.request.TapTarget
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+
+class GestureToolsTest {
+    private val tools = FakeCdbTools()
+
+    @ParameterizedTest
+    @ValueSource(strings = ["double-tap", "right-click", "hover"])
+    fun `reads a pointer gesture the way tap is read`(tool: String) {
+        tools.call(tool, """{"app":"Notes","window":1,"text":"OK","contains":true,"index":2}""")
+
+        val expected = PointerGestureRequest(app = "Notes", window = "1", text = "OK", contains = true, index = 2)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `reads at as a point for a pointer gesture`() {
+        tools.call("hover", """{"at":{"x":12.5,"y":40}}""")
+
+        assertEquals(listOf(PointerGestureRequest(at = TapTarget.At(12.5, 40.0))), tools.requests)
+    }
+
+    @Test
+    fun `reads how long a long press holds`() {
+        tools.call("long-press", """{"text":"Photo","holdMs":2000}""")
+
+        val expected = LongPressRequest(PointerGestureRequest(text = "Photo"), holdMs = 2_000)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `rejects a hold shorter than a long press`() {
+        val outcome = tools.call("long-press", """{"text":"Photo","holdMs":100}""")
+
+        assertEquals("\"holdMs\" must be an integer from 600 to 30000.", invalidMessageOf(outcome))
+    }
+
+    @Test
+    fun `reads a scroll until call`() {
+        tools.call("scroll", """{"direction":"down","until":"Row 40","inTag":"rows","timeoutMs":4000}""")
+
+        val expected =
+            ScrollRequest(direction = ScrollDirection.DOWN, until = "Row 40", inTag = "rows", timeoutMs = 4_000)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `reads a scroll by steps inside a container`() {
+        tools.call("scroll", """{"in":"List","inContains":true,"inIndex":1,"steps":5}""")
+
+        val expected = ScrollRequest(inText = "List", inContains = true, inIndex = 1, steps = 5)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `rejects a direction that is not one of the four`() {
+        val outcome = tools.call("scroll", """{"direction":"sideways"}""")
+
+        assertEquals("\"direction\" must be one of up, down, left, right.", invalidMessageOf(outcome))
+    }
+
+    @Test
+    fun `rejects more scroll steps than the agent takes`() {
+        val outcome = tools.call("scroll", """{"steps":101}""")
+
+        assertEquals("\"steps\" must be an integer from 1 to 100.", invalidMessageOf(outcome))
+    }
+
+    @Test
+    fun `reads a drag between two elements`() {
+        tools.call("drag", """{"text":"Card A","to":"Done","toContains":true,"toIndex":0,"steps":4,"durationMs":500}""")
+
+        val expected =
+            DragRequest(
+                from = PointerGestureRequest(text = "Card A"),
+                to = "Done",
+                toContains = true,
+                toIndex = 0,
+                steps = 4,
+                durationMs = 500,
+            )
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `reads the end of a drag given as a point`() {
+        tools.call("drag", """{"at":{"x":1,"y":2},"toAt":{"x":30,"y":40}}""")
+
+        val expected =
+            DragRequest(from = PointerGestureRequest(at = TapTarget.At(1.0, 2.0)), toAt = TapTarget.At(30.0, 40.0))
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `rejects a drag that lasts longer than the agent allows`() {
+        val outcome = tools.call("drag", """{"text":"A","to":"B","durationMs":30001}""")
+
+        assertEquals("\"durationMs\" must be an integer from 0 to 30000.", invalidMessageOf(outcome))
+    }
+}

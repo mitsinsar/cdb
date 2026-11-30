@@ -18,7 +18,7 @@ import javax.imageio.ImageIO
 
 private const val INITIALIZE_PARAMS =
     """{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}"""
-private const val TOOL_COUNT = 9
+private const val TOOL_COUNT = 15
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
 private const val HIDDEN_FROM_DOCK = "-Dapple.awt.UIElement=true"
@@ -43,6 +43,9 @@ class McpTest {
                 )
                 succeeded(mcp.callTool("tap", """{"text":"Increment"}"""))
                 succeeded(mcp.callTool("wait", """{"text":"Count: 1"}"""))
+                succeeded(mcp.callTool("scroll", """{"until":"Row 40","inTag":"$ROWS_TAG"}"""))
+                succeeded(mcp.callTool("double-tap", """{"tag":"$DOUBLE_TARGET_TAG"}"""))
+                succeeded(mcp.callTool("wait", """{"text":"Double-clicks: 1"}"""))
                 succeeded(mcp.callTool("type", """{"text":"$TYPED_TEXT","into":"$SEARCH_FIELD_NAME"}"""))
                 succeeded(mcp.callTool("key", """{"keys":["enter"]}"""))
                 succeeded(mcp.callTool("wait", """{"text":"Searched: $TYPED_TEXT"}"""))

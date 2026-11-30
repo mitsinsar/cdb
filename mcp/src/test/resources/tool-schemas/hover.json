@@ -1,0 +1,55 @@
+{
+  "name": "hover",
+  "description": "Describes hover.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string",
+        "description": "hover app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "hover window."
+      },
+      "text": {
+        "type": "string",
+        "description": "hover text."
+      },
+      "tag": {
+        "type": "string",
+        "description": "hover tag."
+      },
+      "at": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "description": "hover at."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "hover contains."
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "hover index."
+      }
+    },
+    "additionalProperties": false
+  }
+}

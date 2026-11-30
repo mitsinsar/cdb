@@ -1,0 +1,101 @@
+{
+  "name": "drag",
+  "description": "Describes drag.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string",
+        "description": "drag app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "drag window."
+      },
+      "text": {
+        "type": "string",
+        "description": "drag text."
+      },
+      "tag": {
+        "type": "string",
+        "description": "drag tag."
+      },
+      "at": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "description": "drag at."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "drag contains."
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "drag index."
+      },
+      "to": {
+        "type": "string",
+        "description": "drag to."
+      },
+      "toContains": {
+        "type": "boolean",
+        "description": "drag toContains."
+      },
+      "toTag": {
+        "type": "string",
+        "description": "drag toTag."
+      },
+      "toIndex": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "drag toIndex."
+      },
+      "toAt": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "description": "drag toAt."
+      },
+      "steps": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "drag steps."
+      },
+      "durationMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30000,
+        "description": "drag durationMs."
+      }
+    },
+    "additionalProperties": false
+  }
+}

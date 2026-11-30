@@ -9,6 +9,7 @@ import com.github.ajalt.clikt.parameters.options.validate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.DragText
+import dev.cdb.cli.DurationText
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.input.InputTargetOptions
@@ -24,8 +25,8 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 
-private const val DRAG_NAME = "drag"
-private const val DRAG_TO_VERB = "drag to"
+internal const val DRAG_NAME = "drag"
+internal const val DRAG_TO_VERB = "drag to"
 private val TO_FLAGS =
     TargetFlags(
         DRAG_END_FLAGS.selector,
@@ -48,7 +49,7 @@ internal class DragCommand(
     ).default(DRAG_DEFAULT_STEPS)
     private val durationMs by durationOption(
         "--duration",
-        DragText.durationHelp(DRAG_DEFAULT_DURATION_MS, DRAG_MAX_DURATION_MS),
+        DragText.durationHelp(DRAG_DEFAULT_DURATION_MS, DRAG_MAX_DURATION_MS, DurationText.CLI_FORMAT),
         DRAG_DEFAULT_DURATION_MS,
     ).validate { millis -> if (millis > DRAG_MAX_DURATION_MS) fail(DragText.durationTooLong(DRAG_MAX_DURATION_MS)) }
     private val window by windowOption()

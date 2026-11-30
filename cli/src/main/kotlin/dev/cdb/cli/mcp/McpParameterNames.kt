@@ -1,5 +1,6 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.kill.KillNames
 import dev.cdb.cli.launch.LaunchTargetNames
@@ -59,4 +60,36 @@ internal val KILL_PARAMETERS =
         timeout = quoted(ParameterName.TIMEOUT_MS),
         force = quoted(ParameterName.FORCE),
         noForce = quoted(ParameterName.NO_FORCE),
+    )
+
+internal val SCROLL_PARAMETERS =
+    ScrollFlagNames(
+        until =
+            SelectorNames(
+                quoted(ParameterName.UNTIL),
+                quoted(ParameterName.UNTIL_TAG),
+                quoted(ParameterName.CONTAINS),
+                quoted(ParameterName.INDEX),
+            ),
+        container =
+            SelectorNames(
+                quoted(ParameterName.IN),
+                quoted(ParameterName.IN_TAG),
+                quoted(ParameterName.IN_CONTAINS),
+                quoted(ParameterName.IN_INDEX),
+            ),
+        steps = quoted(ParameterName.STEPS),
+        maxSteps = quoted(ParameterName.MAX_STEPS),
+        timeout = quoted(ParameterName.TIMEOUT_MS),
+    )
+
+internal val DRAG_END_PARAMETERS =
+    TapTargetNames(
+        SelectorNames(
+            quoted(ParameterName.TO),
+            quoted(ParameterName.TO_TAG),
+            quoted(ParameterName.TO_CONTAINS),
+            quoted(ParameterName.TO_INDEX),
+        ),
+        quoted(ParameterName.TO_AT),
     )
