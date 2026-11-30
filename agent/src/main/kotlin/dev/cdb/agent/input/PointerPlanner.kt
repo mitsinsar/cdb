@@ -29,18 +29,16 @@ internal class PointerPlanner(
         window: WindowSelector?,
         answerDeadlineNanos: Long,
     ): PointerPlan =
-        when (val windowRead = treeReader.readWindows(window, answerDeadlineNanos)) {
-            is WindowRead.Windows -> planIn(windowRead, target)
-            is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, window))
+        planInRead(treeReader.readWindows(window, answerDeadlineNanos), window) { windowRead ->
+            planIn(windowRead, target)
         }
 
     fun planWindowCentre(
         window: WindowSelector?,
         answerDeadlineNanos: Long,
     ): PointerPlan =
-        when (val windowRead = treeReader.readWindows(window, answerDeadlineNanos)) {
-            is WindowRead.Windows -> planCentreOf(windowRead.windows.firstOrNull())
-            is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, window))
+        planInRead(treeReader.readWindows(window, answerDeadlineNanos), window) { windowRead ->
+            planCentreOf(windowRead.windows.firstOrNull())
         }
 
     private fun planCentreOf(windowTree: WindowTree?): PointerPlan {
@@ -131,6 +129,16 @@ internal class PointerPlanner(
         return PointerPlan.Refused(AgentError.NotFound(closest(), MissingSubject.ELEMENT))
     }
 }
+
+private fun planInRead(
+    windowRead: WindowRead,
+    window: WindowSelector?,
+    planWindows: (WindowRead.Windows) -> PointerPlan,
+): PointerPlan =
+    when (windowRead) {
+        is WindowRead.Windows -> planWindows(windowRead)
+        is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, window))
+    }
 
 private fun severalWindowsMessage(
     windows: List<WindowTree>,
