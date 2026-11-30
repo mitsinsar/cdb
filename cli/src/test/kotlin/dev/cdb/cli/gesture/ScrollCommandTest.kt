@@ -84,6 +84,19 @@ class ScrollCommandTest {
     }
 
     @Test
+    fun `exits one with the closest matches when the steps run out`() {
+        val ranOut = AgentError.Timeout("Scrolled 50 steps without finding text \"Row 99\"", listOf("Row 19"))
+
+        val run = harness.run(listOf("scroll", "--until", "Row 99")) { failed(ranOut) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val expected =
+            "Stopped scrolling the window in Notes (pid 101): Scrolled 50 steps without finding text \"Row 99\". " +
+                "Closest: \"Row 19\"\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    @Test
     fun `picks the container among several matches with in-index`() {
         val run =
             harness.run(listOf("scroll", "--until", "Row 40", "--in-tag", "rows", "--in-index", "1")) {

@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.text.targetText
+import dev.cdb.protocol.response.AgentError
 
 internal object ScrollMissText {
     fun endOfScroll(
@@ -10,6 +11,13 @@ internal object ScrollMissText {
     ): String =
         "Scrolled to the end of ${scrolledText(miss)} without finding ${targetText(miss.target)} in $appLabel." +
             closestSuffix(closest)
+
+    fun scrollStopped(
+        miss: ScrollMiss,
+        appLabel: String,
+        timeout: AgentError.Timeout,
+    ): String =
+        "Stopped scrolling ${scrolledText(miss)} in $appLabel: ${timeout.message}.${closestSuffix(timeout.closest)}"
 }
 
 private fun scrolledText(miss: ScrollMiss): String {

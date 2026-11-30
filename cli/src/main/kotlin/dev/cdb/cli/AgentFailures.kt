@@ -32,7 +32,7 @@ private fun describe(
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
         is AgentError.NotFound -> describeNotFound(app, command, error)
         is AgentError.Ambiguous -> describeAmbiguous(app, indexNameFor(command, indexNames), error)
-        is AgentError.Timeout -> AgentErrorText.agentTimedOut(labelOf(app), error.message)
+        is AgentError.Timeout -> describeTimeout(app, command, error)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
     }
 }
@@ -42,6 +42,16 @@ private fun describeAmbiguous(
     indexName: String,
     error: AgentError.Ambiguous,
 ): String = MissText.severalElementsMatch(labelOf(app), indexName, error.matches.map(::summarize))
+
+private fun describeTimeout(
+    app: PortFile,
+    command: Command,
+    error: AgentError.Timeout,
+): String {
+    if (command !is Command.ScrollUntil) return AgentErrorText.agentTimedOut(labelOf(app), error.message)
+    val miss = ScrollMiss(command.target, command.container, steps = null)
+    return ScrollMissText.scrollStopped(miss, labelOf(app), error)
+}
 
 private fun describeUnsupportedVersion(
     app: PortFile,
