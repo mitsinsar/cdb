@@ -2,37 +2,27 @@ package dev.cdb.agent.wait
 
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.RecomposerInfo
-import dev.cdb.agent.edt.EDT_TIMEOUT_MS
-import dev.cdb.agent.edt.EdtRunner
+import androidx.compose.runtime.StateFlow
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.awt.EventQueue
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 private const val UI_THREAD_TIMEOUT = "The app's UI thread did not answer within 5000 ms"
-private const val SHORT_TIMEOUT_MS = 100L
-private const val TEST_WAIT_MS = 5_000L
+private const val CHANGE_COUNT = 3L
 
 class ComposeRecomposersTest {
-    private class ThreadRecordingRecomposerInfo : RecomposerInfo {
-        val readsOnUiThread = mutableListOf<Boolean>()
+    private class LockFreeRecomposerInfo(
+        recomposerState: Recomposer.State,
+    ) : RecomposerInfo {
+        override val state = StateFlow(recomposerState)
 
         override val hasPendingWork: Boolean
-            get() = recordRead(false)
+            get() = error("hasPendingWork takes the recomposer's locks")
 
-        override val changeCount: Long
-            get() = recordRead(0L)
-
-        private fun <T> recordRead(value: T): T {
-            readsOnUiThread += EventQueue.isDispatchThread()
-            return value
-        }
+        override val changeCount: Long = CHANGE_COUNT
     }
 
     private val loaderWithRecomposer = ComposeRecomposersTest::class.java.classLoader
-    private val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
 
     @AfterEach
     fun stopRunningRecomposers() {
@@ -41,7 +31,7 @@ class ComposeRecomposersTest {
 
     @Test
     fun `reports no compose yet until a compose window has been seen`() {
-        val read = ComposeRecomposers({ ComposeLoaderSearch.NotSeen }, edtRunner).read()
+        val read = ComposeRecomposers({ ComposeLoaderSearch.NotSeen }).read()
 
         assertEquals(RecomposerRead.NoComposeYet, read)
     }
@@ -50,14 +40,14 @@ class ComposeRecomposersTest {
     fun `reports unavailable when the compose classes found lack the recomposer`() {
         val loaderWithoutRecomposer = ClassLoader.getPlatformClassLoader()
 
-        val read = ComposeRecomposers({ ComposeLoaderSearch.Found(loaderWithoutRecomposer) }, edtRunner).read()
+        val read = ComposeRecomposers({ ComposeLoaderSearch.Found(loaderWithoutRecomposer) }).read()
 
         assertEquals(RecomposerRead.Unavailable, read)
     }
 
     @Test
     fun `reports the ui thread timeout when the search for a compose window times out`() {
-        val read = ComposeRecomposers({ ComposeLoaderSearch.UiThreadTimedOut(UI_THREAD_TIMEOUT) }, edtRunner).read()
+        val read = ComposeRecomposers({ ComposeLoaderSearch.UiThreadTimedOut(UI_THREAD_TIMEOUT) }).read()
 
         assertEquals(RecomposerRead.UiThreadTimedOut(UI_THREAD_TIMEOUT), read)
     }
@@ -66,7 +56,7 @@ class ComposeRecomposersTest {
     fun `searches again for a compose window after a timed-out search`() {
         val timedOut = ComposeLoaderSearch.UiThreadTimedOut(UI_THREAD_TIMEOUT)
         val searches = mutableListOf(timedOut, ComposeLoaderSearch.NotSeen)
-        val recomposers = ComposeRecomposers({ searches.removeAt(0) }, edtRunner)
+        val recomposers = ComposeRecomposers({ searches.removeAt(0) })
         recomposers.read()
 
         val read = recomposers.read()
@@ -75,25 +65,32 @@ class ComposeRecomposersTest {
     }
 
     @Test
-    fun `reads the recomposer on the ui thread`() {
-        val info = ThreadRecordingRecomposerInfo()
-        Recomposer.runningRecomposers.value = setOf(info)
+    fun `reads pending work from the recomposer's state without taking its locks`() {
+        Recomposer.runningRecomposers.value = setOf(LockFreeRecomposerInfo(Recomposer.State.PendingWork))
 
-        ComposeRecomposers({ ComposeLoaderSearch.Found(loaderWithRecomposer) }, edtRunner).read()
+        val read = readRunningRecomposers()
 
-        assertEquals(listOf(true, true), info.readsOnUiThread)
+        assertEquals(RecomposerRead.Read(RecomposerReading(CHANGE_COUNT, isIdle = false)), read)
     }
 
     @Test
-    fun `reports the ui thread timeout when the ui thread does not answer the read`() {
-        Recomposer.runningRecomposers.value = setOf(ThreadRecordingRecomposerInfo())
-        val runner = EdtRunner(SHORT_TIMEOUT_MS, System::nanoTime)
-        val releaseUiThread = CountDownLatch(1)
-        EventQueue.invokeLater { releaseUiThread.await(TEST_WAIT_MS, TimeUnit.MILLISECONDS) }
+    fun `reads a recomposer with no work as idle`() {
+        Recomposer.runningRecomposers.value = setOf(LockFreeRecomposerInfo(Recomposer.State.Idle))
 
-        val read = ComposeRecomposers({ ComposeLoaderSearch.Found(loaderWithRecomposer) }, runner).read()
-        releaseUiThread.countDown()
+        val read = readRunningRecomposers()
 
-        assertEquals(RecomposerRead.UiThreadTimedOut(runner.timeoutMessage), read)
+        assertEquals(RecomposerRead.Read(RecomposerReading(CHANGE_COUNT, isIdle = true)), read)
     }
+
+    @Test
+    fun `counts a recomposer that has work before it runs as busy`() {
+        Recomposer.runningRecomposers.value = setOf(LockFreeRecomposerInfo(Recomposer.State.InactivePendingWork))
+
+        val read = readRunningRecomposers()
+
+        assertEquals(RecomposerRead.Read(RecomposerReading(CHANGE_COUNT, isIdle = false)), read)
+    }
+
+    private fun readRunningRecomposers(): RecomposerRead =
+        ComposeRecomposers({ ComposeLoaderSearch.Found(loaderWithRecomposer) }).read()
 }

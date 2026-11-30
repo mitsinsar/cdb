@@ -1,12 +1,16 @@
 package androidx.compose.runtime
 
 internal class Recomposer private constructor() {
-    companion object {
-        val runningRecomposers = RunningRecomposers()
+    enum class State {
+        ShutDown,
+        ShuttingDown,
+        Inactive,
+        InactivePendingWork,
+        Idle,
+        PendingWork,
     }
-}
 
-internal class RunningRecomposers {
-    @Volatile
-    var value: Set<RecomposerInfo> = emptySet()
+    companion object {
+        val runningRecomposers = StateFlow<Set<RecomposerInfo>>(emptySet())
+    }
 }
