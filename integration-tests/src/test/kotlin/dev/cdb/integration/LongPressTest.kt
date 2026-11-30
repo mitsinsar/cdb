@@ -13,7 +13,6 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
-private const val LONG_PRESSES_ONE = "Long presses: 1"
 private const val COUNT_BEFORE_TAP = "Count: 0"
 private const val COUNT_AFTER_TAP = "Count: 1"
 private const val INCREMENT_BUTTON_NAME = "Increment"

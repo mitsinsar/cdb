@@ -1,0 +1,74 @@
+package dev.cdb.cli.gesture
+
+import dev.cdb.cli.ScrollText
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
+import dev.cdb.protocol.request.ScrollDirection
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+private val noLimits = ScrollLimits(steps = null, maxSteps = null, timeoutMs = null)
+private val noFlags = ScrollFlags(direction = null, container = null, until = null, window = null, limits = noLimits)
+private val laterRow = TapTarget.ByText("Row 40", TextMatch.EXACT, index = null)
+
+class ScrollFlagsTest {
+    @Test
+    fun `defaults to scrolling down three steps`() {
+        val choice = chooseScroll(noFlags, SCROLL_FLAGS)
+
+        val scroll = Command.Scroll(container = null, window = null, ScrollDirection.DOWN, SCROLL_DEFAULT_STEPS)
+        assertEquals(ScrollChoice.Steps(scroll), choice)
+    }
+
+    @Test
+    fun `scrolls until the element shows with the default limits when until is given`() {
+        val rows = TapTarget.ByTag("rows", index = null)
+
+        val choice = chooseScroll(noFlags.copy(container = rows, until = laterRow), SCROLL_FLAGS)
+
+        val scrollUntil =
+            Command.ScrollUntil(
+                laterRow,
+                rows,
+                window = null,
+                ScrollDirection.DOWN,
+                SCROLL_UNTIL_DEFAULT_MAX_STEPS,
+                SCROLL_UNTIL_DEFAULT_TIMEOUT_MS,
+            )
+        assertEquals(ScrollChoice.Until(scrollUntil), choice)
+    }
+
+    @Test
+    fun `refuses an index when until is given`() {
+        val indexedRow = laterRow.copy(index = 1)
+
+        val choice = chooseScroll(noFlags.copy(until = indexedRow), SCROLL_FLAGS)
+
+        assertEquals(ScrollChoice.Invalid(ScrollText.indexWithUntil(SCROLL_FLAGS.until)), choice)
+    }
+
+    @Test
+    fun `refuses steps when until is given`() {
+        val choice = chooseScroll(noFlags.copy(until = laterRow, limits = noLimits.copy(steps = 5)), SCROLL_FLAGS)
+
+        assertEquals(ScrollChoice.Invalid(ScrollText.stepsWithUntil(SCROLL_FLAGS.steps, SCROLL_FLAGS.until)), choice)
+    }
+
+    @Test
+    fun `refuses max steps when until is not given`() {
+        val choice = chooseScroll(noFlags.copy(limits = noLimits.copy(maxSteps = 20)), SCROLL_FLAGS)
+
+        assertEquals(ScrollChoice.Invalid(ScrollText.needsUntil(SCROLL_FLAGS.maxSteps, SCROLL_FLAGS.until)), choice)
+    }
+
+    @Test
+    fun `refuses a timeout when until is not given`() {
+        val choice = chooseScroll(noFlags.copy(limits = noLimits.copy(timeoutMs = 2_000L)), SCROLL_FLAGS)
+
+        assertEquals(ScrollChoice.Invalid(ScrollText.needsUntil(SCROLL_FLAGS.timeout, SCROLL_FLAGS.until)), choice)
+    }
+}

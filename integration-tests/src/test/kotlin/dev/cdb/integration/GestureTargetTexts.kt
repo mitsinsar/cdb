@@ -2,6 +2,7 @@ package dev.cdb.integration
 
 const val DOUBLE_CLICKS_ZERO = "Double-clicks: 0"
 const val LONG_PRESSES_ZERO = "Long presses: 0"
+const val LONG_PRESSES_ONE = "Long presses: 1"
 const val RIGHT_CLICK_TEXT = "Right-click me"
 const val FIRST_ROW_TEXT = "Row 1"
 const val FIRST_COLUMN_TEXT = "Column 1"

@@ -1,0 +1,39 @@
+package dev.cdb.cli.gesture
+
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+private val dropZone = TapTarget.ByText("Drop zone", TextMatch.EXACT, index = null)
+private val point = TapTarget.At(480.0, 300.0)
+
+class DragFlagsTest {
+    @Test
+    fun `chooses the point end when only a point is given`() {
+        val choice = chooseDragEnd(DragEndFlags(element = null, point = point), DRAG_END_FLAGS)
+
+        assertEquals(TapTargetChoice.Chosen(point), choice)
+    }
+
+    @Test
+    fun `chooses the element end when only an element is given`() {
+        val choice = chooseDragEnd(DragEndFlags(element = dropZone, point = null), DRAG_END_FLAGS)
+
+        assertEquals(TapTargetChoice.Chosen(dropZone), choice)
+    }
+
+    @Test
+    fun `refuses a drag when no end is given`() {
+        val choice = chooseDragEnd(DragEndFlags(element = null, point = null), DRAG_END_FLAGS)
+
+        assertEquals(TapTargetChoice.Invalid(TapTargetText.needsOneTarget(DRAG_END_FLAGS)), choice)
+    }
+
+    @Test
+    fun `refuses a drag when both an element and a point end are given`() {
+        val choice = chooseDragEnd(DragEndFlags(element = dropZone, point = point), DRAG_END_FLAGS)
+
+        assertEquals(TapTargetChoice.Invalid(TapTargetText.needsOneTarget(DRAG_END_FLAGS)), choice)
+    }
+}

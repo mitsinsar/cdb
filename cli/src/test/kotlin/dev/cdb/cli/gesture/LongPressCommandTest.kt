@@ -1,0 +1,57 @@
+package dev.cdb.cli.gesture
+
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.GestureText
+import dev.cdb.cli.dump.sampleNode
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
+import dev.cdb.protocol.request.LONG_PRESS_MAX_MS
+import dev.cdb.protocol.request.LONG_PRESS_MIN_MS
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.CommandResult
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class LongPressCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val photo = sampleNode(name = "Photo")
+    private val harness by lazy { GestureCommandHarness(home, ::LongPressCommand) }
+
+    @Test
+    fun `holds for the default time and prints the long-pressed node`() {
+        val run = harness.run(listOf("long-press", "Photo")) { answered(CommandResult.LongPressed(photo)) }
+
+        val target = TapTarget.ByText("Photo", TextMatch.EXACT, index = null)
+        assertEquals(listOf(Command.LongPress(target, window = null, LONG_PRESS_DEFAULT_MS)), run.sent)
+        assertEquals("Long-pressed push button \"Photo\" at 60.25,40\n", run.result.stdout)
+    }
+
+    @Test
+    fun `sends the hold that is given`() {
+        val run =
+            harness.run(listOf("long-press", "--tag", "photo", "--hold", "1500ms")) {
+                answered(CommandResult.LongPressed(photo))
+            }
+
+        assertEquals(listOf(Command.LongPress(TapTarget.ByTag("photo", index = null), null, 1_500L)), run.sent)
+    }
+
+    @Test
+    fun `refuses a hold below 600 ms`() {
+        val run =
+            harness.run(
+                listOf("long-press", "Photo", "--hold", "500ms"),
+            ) { answered(CommandResult.LongPressed(photo)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val message = GestureText.holdOutOfRange(LONG_PRESS_MIN_MS, LONG_PRESS_MAX_MS)
+        assertTrue(run.result.stderr.contains(message), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+}

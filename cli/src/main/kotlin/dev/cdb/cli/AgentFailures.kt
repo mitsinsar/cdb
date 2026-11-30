@@ -8,6 +8,7 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.NotFoundReason
 
 internal fun unreachableApp(
     app: PortFile,
@@ -44,6 +45,18 @@ private fun describeUnsupportedVersion(
 ): String = AgentErrorText.unsupportedVersion(labelOf(app), error.supported, ProtocolVersion.CURRENT)
 
 private fun describeNotFound(
+    app: PortFile,
+    command: Command,
+    error: AgentError.NotFound,
+): String {
+    if (error.reason == NotFoundReason.END_OF_SCROLL && command is Command.ScrollUntil) {
+        val miss = ScrollMiss(command.target, command.container, error.steps)
+        return MissText.endOfScroll(miss, labelOf(app), error.closest)
+    }
+    return describeMissing(app, command, error)
+}
+
+private fun describeMissing(
     app: PortFile,
     command: Command,
     error: AgentError.NotFound,

@@ -1,0 +1,58 @@
+package dev.cdb.cli.gesture
+
+import com.github.ajalt.clikt.core.Context
+import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.arguments.optional
+import com.github.ajalt.clikt.parameters.groups.provideDelegate
+import com.github.ajalt.clikt.parameters.options.validate
+import dev.cdb.cli.AppCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.GestureText
+import dev.cdb.cli.duration.durationOption
+import dev.cdb.cli.window.windowOption
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
+import dev.cdb.protocol.request.LONG_PRESS_MAX_MS
+import dev.cdb.protocol.request.LONG_PRESS_MIN_MS
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.CommandResultCodec
+
+private const val LONG_PRESS_NAME = "long-press"
+private const val LONG_PRESSED = "Long-pressed"
+
+internal class LongPressCommand(
+    private val runner: CommandRunner,
+) : AppCommand(name = LONG_PRESS_NAME) {
+    private val text by argument(help = GestureText.textHelp(LONG_PRESS_NAME)).optional()
+    private val targetOptions by TapTargetOptions(LONG_PRESS_NAME)
+    private val holdMs by durationOption(
+        "--hold",
+        GestureText.holdHelp(LONG_PRESS_DEFAULT_MS, LONG_PRESS_MIN_MS, LONG_PRESS_MAX_MS),
+        LONG_PRESS_DEFAULT_MS,
+    ).validate { millis ->
+        if (millis !in LONG_PRESS_MIN_MS..LONG_PRESS_MAX_MS) {
+            fail(GestureText.holdOutOfRange(LONG_PRESS_MIN_MS, LONG_PRESS_MAX_MS))
+        }
+    }
+    private val window by windowOption()
+
+    override fun help(context: Context): String = GestureText.LONG_PRESS_HELP
+
+    override fun helpEpilog(context: Context): String = GestureText.LONG_PRESS_EXAMPLE
+
+    override fun run() {
+        val target = tapTargetOrUsageError(targetOptions.choice(text))
+        val longPress = Command.LongPress(target, window, holdMs)
+        val answer = answerOrExit<CommandResult.LongPressed>(runner.runIfSupported(options.app, longPress))
+        echo(render(answer.result, target))
+    }
+
+    private fun render(
+        result: CommandResult.LongPressed,
+        target: TapTarget,
+    ): String {
+        if (options.json) return CommandResultCodec.encode(result)
+        return gestureText(LONG_PRESSED, result.node, target)
+    }
+}

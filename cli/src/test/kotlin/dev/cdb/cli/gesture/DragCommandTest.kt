@@ -1,0 +1,78 @@
+package dev.cdb.cli.gesture
+
+import dev.cdb.cli.DragText
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.dump.sampleNode
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
+import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
+import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.CommandResult
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class DragCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val card = sampleNode(name = "Card")
+    private val harness by lazy { GestureCommandHarness(home, ::DragCommand) }
+
+    @Test
+    fun `drags from an element to a point with the defaults and prints both ends`() {
+        val run =
+            harness.run(listOf("drag", "Card", "--to-at", "480,300")) {
+                answered(CommandResult.Dragged(card, to = null))
+            }
+
+        val from = TapTarget.ByText("Card", TextMatch.EXACT, index = null)
+        val expected =
+            Command.Drag(
+                from,
+                TapTarget.At(480.0, 300.0),
+                null,
+                DRAG_DEFAULT_STEPS,
+                DRAG_DEFAULT_DURATION_MS,
+            )
+        assertEquals(listOf(expected), run.sent)
+        assertEquals("Dragged push button \"Card\" at 60.25,40 to 480,300\n", run.result.stdout)
+    }
+
+    @Test
+    fun `sends the steps and duration that are given`() {
+        val arguments = listOf("drag", "--at", "120,300", "--to-tag", "done", "--steps", "20", "--duration", "500ms")
+
+        val run = harness.run(arguments) { answered(CommandResult.Dragged(from = null, to = card)) }
+
+        val to = TapTarget.ByTag("done", index = null)
+        assertEquals(listOf(Command.Drag(TapTarget.At(120.0, 300.0), to, null, 20, 500L)), run.sent)
+    }
+
+    @Test
+    fun `exits two when no end is given`() {
+        val run = harness.run(listOf("drag", "Card")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(
+            run.result.stderr.contains(TapTargetText.needsOneTarget(DRAG_END_FLAGS)),
+            "Stderr: ${run.result.stderr}",
+        )
+    }
+
+    @Test
+    fun `exits two when the duration is longer than the longest drag`() {
+        val run =
+            harness.run(
+                listOf("drag", "Card", "--to", "Done", "--duration", "31s"),
+            ) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val message = DragText.durationTooLong(DRAG_MAX_DURATION_MS)
+        assertTrue(run.result.stderr.contains(message), "Stderr: ${run.result.stderr}")
+    }
+}

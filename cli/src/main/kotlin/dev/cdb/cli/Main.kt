@@ -12,9 +12,12 @@ import dev.cdb.cli.discovery.CdbHome
 import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
 import dev.cdb.cli.gesture.DOUBLE_TAP_KIND
+import dev.cdb.cli.gesture.DragCommand
 import dev.cdb.cli.gesture.HOVER_KIND
+import dev.cdb.cli.gesture.LongPressCommand
 import dev.cdb.cli.gesture.PointerGestureCommand
 import dev.cdb.cli.gesture.RIGHT_CLICK_KIND
+import dev.cdb.cli.gesture.ScrollCommand
 import dev.cdb.cli.gesture.TAP_KIND
 import dev.cdb.cli.input.KeyCommand
 import dev.cdb.cli.input.TypeCommand
@@ -50,6 +53,9 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         PointerGestureCommand(CommandRunner(directory, ::sendOnce), DOUBLE_TAP_KIND),
         PointerGestureCommand(CommandRunner(directory, ::sendOnce), RIGHT_CLICK_KIND),
         PointerGestureCommand(CommandRunner(directory, ::sendOnce), HOVER_KIND),
+        LongPressCommand(CommandRunner(directory, ::sendOnce)),
+        ScrollCommand(CommandRunner(directory, ::sendOnce)),
+        DragCommand(CommandRunner(directory, ::sendOnce)),
         TypeCommand(CommandRunner(directory, ::sendOnce)),
         KeyCommand(CommandRunner(directory, ::sendOnce)),
         ScreenshotCommand(CommandRunner(directory, ::sendOnce)),

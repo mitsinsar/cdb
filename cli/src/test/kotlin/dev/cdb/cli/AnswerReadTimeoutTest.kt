@@ -1,0 +1,49 @@
+package dev.cdb.cli
+
+import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.ScrollDirection
+import dev.cdb.protocol.request.TapTarget
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+private val point = TapTarget.At(10.0, 20.0)
+private val rows = TapTarget.ByTag("rows", index = null)
+
+class AnswerReadTimeoutTest {
+    @Test
+    fun `waits the hold longer than a request for a long press`() {
+        val longPress = Command.LongPress(point, window = null, holdMs = 2_500L)
+
+        assertEquals(REQUEST_TIMEOUT_MS + 2_500L, readTimeoutOf(longPress))
+    }
+
+    @Test
+    fun `waits for every input step of a scroll`() {
+        val scroll = Command.Scroll(rows, window = null, ScrollDirection.DOWN, steps = 7)
+
+        assertEquals(inputReadTimeout(7), readTimeoutOf(scroll))
+    }
+
+    @Test
+    fun `waits the timeout and the answer margin for a scroll until`() {
+        val scrollUntil = Command.ScrollUntil(point, rows, null, ScrollDirection.UP, maxSteps = 20, timeoutMs = 4_000L)
+
+        assertEquals(4_000L + WAIT_ANSWER_MARGIN_MS, readTimeoutOf(scrollUntil))
+    }
+
+    @Test
+    fun `waits the duration longer than a request for a drag`() {
+        val drag = Command.Drag(point, rows, window = null, steps = 10, durationMs = 1_200L)
+
+        assertEquals(REQUEST_TIMEOUT_MS + 1_200L, readTimeoutOf(drag))
+    }
+
+    @Test
+    fun `waits one request for a double tap, a right click and a hover`() {
+        val commands =
+            listOf(Command.DoubleTap(point, null), Command.RightClick(point, null), Command.Hover(point, null))
+
+        assertEquals(List(commands.size) { REQUEST_TIMEOUT_MS }, commands.map(::readTimeoutOf))
+    }
+}

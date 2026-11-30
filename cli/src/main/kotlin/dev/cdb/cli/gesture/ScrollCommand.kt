@@ -1,0 +1,104 @@
+package dev.cdb.cli.gesture
+
+import com.github.ajalt.clikt.core.Context
+import com.github.ajalt.clikt.core.UsageError
+import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.arguments.optional
+import com.github.ajalt.clikt.parameters.groups.provideDelegate
+import com.github.ajalt.clikt.parameters.types.enum
+import dev.cdb.cli.AppCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ScrollText
+import dev.cdb.cli.duration.optionalDurationOption
+import dev.cdb.cli.input.InputTargetOptions
+import dev.cdb.cli.input.TargetFlags
+import dev.cdb.cli.input.targetOrUsageError
+import dev.cdb.cli.window.windowOption
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
+import dev.cdb.protocol.request.SCROLL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
+import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+import dev.cdb.protocol.request.ScrollDirection
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.CommandResultCodec
+
+private val IN_FLAGS =
+    TargetFlags(
+        SCROLL_FLAGS.container,
+        ScrollText.IN_OPTION_HELP,
+        ScrollText.IN_TAG_OPTION_HELP,
+        ScrollText.IN_INDEX_OPTION_HELP,
+    )
+private val UNTIL_FLAGS =
+    TargetFlags(
+        SCROLL_FLAGS.until,
+        ScrollText.UNTIL_OPTION_HELP,
+        ScrollText.UNTIL_TAG_OPTION_HELP,
+        ScrollText.UNTIL_INDEX_OPTION_HELP,
+    )
+
+internal class ScrollCommand(
+    private val runner: CommandRunner,
+) : AppCommand(name = "scroll") {
+    private val direction by argument(help = ScrollText.DIRECTION_HELP)
+        .enum<ScrollDirection> { direction -> scrollDirectionName(direction) }
+        .optional()
+    private val containerOptions by InputTargetOptions(IN_FLAGS)
+    private val steps by stepsOption(
+        SCROLL_FLAGS.steps,
+        ScrollText.stepsHelp(FEWEST_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
+        SCROLL_MAX_STEPS,
+    )
+    private val untilOptions by InputTargetOptions(UNTIL_FLAGS)
+    private val maxSteps by stepsOption(
+        SCROLL_FLAGS.maxSteps,
+        ScrollText.maxStepsHelp(FEWEST_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
+        SCROLL_UNTIL_MAX_STEPS,
+    )
+    private val timeoutMs by optionalDurationOption(
+        SCROLL_FLAGS.timeout,
+        ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS),
+    )
+    private val window by windowOption()
+
+    override fun help(context: Context): String = ScrollText.HELP
+
+    override fun helpEpilog(context: Context): String = ScrollText.EXAMPLE
+
+    override fun run() {
+        when (val choice = chooseScroll(requestedFlags(), SCROLL_FLAGS)) {
+            is ScrollChoice.Steps -> scrollSteps(choice.scroll)
+            is ScrollChoice.Until -> scrollUntil(choice.scrollUntil)
+            is ScrollChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
+        }
+    }
+
+    private fun scrollSteps(scroll: Command.Scroll) {
+        val answer = answerOrExit<CommandResult.Scrolled>(runner.runIfSupported(options.app, scroll))
+        echo(render(answer.result) { scrolledText(answer.result, scroll.direction) })
+    }
+
+    private fun scrollUntil(scrollUntil: Command.ScrollUntil) {
+        val answer = answerOrExit<CommandResult.ScrolledTo>(runner.runIfSupported(options.app, scrollUntil))
+        echo(render(answer.result) { scrolledToText(answer.result) })
+    }
+
+    private fun render(
+        result: CommandResult,
+        text: () -> String,
+    ): String {
+        if (options.json) return CommandResultCodec.encode(result)
+        return text()
+    }
+
+    private fun requestedFlags(): ScrollFlags =
+        ScrollFlags(
+            direction = direction,
+            container = targetOrUsageError(containerOptions.choice()),
+            until = targetOrUsageError(untilOptions.choice()),
+            window = window,
+            limits = ScrollLimits(steps, maxSteps, timeoutMs),
+        )
+}

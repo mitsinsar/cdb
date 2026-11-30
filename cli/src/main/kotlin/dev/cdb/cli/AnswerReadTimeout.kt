@@ -10,8 +10,8 @@ import dev.cdb.protocol.request.TapTarget
 // Compose's class loader, then reading the windows), so the answer may arrive up to 10 s after the wait's timeout.
 internal const val WAIT_ANSWER_MARGIN_MS = 15_000L
 
-// Each input step sends its keys on the UI thread, then waits at most LONGEST_STEP_SETTLE_MS for the app to settle.
-// Sending one step's keys takes milliseconds; this margin covers a busy UI thread.
+// Each input step sends its keys or wheel event on the UI thread, then waits at most LONGEST_STEP_SETTLE_MS for the app
+// to settle. Sending one step's events takes milliseconds; this margin covers a busy UI thread.
 private const val INPUT_STEP_SENDING_MS = 100L
 private const val CLEARING_STEPS = 2
 private const val TARGET_CLICK_STEPS = 1
@@ -19,18 +19,25 @@ private const val NO_STEPS = 0
 
 internal fun readTimeoutOf(command: Command): Long =
     when (command) {
-        is Command.Wait -> waitReadTimeout(command)
+        is Command.Wait -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
         is Command.Type -> inputReadTimeout(typingStepCount(command))
         is Command.Key -> inputReadTimeout(command.keys.size + targetClickSteps(command.target))
+        is Command.LongPress -> cappedSum(REQUEST_TIMEOUT_MS, command.holdMs)
+        is Command.Scroll -> inputReadTimeout(command.steps)
+        is Command.ScrollUntil -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
+        is Command.Drag -> cappedSum(REQUEST_TIMEOUT_MS, command.durationMs)
         else -> REQUEST_TIMEOUT_MS
     }
 
-private fun waitReadTimeout(wait: Command.Wait): Long {
-    if (wait.timeoutMs > Long.MAX_VALUE - WAIT_ANSWER_MARGIN_MS) return Long.MAX_VALUE
-    return wait.timeoutMs + WAIT_ANSWER_MARGIN_MS
+private fun cappedSum(
+    millis: Long,
+    extraMillis: Long,
+): Long {
+    if (millis > Long.MAX_VALUE - extraMillis) return Long.MAX_VALUE
+    return millis + extraMillis
 }
 
-private fun inputReadTimeout(stepCount: Int): Long =
+internal fun inputReadTimeout(stepCount: Int): Long =
     REQUEST_TIMEOUT_MS + stepCount * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
 
 private fun typingStepCount(type: Command.Type): Int {

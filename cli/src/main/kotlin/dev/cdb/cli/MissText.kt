@@ -1,8 +1,15 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.text.quoted
+import dev.cdb.cli.text.targetText
+import dev.cdb.cli.text.textSelector
 import dev.cdb.protocol.request.TapTarget
-import dev.cdb.protocol.request.TextMatch
+
+internal data class ScrollMiss(
+    val target: TapTarget,
+    val container: TapTarget?,
+    val steps: Int?,
+)
 
 internal object MissText {
     fun noWindowTitled(
@@ -36,6 +43,14 @@ internal object MissText {
         closest: List<String>,
     ): String = "No element tagged ${quoted(tag)} in $appLabel.${closestSuffix(closest)}"
 
+    fun endOfScroll(
+        miss: ScrollMiss,
+        appLabel: String,
+        closest: List<String>,
+    ): String =
+        "Scrolled to the end of ${scrolledText(miss)} without finding ${targetText(miss.target)} in $appLabel." +
+            closestSuffix(closest)
+
     fun severalElementsMatch(
         appLabel: String,
         matchSummaries: List<String>,
@@ -45,11 +60,11 @@ internal object MissText {
     }
 }
 
-private fun textSelector(target: TapTarget.ByText): String =
-    when (target.match) {
-        TextMatch.EXACT -> quoted(target.text)
-        TextMatch.CONTAINS -> "containing ${quoted(target.text)}"
-    }
+private fun scrolledText(miss: ScrollMiss): String {
+    val containerText = miss.container?.let { container -> "the element with ${targetText(container)}" } ?: "the window"
+    val steps = miss.steps ?: return containerText
+    return "$containerText in ${GestureText.steps(steps)}"
+}
 
 private fun indexedLines(summaries: List<String>): List<String> {
     val indexWidth = summaries.lastIndex.toString().length

@@ -1,0 +1,93 @@
+package dev.cdb.cli.gesture
+
+import dev.cdb.cli.ExitCode
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
+import dev.cdb.protocol.request.ScrollDirection
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.NotFoundReason
+import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.UiNode
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+private val rowsList =
+    UiNode("list", null, null, emptySet(), null, Bounds(0.0, 0.0, 200.0, 300.0), "rows", 0, emptyList())
+private val laterRow =
+    UiNode("text", "Row 40", null, emptySet(), null, Bounds(0.0, 100.0, 200.0, 20.0), null, 0, emptyList())
+
+class ScrollCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val harness by lazy { GestureCommandHarness(home, ::ScrollCommand) }
+
+    @Test
+    fun `scrolls inside the named container and prints it with the steps`() {
+        val run =
+            harness.run(listOf("scroll", "up", "--in-tag", "rows", "--steps", "5")) {
+                answered(CommandResult.Scrolled(rowsList, steps = 5))
+            }
+
+        val rows = TapTarget.ByTag("rows", index = null)
+        assertEquals(listOf(Command.Scroll(rows, window = null, ScrollDirection.UP, steps = 5)), run.sent)
+        assertEquals("Scrolled up 5 steps in list \"rows\"\n", run.result.stdout)
+    }
+
+    @Test
+    fun `prints the steps alone when the window scrolled`() {
+        val run = harness.run(listOf("scroll")) { answered(CommandResult.Scrolled(container = null, steps = 3)) }
+
+        assertEquals("Scrolled down 3 steps\n", run.result.stdout)
+    }
+
+    @Test
+    fun `scrolls until the element shows and prints it`() {
+        val run =
+            harness.run(listOf("scroll", "--until", "Row 40", "--in-tag", "rows", "--timeout", "4s")) {
+                answered(CommandResult.ScrolledTo(laterRow, steps = 12))
+            }
+
+        val target = TapTarget.ByText("Row 40", TextMatch.EXACT, index = null)
+        val rows = TapTarget.ByTag("rows", index = null)
+        val expected =
+            Command.ScrollUntil(
+                target,
+                rows,
+                null,
+                ScrollDirection.DOWN,
+                SCROLL_UNTIL_DEFAULT_MAX_STEPS,
+                4_000L,
+            )
+        assertEquals(listOf(expected), run.sent)
+        assertEquals("Scrolled to text \"Row 40\" in 12 steps\n", run.result.stdout)
+    }
+
+    @Test
+    fun `exits one with the closest matches at the end of the list`() {
+        val endOfScroll = AgentError.NotFound(listOf("Row 19"), MissingSubject.ELEMENT, NotFoundReason.END_OF_SCROLL, 9)
+
+        val run = harness.run(listOf("scroll", "--until", "Row 99")) { failed(endOfScroll) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val expected =
+            "Scrolled to the end of the window in 9 steps without finding text \"Row 99\" in Notes (pid 101). " +
+                "Closest: \"Row 19\"\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    @Test
+    fun `exits two when an index is given with until`() {
+        val run = harness.run(listOf("scroll", "--until", "Row", "--index", "1")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--index"), "Stderr: ${run.result.stderr}")
+    }
+}

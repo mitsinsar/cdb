@@ -20,7 +20,7 @@ internal class TapTargetOptions(
         help = SelectorText.CONTAINS_OPTION_HELP,
     ).flag()
     private val tag by option(TAP_FLAGS.selector.tag, help = GestureText.tagHelp(verb))
-    private val point by tapPointOption(GestureText.atHelp(verb))
+    private val point by tapPointOption(TAP_FLAGS.at, GestureText.atHelp(verb))
     private val index by option(TAP_FLAGS.selector.index, help = SelectorText.INDEX_OPTION_HELP)
         .int()
         .restrictTo(min = 0)

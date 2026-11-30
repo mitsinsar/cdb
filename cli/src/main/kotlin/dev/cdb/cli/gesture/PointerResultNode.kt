@@ -9,5 +9,6 @@ internal fun pointerResultNode(result: CommandResult): UiNode? =
         is CommandResult.DoubleTapped -> result.node
         is CommandResult.RightClicked -> result.node
         is CommandResult.Hovered -> result.node
+        is CommandResult.LongPressed -> result.node
         else -> null
     }

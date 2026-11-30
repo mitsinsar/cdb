@@ -17,7 +17,7 @@ internal class InputTargetOptions(
     private val text by option(flags.names.text, help = flags.textHelp)
     private val isSubstringMatch by option(flags.names.contains, help = SelectorText.CONTAINS_OPTION_HELP).flag()
     private val tag by option(flags.names.tag, help = flags.tagHelp)
-    private val index by option(flags.names.index, help = SelectorText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
+    private val index by option(flags.names.index, help = flags.indexHelp).int().restrictTo(min = 0)
 
     fun choice(): InputTargetChoice =
         chooseInputTarget(ElementSelector(text, isSubstringMatch, tag, index), flags.names)
