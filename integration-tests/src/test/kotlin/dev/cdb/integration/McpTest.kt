@@ -19,7 +19,6 @@ import javax.imageio.ImageIO
 private const val TOOL_COUNT = 20
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
-private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 
 class McpTest {
     @ParameterizedTest

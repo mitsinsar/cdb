@@ -27,7 +27,6 @@ private const val CLI_MAIN_CLASS = "dev.cdb.cli.MainKt"
 private const val CDB_OUTPUT_FILE = "cdb.out"
 private const val LAUNCHED_LINE_START = "Launched "
 private const val CDB_EXIT_TIMEOUT_MS = 30_000L
-private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 private const val NEVER_SHOWN_UI_PROPERTY = "-Dcdb.sample.uiDelayMs=60000"
 private const val BACKGROUND_JVM_SCRIPT = """
 "${'$'}1" ${'$'}5 $NEVER_SHOWN_UI_PROPERTY -cp "${'$'}2" $SAMPLE_MAIN_CLASS &
