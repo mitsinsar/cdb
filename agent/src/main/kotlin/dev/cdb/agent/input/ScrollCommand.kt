@@ -24,8 +24,9 @@ internal class ScrollCommand(
         if (scroll.steps !in SCROLL_MIN_STEPS..SCROLL_MAX_STEPS) {
             return Outcome.Failure(AgentError.BadRequest(stepsOutOfRangeMessage(scroll.steps)))
         }
-        return pointAtContainer(scroll).toOutcome(edtTargetPointer.timeoutMessage) { point ->
-            answerAfterScroll(point, scroll, client)
+        val timeoutMessage = edtTargetPointer.timeoutMessage
+        return pointAtContainer(scroll).toOutcome(timeoutMessage) { point ->
+            answerAfterPointing(point, timeoutMessage) { pointed -> answerAfterScroll(pointed, scroll, client) }
         }
     }
 
@@ -36,15 +37,10 @@ internal class ScrollCommand(
     }
 
     private fun answerAfterScroll(
-        point: TargetPoint,
+        point: TargetPoint.Pointed,
         scroll: Command.Scroll,
         client: ClientLink,
     ): Outcome {
-        if (point !is TargetPoint.Pointed) {
-            return answerForPoint(point, edtTargetPointer.timeoutMessage) { node ->
-                CommandResult.Scrolled(node, scroll.steps)
-            }
-        }
         val result = wheelSteps.scroll(point.pointer, WheelScroll(scroll.direction, scroll.steps), client)
         return when (result) {
             is WheelResult.Scrolled -> Outcome.Success(CommandResult.Scrolled(point.node, result.steps))
