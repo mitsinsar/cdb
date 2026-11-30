@@ -54,8 +54,8 @@ internal class DragCommand(
         drag: Command.Drag,
         client: ClientLink,
     ): Outcome {
-        val path = dragPath(pair.pressed.location, pair.endLocation, drag.steps)
-        return when (dragSteps.dragThenRelease(pair.pressed, DragMotion(path, drag.durationMs), client)) {
+        val motion = DragMotion(pair.endLocation, drag.steps, drag.durationMs)
+        return when (dragSteps.dragThenRelease(pair.pressed, motion, client)) {
             DragResult.Dropped -> Outcome.Success(CommandResult.Dragged(pair.from, pair.to))
             DragResult.ClientLeft -> Outcome.Failure(AgentError.Timeout(DRAG_CANCELLED_MESSAGE))
         }

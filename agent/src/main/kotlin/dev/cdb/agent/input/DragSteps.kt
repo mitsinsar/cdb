@@ -5,7 +5,8 @@ import java.awt.event.MouseEvent
 import java.awt.Point as AwtPoint
 
 internal data class DragMotion(
-    val path: List<AwtPoint>,
+    val end: AwtPoint,
+    val steps: Int,
     val durationMs: Long,
 )
 
@@ -37,8 +38,9 @@ internal class DragSteps(
         motion: DragMotion,
         client: ClientLink,
     ): DragResult {
-        val stepDelayMs = motion.durationMs / motion.path.size
-        for (point in motion.path) {
+        val path = dragPath(stroke.pointer.location, motion.end, motion.steps)
+        val stepDelayMs = motion.durationMs / path.size
+        for (point in path) {
             val sleep = sleepWhileConnected(stepDelayMs, client, sleepMillis)
             if (sleep == ConnectedSleep.ClientLeft) return DragResult.ClientLeft
             stroke.reached = stroke.pointer.copy(location = point)

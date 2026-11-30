@@ -26,7 +26,7 @@ class DragStepsTest {
     private val events = PointerEvents({ queue }, { FIXED_TIME_MILLIS })
     private val pointer = PointerTarget(object : Component() {}, AwtPoint(0, 0))
     private val path = listOf(AwtPoint(10, 0), AwtPoint(20, 0), AwtPoint(30, 0))
-    private val motion = DragMotion(path, DURATION_MS)
+    private val motion = DragMotion(path.last(), path.size, DURATION_MS)
     private val stayingClient = ClientLink { false }
 
     @Test
