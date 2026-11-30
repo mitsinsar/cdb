@@ -1,5 +1,7 @@
 package dev.cdb.agent.tree
 
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WindowSelector
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -9,14 +11,14 @@ class ClosestMatchesTest {
     fun `ranks closest names by edit distance`() {
         val windows = listOf(windowOf(namedNode("Increment"), namedNode("Settings"), namedNode("Search")))
 
-        val closest = closestMatches(windows, "Setings")
+        val closest = closestIn(windows, textTarget("Setings"))
 
         assertEquals("Settings", closest.first())
     }
 
     @Test
     fun `returns no closest matches for an empty tree`() {
-        val closest = closestMatches(emptyList(), "Setings")
+        val closest = closestIn(emptyList(), textTarget("Setings"))
 
         assertEquals(emptyList<String>(), closest)
     }
@@ -46,9 +48,25 @@ class ClosestMatchesTest {
     fun `leaves out nodes without a name`() {
         val windows = listOf(windowOf(namedNode(null), namedNode("Increment")))
 
-        val closest = closestMatches(windows, "Incremnt")
+        val closest = closestIn(windows, textTarget("Incremnt"))
 
         assertEquals(listOf("Increment"), closest)
+    }
+
+    @Test
+    fun `ranks test tags against a tag selector`() {
+        val windows = listOf(windowOf(namedNode("Increment").copy(testTag = "increment"), namedNode("logo")))
+
+        val closest = closestIn(windows, TapTarget.ByTag("incremnt", index = null))
+
+        assertEquals(listOf("increment"), closest)
+    }
+
+    @Test
+    fun `ranks texts seen earlier against a text selector`() {
+        val closest = closestTo(setOf("Row 49", "Row 50", "Settings"), textTarget("Row 51"))
+
+        assertEquals(listOf("Row 50", "Row 49", "Settings"), closest)
     }
 
     @Test
@@ -77,4 +95,6 @@ class ClosestMatchesTest {
 
         assertEquals(titles, closest)
     }
+
+    private fun textTarget(text: String) = TapTarget.ByText(text, TextMatch.EXACT, index = null)
 }

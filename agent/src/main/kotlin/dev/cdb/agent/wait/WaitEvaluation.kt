@@ -1,5 +1,6 @@
 package dev.cdb.agent.wait
 
+import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.maskPasswords
 import dev.cdb.protocol.request.TapTarget
@@ -47,7 +48,7 @@ private fun evaluateAppears(
 ): WaitEvaluation {
     if (target is TapTarget.At) return needsElement()
     val node = pickMatch(findMatches(snapshot.windows, target), target)
-    if (node == null) return WaitEvaluation.NotYet(closestTo(snapshot, target))
+    if (node == null) return WaitEvaluation.NotYet(closestIn(snapshot.windows, target))
     return WaitEvaluation.Met(WaitOutcome.Found(maskPasswords(node)))
 }
 

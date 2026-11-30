@@ -6,16 +6,10 @@ import dev.cdb.protocol.tree.WindowTree
 
 internal const val CLOSEST_LIMIT = 3
 
-internal fun closestMatches(
+internal fun closestIn(
     windows: List<WindowTree>,
-    text: String,
-    limit: Int = CLOSEST_LIMIT,
-): List<String> = rankClosest(allNodes(windows).mapNotNull { node -> node.name }, text, limit)
-
-internal fun closestTags(
-    windows: List<WindowTree>,
-    tag: String,
-): List<String> = rankClosest(allNodes(windows).mapNotNull { node -> node.testTag }, tag, CLOSEST_LIMIT)
+    target: TapTarget,
+): List<String> = closestTo(candidateTextsOf(windows, target), target)
 
 internal fun closestWindowTitles(
     showingTitles: List<String>,

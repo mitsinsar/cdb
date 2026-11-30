@@ -5,7 +5,7 @@ import dev.cdb.agent.tree.NodeChoice
 import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.candidateTextsOf
 import dev.cdb.agent.tree.chooseNode
-import dev.cdb.agent.tree.closestTo
+import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.closestWindowTitles
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.protocol.request.Command
@@ -70,7 +70,7 @@ private fun scrolledMissing(
 ): AgentError {
     if (!windowRead.isComplete) return AgentError.Timeout(PARTIAL_TREE_MESSAGE)
     if (container == null) return AgentError.NotFound(emptyList(), MissingSubject.WINDOW)
-    val closest = closestTo(candidateTextsOf(windowRead.windows, container), container)
+    val closest = closestIn(windowRead.windows, container)
     return AgentError.NotFound(closest, MissingSubject.ELEMENT)
 }
 

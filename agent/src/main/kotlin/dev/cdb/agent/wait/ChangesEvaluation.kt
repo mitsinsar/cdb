@@ -2,6 +2,7 @@ package dev.cdb.agent.wait
 
 import dev.cdb.agent.tree.NodeChoice
 import dev.cdb.agent.tree.chooseNode
+import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.maskPasswords
 import dev.cdb.protocol.request.TapTarget
@@ -17,7 +18,7 @@ internal fun evaluateChanges(
     if (target is TapTarget.At) return needsElement()
     val choice = chooseNode(findMatches(snapshot.windows, target), indexOf(target))
     if (baseline == null) return startWatching(choice, snapshot, target)
-    if (choice !is NodeChoice.Chosen) return WaitEvaluation.NotYet(closestTo(snapshot, target))
+    if (choice !is NodeChoice.Chosen) return WaitEvaluation.NotYet(closestIn(snapshot.windows, target))
     if (changeSnapshotOf(choice.node) == baseline) return WaitEvaluation.NotYet(emptyList())
     return WaitEvaluation.Met(WaitOutcome.Changed(maskPasswords(choice.node)))
 }
@@ -38,8 +39,8 @@ private fun missingAtStart(
     snapshot: WaitSnapshot,
     target: TapTarget,
 ): WaitEvaluation {
-    if (!snapshot.isComplete) return WaitEvaluation.NotYet(closestTo(snapshot, target))
-    return WaitEvaluation.Error(AgentError.NotFound(closestTo(snapshot, target), MissingSubject.ELEMENT))
+    if (!snapshot.isComplete) return WaitEvaluation.NotYet(closestIn(snapshot.windows, target))
+    return WaitEvaluation.Error(AgentError.NotFound(closestIn(snapshot.windows, target), MissingSubject.ELEMENT))
 }
 
 private fun outOfRangeMessage(choice: NodeChoice.IndexOutOfRange): String =

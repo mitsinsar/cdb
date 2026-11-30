@@ -4,8 +4,7 @@ import dev.cdb.agent.tree.NodeChoice
 import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.chooseNode
-import dev.cdb.agent.tree.closestMatches
-import dev.cdb.agent.tree.closestTags
+import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.closestWindowTitles
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.findShowingWindow
@@ -61,13 +60,13 @@ internal class PointerPlanner(
 
             is TapTarget.ByText -> {
                 planChosen(chooseNode(findMatches(windows, target), target.index)) {
-                    missingElement(windowRead) { closestMatches(windows, target.text) }
+                    missingElement(windowRead) { closestIn(windows, target) }
                 }
             }
 
             is TapTarget.ByTag -> {
                 planChosen(chooseNode(findMatches(windows, target), target.index)) {
-                    missingElement(windowRead) { closestTags(windows, target.tag) }
+                    missingElement(windowRead) { closestIn(windows, target) }
                 }
             }
         }
