@@ -36,7 +36,7 @@ import dev.cdb.protocol.response.CommandResultCodec
 private val IN_FLAGS =
     TargetFlags(
         SCROLL_FLAGS.container,
-        ScrollText.IN_OPTION_HELP,
+        ScrollText.inHelp(SCROLL_FLAGS.container.contains),
         ScrollText.IN_TAG_OPTION_HELP,
         ScrollText.IN_INDEX_OPTION_HELP,
     )
@@ -53,7 +53,7 @@ internal class ScrollCommand(
         ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
         SCROLL_MIN_STEPS..SCROLL_MAX_STEPS,
     )
-    private val untilText by option(SCROLL_FLAGS.until.text, help = ScrollText.UNTIL_OPTION_HELP)
+    private val untilText by option(SCROLL_FLAGS.until.text, help = ScrollText.untilHelp(SCROLL_FLAGS.until.contains))
     private val isUntilSubstringMatch by option(
         SCROLL_FLAGS.until.contains,
         help = SelectorText.CONTAINS_OPTION_HELP,
@@ -61,12 +61,16 @@ internal class ScrollCommand(
     private val untilTag by option(SCROLL_FLAGS.until.tag, help = ScrollText.UNTIL_TAG_OPTION_HELP)
     private val maxSteps by stepsOption(
         SCROLL_FLAGS.maxSteps,
-        ScrollText.maxStepsHelp(SCROLL_UNTIL_MIN_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
+        ScrollText.maxStepsHelp(
+            SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS,
+            SCROLL_UNTIL_DEFAULT_MAX_STEPS,
+            SCROLL_FLAGS.until.text,
+        ),
         SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS,
     )
     private val timeoutMs by optionalDurationOption(
         SCROLL_FLAGS.timeout,
-        ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, DurationText.CLI_FORMAT),
+        ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, DurationText.CLI_FORMAT, SCROLL_FLAGS.until.text),
     )
     private val window by windowOption()
 

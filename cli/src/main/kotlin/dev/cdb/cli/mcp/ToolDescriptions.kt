@@ -12,6 +12,7 @@ import dev.cdb.cli.WaitText
 import dev.cdb.cli.gesture.DOUBLE_TAP_KIND
 import dev.cdb.cli.gesture.HOVER_KIND
 import dev.cdb.cli.gesture.RIGHT_CLICK_KIND
+import dev.cdb.cli.gesture.TAP_KIND
 import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launch.LaunchText
@@ -89,7 +90,7 @@ private fun dumpParameters(): Map<String, String> =
 private fun tapParameters(): Map<String, String> =
     appParameters + selectorParameters +
         mapOf(
-            ParameterName.TEXT to TapText.TEXT_HELP,
+            ParameterName.TEXT to GestureText.textHelp(TAP_KIND.name, ParameterName.CONTAINS),
             ParameterName.TAG to TapText.TAG_OPTION_HELP,
             ParameterName.AT to McpToolText.AT_HELP,
         )

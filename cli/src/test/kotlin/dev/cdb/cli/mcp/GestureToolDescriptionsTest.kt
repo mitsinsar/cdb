@@ -1,0 +1,63 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.mcp.tools.cdb.ParameterName
+import dev.cdb.mcp.tools.cdb.ToolName
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class GestureToolDescriptionsTest {
+    @Test
+    fun `names the contains parameter when describing the text of a tap`() {
+        val description = describeTool(ToolName.TAP).parameters.getValue(ParameterName.TEXT)
+
+        assertEquals("Text of the element to tap: an exact match on its name, unless contains is given.", description)
+    }
+
+    @Test
+    fun `names the contains parameter when describing the text of a gesture`() {
+        val description = describeTool(ToolName.HOVER).parameters.getValue(ParameterName.TEXT)
+
+        assertEquals("Text of the element to hover: an exact match on its name, unless contains is given.", description)
+    }
+
+    @Test
+    fun `names the in contains parameter when describing the container of a scroll`() {
+        val description = describeTool(ToolName.SCROLL).parameters.getValue(ParameterName.IN)
+
+        val expected =
+            "Text of the element to scroll inside: an exact match on its name, unless inContains is given. " +
+                "The window by default."
+        assertEquals(expected, description)
+    }
+
+    @Test
+    fun `names the contains parameter when describing the element a scroll waits for`() {
+        val description = describeTool(ToolName.SCROLL).parameters.getValue(ParameterName.UNTIL)
+
+        val expected =
+            "Scroll until the element with this text shows: an exact match on its name, unless contains is given."
+        assertEquals(expected, description)
+    }
+
+    @Test
+    fun `names the until parameter when describing the most steps of a scroll`() {
+        val description = describeTool(ToolName.SCROLL).parameters.getValue(ParameterName.MAX_STEPS)
+
+        assertEquals("Most wheel steps to take with until, from 1 to 500. Default: 50.", description)
+    }
+
+    @Test
+    fun `names the until parameter when describing the timeout of a scroll`() {
+        val description = describeTool(ToolName.SCROLL).parameters.getValue(ParameterName.TIMEOUT_MS)
+
+        assertEquals("Give up until after this long, in milliseconds. Default: 10s.", description)
+    }
+
+    @Test
+    fun `names the to contains parameter when describing the end of a drag`() {
+        val description = describeTool(ToolName.DRAG).parameters.getValue(ParameterName.TO)
+
+        val expected = "Text of the element to drag to: an exact match on its name, unless toContains is given."
+        assertEquals(expected, description)
+    }
+}

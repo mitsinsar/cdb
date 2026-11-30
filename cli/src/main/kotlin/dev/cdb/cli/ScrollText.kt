@@ -6,14 +6,16 @@ internal object ScrollText {
     const val HELP = "Scroll the window, or an element in it, by wheel steps, or until an element shows."
     const val EXAMPLE = "Example: cdb scroll --until \"Item 80\" --in-tag results"
     const val DIRECTION_HELP = "Which way to scroll: up, down, left or right. Default: down."
-    const val IN_OPTION_HELP =
-        "Text of the element to scroll inside: an exact match on its name, unless --in-contains is given. " +
-            "The window by default."
     const val IN_TAG_OPTION_HELP = "Test tag of the element to scroll inside."
     const val IN_INDEX_OPTION_HELP = "Which match to scroll inside when several match, counting from 0."
-    const val UNTIL_OPTION_HELP =
-        "Scroll until the element with this text shows: an exact match on its name, unless --contains is given."
     const val UNTIL_TAG_OPTION_HELP = "Scroll until the element with this test tag shows."
+
+    fun inHelp(containsName: String): String =
+        "Text of the element to scroll inside: an exact match on its name, unless $containsName is given. " +
+            "The window by default."
+
+    fun untilHelp(containsName: String): String =
+        "Scroll until the element with this text shows: an exact match on its name, unless $containsName is given."
 
     fun stepsHelp(
         fewestSteps: Int,
@@ -22,15 +24,17 @@ internal object ScrollText {
     ): String = "How many wheel steps to scroll, from $fewestSteps to $mostSteps. Default: $defaultSteps."
 
     fun maxStepsHelp(
-        fewestSteps: Int,
-        mostSteps: Int,
+        steps: IntRange,
         defaultSteps: Int,
-    ): String = "Most wheel steps to take with --until, from $fewestSteps to $mostSteps. Default: $defaultSteps."
+        untilName: String,
+    ): String =
+        "Most wheel steps to take with $untilName, from ${steps.first} to ${steps.last}. Default: $defaultSteps."
 
     fun timeoutHelp(
         defaultMillis: Long,
         format: String,
-    ): String = "Give up --until after this long, $format. Default: ${DurationText.of(defaultMillis)}."
+        untilName: String,
+    ): String = "Give up $untilName after this long, $format. Default: ${DurationText.of(defaultMillis)}."
 
     fun stepsWithUntil(
         stepsFlag: String,

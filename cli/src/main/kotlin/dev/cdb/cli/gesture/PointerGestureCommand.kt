@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.GestureText
+import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.cli.unexpectedResult
 import dev.cdb.cli.window.windowOption
@@ -18,7 +19,7 @@ internal class PointerGestureCommand(
     private val runner: CommandRunner,
     private val kind: PointerGestureKind,
 ) : AppCommand(name = kind.name) {
-    private val text by argument(help = GestureText.textHelp(kind.name)).optional()
+    private val text by argument(help = GestureText.textHelp(kind.name, CONTAINS_FLAG)).optional()
     private val targetOptions by TapTargetOptions(kind.name)
     private val window by windowOption()
 

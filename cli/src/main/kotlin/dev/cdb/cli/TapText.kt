@@ -3,7 +3,6 @@ package dev.cdb.cli
 internal object TapText {
     const val HELP = "Tap an element by its text, its test tag or window coordinates."
     const val EXAMPLE = "Example: cdb tap \"Settings\""
-    val TEXT_HELP = GestureText.textHelp("tap")
     val TAG_OPTION_HELP = GestureText.tagHelp("tap")
     val AT_MEANING = GestureText.atMeaning("tap")
 

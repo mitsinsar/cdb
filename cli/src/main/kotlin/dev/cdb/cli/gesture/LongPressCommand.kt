@@ -10,6 +10,7 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.duration.durationOption
+import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
@@ -25,7 +26,7 @@ internal val LONG_PRESSED = GestureVerb("Long-pressed", "Long-pressed at")
 internal class LongPressCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = LONG_PRESS_NAME) {
-    private val text by argument(help = GestureText.textHelp(LONG_PRESS_NAME)).optional()
+    private val text by argument(help = GestureText.textHelp(LONG_PRESS_NAME, CONTAINS_FLAG)).optional()
     private val targetOptions by TapTargetOptions(LONG_PRESS_NAME)
     private val holdMs by durationOption(
         "--hold",

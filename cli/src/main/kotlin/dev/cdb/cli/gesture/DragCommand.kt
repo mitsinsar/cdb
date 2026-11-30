@@ -15,6 +15,7 @@ import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.input.InputTargetOptions
 import dev.cdb.cli.input.TargetFlags
 import dev.cdb.cli.input.targetOrUsageError
+import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
@@ -31,7 +32,7 @@ internal const val DRAG_TO_VERB = "drag to"
 private val TO_FLAGS =
     TargetFlags(
         DRAG_END_FLAGS.selector,
-        DragText.TO_OPTION_HELP,
+        DragText.toHelp(DRAG_END_FLAGS.selector.contains),
         DragText.TO_TAG_OPTION_HELP,
         DragText.TO_INDEX_OPTION_HELP,
     )
@@ -39,7 +40,7 @@ private val TO_FLAGS =
 internal class DragCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = DRAG_NAME) {
-    private val text by argument(help = GestureText.textHelp(DRAG_NAME)).optional()
+    private val text by argument(help = GestureText.textHelp(DRAG_NAME, CONTAINS_FLAG)).optional()
     private val fromOptions by TapTargetOptions(DRAG_NAME)
     private val toOptions by InputTargetOptions(TO_FLAGS)
     private val toPoint by tapPointOption(DRAG_END_FLAGS.at, GestureText.atHelp(DRAG_TO_VERB))

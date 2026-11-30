@@ -30,7 +30,7 @@ internal fun pointerGestureParameters(kind: PointerGestureKind): Map<String, Str
 private fun targetParameters(verb: String): Map<String, String> =
     appParameters + selectorParameters +
         mapOf(
-            ParameterName.TEXT to GestureText.textHelp(verb),
+            ParameterName.TEXT to GestureText.textHelp(verb, ParameterName.CONTAINS),
             ParameterName.TAG to GestureText.tagHelp(verb),
             ParameterName.AT to McpToolText.pointHelp(GestureText.atMeaning(verb)),
         )
@@ -50,24 +50,28 @@ internal fun scrollParameters(): Map<String, String> =
     appParameters +
         mapOf(
             ParameterName.DIRECTION to ScrollText.DIRECTION_HELP,
-            ParameterName.IN to ScrollText.IN_OPTION_HELP,
+            ParameterName.IN to ScrollText.inHelp(ParameterName.IN_CONTAINS),
             ParameterName.IN_CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.IN_TAG to ScrollText.IN_TAG_OPTION_HELP,
             ParameterName.IN_INDEX to ScrollText.IN_INDEX_OPTION_HELP,
             ParameterName.STEPS to ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
-            ParameterName.UNTIL to ScrollText.UNTIL_OPTION_HELP,
+            ParameterName.UNTIL to ScrollText.untilHelp(ParameterName.CONTAINS),
             ParameterName.UNTIL_TAG to ScrollText.UNTIL_TAG_OPTION_HELP,
             ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.MAX_STEPS to
-                ScrollText.maxStepsHelp(SCROLL_UNTIL_MIN_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
+                ScrollText.maxStepsHelp(
+                    SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS,
+                    SCROLL_UNTIL_DEFAULT_MAX_STEPS,
+                    ParameterName.UNTIL,
+                ),
             ParameterName.TIMEOUT_MS to
-                ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, McpToolText.MILLISECONDS),
+                ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, McpToolText.MILLISECONDS, ParameterName.UNTIL),
         )
 
 internal fun dragParameters(): Map<String, String> =
     targetParameters(DRAG_NAME) +
         mapOf(
-            ParameterName.TO to DragText.TO_OPTION_HELP,
+            ParameterName.TO to DragText.toHelp(ParameterName.TO_CONTAINS),
             ParameterName.TO_CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.TO_TAG to DragText.TO_TAG_OPTION_HELP,
             ParameterName.TO_INDEX to DragText.TO_INDEX_OPTION_HELP,

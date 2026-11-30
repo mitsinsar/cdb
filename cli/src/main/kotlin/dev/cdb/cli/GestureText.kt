@@ -1,8 +1,6 @@
 package dev.cdb.cli
 
 internal object GestureText {
-    private const val TEXT_HELP_END = ": an exact match on its name, unless --contains is given."
-
     const val DOUBLE_TAP_HELP = "Double-tap an element by its text, its test tag or window coordinates."
     const val DOUBLE_TAP_EXAMPLE = "Example: cdb double-tap \"Settings\""
     const val RIGHT_CLICK_HELP = "Right-click an element by its text, its test tag or window coordinates."
@@ -12,7 +10,10 @@ internal object GestureText {
     const val LONG_PRESS_HELP = "Press and hold an element by its text, its test tag or window coordinates."
     const val LONG_PRESS_EXAMPLE = "Example: cdb long-press \"Photo\" --hold 2s"
 
-    fun textHelp(verb: String): String = "Text of the element to $verb$TEXT_HELP_END"
+    fun textHelp(
+        verb: String,
+        containsName: String,
+    ): String = "Text of the element to $verb: an exact match on its name, unless $containsName is given."
 
     fun tagHelp(verb: String): String = "Test tag of the element to $verb."
 
