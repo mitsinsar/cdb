@@ -23,6 +23,7 @@ private const val COPY_TIMEOUT_MS = 5_000L
 private const val CLIPBOARD_BEFORE_PASTE = "before"
 private const val PASTED_TEXT = "hello"
 
+@TouchesClipboard
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.MethodName::class)
 class ClipboardTest {
