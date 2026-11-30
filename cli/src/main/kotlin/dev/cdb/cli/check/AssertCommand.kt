@@ -10,6 +10,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.AssertText
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.gesture.TAP_FLAGS
 import dev.cdb.cli.gesture.tapTargetOrUsageError
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
@@ -20,7 +21,7 @@ import dev.cdb.protocol.response.CommandResultCodec
 internal class AssertCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = "assert") {
-    private val text by argument(help = AssertText.TEXT_HELP).optional()
+    private val text by argument(help = AssertText.textHelp(TAP_FLAGS.selector.contains)).optional()
     private val targetOptions by ElementTargetOptions(AssertText.TAG_HELP, AssertText.INDEX_OPTION_HELP)
     private val checkOptions by CheckOptions()
     private val isGone by option(CHECK_FLAGS.gone, help = AssertText.GONE_OPTION_HELP).flag()

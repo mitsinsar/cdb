@@ -10,6 +10,18 @@ internal val regexProperty: SchemaProperty = booleanProperty(ParameterName.REGEX
 
 internal val indexProperty: SchemaProperty = integerProperty(ParameterName.INDEX, FIRST_INDEX.toLong())
 
+internal val elementProperties: List<SchemaProperty> =
+    listOf(
+        appProperty,
+        windowProperty,
+        stringProperty(ParameterName.TEXT),
+        stringProperty(ParameterName.TAG),
+        containsProperty,
+        indexProperty,
+        roleProperty,
+        regexProperty,
+    )
+
 internal fun ToolArguments.contains(): Boolean = flag(ParameterName.CONTAINS)
 
 internal fun ToolArguments.index(): Int? = int(ParameterName.INDEX, FIRST_INDEX)

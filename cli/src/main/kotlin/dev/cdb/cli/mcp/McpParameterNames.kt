@@ -1,7 +1,7 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.FlagNames
-import dev.cdb.cli.check.CHECK_FLAGS
+import dev.cdb.cli.check.CheckNames
 import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.kill.KillNames
@@ -11,7 +11,9 @@ import dev.cdb.cli.text.quoted
 import dev.cdb.cli.wait.ConditionNames
 import dev.cdb.mcp.tools.cdb.ParameterName
 
-private val textSelector =
+private const val CHECKS_MCP_NAME = "the value and state parameters"
+
+internal val ELEMENT_PARAMETERS =
     SelectorNames(
         quoted(ParameterName.TEXT),
         quoted(ParameterName.TAG),
@@ -21,7 +23,21 @@ private val textSelector =
         quoted(ParameterName.REGEX),
     )
 
-internal val TAP_PARAMETERS = TapTargetNames(textSelector, quoted(ParameterName.AT))
+internal val MCP_CHECK_PARAMETERS =
+    CheckNames(
+        value = quoted(ParameterName.VALUE),
+        valueContains = quoted(ParameterName.VALUE_CONTAINS),
+        valueRegex = quoted(ParameterName.VALUE_REGEX),
+        enabled = quoted(ParameterName.ENABLED),
+        disabled = quoted(ParameterName.DISABLED),
+        focused = quoted(ParameterName.FOCUSED),
+        checked = quoted(ParameterName.CHECKED),
+        unchecked = quoted(ParameterName.UNCHECKED),
+        selected = quoted(ParameterName.SELECTED),
+        gone = quoted(ParameterName.GONE),
+    )
+
+internal val TAP_PARAMETERS = TapTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.AT))
 
 internal val INTO_PARAMETERS =
     SelectorNames(
@@ -45,11 +61,11 @@ internal val ON_PARAMETERS =
 
 internal val WAIT_PARAMETERS =
     ConditionNames(
-        textSelector,
+        ELEMENT_PARAMETERS,
         quoted(ParameterName.GONE),
         quoted(ParameterName.CHANGES),
         quoted(ParameterName.IDLE),
-        CHECK_FLAGS,
+        MCP_CHECK_PARAMETERS,
     )
 
 internal val LAUNCH_PARAMETERS =
@@ -116,5 +132,5 @@ internal val MCP_PARAMETER_NAMES =
         dragTo = DRAG_END_PARAMETERS.selector.index,
         role = TAP_PARAMETERS.selector.role,
         regex = TAP_PARAMETERS.selector.regex,
-        checks = "the value and state check parameters",
+        checks = CHECKS_MCP_NAME,
     )

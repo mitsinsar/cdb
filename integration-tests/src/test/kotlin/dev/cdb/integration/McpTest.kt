@@ -18,7 +18,7 @@ import javax.imageio.ImageIO
 
 private const val INITIALIZE_PARAMS =
     """{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}"""
-private const val TOOL_COUNT = 15
+private const val TOOL_COUNT = 17
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
@@ -49,6 +49,31 @@ class McpTest {
                 succeeded(mcp.callTool("key", """{"keys":["enter"]}"""))
                 succeeded(mcp.callTool("wait", """{"text":"Searched: $TYPED_TEXT"}"""))
                 assertPngImage(succeeded(mcp.callTool("screenshot")))
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `finds and checks elements over mcp`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        withSearchField(sample, cdbHome) {
+            McpProcess.start(cdbHome).use { mcp ->
+                mcp.request("initialize", INITIALIZE_PARAMS)
+
+                val found = textOf(succeeded(mcp.callTool("find", """{"role":"check box"}""")))
+                assertTrue(found.contains("[tag=$REMEMBER_TAG]"), "Found: $found")
+                succeeded(mcp.callTool("assert", """{"text":"$LOCKED_TEXT","disabled":true}"""))
+                val unchecked = """{"tag":"$REMEMBER_TAG","unchecked":true,"timeoutMs":$SHORT_WAIT_MS}"""
+                succeeded(mcp.callTool("wait", unchecked))
+
+                val failed = mcp.callTool("assert", """{"tag":"$REMEMBER_TAG","checked":true}""")
+                assertEquals(JsonBoolean(true), failed.fields["isError"], "Result: $failed")
+                assertTrue(textOf(failed).startsWith("Expected"), "Result: $failed")
+                val missing = mcp.callTool("find", """{"text":"No such element"}""")
+                assertEquals(JsonBoolean(true), missing.fields["isError"], "Result: $missing")
             }
         }
     }

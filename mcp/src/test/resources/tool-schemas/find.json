@@ -1,0 +1,50 @@
+{
+  "name": "find",
+  "description": "Describes find.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "string",
+        "description": "find app."
+      },
+      "window": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "description": "find window."
+      },
+      "text": {
+        "type": "string",
+        "description": "find text."
+      },
+      "tag": {
+        "type": "string",
+        "description": "find tag."
+      },
+      "contains": {
+        "type": "boolean",
+        "description": "find contains."
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "find index."
+      },
+      "role": {
+        "type": "string",
+        "description": "find role."
+      },
+      "regex": {
+        "type": "boolean",
+        "description": "find regex."
+      },
+      "valuesOnly": {
+        "type": "boolean",
+        "description": "find valuesOnly."
+      }
+    },
+    "additionalProperties": false
+  }
+}

@@ -49,6 +49,8 @@ class ToolSchemasGoldenTest {
                 "type",
                 "key",
                 "wait",
+                "find",
+                "assert",
                 "screenshot",
             )
 

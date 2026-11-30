@@ -3,7 +3,7 @@ package dev.cdb.mcp.tools.cdb
 import dev.cdb.mcp.tools.ToolRegistry
 
 /**
- * Builds the registry of the fifteen cdb tools.
+ * Builds the registry of the seventeen cdb tools.
  *
  * Fails with [IllegalStateException] when [CdbTools.describe] leaves out a parameter's description.
  */
@@ -24,6 +24,8 @@ fun cdbToolRegistry(tools: CdbTools): ToolRegistry =
             typeTool(tools).toDefinition(tools),
             keyTool(tools).toDefinition(tools),
             waitTool(tools).toDefinition(tools),
+            findTool(tools).toDefinition(tools),
+            assertTool(tools).toDefinition(tools),
             screenshotTool(tools).toDefinition(tools),
         ),
     )

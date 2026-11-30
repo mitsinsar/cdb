@@ -67,6 +67,16 @@ val describedParameters =
         "toRegex",
         "toAt",
         "durationMs",
+        "valuesOnly",
+        "value",
+        "valueContains",
+        "valueRegex",
+        "enabled",
+        "disabled",
+        "focused",
+        "checked",
+        "unchecked",
+        "selected",
     )
 
 val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("kind" to JsonString("done"))))
@@ -114,6 +124,10 @@ class FakeCdbTools(
     override fun key(request: KeyRequest): ToolAnswer = record(request)
 
     override fun wait(request: WaitRequest): ToolAnswer = record(request)
+
+    override fun find(request: FindRequest): ToolAnswer = record(request)
+
+    override fun assert(request: AssertRequest): ToolAnswer = record(request)
 
     override fun screenshot(request: ScreenshotRequest): ToolAnswer = record(request)
 

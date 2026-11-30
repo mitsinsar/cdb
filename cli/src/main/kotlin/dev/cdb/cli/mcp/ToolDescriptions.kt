@@ -1,7 +1,9 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.AssertText
 import dev.cdb.cli.CliText
 import dev.cdb.cli.DragText
+import dev.cdb.cli.FindText
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.InputText
 import dev.cdb.cli.KillText
@@ -52,6 +54,8 @@ private val descriptions: Map<String, ToolTexts> =
         ToolName.TYPE to ToolTexts(InputText.TYPE_HELP, typeParameters()),
         ToolName.KEY to ToolTexts(InputText.KEY_HELP, keyParameters()),
         ToolName.WAIT to ToolTexts(WaitText.HELP, waitParameters()),
+        ToolName.FIND to ToolTexts(FindText.HELP, findParameters()),
+        ToolName.ASSERT to ToolTexts(AssertText.HELP, assertParameters()),
         ToolName.SCREENSHOT to ToolTexts(McpToolText.SCREENSHOT_HELP, screenshotParameters()),
     )
 
@@ -130,7 +134,7 @@ private fun waitParameters(): Map<String, String> =
             ParameterName.TIMEOUT_MS to WaitText.timeoutHelp(DEFAULT_WAIT_TIMEOUT_MS, McpToolText.MILLISECONDS),
             ParameterName.POLL_MS to WaitText.pollHelp(DEFAULT_WAIT_POLL_MS, McpToolText.MILLISECONDS),
             ParameterName.QUIET_FOR_MS to WaitText.quietForHelp(DEFAULT_WAIT_QUIET_FOR_MS, McpToolText.MILLISECONDS),
-        )
+        ) + checkParameters
 
 private fun screenshotParameters(): Map<String, String> =
     mapOf(ParameterName.APP to CliText.APP_OPTION_HELP, ParameterName.WINDOW to ScreenshotText.WINDOW_OPTION_HELP)

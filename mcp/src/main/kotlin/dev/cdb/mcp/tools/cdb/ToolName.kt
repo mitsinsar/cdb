@@ -15,5 +15,7 @@ object ToolName {
     const val TYPE = "type"
     const val KEY = "key"
     const val WAIT = "wait"
+    const val FIND = "find"
+    const val ASSERT = "assert"
     const val SCREENSHOT = "screenshot"
 }

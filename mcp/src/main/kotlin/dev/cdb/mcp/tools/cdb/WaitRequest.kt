@@ -12,6 +12,7 @@ data class WaitRequest(
     val gone: Boolean = false,
     val changes: Boolean = false,
     val idle: Boolean = false,
+    val check: CheckArguments = CheckArguments(),
     val timeoutMs: Long? = null,
     val pollMs: Long? = null,
     val quietForMs: Long? = null,
