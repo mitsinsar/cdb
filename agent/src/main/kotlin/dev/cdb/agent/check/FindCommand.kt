@@ -14,7 +14,6 @@ import dev.cdb.agent.tree.maskedLeaf
 import dev.cdb.agent.tree.outOfRangeError
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
 import dev.cdb.protocol.tree.UiNode
