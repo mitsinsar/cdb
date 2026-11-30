@@ -4,6 +4,7 @@ import dev.cdb.agent.tree.NodeChoice
 import dev.cdb.agent.tree.chooseNode
 import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.findMatches
+import dev.cdb.agent.tree.indexOf
 import dev.cdb.agent.tree.maskPasswords
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError

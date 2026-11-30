@@ -8,6 +8,7 @@ import dev.cdb.agent.tree.chooseNode
 import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.closestWindowTitles
 import dev.cdb.agent.tree.findMatches
+import dev.cdb.agent.tree.indexOf
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError
@@ -73,10 +74,3 @@ private fun scrolledMissing(
     val closest = closestIn(windowRead.windows, container)
     return AgentError.NotFound(closest, MissingSubject.ELEMENT)
 }
-
-private fun indexOf(target: TapTarget): Int? =
-    when (target) {
-        is TapTarget.ByText -> target.index
-        is TapTarget.ByTag -> target.index
-        is TapTarget.At -> null
-    }

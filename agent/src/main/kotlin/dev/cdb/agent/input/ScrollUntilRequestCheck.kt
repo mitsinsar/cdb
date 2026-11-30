@@ -1,5 +1,6 @@
 package dev.cdb.agent.input
 
+import dev.cdb.agent.tree.indexOf
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
 import dev.cdb.protocol.request.TapTarget
@@ -20,18 +21,11 @@ internal fun refusalOf(scrollUntil: Command.ScrollUntil): String? =
             POINT_REFUSED_MESSAGE
         }
 
-        hasIndex(scrollUntil.target) -> {
+        indexOf(scrollUntil.target) != null -> {
             INDEX_REFUSED_MESSAGE
         }
 
         else -> {
             null
         }
-    }
-
-private fun hasIndex(target: TapTarget): Boolean =
-    when (target) {
-        is TapTarget.ByText -> target.index != null
-        is TapTarget.ByTag -> target.index != null
-        is TapTarget.At -> false
     }

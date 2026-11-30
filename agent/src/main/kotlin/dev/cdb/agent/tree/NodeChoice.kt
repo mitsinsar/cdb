@@ -1,5 +1,6 @@
 package dev.cdb.agent.tree
 
+import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.tree.UiNode
 
 internal sealed interface NodeChoice {
@@ -29,3 +30,10 @@ internal fun chooseNode(
     if (chosenIndex !in matches.indices) return NodeChoice.IndexOutOfRange(chosenIndex, matches.size)
     return NodeChoice.Chosen(matches[chosenIndex])
 }
+
+internal fun indexOf(target: TapTarget): Int? =
+    when (target) {
+        is TapTarget.ByText -> target.index
+        is TapTarget.ByTag -> target.index
+        is TapTarget.At -> null
+    }
