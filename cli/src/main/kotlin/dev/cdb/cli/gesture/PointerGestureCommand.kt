@@ -1,18 +1,12 @@
 package dev.cdb.cli.gesture
 
 import com.github.ajalt.clikt.core.Context
-import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.optional
-import com.github.ajalt.clikt.parameters.options.flag
-import com.github.ajalt.clikt.parameters.options.option
-import com.github.ajalt.clikt.parameters.types.int
-import com.github.ajalt.clikt.parameters.types.restrictTo
+import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.GestureText
-import dev.cdb.cli.selector.ElementSelector
-import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.cli.unexpectedResult
 import dev.cdb.cli.window.windowOption
@@ -25,15 +19,7 @@ internal class PointerGestureCommand(
     private val kind: PointerGestureKind,
 ) : AppCommand(name = kind.name) {
     private val text by argument(help = GestureText.textHelp(kind.name)).optional()
-    private val isSubstringMatch by option(
-        TAP_FLAGS.selector.contains,
-        help = SelectorText.CONTAINS_OPTION_HELP,
-    ).flag()
-    private val tag by option(TAP_FLAGS.selector.tag, help = GestureText.tagHelp(kind.name))
-    private val point by tapPointOption(GestureText.atHelp(kind.name))
-    private val index by option(TAP_FLAGS.selector.index, help = SelectorText.INDEX_OPTION_HELP)
-        .int()
-        .restrictTo(min = 0)
+    private val targetOptions by TapTargetOptions(kind.name)
     private val window by windowOption()
 
     override fun help(context: Context): String = kind.help
@@ -41,7 +27,7 @@ internal class PointerGestureCommand(
     override fun helpEpilog(context: Context): String = kind.example
 
     override fun run() {
-        val target = requestedTarget()
+        val target = tapTargetOrUsageError(targetOptions.choice(text))
         val outcome = typedOutcomeOf<CommandResult>(runner.run(options.app, kind.command(target, window)))
         val answer = answerOrExit(outcome)
         if (!kind.expectedResult.isInstance(answer.result)) exitWith(unexpectedResult(answer.app))
@@ -55,10 +41,4 @@ internal class PointerGestureCommand(
         if (options.json) return CommandResultCodec.encode(result)
         return gestureText(kind.pastTense, pointerResultNode(result), target)
     }
-
-    private fun requestedTarget(): TapTarget =
-        when (val choice = chooseTapTarget(ElementSelector(text, isSubstringMatch, tag, index), point, TAP_FLAGS)) {
-            is TapTargetChoice.Chosen -> choice.target
-            is TapTargetChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
-        }
 }
