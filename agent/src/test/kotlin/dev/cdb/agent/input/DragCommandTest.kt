@@ -35,7 +35,7 @@ class DragCommandTest {
     private val command = DragCommand(edtTargetPointer, DragSteps(events) { })
 
     @Test
-    fun `refuses zero steps before pointing`() {
+    fun `refuses the drag without pointing when it has zero steps`() {
         val outcome = command.handle(dragOf(steps = 0, DRAG_DEFAULT_DURATION_MS), ClientLink { false })
 
         assertEquals(Outcome.Failure(AgentError.BadRequest("Dragging in 0 steps is outside 1..200 steps")), outcome)
@@ -43,7 +43,7 @@ class DragCommandTest {
     }
 
     @Test
-    fun `refuses a duration past the limit before pointing`() {
+    fun `refuses the drag without pointing when the duration is past the limit`() {
         val outcome = command.handle(dragOf(DRAG_DEFAULT_STEPS, DRAG_MAX_DURATION_MS + 1), ClientLink { false })
 
         val expected = AgentError.BadRequest("Dragging over 30001 ms is outside 0..30000 ms")
