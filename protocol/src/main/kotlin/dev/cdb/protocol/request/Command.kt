@@ -39,6 +39,17 @@ sealed interface Command {
         val window: WindowSelector?,
     ) : Command
 
+    data class Find(
+        val target: TapTarget,
+        val window: WindowSelector?,
+    ) : Command
+
+    data class Assert(
+        val target: TapTarget,
+        val check: ElementCheck,
+        val window: WindowSelector?,
+    ) : Command
+
     data class DoubleTap(
         val target: TapTarget,
         override val window: WindowSelector?,

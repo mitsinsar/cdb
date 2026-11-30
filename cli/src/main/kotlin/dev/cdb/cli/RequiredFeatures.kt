@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 import dev.cdb.protocol.request.GestureCommand
@@ -8,11 +9,17 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WaitCondition
 
-internal fun requiredFeatures(command: Command): Set<String> = targetsOf(command).flatMapTo(linkedSetOf(), ::featuresOf)
+internal fun requiredFeatures(command: Command): Set<String> {
+    val features = targetsOf(command).flatMapTo(linkedSetOf(), ::featuresOf)
+    if (command is Command.Wait && command.condition is WaitCondition.Holds) features.add(FEATURE_ELEMENT_CHECKS)
+    return features
+}
 
 private fun targetsOf(command: Command): List<TapTarget> =
     when (command) {
         is Command.Tap -> listOf(command.target)
+        is Command.Find -> listOf(command.target)
+        is Command.Assert -> listOf(command.target)
         is Command.Wait -> listOfNotNull(awaitedTarget(command.condition))
         is Command.Type -> listOfNotNull(command.target)
         is Command.Key -> listOfNotNull(command.target)
@@ -36,6 +43,7 @@ private fun awaitedTarget(condition: WaitCondition): TapTarget? =
         is WaitCondition.Appears -> condition.target
         is WaitCondition.Gone -> condition.target
         is WaitCondition.Changes -> condition.target
+        is WaitCondition.Holds -> condition.target
         WaitCondition.Idle -> null
     }
 

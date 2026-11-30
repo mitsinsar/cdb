@@ -17,8 +17,19 @@ enum class ExitCode(
 
 fun exitCodeFor(error: AgentError): ExitCode =
     when (error) {
-        is AgentError.Unauthorized, is AgentError.UnsupportedVersion -> ExitCode.NO_APP
-        is AgentError.BadRequest -> ExitCode.BAD_USAGE
-        is AgentError.NotFound, is AgentError.Ambiguous, is AgentError.Timeout -> ExitCode.CHECK_FAILED
-        is AgentError.Internal -> ExitCode.AGENT_ERROR
+        is AgentError.Unauthorized, is AgentError.UnsupportedVersion -> {
+            ExitCode.NO_APP
+        }
+
+        is AgentError.BadRequest -> {
+            ExitCode.BAD_USAGE
+        }
+
+        is AgentError.NotFound, is AgentError.Ambiguous, is AgentError.Timeout, is AgentError.CheckFailed -> {
+            ExitCode.CHECK_FAILED
+        }
+
+        is AgentError.Internal -> {
+            ExitCode.AGENT_ERROR
+        }
     }

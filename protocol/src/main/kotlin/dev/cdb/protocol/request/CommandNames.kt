@@ -14,6 +14,8 @@ const val COMMAND_LONG_PRESS = "longPress"
 const val COMMAND_SCROLL = "scroll"
 const val COMMAND_SCROLL_UNTIL = "scrollUntil"
 const val COMMAND_DRAG = "drag"
+const val COMMAND_FIND = "find"
+const val COMMAND_ASSERT = "assert"
 
 val SLICE_ONE_COMMANDS: List<String> = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT)
 
@@ -27,6 +29,8 @@ val Command.wireName: String
             is Command.Wait -> COMMAND_WAIT
             is Command.Type -> COMMAND_TYPE
             is Command.Key -> COMMAND_KEY
+            is Command.Find -> COMMAND_FIND
+            is Command.Assert -> COMMAND_ASSERT
             is Command.DoubleTap -> COMMAND_DOUBLE_TAP
             is Command.RightClick -> COMMAND_RIGHT_CLICK
             is Command.Hover -> COMMAND_HOVER

@@ -48,12 +48,7 @@ internal fun CommandResult.toJsonObject(): JsonObject =
         }
 
         is CommandResult.TreeResult -> {
-            jsonObject(
-                KIND_FIELD to KIND_TREE.toJson(),
-                "windows" to windows.map { window -> window.toJsonObject() }.toJsonArray(),
-                "hasTestTags" to hasTestTags.toJson(),
-                "isComplete" to isComplete.toJson(),
-            )
+            toTreeJson()
         }
 
         is CommandResult.Tapped -> {
@@ -70,6 +65,14 @@ internal fun CommandResult.toJsonObject(): JsonObject =
 
         is CommandResult.Pressed -> {
             jsonObject(KIND_FIELD to KIND_PRESSED.toJson(), "node" to node?.toJsonObject())
+        }
+
+        is CommandResult.Matches -> {
+            toFoundJson()
+        }
+
+        is CommandResult.Asserted -> {
+            toAssertedJson()
         }
 
         is GestureResult -> {
@@ -93,6 +96,8 @@ internal fun FieldReader.readCommandResult(): CommandResult =
         KIND_TAPPED -> CommandResult.Tapped(optionalChild("node")?.readUiNode())
         KIND_TYPED -> CommandResult.Typed(optionalChild("node")?.readUiNode(), int("characterCount"))
         KIND_PRESSED -> CommandResult.Pressed(optionalChild("node")?.readUiNode())
+        KIND_FOUND_RESULT -> readMatches()
+        KIND_ASSERTED_RESULT -> readAsserted()
         KIND_SCREENSHOT -> readScreenshotResult()
         else -> readGestureResult(kind) ?: unknownResult(kind)
     }
@@ -108,6 +113,14 @@ private fun CommandResult.InfoResult.toInfoJson(): JsonObject =
         "commands" to commands.map { command -> command.toJson() }.toJsonArray(),
         "isUiStarted" to isUiStarted.toJson(),
         "features" to features.map { feature -> feature.toJson() }.toJsonArray(),
+    )
+
+private fun CommandResult.TreeResult.toTreeJson(): JsonObject =
+    jsonObject(
+        KIND_FIELD to KIND_TREE.toJson(),
+        "windows" to windows.map { window -> window.toJsonObject() }.toJsonArray(),
+        "hasTestTags" to hasTestTags.toJson(),
+        "isComplete" to isComplete.toJson(),
     )
 
 private fun CommandResult.ScreenshotResult.toScreenshotJson(): JsonObject =

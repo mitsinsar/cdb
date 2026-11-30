@@ -8,6 +8,8 @@ internal fun Command.windowSelector(): WindowSelector? =
     when (this) {
         is Command.Dump -> window
         is Command.Tap -> window
+        is Command.Find -> window
+        is Command.Assert -> window
         is Command.Screenshot -> window
         is Command.Wait -> window
         is Command.Type -> window

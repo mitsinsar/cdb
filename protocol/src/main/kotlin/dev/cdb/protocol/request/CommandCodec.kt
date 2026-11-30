@@ -45,6 +45,14 @@ internal fun Command.toJsonObject(): JsonObject =
             toKeyJson()
         }
 
+        is Command.Find -> {
+            toFindJson()
+        }
+
+        is Command.Assert -> {
+            toAssertJson()
+        }
+
         is GestureCommand -> {
             toGestureJson()
         }
@@ -59,6 +67,8 @@ internal fun FieldReader.readCommand(): Command =
         COMMAND_WAIT -> readWait()
         COMMAND_TYPE -> readType()
         COMMAND_KEY -> readKey()
+        COMMAND_FIND -> readFind()
+        COMMAND_ASSERT -> readAssert()
         else -> readGesture(name) ?: Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
     }
 

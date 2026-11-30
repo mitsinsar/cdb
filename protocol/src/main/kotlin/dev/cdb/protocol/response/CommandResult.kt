@@ -63,6 +63,14 @@ sealed interface CommandResult {
         val to: UiNode?,
     ) : GestureResult
 
+    data class Matches(
+        val nodes: List<UiNode>,
+    ) : CommandResult
+
+    data class Asserted(
+        val node: UiNode?,
+    ) : CommandResult
+
     data class Waited(
         val outcome: WaitOutcome,
     ) : CommandResult

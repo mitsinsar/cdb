@@ -9,6 +9,7 @@ internal fun AgentError.describe(): String =
         is AgentError.BadRequest -> message
         is AgentError.NotFound -> describeNotFound(this)
         is AgentError.Ambiguous -> "${matches.size} elements match; narrow the selector or pass an index"
+        is AgentError.CheckFailed -> "The check failed on the ${node.role} element"
         is AgentError.Timeout -> message
         is AgentError.Internal -> message
     }

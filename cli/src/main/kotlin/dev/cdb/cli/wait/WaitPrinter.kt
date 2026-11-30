@@ -69,6 +69,7 @@ private fun awaitedBy(
         is WaitCondition.Appears -> awaitedElement(condition.target)
         is WaitCondition.Gone -> AwaitedText.toDisappear(awaitedElement(condition.target))
         is WaitCondition.Changes -> AwaitedText.toChange(awaitedElement(condition.target))
+        is WaitCondition.Holds -> awaitedElement(condition.target)
         WaitCondition.Idle -> AwaitedText.toGoIdle(idleSubject)
     }
 
@@ -77,7 +78,7 @@ private fun placeOf(
     appLabel: String,
 ): String =
     when (condition) {
-        is WaitCondition.Appears, is WaitCondition.Changes -> AwaitedText.inApp(appLabel)
+        is WaitCondition.Appears, is WaitCondition.Changes, is WaitCondition.Holds -> AwaitedText.inApp(appLabel)
         is WaitCondition.Gone -> AwaitedText.fromApp(appLabel)
         WaitCondition.Idle -> ""
     }

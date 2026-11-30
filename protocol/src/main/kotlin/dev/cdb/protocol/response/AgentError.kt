@@ -1,5 +1,6 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.request.ElementCheck
 import dev.cdb.protocol.tree.UiNode
 
 object ErrorCode {
@@ -7,6 +8,7 @@ object ErrorCode {
     const val UNSUPPORTED_VERSION = "unsupported_version"
     const val BAD_REQUEST = "bad_request"
     const val NOT_FOUND = "not_found"
+    const val CHECK_FAILED = "check_failed"
     const val AMBIGUOUS = "ambiguous"
     const val TIMEOUT = "timeout"
     const val INTERNAL = "internal"
@@ -44,6 +46,13 @@ sealed interface AgentError {
         val matches: List<UiNode>,
     ) : AgentError {
         override val code: String = ErrorCode.AMBIGUOUS
+    }
+
+    data class CheckFailed(
+        val check: ElementCheck,
+        val node: UiNode,
+    ) : AgentError {
+        override val code: String = ErrorCode.CHECK_FAILED
     }
 
     data class Timeout(

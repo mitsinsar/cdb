@@ -1,7 +1,9 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.codec.CHECK_FIELD
 import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.STEPS_FIELD
+import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
@@ -16,6 +18,8 @@ import dev.cdb.protocol.codec.toJsonArray
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.codec.wireNameOptions
 import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.request.readCheck
+import dev.cdb.protocol.request.toJsonObject
 import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.toJsonObject
 
@@ -34,6 +38,7 @@ internal fun FieldReader.readAgentError(): AgentError =
         ErrorCode.BAD_REQUEST -> AgentError.BadRequest(string("message"))
         ErrorCode.NOT_FOUND -> readNotFound()
         ErrorCode.AMBIGUOUS -> AgentError.Ambiguous(children("matches").map { reader -> reader.readUiNode() })
+        ErrorCode.CHECK_FAILED -> AgentError.CheckFailed(readCheck(CHECK_FIELD), child("node").readUiNode())
         ErrorCode.TIMEOUT -> readTimeout()
         ErrorCode.INTERNAL -> AgentError.Internal(string("message"))
         else -> AgentError.Internal(code).also { reject("code", "has unknown error code \"$code\"") }
@@ -44,9 +49,13 @@ private fun AgentError.details(): JsonObject =
         is AgentError.UnsupportedVersion -> jsonObject("supported" to supported.toJson())
         is AgentError.NotFound -> notFoundDetails()
         is AgentError.Timeout -> timeoutDetails()
+        is AgentError.CheckFailed -> checkFailedDetails()
         is AgentError.Ambiguous -> jsonObject("matches" to matches.map { node -> node.toJsonObject() }.toJsonArray())
         else -> jsonObject()
     }
+
+private fun AgentError.CheckFailed.checkFailedDetails(): JsonObject =
+    jsonObject(CHECK_FIELD to check.toJsonObject(), "node" to node.toJsonObject())
 
 private fun AgentError.NotFound.notFoundDetails(): JsonObject =
     jsonObject(
