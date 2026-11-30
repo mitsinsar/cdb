@@ -87,6 +87,15 @@ class AssertCommandTest {
     }
 
     @Test
+    fun `answers a timeout when no element matches on a partial tree`() {
+        windowRead = readOf(save, isComplete = false)
+
+        val outcome = assert(ElementCheck.Exists, named("Cancel"))
+
+        assertEquals(Outcome.Failure(AgentError.Timeout(PARTIAL_TREE_MESSAGE)), outcome)
+    }
+
+    @Test
     fun `answers a timeout while the focus is being announced`() {
         windowRead = readOf(save, isFocusBeingAnnounced = true)
 

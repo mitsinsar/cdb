@@ -1,11 +1,9 @@
 package dev.cdb.agent.check
 
 import dev.cdb.agent.edt.toOutcome
-import dev.cdb.agent.input.PARTIAL_TREE_MESSAGE
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.tree.EdtTreeReader
-import dev.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import dev.cdb.agent.tree.NodeChoice
 import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.chooseNode
@@ -18,7 +16,6 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response.Outcome
 import dev.cdb.protocol.tree.UiNode
 
@@ -58,19 +55,10 @@ internal class FindCommand(
             is NodeChoice.Chosen -> found(listOf(choice.node))
             is NodeChoice.Ambiguous -> found(choice.matches)
             is NodeChoice.IndexOutOfRange -> Outcome.Failure(outOfRangeError(choice))
-            NodeChoice.NoMatch -> missing(windowRead, target)
+            NodeChoice.NoMatch -> missingElement(windowRead, closestIn(windowRead.windows, target))
         }
     }
 
     private fun found(nodes: List<UiNode>): Outcome =
         Outcome.Success(CommandResult.Matches(nodes.map { node -> maskedLeaf(node) }))
-
-    private fun missing(
-        windowRead: WindowRead.Windows,
-        target: TapTarget,
-    ): Outcome {
-        if (windowRead.isFocusBeingAnnounced) return Outcome.Failure(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
-        if (!windowRead.isComplete) return Outcome.Failure(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
-        return Outcome.Failure(AgentError.NotFound(closestIn(windowRead.windows, target), MissingSubject.ELEMENT))
-    }
 }
