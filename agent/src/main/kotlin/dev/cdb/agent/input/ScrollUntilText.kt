@@ -18,10 +18,15 @@ internal fun timeoutNotPositiveMessage(timeoutMs: Long): String =
 internal fun notFoundAfterStepsMessage(
     steps: Int,
     target: TapTarget,
-): String = "Scrolled $steps steps without finding ${describe(target)}"
+): String = "Scrolled ${countSteps(steps)} without finding ${describe(target)}"
 
 internal fun scrollUntilClientLeftMessage(steps: Int): String =
-    "The client disconnected after $steps steps of scrolling until an element shows"
+    "The client disconnected after ${countSteps(steps)} of scrolling until an element shows"
+
+private fun countSteps(steps: Int): String {
+    if (steps == 1) return "1 step"
+    return "$steps steps"
+}
 
 private fun describe(target: TapTarget): String =
     when (target) {
