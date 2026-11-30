@@ -43,15 +43,6 @@ class ScrollFlagsTest {
     }
 
     @Test
-    fun `refuses an index when until is given`() {
-        val indexedRow = laterRow.copy(index = 1)
-
-        val choice = chooseScroll(noFlags.copy(until = indexedRow), SCROLL_FLAGS)
-
-        assertEquals(ScrollChoice.Invalid(ScrollText.indexWithUntil(SCROLL_FLAGS.until)), choice)
-    }
-
-    @Test
     fun `refuses steps when until is given`() {
         val choice = chooseScroll(noFlags.copy(until = laterRow, limits = noLimits.copy(steps = 5)), SCROLL_FLAGS)
 

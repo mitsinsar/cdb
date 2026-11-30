@@ -84,10 +84,21 @@ class ScrollCommandTest {
     }
 
     @Test
-    fun `exits two when an index is given with until`() {
+    fun `picks the container among several matches with in-index`() {
+        val run =
+            harness.run(listOf("scroll", "--until", "Row 40", "--in-tag", "rows", "--in-index", "1")) {
+                answered(CommandResult.ScrolledTo(laterRow, steps = 2))
+            }
+
+        val container = (run.sent.single() as Command.ScrollUntil).container
+        assertEquals(TapTarget.ByTag("rows", index = 1), container)
+    }
+
+    @Test
+    fun `exits two when an index is given`() {
         val run = harness.run(listOf("scroll", "--until", "Row", "--index", "1")) { error("No request expected") }
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
-        assertTrue(run.result.stderr.contains("--index"), "Stderr: ${run.result.stderr}")
+        assertTrue(run.result.stderr.contains("no such option --index"), "Stderr: ${run.result.stderr}")
     }
 }

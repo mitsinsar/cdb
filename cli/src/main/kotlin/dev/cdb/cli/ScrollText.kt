@@ -14,7 +14,6 @@ internal object ScrollText {
     const val UNTIL_OPTION_HELP =
         "Scroll until the element with this text shows: an exact match on its name, unless --contains is given."
     const val UNTIL_TAG_OPTION_HELP = "Scroll until the element with this test tag shows."
-    const val UNTIL_INDEX_OPTION_HELP = "Not taken with --until, which stops at the first match that shows."
 
     fun stepsHelp(
         fewestSteps: Int,
@@ -30,10 +29,6 @@ internal object ScrollText {
 
     fun timeoutHelp(defaultMillis: Long): String =
         "Give up --until after this long, ${DurationText.CLI_FORMAT}. Default: ${DurationText.of(defaultMillis)}."
-
-    fun indexWithUntil(names: SelectorNames): String =
-        "${names.index} does not go with ${names.text}: the n-th match changes with every step, " +
-            "so scrolling stops at the first match that shows."
 
     fun stepsWithUntil(
         stepsFlag: String,

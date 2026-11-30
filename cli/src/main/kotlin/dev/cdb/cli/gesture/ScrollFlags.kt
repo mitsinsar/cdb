@@ -64,7 +64,6 @@ internal fun chooseScroll(
     names: ScrollFlagNames,
 ): ScrollChoice {
     val until = flags.until ?: return stepsChoice(flags, names)
-    if (indexOf(until) != null) return ScrollChoice.Invalid(ScrollText.indexWithUntil(names.until))
     if (flags.limits.steps != null) return ScrollChoice.Invalid(ScrollText.stepsWithUntil(names.steps, names.until))
     return ScrollChoice.Until(scrollUntil(until, flags))
 }
@@ -95,10 +94,3 @@ private fun scrollUntil(
     )
 
 private fun directionOf(flags: ScrollFlags): ScrollDirection = flags.direction ?: DEFAULT_SCROLL_DIRECTION
-
-private fun indexOf(target: TapTarget): Int? =
-    when (target) {
-        is TapTarget.ByText -> target.index
-        is TapTarget.ByTag -> target.index
-        is TapTarget.At -> null
-    }

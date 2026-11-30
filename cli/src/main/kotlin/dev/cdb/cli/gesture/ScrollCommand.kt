@@ -5,14 +5,20 @@ import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.optional
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
+import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.enum
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ScrollText
 import dev.cdb.cli.duration.optionalDurationOption
+import dev.cdb.cli.input.InputTargetChoice
 import dev.cdb.cli.input.InputTargetOptions
 import dev.cdb.cli.input.TargetFlags
+import dev.cdb.cli.input.chooseInputTarget
 import dev.cdb.cli.input.targetOrUsageError
+import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
@@ -31,13 +37,6 @@ private val IN_FLAGS =
         ScrollText.IN_TAG_OPTION_HELP,
         ScrollText.IN_INDEX_OPTION_HELP,
     )
-private val UNTIL_FLAGS =
-    TargetFlags(
-        SCROLL_FLAGS.until,
-        ScrollText.UNTIL_OPTION_HELP,
-        ScrollText.UNTIL_TAG_OPTION_HELP,
-        ScrollText.UNTIL_INDEX_OPTION_HELP,
-    )
 
 internal class ScrollCommand(
     private val runner: CommandRunner,
@@ -51,7 +50,12 @@ internal class ScrollCommand(
         ScrollText.stepsHelp(FEWEST_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
         SCROLL_MAX_STEPS,
     )
-    private val untilOptions by InputTargetOptions(UNTIL_FLAGS)
+    private val untilText by option(SCROLL_FLAGS.until.text, help = ScrollText.UNTIL_OPTION_HELP)
+    private val isUntilSubstringMatch by option(
+        SCROLL_FLAGS.until.contains,
+        help = SelectorText.CONTAINS_OPTION_HELP,
+    ).flag()
+    private val untilTag by option(SCROLL_FLAGS.until.tag, help = ScrollText.UNTIL_TAG_OPTION_HELP)
     private val maxSteps by stepsOption(
         SCROLL_FLAGS.maxSteps,
         ScrollText.maxStepsHelp(FEWEST_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
@@ -97,8 +101,13 @@ internal class ScrollCommand(
         ScrollFlags(
             direction = direction,
             container = targetOrUsageError(containerOptions.choice()),
-            until = targetOrUsageError(untilOptions.choice()),
+            until = targetOrUsageError(untilChoice()),
             window = window,
             limits = ScrollLimits(steps, maxSteps, timeoutMs),
         )
+
+    private fun untilChoice(): InputTargetChoice {
+        val selector = ElementSelector(untilText, isUntilSubstringMatch, untilTag, index = null)
+        return chooseInputTarget(selector, SCROLL_FLAGS.until)
+    }
 }
