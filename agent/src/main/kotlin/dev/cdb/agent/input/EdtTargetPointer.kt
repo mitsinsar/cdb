@@ -4,6 +4,7 @@ import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.EdtRun
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.tree.FocusAnnouncementRetry
+import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 
 internal class EdtTargetPointer(
@@ -20,6 +21,14 @@ internal class EdtTargetPointer(
         window: WindowSelector?,
         gesture: PointerGesture,
     ): EdtOutcome<TargetPoint> = pointOnEdt { run -> targetPointer.pointAtWindowCentre(window, gesture, run) }
+
+    fun pointAtContainer(
+        container: TapTarget?,
+        window: WindowSelector?,
+    ): EdtOutcome<TargetPoint> {
+        if (container == null) return pointAtWindowCentre(window, POINT_ONLY_GESTURE)
+        return point(PointerRequest(container, window, POINT_ONLY_GESTURE))
+    }
 
     private fun pointOnEdt(pointing: (EdtRun) -> TargetPoint): EdtOutcome<TargetPoint> =
         announcementRetry.readAfterAnnouncement({ edtRunner.run(pointing) }, ::isDuringAnnouncement)

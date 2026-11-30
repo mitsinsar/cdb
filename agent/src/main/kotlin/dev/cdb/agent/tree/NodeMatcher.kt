@@ -17,7 +17,7 @@ internal fun findMatches(
 
 internal fun allNodes(windows: List<WindowTree>): List<UiNode> = windows.flatMap { window -> flatten(window.root) }
 
-private fun flatten(node: UiNode): List<UiNode> = listOf(node) + node.children.flatMap(::flatten)
+internal fun flatten(node: UiNode): List<UiNode> = listOf(node) + node.children.flatMap(::flatten)
 
 private fun hasText(
     node: UiNode,

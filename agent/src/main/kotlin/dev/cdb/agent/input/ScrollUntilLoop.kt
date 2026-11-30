@@ -1,0 +1,105 @@
+package dev.cdb.agent.input
+
+import dev.cdb.agent.edt.EdtOutcome
+import dev.cdb.agent.internalErrorOf
+import dev.cdb.agent.server.ClientLink
+import dev.cdb.agent.tree.EdtTreeReader
+import dev.cdb.agent.tree.closestTo
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.Response.Outcome
+
+private const val STEPS_PER_SCROLL = 1
+
+internal data class ScrollRun(
+    val request: Command.ScrollUntil,
+    val pointer: PointerTarget,
+    val client: ClientLink,
+    val deadlineNanos: Long,
+)
+
+internal class ScrollUntilLoop(
+    private val edtTreeReader: EdtTreeReader,
+    private val wheelSteps: WheelSteps,
+    private val nanoTime: () -> Long,
+) {
+    fun scroll(run: ScrollRun): Outcome = scrollUntilShown(run, ScrollHistory())
+
+    private tailrec fun scrollUntilShown(
+        run: ScrollRun,
+        history: ScrollHistory,
+    ): Outcome =
+        when (val step = takeStep(run, history)) {
+            is ScrollStep.Answered -> step.outcome
+            is ScrollStep.Continued -> scrollUntilShown(run, step.history)
+        }
+
+    private fun takeStep(
+        run: ScrollRun,
+        history: ScrollHistory,
+    ): ScrollStep {
+        val sight =
+            when (val read = readSight(run.request)) {
+                is ScrollSight.Seen -> read
+                is ScrollSight.Failed -> return answered(Outcome.Failure(read.error))
+            }
+        val decision = decideScroll(sight.observation, history.observations)
+        return stepAfter(decision, run, SeenHistory(history.seeing(sight), sight.isComplete))
+    }
+
+    private fun readSight(request: Command.ScrollUntil): ScrollSight =
+        when (val outcome = edtTreeReader.read(request.window)) {
+            is EdtOutcome.Done -> sightOf(outcome.value, request)
+            EdtOutcome.TimedOut -> ScrollSight.Failed(AgentError.Timeout(edtTreeReader.timeoutMessage))
+            is EdtOutcome.Failed -> ScrollSight.Failed(internalErrorOf(outcome.error))
+        }
+
+    private fun stepAfter(
+        decision: ScrollDecision,
+        run: ScrollRun,
+        seen: SeenHistory,
+    ): ScrollStep {
+        val history = seen.history
+        val closest = closestTo(history.seenTexts, run.request.target)
+        return when {
+            decision is ScrollDecision.Shown -> answered(scrolledToAnswer(decision.node, history.steps))
+            !seen.isComplete -> answered(partialReadAnswer())
+            decision == ScrollDecision.EndReached -> answered(endOfScrollAnswer(closest, history.steps))
+            hasRunOut(run, history) -> answered(runOutAnswer(run.request.target, history.steps, closest))
+            else -> scrollOnce(run, history)
+        }
+    }
+
+    private fun hasRunOut(
+        run: ScrollRun,
+        history: ScrollHistory,
+    ): Boolean = history.steps >= run.request.maxSteps || nanoTime() - run.deadlineNanos >= 0
+
+    private fun scrollOnce(
+        run: ScrollRun,
+        history: ScrollHistory,
+    ): ScrollStep {
+        val wheel = WheelScroll(run.request.direction, STEPS_PER_SCROLL)
+        return when (wheelSteps.scroll(run.pointer, wheel, run.client)) {
+            is WheelResult.Scrolled -> ScrollStep.Continued(history.afterStep())
+            is WheelResult.ClientLeft -> answered(clientLeftAnswer(history.steps))
+        }
+    }
+
+    private fun answered(outcome: Outcome): ScrollStep = ScrollStep.Answered(outcome)
+
+    private data class SeenHistory(
+        val history: ScrollHistory,
+        val isComplete: Boolean,
+    )
+
+    private sealed interface ScrollStep {
+        data class Answered(
+            val outcome: Outcome,
+        ) : ScrollStep
+
+        data class Continued(
+            val history: ScrollHistory,
+        ) : ScrollStep
+    }
+}

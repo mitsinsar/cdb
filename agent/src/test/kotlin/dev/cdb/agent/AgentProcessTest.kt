@@ -10,6 +10,7 @@ import dev.cdb.protocol.request.COMMAND_LONG_PRESS
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_SCROLL
+import dev.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
@@ -49,6 +50,7 @@ class AgentProcessTest {
                     COMMAND_HOVER,
                     COMMAND_LONG_PRESS,
                     COMMAND_SCROLL,
+                    COMMAND_SCROLL_UNTIL,
                 ),
             isUiStarted = false,
         )

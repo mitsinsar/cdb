@@ -10,6 +10,8 @@ import dev.cdb.agent.input.LongPressCommand
 import dev.cdb.agent.input.PointerEvents
 import dev.cdb.agent.input.RightClickCommand
 import dev.cdb.agent.input.ScrollCommand
+import dev.cdb.agent.input.ScrollUntilCommand
+import dev.cdb.agent.input.ScrollUntilLoop
 import dev.cdb.agent.input.WheelSteps
 import dev.cdb.agent.input.osName
 import dev.cdb.agent.input.popupTriggerOf
@@ -23,6 +25,7 @@ import dev.cdb.protocol.request.COMMAND_HOVER
 import dev.cdb.protocol.request.COMMAND_LONG_PRESS
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCROLL
+import dev.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import java.util.concurrent.TimeUnit
 
 internal fun gestureCommandHandlers(
@@ -38,6 +41,7 @@ internal fun gestureCommandHandlers(
         COMMAND_LONG_PRESS to
             gate.guard(noWindowBeforeUiStart) { longPressCommand(edtTargetPointer.value, input.pointerEvents.value) },
         COMMAND_SCROLL to gate.guard(noWindowBeforeUiStart) { scrollCommand(input) },
+        COMMAND_SCROLL_UNTIL to gate.guard(noWindowBeforeUiStart) { scrollUntilCommand(input) },
     )
 }
 
@@ -46,10 +50,19 @@ private fun rightClickCommand(edtTargetPointer: EdtTargetPointer): RightClickCom
     return RightClickCommand(edtTargetPointer, rightClickGesture(popupTrigger))
 }
 
-private fun scrollCommand(input: GestureInput): ScrollCommand {
+private fun scrollCommand(input: GestureInput): ScrollCommand =
+    ScrollCommand(input.edtTargetPointer.value, wheelStepsOf(input))
+
+private fun scrollUntilCommand(input: GestureInput): ScrollUntilCommand =
+    ScrollUntilCommand(
+        input.edtTargetPointer.value,
+        ScrollUntilLoop(input.edtTreeReader.value, wheelStepsOf(input), System::nanoTime),
+        System::nanoTime,
+    )
+
+private fun wheelStepsOf(input: GestureInput): WheelSteps {
     val rotationPerStep = wheelRotationPerStep(osName())
-    val wheelSteps = WheelSteps(input.pointerEvents.value, input.recompositionWait.value, rotationPerStep)
-    return ScrollCommand(input.edtTargetPointer.value, wheelSteps)
+    return WheelSteps(input.pointerEvents.value, input.recompositionWait.value, rotationPerStep)
 }
 
 private fun longPressCommand(

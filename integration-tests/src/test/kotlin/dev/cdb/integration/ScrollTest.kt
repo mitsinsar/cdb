@@ -6,7 +6,6 @@ import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
-import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -140,15 +139,6 @@ class ScrollTest {
         if (name == null || !name.startsWith(itemPrefix)) return null
         return name.removePrefix(itemPrefix).toIntOrNull()
     }
-
-    private fun isInside(
-        inner: Bounds,
-        outer: Bounds,
-    ): Boolean =
-        inner.x >= outer.x &&
-            inner.y >= outer.y &&
-            inner.x + inner.width <= outer.x + outer.width &&
-            inner.y + inner.height <= outer.y + outer.height
 
     private fun assertScrolled(result: ClientResult) {
         val outcome = (result as? ClientResult.Answered)?.outcome

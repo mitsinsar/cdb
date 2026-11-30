@@ -1,6 +1,5 @@
 package dev.cdb.agent.input
 
-import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.toOutcome
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
@@ -25,15 +24,13 @@ internal class ScrollCommand(
             return Outcome.Failure(AgentError.BadRequest(stepsOutOfRangeMessage(scroll.steps)))
         }
         val timeoutMessage = edtTargetPointer.timeoutMessage
-        return pointAtContainer(scroll).toOutcome(timeoutMessage) { point ->
-            answerAfterPointing(point, timeoutMessage) { pointed -> answerAfterScroll(pointed, scroll, client) }
+        val point = edtTargetPointer.pointAtContainer(scroll.container, scroll.window)
+        return point.toOutcome(timeoutMessage) { containerPoint ->
+            answerAfterPointing(
+                containerPoint,
+                timeoutMessage,
+            ) { pointed -> answerAfterScroll(pointed, scroll, client) }
         }
-    }
-
-    private fun pointAtContainer(scroll: Command.Scroll): EdtOutcome<TargetPoint> {
-        val container =
-            scroll.container ?: return edtTargetPointer.pointAtWindowCentre(scroll.window, POINT_ONLY_GESTURE)
-        return edtTargetPointer.point(PointerRequest(container, scroll.window, POINT_ONLY_GESTURE))
     }
 
     private fun answerAfterScroll(
