@@ -1,8 +1,10 @@
 package dev.cdb.agent.check
 
 import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.input.PARTIAL_TREE_MESSAGE
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.tree.EdtTreeReader
+import dev.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import dev.cdb.agent.tree.FocusAnnouncementRetry
 import dev.cdb.agent.tree.MASKED_VALUE
 import dev.cdb.agent.tree.TreeReader
@@ -25,6 +27,7 @@ private const val TIMEOUT_MS = 1_000L
 private const val PASSWORD_ROLE = "password text"
 
 class FindCommandTest {
+    private var nowNanos = 0L
     private val first = namedNode("Row 1")
     private val second = namedNode("Row 2")
     private val other = namedNode("Settings")
@@ -34,7 +37,7 @@ class FindCommandTest {
             EdtTreeReader(
                 EdtRunner(TIMEOUT_MS, System::nanoTime),
                 TreeReader { _, _ -> windowRead },
-                FocusAnnouncementRetry({ 0L }, { }),
+                FocusAnnouncementRetry({ nowNanos }, { nanos -> nowNanos += nanos }),
             ),
         )
 
@@ -94,6 +97,24 @@ class FindCommandTest {
         assertEquals(Outcome.Failure(missing), outcome)
     }
 
+    @Test
+    fun `answers a timeout when no element matches on a partial tree`() {
+        windowRead = readOf(first, isComplete = false)
+
+        val outcome = find(TapTarget.ByText("Settings", TextMatch.EXACT, index = null))
+
+        assertEquals(Outcome.Failure(AgentError.Timeout(PARTIAL_TREE_MESSAGE)), outcome)
+    }
+
+    @Test
+    fun `answers a timeout while the focus is being announced`() {
+        windowRead = readOf(first, isFocusBeingAnnounced = true)
+
+        val outcome = find(TapTarget.ByText("Settings", TextMatch.EXACT, index = null))
+
+        assertEquals(Outcome.Failure(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE)), outcome)
+    }
+
     private fun find(target: TapTarget): Outcome =
         command.handle(Command.Find(target, window = null), ClientLink { false })
 
@@ -104,11 +125,9 @@ class FindCommandTest {
     private fun valuesOf(outcome: Outcome): List<String?> =
         ((outcome as Outcome.Success).result as CommandResult.Matches).nodes.map { node -> node.value }
 
-    private fun readOf(vararg nodes: UiNode): WindowRead =
-        WindowRead.Windows(
-            listOf(windowOf(*nodes)),
-            hasTestTags = false,
-            isComplete = true,
-            isFocusBeingAnnounced = false,
-        )
+    private fun readOf(
+        vararg nodes: UiNode,
+        isComplete: Boolean = true,
+        isFocusBeingAnnounced: Boolean = false,
+    ): WindowRead = WindowRead.Windows(listOf(windowOf(*nodes)), hasTestTags = false, isComplete, isFocusBeingAnnounced)
 }
