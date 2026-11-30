@@ -35,6 +35,20 @@ internal class PointerPlanner(
             is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, window))
         }
 
+    fun planWindowCentre(
+        window: WindowSelector?,
+        answerDeadlineNanos: Long,
+    ): PointerPlan =
+        when (val windowRead = treeReader.readWindows(window, answerDeadlineNanos)) {
+            is WindowRead.Windows -> planCentreOf(windowRead.windows.firstOrNull())
+            is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, window))
+        }
+
+    private fun planCentreOf(windowTree: WindowTree?): PointerPlan {
+        val firstWindow = windowTree ?: return windowMissing(emptyList())
+        return planPointIn(firstWindow, firstWindow.root.bounds.center)
+    }
+
     private fun planIn(
         windowRead: WindowRead.Windows,
         target: TapTarget,

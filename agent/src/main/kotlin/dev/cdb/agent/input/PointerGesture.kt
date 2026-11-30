@@ -6,3 +6,5 @@ internal fun interface PointerGesture {
         events: PointerEvents,
     )
 }
+
+internal val POINT_ONLY_GESTURE = PointerGesture { _, _ -> }

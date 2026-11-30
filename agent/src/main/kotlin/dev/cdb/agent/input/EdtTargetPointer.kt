@@ -1,8 +1,10 @@
 package dev.cdb.agent.input
 
 import dev.cdb.agent.edt.EdtOutcome
+import dev.cdb.agent.edt.EdtRun
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.tree.FocusAnnouncementRetry
+import dev.cdb.protocol.request.WindowSelector
 
 internal class EdtTargetPointer(
     private val edtRunner: EdtRunner,
@@ -12,10 +14,15 @@ internal class EdtTargetPointer(
     val timeoutMessage: String get() = edtRunner.timeoutMessage
 
     fun point(request: PointerRequest): EdtOutcome<TargetPoint> =
-        announcementRetry.readAfterAnnouncement({ pointOnEdt(request) }, ::isDuringAnnouncement)
+        pointOnEdt { run -> targetPointer.point(request, run) }
 
-    private fun pointOnEdt(request: PointerRequest): EdtOutcome<TargetPoint> =
-        edtRunner.run { run -> targetPointer.point(request, run) }
+    fun pointAtWindowCentre(
+        window: WindowSelector?,
+        gesture: PointerGesture,
+    ): EdtOutcome<TargetPoint> = pointOnEdt { run -> targetPointer.pointAtWindowCentre(window, gesture, run) }
+
+    private fun pointOnEdt(pointing: (EdtRun) -> TargetPoint): EdtOutcome<TargetPoint> =
+        announcementRetry.readAfterAnnouncement({ edtRunner.run(pointing) }, ::isDuringAnnouncement)
 
     private fun isDuringAnnouncement(outcome: EdtOutcome<TargetPoint>): Boolean =
         (outcome as? EdtOutcome.Done)?.value == TargetPoint.FocusBeingAnnounced

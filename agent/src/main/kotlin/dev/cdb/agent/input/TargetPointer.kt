@@ -36,10 +36,22 @@ internal class TargetPointer(
     fun point(
         request: PointerRequest,
         run: EdtRun,
+    ): TargetPoint = pointPlanned(planner.plan(request.target, request.window, run.deadlineNanos), request.gesture, run)
+
+    fun pointAtWindowCentre(
+        window: WindowSelector?,
+        gesture: PointerGesture,
+        run: EdtRun,
+    ): TargetPoint = pointPlanned(planner.planWindowCentre(window, run.deadlineNanos), gesture, run)
+
+    private fun pointPlanned(
+        plan: PointerPlan,
+        gesture: PointerGesture,
+        run: EdtRun,
     ): TargetPoint =
-        when (val plan = planner.plan(request.target, request.window, run.deadlineNanos)) {
+        when (plan) {
             is PointerPlan.Refused -> TargetPoint.Refused(plan.error)
-            is PointerPlan.Aimed -> pointAimed(plan, request.gesture, run)
+            is PointerPlan.Aimed -> pointAimed(plan, gesture, run)
             PointerPlan.FocusBeingAnnounced -> TargetPoint.FocusBeingAnnounced
         }
 

@@ -1,0 +1,70 @@
+package dev.cdb.agent.input
+
+import dev.cdb.agent.server.ClientLink
+import dev.cdb.protocol.request.ScrollDirection
+import java.awt.Point
+import java.awt.event.InputEvent
+
+private const val TOWARD_START_ROTATION = -1
+private const val TOWARD_END_ROTATION = 1
+
+internal data class WheelScroll(
+    val direction: ScrollDirection,
+    val steps: Int,
+)
+
+internal sealed interface WheelResult {
+    data class Scrolled(
+        val steps: Int,
+    ) : WheelResult
+
+    data class ClientLeft(
+        val steps: Int,
+    ) : WheelResult
+}
+
+// Compose Desktop reads a wheel event with the shift mask as a horizontal scroll.
+internal fun wheelOf(
+    direction: ScrollDirection,
+    location: Point,
+    whenMillis: Long,
+): WheelEventSpec = WheelEventSpec(rotationOf(direction), modifiersOf(direction), location, whenMillis)
+
+private fun rotationOf(direction: ScrollDirection): Int =
+    when (direction) {
+        ScrollDirection.UP, ScrollDirection.LEFT -> TOWARD_START_ROTATION
+        ScrollDirection.DOWN, ScrollDirection.RIGHT -> TOWARD_END_ROTATION
+    }
+
+private fun modifiersOf(direction: ScrollDirection): Int =
+    when (direction) {
+        ScrollDirection.UP, ScrollDirection.DOWN -> NO_MODIFIERS
+        ScrollDirection.LEFT, ScrollDirection.RIGHT -> InputEvent.SHIFT_DOWN_MASK
+    }
+
+internal class WheelSteps(
+    private val events: PointerEvents,
+    private val recompositionWait: RecompositionWait,
+    private val nowMillis: () -> Long,
+) {
+    fun scroll(
+        pointer: PointerTarget,
+        wheel: WheelScroll,
+        client: ClientLink,
+    ): WheelResult {
+        repeat(wheel.steps) { stepsDone ->
+            if (client.hasDisconnected()) return WheelResult.ClientLeft(stepsDone)
+            step(pointer, wheel.direction)
+        }
+        return WheelResult.Scrolled(wheel.steps)
+    }
+
+    private fun step(
+        pointer: PointerTarget,
+        direction: ScrollDirection,
+    ) {
+        val mark = recompositionWait.mark()
+        events.postWheel(pointer, wheelOf(direction, pointer.location, nowMillis()))
+        recompositionWait.awaitRecompositionSince(mark)
+    }
+}

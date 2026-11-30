@@ -6,6 +6,7 @@ import dev.cdb.agent.tree.namedNode
 import dev.cdb.agent.tree.windowOf
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.MissingSubject
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -71,6 +72,15 @@ class PointerPlannerTest {
 
         val message = ((plan as PointerPlan.Refused).error as AgentError.BadRequest).message
         assertTrue(message.startsWith("Pointing at 1.0,2.0"), message)
+    }
+
+    @Test
+    fun `refuses with the closest titles when no window matches for the window centre`() {
+        val planner = PointerPlanner(readerOf(WindowRead.NoWindowMatches(listOf("Settings"))))
+
+        val plan = planner.planWindowCentre(WindowSelector.ByTitle("Setings"), ANSWER_DEADLINE_NANOS)
+
+        assertEquals(PointerPlan.Refused(AgentError.NotFound(listOf("Settings"), MissingSubject.WINDOW)), plan)
     }
 
     private fun textTarget(text: String) = TapTarget.ByText(text, TextMatch.EXACT, index = null)
