@@ -107,7 +107,7 @@ internal class PointerPlanner(
         point: Point,
     ): String {
         val titles = windows.joinToString(", ") { window -> "\"${window.title}\"" }
-        return "Tapping at ${describe(point)} needs one window; ${windows.size} are showing: $titles. Select one."
+        return "Pointing at ${describe(point)} needs one window; ${windows.size} are showing: $titles. Select one."
     }
 
     private fun describe(point: Point): String = "${point.x},${point.y}"

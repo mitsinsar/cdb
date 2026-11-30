@@ -9,6 +9,7 @@ import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.MissingSubject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 private const val ANSWER_DEADLINE_NANOS = 0L
@@ -59,6 +60,17 @@ class PointerPlannerTest {
         val plan = planner.plan(textTarget("Settings"), window = null, ANSWER_DEADLINE_NANOS)
 
         assertEquals(PointerPlan.FocusBeingAnnounced, plan)
+    }
+
+    @Test
+    fun `names the gesture neutrally when a point needs one window`() {
+        val twoWindows = completeRead.copy(windows = listOf(windowOf(namedNode("Save")), windowOf(namedNode("Open"))))
+        val planner = PointerPlanner(readerOf(twoWindows))
+
+        val plan = planner.plan(TapTarget.At(1.0, 2.0), window = null, ANSWER_DEADLINE_NANOS)
+
+        val message = ((plan as PointerPlan.Refused).error as AgentError.BadRequest).message
+        assertTrue(message.startsWith("Pointing at 1.0,2.0"), message)
     }
 
     private fun textTarget(text: String) = TapTarget.ByText(text, TextMatch.EXACT, index = null)

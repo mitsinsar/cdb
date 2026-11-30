@@ -4,6 +4,13 @@ import java.awt.event.MouseEvent
 
 private const val SINGLE_CLICK = 1
 private const val NO_MODIFIERS = 0
+internal const val NO_DELAY_MS = 0L
+
+internal data class Click(
+    val button: ClickButton,
+    val clickCount: Int,
+    val delayMillis: Long,
+)
 
 internal data class ClickButton(
     val button: Int,
@@ -12,12 +19,18 @@ internal data class ClickButton(
 )
 
 internal fun singleClickGesture(button: ClickButton): PointerGesture =
-    PointerGesture { target, events -> ClickPoster(target, events, button).click() }
+    PointerGesture { target, events -> postClick(target, events, Click(button, SINGLE_CLICK, NO_DELAY_MS)) }
+
+internal fun postClick(
+    target: PointerTarget,
+    events: PointerEvents,
+    click: Click,
+) = ClickPoster(target, events, click).click()
 
 private class ClickPoster(
     private val target: PointerTarget,
     private val events: PointerEvents,
-    private val button: ClickButton,
+    private val click: Click,
 ) {
     fun click() {
         try {
@@ -32,18 +45,18 @@ private class ClickPoster(
         val spec =
             MouseEventSpec(
                 id = eventId,
-                button = button.button,
+                button = click.button.button,
                 modifiers = modifiersFor(eventId),
-                clickCount = SINGLE_CLICK,
-                isPopupTrigger = eventId in button.popupTriggerEventIds,
+                clickCount = click.clickCount,
+                isPopupTrigger = eventId in click.button.popupTriggerEventIds,
                 location = target.location,
-                whenMillis = events.nowMillis(),
+                whenMillis = events.nowMillis() + click.delayMillis,
             )
         events.post(target, spec)
     }
 
     private fun modifiersFor(eventId: Int): Int {
         val isPress = eventId == MouseEvent.MOUSE_PRESSED
-        return if (isPress) button.downMask else NO_MODIFIERS
+        return if (isPress) click.button.downMask else NO_MODIFIERS
     }
 }
