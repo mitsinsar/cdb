@@ -9,6 +9,8 @@ import dev.cdb.cli.TapText
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.gesture.PointerGestureCommand
+import dev.cdb.cli.gesture.TAP_KIND
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.selector.SelectorText
@@ -195,10 +197,13 @@ class TapCommandTest {
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ) = CdbCommand()
-        .subcommands(TapCommand(CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }))
+        .subcommands(PointerGestureCommand(tapRunner(send), TAP_KIND))
         .let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }
+
+    private fun tapRunner(send: (Command) -> ClientResult) =
+        CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 

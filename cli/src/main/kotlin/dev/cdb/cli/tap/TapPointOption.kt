@@ -10,8 +10,8 @@ import dev.cdb.protocol.request.TapTarget
 private const val COORDINATE_SEPARATOR = ","
 private const val COORDINATE_COUNT = 2
 
-internal fun ParameterHolder.tapPointOption(): NullableOption<TapTarget.At, TapTarget.At> =
-    option(TAP_FLAGS.at, help = TapText.AT_OPTION_HELP).convert { text ->
+internal fun ParameterHolder.tapPointOption(help: String): NullableOption<TapTarget.At, TapTarget.At> =
+    option(TAP_FLAGS.at, help = help).convert { text ->
         parseTapPoint(text) ?: fail(TapText.malformedPoint(text))
     }
 

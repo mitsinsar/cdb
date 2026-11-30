@@ -5,9 +5,9 @@ import dev.cdb.cli.tap.TapTargetNames
 internal object TapText {
     const val HELP = "Tap an element by its text, its test tag or window coordinates."
     const val EXAMPLE = "Example: cdb tap \"Settings\""
-    const val TEXT_HELP = "Text of the element to tap: an exact match on its name, unless --contains is given."
-    const val TAG_OPTION_HELP = "Test tag of the element to tap."
-    const val AT_MEANING = "Window coordinates to tap"
+    const val TEXT_HELP = "${GestureText.TEXT_HELP_START}tap${GestureText.TEXT_HELP_END}"
+    const val TAG_OPTION_HELP = "${GestureText.TAG_HELP_START}tap."
+    const val AT_MEANING = "${GestureText.AT_MEANING_START}tap"
     const val AT_OPTION_HELP = "$AT_MEANING, as x,y."
 
     fun needsOneTarget(names: TapTargetNames): String =
