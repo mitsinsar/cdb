@@ -20,7 +20,6 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.response.MissingSubject
-import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -212,8 +211,4 @@ class TapCommandTest {
 
     private fun tapRunner(send: (Command) -> ClientResult) =
         CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }
-
-    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
-
-    private fun failed(error: AgentError) = ClientResult.Answered(Response.Outcome.Failure(error))
 }
