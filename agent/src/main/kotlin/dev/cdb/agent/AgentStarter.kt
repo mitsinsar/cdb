@@ -103,7 +103,7 @@ internal object AgentStarter {
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
         val pointerEvents =
             lazy { PointerEvents({ Toolkit.getDefaultToolkit().systemEventQueue }, System::currentTimeMillis) }
-        val recomposers = lazy { ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find) }
+        val recomposers = lazy { ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find, edtRunner) }
         val recompositionWait =
             lazy { RecompositionWait(recomposers.value, System::nanoTime, TimeUnit.NANOSECONDS::sleep) }
         val announcementRetry = FocusAnnouncementRetry(System::nanoTime, TimeUnit.NANOSECONDS::sleep)

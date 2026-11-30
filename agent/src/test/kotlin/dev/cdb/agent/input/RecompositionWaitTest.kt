@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import java.util.concurrent.TimeUnit
 
 private const val CHANGE_COUNT_BEFORE = 7L
+private const val UI_THREAD_TIMEOUT = "The app's UI thread did not answer within 5000 ms"
 
 class RecompositionWaitTest {
     private var nowNanos = 0L
@@ -53,6 +54,15 @@ class RecompositionWaitTest {
         val wait = waitReading { RecomposerRead.Unavailable }
 
         wait.awaitRecompositionSince(wait.mark())
+
+        assertEquals(0, sleepCount)
+    }
+
+    @Test
+    fun `stops waiting when the ui thread does not answer a read`() {
+        val wait = waitReading { RecomposerRead.UiThreadTimedOut(UI_THREAD_TIMEOUT) }
+
+        wait.awaitRecompositionSince(RecompositionMark.Counted(CHANGE_COUNT_BEFORE))
 
         assertEquals(0, sleepCount)
     }

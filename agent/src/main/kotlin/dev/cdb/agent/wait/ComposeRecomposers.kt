@@ -1,5 +1,7 @@
 package dev.cdb.agent.wait
 
+import dev.cdb.agent.edt.EdtOutcome
+import dev.cdb.agent.edt.EdtRunner
 import java.lang.reflect.Method
 
 private const val RECOMPOSER_CLASS = "androidx.compose.runtime.Recomposer"
@@ -15,14 +17,16 @@ private const val CHANGE_COUNT_METHOD = "getChangeCount"
 // RecomposerInfo.getHasPendingWork() and getChangeCount(). Their signatures name kotlinx.coroutines types, so they are
 // reached by reflection by name, which also keeps the agent's relocated Kotlin types out of every call. StateFlow is
 // found as the flow getter's return type, because the agent jar's relocation of "kotlin" also rewrites "kotlinx."
-// string literals. Checked against Compose Desktop 1.5.12 and 1.12.2. They are safe off the UI thread: the flow's
-// value is an immutable set and getHasPendingWork() takes the recomposer's lock. The change count is incremented
-// outside that lock and read racily; a stale count only costs one walk more, or one skip or idle poll later. Any
-// exception or LinkageError means "unreadable", never an error in the wait. Classes are looked up without
-// initialising them, through the class loader of a Compose window or panel the app shows, so an app that loads
-// Compose in a child class loader is read from its own copy.
+// string literals. Checked against Compose Desktop 1.5.12 and 1.12.2. They are read on the UI thread, in one short
+// step: on Compose 1.5 getHasPendingWork() takes the recomposer's lock and then the frame clock's, while the UI thread
+// sending a frame holds the frame clock's lock and waits for the recomposer's, so a read from any other thread can
+// deadlock the app. The change count is incremented outside the recomposer's lock; a stale count only costs one walk
+// more, or one skip or idle poll later. Any exception or LinkageError means "unreadable", never an error in the wait.
+// Classes are looked up without initialising them, through the class loader of a Compose window or panel the app
+// shows, so an app that loads Compose in a child class loader is read from its own copy.
 internal class ComposeRecomposers(
     private val findComposeClassLoader: () -> ComposeLoaderSearch,
+    private val edtRunner: EdtRunner,
 ) : RecomposerState {
     @Volatile
     private var lookup: RecomposerLookup = RecomposerLookup.NoComposeSeen
@@ -41,11 +45,18 @@ internal class ComposeRecomposers(
         when (current) {
             RecomposerLookup.NoComposeSeen -> RecomposerRead.NoComposeYet
             RecomposerLookup.Unavailable -> RecomposerRead.Unavailable
-            is RecomposerLookup.Resolved -> readOrUnavailable(current.members)
+            is RecomposerLookup.Resolved -> readOnUiThread(current.members)
         }
 
-    private fun readOrUnavailable(members: RecomposerMembers): RecomposerRead {
-        val reading = nullOnFailure { readAll(members) } ?: return RecomposerRead.Unavailable
+    private fun readOnUiThread(members: RecomposerMembers): RecomposerRead =
+        when (val outcome = edtRunner.run { nullOnFailure { readAll(members) } }) {
+            is EdtOutcome.Done -> readOrUnavailable(outcome.value)
+            EdtOutcome.TimedOut -> RecomposerRead.UiThreadTimedOut(edtRunner.timeoutMessage)
+            is EdtOutcome.Failed -> throw outcome.error
+        }
+
+    private fun readOrUnavailable(reading: RecomposerReading?): RecomposerRead {
+        if (reading == null) return RecomposerRead.Unavailable
         return RecomposerRead.Read(reading)
     }
 
