@@ -130,7 +130,8 @@ internal object AgentStarter {
                     lazy { EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime) },
                     recomposers,
                 ),
-        ) + keyCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) })
+        ) + keyCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
+            gestureCommandHandlers(gate, edtTargetPointer)
     }
 
     private fun keyCommandHandlers(

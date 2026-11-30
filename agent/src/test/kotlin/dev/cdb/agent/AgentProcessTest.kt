@@ -4,6 +4,7 @@ import dev.cdb.agent.server.MAX_REQUEST_BYTES
 import dev.cdb.protocol.request.COMMAND_DUMP
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_KEY
+import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
@@ -39,6 +40,7 @@ class AgentProcessTest {
                     COMMAND_WAIT,
                     COMMAND_TYPE,
                     COMMAND_KEY,
+                    COMMAND_RIGHT_CLICK,
                 ),
             isUiStarted = false,
         )
