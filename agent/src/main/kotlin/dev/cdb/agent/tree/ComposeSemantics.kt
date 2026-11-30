@@ -1,6 +1,5 @@
 package dev.cdb.agent.tree
 
-import java.lang.reflect.Method
 import javax.accessibility.Accessible
 
 private val composeAccessibleClasses =

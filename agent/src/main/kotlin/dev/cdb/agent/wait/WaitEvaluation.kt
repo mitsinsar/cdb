@@ -7,7 +7,6 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.WaitOutcome
-import dev.cdb.protocol.tree.UiNode
 
 internal sealed interface WaitEvaluation {
     data class Met(
