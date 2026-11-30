@@ -42,4 +42,12 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+    val testClasses = sourceSets.test.flatMap { testSources -> testSources.kotlin.classesDirectory }
+    inputs.files(agentJar)
+    jvmArgumentProviders.add {
+        listOf(
+            "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
+            "-Dcdb.testClasses=${testClasses.get().asFile.absolutePath}",
+        )
+    }
 }
