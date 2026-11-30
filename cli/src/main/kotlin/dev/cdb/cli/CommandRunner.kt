@@ -16,7 +16,7 @@ import dev.cdb.protocol.response.Response
 
 internal class CommandRunner(
     private val directory: AppDirectory,
-    private val indexNames: IndexNames,
+    private val flagNames: FlagNames,
     private val send: (PortFile, Command, Long) -> ClientResult,
 ) {
     fun run(
@@ -90,7 +90,7 @@ internal class CommandRunner(
         failure: Response.Outcome.Failure,
     ): RunOutcome {
         val refusal = AgentRefusal(app, failure.error)
-        return RunOutcome.Failed(agentFailure(refusal, command, indexNames), refusal)
+        return RunOutcome.Failed(agentFailure(refusal, command, flagNames), refusal)
     }
 
     private fun failed(failure: CommandFailure): RunOutcome = RunOutcome.Failed(failure)

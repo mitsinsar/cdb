@@ -17,13 +17,13 @@ internal fun unexpectedResult(app: PortFile): CommandFailure =
 internal fun agentFailure(
     refusal: AgentRefusal,
     command: Command,
-    indexNames: IndexNames,
-): CommandFailure = CommandFailure(exitCodeFor(refusal.error), describe(refusal, command, indexNames))
+    flagNames: FlagNames,
+): CommandFailure = CommandFailure(exitCodeFor(refusal.error), describe(refusal, command, flagNames))
 
 private fun describe(
     refusal: AgentRefusal,
     command: Command,
-    indexNames: IndexNames,
+    flagNames: FlagNames,
 ): String {
     val app = refusal.app
     return when (val error = refusal.error) {
@@ -31,7 +31,7 @@ private fun describe(
         is AgentError.UnsupportedVersion -> describeUnsupportedVersion(app, error)
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
         is AgentError.NotFound -> describeNotFound(app, command, error)
-        is AgentError.Ambiguous -> describeAmbiguous(app, indexNameFor(command, indexNames), error)
+        is AgentError.Ambiguous -> describeAmbiguous(app, indexNameFor(command, flagNames), error)
         is AgentError.Timeout -> describeTimeout(app, command, error)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
     }

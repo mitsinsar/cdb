@@ -2,10 +2,10 @@ package dev.cdb.cli.input
 
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.INDEX_FLAGS
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
@@ -153,7 +153,7 @@ class KeyCommandTest {
         }
 
     private fun fakeRunner(answerKey: () -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, _ ->
+        CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ ->
             when (command) {
                 is Command.Key -> {
                     sentKeys.add(command)

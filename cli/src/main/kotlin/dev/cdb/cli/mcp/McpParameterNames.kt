@@ -1,6 +1,6 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.IndexNames
+import dev.cdb.cli.FlagNames
 import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.kill.KillNames
@@ -95,8 +95,8 @@ internal val DRAG_END_PARAMETERS =
         quoted(ParameterName.TO_AT),
     )
 
-internal val INDEX_PARAMETERS =
-    IndexNames(
+internal val MCP_PARAMETER_NAMES =
+    FlagNames(
         element = TAP_PARAMETERS.selector.index,
         container = SCROLL_PARAMETERS.container.index,
         dragTo = DRAG_END_PARAMETERS.selector.index,

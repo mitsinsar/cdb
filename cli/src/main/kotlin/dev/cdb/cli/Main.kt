@@ -30,7 +30,7 @@ import dev.cdb.cli.launch.locateBundledAgent
 import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
-import dev.cdb.cli.mcp.INDEX_PARAMETERS
+import dev.cdb.cli.mcp.MCP_PARAMETER_NAMES
 import dev.cdb.cli.mcp.McpCommand
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.stop.AppStopper
@@ -66,12 +66,12 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         McpCommand { CliCdbTools(cliToolsSetup(directory)) },
     )
 
-private fun cliRunner(directory: AppDirectory): CommandRunner = CommandRunner(directory, INDEX_FLAGS, ::sendOnce)
+private fun cliRunner(directory: AppDirectory): CommandRunner = CommandRunner(directory, CLI_FLAG_NAMES, ::sendOnce)
 
 private fun cliToolsSetup(directory: AppDirectory): CliToolsSetup =
     CliToolsSetup(
         directory = directory,
-        runner = CommandRunner(directory, INDEX_PARAMETERS, ::sendOnce),
+        runner = CommandRunner(directory, MCP_PARAMETER_NAMES, ::sendOnce),
         probe = ::probeApp,
         killTools = killTools(directory),
         launcher = LauncherSetup(directory, ::askLaunchedInfo, launchEnvironment(), System.err::println),
