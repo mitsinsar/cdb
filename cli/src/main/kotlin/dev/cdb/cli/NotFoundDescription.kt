@@ -39,7 +39,7 @@ private fun describeMissingElement(
     return when (val target = command.elementTarget()) {
         is TapTarget.ByText -> MissText.noElementWithText(target, labelOf(app), closest)
         is TapTarget.ByTag -> MissText.noElementTagged(target.tag, labelOf(app), closest)
-        is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
+        is TapTarget.ByRole, is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
     }
 }
 

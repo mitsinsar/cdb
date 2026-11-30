@@ -104,10 +104,17 @@ sealed interface TapTarget {
         val text: String,
         val match: TextMatch,
         val index: Int?,
+        val role: String? = null,
     ) : TapTarget
 
     data class ByTag(
         val tag: String,
+        val index: Int?,
+        val role: String? = null,
+    ) : TapTarget
+
+    data class ByRole(
+        val role: String,
         val index: Int?,
     ) : TapTarget
 
@@ -117,4 +124,4 @@ sealed interface TapTarget {
     ) : TapTarget
 }
 
-enum class TextMatch { EXACT, CONTAINS }
+enum class TextMatch { EXACT, CONTAINS, REGEX }

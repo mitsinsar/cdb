@@ -33,6 +33,7 @@ private fun describe(target: TapTarget): String =
     when (target) {
         is TapTarget.ByText -> describeText(target)
         is TapTarget.ByTag -> "an element tagged \"${target.tag}\""
+        is TapTarget.ByRole -> "an element with role \"${target.role}\""
         is TapTarget.At -> "${target.x},${target.y}"
     }
 
@@ -40,4 +41,5 @@ private fun describeText(target: TapTarget.ByText): String =
     when (target.match) {
         TextMatch.EXACT -> "\"${target.text}\""
         TextMatch.CONTAINS -> "an element containing \"${target.text}\""
+        TextMatch.REGEX -> "an element matching \"${target.text}\""
     }

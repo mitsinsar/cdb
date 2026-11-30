@@ -35,5 +35,6 @@ internal fun indexOf(target: TapTarget): Int? =
     when (target) {
         is TapTarget.ByText -> target.index
         is TapTarget.ByTag -> target.index
+        is TapTarget.ByRole -> target.index
         is TapTarget.At -> null
     }

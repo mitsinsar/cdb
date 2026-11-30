@@ -93,6 +93,7 @@ private fun awaitedElement(target: TapTarget): String =
     when (target) {
         is TapTarget.ByText -> awaitedText(target)
         is TapTarget.ByTag -> AwaitedText.tag(quoted(target.tag))
+        is TapTarget.ByRole -> "role ${quoted(target.role)}"
         is TapTarget.At -> AwaitedText.point(pointText(Point(target.x, target.y)))
     }
 
@@ -100,4 +101,5 @@ private fun awaitedText(target: TapTarget.ByText): String =
     when (target.match) {
         TextMatch.EXACT -> quoted(target.text)
         TextMatch.CONTAINS -> AwaitedText.containedText(quoted(target.text))
+        TextMatch.REGEX -> "matching ${quoted(target.text)}"
     }

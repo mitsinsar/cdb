@@ -16,7 +16,7 @@ class CommandResultWireTest {
 
         val expected =
             """{"kind":"info","agentVersion":"0.1.0","windowCount":2,""" +
-                """"commands":["info","dump","tap","screenshot"],"isUiStarted":true}"""
+                """"commands":["info","dump","tap","screenshot"],"isUiStarted":true,"features":[]}"""
         assertEquals(expected, CommandResultCodec.encode(info))
     }
 

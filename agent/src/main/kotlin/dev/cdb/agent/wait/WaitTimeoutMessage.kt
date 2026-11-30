@@ -35,5 +35,6 @@ private fun describe(target: TapTarget): String =
     when (target) {
         is TapTarget.ByText -> "\"${target.text}\""
         is TapTarget.ByTag -> "tag \"${target.tag}\""
+        is TapTarget.ByRole -> "role \"${target.role}\""
         is TapTarget.At -> "${target.x},${target.y}"
     }

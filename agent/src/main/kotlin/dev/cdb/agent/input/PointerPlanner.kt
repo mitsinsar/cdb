@@ -8,6 +8,7 @@ import dev.cdb.agent.tree.closestIn
 import dev.cdb.agent.tree.closestWindowTitles
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.findShowingWindow
+import dev.cdb.agent.tree.indexOf
 import dev.cdb.agent.tree.maskPasswords
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
@@ -73,8 +74,8 @@ internal class PointerPlanner(
                 }
             }
 
-            is TapTarget.ByTag -> {
-                planChosen(chooseNode(findMatches(windows, target), target.index)) {
+            is TapTarget.ByTag, is TapTarget.ByRole -> {
+                planChosen(chooseNode(findMatches(windows, target), indexOf(target))) {
                     missingElement(windowRead) { closestIn(windows, target) }
                 }
             }

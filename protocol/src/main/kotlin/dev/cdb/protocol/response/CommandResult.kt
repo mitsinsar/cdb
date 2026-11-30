@@ -10,6 +10,7 @@ sealed interface CommandResult {
         val windowCount: Int,
         val commands: List<String> = SLICE_ONE_COMMANDS,
         val isUiStarted: Boolean = true,
+        val features: List<String> = emptyList(),
     ) : CommandResult
 
     data class TreeResult(

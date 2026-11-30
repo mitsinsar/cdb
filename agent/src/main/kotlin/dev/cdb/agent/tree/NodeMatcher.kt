@@ -26,6 +26,7 @@ private fun matchesAmong(
     when (target) {
         is TapTarget.ByText -> nodes.filter { node -> hasText(node, target) }
         is TapTarget.ByTag -> nodes.filter { node -> node.testTag == target.tag }
+        is TapTarget.ByRole -> emptyList()
         is TapTarget.At -> emptyList()
     }
 
@@ -37,5 +38,6 @@ private fun hasText(
     return when (target.match) {
         TextMatch.EXACT -> name == target.text
         TextMatch.CONTAINS -> name.contains(target.text)
+        TextMatch.REGEX -> false
     }
 }

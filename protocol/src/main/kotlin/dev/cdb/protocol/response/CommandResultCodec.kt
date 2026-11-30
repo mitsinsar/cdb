@@ -107,6 +107,7 @@ private fun CommandResult.InfoResult.toInfoJson(): JsonObject =
         "windowCount" to windowCount.toJson(),
         "commands" to commands.map { command -> command.toJson() }.toJsonArray(),
         "isUiStarted" to isUiStarted.toJson(),
+        "features" to features.map { feature -> feature.toJson() }.toJsonArray(),
     )
 
 private fun CommandResult.ScreenshotResult.toScreenshotJson(): JsonObject =
@@ -141,4 +142,5 @@ private fun FieldReader.readInfoResult(): CommandResult.InfoResult =
         windowCount = int("windowCount"),
         commands = optionalStringList("commands") ?: SLICE_ONE_COMMANDS,
         isUiStarted = optionalBoolean("isUiStarted") ?: true,
+        features = optionalStringList("features") ?: emptyList(),
     )
