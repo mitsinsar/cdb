@@ -1,6 +1,7 @@
 package dev.cdb.cli.input
 
 import dev.cdb.cli.InputText
+import dev.cdb.cli.PasteText
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.INDEX_FLAG
@@ -24,6 +25,11 @@ internal val INTO_FLAGS =
         InputText.intoHelp(CONTAINS_FLAG),
         InputText.INTO_TAG_OPTION_HELP,
         SelectorText.INDEX_OPTION_HELP,
+    )
+internal val PASTE_FLAGS =
+    INTO_FLAGS.copy(
+        textHelp = PasteText.intoHelp(CONTAINS_FLAG),
+        tagHelp = PasteText.INTO_TAG_OPTION_HELP,
     )
 internal val ON_FLAGS =
     TargetFlags(

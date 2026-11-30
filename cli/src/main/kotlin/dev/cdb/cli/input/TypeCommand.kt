@@ -1,7 +1,6 @@
 package dev.cdb.cli.input
 
 import com.github.ajalt.clikt.core.Context
-import com.github.ajalt.clikt.core.context
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.validate
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
@@ -15,17 +14,11 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 
-// Only the long form, so a text such as -hh is refused as an option instead of printing help.
-private const val HELP_OPTION = "--help"
-
 internal class TypeCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = "type") {
     init {
-        context {
-            localization = TypedTextLocalization
-            helpOptionNames = setOf(HELP_OPTION)
-        }
+        keepTextOutOfErrors(InputText.EXTRA_ARGUMENT, InputText.UNKNOWN_OPTION)
     }
 
     private val text by argument(help = InputText.TYPE_TEXT_HELP).validate { value ->

@@ -31,13 +31,6 @@ internal object InputText {
     fun onHelp(containsName: String): String =
         "Text of the element to tap before pressing: an exact match on its name, unless $containsName is given."
 
-    fun unknownOption(possibilities: List<String>): String =
-        when (possibilities.size) {
-            0 -> UNKNOWN_OPTION
-            1 -> "$UNKNOWN_OPTION Did you mean ${possibilities.single()}?"
-            else -> "$UNKNOWN_OPTION Did you mean one of ${possibilities.joinToString(", ")}?"
-        }
-
     fun oneTargetAtMost(names: SelectorNames): String = "Give at most one of ${names.text} and ${names.tag}."
 
     fun indexNeedsTarget(names: SelectorNames): String =
