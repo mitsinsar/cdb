@@ -21,7 +21,14 @@ internal class PendingCall<T>(
     private val outcome: CompletableFuture<ClipboardCall<T>>,
     private val wait: ClipboardWait,
 ) {
-    fun await(): ClipboardCall<T> = wait.await(outcome)
+    var timedOutMs: Long = 0L
+        private set
+
+    fun await(): ClipboardCall<T> {
+        val call = wait.await(outcome)
+        if (call == ClipboardCall.TimedOut) timedOutMs += wait.timeoutMs
+        return call
+    }
 }
 
 internal class ClipboardAccess(

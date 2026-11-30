@@ -78,7 +78,7 @@ internal class PasteCommand(
         write: PendingCall<Unit>,
         held: Transferable,
     ): Restore {
-        if (write.await() == ClipboardCall.TimedOut) return Restore.WriteUnsettled
+        if (write.await() == ClipboardCall.TimedOut) return Restore.WriteUnsettled(write.timedOutMs)
         return Restore.Attempted(access.call { clipboard -> clipboard.replace(held) })
     }
 
