@@ -14,6 +14,7 @@ import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 import java.awt.datatransfer.Transferable
 import java.nio.file.Path
 
@@ -27,16 +28,16 @@ private const val PASTED_TEXT = "hello"
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.MethodName::class)
 class ClipboardTest {
-    private var savedContents: Transferable? = null
+    private var savedContents: Transferable = StringSelection("")
 
     @BeforeAll
     fun saveDeveloperClipboard() {
-        savedContents = Toolkit.getDefaultToolkit().systemClipboard.getContents(null)
+        savedContents = savedCopyOf(Toolkit.getDefaultToolkit().systemClipboard.getContents(null))
     }
 
     @AfterAll
     fun restoreDeveloperClipboard() {
-        savedContents?.let { contents -> Toolkit.getDefaultToolkit().systemClipboard.setContents(contents, null) }
+        Toolkit.getDefaultToolkit().systemClipboard.setContents(savedContents, null)
     }
 
     @ParameterizedTest
