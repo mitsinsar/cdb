@@ -18,7 +18,8 @@ internal fun pressKeys(
     request: KeyRequest,
     runner: CommandRunner,
 ): ToolAnswer {
-    val selector = ElementSelector(request.on, request.contains, request.onTag, request.index)
+    val selector =
+        ElementSelector(request.on, request.contains, isRegex = false, request.onTag, role = null, request.index)
     return when (val choice = chooseInputTarget(selector, ON_PARAMETERS)) {
         is InputTargetChoice.Chosen -> pressOn(request, choice.target, runner)
         is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)

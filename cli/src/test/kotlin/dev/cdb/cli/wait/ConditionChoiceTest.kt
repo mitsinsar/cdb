@@ -9,7 +9,8 @@ import dev.cdb.protocol.request.WaitCondition
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-private val noSelection = ElementSelector(text = null, isSubstringMatch = false, tag = null, index = null)
+private val noSelection =
+    ElementSelector(text = null, isSubstringMatch = false, isRegex = false, tag = null, role = null, index = null)
 
 class ConditionChoiceTest {
     @Test

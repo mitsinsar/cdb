@@ -4,11 +4,15 @@ import dev.cdb.cli.gesture.DRAG_END_FLAGS
 import dev.cdb.cli.gesture.SCROLL_FLAGS
 import dev.cdb.cli.gesture.TAP_FLAGS
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
+import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 
 internal data class FlagNames(
     val element: String,
     val container: String,
     val dragTo: String,
+    val role: String,
+    val regex: String,
 )
 
 internal val CLI_FLAG_NAMES =
@@ -16,6 +20,8 @@ internal val CLI_FLAG_NAMES =
         element = TAP_FLAGS.selector.index,
         container = SCROLL_FLAGS.container.index,
         dragTo = DRAG_END_FLAGS.selector.index,
+        role = TAP_FLAGS.selector.role,
+        regex = TAP_FLAGS.selector.regex,
     )
 
 internal fun indexNameFor(
@@ -26,4 +32,14 @@ internal fun indexNameFor(
         is Command.Scroll, is Command.ScrollUntil -> names.container
         is Command.Drag -> MissText.eitherName(names.element, names.dragTo)
         else -> names.element
+    }
+
+internal fun flagNameFor(
+    feature: String,
+    names: FlagNames,
+): String =
+    when (feature) {
+        FEATURE_SELECTOR_ROLE -> names.role
+        FEATURE_SELECTOR_REGEX -> names.regex
+        else -> feature
     }

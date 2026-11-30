@@ -4,8 +4,10 @@ import dev.cdb.cli.WaitRefusalText
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.INDEX_FLAG
+import dev.cdb.cli.selector.REGEX_FLAG
+import dev.cdb.cli.selector.ROLE_FLAG
 import dev.cdb.cli.selector.SelectorNames
-import dev.cdb.cli.selector.SelectorText
+import dev.cdb.cli.selector.selectorProblem
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WaitCondition
 
@@ -17,7 +19,12 @@ internal data class ConditionNames(
 )
 
 internal val WAIT_FLAGS =
-    ConditionNames(SelectorNames("a text", "--tag", CONTAINS_FLAG, INDEX_FLAG), "--gone", "--changes", "--idle")
+    ConditionNames(
+        SelectorNames("a text", "--tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG),
+        "--gone",
+        "--changes",
+        "--idle",
+    )
 
 internal data class ConditionFlags(
     val selector: ElementSelector,
@@ -59,11 +66,9 @@ private fun elementChoice(
     names: ConditionNames,
 ): ConditionChoice {
     val selector = flags.selector
-    val targets = listOfNotNull(selector.textTarget(), selector.tagTarget())
+    val targets = listOfNotNull(selector.textTarget(), selector.tagTarget(), selector.roleTarget())
     val target = targets.singleOrNull() ?: return ConditionChoice.Invalid(WaitRefusalText.needsOneTarget(names))
-    if (selector.isSubstringMatch && target !is TapTarget.ByText) {
-        return ConditionChoice.Invalid(SelectorText.containsNeedsText(names.selector))
-    }
+    selectorProblem(selector, names.selector)?.let { problem -> return ConditionChoice.Invalid(problem) }
     if (flags.isGone && selector.index != null) return ConditionChoice.Invalid(WaitRefusalText.goneTakesNoIndex(names))
     return ConditionChoice.Chosen(elementCondition(target, flags))
 }

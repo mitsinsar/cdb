@@ -14,5 +14,6 @@ internal object WaitRefusalText {
 
     fun idleTakesNoSelector(names: ConditionNames): String =
         "${names.idle} waits for the whole app, so it takes none of ${names.selector.text}, " +
-            "${names.selector.tag}, ${names.selector.contains} or ${names.selector.index}."
+            "${names.selector.tag}, ${names.selector.role}, ${names.selector.contains}, " +
+            "${names.selector.regex} or ${names.selector.index}."
 }

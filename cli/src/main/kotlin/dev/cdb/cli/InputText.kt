@@ -4,7 +4,9 @@ import dev.cdb.cli.selector.SelectorNames
 
 internal object InputText {
     const val TYPE_HELP = "Type text into the element that has keyboard focus, or into one you name."
-    const val TYPE_EXAMPLE = "Example: cdb type \"hello world\" --into \"Search\""
+    const val TYPE_EXAMPLE =
+        "Example: cdb type \"hello world\" --into \"Search\"\n\n" +
+            "Example: cdb type \"hello world\" --into \"^Search\" --regex --role text"
     const val TYPED_TEXT_RULE = "A newline in it is pressed as Enter and a tab as Tab."
     const val TYPE_TEXT_HELP =
         "Text to type, as one argument. $TYPED_TEXT_RULE Put -- before a text that starts with -."
@@ -15,7 +17,8 @@ internal object InputText {
     const val KEY_HELP =
         "Press keys in order on the element that has keyboard focus, or on one you name. " +
             "Letters, space and unshifted digits also type their character, unless ctrl, alt or meta is held."
-    const val KEY_EXAMPLE = "Example: cdb key cmd+a backspace --on \"Search\""
+    const val KEY_EXAMPLE =
+        "Example: cdb key cmd+a backspace --on \"Search\"\n\nExample: cdb key enter --on \"Search\" --role text"
     const val KEYS_HELP =
         "Keys to press, each as modifiers and a key joined by +, for example enter, tab or ctrl+shift+k. " +
             "Case does not matter."
@@ -34,9 +37,6 @@ internal object InputText {
         }
 
     fun oneTargetAtMost(names: SelectorNames): String = "Give at most one of ${names.text} and ${names.tag}."
-
-    fun containsNeedsText(names: SelectorNames): String =
-        "${names.contains} matches the text of ${names.text}, so it needs ${names.text}."
 
     fun indexNeedsTarget(names: SelectorNames): String =
         "${names.index} picks among elements that match ${names.text} or ${names.tag}, so it needs one of them."

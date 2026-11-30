@@ -45,7 +45,8 @@ internal class WaitCall(
 }
 
 private fun conditionFlagsOf(request: WaitRequest): ConditionFlags {
-    val selector = ElementSelector(request.text, request.contains, request.tag, request.index)
+    val selector =
+        ElementSelector(request.text, request.contains, isRegex = false, request.tag, role = null, request.index)
     return ConditionFlags(selector, request.gone, request.changes, request.idle)
 }
 

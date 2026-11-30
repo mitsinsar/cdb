@@ -33,6 +33,6 @@ internal object AgentErrorText {
 
     fun agentTooOld(
         appLabel: String,
-        commandName: String,
-    ): String = "The agent in $appLabel is older and doesn't support $commandName; relaunch it with cdb launch"
+        unsupported: String,
+    ): String = "The agent in $appLabel is older and doesn't support $unsupported; relaunch it with cdb launch"
 }

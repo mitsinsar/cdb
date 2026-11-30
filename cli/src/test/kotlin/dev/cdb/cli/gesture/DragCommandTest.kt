@@ -2,6 +2,7 @@ package dev.cdb.cli.gesture
 
 import dev.cdb.cli.DragText
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
@@ -43,6 +44,21 @@ class DragCommandTest {
             )
         assertEquals(listOf(expected), run.sent)
         assertEquals("Dragged push button \"Card\" at 60.25,40 to 480,300\n", run.result.stdout)
+    }
+
+    @Test
+    fun `drags to the element chosen by to-role`() {
+        val harness = GestureCommandHarness(home, ::DragCommand, GESTURE_INFO.copy(features = SELECTOR_FEATURES))
+
+        val run =
+            harness.run(
+                listOf("drag", "Card", "--to-role", "list"),
+            ) { answered(CommandResult.Dragged(card, to = null)) }
+
+        val from = TapTarget.ByText("Card", TextMatch.EXACT, index = null)
+        val to = TapTarget.ByRole("list", index = null)
+        val expected = Command.Drag(from, to, null, DRAG_DEFAULT_STEPS, DRAG_DEFAULT_DURATION_MS)
+        assertEquals(listOf<Command>(expected), run.sent)
     }
 
     @Test

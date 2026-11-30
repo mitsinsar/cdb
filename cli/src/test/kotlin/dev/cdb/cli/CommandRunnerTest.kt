@@ -7,6 +7,7 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
@@ -187,6 +188,45 @@ class CommandRunnerTest {
 
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
         assertEquals("No element matches in Notes (pid 101).", failure.message)
+    }
+
+    @Test
+    fun `refuses --role for an agent without the feature`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val roleTap = Command.Tap(TapTarget.ByRole("button", index = null), window = null)
+
+        val outcome = runner { _, command -> answered(info).also { sent.add(command) } }.run(null, roleTap)
+
+        val failure = failureOf(outcome)
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        val expected = "The agent in Notes (pid 101) is older and doesn't support --role; relaunch it with cdb launch"
+        assertEquals(expected, failure.message)
+        assertEquals(listOf<Command>(Command.Info), sent)
+    }
+
+    @Test
+    fun `sends a role tap when the agent lists the feature`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val roleTap = Command.Tap(TapTarget.ByRole("button", index = null), window = null)
+        val roleInfo = info.copy(features = listOf(FEATURE_SELECTOR_ROLE))
+        val answers = mapOf(Command.Info to roleInfo, roleTap to CommandResult.Tapped(null))
+
+        runner { _, command -> answered(answers.getValue(command)).also { sent.add(command) } }.run(null, roleTap)
+
+        assertEquals(listOf(Command.Info, roleTap), sent)
+    }
+
+    @Test
+    fun `sends tap directly when no feature is needed`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val tap = Command.Tap(TapTarget.ByText("Save", TextMatch.EXACT, index = null), window = null)
+
+        runner { _, command -> answered(CommandResult.Tapped(null)).also { sent.add(command) } }.run(null, tap)
+
+        assertEquals(listOf<Command>(tap), sent)
     }
 
     @Test

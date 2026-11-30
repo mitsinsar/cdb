@@ -17,7 +17,8 @@ internal fun typeText(
     request: TypeRequest,
     runner: CommandRunner,
 ): ToolAnswer {
-    val selector = ElementSelector(request.into, request.contains, request.intoTag, request.index)
+    val selector =
+        ElementSelector(request.into, request.contains, isRegex = false, request.intoTag, role = null, request.index)
     return when (val choice = chooseInputTarget(selector, INTO_PARAMETERS)) {
         is InputTargetChoice.Chosen -> typeInto(request, choice.target, runner)
         is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)

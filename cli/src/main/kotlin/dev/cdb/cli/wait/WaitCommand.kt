@@ -17,6 +17,8 @@ import dev.cdb.cli.WaitText
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
+import dev.cdb.cli.selector.regexOption
+import dev.cdb.cli.selector.roleOption
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
@@ -42,7 +44,9 @@ internal class WaitCommand(
         WAIT_FLAGS.selector.contains,
         help = SelectorText.CONTAINS_OPTION_HELP,
     ).flag()
+    private val isRegex by regexOption(WAIT_FLAGS.selector.regex)
     private val tag by option(WAIT_FLAGS.selector.tag, help = WaitText.TAG_OPTION_HELP)
+    private val role by roleOption(WAIT_FLAGS.selector.role)
     private val index by option(WAIT_FLAGS.selector.index, help = WaitText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
     private val isGone by option(WAIT_FLAGS.gone, help = WaitText.GONE_OPTION_HELP).flag()
     private val isChanges by option(WAIT_FLAGS.changes, help = WaitText.CHANGES_OPTION_HELP).flag()
@@ -110,5 +114,5 @@ internal class WaitCommand(
 
     private fun conditionFlags(): ConditionFlags = ConditionFlags(selector(), isGone, isChanges, isIdle)
 
-    private fun selector(): ElementSelector = ElementSelector(text, isSubstringMatch, tag, index)
+    private fun selector(): ElementSelector = ElementSelector(text, isSubstringMatch, isRegex, tag, role, index)
 }

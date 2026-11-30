@@ -4,7 +4,10 @@ import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.protocol.request.TapTarget
 
 internal val DRAG_END_FLAGS =
-    TapTargetNames(SelectorNames("--to", "--to-tag", "--to-contains", "--to-index"), "--to-at")
+    TapTargetNames(
+        SelectorNames("--to", "--to-tag", "--to-contains", "--to-index", "--to-role", "--to-regex"),
+        "--to-at",
+    )
 
 internal data class DragEndFlags(
     val element: TapTarget?,

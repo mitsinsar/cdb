@@ -16,6 +16,8 @@ private val textSelector =
         quoted(ParameterName.TAG),
         quoted(ParameterName.CONTAINS),
         quoted(ParameterName.INDEX),
+        quoted(ParameterName.ROLE),
+        quoted(ParameterName.REGEX),
     )
 
 internal val TAP_PARAMETERS = TapTargetNames(textSelector, quoted(ParameterName.AT))
@@ -26,6 +28,8 @@ internal val INTO_PARAMETERS =
         quoted(ParameterName.INTO_TAG),
         quoted(ParameterName.CONTAINS),
         quoted(ParameterName.INDEX),
+        quoted(ParameterName.ROLE),
+        quoted(ParameterName.REGEX),
     )
 
 internal val ON_PARAMETERS =
@@ -34,6 +38,8 @@ internal val ON_PARAMETERS =
         quoted(ParameterName.ON_TAG),
         quoted(ParameterName.CONTAINS),
         quoted(ParameterName.INDEX),
+        quoted(ParameterName.ROLE),
+        quoted(ParameterName.REGEX),
     )
 
 internal val WAIT_PARAMETERS =
@@ -71,6 +77,8 @@ internal val SCROLL_PARAMETERS =
                 quoted(ParameterName.UNTIL_TAG),
                 quoted(ParameterName.CONTAINS),
                 quoted(ParameterName.INDEX),
+                quoted(ParameterName.ROLE),
+                quoted(ParameterName.REGEX),
             ),
         container =
             SelectorNames(
@@ -78,6 +86,8 @@ internal val SCROLL_PARAMETERS =
                 quoted(ParameterName.IN_TAG),
                 quoted(ParameterName.IN_CONTAINS),
                 quoted(ParameterName.IN_INDEX),
+                quoted(ParameterName.IN_ROLE),
+                quoted(ParameterName.IN_REGEX),
             ),
         steps = quoted(ParameterName.STEPS),
         maxSteps = quoted(ParameterName.MAX_STEPS),
@@ -91,6 +101,8 @@ internal val DRAG_END_PARAMETERS =
             quoted(ParameterName.TO_TAG),
             quoted(ParameterName.TO_CONTAINS),
             quoted(ParameterName.TO_INDEX),
+            quoted(ParameterName.TO_ROLE),
+            quoted(ParameterName.TO_REGEX),
         ),
         quoted(ParameterName.TO_AT),
     )
@@ -100,4 +112,6 @@ internal val MCP_PARAMETER_NAMES =
         element = TAP_PARAMETERS.selector.index,
         container = SCROLL_PARAMETERS.container.index,
         dragTo = DRAG_END_PARAMETERS.selector.index,
+        role = TAP_PARAMETERS.selector.role,
+        regex = TAP_PARAMETERS.selector.regex,
     )

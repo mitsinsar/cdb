@@ -8,6 +8,7 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.InputText
+import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
@@ -141,6 +142,17 @@ class TypeCommandTest {
     }
 
     @Test
+    fun `types into the element chosen by role and regex`() {
+        writePortFile(home, notes)
+        agentInfo = typingInfo.copy(features = SELECTOR_FEATURES)
+
+        run(listOf("type", "hi", "--into", "^Sea", "--regex", "--role", "text")) { typed(search, 2) }
+
+        val target = TapTarget.ByText("^Sea", TextMatch.REGEX, index = null, role = "text")
+        assertEquals(listOf(Command.Type("hi", target, window = null)), sentTypes)
+    }
+
+    @Test
     fun `exits two when no text is given`() {
         val result = run(listOf("type", "--into", "Search")) { typed(search, 0) }
 
@@ -161,7 +173,7 @@ class TypeCommandTest {
         val result = run(listOf("type", "hi", "--into-tag", "search", "--contains")) { typed(search, 2) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains("--contains matches the text of --into"), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains("--contains matches a text, so it needs one."), "Stderr: ${result.stderr}")
     }
 
     @Test

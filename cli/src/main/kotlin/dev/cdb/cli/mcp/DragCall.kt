@@ -32,7 +32,8 @@ private fun dragTo(
     from: TapTarget,
     runner: CommandRunner,
 ): ToolAnswer {
-    val selector = ElementSelector(request.to, request.toContains, request.toTag, request.toIndex)
+    val selector =
+        ElementSelector(request.to, request.toContains, isRegex = false, request.toTag, role = null, request.toIndex)
     return when (val element = chooseInputTarget(selector, DRAG_END_PARAMETERS.selector)) {
         is InputTargetChoice.Chosen -> dragToChosen(request, DragStart(from, element.target), runner)
         is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(element.problem)

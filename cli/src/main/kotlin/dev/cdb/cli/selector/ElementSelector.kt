@@ -6,14 +6,27 @@ import dev.cdb.protocol.request.TextMatch
 internal data class ElementSelector(
     val text: String?,
     val isSubstringMatch: Boolean,
+    val isRegex: Boolean,
     val tag: String?,
+    val role: String?,
     val index: Int?,
 ) {
-    fun textTarget(): TapTarget? = text?.let { value -> TapTarget.ByText(value, textMatch(), index) }
+    fun textTarget(): TapTarget? = text?.let { value -> TapTarget.ByText(value, textMatch(), index, role) }
 
-    fun tagTarget(): TapTarget? = tag?.let { value -> TapTarget.ByTag(value, index) }
+    fun tagTarget(): TapTarget? = tag?.let { value -> TapTarget.ByTag(value, index, role) }
 
-    fun isEmpty(): Boolean = text == null && tag == null && !isSubstringMatch && index == null
+    fun roleTarget(): TapTarget? {
+        if (text != null || tag != null) return null
+        return role?.let { value -> TapTarget.ByRole(value, index) }
+    }
 
-    private fun textMatch(): TextMatch = if (isSubstringMatch) TextMatch.CONTAINS else TextMatch.EXACT
+    fun isEmpty(): Boolean =
+        text == null && tag == null && role == null && !isSubstringMatch && !isRegex && index == null
+
+    private fun textMatch(): TextMatch =
+        when {
+            isRegex -> TextMatch.REGEX
+            isSubstringMatch -> TextMatch.CONTAINS
+            else -> TextMatch.EXACT
+        }
 }
