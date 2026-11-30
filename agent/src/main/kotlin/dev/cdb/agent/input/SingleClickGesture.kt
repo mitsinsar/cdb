@@ -1,5 +1,6 @@
 package dev.cdb.agent.input
 
+import java.awt.event.InputEvent
 import java.awt.event.MouseEvent
 
 private const val SINGLE_CLICK = 1
@@ -17,6 +18,9 @@ internal data class ClickButton(
     val downMask: Int,
     val popupTriggerEventIds: Set<Int>,
 )
+
+internal val PRIMARY_BUTTON =
+    ClickButton(MouseEvent.BUTTON1, InputEvent.BUTTON1_DOWN_MASK, popupTriggerEventIds = emptySet())
 
 internal fun singleClickGesture(button: ClickButton): PointerGesture =
     PointerGesture { target, events -> postClick(target, events, Click(button, SINGLE_CLICK, NO_DELAY_MS)) }
