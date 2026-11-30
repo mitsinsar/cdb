@@ -28,14 +28,10 @@ import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
 import java.awt.datatransfer.Transferable
 import java.awt.event.KeyEvent
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 private const val PASTED_TEXT = "hunter2"
 private const val USER_TEXT = "the user's own text"
 private const val TIMEOUT_MS = 2_000L
-private const val SHORT_TIMEOUT_MS = 200L
-private const val SLOW_WRITE_MS = 300L
 private val selectAll = KeyPress(KeyName.A, setOf(KeyModifier.META))
 
 class PasteCommandTest {
@@ -74,7 +70,7 @@ class PasteCommandTest {
     private fun commandOn(
         clipboard: SystemClipboard,
         keys: PasteKeys = workingKeys,
-    ): PasteCommand = PasteCommand(focusedComponent, keys, ClipboardAccess(clipboard, TIMEOUT_MS))
+    ): PasteCommand = PasteCommand(focusedComponent, keys, ClipboardAccess(clipboard, TimedClipboardWait(TIMEOUT_MS)))
 
     @Test
     fun `pastes the text with the paste chord and restores the clipboard`() {
@@ -162,7 +158,7 @@ class PasteCommandTest {
                 PasteCommand(
                     { FocusLookup.Refused(AgentError.BadRequest("no focus")) },
                     workingKeys,
-                    ClipboardAccess(FakeClipboard(null), TIMEOUT_MS),
+                    ClipboardAccess(FakeClipboard(null), TimedClipboardWait(TIMEOUT_MS)),
                 ).handle(paste(), connectedClient),
                 commandOn(FakeClipboard(null)).handle(
                     Command.Paste(PASTED_TEXT.repeat(MAX_TYPE_UNITS), target = null, window = null, restore = true),
@@ -178,54 +174,31 @@ class PasteCommandTest {
 
     @Test
     fun `restores the clipboard only after a timed-out write settles`() {
-        val clipboard = SlowWriteClipboard(StringSelection(USER_TEXT)) { Thread.sleep(SLOW_WRITE_MS) }
-        val command = PasteCommand(focusedComponent, workingKeys, ClipboardAccess(clipboard, SHORT_TIMEOUT_MS))
+        val clipboard = GatedWriteClipboard(StringSelection(USER_TEXT), PASTED_TEXT)
+        val wait = GatedWriteWait(clipboard, onWriteWaitedAgain = clipboard::releaseWrite)
+        val access = ClipboardAccess(clipboard, wait)
 
-        command.handle(paste(), connectedClient)
-        clipboard.writeFinished.await(TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        val outcome = PasteCommand(focusedComponent, workingKeys, access).handle(paste(), connectedClient)
+        clipboard.releaseWriteAndAwaitIt()
 
+        assertEquals(Outcome.Failure(AgentError.Timeout(access.timeoutMessage)), outcome)
         assertEquals(USER_TEXT, clipboard.heldText())
+        assertEquals(1, clipboard.restoreCount)
     }
 
     @Test
     fun `says the clipboard may hold the text when a timed-out write never settles`() {
-        val releaseWrite = CountDownLatch(1)
-        val clipboard = SlowWriteClipboard(StringSelection(USER_TEXT)) { releaseWrite.await() }
-        val command = PasteCommand(focusedComponent, workingKeys, ClipboardAccess(clipboard, SHORT_TIMEOUT_MS))
+        val clipboard = GatedWriteClipboard(StringSelection(USER_TEXT), PASTED_TEXT)
+        val access = ClipboardAccess(clipboard, GatedWriteWait(clipboard, onWriteWaitedAgain = {}))
 
-        val outcome = command.handle(paste(), connectedClient)
-        releaseWrite.countDown()
+        val outcome = PasteCommand(focusedComponent, workingKeys, access).handle(paste(), connectedClient)
+        clipboard.releaseWriteAndAwaitIt()
 
         val error = (outcome as Outcome.Failure).error
         assertInstanceOf(AgentError.Internal::class.java, error)
         assertTrue(error.toString().contains("may now hold the pasted text"), "Error: $error")
         assertFalse(error.toString().contains(PASTED_TEXT), "Error: $error")
         assertEquals(0, clipboard.restoreCount)
-    }
-
-    private class SlowWriteClipboard(
-        @Volatile private var held: Transferable?,
-        private val waitWhileWriting: () -> Unit,
-    ) : SystemClipboard {
-        val writeFinished = CountDownLatch(1)
-
-        @Volatile
-        var restoreCount = 0
-
-        override fun contents(): Transferable? = held
-
-        override fun replace(contents: Transferable) {
-            if (contents.getTransferData(DataFlavor.stringFlavor) != PASTED_TEXT) {
-                restoreCount += 1
-                held = contents
-                return
-            }
-            waitWhileWriting()
-            held = contents
-            writeFinished.countDown()
-        }
-
-        fun heldText(): String? = held?.getTransferData(DataFlavor.stringFlavor) as? String
     }
 
     private class RestoreFailingClipboard(

@@ -13,7 +13,7 @@ internal fun clipboardCommandHandlers(
     focusFinder: Lazy<FocusFinder>,
     pasteKeys: Lazy<PasteKeys>,
 ): Map<String, CommandHandler> {
-    val access = lazy { ClipboardAccess(AwtSystemClipboard(), CLIPBOARD_TIMEOUT_MS) }
+    val access = lazy { ClipboardAccess(AwtSystemClipboard(), TimedClipboardWait(CLIPBOARD_TIMEOUT_MS)) }
     return mapOf(
         COMMAND_CLIPBOARD_GET to gate.guard(noWindowBeforeUiStart) { ClipboardGetCommand(access.value) },
         COMMAND_CLIPBOARD_SET to gate.guard(noWindowBeforeUiStart) { ClipboardSetCommand(access.value) },

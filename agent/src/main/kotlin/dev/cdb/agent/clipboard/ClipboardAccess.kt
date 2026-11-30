@@ -1,8 +1,6 @@
 package dev.cdb.agent.clipboard
 
 import java.util.concurrent.CompletableFuture
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 
 internal const val CLIPBOARD_TIMEOUT_MS = 2_000L
 private const val CLIPBOARD_THREAD_NAME = "cdb-clipboard"
@@ -21,21 +19,16 @@ internal sealed interface ClipboardCall<out T> {
 
 internal class PendingCall<T>(
     private val outcome: CompletableFuture<ClipboardCall<T>>,
-    private val timeoutMs: Long,
+    private val wait: ClipboardWait,
 ) {
-    fun await(): ClipboardCall<T> =
-        try {
-            outcome.get(timeoutMs, TimeUnit.MILLISECONDS)
-        } catch (ignoredTimedOut: TimeoutException) {
-            ClipboardCall.TimedOut
-        }
+    fun await(): ClipboardCall<T> = wait.await(outcome)
 }
 
 internal class ClipboardAccess(
     private val clipboard: SystemClipboard,
-    private val timeoutMs: Long,
+    private val wait: ClipboardWait,
 ) {
-    val timeoutMessage: String = "The clipboard did not answer within $timeoutMs ms"
+    val timeoutMessage: String = "The clipboard did not answer within ${wait.timeoutMs} ms"
 
     fun <T> call(work: (SystemClipboard) -> T): ClipboardCall<T> = start(work).await()
 
@@ -44,7 +37,7 @@ internal class ClipboardAccess(
         Thread({ outcome.complete(runCapturing(work)) }, CLIPBOARD_THREAD_NAME)
             .apply { isDaemon = true }
             .start()
-        return PendingCall(outcome, timeoutMs)
+        return PendingCall(outcome, wait)
     }
 
     private fun <T> runCapturing(work: (SystemClipboard) -> T): ClipboardCall<T> =

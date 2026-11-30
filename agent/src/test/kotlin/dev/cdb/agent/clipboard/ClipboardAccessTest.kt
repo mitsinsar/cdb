@@ -20,7 +20,7 @@ class ClipboardAccessTest {
 
     @Test
     fun `answers done with the value the work returns`() {
-        val access = ClipboardAccess(unusedClipboard, LONG_TIMEOUT_MS)
+        val access = ClipboardAccess(unusedClipboard, TimedClipboardWait(LONG_TIMEOUT_MS))
 
         val call = access.call { clipboard -> clipboard.contents() }
 
@@ -36,7 +36,7 @@ class ClipboardAccessTest {
 
                 override fun replace(contents: Transferable) = Unit
             }
-        val access = ClipboardAccess(blockingClipboard, SHORT_TIMEOUT_MS)
+        val access = ClipboardAccess(blockingClipboard, TimedClipboardWait(SHORT_TIMEOUT_MS))
 
         val call = access.call { clipboard -> clipboard.contents() }
         release.countDown()
@@ -47,7 +47,7 @@ class ClipboardAccessTest {
     @Test
     fun `answers failed with the exception`() {
         val failure = IllegalStateException("clipboard is busy")
-        val access = ClipboardAccess(unusedClipboard, LONG_TIMEOUT_MS)
+        val access = ClipboardAccess(unusedClipboard, TimedClipboardWait(LONG_TIMEOUT_MS))
 
         val call = access.call { throw failure }
 
@@ -56,7 +56,7 @@ class ClipboardAccessTest {
 
     @Test
     fun `runs off the calling thread`() {
-        val access = ClipboardAccess(unusedClipboard, LONG_TIMEOUT_MS)
+        val access = ClipboardAccess(unusedClipboard, TimedClipboardWait(LONG_TIMEOUT_MS))
 
         val call = access.call { Thread.currentThread() }
 

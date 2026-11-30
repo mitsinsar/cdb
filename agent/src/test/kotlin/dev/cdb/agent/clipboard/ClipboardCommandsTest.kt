@@ -27,10 +27,11 @@ class ClipboardCommandsTest {
     }
 
     private fun getOn(clipboard: SystemClipboard): Outcome =
-        ClipboardGetCommand(ClipboardAccess(clipboard, TIMEOUT_MS)).handle(Command.ClipboardGet) { false }
+        ClipboardGetCommand(ClipboardAccess(clipboard, TimedClipboardWait(TIMEOUT_MS)))
+            .handle(Command.ClipboardGet) { false }
 
     private fun setOn(clipboard: SystemClipboard): Outcome =
-        ClipboardSetCommand(ClipboardAccess(clipboard, TIMEOUT_MS))
+        ClipboardSetCommand(ClipboardAccess(clipboard, TimedClipboardWait(TIMEOUT_MS)))
             .handle(Command.ClipboardSet(CLIPBOARD_TEXT)) { false }
 
     @Test
