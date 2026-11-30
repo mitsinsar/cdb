@@ -86,3 +86,7 @@ The agent runs as a guest inside your app:
 ```
 
 This runs ktlint, detekt, unit tests, and integration tests against real sample apps on both Compose versions. The modules are `agent`, `protocol`, `cli`, `mcp`, `integration-tests` and `sample-apps`.
+
+## License
+
+[MIT](LICENSE)
