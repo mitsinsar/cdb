@@ -71,6 +71,17 @@ sealed interface CommandResult {
         val node: UiNode?,
     ) : CommandResult
 
+    data class ClipboardText(
+        val text: String?,
+    ) : ClipboardResult
+
+    data object ClipboardWritten : ClipboardResult
+
+    data class Pasted(
+        val node: UiNode?,
+        val characterCount: Int,
+    ) : ClipboardResult
+
     data class Waited(
         val outcome: WaitOutcome,
     ) : CommandResult
@@ -83,6 +94,8 @@ sealed interface CommandResult {
         val method: CaptureMethod,
     ) : CommandResult
 }
+
+sealed interface ClipboardResult : CommandResult
 
 sealed interface GestureResult : CommandResult
 

@@ -23,8 +23,10 @@ private fun targetsOf(command: Command): List<TapTarget> =
         is Command.Wait -> listOfNotNull(awaitedTarget(command.condition))
         is Command.Type -> listOfNotNull(command.target)
         is Command.Key -> listOfNotNull(command.target)
+        is Command.Paste -> listOfNotNull(command.target)
         is GestureCommand -> gestureTargets(command)
         Command.Info, is Command.Dump, is Command.Screenshot -> emptyList()
+        Command.ClipboardGet, is Command.ClipboardSet -> emptyList()
     }
 
 private fun gestureTargets(command: GestureCommand): List<TapTarget> =

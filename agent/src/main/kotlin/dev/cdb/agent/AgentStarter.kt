@@ -2,6 +2,7 @@ package dev.cdb.agent
 
 import dev.cdb.agent.check.AssertCommand
 import dev.cdb.agent.check.FindCommand
+import dev.cdb.agent.clipboard.clipboardCommandHandlers
 import dev.cdb.agent.discovery.PortFileWriter
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
@@ -152,6 +153,7 @@ internal object AgentStarter {
                     ),
             ) +
             keyCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
+            clipboardCommandHandlers(gate) +
             gestureCommandHandlers(
                 gate,
                 GestureInput(edtTargetPointer, pointerEvents, recompositionWait, edtTreeReader),

@@ -2,6 +2,8 @@ package dev.cdb.agent
 
 import dev.cdb.agent.server.MAX_REQUEST_BYTES
 import dev.cdb.protocol.request.COMMAND_ASSERT
+import dev.cdb.protocol.request.COMMAND_CLIPBOARD_GET
+import dev.cdb.protocol.request.COMMAND_CLIPBOARD_SET
 import dev.cdb.protocol.request.COMMAND_DOUBLE_TAP
 import dev.cdb.protocol.request.COMMAND_DRAG
 import dev.cdb.protocol.request.COMMAND_DUMP
@@ -53,6 +55,8 @@ class AgentProcessTest {
                     COMMAND_WAIT,
                     COMMAND_TYPE,
                     COMMAND_KEY,
+                    COMMAND_CLIPBOARD_GET,
+                    COMMAND_CLIPBOARD_SET,
                     COMMAND_RIGHT_CLICK,
                     COMMAND_DOUBLE_TAP,
                     COMMAND_HOVER,

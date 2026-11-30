@@ -50,6 +50,19 @@ sealed interface Command {
         val window: WindowSelector?,
     ) : Command
 
+    data object ClipboardGet : ClipboardCommand
+
+    data class ClipboardSet(
+        val text: String,
+    ) : ClipboardCommand
+
+    data class Paste(
+        val text: String,
+        val target: TapTarget?,
+        val window: WindowSelector?,
+        val restore: Boolean,
+    ) : ClipboardCommand
+
     data class DoubleTap(
         val target: TapTarget,
         override val window: WindowSelector?,
@@ -95,6 +108,8 @@ sealed interface Command {
         val durationMs: Long,
     ) : GestureCommand
 }
+
+sealed interface ClipboardCommand : Command
 
 sealed interface GestureCommand : Command {
     val window: WindowSelector?

@@ -75,6 +75,10 @@ internal fun CommandResult.toJsonObject(): JsonObject =
             toAssertedJson()
         }
 
+        is ClipboardResult -> {
+            toClipboardJson()
+        }
+
         is GestureResult -> {
             toGestureJson()
         }
@@ -99,7 +103,7 @@ internal fun FieldReader.readCommandResult(): CommandResult =
         KIND_FOUND_RESULT -> readMatches()
         KIND_ASSERTED_RESULT -> readAsserted()
         KIND_SCREENSHOT -> readScreenshotResult()
-        else -> readGestureResult(kind) ?: unknownResult(kind)
+        else -> readClipboardResult(kind) ?: readGestureResult(kind) ?: unknownResult(kind)
     }
 
 private fun FieldReader.unknownResult(kind: String): CommandResult =
