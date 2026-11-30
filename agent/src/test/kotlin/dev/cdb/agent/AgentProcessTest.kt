@@ -4,6 +4,7 @@ import dev.cdb.agent.server.MAX_REQUEST_BYTES
 import dev.cdb.protocol.request.COMMAND_DOUBLE_TAP
 import dev.cdb.protocol.request.COMMAND_DRAG
 import dev.cdb.protocol.request.COMMAND_DUMP
+import dev.cdb.protocol.request.COMMAND_FIND
 import dev.cdb.protocol.request.COMMAND_HOVER
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_KEY
@@ -43,6 +44,7 @@ class AgentProcessTest {
                 listOf(
                     COMMAND_INFO,
                     COMMAND_DUMP,
+                    COMMAND_FIND,
                     COMMAND_TAP,
                     COMMAND_SCREENSHOT,
                     COMMAND_WAIT,
