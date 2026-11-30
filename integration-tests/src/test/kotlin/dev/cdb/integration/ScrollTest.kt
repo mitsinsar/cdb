@@ -16,7 +16,6 @@ import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
 private const val SCROLL_STEPS = 5
-private const val WINDOW_SCROLL_STEPS = 1
 private const val SCROLLED_TIMEOUT_MS = 10_000L
 private const val FIRST_ITEM_NUMBER = 1
 private const val ROW_PREFIX = "Row "
@@ -57,21 +56,18 @@ class ScrollTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
-    fun `scrolls at the centre of the window when no container is given`(
+    fun `scrolls the list under the centre of the window when no container is given`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val result =
-            SampleAppProcess.start(sample, cdbHome).use { app ->
-                awaitNamedNode(app, FIRST_ROW_TEXT)
-                app.client.send(
-                    Command.Scroll(container = null, window = null, ScrollDirection.DOWN, WINDOW_SCROLL_STEPS),
-                )
-            }
+        val list = ScrolledList(ROWS_TAG, ROW_PREFIX, ScrollDirection.DOWN)
 
-        val outcome = (result as? ClientResult.Answered)?.outcome
-        val expected = CommandResult.Scrolled(container = null, WINDOW_SCROLL_STEPS)
-        assertEquals(Response.Outcome.Success(expected), outcome, "Result: $result")
+        val observation = scrollThenObserve(sample, cdbHome, ListScroll(list, container = null))
+
+        val outcome = (observation.answer as? ClientResult.Answered)?.outcome
+        val expected = CommandResult.Scrolled(container = null, SCROLL_STEPS)
+        assertEquals(Response.Outcome.Success(expected), outcome, "Result: ${observation.answer}")
+        assertTrue(observation.hasShownLaterItems, "The list under the window's centre did not scroll")
     }
 
     private data class ScrolledList(
@@ -80,23 +76,43 @@ class ScrollTest {
         val direction: ScrollDirection,
     )
 
+    private data class ListScroll(
+        val list: ScrolledList,
+        val container: TapTarget?,
+    )
+
+    private data class ScrollObservation(
+        val answer: ClientResult,
+        val hasShownLaterItems: Boolean,
+    )
+
     private fun scrollThenAwaitLaterItems(
         sample: SampleAppBuild,
         cdbHome: Path,
         list: ScrolledList,
-    ): Boolean =
+    ): Boolean {
+        val scroll = ListScroll(list, TapTarget.ByTag(list.tag, index = null))
+        val observation = scrollThenObserve(sample, cdbHome, scroll)
+        assertScrolled(observation.answer)
+        return observation.hasShownLaterItems
+    }
+
+    private fun scrollThenObserve(
+        sample: SampleAppBuild,
+        cdbHome: Path,
+        scroll: ListScroll,
+    ): ScrollObservation =
         SampleAppProcess.start(sample, cdbHome).use { app ->
+            val list = scroll.list
             awaitNamedNode(app, list.itemPrefix + FIRST_ITEM_NUMBER)
             val shownBefore = shownItemNumbers(dumpNodes(app), list)
-            val command =
-                Command.Scroll(
-                    TapTarget.ByTag(list.tag, index = null),
-                    window = null,
-                    list.direction,
-                    SCROLL_STEPS,
-                )
-            assertScrolled(app.client.send(command))
-            awaitCondition(SCROLLED_TIMEOUT_MS) { showsLaterItems(shownBefore, shownItemNumbers(dumpNodes(app), list)) }
+            val command = Command.Scroll(scroll.container, window = null, list.direction, SCROLL_STEPS)
+            val answer = app.client.send(command)
+            val hasShownLaterItems =
+                awaitCondition(SCROLLED_TIMEOUT_MS) {
+                    showsLaterItems(shownBefore, shownItemNumbers(dumpNodes(app), list))
+                }
+            ScrollObservation(answer, hasShownLaterItems)
         }
 
     private fun showsLaterItems(
