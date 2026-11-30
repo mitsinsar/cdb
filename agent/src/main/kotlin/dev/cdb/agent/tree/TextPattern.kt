@@ -33,4 +33,6 @@ internal fun containsPattern(
         pattern.containsMatchIn(CountedReads(name, REGEX_MAX_READS_PER_NAME))
     } catch (expectedBudgetStop: ReadBudgetExceeded) {
         false
+    } catch (expectedOverflow: StackOverflowError) {
+        false
     }

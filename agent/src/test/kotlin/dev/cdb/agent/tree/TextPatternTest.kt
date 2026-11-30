@@ -8,6 +8,7 @@ import org.junit.jupiter.api.function.ThrowingSupplier
 import java.time.Duration
 
 private const val PATHOLOGICAL_LENGTH = 40
+private const val DEEP_NAME_LENGTH = 50_000
 
 class TextPatternTest {
     @Test
@@ -29,6 +30,15 @@ class TextPatternTest {
                 Duration.ofSeconds(1),
                 ThrowingSupplier { containsPattern(name, Regex("(a+)+$")) },
             )
+
+        assertFalse(isFound)
+    }
+
+    @Test
+    fun `gives up when matching overflows the stack`() {
+        val name = "ab".repeat(DEEP_NAME_LENGTH)
+
+        val isFound = containsPattern(name, Regex("(?:a|b)*$"))
 
         assertFalse(isFound)
     }
