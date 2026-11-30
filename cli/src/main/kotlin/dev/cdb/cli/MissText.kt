@@ -6,12 +6,6 @@ import dev.cdb.cli.text.textSelector
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 
-internal data class ScrollMiss(
-    val target: TapTarget,
-    val container: TapTarget?,
-    val steps: Int?,
-)
-
 internal object MissText {
     fun noWindowTitled(
         title: String,
