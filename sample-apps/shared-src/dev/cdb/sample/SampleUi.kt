@@ -46,6 +46,9 @@ private val waitTargetsOffset = 300.dp
 // Starts a little left of the window's centre, so the list covers the centre with a margin.
 private val scrollingListOffset = 440.dp
 private val gestureTargetsOffset = 620.dp
+// Sits right of the red square and below the scrolling list, which ends 200dp down.
+private val checkTargetsOffsetX = 500.dp
+private val checkTargetsOffsetY = 220.dp
 private val searchedLabelOffset = 300.dp
 private val searchedLabelWidth = 100.dp
 
@@ -90,6 +93,7 @@ private fun SampleContent(onOpenDialog: () -> Unit) {
         WaitTargets(onOpenDialog, Modifier.offset(waitTargetsOffset, 0.dp))
         ScrollingList(Modifier.offset(scrollingListOffset, 0.dp))
         GestureTargets(Modifier.offset(gestureTargetsOffset, 0.dp))
+        CheckTargets(Modifier.offset(checkTargetsOffsetX, checkTargetsOffsetY))
         RedSquare()
         searchedText?.let { query -> SearchedLabel(query) }
     }
