@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
+import dev.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import dev.cdb.protocol.request.ScrollDirection
@@ -46,5 +47,25 @@ class AnswerReadTimeoutTest {
             listOf(Command.DoubleTap(point, null), Command.RightClick(point, null), Command.Hover(point, null))
 
         assertEquals(List(commands.size) { REQUEST_TIMEOUT_MS }, commands.map(::readTimeoutOf))
+    }
+
+    @Test
+    fun `waits every clipboard call and input step of a paste into a target`() {
+        val paste = Command.Paste("hi", rows, window = null, restore = true)
+
+        val expected =
+            REQUEST_TIMEOUT_MS + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS +
+                2 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
+        assertEquals(expected, readTimeoutOf(paste))
+    }
+
+    @Test
+    fun `waits the clipboard calls and the chord of a paste into the focused element`() {
+        val paste = Command.Paste("hi", target = null, window = null, restore = false)
+
+        val expected =
+            REQUEST_TIMEOUT_MS + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS + LONGEST_STEP_SETTLE_MS +
+                INPUT_STEP_SENDING_MS
+        assertEquals(expected, readTimeoutOf(paste))
     }
 }
