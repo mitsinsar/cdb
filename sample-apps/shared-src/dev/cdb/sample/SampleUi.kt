@@ -31,16 +31,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Window
-import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberWindowState
 import java.awt.EventQueue
 
 private const val WINDOW_TITLE = "cdb sample"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
-private const val OFFSCREEN_PROPERTY = "cdb.sample.offscreen"
-internal const val OFFSCREEN_POSITION_DP = -20_000
 private const val PREFILLED_PASSWORD = "hunter2"
 private const val READY_LINE = "cdb-sample: ready"
 private val windowSize = DpSize(900.dp, 400.dp)
@@ -57,16 +52,11 @@ private val searchedLabelWidth = 100.dp
 
 fun runSampleUi() {
     val isHidden = System.getProperty(HIDDEN_PROPERTY).toBoolean()
-    val isOffscreen = isSampleOffscreen()
     application {
         var isDialogOpen by remember { mutableStateOf(false) }
-        Window(
+        SampleWindow(
+            spec = SampleWindowSpec(WINDOW_TITLE, windowSize, isResizable = false, isVisible = !isHidden),
             onCloseRequest = ::exitApplication,
-            state = rememberWindowState(position = windowPosition(isOffscreen), size = windowSize),
-            visible = !isHidden,
-            undecorated = isOffscreen,
-            title = WINDOW_TITLE,
-            resizable = false,
         ) {
             SampleContent(onOpenDialog = { isDialogOpen = true })
             // Compose shows the window from a task it posts to the event queue after composition.
@@ -76,11 +66,6 @@ fun runSampleUi() {
         if (isDialogOpen) SampleDialog(onClose = { isDialogOpen = false })
     }
 }
-
-internal fun isSampleOffscreen(): Boolean = System.getProperty(OFFSCREEN_PROPERTY).toBoolean()
-
-internal fun windowPosition(isOffscreen: Boolean): WindowPosition =
-    if (isOffscreen) WindowPosition(OFFSCREEN_POSITION_DP.dp, OFFSCREEN_POSITION_DP.dp) else WindowPosition.PlatformDefault
 
 @Composable
 private fun SampleContent(onOpenDialog: () -> Unit) {
