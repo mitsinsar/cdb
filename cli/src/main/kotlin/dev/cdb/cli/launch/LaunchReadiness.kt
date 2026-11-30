@@ -90,7 +90,7 @@ private fun stageReached(jvms: List<LaunchedJvm>): LaunchStage {
 private fun hasWindow(info: CommandResult.InfoResult?): Boolean =
     info != null && info.isUiStarted && info.windowCount > 0
 
-private fun deadlineAfter(
+internal fun deadlineAfter(
     startMs: Long,
     timeoutMs: Long,
 ): Long {
