@@ -4,7 +4,6 @@ import java.awt.event.MouseEvent
 
 private const val NO_CLICKS = 0
 private const val NO_BUTTON = MouseEvent.NOBUTTON
-private const val NO_MODIFIERS = 0
 
 internal val HOVER_GESTURE: PointerGesture =
     PointerGesture { target, events ->

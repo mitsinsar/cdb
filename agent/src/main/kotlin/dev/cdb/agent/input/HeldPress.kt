@@ -5,7 +5,6 @@ import java.awt.event.MouseEvent
 
 internal const val HOLD_SLICE_MS = 50L
 private const val SINGLE_PRESS = 1
-private const val NO_MODIFIERS = 0
 
 internal sealed interface HoldResult {
     data object Released : HoldResult
@@ -56,14 +55,9 @@ private fun primaryButtonEvent(
     MouseEventSpec(
         id = eventId,
         button = PRIMARY_BUTTON.button,
-        modifiers = modifiersFor(eventId),
+        modifiers = PRIMARY_BUTTON.modifiersFor(eventId),
         clickCount = SINGLE_PRESS,
         isPopupTrigger = false,
         location = target.location,
         whenMillis = events.nowMillis(),
     )
-
-private fun modifiersFor(eventId: Int): Int {
-    val isPress = eventId == MouseEvent.MOUSE_PRESSED
-    return if (isPress) PRIMARY_BUTTON.downMask else NO_MODIFIERS
-}

@@ -5,7 +5,6 @@ import dev.cdb.protocol.request.KeyPress
 import java.awt.Component
 import java.awt.event.KeyEvent
 
-private const val NO_MODIFIERS = 0
 private const val NEWLINE = '\n'
 private const val TAB = '\t'
 
