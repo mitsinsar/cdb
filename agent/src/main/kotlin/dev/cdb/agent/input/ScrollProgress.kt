@@ -8,7 +8,7 @@ import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 
-private const val UNCHANGED_STEPS_AT_END = 2
+internal const val UNCHANGED_STEPS_AT_END = 2
 
 // AWT reports an element's location and size as whole points, each rounded on its own, so an edge can be one point
 // past the container that holds it.
@@ -28,20 +28,6 @@ internal sealed interface ScrollDecision {
     data object Scroll : ScrollDecision
 
     data object EndReached : ScrollDecision
-}
-
-internal data class ScrollHistory(
-    val steps: Int = 0,
-    val observations: List<ScrollObservation> = emptyList(),
-    val seenTexts: Set<String> = emptySet(),
-) {
-    fun seeing(sight: ScrollSight.Seen): ScrollHistory =
-        copy(
-            observations = (observations + sight.observation).takeLast(UNCHANGED_STEPS_AT_END),
-            seenTexts = seenTexts + sight.candidateTexts,
-        )
-
-    fun afterStep(): ScrollHistory = copy(steps = steps + 1)
 }
 
 internal fun observeScroll(

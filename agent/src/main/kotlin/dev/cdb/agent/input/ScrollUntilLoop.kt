@@ -18,6 +18,20 @@ internal data class ScrollRun(
     val deadlineNanos: Long,
 )
 
+private data class ScrollHistory(
+    val steps: Int = 0,
+    val observations: List<ScrollObservation> = emptyList(),
+    val seenTexts: Set<String> = emptySet(),
+) {
+    fun seeing(sight: ScrollSight.Seen): ScrollHistory =
+        copy(
+            observations = (observations + sight.observation).takeLast(UNCHANGED_STEPS_AT_END),
+            seenTexts = seenTexts + sight.candidateTexts,
+        )
+
+    fun afterStep(): ScrollHistory = copy(steps = steps + 1)
+}
+
 internal class ScrollUntilLoop(
     private val edtTreeReader: EdtTreeReader,
     private val wheelSteps: WheelSteps,
