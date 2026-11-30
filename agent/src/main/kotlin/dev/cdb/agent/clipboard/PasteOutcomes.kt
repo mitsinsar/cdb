@@ -17,6 +17,14 @@ internal sealed interface SnapshotTaken {
     ) : SnapshotTaken
 }
 
+internal sealed interface Restore {
+    data class Attempted(
+        val call: ClipboardCall<Unit>,
+    ) : Restore
+
+    data object WriteUnsettled : Restore
+}
+
 // Once the pasted text is on the clipboard, a failure's message may quote it, so only the error's class is reported.
 internal class PasteOutcomes(
     private val access: ClipboardAccess,
@@ -30,6 +38,18 @@ internal class PasteOutcomes(
 
     fun outcomeAfterRestore(
         pasted: Outcome,
+        restore: Restore,
+    ): Outcome =
+        when (restore) {
+            Restore.WriteUnsettled -> Outcome.Failure(writeUnsettled())
+            is Restore.Attempted -> outcomeAfterAttempt(pasted, restore.call)
+        }
+
+    fun writeFailed(error: Throwable): AgentError =
+        AgentError.Internal("Putting the text on the clipboard failed: ${error.javaClass.name}")
+
+    private fun outcomeAfterAttempt(
+        pasted: Outcome,
         restored: ClipboardCall<Unit>,
     ): Outcome =
         when (restored) {
@@ -38,8 +58,10 @@ internal class PasteOutcomes(
             is ClipboardCall.Failed -> Outcome.Failure(notRestored(pasted, restored.error.javaClass.name))
         }
 
-    fun writeFailed(error: Throwable): AgentError =
-        AgentError.Internal("Putting the text on the clipboard failed: ${error.javaClass.name}")
+    private fun writeUnsettled(): AgentError =
+        AgentError.Internal(
+            "${access.timeoutMessage} while taking the text and was not put back; it may now hold the pasted text",
+        )
 
     private fun snapshotTakenFrom(result: SnapshotResult): SnapshotTaken =
         when (result) {

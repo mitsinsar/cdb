@@ -19,18 +19,32 @@ internal sealed interface ClipboardCall<out T> {
     ) : ClipboardCall<Nothing>
 }
 
+internal class PendingCall<T>(
+    private val outcome: CompletableFuture<ClipboardCall<T>>,
+    private val timeoutMs: Long,
+) {
+    fun await(): ClipboardCall<T> =
+        try {
+            outcome.get(timeoutMs, TimeUnit.MILLISECONDS)
+        } catch (ignoredTimedOut: TimeoutException) {
+            ClipboardCall.TimedOut
+        }
+}
+
 internal class ClipboardAccess(
     private val clipboard: SystemClipboard,
     private val timeoutMs: Long,
 ) {
     val timeoutMessage: String = "The clipboard did not answer within $timeoutMs ms"
 
-    fun <T> call(work: (SystemClipboard) -> T): ClipboardCall<T> {
+    fun <T> call(work: (SystemClipboard) -> T): ClipboardCall<T> = start(work).await()
+
+    fun <T> start(work: (SystemClipboard) -> T): PendingCall<T> {
         val outcome = CompletableFuture<ClipboardCall<T>>()
         Thread({ outcome.complete(runCapturing(work)) }, CLIPBOARD_THREAD_NAME)
             .apply { isDaemon = true }
             .start()
-        return awaitOutcome(outcome)
+        return PendingCall(outcome, timeoutMs)
     }
 
     private fun <T> runCapturing(work: (SystemClipboard) -> T): ClipboardCall<T> =
@@ -38,11 +52,4 @@ internal class ClipboardAccess(
             onSuccess = { value -> ClipboardCall.Done(value) },
             onFailure = { error -> ClipboardCall.Failed(error) },
         )
-
-    private fun <T> awaitOutcome(outcome: CompletableFuture<ClipboardCall<T>>): ClipboardCall<T> =
-        try {
-            outcome.get(timeoutMs, TimeUnit.MILLISECONDS)
-        } catch (ignoredTimedOut: TimeoutException) {
-            ClipboardCall.TimedOut
-        }
 }

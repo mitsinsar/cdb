@@ -50,7 +50,7 @@ internal class PasteCommand(
     }
 
     private fun pasteFocused(job: PasteJob): Outcome {
-        if (!job.paste.restore) return pasteInto(job)
+        if (!job.paste.restore) return pasteAfterWrite(job, startWriting(job))
         return when (val snapshot = outcomes.snapshotTakenBy(access.call(::readSnapshot))) {
             is SnapshotTaken.Held -> pasteThenRestore(job, snapshot.contents)
             is SnapshotTaken.Refused -> Outcome.Failure(snapshot.error)
@@ -64,13 +64,29 @@ internal class PasteCommand(
         job: PasteJob,
         held: Transferable,
     ): Outcome {
-        val pasted = runCatching { pasteInto(job) }
-        val restored = access.call { clipboard -> clipboard.replace(held) }
+        val write = startWriting(job)
+        val pasted = runCatching { pasteAfterWrite(job, write) }
+        val restored = restoreAfter(write, held)
         return outcomes.outcomeAfterRestore(pasted.getOrThrow(), restored)
     }
 
-    private fun pasteInto(job: PasteJob): Outcome =
-        when (val written = access.call { clipboard -> clipboard.replace(StringSelection(job.paste.text)) }) {
+    private fun startWriting(job: PasteJob): PendingCall<Unit> =
+        access.start { clipboard -> clipboard.replace(StringSelection(job.paste.text)) }
+
+    // A write that timed out may still land, so a restore sent before it settles could be overwritten by the text.
+    private fun restoreAfter(
+        write: PendingCall<Unit>,
+        held: Transferable,
+    ): Restore {
+        if (write.await() == ClipboardCall.TimedOut) return Restore.WriteUnsettled
+        return Restore.Attempted(access.call { clipboard -> clipboard.replace(held) })
+    }
+
+    private fun pasteAfterWrite(
+        job: PasteJob,
+        write: PendingCall<Unit>,
+    ): Outcome =
+        when (val written = write.await()) {
             is ClipboardCall.Done -> pressPasteChord(job)
             ClipboardCall.TimedOut -> Outcome.Failure(AgentError.Timeout(access.timeoutMessage))
             is ClipboardCall.Failed -> Outcome.Failure(outcomes.writeFailed(written.error))
