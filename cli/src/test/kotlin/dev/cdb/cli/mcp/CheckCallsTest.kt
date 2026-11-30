@@ -150,6 +150,17 @@ class CheckCallsTest {
     }
 
     @Test
+    fun `refuses gone with an index naming the mcp parameters`() {
+        val request = AssertRequest(text = "Volume", index = 1, isGone = true)
+
+        val answer = tools(CommandResult.Asserted(null)).assert(request)
+
+        val expected = "\"gone\" passes only when no element matches at all, so it takes no \"index\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    @Test
     fun `refuses an invalid value pattern naming the mcp parameter`() {
         val request = AssertRequest(text = "Volume", check = CheckArguments(valueRegex = "("))
 

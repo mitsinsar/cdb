@@ -145,7 +145,7 @@ class AssertCommandTest {
         val run = assertCommand(listOf("assert", "Save", "--gone", "--index", "1")) { answered(asserted(save)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
-        assertTrue(run.result.stderr.contains(CheckRefusalText.goneTakesNoIndex(CHECK_FLAGS)), run.result.stderr)
+        assertTrue(run.result.stderr.contains(CheckRefusalText.goneTakesNoIndex(ASSERT_FLAGS)), run.result.stderr)
         assertEquals(emptyList<Command>(), run.sent)
     }
 

@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.parameters.groups.OptionGroup
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.AssertText
+import dev.cdb.cli.gesture.TAP_FLAGS
 
 internal data class CheckNames(
     val value: String,
@@ -36,6 +37,13 @@ internal val CHECK_FLAGS =
         "--selected",
         "--gone",
     )
+
+internal data class AssertCheckNames(
+    val check: CheckNames,
+    val index: String,
+)
+
+internal val ASSERT_FLAGS = AssertCheckNames(CHECK_FLAGS, TAP_FLAGS.selector.index)
 
 internal class CheckOptions : OptionGroup() {
     private val value by option(CHECK_FLAGS.value, help = AssertText.VALUE_OPTION_HELP)

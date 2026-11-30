@@ -1,6 +1,7 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.FlagNames
+import dev.cdb.cli.check.AssertCheckNames
 import dev.cdb.cli.check.CheckNames
 import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
@@ -36,6 +37,8 @@ internal val MCP_CHECK_PARAMETERS =
         selected = quoted(ParameterName.SELECTED),
         gone = quoted(ParameterName.GONE),
     )
+
+internal val ASSERT_PARAMETERS = AssertCheckNames(MCP_CHECK_PARAMETERS, ELEMENT_PARAMETERS.index)
 
 internal val TAP_PARAMETERS = TapTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.AT))
 

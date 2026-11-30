@@ -34,7 +34,6 @@ internal class AssertCommand(
     override fun run() {
         val target = tapTargetOrUsageError(targetOptions.choice(text))
         val assertion = Command.Assert(target, requestedCheck(), window)
-        checkGoneTakesNoIndex(assertion.check)
         val outcome = runner.runIfSupported(options.app, assertion)
         val answer = answerOrExit<CommandResult.Asserted>(outcome)
         if (options.json) {
@@ -44,14 +43,11 @@ internal class AssertCommand(
         echo(assertedText(assertion, answer.result))
     }
 
-    private fun checkGoneTakesNoIndex(check: ElementCheck) {
-        if (check != ElementCheck.Gone || !targetOptions.isIndexGiven) return
-        throw UsageError(CheckRefusalText.goneTakesNoIndex(CHECK_FLAGS)).apply { context = currentContext }
-    }
-
     private fun requestedCheck(): ElementCheck =
-        when (val choice = chooseCheck(checkOptions.values().copy(isGone = isGone), CHECK_FLAGS)) {
+        when (val choice = chooseAssertCheck(checkFlagValues(), targetOptions.isIndexGiven, ASSERT_FLAGS)) {
             is CheckChoice.Chosen -> choice.check
             is CheckChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
+
+    private fun checkFlagValues(): CheckFlagValues = checkOptions.values().copy(isGone = isGone)
 }

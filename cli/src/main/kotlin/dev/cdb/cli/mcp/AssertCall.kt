@@ -3,7 +3,7 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.check.CheckChoice
 import dev.cdb.cli.check.assertedText
-import dev.cdb.cli.check.chooseCheck
+import dev.cdb.cli.check.chooseAssertCheck
 import dev.cdb.cli.check.chooseElementTarget
 import dev.cdb.cli.gesture.TapTargetChoice
 import dev.cdb.cli.selector.ElementSelector
@@ -34,7 +34,7 @@ private fun checkAndSend(
     runner: CommandRunner,
 ): ToolAnswer {
     val flags = request.check.asFlagValues(request.isGone)
-    return when (val choice = chooseCheck(flags, MCP_CHECK_PARAMETERS)) {
+    return when (val choice = chooseAssertCheck(flags, request.index != null, ASSERT_PARAMETERS)) {
         is CheckChoice.Chosen -> sendAssert(request, assertionOf(request, target, choice.check), runner)
         is CheckChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
     }
