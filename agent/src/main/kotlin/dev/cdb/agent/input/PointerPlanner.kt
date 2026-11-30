@@ -97,23 +97,17 @@ internal class PointerPlanner(
         val point = Point(target.x, target.y)
         if (windows.size > 1) return badRequest(severalWindowsMessage(windows, point))
         val windowTree = windows.singleOrNull() ?: return windowMissing(emptyList())
+        return planPointIn(windowTree, point)
+    }
+
+    private fun planPointIn(
+        windowTree: WindowTree,
+        point: Point,
+    ): PointerPlan {
         val window = findShowingWindow(windowTree.index) ?: return windowMissing(emptyList())
         val outsideMessage = "${describe(point)} is outside the window \"${windowTree.title}\""
         return PointerPlan.Aimed(window, point, node = null, outsideMessage)
     }
-
-    private fun severalWindowsMessage(
-        windows: List<WindowTree>,
-        point: Point,
-    ): String {
-        val titles = windows.joinToString(", ") { window -> "\"${window.title}\"" }
-        return "Pointing at ${describe(point)} needs one window; ${windows.size} are showing: $titles. Select one."
-    }
-
-    private fun describe(point: Point): String = "${point.x},${point.y}"
-
-    private fun windowMissing(closestTitles: List<String>): PointerPlan =
-        PointerPlan.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
 
     private fun missingElement(
         windowRead: WindowRead.Windows,
@@ -123,6 +117,19 @@ internal class PointerPlanner(
         if (!windowRead.isComplete) return PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
         return PointerPlan.Refused(AgentError.NotFound(closest(), MissingSubject.ELEMENT))
     }
-
-    private fun badRequest(message: String): PointerPlan = PointerPlan.Refused(AgentError.BadRequest(message))
 }
+
+private fun severalWindowsMessage(
+    windows: List<WindowTree>,
+    point: Point,
+): String {
+    val titles = windows.joinToString(", ") { window -> "\"${window.title}\"" }
+    return "Pointing at ${describe(point)} needs one window; ${windows.size} are showing: $titles. Select one."
+}
+
+private fun describe(point: Point): String = "${point.x},${point.y}"
+
+private fun windowMissing(closestTitles: List<String>): PointerPlan =
+    PointerPlan.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
+
+private fun badRequest(message: String): PointerPlan = PointerPlan.Refused(AgentError.BadRequest(message))
