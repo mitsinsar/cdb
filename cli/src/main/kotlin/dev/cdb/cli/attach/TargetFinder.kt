@@ -37,8 +37,8 @@ internal class TargetFinder(
         val jvms = tools.jvmAttach.listJvms()
         return when (val choice = chooseJvm(jvms, query, tools.environment.ownPid)) {
             is JvmChoice.Chosen -> TargetSearch.Found(targetOf(choice.pid, nameOfJvm(jvms, choice.pid), running))
-            is JvmChoice.NoMatch -> missing(AttachText.noMatch(query, jvmLabelsOf(choice.attachable)))
-            is JvmChoice.Several -> missing(AttachText.several(query, jvmLabelsOf(choice.matching)))
+            is JvmChoice.NoMatch -> missing(AttachTargetText.noMatch(query, jvmLabelsOf(choice.attachable)))
+            is JvmChoice.Several -> missing(AttachTargetText.several(query, jvmLabelsOf(choice.matching)))
         }
     }
 }

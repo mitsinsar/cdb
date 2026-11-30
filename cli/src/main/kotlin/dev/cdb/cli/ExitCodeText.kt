@@ -1,7 +1,7 @@
 package dev.cdb.cli
 
 private const val EXIT_CODES_HEADING = "Exit codes:"
-private const val HELP_LINE_BREAK = "\u0085"
+internal const val HELP_LINE_BREAK = "\u0085"
 
 internal object ExitCodeText {
     fun help(): String = (listOf(EXIT_CODES_HEADING) + ExitCode.entries.map(::line)).joinToString(HELP_LINE_BREAK)

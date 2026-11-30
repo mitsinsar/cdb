@@ -36,7 +36,7 @@ internal fun chooseAttachSpec(
     bundledAgent: Path?,
     cdbHome: Path,
 ): AttachSpecChoice {
-    val query = requested.query ?: return AttachSpecChoice.Invalid(AttachText.NO_APP)
+    val query = requested.query ?: return AttachSpecChoice.Invalid(AttachTargetText.NO_APP)
     val agentJar = (requested.agent ?: bundledAgent)?.toAbsolutePath()
     if (agentJar == null) return AttachSpecChoice.Invalid(LaunchText.NO_AGENT)
     if (OPTIONS_SEPARATOR in agentJar.toString()) {

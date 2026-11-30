@@ -95,7 +95,7 @@ internal class AttacherTest {
                 }),
             ).attach(spec.copy(query = "999"))
 
-        assertEquals(failed(ExitCode.NO_APP, AttachText.noSuchPid(999)), result)
+        assertEquals(failed(ExitCode.NO_APP, AttachTargetText.noSuchPid(999)), result)
     }
 
     @Test
@@ -104,7 +104,7 @@ internal class AttacherTest {
 
         val result = attacher(tools).attach(spec)
 
-        assertEquals(failed(ExitCode.NO_APP, AttachText.anotherUser(notesLabel, OTHER_USER, FAKE_USER)), result)
+        assertEquals(failed(ExitCode.NO_APP, AttachTargetText.anotherUser(notesLabel, OTHER_USER, FAKE_USER)), result)
     }
 
     @Test
@@ -113,7 +113,7 @@ internal class AttacherTest {
 
         val result = attacher(toolsOf(FakeJvmAttach(listOf(notesJvm, mailJvm)))).attach(spec.copy(query = "Setings"))
 
-        assertEquals(failed(ExitCode.NO_APP, AttachText.noMatch("Setings", labels)), result)
+        assertEquals(failed(ExitCode.NO_APP, AttachTargetText.noMatch("Setings", labels)), result)
     }
 
     @ParameterizedTest

@@ -20,7 +20,7 @@ class AttachSpecTest {
     fun `refuses an attach without an app`() {
         val choice = chooseAttachSpec(requested(query = null), bundledAgent = agent, cdbHome = home)
 
-        assertEquals(AttachSpecChoice.Invalid(AttachText.NO_APP), choice)
+        assertEquals(AttachSpecChoice.Invalid(AttachTargetText.NO_APP), choice)
     }
 
     @Test

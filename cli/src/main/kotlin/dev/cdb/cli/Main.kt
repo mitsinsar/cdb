@@ -3,6 +3,9 @@ package dev.cdb.cli
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parsers.CommandLineParser
+import dev.cdb.cli.attach.AttachCommand
+import dev.cdb.cli.attach.AttachCommandSetup
+import dev.cdb.cli.attach.systemAttachTools
 import dev.cdb.cli.check.AssertCommand
 import dev.cdb.cli.check.FindCommand
 import dev.cdb.cli.client.ClientResult
@@ -72,6 +75,11 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         ScreenshotCommand(cliRunner(directory)),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
         LaunchCommand(directory, ::askLaunchedInfo, launchEnvironment()),
+        AttachCommand(
+            directory,
+            systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
+            AttachCommandSetup(launchEnvironment().bundledAgent, isConsoleTerminal()),
+        ),
         KillCommand(directory, killTools(directory)),
         McpCommand { CliCdbTools(cliToolsSetup(directory)) },
     )

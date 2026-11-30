@@ -63,7 +63,7 @@ internal class Attacher(
 
     private fun processProblem(target: AttachTarget): AttachResult.Failed? =
         when (val lookup = tools.lookUpProcess(target.pid)) {
-            ProcessLookup.NotRunning -> failedWith(ExitCode.NO_APP, AttachText.noSuchPid(target.pid))
+            ProcessLookup.NotRunning -> failedWith(ExitCode.NO_APP, AttachTargetText.noSuchPid(target.pid))
             is ProcessLookup.Running -> otherUserProblem(target, lookup.user)
         }
 
@@ -73,7 +73,7 @@ internal class Attacher(
     ): AttachResult.Failed? {
         val ownUser = tools.environment.user
         if (processUser == null || ownUser.isEmpty() || processUser == ownUser) return null
-        return failedWith(ExitCode.NO_APP, AttachText.anotherUser(target.label, processUser, ownUser))
+        return failedWith(ExitCode.NO_APP, AttachTargetText.anotherUser(target.label, processUser, ownUser))
     }
 
     private fun probeTimeoutMs(deadlineMs: Long): Long =
