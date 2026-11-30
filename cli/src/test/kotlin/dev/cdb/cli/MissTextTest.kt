@@ -45,6 +45,6 @@ class MissTextTest {
 
         val message = MissText.noElementAtDragEnds(drag, "Notes", emptyList())
 
-        assertEquals("No element matches both ends of the drag in Notes: from tag \"card\", to 480,300.5.", message)
+        assertEquals("An end of the drag matches no element in Notes: from tag \"card\", to 480,300.5.", message)
     }
 }

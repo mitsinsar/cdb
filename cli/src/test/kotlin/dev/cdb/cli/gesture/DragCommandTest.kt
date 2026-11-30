@@ -86,7 +86,7 @@ class DragCommandTest {
 
         assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
         val expected =
-            "No element matches both ends of the drag in Notes (pid 101): from text \"Card\", to text \"Dropzone\". " +
+            "An end of the drag matches no element in Notes (pid 101): from text \"Card\", to text \"Dropzone\". " +
                 "Closest: \"Drop zone\"\n"
         assertEquals(expected, run.result.stderr)
     }

@@ -43,7 +43,7 @@ internal object MissText {
         appLabel: String,
         closest: List<String>,
     ): String =
-        "No element matches both ends of the drag in $appLabel: " +
+        "An end of the drag matches no element in $appLabel: " +
             "from ${targetText(drag.from)}, to ${targetText(drag.to)}.${closestSuffix(closest)}"
 
     fun eitherName(
