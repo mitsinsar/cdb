@@ -24,6 +24,14 @@ internal fun scrolledToText(result: CommandResult.ScrolledTo): String {
 }
 
 private fun containerTextOf(container: UiNode): String? {
-    val label = container.name?.ifEmpty { null } ?: container.testTag?.ifEmpty { null }
-    return listOfNotNull(container.role.ifEmpty { null }, label?.let(::quoted)).joinToString(" ").ifEmpty { null }
+    val role = container.role.ifEmpty { null }
+    val quotedLabel = labelOf(container)?.let(::quoted)
+    val words = listOfNotNull(role, quotedLabel)
+    if (words.isEmpty()) return null
+    return words.joinToString(" ")
+}
+
+private fun labelOf(container: UiNode): String? {
+    val name = container.name?.ifEmpty { null }
+    return name ?: container.testTag?.ifEmpty { null }
 }
