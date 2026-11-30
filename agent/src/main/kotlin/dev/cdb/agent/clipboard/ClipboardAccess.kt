@@ -2,7 +2,6 @@ package dev.cdb.agent.clipboard
 
 import java.util.concurrent.CompletableFuture
 
-internal const val CLIPBOARD_TIMEOUT_MS = 2_000L
 private const val CLIPBOARD_THREAD_NAME = "cdb-clipboard"
 
 internal sealed interface ClipboardCall<out T> {
