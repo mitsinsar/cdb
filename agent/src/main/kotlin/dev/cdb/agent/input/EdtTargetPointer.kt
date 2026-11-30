@@ -15,18 +15,16 @@ internal class EdtTargetPointer(
     val timeoutMessage: String get() = edtRunner.timeoutMessage
 
     fun point(request: PointerRequest): EdtOutcome<TargetPoint> =
-        pointOnEdt { run -> targetPointer.point(request, run) }
+        pointOnEdt(TargetPoint.FocusBeingAnnounced) { run -> targetPointer.point(request, run) }
 
     fun pointPair(request: PointerPairRequest): EdtOutcome<TargetPair> =
-        announcementRetry.readAfterAnnouncement(
-            { edtRunner.run { run -> targetPointer.pointPair(request, run) } },
-            ::isPairDuringAnnouncement,
-        )
+        pointOnEdt(TargetPair.FocusBeingAnnounced) { run -> targetPointer.pointPair(request, run) }
 
     fun pointAtWindowCentre(
         window: WindowSelector?,
         gesture: PointerGesture,
-    ): EdtOutcome<TargetPoint> = pointOnEdt { run -> targetPointer.pointAtWindowCentre(window, gesture, run) }
+    ): EdtOutcome<TargetPoint> =
+        pointOnEdt(TargetPoint.FocusBeingAnnounced) { run -> targetPointer.pointAtWindowCentre(window, gesture, run) }
 
     fun pointAtContainer(
         container: TapTarget?,
@@ -36,12 +34,11 @@ internal class EdtTargetPointer(
         return point(PointerRequest(container, window, POINT_ONLY_GESTURE))
     }
 
-    private fun pointOnEdt(pointing: (EdtRun) -> TargetPoint): EdtOutcome<TargetPoint> =
-        announcementRetry.readAfterAnnouncement({ edtRunner.run(pointing) }, ::isDuringAnnouncement)
-
-    private fun isDuringAnnouncement(outcome: EdtOutcome<TargetPoint>): Boolean =
-        (outcome as? EdtOutcome.Done)?.value == TargetPoint.FocusBeingAnnounced
-
-    private fun isPairDuringAnnouncement(outcome: EdtOutcome<TargetPair>): Boolean =
-        (outcome as? EdtOutcome.Done)?.value == TargetPair.FocusBeingAnnounced
+    private fun <T> pointOnEdt(
+        announcing: T,
+        pointing: (EdtRun) -> T,
+    ): EdtOutcome<T> =
+        announcementRetry.readAfterAnnouncement({ edtRunner.run(pointing) }) { outcome ->
+            (outcome as? EdtOutcome.Done)?.value == announcing
+        }
 }
