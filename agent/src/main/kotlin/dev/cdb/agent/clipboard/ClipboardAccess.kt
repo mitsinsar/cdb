@@ -28,7 +28,8 @@ internal class ClipboardAccess(
     private val clipboard: SystemClipboard,
     private val wait: ClipboardWait,
 ) {
-    val timeoutMessage: String = "The clipboard did not answer within ${wait.timeoutMs} ms"
+    val timeoutMs: Long = wait.timeoutMs
+    val timeoutMessage: String = "The clipboard did not answer within $timeoutMs ms"
 
     fun <T> call(work: (SystemClipboard) -> T): ClipboardCall<T> = start(work).await()
 

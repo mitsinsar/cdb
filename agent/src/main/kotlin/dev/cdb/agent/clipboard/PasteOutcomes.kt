@@ -5,6 +5,7 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.Response.Outcome
 import java.awt.datatransfer.Transferable
 
+private const val WRITE_WAITS_BEFORE_GIVING_UP = 2
 private const val NO_RESTORE_HINT = "pass --no-restore to paste without putting the clipboard back"
 
 internal sealed interface SnapshotTaken {
@@ -58,10 +59,13 @@ internal class PasteOutcomes(
             is ClipboardCall.Failed -> Outcome.Failure(notRestored(pasted, restored.error.javaClass.name))
         }
 
-    private fun writeUnsettled(): AgentError =
-        AgentError.Internal(
-            "${access.timeoutMessage} while taking the text and was not put back; it may now hold the pasted text",
+    private fun writeUnsettled(): AgentError {
+        val waitedMs = access.timeoutMs * WRITE_WAITS_BEFORE_GIVING_UP
+        return AgentError.Internal(
+            "The clipboard did not take the text within $waitedMs ms, so it was not put back; " +
+                "it may now hold the pasted text. Check the clipboard before pasting anywhere else",
         )
+    }
 
     private fun snapshotTakenFrom(result: SnapshotResult): SnapshotTaken =
         when (result) {

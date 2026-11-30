@@ -197,6 +197,8 @@ class PasteCommandTest {
         val error = (outcome as Outcome.Failure).error
         assertInstanceOf(AgentError.Internal::class.java, error)
         assertTrue(error.toString().contains("may now hold the pasted text"), "Error: $error")
+        assertTrue(error.toString().contains("within ${access.timeoutMs * 2} ms"), "Error: $error")
+        assertTrue(error.toString().contains("Check the clipboard before pasting"), "Error: $error")
         assertFalse(error.toString().contains(PASTED_TEXT), "Error: $error")
         assertEquals(0, clipboard.restoreCount)
     }
