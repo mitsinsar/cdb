@@ -38,14 +38,6 @@ internal object MissText {
         closest: List<String>,
     ): String = "No element tagged ${quoted(tag)} in $appLabel.${closestSuffix(closest)}"
 
-    fun endOfScroll(
-        miss: ScrollMiss,
-        appLabel: String,
-        closest: List<String>,
-    ): String =
-        "Scrolled to the end of ${scrolledText(miss)} without finding ${targetText(miss.target)} in $appLabel." +
-            closestSuffix(closest)
-
     fun noElementAtDragEnds(
         drag: Command.Drag,
         appLabel: String,
@@ -67,12 +59,6 @@ internal object MissText {
         val header = "${matchSummaries.size} elements match in $appLabel; use $indexName to pick one:"
         return (listOf(header) + indexedLines(matchSummaries)).joinToString("\n")
     }
-}
-
-private fun scrolledText(miss: ScrollMiss): String {
-    val containerText = miss.container?.let { container -> "the element with ${targetText(container)}" } ?: "the window"
-    val steps = miss.steps ?: return containerText
-    return "$containerText in ${GestureText.steps(steps)}"
 }
 
 private fun indexedLines(summaries: List<String>): List<String> {

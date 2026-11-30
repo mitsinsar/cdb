@@ -15,7 +15,7 @@ internal fun describeNotFound(
 ): String {
     if (error.reason == NotFoundReason.END_OF_SCROLL && command is Command.ScrollUntil) {
         val miss = ScrollMiss(command.target, command.container, error.steps)
-        return MissText.endOfScroll(miss, labelOf(app), error.closest)
+        return ScrollMissText.endOfScroll(miss, labelOf(app), error.closest)
     }
     return describeMissing(app, command, error)
 }
