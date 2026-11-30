@@ -131,7 +131,7 @@ internal object AgentStarter {
                     recomposers,
                 ),
         ) + keyCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
-            gestureCommandHandlers(gate, edtTargetPointer)
+            gestureCommandHandlers(gate, edtTargetPointer, pointerEvents)
     }
 
     private fun keyCommandHandlers(

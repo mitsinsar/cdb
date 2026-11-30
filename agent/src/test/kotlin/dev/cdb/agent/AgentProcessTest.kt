@@ -6,6 +6,7 @@ import dev.cdb.protocol.request.COMMAND_DUMP
 import dev.cdb.protocol.request.COMMAND_HOVER
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_KEY
+import dev.cdb.protocol.request.COMMAND_LONG_PRESS
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_TAP
@@ -45,6 +46,7 @@ class AgentProcessTest {
                     COMMAND_RIGHT_CLICK,
                     COMMAND_DOUBLE_TAP,
                     COMMAND_HOVER,
+                    COMMAND_LONG_PRESS,
                 ),
             isUiStarted = false,
         )

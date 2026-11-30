@@ -4,7 +4,10 @@ import dev.cdb.agent.input.DOUBLE_TAP_GESTURE
 import dev.cdb.agent.input.DoubleTapCommand
 import dev.cdb.agent.input.EdtTargetPointer
 import dev.cdb.agent.input.HOVER_GESTURE
+import dev.cdb.agent.input.HeldPress
 import dev.cdb.agent.input.HoverCommand
+import dev.cdb.agent.input.LongPressCommand
+import dev.cdb.agent.input.PointerEvents
 import dev.cdb.agent.input.RightClickCommand
 import dev.cdb.agent.input.osName
 import dev.cdb.agent.input.popupTriggerOf
@@ -14,20 +17,30 @@ import dev.cdb.agent.startup.UiStartGate
 import dev.cdb.agent.startup.noWindowBeforeUiStart
 import dev.cdb.protocol.request.COMMAND_DOUBLE_TAP
 import dev.cdb.protocol.request.COMMAND_HOVER
+import dev.cdb.protocol.request.COMMAND_LONG_PRESS
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
+import java.util.concurrent.TimeUnit
 
 internal fun gestureCommandHandlers(
     gate: UiStartGate,
     edtTargetPointer: Lazy<EdtTargetPointer>,
+    pointerEvents: Lazy<PointerEvents>,
 ): Map<String, CommandHandler> =
     mapOf(
         COMMAND_RIGHT_CLICK to gate.guard(noWindowBeforeUiStart) { rightClickCommand(edtTargetPointer.value) },
         COMMAND_DOUBLE_TAP to
             gate.guard(noWindowBeforeUiStart) { DoubleTapCommand(edtTargetPointer.value, DOUBLE_TAP_GESTURE) },
         COMMAND_HOVER to gate.guard(noWindowBeforeUiStart) { HoverCommand(edtTargetPointer.value, HOVER_GESTURE) },
+        COMMAND_LONG_PRESS to
+            gate.guard(noWindowBeforeUiStart) { longPressCommand(edtTargetPointer.value, pointerEvents.value) },
     )
 
 private fun rightClickCommand(edtTargetPointer: EdtTargetPointer): RightClickCommand {
     val popupTrigger = popupTriggerOf(osName())
     return RightClickCommand(edtTargetPointer, rightClickGesture(popupTrigger))
 }
+
+private fun longPressCommand(
+    edtTargetPointer: EdtTargetPointer,
+    pointerEvents: PointerEvents,
+): LongPressCommand = LongPressCommand(edtTargetPointer, HeldPress(pointerEvents, TimeUnit.MILLISECONDS::sleep))
