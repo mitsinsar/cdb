@@ -6,19 +6,12 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
 
-private const val OVER = " over"
-
 internal fun gestureText(
-    pastTense: String,
+    verb: GestureVerb,
     node: UiNode?,
     target: TapTarget,
 ): String {
-    if (node != null) return "$pastTense ${summarize(node)}"
-    if (target !is TapTarget.At) return pastTense
-    return "${pointLead(pastTense)} ${pointText(Point(target.x, target.y))}"
-}
-
-private fun pointLead(pastTense: String): String {
-    if (pastTense.endsWith(OVER)) return pastTense
-    return "$pastTense at"
+    if (node != null) return "${verb.pastTense} ${summarize(node)}"
+    if (target !is TapTarget.At) return verb.pastTense
+    return "${verb.pointLead} ${pointText(Point(target.x, target.y))}"
 }

@@ -39,6 +39,6 @@ internal class PointerGestureCommand(
         target: TapTarget,
     ): String {
         if (options.json) return CommandResultCodec.encode(result)
-        return gestureText(kind.pastTense, pointerResultNode(result), target)
+        return gestureText(kind.verb, pointerResultNode(result), target)
     }
 }

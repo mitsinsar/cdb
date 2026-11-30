@@ -20,7 +20,7 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 
 internal const val LONG_PRESS_NAME = "long-press"
-internal const val LONG_PRESSED = "Long-pressed"
+internal val LONG_PRESSED = GestureVerb("Long-pressed", "Long-pressed at")
 
 internal class LongPressCommand(
     private val runner: CommandRunner,

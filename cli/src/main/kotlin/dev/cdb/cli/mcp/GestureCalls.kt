@@ -89,7 +89,7 @@ private fun sendPointerGesture(
     val outcome = kind.send(runner, request.app, kind.command(target, windowOf(request.window)))
     return typedOutcomeOf<CommandResult>(outcome).toAnswer { answer ->
         if (!kind.expectedResult.isInstance(answer.result)) return@toAnswer failedWith(unexpectedResult(answer.app))
-        val text = gestureText(kind.pastTense, pointerResultNode(answer.result), target)
+        val text = gestureText(kind.verb, pointerResultNode(answer.result), target)
         succeeded(text, CommandResultCodec.encodeObject(answer.result))
     }
 }
