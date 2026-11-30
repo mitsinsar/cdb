@@ -10,6 +10,7 @@ import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.findShowingWindow
 import dev.cdb.agent.tree.indexOf
 import dev.cdb.agent.tree.maskPasswords
+import dev.cdb.agent.tree.outOfRangeError
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
@@ -100,9 +101,7 @@ internal class PointerPlanner(
             }
 
             is NodeChoice.IndexOutOfRange -> {
-                badRequest(
-                    "Index ${choice.index} is out of range; ${choice.matchCount} elements match",
-                )
+                PointerPlan.Refused(outOfRangeError(choice))
             }
         }
 
