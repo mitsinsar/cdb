@@ -22,6 +22,6 @@ fun sendThenDisconnect(
         socket.getOutputStream().write(line)
         Thread.sleep(DISCONNECT_AFTER_MS)
     }
-    // The agent notices the disconnect only between hold slices, so a tap sent at once would race the release.
+    // The agent checks for a disconnect only now and then while it holds, so a tap sent at once would race the release.
     Thread.sleep(RELEASE_SETTLE_MS)
 }
