@@ -8,7 +8,9 @@ import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 
-internal fun windowHeader(window: WindowTree): String = "window ${window.index} ${quoted(window.title)}"
+internal fun windowLabel(index: Int): String = "window $index"
+
+internal fun windowHeader(window: WindowTree): String = "${windowLabel(window.index)} ${quoted(window.title)}"
 
 internal fun nodeLine(node: UiNode): String =
     listOfNotNull(
