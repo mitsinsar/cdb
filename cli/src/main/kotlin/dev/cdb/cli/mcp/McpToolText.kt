@@ -12,6 +12,8 @@ internal object McpToolText {
     const val MILLISECONDS = "in milliseconds"
     const val SCREENSHOT_HELP = "Take ${ScreenshotText.SCREENSHOT_SUBJECT}"
     const val TYPED_TEXT_HELP = "Text to type. ${InputText.TYPED_TEXT_RULE}"
+    const val CLIPBOARD_TEXT_HELP = "Text to put on the clipboard."
+    const val PASTED_TEXT_HELP = "Text to paste."
     val AT_HELP = pointHelp(TapText.AT_MEANING)
     const val COMMAND_HELP = "Any command to run, as a list of words: ${LaunchText.COMMAND_MEANING}"
     const val ENV_HELP = "${LaunchText.ENV_MEANING}: one per key and value."

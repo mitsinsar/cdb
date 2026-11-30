@@ -33,6 +33,7 @@ object ParameterName {
     const val INTO = "into"
     const val INTO_TAG = "intoTag"
     const val CLEAR = "clear"
+    const val NO_RESTORE = "noRestore"
     const val KEYS = "keys"
     const val ON = "on"
     const val ON_TAG = "onTag"

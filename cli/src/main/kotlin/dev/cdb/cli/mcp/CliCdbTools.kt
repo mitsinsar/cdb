@@ -10,6 +10,7 @@ import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.launcherFor
 import dev.cdb.mcp.tools.cdb.CdbTools
 import dev.cdb.mcp.tools.cdb.CheckTools
+import dev.cdb.mcp.tools.cdb.ClipboardTools
 import dev.cdb.mcp.tools.cdb.DumpRequest
 import dev.cdb.mcp.tools.cdb.GestureTools
 import dev.cdb.mcp.tools.cdb.KeyRequest
@@ -37,7 +38,8 @@ internal class CliCdbTools(
 ) : CdbTools,
     ToolVocabulary by CliToolVocabulary,
     GestureTools by CliGestureTools(setup.runner),
-    CheckTools by CliCheckTools(setup.runner) {
+    CheckTools by CliCheckTools(setup.runner),
+    ClipboardTools by CliClipboardTools(setup.runner) {
     private val lister = DeviceLister(setup.directory, setup.probe)
     private val killer = AppKiller(setup.directory, setup.killTools)
     private val launchCall =

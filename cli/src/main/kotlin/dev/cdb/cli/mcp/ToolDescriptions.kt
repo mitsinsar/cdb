@@ -2,11 +2,13 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.AssertText
 import dev.cdb.cli.CliText
+import dev.cdb.cli.ClipboardText
 import dev.cdb.cli.DragText
 import dev.cdb.cli.FindText
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.InputText
 import dev.cdb.cli.KillText
+import dev.cdb.cli.PasteText
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.ScrollText
 import dev.cdb.cli.TapText
@@ -57,6 +59,9 @@ private val descriptions: Map<String, ToolTexts> =
         ToolName.FIND to ToolTexts(FindText.HELP, findParameters()),
         ToolName.ASSERT to ToolTexts(AssertText.HELP, assertParameters()),
         ToolName.SCREENSHOT to ToolTexts(McpToolText.SCREENSHOT_HELP, screenshotParameters()),
+        ToolName.CLIPBOARD_GET to ToolTexts(ClipboardText.GET_HELP, clipboardGetParameters()),
+        ToolName.CLIPBOARD_SET to ToolTexts(ClipboardText.SET_HELP, clipboardSetParameters()),
+        ToolName.PASTE to ToolTexts(PasteText.HELP, pasteParameters()),
     )
 
 internal fun describeTool(tool: String): ToolTexts = descriptions[tool] ?: error("No description of the tool \"$tool\"")

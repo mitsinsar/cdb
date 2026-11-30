@@ -16,9 +16,7 @@ import java.nio.file.Path
 import java.util.Base64
 import javax.imageio.ImageIO
 
-private const val INITIALIZE_PARAMS =
-    """{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}"""
-private const val TOOL_COUNT = 17
+private const val TOOL_COUNT = 20
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
@@ -136,19 +134,9 @@ class McpTest {
     ): String =
         """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$tool","arguments":$argumentsJson}}"""
 
-    private fun succeeded(result: JsonObject): JsonObject {
-        assertEquals(JsonBoolean(false), result.fields["isError"], "Result: $result")
-        return result
-    }
-
     private fun toolsOf(answer: JsonObject): JsonArray = resultOf(answer).fields["tools"] as JsonArray
 
     private fun resultOf(answer: JsonObject): JsonObject = answer.fields["result"] as JsonObject
-
-    private fun contentOf(result: JsonObject): List<JsonObject> =
-        (result.fields["content"] as JsonArray).items.map { item -> item as JsonObject }
-
-    private fun textOf(result: JsonObject): String = (contentOf(result).first().fields["text"] as JsonString).value
 
     private fun assertPngImage(result: JsonObject) {
         val image = contentOf(result).single { item -> item.fields["type"] == JsonString("image") }

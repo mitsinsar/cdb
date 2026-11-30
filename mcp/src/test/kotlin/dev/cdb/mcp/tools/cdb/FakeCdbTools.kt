@@ -40,6 +40,7 @@ val describedParameters =
         "into",
         "intoTag",
         "clear",
+        "noRestore",
         "keys",
         "on",
         "onTag",
@@ -130,6 +131,12 @@ class FakeCdbTools(
     override fun assert(request: AssertRequest): ToolAnswer = record(request)
 
     override fun screenshot(request: ScreenshotRequest): ToolAnswer = record(request)
+
+    override fun clipboardGet(request: ClipboardGetRequest): ToolAnswer = record(request)
+
+    override fun clipboardSet(request: ClipboardSetRequest): ToolAnswer = record(request)
+
+    override fun paste(request: PasteRequest): ToolAnswer = record(request)
 
     private fun record(request: Any): ToolAnswer {
         requests += request

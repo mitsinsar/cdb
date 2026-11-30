@@ -18,4 +18,7 @@ object ToolName {
     const val FIND = "find"
     const val ASSERT = "assert"
     const val SCREENSHOT = "screenshot"
+    const val CLIPBOARD_GET = "clipboard-get"
+    const val CLIPBOARD_SET = "clipboard-set"
+    const val PASTE = "paste"
 }

@@ -1,0 +1,11 @@
+{
+  "name": "clipboard-get",
+  "description": "Describes clipboard-get.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "clipboard-get app." }
+    },
+    "additionalProperties": false
+  }
+}

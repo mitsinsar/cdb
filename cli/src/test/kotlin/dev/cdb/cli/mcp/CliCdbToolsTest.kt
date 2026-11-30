@@ -61,4 +61,4 @@ class CliCdbToolsTest {
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 }
 
-private const val TOOL_COUNT = 17
+private const val TOOL_COUNT = 20
