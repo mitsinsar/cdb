@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 private const val SHORT_TIMEOUT_MS = 100L
 private const val TEST_WAIT_MS = 5_000L
+private const val COMMITTED_BLOCK_MS = SHORT_TIMEOUT_MS * 3
 
 class EdtRunnerTest {
     private val runner = EdtRunner(SHORT_TIMEOUT_MS, System::nanoTime)
@@ -44,6 +45,18 @@ class EdtRunnerTest {
 
         assertEquals(EdtOutcome.TimedOut, outcome)
         assertTrue(sawAbandoned.get(TEST_WAIT_MS, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
+    fun `waits for a block that committed before the timeout`() {
+        val outcome =
+            runner.run { run ->
+                run.tryCommit()
+                Thread.sleep(COMMITTED_BLOCK_MS)
+                "posted"
+            }
+
+        assertEquals(EdtOutcome.Done("posted"), outcome)
     }
 
     @Test

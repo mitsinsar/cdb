@@ -48,10 +48,10 @@ internal class TargetPointer(
         gesture: PointerGesture,
         run: EdtRun,
     ): TargetPoint {
-        if (run.isAbandoned) return TargetPoint.Abandoned
         val pointer =
             events.resolve(plan.window, plan.point)
                 ?: return TargetPoint.Refused(AgentError.BadRequest(plan.outsideWindowMessage))
+        if (!run.tryCommit()) return TargetPoint.Abandoned
         gesture.start(pointer, events)
         return TargetPoint.Pointed(plan.window, plan.node, pointer)
     }

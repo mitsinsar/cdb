@@ -36,9 +36,17 @@ internal class EdtRunner(
         try {
             outcome.get(timeoutMs, TimeUnit.MILLISECONDS)
         } catch (ignoredTimedOut: TimeoutException) {
-            run.abandon()
-            EdtOutcome.TimedOut
+            outcomeAfterTimeout(run, outcome)
         }
+
+    // A committed block is already posting input; abandoning it could leave a mouse button pressed in the app.
+    private fun <T> outcomeAfterTimeout(
+        run: EdtRun,
+        outcome: CompletableFuture<EdtOutcome<T>>,
+    ): EdtOutcome<T> {
+        if (run.tryAbandon()) return EdtOutcome.TimedOut
+        return outcome.get()
+    }
 
     private fun <T> runCapturing(block: () -> T): EdtOutcome<T> =
         runCatching(block).fold(

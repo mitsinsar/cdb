@@ -1,15 +1,17 @@
 package dev.cdb.agent.edt
 
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+
+private enum class RunState { RUNNING, COMMITTED, ABANDONED }
 
 internal class EdtRun(
     val deadlineNanos: Long,
 ) {
-    private val abandoned = AtomicBoolean(false)
+    private val state = AtomicReference(RunState.RUNNING)
 
-    val isAbandoned: Boolean get() = abandoned.get()
+    val isAbandoned: Boolean get() = state.get() == RunState.ABANDONED
 
-    fun abandon() {
-        abandoned.set(true)
-    }
+    fun tryCommit(): Boolean = state.compareAndSet(RunState.RUNNING, RunState.COMMITTED)
+
+    fun tryAbandon(): Boolean = state.compareAndSet(RunState.RUNNING, RunState.ABANDONED)
 }
