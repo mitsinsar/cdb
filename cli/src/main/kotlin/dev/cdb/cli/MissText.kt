@@ -3,6 +3,7 @@ package dev.cdb.cli
 import dev.cdb.cli.text.quoted
 import dev.cdb.cli.text.targetText
 import dev.cdb.cli.text.textSelector
+import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 
 internal data class ScrollMiss(
@@ -50,6 +51,14 @@ internal object MissText {
     ): String =
         "Scrolled to the end of ${scrolledText(miss)} without finding ${targetText(miss.target)} in $appLabel." +
             closestSuffix(closest)
+
+    fun noElementAtDragEnds(
+        drag: Command.Drag,
+        appLabel: String,
+        closest: List<String>,
+    ): String =
+        "No element matches both ends of the drag in $appLabel: " +
+            "from ${targetText(drag.from)}, to ${targetText(drag.to)}.${closestSuffix(closest)}"
 
     fun severalElementsMatch(
         appLabel: String,

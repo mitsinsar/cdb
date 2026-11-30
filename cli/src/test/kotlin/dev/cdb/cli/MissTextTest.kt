@@ -1,5 +1,6 @@
 package dev.cdb.cli
 
+import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -58,5 +59,14 @@ class MissTextTest {
         val message = MissText.endOfScroll(ScrollMiss(target, container = null, steps = 1), "Notes", emptyList())
 
         assertEquals("Scrolled to the end of the window in 1 step without finding tag \"save\" in Notes.", message)
+    }
+
+    @Test
+    fun `names both ends of a drag with a point end as coordinates`() {
+        val drag = Command.Drag(TapTarget.ByTag("card", index = null), TapTarget.At(480.0, 300.5), null, 10, 300L)
+
+        val message = MissText.noElementAtDragEnds(drag, "Notes", emptyList())
+
+        assertEquals("No element matches both ends of the drag in Notes: from tag \"card\", to 480,300.5.", message)
     }
 }

@@ -70,12 +70,14 @@ private fun describeMissingElement(
     app: PortFile,
     command: Command,
     closest: List<String>,
-): String =
-    when (val target = command.elementTarget()) {
+): String {
+    if (command is Command.Drag) return MissText.noElementAtDragEnds(command, labelOf(app), closest)
+    return when (val target = command.elementTarget()) {
         is TapTarget.ByText -> MissText.noElementWithText(target, labelOf(app), closest)
         is TapTarget.ByTag -> MissText.noElementTagged(target.tag, labelOf(app), closest)
         is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
     }
+}
 
 private fun describeMissingWindow(
     app: PortFile,

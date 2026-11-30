@@ -16,8 +16,7 @@ internal fun Command.elementTarget(): TapTarget? =
         is Command.LongPress -> target
         is Command.Scroll -> container
         is Command.ScrollUntil -> target
-        is Command.Drag -> from
-        is Command.Dump, is Command.Screenshot, Command.Info -> null
+        is Command.Drag, is Command.Dump, is Command.Screenshot, Command.Info -> null
     }
 
 private fun WaitCondition.elementTarget(): TapTarget? =

@@ -9,7 +9,9 @@ import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -74,5 +76,18 @@ class DragCommandTest {
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
         val message = DragText.durationTooLong(DRAG_MAX_DURATION_MS)
         assertTrue(run.result.stderr.contains(message), "Stderr: ${run.result.stderr}")
+    }
+
+    @Test
+    fun `names both ends when the agent finds no element for an end`() {
+        val miss = AgentError.NotFound(listOf("Drop zone"), MissingSubject.ELEMENT)
+
+        val run = harness.run(listOf("drag", "Card", "--to", "Dropzone")) { failed(miss) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val expected =
+            "No element matches both ends of the drag in Notes (pid 101): from text \"Card\", to text \"Dropzone\". " +
+                "Closest: \"Drop zone\"\n"
+        assertEquals(expected, run.result.stderr)
     }
 }
