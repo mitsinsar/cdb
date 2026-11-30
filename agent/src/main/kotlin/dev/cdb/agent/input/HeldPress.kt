@@ -41,7 +41,7 @@ internal class HeldPress(
         }
 }
 
-private fun primaryButtonEvent(
+internal fun primaryButtonEvent(
     eventId: Int,
     target: PointerTarget,
     events: PointerEvents,

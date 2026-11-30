@@ -33,6 +33,17 @@ internal class PointerPlanner(
             planIn(windowRead, target)
         }
 
+    fun planPair(
+        ends: PointerEnds,
+        window: WindowSelector?,
+        answerDeadlineNanos: Long,
+    ): PointerPairPlan {
+        val windowRead = treeReader.readWindows(window, answerDeadlineNanos)
+        val fromPlan = planInRead(windowRead, window) { windows -> planIn(windows, ends.from) }
+        val toPlan = planInRead(windowRead, window) { windows -> planIn(windows, ends.to) }
+        return pairOf(fromPlan, toPlan)
+    }
+
     fun planWindowCentre(
         window: WindowSelector?,
         answerDeadlineNanos: Long,

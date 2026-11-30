@@ -10,7 +10,7 @@ import javax.swing.SwingUtilities
 import kotlin.math.roundToInt
 import java.awt.Point as AwtPoint
 
-private const val NO_CLICKS = 0
+internal const val NO_CLICKS = 0
 private const val IS_POPUP_TRIGGER = false
 private const val WHEEL_SCROLL_AMOUNT = 1
 
@@ -48,6 +48,15 @@ internal class PointerEvents(
         val windowY = point.y.roundToInt()
         val component = SwingUtilities.getDeepestComponentAt(window, windowX, windowY) ?: return null
         return PointerTarget(component, SwingUtilities.convertPoint(window, windowX, windowY, component))
+    }
+
+    fun locateFor(
+        pressed: PointerTarget,
+        window: Window,
+        point: Point,
+    ): AwtPoint? {
+        val target = resolve(window, point) ?: return null
+        return SwingUtilities.convertPoint(target.component, target.location, pressed.component)
     }
 
     fun post(

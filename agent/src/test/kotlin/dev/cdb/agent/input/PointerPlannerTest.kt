@@ -83,6 +83,16 @@ class PointerPlannerTest {
         assertEquals(PointerPlan.Refused(AgentError.NotFound(listOf("Settings"), MissingSubject.WINDOW)), plan)
     }
 
+    @Test
+    fun `refuses with the closest names when the start of a pair has no match`() {
+        val planner = PointerPlanner(readerOf(completeRead))
+        val ends = PointerEnds(textTarget("Sav"), TapTarget.At(1.0, 2.0))
+
+        val plan = planner.planPair(ends, window = null, ANSWER_DEADLINE_NANOS)
+
+        assertEquals(PointerPairPlan.Refused(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT)), plan)
+    }
+
     private fun textTarget(text: String) = TapTarget.ByText(text, TextMatch.EXACT, index = null)
 
     private fun readerOf(windowRead: WindowRead) = TreeReader { _, _ -> windowRead }

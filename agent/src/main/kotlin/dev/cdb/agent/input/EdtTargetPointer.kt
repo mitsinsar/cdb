@@ -17,6 +17,12 @@ internal class EdtTargetPointer(
     fun point(request: PointerRequest): EdtOutcome<TargetPoint> =
         pointOnEdt { run -> targetPointer.point(request, run) }
 
+    fun pointPair(request: PointerPairRequest): EdtOutcome<TargetPair> =
+        announcementRetry.readAfterAnnouncement(
+            { edtRunner.run { run -> targetPointer.pointPair(request, run) } },
+            ::isPairDuringAnnouncement,
+        )
+
     fun pointAtWindowCentre(
         window: WindowSelector?,
         gesture: PointerGesture,
@@ -35,4 +41,7 @@ internal class EdtTargetPointer(
 
     private fun isDuringAnnouncement(outcome: EdtOutcome<TargetPoint>): Boolean =
         (outcome as? EdtOutcome.Done)?.value == TargetPoint.FocusBeingAnnounced
+
+    private fun isPairDuringAnnouncement(outcome: EdtOutcome<TargetPair>): Boolean =
+        (outcome as? EdtOutcome.Done)?.value == TargetPair.FocusBeingAnnounced
 }

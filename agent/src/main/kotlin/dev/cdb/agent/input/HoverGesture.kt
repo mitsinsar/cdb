@@ -2,7 +2,6 @@ package dev.cdb.agent.input
 
 import java.awt.event.MouseEvent
 
-private const val NO_CLICKS = 0
 private const val NO_BUTTON = MouseEvent.NOBUTTON
 
 internal val HOVER_GESTURE: PointerGesture =

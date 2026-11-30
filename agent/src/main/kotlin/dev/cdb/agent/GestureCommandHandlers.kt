@@ -2,6 +2,8 @@ package dev.cdb.agent
 
 import dev.cdb.agent.input.DOUBLE_TAP_GESTURE
 import dev.cdb.agent.input.DoubleTapCommand
+import dev.cdb.agent.input.DragCommand
+import dev.cdb.agent.input.DragSteps
 import dev.cdb.agent.input.EdtTargetPointer
 import dev.cdb.agent.input.HOVER_GESTURE
 import dev.cdb.agent.input.HeldPress
@@ -21,6 +23,7 @@ import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.startup.UiStartGate
 import dev.cdb.agent.startup.noWindowBeforeUiStart
 import dev.cdb.protocol.request.COMMAND_DOUBLE_TAP
+import dev.cdb.protocol.request.COMMAND_DRAG
 import dev.cdb.protocol.request.COMMAND_HOVER
 import dev.cdb.protocol.request.COMMAND_LONG_PRESS
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
@@ -42,6 +45,7 @@ internal fun gestureCommandHandlers(
             gate.guard(noWindowBeforeUiStart) { longPressCommand(edtTargetPointer.value, input.pointerEvents.value) },
         COMMAND_SCROLL to gate.guard(noWindowBeforeUiStart) { scrollCommand(input) },
         COMMAND_SCROLL_UNTIL to gate.guard(noWindowBeforeUiStart) { scrollUntilCommand(input) },
+        COMMAND_DRAG to gate.guard(noWindowBeforeUiStart) { dragCommand(input) },
     )
 }
 
@@ -59,6 +63,9 @@ private fun scrollUntilCommand(input: GestureInput): ScrollUntilCommand =
         ScrollUntilLoop(input.edtTreeReader.value, wheelStepsOf(input), System::nanoTime),
         System::nanoTime,
     )
+
+private fun dragCommand(input: GestureInput): DragCommand =
+    DragCommand(input.edtTargetPointer.value, DragSteps(input.pointerEvents.value, TimeUnit.MILLISECONDS::sleep))
 
 private fun wheelStepsOf(input: GestureInput): WheelSteps {
     val rotationPerStep = wheelRotationPerStep(osName())
