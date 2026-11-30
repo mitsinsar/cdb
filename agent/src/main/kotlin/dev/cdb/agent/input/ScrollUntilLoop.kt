@@ -4,7 +4,6 @@ import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.internalErrorOf
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.tree.EdtTreeReader
-import dev.cdb.agent.tree.closestTo
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.Response.Outcome
@@ -74,15 +73,19 @@ internal class ScrollUntilLoop(
         seen: SeenHistory,
     ): ScrollStep {
         val history = seen.history
-        val closest = closestTo(history.seenTexts, run.request.target)
         return when {
             decision is ScrollDecision.Shown -> answered(scrolledToAnswer(decision.node, history.steps))
             !seen.isComplete -> answered(partialReadAnswer())
-            decision == ScrollDecision.EndReached -> answered(endOfScrollAnswer(closest, history.steps))
-            hasRunOut(run, history) -> answered(runOutAnswer(run.request.target, history.steps, closest))
+            decision == ScrollDecision.EndReached -> answered(endOfScrollAnswer(missOf(run, history)))
+            hasRunOut(run, history) -> answered(runOutAnswer(missOf(run, history)))
             else -> scrollOnce(run, history)
         }
     }
+
+    private fun missOf(
+        run: ScrollRun,
+        history: ScrollHistory,
+    ): ScrollMiss = ScrollMiss(run.request.target, history.seenTexts, history.steps)
 
     private fun hasRunOut(
         run: ScrollRun,
