@@ -11,6 +11,11 @@ internal object SelectorText {
     fun needsOneSelector(names: SelectorNames): String =
         "Give exactly one of ${names.text}, ${names.tag} or ${names.role}."
 
+    fun goneTakesNoIndex(
+        goneName: String,
+        indexName: String,
+    ): String = "$goneName passes only when no element matches at all, so it takes no $indexName."
+
     fun containsNeedsText(names: SelectorNames): String {
         if (isTextArgument(names)) return "${names.contains} matches a text, so it needs one."
         return "${names.contains} matches the text of ${names.text}, so it needs ${names.text}."

@@ -20,6 +20,8 @@ internal class ElementTargetOptions(
     private val role by roleOption(TAP_FLAGS.selector.role)
     private val index by indexOption(TAP_FLAGS.selector.index, indexHelp)
 
+    val isIndexGiven: Boolean get() = index != null
+
     fun choice(text: String?): TapTargetChoice =
         chooseElementTarget(ElementSelector(text, isSubstringMatch, isRegex, tag, role, index), TAP_FLAGS.selector)
 }

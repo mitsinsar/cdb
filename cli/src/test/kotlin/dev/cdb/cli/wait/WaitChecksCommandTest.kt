@@ -86,6 +86,16 @@ class WaitChecksCommandTest {
         assertEquals(expected, run.result.stderr)
     }
 
+    @Test
+    fun `exits one naming index when a state check matches several elements`() {
+        val ambiguous = AgentError.Ambiguous(listOf(save, save))
+
+        val run = waitCommand(listOf("wait", "Save", "--enabled")) { failed(ambiguous) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("use --index to pick one"), "Stderr: ${run.result.stderr}")
+    }
+
     private fun found() = WaitOutcome.Found(save)
 
     private fun waitCommand(

@@ -141,6 +141,25 @@ class AssertCommandTest {
     }
 
     @Test
+    fun `exits two when an index is given with gone`() {
+        val run = assertCommand(listOf("assert", "Save", "--gone", "--index", "1")) { answered(asserted(save)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains(CheckRefusalText.goneTakesNoIndex(CHECK_FLAGS)), run.result.stderr)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `exits one naming index when a state check matches several elements`() {
+        val ambiguous = AgentError.Ambiguous(listOf(save, save))
+
+        val run = assertCommand(listOf("assert", "Save", "--disabled")) { failed(ambiguous) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("use --index to pick one"), "Stderr: ${run.result.stderr}")
+    }
+
+    @Test
     fun `exits two when no selector is given`() {
         val run = assertCommand(listOf("assert", "--disabled")) { answered(asserted(save)) }
 
