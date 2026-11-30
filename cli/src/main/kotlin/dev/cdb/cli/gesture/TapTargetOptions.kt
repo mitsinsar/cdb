@@ -3,7 +3,6 @@ package dev.cdb.cli.gesture
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.groups.OptionGroup
-import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
