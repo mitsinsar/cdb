@@ -1,5 +1,6 @@
 package dev.cdb.cli.selector
 
+internal const val TEXT_ARGUMENT = "a text"
 internal const val CONTAINS_FLAG = "--contains"
 internal const val INDEX_FLAG = "--index"
 internal const val ROLE_FLAG = "--role"

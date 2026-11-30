@@ -66,6 +66,19 @@ class ScrollCommandTest {
     }
 
     @Test
+    fun `exits two naming until when regex is given without it`() {
+        val run =
+            harness.run(
+                listOf("scroll", "--regex"),
+            ) { answered(CommandResult.Scrolled(container = null, steps = 3)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected = "--regex reads the text of --until as a pattern, so it needs --until."
+        assertTrue(run.result.stderr.contains(expected), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
     fun `scrolls inside the container chosen by in-role`() {
         val run =
             selectorHarness.run(listOf("scroll", "--in-role", "list")) {

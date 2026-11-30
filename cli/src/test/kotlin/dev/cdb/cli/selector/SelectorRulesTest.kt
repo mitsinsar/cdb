@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 
 class SelectorRulesTest {
     private val names = SelectorNames("a text", "--tag", "--contains", "--index", "--role", "--regex")
+    private val intoNames = SelectorNames("--into", "--into-tag", "--contains", "--index", "--role", "--regex")
     private val plain = ElementSelector(null, isSubstringMatch = false, isRegex = false, null, null, null)
 
     @Test
@@ -21,6 +22,20 @@ class SelectorRulesTest {
         val problem = selectorProblem(plain.copy(role = "button", isRegex = true), names)
 
         assertEquals("--regex reads a text as a pattern, so it needs one.", problem)
+    }
+
+    @Test
+    fun `names the text flag when contains is given without it`() {
+        val problem = selectorProblem(plain.copy(tag = "search", isSubstringMatch = true), intoNames)
+
+        assertEquals("--contains matches the text of --into, so it needs --into.", problem)
+    }
+
+    @Test
+    fun `names the text flag when regex is given without it`() {
+        val problem = selectorProblem(plain.copy(role = "text", isRegex = true), intoNames)
+
+        assertEquals("--regex reads the text of --into as a pattern, so it needs --into.", problem)
     }
 
     @Test

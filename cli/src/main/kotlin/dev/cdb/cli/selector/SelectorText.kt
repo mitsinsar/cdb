@@ -8,9 +8,15 @@ internal object SelectorText {
     const val REGEX_OPTION_HELP =
         "Read the text as a regular expression that may match anywhere in the element's name. Anchor it with ^ and \$."
 
-    fun containsNeedsText(names: SelectorNames): String = "${names.contains} matches a text, so it needs one."
+    fun containsNeedsText(names: SelectorNames): String {
+        if (isTextArgument(names)) return "${names.contains} matches a text, so it needs one."
+        return "${names.contains} matches the text of ${names.text}, so it needs ${names.text}."
+    }
 
-    fun regexNeedsText(names: SelectorNames): String = "${names.regex} reads a text as a pattern, so it needs one."
+    fun regexNeedsText(names: SelectorNames): String {
+        if (isTextArgument(names)) return "${names.regex} reads a text as a pattern, so it needs one."
+        return "${names.regex} reads the text of ${names.text} as a pattern, so it needs ${names.text}."
+    }
 
     fun containsWithRegex(names: SelectorNames): String = "Give at most one of ${names.contains} and ${names.regex}."
 
@@ -18,4 +24,6 @@ internal object SelectorText {
         names: SelectorNames,
         problem: String,
     ): String = "${names.regex} needs a valid pattern, but the $problem."
+
+    private fun isTextArgument(names: SelectorNames): Boolean = names.text == TEXT_ARGUMENT
 }

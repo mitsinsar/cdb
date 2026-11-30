@@ -173,7 +173,7 @@ class TypeCommandTest {
         val result = run(listOf("type", "hi", "--into-tag", "search", "--contains")) { typed(search, 2) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains("--contains matches a text, so it needs one."), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains("--contains matches the text of --into"), "Stderr: ${result.stderr}")
     }
 
     @Test

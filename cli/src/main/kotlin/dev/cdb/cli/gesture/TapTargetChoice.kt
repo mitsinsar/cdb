@@ -6,6 +6,7 @@ import dev.cdb.cli.selector.INDEX_FLAG
 import dev.cdb.cli.selector.REGEX_FLAG
 import dev.cdb.cli.selector.ROLE_FLAG
 import dev.cdb.cli.selector.SelectorNames
+import dev.cdb.cli.selector.TEXT_ARGUMENT
 import dev.cdb.cli.selector.selectorProblem
 import dev.cdb.protocol.request.TapTarget
 
@@ -15,7 +16,7 @@ internal data class TapTargetNames(
 )
 
 internal val TAP_FLAGS =
-    TapTargetNames(SelectorNames("a text", "--tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG), "--at")
+    TapTargetNames(SelectorNames(TEXT_ARGUMENT, "--tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG), "--at")
 
 internal sealed interface TapTargetChoice {
     data class Chosen(
