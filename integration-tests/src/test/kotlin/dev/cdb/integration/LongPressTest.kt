@@ -43,7 +43,7 @@ class LongPressTest {
             SampleAppProcess.start(sample, cdbHome).use { app ->
                 awaitNamedNode(app, LONG_PRESSES_ZERO)
                 assertLongPressed(app.client.send(longPressTarget(HOLD_MS)))
-                awaitNodeNamed(app, LONG_PRESSES_ONE)
+                awaitNodeNamed(app, LONG_PRESSES_ONE, COUNTER_TIMEOUT_MS)
             }
 
         assertTrue(hasCount, "No \"$LONG_PRESSES_ONE\" within $COUNTER_TIMEOUT_MS ms of long-pressing")
@@ -75,7 +75,7 @@ class LongPressTest {
                 awaitNamedNode(app, COUNT_BEFORE_TAP)
                 sendLongPressThenDisconnect(app)
                 app.client.send(tapText(INCREMENT_BUTTON_NAME))
-                awaitNodeNamed(app, COUNT_AFTER_TAP)
+                awaitNodeNamed(app, COUNT_AFTER_TAP, COUNTER_TIMEOUT_MS)
             }
 
         assertTrue(hasCounted, "No \"$COUNT_AFTER_TAP\" from a tap after a long press whose client disconnected")
@@ -95,11 +95,6 @@ class LongPressTest {
 
     private fun longPressTarget(holdMs: Long): Command.LongPress =
         Command.LongPress(TapTarget.ByTag(LONG_TARGET_TAG, index = null), window = null, holdMs = holdMs)
-
-    private fun awaitNodeNamed(
-        app: SampleAppProcess,
-        name: String,
-    ): Boolean = awaitCondition(COUNTER_TIMEOUT_MS) { dumpNodes(app).any { node -> node.name == name } }
 
     private fun assertLongPressed(result: ClientResult) {
         val outcome = (result as? ClientResult.Answered)?.outcome

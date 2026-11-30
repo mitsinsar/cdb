@@ -20,6 +20,12 @@ fun awaitNamedNode(
     return checkNotNull(node) { "The sample window showed no \"$name\" within $STARTUP_TIMEOUT_MS ms" }
 }
 
+fun awaitNodeNamed(
+    app: SampleAppProcess,
+    name: String,
+    timeoutMs: Long,
+): Boolean = awaitCondition(timeoutMs) { dumpNodes(app).any { node -> node.name == name } }
+
 fun readNamedValue(
     app: SampleAppProcess,
     name: String,
