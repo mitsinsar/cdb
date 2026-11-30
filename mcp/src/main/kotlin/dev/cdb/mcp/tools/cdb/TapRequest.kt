@@ -10,4 +10,6 @@ data class TapRequest(
     val at: TapTarget.At? = null,
     val contains: Boolean = false,
     val index: Int? = null,
+    val role: String? = null,
+    val regex: Boolean = false,
 )

@@ -42,6 +42,14 @@
         "minimum": 0,
         "description": "scroll inIndex."
       },
+      "inRole": {
+        "type": "string",
+        "description": "scroll inRole."
+      },
+      "inRegex": {
+        "type": "boolean",
+        "description": "scroll inRegex."
+      },
       "steps": {
         "type": "integer",
         "minimum": 1,
@@ -59,6 +67,14 @@
       "contains": {
         "type": "boolean",
         "description": "scroll contains."
+      },
+      "role": {
+        "type": "string",
+        "description": "scroll role."
+      },
+      "regex": {
+        "type": "boolean",
+        "description": "scroll regex."
       },
       "maxSteps": {
         "type": "integer",

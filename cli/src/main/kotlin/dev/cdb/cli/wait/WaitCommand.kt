@@ -12,6 +12,7 @@ import com.github.ajalt.clikt.parameters.types.restrictTo
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.DurationText
+import dev.cdb.cli.GestureText
 import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.duration.durationOption
@@ -39,7 +40,9 @@ internal class WaitCommand(
     private val runner: CommandRunner,
     private val environment: WaitEnvironment,
 ) : AppCommand(name = "wait") {
-    private val text by argument(help = WaitText.TEXT_HELP).optional()
+    private val text by argument(
+        help = GestureText.textHelp(WaitText.ELEMENT_VERB, WAIT_FLAGS.selector.contains),
+    ).optional()
     private val isSubstringMatch by option(
         WAIT_FLAGS.selector.contains,
         help = SelectorText.CONTAINS_OPTION_HELP,
@@ -47,7 +50,10 @@ internal class WaitCommand(
     private val isRegex by regexOption(WAIT_FLAGS.selector.regex)
     private val tag by option(WAIT_FLAGS.selector.tag, help = WaitText.TAG_OPTION_HELP)
     private val role by roleOption(WAIT_FLAGS.selector.role)
-    private val index by option(WAIT_FLAGS.selector.index, help = WaitText.INDEX_OPTION_HELP).int().restrictTo(min = 0)
+    private val index by option(
+        WAIT_FLAGS.selector.index,
+        help = waitIndexHelp(WAIT_FLAGS.changes, WAIT_FLAGS.gone),
+    ).int().restrictTo(min = 0)
     private val isGone by option(WAIT_FLAGS.gone, help = WaitText.GONE_OPTION_HELP).flag()
     private val isChanges by option(WAIT_FLAGS.changes, help = WaitText.CHANGES_OPTION_HELP).flag()
     private val isIdle by option(WAIT_FLAGS.idle, help = WaitText.IDLE_OPTION_HELP).flag()

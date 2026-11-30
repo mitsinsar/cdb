@@ -21,14 +21,14 @@ internal data class TargetFlags(
 internal val INTO_FLAGS =
     TargetFlags(
         SelectorNames("--into", "--into-tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG),
-        InputText.INTO_OPTION_HELP,
+        InputText.intoHelp(CONTAINS_FLAG),
         InputText.INTO_TAG_OPTION_HELP,
         SelectorText.INDEX_OPTION_HELP,
     )
 internal val ON_FLAGS =
     TargetFlags(
         SelectorNames("--on", "--on-tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG),
-        InputText.ON_OPTION_HELP,
+        InputText.onHelp(CONTAINS_FLAG),
         InputText.ON_TAG_OPTION_HELP,
         SelectorText.INDEX_OPTION_HELP,
     )

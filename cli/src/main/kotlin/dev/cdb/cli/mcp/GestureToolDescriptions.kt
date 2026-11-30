@@ -54,10 +54,14 @@ internal fun scrollParameters(): Map<String, String> =
             ParameterName.IN_CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.IN_TAG to ScrollText.IN_TAG_OPTION_HELP,
             ParameterName.IN_INDEX to ScrollText.IN_INDEX_OPTION_HELP,
+            ParameterName.IN_ROLE to SelectorText.ROLE_OPTION_HELP,
+            ParameterName.IN_REGEX to SelectorText.REGEX_OPTION_HELP,
             ParameterName.STEPS to ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
             ParameterName.UNTIL to ScrollText.untilHelp(ParameterName.CONTAINS),
             ParameterName.UNTIL_TAG to ScrollText.UNTIL_TAG_OPTION_HELP,
             ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
+            ParameterName.ROLE to SelectorText.ROLE_OPTION_HELP,
+            ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
             ParameterName.MAX_STEPS to
                 ScrollText.maxStepsHelp(
                     SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS,
@@ -75,6 +79,8 @@ internal fun dragParameters(): Map<String, String> =
             ParameterName.TO_CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.TO_TAG to DragText.TO_TAG_OPTION_HELP,
             ParameterName.TO_INDEX to DragText.TO_INDEX_OPTION_HELP,
+            ParameterName.TO_ROLE to SelectorText.ROLE_OPTION_HELP,
+            ParameterName.TO_REGEX to SelectorText.REGEX_OPTION_HELP,
             ParameterName.TO_AT to McpToolText.pointHelp(GestureText.atMeaning(DRAG_TO_VERB)),
             ParameterName.STEPS to DragText.stepsHelp(DRAG_MIN_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
             ParameterName.DURATION_MS to

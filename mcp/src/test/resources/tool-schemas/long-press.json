@@ -49,6 +49,14 @@
         "minimum": 0,
         "description": "long-press index."
       },
+      "role": {
+        "type": "string",
+        "description": "long-press role."
+      },
+      "regex": {
+        "type": "boolean",
+        "description": "long-press regex."
+      },
       "holdMs": {
         "type": "integer",
         "minimum": 600,

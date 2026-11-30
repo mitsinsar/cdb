@@ -26,9 +26,9 @@ internal fun scrollElement(
         ElementSelector(
             request.inText,
             request.inContains,
-            isRegex = false,
+            request.inRegex,
             request.inTag,
-            role = null,
+            request.inRole,
             request.inIndex,
         )
     return when (val container = chooseInputTarget(selector, SCROLL_PARAMETERS.container)) {
@@ -43,7 +43,7 @@ private fun scrollUntilChosen(
     runner: CommandRunner,
 ): ToolAnswer {
     val selector =
-        ElementSelector(request.until, request.contains, isRegex = false, request.untilTag, role = null, index = null)
+        ElementSelector(request.until, request.contains, request.regex, request.untilTag, request.role, index = null)
     return when (val until = chooseInputTarget(selector, SCROLL_PARAMETERS.until)) {
         is InputTargetChoice.Chosen -> scrollChosen(request, scrollFlagsOf(request, container, until.target), runner)
         is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(until.problem)

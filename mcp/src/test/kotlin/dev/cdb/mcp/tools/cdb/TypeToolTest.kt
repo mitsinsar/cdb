@@ -27,6 +27,14 @@ class TypeToolTest {
     }
 
     @Test
+    fun `passes role and regex with the element to type into`() {
+        tools.call("type", """{"text":"hi","into":"^Search","role":"text","regex":true}""")
+
+        val expected = TypeRequest(text = "hi", into = "^Search", role = "text", regex = true)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
     fun `requires the text`() {
         val outcome = tools.call("type", """{"into":"Search"}""")
 

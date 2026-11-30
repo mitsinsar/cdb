@@ -9,6 +9,8 @@ internal fun pointerGestureProperties(): List<SchemaProperty> =
         pointProperty(ParameterName.AT),
         containsProperty,
         indexProperty,
+        roleProperty,
+        regexProperty,
     )
 
 internal fun pointerGestureSchema(tool: String): ToolSchema = ToolSchema(tool, pointerGestureProperties())
@@ -37,4 +39,6 @@ internal fun ToolArguments.pointerGesture(): PointerGestureRequest =
         at = point(ParameterName.AT),
         contains = contains(),
         index = index(),
+        role = role(),
+        regex = regex(),
     )

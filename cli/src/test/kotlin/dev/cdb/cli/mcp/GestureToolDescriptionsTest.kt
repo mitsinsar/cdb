@@ -14,6 +14,37 @@ class GestureToolDescriptionsTest {
     }
 
     @Test
+    fun `names the contains parameter when describing the element a type taps first`() {
+        val description = describeTool(ToolName.TYPE).parameters.getValue(ParameterName.INTO)
+
+        val expected =
+            "Text of the element to tap before typing: an exact match on its name, unless contains is given."
+        assertEquals(expected, description)
+    }
+
+    @Test
+    fun `names the contains parameter when describing the element a key taps first`() {
+        val description = describeTool(ToolName.KEY).parameters.getValue(ParameterName.ON)
+
+        val expected =
+            "Text of the element to tap before pressing: an exact match on its name, unless contains is given."
+        assertEquals(expected, description)
+    }
+
+    @Test
+    fun `names the mcp parameters when describing the element a wait watches`() {
+        val parameters = describeTool(ToolName.WAIT).parameters
+
+        val expected =
+            "Which match to wait for, or to watch with changes, when several match, counting from 0. Not with gone."
+        assertEquals(expected, parameters.getValue(ParameterName.INDEX))
+        assertEquals(
+            "Text of the element to wait for: an exact match on its name, unless contains is given.",
+            parameters.getValue(ParameterName.TEXT),
+        )
+    }
+
+    @Test
     fun `names the contains parameter when describing the text of a gesture`() {
         val description = describeTool(ToolName.HOVER).parameters.getValue(ParameterName.TEXT)
 

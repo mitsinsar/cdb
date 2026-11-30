@@ -20,6 +20,7 @@ import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.wait.DEFAULT_WAIT_POLL_MS
 import dev.cdb.cli.wait.DEFAULT_WAIT_QUIET_FOR_MS
 import dev.cdb.cli.wait.DEFAULT_WAIT_TIMEOUT_MS
+import dev.cdb.cli.wait.waitIndexHelp
 import dev.cdb.mcp.tools.cdb.ParameterName
 import dev.cdb.mcp.tools.cdb.ToolName
 import dev.cdb.mcp.tools.cdb.ToolTexts
@@ -31,6 +32,8 @@ internal val selectorParameters =
     mapOf(
         ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
         ParameterName.INDEX to SelectorText.INDEX_OPTION_HELP,
+        ParameterName.ROLE to SelectorText.ROLE_OPTION_HELP,
+        ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
     )
 
 private val descriptions: Map<String, ToolTexts> =
@@ -99,7 +102,7 @@ private fun typeParameters(): Map<String, String> =
     appParameters + selectorParameters +
         mapOf(
             ParameterName.TEXT to McpToolText.TYPED_TEXT_HELP,
-            ParameterName.INTO to InputText.INTO_OPTION_HELP,
+            ParameterName.INTO to InputText.intoHelp(ParameterName.CONTAINS),
             ParameterName.INTO_TAG to InputText.INTO_TAG_OPTION_HELP,
             ParameterName.CLEAR to InputText.CLEAR_OPTION_HELP,
         )
@@ -108,17 +111,19 @@ private fun keyParameters(): Map<String, String> =
     appParameters + selectorParameters +
         mapOf(
             ParameterName.KEYS to InputText.KEYS_HELP,
-            ParameterName.ON to InputText.ON_OPTION_HELP,
+            ParameterName.ON to InputText.onHelp(ParameterName.CONTAINS),
             ParameterName.ON_TAG to InputText.ON_TAG_OPTION_HELP,
         )
 
 private fun waitParameters(): Map<String, String> =
     appParameters +
         mapOf(
-            ParameterName.TEXT to WaitText.TEXT_HELP,
+            ParameterName.TEXT to GestureText.textHelp(WaitText.ELEMENT_VERB, ParameterName.CONTAINS),
             ParameterName.TAG to WaitText.TAG_OPTION_HELP,
             ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
-            ParameterName.INDEX to WaitText.INDEX_OPTION_HELP,
+            ParameterName.INDEX to waitIndexHelp(ParameterName.CHANGES, ParameterName.GONE),
+            ParameterName.ROLE to SelectorText.ROLE_OPTION_HELP,
+            ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
             ParameterName.GONE to WaitText.GONE_OPTION_HELP,
             ParameterName.CHANGES to WaitText.CHANGES_OPTION_HELP,
             ParameterName.IDLE to WaitText.IDLE_OPTION_HELP,

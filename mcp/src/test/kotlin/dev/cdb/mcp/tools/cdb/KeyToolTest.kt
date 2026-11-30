@@ -18,6 +18,15 @@ class KeyToolTest {
     }
 
     @Test
+    fun `passes role and regex with the element to press on`() {
+        tools.call("key", """{"keys":["tab"],"on":"^Search","role":"text","regex":true}""")
+
+        val keys = listOf(RequestedKey("tab", KeyPress(KeyName.TAB)))
+        val expected = KeyRequest(keys = keys, on = "^Search", role = "text", regex = true)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
     fun `rejects an unknown key spec as invalid params`() {
         val outcome = tools.call("key", """{"keys":["enter","hyper"]}""")
 

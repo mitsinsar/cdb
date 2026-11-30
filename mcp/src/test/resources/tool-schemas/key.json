@@ -15,7 +15,9 @@
       "on": { "type": "string", "description": "key on." },
       "onTag": { "type": "string", "description": "key onTag." },
       "contains": { "type": "boolean", "description": "key contains." },
-      "index": { "type": "integer", "minimum": 0, "description": "key index." }
+      "index": { "type": "integer", "minimum": 0, "description": "key index." },
+      "role": { "type": "string", "description": "key role." },
+      "regex": { "type": "boolean", "description": "key regex." }
     },
     "required": ["keys"],
     "additionalProperties": false

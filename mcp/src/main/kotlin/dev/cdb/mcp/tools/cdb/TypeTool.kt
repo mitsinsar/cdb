@@ -11,6 +11,8 @@ private val typeSchema =
             stringProperty(ParameterName.INTO_TAG),
             containsProperty,
             indexProperty,
+            roleProperty,
+            regexProperty,
             booleanProperty(ParameterName.CLEAR),
         ),
         required = listOf(ParameterName.TEXT),
@@ -29,6 +31,8 @@ private fun readTypeRequest(arguments: ToolArguments): ArgumentRead<TypeRequest>
                 intoTag = arguments.string(ParameterName.INTO_TAG),
                 contains = arguments.contains(),
                 index = arguments.index(),
+                role = arguments.role(),
+                regex = arguments.regex(),
                 clear = arguments.flag(ParameterName.CLEAR),
             )
         }

@@ -48,6 +48,14 @@
         "type": "integer",
         "minimum": 0,
         "description": "hover index."
+      },
+      "role": {
+        "type": "string",
+        "description": "hover role."
+      },
+      "regex": {
+        "type": "boolean",
+        "description": "hover regex."
       }
     },
     "additionalProperties": false

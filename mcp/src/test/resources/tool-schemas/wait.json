@@ -10,6 +10,8 @@
       "tag": { "type": "string", "description": "wait tag." },
       "contains": { "type": "boolean", "description": "wait contains." },
       "index": { "type": "integer", "minimum": 0, "description": "wait index." },
+      "role": { "type": "string", "description": "wait role." },
+      "regex": { "type": "boolean", "description": "wait regex." },
       "gone": { "type": "boolean", "description": "wait gone." },
       "changes": { "type": "boolean", "description": "wait changes." },
       "idle": { "type": "boolean", "description": "wait idle." },
