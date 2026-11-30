@@ -1,10 +1,7 @@
 package dev.cdb.integration
 
 import dev.cdb.cli.client.ClientResult
-import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.request.Command
-import dev.cdb.protocol.request.Request
-import dev.cdb.protocol.request.RequestCodec
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
@@ -14,9 +11,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
-import java.net.InetAddress
-import java.net.Socket
-import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 
 private const val LONG_PRESSES_ONE = "Long presses: 1"
@@ -26,10 +20,7 @@ private const val INCREMENT_BUTTON_NAME = "Increment"
 private const val HOLD_MS = 1_000L
 private const val TOO_SHORT_HOLD_MS = 100L
 private const val DISCONNECTED_HOLD_MS = 5_000L
-private const val DISCONNECT_AFTER_MS = 200L
-private const val RELEASE_SETTLE_MS = 500L
 private const val COUNTER_TIMEOUT_MS = 10_000L
-private const val REQUEST_ID = 1L
 private const val TOO_SHORT_HOLD_MESSAGE = "Hold for 100 ms is outside 600..30000 ms"
 
 class LongPressTest {
@@ -73,24 +64,12 @@ class LongPressTest {
         val hasCounted =
             SampleAppProcess.start(sample, cdbHome).use { app ->
                 awaitNamedNode(app, COUNT_BEFORE_TAP)
-                sendLongPressThenDisconnect(app)
+                sendThenDisconnect(app, longPressTarget(DISCONNECTED_HOLD_MS))
                 app.client.send(tapText(INCREMENT_BUTTON_NAME))
                 hasNodeNamedWithin(app, COUNT_AFTER_TAP, COUNTER_TIMEOUT_MS)
             }
 
         assertTrue(hasCounted, "No \"$COUNT_AFTER_TAP\" from a tap after a long press whose client disconnected")
-    }
-
-    private fun sendLongPressThenDisconnect(app: SampleAppProcess) {
-        val request =
-            Request(REQUEST_ID, app.portFile.token, ProtocolVersion.CURRENT, longPressTarget(DISCONNECTED_HOLD_MS))
-        val line = (RequestCodec.encode(request) + "\n").toByteArray(StandardCharsets.UTF_8)
-        Socket(InetAddress.getLoopbackAddress(), app.portFile.port).use { socket ->
-            socket.getOutputStream().write(line)
-            Thread.sleep(DISCONNECT_AFTER_MS)
-        }
-        // The agent notices the disconnect only between hold slices, so a tap sent at once would race the release.
-        Thread.sleep(RELEASE_SETTLE_MS)
     }
 
     private fun longPressTarget(holdMs: Long): Command.LongPress =
