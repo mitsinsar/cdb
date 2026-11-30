@@ -4,6 +4,7 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
+import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.response.AgentError
@@ -20,6 +21,8 @@ import java.nio.file.Path
 private const val CHECK_BOX_ROLE = "check box"
 private const val INCREMENT_PATTERN = "^Incre"
 private const val PATHOLOGICAL_PATTERN = "(a+)+$"
+private val PATHOLOGICAL_NAME = "a".repeat(PATHOLOGICAL_RUN) + "!"
+private const val PATHOLOGICAL_RUN = 40
 private const val COUNT_AFTER_TAP = "Count: 1"
 private const val COUNT_BEFORE_TAP = "Count: 0"
 
@@ -78,8 +81,8 @@ class SelectorTest {
         @TempDir cdbHome: Path,
     ) {
         val (tapResult, dumpResult) =
-            SampleAppProcess.start(sample, cdbHome).use { app ->
-                awaitNamedNode(app, COUNT_BEFORE_TAP)
+            withSearchField(sample, cdbHome) { app ->
+                searchFor(app, PATHOLOGICAL_NAME)
                 val tap = app.client.send(Command.Tap(regexTarget(PATHOLOGICAL_PATTERN), null))
                 tap to app.client.send(Command.Dump(window = null))
             }
@@ -87,6 +90,16 @@ class SelectorTest {
         val failure = ((tapResult as? ClientResult.Answered)?.outcome as? Response.Outcome.Failure)?.error
         assertTrue(failure is AgentError.NotFound, "Tap answered $tapResult")
         assertTrue(successOf(dumpResult) is CommandResult.TreeResult, "Dump answered $dumpResult")
+    }
+
+    private fun searchFor(
+        app: SampleAppProcess,
+        query: String,
+    ) {
+        app.client.send(typeInto(query, byText(SEARCH_FIELD_NAME)))
+        awaitFieldValue(app, SEARCH_FIELD_NAME, query)
+        app.client.send(pressKeys(byText(SEARCH_FIELD_NAME), KeyName.ENTER))
+        awaitNamedNode(app, "Searched: $query")
     }
 
     private fun regexTarget(pattern: String): TapTarget = TapTarget.ByText(pattern, TextMatch.REGEX, index = null)
