@@ -20,7 +20,7 @@ class GesturePrinterTest {
     fun `says hovered over a point`() {
         val text = gestureText(HOVER_KIND.pastTense, node = null, target = TapTarget.At(x = 12.0, y = 30.5))
 
-        assertEquals("Hovered over at 12,30.5", text)
+        assertEquals("Hovered over 12,30.5", text)
     }
 
     @Test

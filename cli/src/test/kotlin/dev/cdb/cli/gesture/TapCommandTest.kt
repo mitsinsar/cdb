@@ -1,4 +1,4 @@
-package dev.cdb.cli.tap
+package dev.cdb.cli.gesture
 
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
@@ -9,8 +9,6 @@ import dev.cdb.cli.TapText
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
-import dev.cdb.cli.gesture.PointerGestureCommand
-import dev.cdb.cli.gesture.TAP_KIND
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.selector.SelectorText
@@ -150,6 +148,17 @@ class TapCommandTest {
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
         assertTrue(result.stderr.contains("exactly one of"), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits four when the agent answers a tap with another kind of result`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("tap", "Settings")) { answered(CommandResult.Hovered(settings)) }
+
+        assertEquals(ExitCode.AGENT_ERROR.value, result.statusCode)
+        assertEquals("", result.stdout)
+        assertTrue(result.stderr.contains("kind of result this command does not expect"), "Stderr: ${result.stderr}")
     }
 
     @Test

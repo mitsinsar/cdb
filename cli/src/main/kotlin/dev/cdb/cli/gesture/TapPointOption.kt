@@ -1,4 +1,4 @@
-package dev.cdb.cli.tap
+package dev.cdb.cli.gesture
 
 import com.github.ajalt.clikt.core.ParameterHolder
 import com.github.ajalt.clikt.parameters.options.NullableOption

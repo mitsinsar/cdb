@@ -1,4 +1,4 @@
-package dev.cdb.cli.tap
+package dev.cdb.cli.gesture
 
 import dev.cdb.cli.TapText
 import dev.cdb.cli.selector.CONTAINS_FLAG

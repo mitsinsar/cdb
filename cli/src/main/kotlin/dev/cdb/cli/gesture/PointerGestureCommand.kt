@@ -13,10 +13,6 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
-import dev.cdb.cli.tap.TAP_FLAGS
-import dev.cdb.cli.tap.TapTargetChoice
-import dev.cdb.cli.tap.chooseTapTarget
-import dev.cdb.cli.tap.tapPointOption
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.cli.unexpectedResult
 import dev.cdb.cli.window.windowOption
@@ -48,17 +44,16 @@ internal class PointerGestureCommand(
         val target = requestedTarget()
         val outcome = typedOutcomeOf<CommandResult>(runner.run(options.app, kind.command(target, window)))
         val answer = answerOrExit(outcome)
-        val pointed = pointedNodeOf(answer.result) ?: exitWith(unexpectedResult(answer.app))
-        echo(render(answer.result, pointed, target))
+        if (!kind.expectedResult.isInstance(answer.result)) exitWith(unexpectedResult(answer.app))
+        echo(render(answer.result, target))
     }
 
     private fun render(
         result: CommandResult,
-        pointed: PointedNode,
         target: TapTarget,
     ): String {
         if (options.json) return CommandResultCodec.encode(result)
-        return gestureText(kind.pastTense, pointed.node, target)
+        return gestureText(kind.pastTense, pointerResultNode(result), target)
     }
 
     private fun requestedTarget(): TapTarget =

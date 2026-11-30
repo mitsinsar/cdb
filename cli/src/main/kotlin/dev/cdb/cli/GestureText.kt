@@ -1,10 +1,7 @@
 package dev.cdb.cli
 
 internal object GestureText {
-    const val TEXT_HELP_START = "Text of the element to "
-    const val TEXT_HELP_END = ": an exact match on its name, unless --contains is given."
-    const val TAG_HELP_START = "Test tag of the element to "
-    const val AT_MEANING_START = "Window coordinates to "
+    private const val TEXT_HELP_END = ": an exact match on its name, unless --contains is given."
 
     const val DOUBLE_TAP_HELP = "Double-tap an element by its text, its test tag or window coordinates."
     const val DOUBLE_TAP_EXAMPLE = "Example: cdb double-tap \"Settings\""
@@ -13,9 +10,11 @@ internal object GestureText {
     const val HOVER_HELP = "Move the pointer over an element by its text, its test tag or window coordinates."
     const val HOVER_EXAMPLE = "Example: cdb hover \"Settings\""
 
-    fun textHelp(verb: String): String = "$TEXT_HELP_START$verb$TEXT_HELP_END"
+    fun textHelp(verb: String): String = "Text of the element to $verb$TEXT_HELP_END"
 
-    fun tagHelp(verb: String): String = "$TAG_HELP_START$verb."
+    fun tagHelp(verb: String): String = "Test tag of the element to $verb."
 
-    fun atHelp(verb: String): String = "$AT_MEANING_START$verb, as x,y."
+    fun atMeaning(verb: String): String = "Window coordinates to $verb"
+
+    fun atHelp(verb: String): String = "${atMeaning(verb)}, as x,y."
 }

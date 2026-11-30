@@ -1,10 +1,11 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.gesture.TAP_KIND
+import dev.cdb.cli.gesture.TapTargetChoice
+import dev.cdb.cli.gesture.chooseTapTarget
+import dev.cdb.cli.gesture.gestureText
 import dev.cdb.cli.selector.ElementSelector
-import dev.cdb.cli.tap.TapTargetChoice
-import dev.cdb.cli.tap.chooseTapTarget
-import dev.cdb.cli.tap.tappedText
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.mcp.tools.cdb.TapRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
@@ -31,6 +32,7 @@ private fun tapTarget(
 ): ToolAnswer {
     val outcome = runner.run(request.app, Command.Tap(target, windowOf(request.window)))
     return typedOutcomeOf<CommandResult.Tapped>(outcome).toAnswer { answer ->
-        succeeded(tappedText(answer.result, target), CommandResultCodec.encodeObject(answer.result))
+        val text = gestureText(TAP_KIND.pastTense, answer.result.node, target)
+        succeeded(text, CommandResultCodec.encodeObject(answer.result))
     }
 }

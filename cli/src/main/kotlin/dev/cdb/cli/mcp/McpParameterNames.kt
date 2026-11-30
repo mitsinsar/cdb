@@ -1,9 +1,9 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.kill.KillNames
 import dev.cdb.cli.launch.LaunchTargetNames
 import dev.cdb.cli.selector.SelectorNames
-import dev.cdb.cli.tap.TapTargetNames
 import dev.cdb.cli.text.quoted
 import dev.cdb.cli.wait.ConditionNames
 import dev.cdb.mcp.tools.cdb.ParameterName
