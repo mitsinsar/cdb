@@ -18,8 +18,8 @@ internal class ScrollUntilCommand(
         client: ClientLink,
     ): Outcome {
         val scrollUntil = command as Command.ScrollUntil
-        val refusal = refusalOf(scrollUntil)
-        if (refusal != null) return Outcome.Failure(AgentError.BadRequest(refusal))
+        val check = checkScrollUntil(scrollUntil)
+        if (check is ScrollUntilCheck.Refused) return Outcome.Failure(AgentError.BadRequest(check.message))
         val deadlineNanos = nanoTime() + TimeUnit.MILLISECONDS.toNanos(scrollUntil.timeoutMs)
         val timeoutMessage = edtTargetPointer.timeoutMessage
         val point = edtTargetPointer.pointAtContainer(scrollUntil.container, scrollUntil.window)

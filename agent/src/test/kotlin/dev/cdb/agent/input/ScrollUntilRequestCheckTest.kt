@@ -8,7 +8,6 @@ import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 private val rowTarget = TapTarget.ByText("Row 40", TextMatch.EXACT, index = null)
@@ -25,36 +24,36 @@ private val validRequest =
 class ScrollUntilRequestCheckTest {
     @Test
     fun `accepts a request within the limits`() {
-        val refusal = refusalOf(validRequest)
+        val check = checkScrollUntil(validRequest)
 
-        assertNull(refusal)
+        assertEquals(ScrollUntilCheck.Accepted, check)
     }
 
     @Test
     fun `refuses more steps than the limit`() {
-        val refusal = refusalOf(validRequest.copy(maxSteps = SCROLL_UNTIL_MAX_STEPS + 1))
+        val check = checkScrollUntil(validRequest.copy(maxSteps = SCROLL_UNTIL_MAX_STEPS + 1))
 
-        assertEquals("Scrolling up to 501 steps is outside 1..500 steps", refusal)
+        assertEquals(ScrollUntilCheck.Refused("Scrolling up to 501 steps is outside 1..500 steps"), check)
     }
 
     @Test
     fun `refuses a timeout that is not positive`() {
-        val refusal = refusalOf(validRequest.copy(timeoutMs = 0))
+        val check = checkScrollUntil(validRequest.copy(timeoutMs = 0))
 
-        assertEquals("A timeout of 0 ms is too short; give one above 0 ms", refusal)
+        assertEquals(ScrollUntilCheck.Refused("A timeout of 0 ms is too short; give one above 0 ms"), check)
     }
 
     @Test
     fun `refuses a target with an index`() {
-        val refusal = refusalOf(validRequest.copy(target = rowTarget.copy(index = 1)))
+        val check = checkScrollUntil(validRequest.copy(target = rowTarget.copy(index = 1)))
 
-        assertEquals(INDEX_REFUSED_MESSAGE, refusal)
+        assertEquals(ScrollUntilCheck.Refused(INDEX_REFUSED_MESSAGE), check)
     }
 
     @Test
     fun `refuses a container given as a point`() {
-        val refusal = refusalOf(validRequest.copy(container = TapTarget.At(x = 1.0, y = 1.0)))
+        val check = checkScrollUntil(validRequest.copy(container = TapTarget.At(x = 1.0, y = 1.0)))
 
-        assertEquals(POINT_REFUSED_MESSAGE, refusal)
+        assertEquals(ScrollUntilCheck.Refused(POINT_REFUSED_MESSAGE), check)
     }
 }

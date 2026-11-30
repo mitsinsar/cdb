@@ -7,25 +7,33 @@ import dev.cdb.protocol.request.TapTarget
 
 internal const val SCROLL_UNTIL_MIN_STEPS = 1
 
-internal fun refusalOf(scrollUntil: Command.ScrollUntil): String? =
+internal sealed interface ScrollUntilCheck {
+    data object Accepted : ScrollUntilCheck
+
+    data class Refused(
+        val message: String,
+    ) : ScrollUntilCheck
+}
+
+internal fun checkScrollUntil(scrollUntil: Command.ScrollUntil): ScrollUntilCheck =
     when {
         scrollUntil.maxSteps !in SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS -> {
-            maxStepsOutOfRangeMessage(scrollUntil.maxSteps)
+            ScrollUntilCheck.Refused(maxStepsOutOfRangeMessage(scrollUntil.maxSteps))
         }
 
         scrollUntil.timeoutMs <= 0 -> {
-            timeoutNotPositiveMessage(scrollUntil.timeoutMs)
+            ScrollUntilCheck.Refused(timeoutNotPositiveMessage(scrollUntil.timeoutMs))
         }
 
         scrollUntil.target is TapTarget.At || scrollUntil.container is TapTarget.At -> {
-            POINT_REFUSED_MESSAGE
+            ScrollUntilCheck.Refused(POINT_REFUSED_MESSAGE)
         }
 
         indexOf(scrollUntil.target) != null -> {
-            INDEX_REFUSED_MESSAGE
+            ScrollUntilCheck.Refused(INDEX_REFUSED_MESSAGE)
         }
 
         else -> {
-            null
+            ScrollUntilCheck.Accepted
         }
     }
