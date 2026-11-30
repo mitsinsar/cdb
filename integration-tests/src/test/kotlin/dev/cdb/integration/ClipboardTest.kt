@@ -81,12 +81,7 @@ class ClipboardTest {
         @TempDir cdbHome: Path,
     ) {
         val (value, clipboard) =
-            withSearchField(sample, cdbHome) { app ->
-                app.client.send(Command.ClipboardSet(CLIPBOARD_BEFORE_PASTE))
-                val pasted = app.client.send(pasteInto(byText(SEARCH_FIELD_NAME)))
-                assertInstanceOf(CommandResult.Pasted::class.java, successOf(pasted), "Paste answered $pasted")
-                awaitFieldValue(app, SEARCH_FIELD_NAME, PASTED_TEXT) to successOf(app.client.send(Command.ClipboardGet))
-            }
+            withSearchField(sample, cdbHome) { app -> pasteAndReadBack(app, byText(SEARCH_FIELD_NAME)) }
 
         assertEquals(PASTED_TEXT, value)
         assertEquals(CommandResult.ClipboardText(CLIPBOARD_BEFORE_PASTE), clipboard)
@@ -98,18 +93,28 @@ class ClipboardTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val value =
+        val (value, clipboard) =
             withSearchField(sample, cdbHome) { app ->
-                app.client.send(tapText(SEARCH_FIELD_NAME))
-                app.client.send(pasteInto(target = null))
-                awaitFieldValue(app, SEARCH_FIELD_NAME, PASTED_TEXT)
+                val tapped = app.client.send(tapText(SEARCH_FIELD_NAME))
+                assertInstanceOf(CommandResult.Tapped::class.java, successOf(tapped), "Tap answered $tapped")
+                pasteAndReadBack(app, target = null)
             }
 
         assertEquals(PASTED_TEXT, value)
+        assertEquals(CommandResult.ClipboardText(CLIPBOARD_BEFORE_PASTE), clipboard)
     }
 
-    private fun pasteInto(target: TapTarget?): Command.Paste =
-        Command.Paste(PASTED_TEXT, target, window = null, restore = true)
+    private fun pasteAndReadBack(
+        app: SampleAppProcess,
+        target: TapTarget?,
+    ): Pair<String?, CommandResult?> {
+        val written = app.client.send(Command.ClipboardSet(CLIPBOARD_BEFORE_PASTE))
+        assertEquals(CommandResult.ClipboardWritten, successOf(written), "Clipboard set answered $written")
+        val pasted = app.client.send(Command.Paste(PASTED_TEXT, target, window = null, restore = true))
+        assertInstanceOf(CommandResult.Pasted::class.java, successOf(pasted), "Paste answered $pasted")
+        val value = awaitFieldValue(app, SEARCH_FIELD_NAME, PASTED_TEXT)
+        return value to successOf(app.client.send(Command.ClipboardGet))
+    }
 
     private fun awaitClipboardText(
         app: SampleAppProcess,
