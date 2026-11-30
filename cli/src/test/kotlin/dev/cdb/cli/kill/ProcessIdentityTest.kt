@@ -4,6 +4,7 @@ import dev.cdb.cli.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import java.time.Duration
 import java.time.Instant
 
 private const val AGENT_START = "2026-11-29T10:00:00Z"
@@ -93,5 +94,30 @@ class ProcessIdentityTest {
         val identity = verifyIdentity(portFile, processStart = null, agentNeverAnswers)
 
         assertEquals(Identity.Unverifiable, identity)
+    }
+
+    @Test
+    fun `verifies an attached app that started long before its agent`() {
+        val attached = portFile.copy(isAttached = true)
+
+        val identity = verifyIdentity(attached, agentStart.minus(Duration.ofHours(3)), agentNeverAnswers)
+
+        assertEquals(Identity.Verified, identity)
+    }
+
+    @Test
+    fun `still finds a reused pid stale for an attached app`() {
+        val attached = portFile.copy(isAttached = true)
+
+        val identity = verifyIdentity(attached, agentStart.plus(Duration.ofMinutes(1)), agentNeverAnswers)
+
+        assertEquals(Identity.NotTheApp, identity)
+    }
+
+    @Test
+    fun `still finds a launched app that started long before its agent stale`() {
+        val identity = verifyIdentity(portFile, agentStart.minus(Duration.ofHours(3)), agentNeverAnswers)
+
+        assertEquals(Identity.NotTheApp, identity)
     }
 }

@@ -30,9 +30,15 @@ internal fun verifyIdentity(
     if (processStart.isAfter(agentStart.plus(CLOCK_SKEW_TOLERANCE))) return Identity.NotTheApp
     // A wall clock set forward after the app started can make its start time read later than startedAt.
     if (processStart.isAfter(agentStart)) return identityByAgent(agentProof)
-    if (processStart.isBefore(agentStart.minus(MAX_AGENT_START_DELAY))) return Identity.NotTheApp
+    if (startedTooLongBeforeAgent(portFile, processStart, agentStart)) return Identity.NotTheApp
     return Identity.Verified
 }
+
+private fun startedTooLongBeforeAgent(
+    portFile: PortFile,
+    processStart: Instant,
+    agentStart: Instant,
+): Boolean = !portFile.isAttached && processStart.isBefore(agentStart.minus(MAX_AGENT_START_DELAY))
 
 private fun identityByAgent(agentProof: () -> Boolean): Identity =
     if (agentProof()) Identity.Verified else Identity.Unverifiable
