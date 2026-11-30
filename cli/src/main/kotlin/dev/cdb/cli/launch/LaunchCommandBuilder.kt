@@ -1,5 +1,7 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.protocol.discovery.AgentProperties
+
 internal const val JAVA_OPTIONS_VARIABLE = "JDK_JAVA_OPTIONS"
 
 internal fun buildProcess(spec: LaunchSpec): BuiltProcess {
@@ -16,10 +18,10 @@ internal fun buildProcess(spec: LaunchSpec): BuiltProcess {
 private fun agentOptionsOf(options: LaunchOptions): List<String> =
     listOfNotNull(
         "-javaagent:${options.agentJar}",
-        "-Dcdb.launchId=${options.launchId}",
-        "-Dcdb.home=${options.cdbHome}",
-        options.name?.let { name -> "-Dcdb.name=$name" },
-        options.dataDir?.let { dataDir -> "-Dcdb.dataDir=$dataDir" },
+        "-D${AgentProperties.LAUNCH_ID}=${options.launchId}",
+        "-D${AgentProperties.HOME}=${options.cdbHome}",
+        options.name?.let { name -> "-D${AgentProperties.NAME}=$name" },
+        options.dataDir?.let { dataDir -> "-D${AgentProperties.DATA_DIR}=$dataDir" },
     )
 
 private fun jarCommand(

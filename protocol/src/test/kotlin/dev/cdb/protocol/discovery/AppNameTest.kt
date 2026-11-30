@@ -1,4 +1,4 @@
-package dev.cdb.agent
+package dev.cdb.protocol.discovery
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

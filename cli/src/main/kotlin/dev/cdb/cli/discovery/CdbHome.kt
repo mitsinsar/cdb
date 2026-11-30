@@ -1,9 +1,8 @@
 package dev.cdb.cli.discovery
 
+import dev.cdb.protocol.discovery.CDB_HOME_VARIABLE
 import dev.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Path
-
-private const val CDB_HOME_VARIABLE = "CDB_HOME"
 
 object CdbHome {
     fun resolve(
