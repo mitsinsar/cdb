@@ -82,4 +82,25 @@ class SelectorCodecTest {
 
         assertTrue((decoded as DecodeResult.Rejected).reason.contains("target"))
     }
+
+    @Test
+    fun `rejects a blank role on a role target`() {
+        val decoded = RequestCodec.decode(tapLine("""{"kind":"role","role":"  "}"""))
+
+        assertTrue((decoded as DecodeResult.Rejected).reason.contains("role"))
+    }
+
+    @Test
+    fun `rejects a blank role on a text target`() {
+        val decoded = RequestCodec.decode(tapLine("""{"kind":"text","text":"Save","match":"exact","role":""}"""))
+
+        assertTrue((decoded as DecodeResult.Rejected).reason.contains("role"))
+    }
+
+    @Test
+    fun `rejects a blank role on a tag target`() {
+        val decoded = RequestCodec.decode(tapLine("""{"kind":"tag","tag":"save","role":" "}"""))
+
+        assertTrue((decoded as DecodeResult.Rejected).reason.contains("role"))
+    }
 }

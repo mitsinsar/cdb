@@ -29,4 +29,22 @@ class SelectorPatternTest {
     fun `accepts a pattern exactly at the limit`() {
         assertNull(patternProblem("a".repeat(REGEX_MAX_PATTERN_LENGTH)))
     }
+
+    @Test
+    fun `reports a pattern that overflows the stack when compiled`() {
+        val depth = REGEX_MAX_PATTERN_LENGTH / NESTED_GROUP.length - 1
+        val pattern = NESTED_GROUP.repeat(depth) + "b" + ")".repeat(depth)
+        var problem: String? = null
+
+        val thread = Thread(null, { problem = patternProblem(pattern) }, "small-stack", SMALL_STACK_BYTES)
+        thread.start()
+        thread.join()
+
+        assertNotNull(problem)
+    }
+
+    private companion object {
+        const val NESTED_GROUP = "(?:a|"
+        const val SMALL_STACK_BYTES = 16L * 1024
+    }
 }

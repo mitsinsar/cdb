@@ -54,8 +54,8 @@ internal fun TapTarget.toJsonObject(): JsonObject =
 internal fun FieldReader.readTapTarget(): TapTarget =
     when (val kind = string(KIND_FIELD)) {
         KIND_TEXT -> readTextTarget()
-        KIND_TAG -> TapTarget.ByTag(string("tag"), optionalInt("index"), optionalString(ROLE_FIELD))
-        KIND_ROLE -> TapTarget.ByRole(string(ROLE_FIELD), optionalInt("index"))
+        KIND_TAG -> TapTarget.ByTag(string("tag"), optionalInt("index"), optionalRole())
+        KIND_ROLE -> TapTarget.ByRole(role(), optionalInt("index"))
         KIND_AT -> TapTarget.At(double("x"), double("y"))
         else -> TapTarget.At(0.0, 0.0).also { reject(KIND_FIELD, "has unknown tap target kind \"$kind\"") }
     }
@@ -66,10 +66,18 @@ private fun FieldReader.readTextTarget(): TapTarget.ByText {
             string("text"),
             enumChoice("match", TextMatch.EXACT),
             optionalInt("index"),
-            optionalString(ROLE_FIELD),
+            optionalRole(),
         )
     if (target.match == TextMatch.REGEX) patternProblem(target.text)?.let { problem -> reject("text", problem) }
     return target
+}
+
+private fun FieldReader.role(): String = string(ROLE_FIELD).also { role -> rejectBlankRole(role) }
+
+private fun FieldReader.optionalRole(): String? = optionalString(ROLE_FIELD)?.also { role -> rejectBlankRole(role) }
+
+private fun FieldReader.rejectBlankRole(role: String) {
+    if (role.isBlank()) reject(ROLE_FIELD, "must not be blank")
 }
 
 internal fun FieldReader.readElementTarget(field: String = TARGET_FIELD): TapTarget =

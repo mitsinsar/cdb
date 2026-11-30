@@ -14,5 +14,7 @@ fun patternProblem(pattern: String): String? {
         null
     } catch (error: PatternSyntaxException) {
         "pattern \"$pattern\" does not compile: ${error.description}"
+    } catch (error: StackOverflowError) {
+        "pattern is nested too deeply to compile (${error::class.simpleName})"
     }
 }
