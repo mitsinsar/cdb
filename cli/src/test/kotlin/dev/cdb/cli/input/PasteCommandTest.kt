@@ -230,6 +230,18 @@ class PasteCommandTest {
         assertEquals(emptyList<Command.Paste>(), sentPastes)
     }
 
+    @Test
+    fun `exits three naming the role flag when the agent has no role selector`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("paste", SECRET, "--role", "text")) { pasted(search, 1) }
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        val expected = "The agent in Notes (pid 101) is older and doesn't support --role; relaunch it with cdb launch\n"
+        assertEquals(expected, result.stderr)
+        assertEquals(emptyList<Command.Paste>(), sentPastes)
+    }
+
     private fun assertNeverShown(result: CliktCommandTestResult) {
         assertFalse(result.output.contains(SECRET), "Output: ${result.output}")
     }
