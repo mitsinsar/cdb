@@ -43,7 +43,8 @@ private const val READY_LINE = "cdb-sample: ready"
 private val windowSize = DpSize(900.dp, 400.dp)
 private val iconPainter = ColorPainter(Color.DarkGray)
 private val waitTargetsOffset = 300.dp
-private val scrollingListOffset = 450.dp
+// Left of the window's centre (450 dp), so the list covers it with a margin.
+private val scrollingListOffset = 440.dp
 private val gestureTargetsOffset = 620.dp
 private val searchedLabelOffset = 300.dp
 private val searchedLabelWidth = 100.dp
