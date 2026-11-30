@@ -24,20 +24,37 @@ private fun matchesAmong(
     target: TapTarget,
 ): List<UiNode> =
     when (target) {
-        is TapTarget.ByText -> nodes.filter { node -> hasText(node, target) }
-        is TapTarget.ByTag -> nodes.filter { node -> node.testTag == target.tag }
-        is TapTarget.ByRole -> emptyList()
-        is TapTarget.At -> emptyList()
+        is TapTarget.ByText -> {
+            val hasText = textMatcherOf(target)
+            nodes.filter { node -> hasText(node) && hasRole(node, target.role) }
+        }
+
+        is TapTarget.ByTag -> {
+            nodes.filter { node -> node.testTag == target.tag && hasRole(node, target.role) }
+        }
+
+        is TapTarget.ByRole -> {
+            nodes.filter { node -> hasRole(node, target.role) }
+        }
+
+        is TapTarget.At -> {
+            emptyList()
+        }
     }
 
-private fun hasText(
+private fun hasRole(
     node: UiNode,
-    target: TapTarget.ByText,
-): Boolean {
-    val name = node.name ?: return false
-    return when (target.match) {
-        TextMatch.EXACT -> name == target.text
-        TextMatch.CONTAINS -> name.contains(target.text)
-        TextMatch.REGEX -> false
+    role: String?,
+): Boolean = role == null || node.role.equals(role, ignoreCase = true)
+
+private fun textMatcherOf(target: TapTarget.ByText): (UiNode) -> Boolean =
+    when (target.match) {
+        TextMatch.EXACT -> { node -> node.name == target.text }
+        TextMatch.CONTAINS -> { node -> node.name?.contains(target.text) == true }
+        TextMatch.REGEX -> regexMatcherOf(target.text)
     }
+
+private fun regexMatcherOf(text: String): (UiNode) -> Boolean {
+    val pattern = Regex(text)
+    return { node -> node.name?.let { name -> containsPattern(name, pattern) } == true }
 }

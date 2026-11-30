@@ -97,4 +97,14 @@ class ClosestMatchesTest {
     }
 
     private fun textTarget(text: String) = TapTarget.ByText(text, TextMatch.EXACT, index = null)
+
+    @Test
+    fun `ranks role names as closest for a role selector`() {
+        val windows =
+            listOf(windowOf(namedNode("A"), namedNode("B", role = "check box"), namedNode("C", role = "label")))
+
+        val closest = closestIn(windows, TapTarget.ByRole("chek box", index = null))
+
+        assertEquals(listOf("check box", "label", "push button"), closest)
+    }
 }

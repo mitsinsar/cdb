@@ -8,9 +8,10 @@ import dev.cdb.protocol.tree.WindowTree
 internal fun namedNode(
     name: String?,
     children: List<UiNode> = emptyList(),
+    role: String = "push button",
 ): UiNode =
     UiNode(
-        role = "push button",
+        role = role,
         name = name,
         description = null,
         states = setOf(NodeState.ENABLED, NodeState.SHOWING),

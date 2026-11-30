@@ -15,6 +15,8 @@ import dev.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
+import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
+import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
@@ -55,6 +57,7 @@ class AgentProcessTest {
                     COMMAND_DRAG,
                 ),
             isUiStarted = false,
+            features = listOf(FEATURE_SELECTOR_ROLE, FEATURE_SELECTOR_REGEX),
         )
 
     @Test

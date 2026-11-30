@@ -3,6 +3,7 @@ package dev.cdb.agent
 import dev.cdb.agent.discovery.PortFileWriter
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.info.InfoAnnouncement
 import dev.cdb.agent.info.InfoCommand
 import dev.cdb.agent.input.EdtTargetPointer
 import dev.cdb.agent.input.FocusOwner
@@ -90,9 +91,10 @@ internal object AgentStarter {
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
         val windowHandlers = windowCommandHandlers(gate, edtRunner)
         val commands = listOf(COMMAND_INFO) + windowHandlers.keys
+        val announcement = InfoAnnouncement(config.agentVersion, commands)
         val infoHandler =
-            gate.guard(infoBeforeUiStart(config.agentVersion, commands)) {
-                InfoCommand(config.agentVersion, commands, edtRunner)
+            gate.guard(infoBeforeUiStart(announcement)) {
+                InfoCommand(announcement, edtRunner)
             }
         return mapOf(COMMAND_INFO to infoHandler) + windowHandlers
     }
