@@ -1,12 +1,11 @@
 package dev.cdb.agent.input
 
-import dev.cdb.agent.tree.findMatches
+import dev.cdb.agent.tree.findMatchesUnder
 import dev.cdb.agent.tree.flatten
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
-import dev.cdb.protocol.tree.WindowTree
 
 internal const val UNCHANGED_STEPS_AT_END = 2
 
@@ -31,12 +30,11 @@ internal sealed interface ScrollDecision {
 }
 
 internal fun observeScroll(
-    windows: List<WindowTree>,
     target: TapTarget,
     scrolled: UiNode,
 ): ScrollObservation {
     val viewport = scrolled.bounds
-    val matches = findMatches(windows, target)
+    val matches = findMatchesUnder(scrolled, target)
     val shownMatch = matches.firstOrNull { match -> isShown(match, viewport) }
     val content = scrolled.children.flatMap(::flatten)
     return ScrollObservation(shownMatch ?: matches.firstOrNull(), viewport, content.map(UiNode::bounds))

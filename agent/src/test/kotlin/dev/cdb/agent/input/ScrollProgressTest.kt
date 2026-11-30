@@ -1,7 +1,6 @@
 package dev.cdb.agent.input
 
 import dev.cdb.agent.tree.namedNode
-import dev.cdb.agent.tree.windowOf
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.tree.Bounds
@@ -84,7 +83,7 @@ class ScrollProgressTest {
         val shown = nodeAt(Bounds(x = 10.0, y = 10.0, width = 50.0, height = 20.0))
         val container = namedNode(name = null, children = listOf(hidden, shown)).copy(bounds = viewport)
 
-        val observation = observeScroll(listOf(windowOf(container)), rowTarget, container)
+        val observation = observeScroll(rowTarget, container)
 
         assertEquals(shown, observation.target)
     }

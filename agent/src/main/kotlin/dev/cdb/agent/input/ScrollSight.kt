@@ -52,7 +52,7 @@ private fun sightIn(
     val scrolled =
         scrolledNodeIn(windows, request.container)
             ?: return ScrollSight.Failed(scrolledMissing(windowRead, request.container))
-    val observation = observeScroll(windows, request.target, scrolled)
+    val observation = observeScroll(request.target, scrolled)
     return ScrollSight.Seen(observation, candidateTextsOf(windows, request.target), windowRead.isComplete)
 }
 
