@@ -166,7 +166,8 @@ class TapTest {
 
     private fun tapByTag(tag: String): Command.Tap = Command.Tap(TapTarget.ByTag(tag, index = null), window = null)
 
-    private fun awaitCount(app: SampleAppProcess): Boolean = awaitNodeNamed(app, COUNT_AFTER_TAP, COUNTER_TIMEOUT_MS)
+    private fun awaitCount(app: SampleAppProcess): Boolean =
+        hasNodeNamedWithin(app, COUNT_AFTER_TAP, COUNTER_TIMEOUT_MS)
 
     private fun failureOf(result: ClientResult): AgentError? =
         ((result as? ClientResult.Answered)?.outcome as? Response.Outcome.Failure)?.error

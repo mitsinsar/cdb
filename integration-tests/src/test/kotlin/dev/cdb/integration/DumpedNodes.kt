@@ -20,7 +20,7 @@ fun awaitNamedNode(
     return checkNotNull(node) { "The sample window showed no \"$name\" within $STARTUP_TIMEOUT_MS ms" }
 }
 
-fun awaitNodeNamed(
+fun hasNodeNamedWithin(
     app: SampleAppProcess,
     name: String,
     timeoutMs: Long,
