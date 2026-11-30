@@ -19,7 +19,6 @@ private const val NO_APP_EXIT_CODE = 3
 private const val ATTACHED_APP_EXIT_CODE = 7
 private const val NOT_READY_TIMEOUT = "1s"
 private const val SLOW_UI_PROPERTY = "-Dcdb.sample.uiDelayMs=5000"
-private const val HIDDEN_FROM_DOCK = "-Dapple.awt.UIElement=true"
 private const val READY_LINE = "cdb-sample: ready"
 private const val SAMPLE_JAR_NAME_PREFIX = "sample-app-"
 private const val LOG_FILE_FIELD = "\"logFile\":\""
@@ -31,7 +30,7 @@ private const val CDB_EXIT_TIMEOUT_MS = 30_000L
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 private const val NEVER_SHOWN_UI_PROPERTY = "-Dcdb.sample.uiDelayMs=60000"
 private const val BACKGROUND_JVM_SCRIPT = """
-"${'$'}1" $HIDDEN_FROM_DOCK $NEVER_SHOWN_UI_PROPERTY -cp "${'$'}2" $SAMPLE_MAIN_CLASS &
+"${'$'}1" ${'$'}5 $NEVER_SHOWN_UI_PROPERTY -cp "${'$'}2" $SAMPLE_MAIN_CLASS &
 echo ${'$'}! > "${'$'}3"
 while [ -z "${'$'}(ls "${'$'}4" 2>/dev/null)" ]; do sleep 0.1; done
 exit 1
@@ -82,7 +81,7 @@ class CliLaunchTest {
                         "--env",
                         "JAVA_HOME=${System.getProperty("java.home")}",
                         "--env",
-                        "JDK_JAVA_OPTIONS=$HIDDEN_FROM_DOCK",
+                        "JDK_JAVA_OPTIONS=$hiddenSampleJvmOptions",
                         "--",
                         sample.startScript.toString(),
                     ),
@@ -269,7 +268,17 @@ class CliLaunchTest {
         val script = Files.writeString(cdbHome.resolve("background-jvm.sh"), BACKGROUND_JVM_SCRIPT)
         val pidFile = cdbHome.resolve("background-jvm.pid")
         val appsFolder = cdbHome.resolve("apps").toString()
-        val command = listOf("--", "sh", script.toString(), java, sample.classpath, pidFile.toString(), appsFolder)
+        val command =
+            listOf(
+                "--",
+                "sh",
+                script.toString(),
+                java,
+                sample.classpath,
+                pidFile.toString(),
+                appsFolder,
+                hiddenSampleJvmOptions,
+            )
         val launched = launch(cdbHome, flags + command)
         return launched to Files.readString(pidFile).trim().toLong()
     }
@@ -279,7 +288,7 @@ class CliLaunchTest {
         vararg jvmArguments: String,
     ): List<String> {
         val jvmArgumentFlags =
-            (listOf(HIDDEN_FROM_DOCK) + jvmArguments).flatMap { argument ->
+            (hiddenSampleJvmArguments + jvmArguments).flatMap { argument ->
                 listOf("--jvm-arg", argument)
             }
         return listOf("--java", java) + jvmArgumentFlags + listOf("--jar", sample.appJar.toString())

@@ -21,7 +21,6 @@ private const val INITIALIZE_PARAMS =
 private const val TOOL_COUNT = 15
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
-private const val HIDDEN_FROM_DOCK = "-Dapple.awt.UIElement=true"
 private const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 
 class McpTest {
@@ -100,7 +99,10 @@ class McpTest {
     }
 
     private fun launchArguments(sample: SampleAppBuild): String =
-        """{"classpath":"${sample.classpath}","main":"$SAMPLE_MAIN_CLASS","jvmArgs":["$HIDDEN_FROM_DOCK"]}"""
+        """{"classpath":"${sample.classpath}","main":"$SAMPLE_MAIN_CLASS","jvmArgs":[$hiddenJvmArgumentsJson]}"""
+
+    private val hiddenJvmArgumentsJson: String =
+        hiddenSampleJvmArguments.joinToString(",") { argument -> "\"$argument\"" }
 
     private fun callLine(
         id: Int,

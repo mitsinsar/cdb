@@ -14,7 +14,13 @@ private val dialogSize = DpSize(300.dp, 200.dp)
 
 @Composable
 internal fun SampleDialog(onClose: () -> Unit) {
-    Window(onCloseRequest = onClose, state = rememberWindowState(size = dialogSize), title = DIALOG_TITLE) {
+    val isOffscreen = isSampleOffscreen()
+    Window(
+        onCloseRequest = onClose,
+        state = rememberWindowState(position = windowPosition(isOffscreen), size = dialogSize),
+        undecorated = isOffscreen,
+        title = DIALOG_TITLE,
+    ) {
         Column {
             Text("In dialog")
             Button(onClick = onClose) {

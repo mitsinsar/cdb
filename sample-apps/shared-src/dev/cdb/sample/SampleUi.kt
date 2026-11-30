@@ -32,12 +32,15 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import java.awt.EventQueue
 
 private const val WINDOW_TITLE = "cdb sample"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
+private const val OFFSCREEN_PROPERTY = "cdb.sample.offscreen"
+internal const val OFFSCREEN_POSITION_DP = -20_000
 private const val PREFILLED_PASSWORD = "hunter2"
 private const val READY_LINE = "cdb-sample: ready"
 private val windowSize = DpSize(900.dp, 400.dp)
@@ -46,7 +49,7 @@ private val waitTargetsOffset = 300.dp
 // Starts a little left of the window's centre, so the list covers the centre with a margin.
 private val scrollingListOffset = 440.dp
 private val gestureTargetsOffset = 620.dp
-// Sits right of the red square and below the scrolling list, which ends 200dp down.
+// Sits right of the red square and below the scrolling list, which ends 215dp down.
 private val checkTargetsOffsetX = 500.dp
 private val checkTargetsOffsetY = 220.dp
 private val searchedLabelOffset = 300.dp
@@ -54,12 +57,14 @@ private val searchedLabelWidth = 100.dp
 
 fun runSampleUi() {
     val isHidden = System.getProperty(HIDDEN_PROPERTY).toBoolean()
+    val isOffscreen = isSampleOffscreen()
     application {
         var isDialogOpen by remember { mutableStateOf(false) }
         Window(
             onCloseRequest = ::exitApplication,
-            state = rememberWindowState(size = windowSize),
+            state = rememberWindowState(position = windowPosition(isOffscreen), size = windowSize),
             visible = !isHidden,
+            undecorated = isOffscreen,
             title = WINDOW_TITLE,
             resizable = false,
         ) {
@@ -71,6 +76,11 @@ fun runSampleUi() {
         if (isDialogOpen) SampleDialog(onClose = { isDialogOpen = false })
     }
 }
+
+internal fun isSampleOffscreen(): Boolean = System.getProperty(OFFSCREEN_PROPERTY).toBoolean()
+
+internal fun windowPosition(isOffscreen: Boolean): WindowPosition =
+    if (isOffscreen) WindowPosition(OFFSCREEN_POSITION_DP.dp, OFFSCREEN_POSITION_DP.dp) else WindowPosition.PlatformDefault
 
 @Composable
 private fun SampleContent(onOpenDialog: () -> Unit) {

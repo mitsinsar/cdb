@@ -65,10 +65,11 @@ tasks.test {
     inputs.files(agentJar)
     installSampleApps.forEach { installTask -> inputs.files(installTask) }
     jvmArgumentProviders.add {
-        listOf(
+        listOfNotNull(
             "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
             "-Dcdb.sampleApps=${sampleAppNames.joinToString(",", transform = ::sampleAppEntry)}",
             "-Dcdb.cli=${cliStartScript.asFile.absolutePath}",
+            "-Dcdb.showSampleWindows=true".takeIf { project.hasProperty("showSampleWindows") },
         )
     }
 }

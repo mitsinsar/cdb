@@ -102,8 +102,10 @@ class SampleAppProcess private constructor(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-javaagent:${System.getProperty("cdb.agentJar")}",
                 "-Dcdb.home=$cdbHome",
-                "-Dapple.awt.UIElement=true",
-            ) + options.jvmArguments + options.systemProperties.map { (name, value) -> "-D$name=$value" } +
+            ) + hiddenSampleJvmArguments + options.jvmArguments + systemPropertyArguments() +
                 listOf("-cp", sample.classpath, SAMPLE_MAIN_CLASS)
+
+        private fun systemPropertyArguments(): List<String> =
+            options.systemProperties.map { (name, value) -> "-D$name=$value" }
     }
 }
