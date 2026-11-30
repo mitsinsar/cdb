@@ -101,4 +101,17 @@ class ScrollCommandTest {
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
         assertTrue(run.result.stderr.contains("no such option --index"), "Stderr: ${run.result.stderr}")
     }
+
+    @Test
+    fun `names in-index when several containers match`() {
+        val ambiguous = AgentError.Ambiguous(listOf(rowsList, rowsList))
+
+        val run = harness.run(listOf("scroll", "--in-tag", "rows")) { failed(ambiguous) }
+
+        val header =
+            run.result.stderr
+                .lines()
+                .first()
+        assertEquals("2 elements match in Notes (pid 101); use --in-index to pick one:", header)
+    }
 }

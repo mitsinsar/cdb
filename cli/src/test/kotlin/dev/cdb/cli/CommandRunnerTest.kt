@@ -195,7 +195,7 @@ class CommandRunnerTest {
         val readTimeouts = mutableMapOf<String, Long>()
         val waitingInfo = info.copy(commands = SLICE_ONE_COMMANDS + COMMAND_WAIT)
         val recordingRunner =
-            CommandRunner(allAliveAppDirectory(home)) { _, command, readTimeoutMs ->
+            CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, readTimeoutMs ->
                 readTimeouts[command.wireName] = readTimeoutMs
                 answered(waitingInfo)
             }
@@ -241,7 +241,7 @@ class CommandRunnerTest {
         writePortFile(home, notes)
         var sentTimeoutMs = 0L
         val recordingRunner =
-            CommandRunner(allAliveAppDirectory(home)) { _, _, readTimeoutMs ->
+            CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, _, readTimeoutMs ->
                 sentTimeoutMs = readTimeoutMs
                 answered(info)
             }
@@ -259,7 +259,7 @@ class CommandRunnerTest {
     }
 
     private fun runner(send: (PortFile, Command) -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home)) { app, command, _ -> send(app, command) }
+        CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { app, command, _ -> send(app, command) }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 

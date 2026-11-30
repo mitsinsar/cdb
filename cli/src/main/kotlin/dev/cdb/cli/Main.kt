@@ -30,6 +30,7 @@ import dev.cdb.cli.launch.locateBundledAgent
 import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
+import dev.cdb.cli.mcp.INDEX_PARAMETERS
 import dev.cdb.cli.mcp.McpCommand
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.stop.AppStopper
@@ -48,27 +49,29 @@ fun main(arguments: Array<String>) {
 fun cdbCommand(directory: AppDirectory): CliktCommand =
     CdbCommand().subcommands(
         DevicesCommand(directory, ::probeApp),
-        DumpCommand(CommandRunner(directory, ::sendOnce)),
-        PointerGestureCommand(CommandRunner(directory, ::sendOnce), TAP_KIND),
-        PointerGestureCommand(CommandRunner(directory, ::sendOnce), DOUBLE_TAP_KIND),
-        PointerGestureCommand(CommandRunner(directory, ::sendOnce), RIGHT_CLICK_KIND),
-        PointerGestureCommand(CommandRunner(directory, ::sendOnce), HOVER_KIND),
-        LongPressCommand(CommandRunner(directory, ::sendOnce)),
-        ScrollCommand(CommandRunner(directory, ::sendOnce)),
-        DragCommand(CommandRunner(directory, ::sendOnce)),
-        TypeCommand(CommandRunner(directory, ::sendOnce)),
-        KeyCommand(CommandRunner(directory, ::sendOnce)),
-        ScreenshotCommand(CommandRunner(directory, ::sendOnce)),
-        WaitCommand(CommandRunner(directory, ::sendOnce), WaitEnvironment(::monotonicMillis, isStderrTerminal())),
+        DumpCommand(cliRunner(directory)),
+        PointerGestureCommand(cliRunner(directory), TAP_KIND),
+        PointerGestureCommand(cliRunner(directory), DOUBLE_TAP_KIND),
+        PointerGestureCommand(cliRunner(directory), RIGHT_CLICK_KIND),
+        PointerGestureCommand(cliRunner(directory), HOVER_KIND),
+        LongPressCommand(cliRunner(directory)),
+        ScrollCommand(cliRunner(directory)),
+        DragCommand(cliRunner(directory)),
+        TypeCommand(cliRunner(directory)),
+        KeyCommand(cliRunner(directory)),
+        ScreenshotCommand(cliRunner(directory)),
+        WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isStderrTerminal())),
         LaunchCommand(directory, ::askLaunchedInfo, launchEnvironment()),
         KillCommand(directory, killTools(directory)),
         McpCommand { CliCdbTools(cliToolsSetup(directory)) },
     )
 
+private fun cliRunner(directory: AppDirectory): CommandRunner = CommandRunner(directory, INDEX_FLAGS, ::sendOnce)
+
 private fun cliToolsSetup(directory: AppDirectory): CliToolsSetup =
     CliToolsSetup(
         directory = directory,
-        runner = CommandRunner(directory, ::sendOnce),
+        runner = CommandRunner(directory, INDEX_PARAMETERS, ::sendOnce),
         probe = ::probeApp,
         killTools = killTools(directory),
         launcher = LauncherSetup(directory, ::askLaunchedInfo, launchEnvironment(), System.err::println),

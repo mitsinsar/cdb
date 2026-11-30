@@ -24,7 +24,7 @@ internal fun cliToolsAnswering(
     return CliCdbTools(
         CliToolsSetup(
             directory = directory,
-            runner = CommandRunner(directory) { _, command, _ -> send(command) },
+            runner = CommandRunner(directory, INDEX_PARAMETERS) { _, command, _ -> send(command) },
             probe = { portFile -> ProbeResult.Stale(portFile) },
             killTools = KillTools(stopper, { _ -> null }, { _ -> notAsked }),
             launcher = LauncherSetup(directory, { _, _ -> notAsked }, environment, ignoreWarning),

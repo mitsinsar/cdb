@@ -6,6 +6,7 @@ import dev.cdb.cli.AgentErrorText
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.INDEX_FLAGS
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.parseWithExitCodes
@@ -224,7 +225,7 @@ class DumpCommandTest {
         send: (Command) -> ClientResult,
     ) = CdbCommand()
         .subcommands(
-            DumpCommand(CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }),
+            DumpCommand(CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, _ -> send(command) }),
         ).let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }

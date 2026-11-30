@@ -5,6 +5,7 @@ import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.INDEX_FLAGS
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
@@ -210,5 +211,5 @@ class TapCommandTest {
         }
 
     private fun tapRunner(send: (Command) -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home)) { _, command, _ -> send(command) }
+        CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, command, _ -> send(command) }
 }

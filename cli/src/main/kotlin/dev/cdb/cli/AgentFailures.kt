@@ -15,25 +15,33 @@ internal fun unexpectedResult(app: PortFile): CommandFailure =
     CommandFailure(ExitCode.AGENT_ERROR, AgentErrorText.unexpectedResult(labelOf(app)))
 
 internal fun agentFailure(
-    app: PortFile,
+    refusal: AgentRefusal,
     command: Command,
-    error: AgentError,
-): CommandFailure = CommandFailure(exitCodeFor(error), describe(app, command, error))
+    indexNames: IndexNames,
+): CommandFailure = CommandFailure(exitCodeFor(refusal.error), describe(refusal, command, indexNames))
 
 private fun describe(
-    app: PortFile,
+    refusal: AgentRefusal,
     command: Command,
-    error: AgentError,
-): String =
-    when (error) {
+    indexNames: IndexNames,
+): String {
+    val app = refusal.app
+    return when (val error = refusal.error) {
         AgentError.Unauthorized -> AgentErrorText.tokenRefused(labelOf(app))
         is AgentError.UnsupportedVersion -> describeUnsupportedVersion(app, error)
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
         is AgentError.NotFound -> describeNotFound(app, command, error)
-        is AgentError.Ambiguous -> MissText.severalElementsMatch(labelOf(app), error.matches.map(::summarize))
+        is AgentError.Ambiguous -> describeAmbiguous(app, indexNameFor(command, indexNames), error)
         is AgentError.Timeout -> AgentErrorText.agentTimedOut(labelOf(app), error.message)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
     }
+}
+
+private fun describeAmbiguous(
+    app: PortFile,
+    indexName: String,
+    error: AgentError.Ambiguous,
+): String = MissText.severalElementsMatch(labelOf(app), indexName, error.matches.map(::summarize))
 
 private fun describeUnsupportedVersion(
     app: PortFile,

@@ -54,11 +54,17 @@ internal object MissText {
         "No element matches both ends of the drag in $appLabel: " +
             "from ${targetText(drag.from)}, to ${targetText(drag.to)}.${closestSuffix(closest)}"
 
+    fun eitherName(
+        first: String,
+        second: String,
+    ): String = "$first or $second"
+
     fun severalElementsMatch(
         appLabel: String,
+        indexName: String,
         matchSummaries: List<String>,
     ): String {
-        val header = "${matchSummaries.size} elements match in $appLabel; use --index to pick one:"
+        val header = "${matchSummaries.size} elements match in $appLabel; use $indexName to pick one:"
         return (listOf(header) + indexedLines(matchSummaries)).joinToString("\n")
     }
 }

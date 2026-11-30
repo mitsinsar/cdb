@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.INDEX_FLAGS
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.parseWithExitCodes
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -30,7 +31,7 @@ class PointerGestureHelpTest {
     }
 
     private fun helpOf(kind: PointerGestureKind): String {
-        val runner = CommandRunner(allAliveAppDirectory(home)) { _, _, _ -> error("No request expected") }
+        val runner = CommandRunner(allAliveAppDirectory(home), INDEX_FLAGS) { _, _, _ -> error("No request expected") }
         val command = CdbCommand().subcommands(PointerGestureCommand(runner, kind))
         return command.test(listOf(kind.name, "--help")) { argv -> command.parseWithExitCodes(argv) }.output
     }

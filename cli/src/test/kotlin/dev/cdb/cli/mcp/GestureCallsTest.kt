@@ -1,7 +1,9 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.gesture.GESTURE_INFO
 import dev.cdb.cli.gesture.answered
+import dev.cdb.cli.gesture.failed
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.text.summarize
 import dev.cdb.cli.writePortFile
@@ -22,6 +24,7 @@ import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
 import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.tree.Bounds
@@ -35,6 +38,7 @@ private val laterRow =
     UiNode("text", "Row 40", null, emptySet(), null, Bounds(0.0, 100.0, 200.0, 20.0), null, 0, emptyList())
 private val settings =
     UiNode("button", "Settings", null, emptySet(), null, Bounds(0.0, 0.0, 80.0, 20.0), null, 0, emptyList())
+private val severalMatches = AgentError.Ambiguous(listOf(settings, settings))
 
 class GestureCallsTest {
     @TempDir
@@ -162,14 +166,42 @@ class GestureCallsTest {
         assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 
-    private fun toolsAnswering(result: CommandResult): CliCdbTools {
+    @Test
+    fun `names the index parameter when several elements match a gesture`() {
+        val answer = toolsAnswering(failed(severalMatches)).doubleTap(PointerGestureRequest(text = "Settings"))
+
+        assertEquals("2 elements match in Notes (pid 101); use \"index\" to pick one:", firstLineOf(answer))
+    }
+
+    @Test
+    fun `names the container index parameter when several containers match a scroll`() {
+        val answer = toolsAnswering(failed(severalMatches)).scroll(ScrollRequest(inTag = "rows"))
+
+        assertEquals("2 elements match in Notes (pid 101); use \"inIndex\" to pick one:", firstLineOf(answer))
+    }
+
+    @Test
+    fun `names both index parameters when several elements match a drag end`() {
+        val drag = DragRequest(PointerGestureRequest(text = "Settings"), toTag = "done")
+
+        val answer = toolsAnswering(failed(severalMatches)).drag(drag)
+
+        val expected = "2 elements match in Notes (pid 101); use \"index\" or \"toIndex\" to pick one:"
+        assertEquals(expected, firstLineOf(answer))
+    }
+
+    private fun toolsAnswering(result: CommandResult): CliCdbTools = toolsAnswering(answered(result))
+
+    private fun toolsAnswering(answer: ClientResult): CliCdbTools {
         writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
         return cliToolsAnswering(home) { command ->
             if (command == Command.Info) return@cliToolsAnswering answered(GESTURE_INFO)
             sent.add(command)
-            answered(result)
+            answer
         }
     }
+
+    private fun firstLineOf(answer: ToolAnswer): String = (answer as ToolAnswer.Failed).message.lines().first()
 
     private fun encoded(result: CommandResult) = CommandResultCodec.encodeObject(result)
 

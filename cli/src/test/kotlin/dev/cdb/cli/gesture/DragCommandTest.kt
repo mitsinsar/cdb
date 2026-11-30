@@ -90,4 +90,17 @@ class DragCommandTest {
                 "Closest: \"Drop zone\"\n"
         assertEquals(expected, run.result.stderr)
     }
+
+    @Test
+    fun `names both index flags when several elements match an end`() {
+        val ambiguous = AgentError.Ambiguous(listOf(card, card))
+
+        val run = harness.run(listOf("drag", "Card", "--to", "Done")) { failed(ambiguous) }
+
+        val header =
+            run.result.stderr
+                .lines()
+                .first()
+        assertEquals("2 elements match in Notes (pid 101); use --index or --to-index to pick one:", header)
+    }
 }
