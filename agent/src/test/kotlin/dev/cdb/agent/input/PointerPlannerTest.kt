@@ -4,7 +4,6 @@ import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.namedNode
 import dev.cdb.agent.tree.windowOf
-import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.response.AgentError
@@ -14,7 +13,7 @@ import org.junit.jupiter.api.Test
 
 private const val ANSWER_DEADLINE_NANOS = 0L
 
-class TapPlannerTest {
+class PointerPlannerTest {
     private val windows = listOf(windowOf(namedNode("Save")))
     private val completeRead =
         WindowRead.Windows(
@@ -27,42 +26,42 @@ class TapPlannerTest {
 
     @Test
     fun `refuses with a timeout when no element matches in a walk that was cut short`() {
-        val planner = TapPlanner(readerOf(cutShortRead))
+        val planner = PointerPlanner(readerOf(cutShortRead))
 
-        val plan = planner.planTap(tapOn("Settings"), ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(textTarget("Settings"), window = null, ANSWER_DEADLINE_NANOS)
 
-        assertEquals(TapPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE)), plan)
+        assertEquals(PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE)), plan)
     }
 
     @Test
     fun `refuses with the closest names when no element matches in a complete walk`() {
-        val planner = TapPlanner(readerOf(completeRead))
+        val planner = PointerPlanner(readerOf(completeRead))
 
-        val plan = planner.planTap(tapOn("Sav"), ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(textTarget("Sav"), window = null, ANSWER_DEADLINE_NANOS)
 
-        assertEquals(TapPlan.Refused(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT)), plan)
+        assertEquals(PointerPlan.Refused(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT)), plan)
     }
 
     @Test
     fun `refuses with a timeout when no element has the tag in a walk that was cut short`() {
-        val planner = TapPlanner(readerOf(cutShortRead))
-        val tap = Command.Tap(TapTarget.ByTag("save", index = null), window = null)
+        val planner = PointerPlanner(readerOf(cutShortRead))
+        val target = TapTarget.ByTag("save", index = null)
 
-        val plan = planner.planTap(tap, ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(target, window = null, ANSWER_DEADLINE_NANOS)
 
-        assertEquals(TapPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE)), plan)
+        assertEquals(PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE)), plan)
     }
 
     @Test
     fun `asks to read again when no element matches while compose announces a focus change`() {
-        val planner = TapPlanner(readerOf(completeRead.copy(isFocusBeingAnnounced = true)))
+        val planner = PointerPlanner(readerOf(completeRead.copy(isFocusBeingAnnounced = true)))
 
-        val plan = planner.planTap(tapOn("Settings"), ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(textTarget("Settings"), window = null, ANSWER_DEADLINE_NANOS)
 
-        assertEquals(TapPlan.FocusBeingAnnounced, plan)
+        assertEquals(PointerPlan.FocusBeingAnnounced, plan)
     }
 
-    private fun tapOn(text: String) = Command.Tap(TapTarget.ByText(text, TextMatch.EXACT, index = null), window = null)
+    private fun textTarget(text: String) = TapTarget.ByText(text, TextMatch.EXACT, index = null)
 
     private fun readerOf(windowRead: WindowRead) = TreeReader { _, _ -> windowRead }
 }

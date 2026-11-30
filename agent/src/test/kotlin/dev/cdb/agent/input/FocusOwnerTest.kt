@@ -32,10 +32,11 @@ class FocusOwnerTest {
     }
 
     private fun focusOwnerReading(treeReader: TreeReader): FocusOwner {
-        val targetClicker = TargetClicker(TapPlanner(treeReader), ClickSender { error("No click is expected") })
+        val noEvents = PointerEvents({ error("No pointer event is expected") }, nowMillis = { 0L })
+        val targetPointer = TargetPointer(PointerPlanner(treeReader), noEvents)
         val recompositionWait = RecompositionWait({ RecomposerRead.Unavailable }, System::nanoTime, sleepNanos = {})
         val announcementRetry = FocusAnnouncementRetry(System::nanoTime, sleepNanos = {})
-        val edtTargetClicker = EdtTargetClicker(edtRunner, targetClicker, announcementRetry)
-        return FocusOwner(edtRunner, treeReader, SettledClick(edtTargetClicker, recompositionWait))
+        val edtTargetPointer = EdtTargetPointer(edtRunner, targetPointer, announcementRetry)
+        return FocusOwner(edtRunner, treeReader, SettledClick(edtTargetPointer, recompositionWait))
     }
 }

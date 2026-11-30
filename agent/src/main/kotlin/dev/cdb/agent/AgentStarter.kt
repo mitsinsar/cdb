@@ -4,18 +4,18 @@ import dev.cdb.agent.discovery.PortFileWriter
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.info.InfoCommand
-import dev.cdb.agent.input.ClickSender
-import dev.cdb.agent.input.EdtTargetClicker
+import dev.cdb.agent.input.EdtTargetPointer
 import dev.cdb.agent.input.FocusOwner
 import dev.cdb.agent.input.KeyCommand
 import dev.cdb.agent.input.KeySender
 import dev.cdb.agent.input.KeySteps
 import dev.cdb.agent.input.OS_NAME_PROPERTY
+import dev.cdb.agent.input.PointerEvents
+import dev.cdb.agent.input.PointerPlanner
 import dev.cdb.agent.input.RecompositionWait
 import dev.cdb.agent.input.SettledClick
 import dev.cdb.agent.input.TapCommand
-import dev.cdb.agent.input.TapPlanner
-import dev.cdb.agent.input.TargetClicker
+import dev.cdb.agent.input.TargetPointer
 import dev.cdb.agent.input.TypeCommand
 import dev.cdb.agent.input.dispatchToComponent
 import dev.cdb.agent.input.selectAllChord
@@ -101,26 +101,27 @@ internal object AgentStarter {
         edtRunner: EdtRunner,
     ): Map<String, CommandHandler> {
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
-        val clickSender = lazy { ClickSender { Toolkit.getDefaultToolkit().systemEventQueue } }
+        val pointerEvents =
+            lazy { PointerEvents({ Toolkit.getDefaultToolkit().systemEventQueue }, System::currentTimeMillis) }
         val recomposers = lazy { ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find) }
         val recompositionWait =
             lazy { RecompositionWait(recomposers.value, System::nanoTime, TimeUnit.NANOSECONDS::sleep) }
         val announcementRetry = FocusAnnouncementRetry(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
-        val edtTargetClicker =
+        val edtTargetPointer =
             lazy {
-                val targetClicker = TargetClicker(TapPlanner(treeReader.value), clickSender.value)
-                EdtTargetClicker(edtRunner, targetClicker, announcementRetry)
+                val targetPointer = TargetPointer(PointerPlanner(treeReader.value), pointerEvents.value)
+                EdtTargetPointer(edtRunner, targetPointer, announcementRetry)
             }
         val focusOwner =
             lazy {
-                val settledClick = SettledClick(edtTargetClicker.value, recompositionWait.value)
+                val settledClick = SettledClick(edtTargetPointer.value, recompositionWait.value)
                 FocusOwner(edtRunner, treeReader.value, settledClick)
             }
         return mapOf(
             COMMAND_DUMP to
                 gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value, announcementRetry) },
             COMMAND_TAP to
-                gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetClicker.value) },
+                gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetPointer.value) },
             COMMAND_SCREENSHOT to
                 gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
             COMMAND_WAIT to

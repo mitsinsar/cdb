@@ -10,21 +10,22 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
 
 internal class TapCommand(
-    private val edtTargetClicker: EdtTargetClicker,
+    private val edtTargetPointer: EdtTargetPointer,
 ) : CommandHandler {
     override fun handle(
         command: Command,
         client: ClientLink,
     ): Outcome {
         val tap = command as Command.Tap
-        return edtTargetClicker.click(tap).toOutcome(edtTargetClicker.timeoutMessage, ::answerFor)
+        val request = PointerRequest(tap.target, tap.window, TAP_GESTURE)
+        return edtTargetPointer.point(request).toOutcome(edtTargetPointer.timeoutMessage, ::answerFor)
     }
 
-    private fun answerFor(click: TargetClick): Outcome =
-        when (click) {
-            is TargetClick.Clicked -> Outcome.Success(CommandResult.Tapped(click.node))
-            is TargetClick.Refused -> Outcome.Failure(click.error)
-            TargetClick.Abandoned -> Outcome.Failure(AgentError.Timeout(edtTargetClicker.timeoutMessage))
-            TargetClick.FocusBeingAnnounced -> Outcome.Failure(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
+    private fun answerFor(point: TargetPoint): Outcome =
+        when (point) {
+            is TargetPoint.Pointed -> Outcome.Success(CommandResult.Tapped(point.node))
+            is TargetPoint.Refused -> Outcome.Failure(point.error)
+            TargetPoint.Abandoned -> Outcome.Failure(AgentError.Timeout(edtTargetPointer.timeoutMessage))
+            TargetPoint.FocusBeingAnnounced -> Outcome.Failure(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }
 }

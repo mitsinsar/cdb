@@ -10,7 +10,6 @@ import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.allNodes
 import dev.cdb.agent.tree.closestWindowTitles
 import dev.cdb.agent.tree.findShowingWindow
-import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
@@ -51,11 +50,11 @@ internal class FocusOwner(
 ) : FocusFinder {
     override fun find(request: FocusRequest): FocusLookup {
         val target = request.target ?: return onEdt { run -> findFocusedElement(request, run) }
-        return when (val click = settledClick.click(Command.Tap(target, request.window))) {
-            is TargetClick.Clicked -> onEdt { run -> receiverAfterClick(click, run) }
-            is TargetClick.Refused -> FocusLookup.Refused(click.error)
-            TargetClick.Abandoned -> timedOut()
-            TargetClick.FocusBeingAnnounced -> FocusLookup.Refused(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
+        return when (val click = settledClick.click(target, request.window)) {
+            is TargetPoint.Pointed -> onEdt { run -> receiverAfterClick(click, run) }
+            is TargetPoint.Refused -> FocusLookup.Refused(click.error)
+            TargetPoint.Abandoned -> timedOut()
+            TargetPoint.FocusBeingAnnounced -> FocusLookup.Refused(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }
     }
 
@@ -97,7 +96,7 @@ internal class FocusOwner(
 
     // Runs once the click has been dispatched and Compose has recomposed, so the focus it moved shows in the tree.
     private fun receiverAfterClick(
-        click: TargetClick.Clicked,
+        click: TargetPoint.Pointed,
         run: EdtRun,
     ): FocusLookup {
         val node = click.node ?: return receiverIn(click)
@@ -110,7 +109,7 @@ internal class FocusOwner(
 
     private fun receiverIfFocused(
         windowRead: WindowRead.Windows,
-        click: TargetClick.Clicked,
+        click: TargetPoint.Pointed,
         node: UiNode,
     ): FocusLookup {
         if (isFocused(windowRead.windows, node)) return receiverIn(click)
@@ -120,7 +119,7 @@ internal class FocusOwner(
         )
     }
 
-    private fun receiverIn(click: TargetClick.Clicked): FocusLookup {
+    private fun receiverIn(click: TargetPoint.Pointed): FocusLookup {
         val receiver =
             click.window.mostRecentFocusOwner
                 ?: return FocusLookup.Refused(AgentError.BadRequest("The window has no component that takes keys"))

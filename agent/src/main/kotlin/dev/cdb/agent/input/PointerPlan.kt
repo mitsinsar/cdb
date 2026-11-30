@@ -1,21 +1,21 @@
 package dev.cdb.agent.input
 
 import dev.cdb.protocol.response.AgentError
-import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.Point
+import dev.cdb.protocol.tree.UiNode
 import java.awt.Window
 
-internal sealed interface TapPlan {
-    data class Click(
+internal sealed interface PointerPlan {
+    data class Aimed(
         val window: Window,
         val point: Point,
-        val tapped: CommandResult.Tapped,
+        val node: UiNode?,
         val outsideWindowMessage: String,
-    ) : TapPlan
+    ) : PointerPlan
 
     data class Refused(
         val error: AgentError,
-    ) : TapPlan
+    ) : PointerPlan
 
-    data object FocusBeingAnnounced : TapPlan
+    data object FocusBeingAnnounced : PointerPlan
 }

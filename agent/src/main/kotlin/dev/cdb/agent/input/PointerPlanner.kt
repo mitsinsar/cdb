@@ -10,10 +10,9 @@ import dev.cdb.agent.tree.closestWindowTitles
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.findShowingWindow
 import dev.cdb.agent.tree.maskPasswords
-import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
-import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
@@ -23,22 +22,23 @@ internal const val PARTIAL_TREE_MESSAGE =
     "The window's tree was too large or busy to read in time, so the element may not have been reached. " +
         "Select one window with -w, or retry"
 
-internal class TapPlanner(
+internal class PointerPlanner(
     private val treeReader: TreeReader,
 ) {
-    fun planTap(
-        tap: Command.Tap,
+    fun plan(
+        target: TapTarget,
+        window: WindowSelector?,
         answerDeadlineNanos: Long,
-    ): TapPlan =
-        when (val windowRead = treeReader.readWindows(tap.window, answerDeadlineNanos)) {
-            is WindowRead.Windows -> planIn(windowRead, tap.target)
-            is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, tap.window))
+    ): PointerPlan =
+        when (val windowRead = treeReader.readWindows(window, answerDeadlineNanos)) {
+            is WindowRead.Windows -> planIn(windowRead, target)
+            is WindowRead.NoWindowMatches -> windowMissing(closestWindowTitles(windowRead.showingTitles, window))
         }
 
     private fun planIn(
         windowRead: WindowRead.Windows,
         target: TapTarget,
-    ): TapPlan {
+    ): PointerPlan {
         val windows = windowRead.windows
         return when (target) {
             is TapTarget.At -> {
@@ -61,8 +61,8 @@ internal class TapPlanner(
 
     private fun planChosen(
         choice: NodeChoice,
-        whenMissing: () -> TapPlan,
-    ): TapPlan =
+        whenMissing: () -> PointerPlan,
+    ): PointerPlan =
         when (choice) {
             is NodeChoice.Chosen -> {
                 planNode(maskPasswords(choice.node))
@@ -73,7 +73,7 @@ internal class TapPlanner(
             }
 
             is NodeChoice.Ambiguous -> {
-                TapPlan.Refused(AgentError.Ambiguous(choice.matches.map(::maskPasswords)))
+                PointerPlan.Refused(AgentError.Ambiguous(choice.matches.map(::maskPasswords)))
             }
 
             is NodeChoice.IndexOutOfRange -> {
@@ -83,23 +83,23 @@ internal class TapPlanner(
             }
         }
 
-    private fun planNode(node: UiNode): TapPlan {
+    private fun planNode(node: UiNode): PointerPlan {
         val window = findShowingWindow(node.windowIndex) ?: return windowMissing(emptyList())
         val center = node.bounds.center
         val outsideMessage = "The element's centre ${describe(center)} is outside its window"
-        return TapPlan.Click(window, center, CommandResult.Tapped(node), outsideMessage)
+        return PointerPlan.Aimed(window, center, node, outsideMessage)
     }
 
     private fun planAt(
         windows: List<WindowTree>,
         target: TapTarget.At,
-    ): TapPlan {
+    ): PointerPlan {
         val point = Point(target.x, target.y)
         if (windows.size > 1) return badRequest(severalWindowsMessage(windows, point))
         val windowTree = windows.singleOrNull() ?: return windowMissing(emptyList())
         val window = findShowingWindow(windowTree.index) ?: return windowMissing(emptyList())
         val outsideMessage = "${describe(point)} is outside the window \"${windowTree.title}\""
-        return TapPlan.Click(window, point, CommandResult.Tapped(node = null), outsideMessage)
+        return PointerPlan.Aimed(window, point, node = null, outsideMessage)
     }
 
     private fun severalWindowsMessage(
@@ -112,17 +112,17 @@ internal class TapPlanner(
 
     private fun describe(point: Point): String = "${point.x},${point.y}"
 
-    private fun windowMissing(closestTitles: List<String>): TapPlan =
-        TapPlan.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
+    private fun windowMissing(closestTitles: List<String>): PointerPlan =
+        PointerPlan.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
 
     private fun missingElement(
         windowRead: WindowRead.Windows,
         closest: () -> List<String>,
-    ): TapPlan {
-        if (windowRead.isFocusBeingAnnounced) return TapPlan.FocusBeingAnnounced
-        if (!windowRead.isComplete) return TapPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
-        return TapPlan.Refused(AgentError.NotFound(closest(), MissingSubject.ELEMENT))
+    ): PointerPlan {
+        if (windowRead.isFocusBeingAnnounced) return PointerPlan.FocusBeingAnnounced
+        if (!windowRead.isComplete) return PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
+        return PointerPlan.Refused(AgentError.NotFound(closest(), MissingSubject.ELEMENT))
     }
 
-    private fun badRequest(message: String): TapPlan = TapPlan.Refused(AgentError.BadRequest(message))
+    private fun badRequest(message: String): PointerPlan = PointerPlan.Refused(AgentError.BadRequest(message))
 }
