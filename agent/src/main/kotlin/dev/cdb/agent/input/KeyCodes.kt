@@ -18,10 +18,11 @@ internal data class ModifierKey(
     val downMask: Int,
 )
 
-internal fun selectAllChord(osName: String): KeyPress {
-    val modifier = if (isMacOs(osName)) KeyModifier.META else KeyModifier.CTRL
-    return KeyPress(KeyName.A, setOf(modifier))
-}
+internal fun selectAllChord(osName: String): KeyPress = KeyPress(KeyName.A, setOf(shortcutModifier(osName)))
+
+internal fun pasteChord(osName: String): KeyPress = KeyPress(KeyName.V, setOf(shortcutModifier(osName)))
+
+private fun shortcutModifier(osName: String): KeyModifier = if (isMacOs(osName)) KeyModifier.META else KeyModifier.CTRL
 
 internal fun keyCodeOf(key: KeyName): Int = keyCodes.getValue(key)
 

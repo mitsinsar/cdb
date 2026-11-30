@@ -1,9 +1,11 @@
 package dev.cdb.integration
 
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.MethodOrderer
 import org.junit.jupiter.api.TestInstance
@@ -18,6 +20,8 @@ import java.nio.file.Path
 private const val STALE_TEXT = "cdb-stale"
 private const val WRITTEN_TEXT = "cdb-check"
 private const val COPY_TIMEOUT_MS = 5_000L
+private const val CLIPBOARD_BEFORE_PASTE = "before"
+private const val PASTED_TEXT = "hello"
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.MethodName::class)
@@ -67,6 +71,43 @@ class ClipboardTest {
 
         assertEquals(CommandResult.ClipboardText(WRITTEN_TEXT), result)
     }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `pastes into the search field and restores the clipboard`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (value, clipboard) =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(Command.ClipboardSet(CLIPBOARD_BEFORE_PASTE))
+                val pasted = app.client.send(pasteInto(byText(SEARCH_FIELD_NAME)))
+                assertInstanceOf(CommandResult.Pasted::class.java, successOf(pasted), "Paste answered $pasted")
+                awaitFieldValue(app, SEARCH_FIELD_NAME, PASTED_TEXT) to successOf(app.client.send(Command.ClipboardGet))
+            }
+
+        assertEquals(PASTED_TEXT, value)
+        assertEquals(CommandResult.ClipboardText(CLIPBOARD_BEFORE_PASTE), clipboard)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `pastes into the focused element without a target`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val value =
+            withSearchField(sample, cdbHome) { app ->
+                app.client.send(tapText(SEARCH_FIELD_NAME))
+                app.client.send(pasteInto(target = null))
+                awaitFieldValue(app, SEARCH_FIELD_NAME, PASTED_TEXT)
+            }
+
+        assertEquals(PASTED_TEXT, value)
+    }
+
+    private fun pasteInto(target: TapTarget?): Command.Paste =
+        Command.Paste(PASTED_TEXT, target, window = null, restore = true)
 
     private fun awaitClipboardText(
         app: SampleAppProcess,

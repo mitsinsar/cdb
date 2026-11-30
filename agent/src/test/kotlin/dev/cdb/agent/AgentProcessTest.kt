@@ -12,6 +12,7 @@ import dev.cdb.protocol.request.COMMAND_HOVER
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_LONG_PRESS
+import dev.cdb.protocol.request.COMMAND_PASTE
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_SCROLL
@@ -57,6 +58,7 @@ class AgentProcessTest {
                     COMMAND_KEY,
                     COMMAND_CLIPBOARD_GET,
                     COMMAND_CLIPBOARD_SET,
+                    COMMAND_PASTE,
                     COMMAND_RIGHT_CLICK,
                     COMMAND_DOUBLE_TAP,
                     COMMAND_HOVER,

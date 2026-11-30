@@ -2,6 +2,7 @@ package dev.cdb.agent
 
 import dev.cdb.agent.check.AssertCommand
 import dev.cdb.agent.check.FindCommand
+import dev.cdb.agent.clipboard.PasteKeys
 import dev.cdb.agent.clipboard.clipboardCommandHandlers
 import dev.cdb.agent.discovery.PortFileWriter
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
@@ -22,6 +23,7 @@ import dev.cdb.agent.input.TargetPointer
 import dev.cdb.agent.input.TypeCommand
 import dev.cdb.agent.input.dispatchToComponent
 import dev.cdb.agent.input.osName
+import dev.cdb.agent.input.pasteChord
 import dev.cdb.agent.input.selectAllChord
 import dev.cdb.agent.screenshot.CaptureStep
 import dev.cdb.agent.screenshot.PaintCapture
@@ -152,27 +154,26 @@ internal object AgentStarter {
                         recomposers,
                     ),
             ) +
-            keyCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
-            clipboardCommandHandlers(gate) +
+            textInputCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
             gestureCommandHandlers(
                 gate,
                 GestureInput(edtTargetPointer, pointerEvents, recompositionWait, edtTreeReader),
             )
     }
 
-    private fun keyCommandHandlers(
+    private fun textInputCommandHandlers(
         gate: UiStartGate,
         focusOwner: Lazy<FocusOwner>,
         keySteps: Lazy<KeySteps>,
     ): Map<String, CommandHandler> {
-        val keySender =
-            lazy { KeySender(::dispatchToComponent, selectAllChord(osName())) }
+        val keySender = lazy { KeySender(::dispatchToComponent, selectAllChord(osName())) }
+        val pasteKeys = lazy { PasteKeys(keySteps.value, keySender.value, pasteChord(osName())) }
         return mapOf(
             COMMAND_TYPE to
                 gate.guard(noWindowBeforeUiStart) { TypeCommand(focusOwner.value, keySteps.value, keySender.value) },
             COMMAND_KEY to
                 gate.guard(noWindowBeforeUiStart) { KeyCommand(focusOwner.value, keySteps.value, keySender.value) },
-        )
+        ) + clipboardCommandHandlers(gate, focusOwner, pasteKeys)
     }
 
     private fun waitCommand(

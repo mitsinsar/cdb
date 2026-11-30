@@ -13,6 +13,9 @@ import dev.cdb.protocol.response.Response.Outcome
 internal const val MAX_TYPE_UNITS = 10_000
 internal const val NO_FOCUS_TO_TYPE_MESSAGE = "No element has keyboard focus; name an element to type into"
 
+internal fun tooLongMessage(text: String): String =
+    "The text is ${text.length} UTF-16 units long; at most $MAX_TYPE_UNITS can be typed in one command"
+
 internal class TypeCommand(
     private val focusFinder: FocusFinder,
     private val keySteps: KeySteps,
@@ -23,7 +26,7 @@ internal class TypeCommand(
         client: ClientLink,
     ): Outcome {
         val type = command as Command.Type
-        if (type.text.length > MAX_TYPE_UNITS) return Outcome.Failure(AgentError.BadRequest(tooLongMessage(type)))
+        if (type.text.length > MAX_TYPE_UNITS) return Outcome.Failure(AgentError.BadRequest(tooLongMessage(type.text)))
         return when (val focus = focusFinder.find(FocusRequest(type.target, type.window, NO_FOCUS_TO_TYPE_MESSAGE))) {
             is FocusLookup.Refused -> Outcome.Failure(focus.error)
             is FocusLookup.Found -> typeInto(focus, type, client)
@@ -39,9 +42,6 @@ internal class TypeCommand(
             KeysSent.All -> Outcome.Success(typedResult(type, focus))
             is KeysSent.Stopped -> Outcome.Failure(sent.error)
         }
-
-    private fun tooLongMessage(type: Command.Type): String =
-        "The text is ${type.text.length} UTF-16 units long; at most $MAX_TYPE_UNITS can be typed in one command"
 
     private fun typingSteps(type: Command.Type): List<KeyStep> {
         val clearSteps = if (type.clear) clearingSteps() else emptyList()
