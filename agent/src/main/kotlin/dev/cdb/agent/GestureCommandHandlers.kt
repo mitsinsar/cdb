@@ -1,6 +1,8 @@
 package dev.cdb.agent
 
 import dev.cdb.agent.input.EdtTargetPointer
+import dev.cdb.agent.input.HOVER_GESTURE
+import dev.cdb.agent.input.HoverCommand
 import dev.cdb.agent.input.RightClickCommand
 import dev.cdb.agent.input.osName
 import dev.cdb.agent.input.popupTriggerOf
@@ -8,6 +10,7 @@ import dev.cdb.agent.input.rightClickGesture
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.startup.UiStartGate
 import dev.cdb.agent.startup.noWindowBeforeUiStart
+import dev.cdb.protocol.request.COMMAND_HOVER
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 
 internal fun gestureCommandHandlers(
@@ -16,6 +19,7 @@ internal fun gestureCommandHandlers(
 ): Map<String, CommandHandler> =
     mapOf(
         COMMAND_RIGHT_CLICK to gate.guard(noWindowBeforeUiStart) { rightClickCommand(edtTargetPointer.value) },
+        COMMAND_HOVER to gate.guard(noWindowBeforeUiStart) { HoverCommand(edtTargetPointer.value, HOVER_GESTURE) },
     )
 
 private fun rightClickCommand(edtTargetPointer: EdtTargetPointer): RightClickCommand {
