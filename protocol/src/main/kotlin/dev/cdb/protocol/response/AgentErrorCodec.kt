@@ -1,6 +1,7 @@
 package dev.cdb.protocol.response
 
 import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.STEPS_FIELD
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
@@ -20,7 +21,6 @@ import dev.cdb.protocol.tree.toJsonObject
 
 private const val IS_WAIT_EXPIRED_FIELD = "isWaitExpired"
 private const val REASON_FIELD = "reason"
-private const val STEPS_FIELD = "steps"
 
 internal fun AgentError.toJsonObject(): JsonObject {
     val base = jsonObject("code" to code.toJson(), "message" to describe().toJson())

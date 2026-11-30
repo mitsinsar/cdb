@@ -1,6 +1,9 @@
 package dev.cdb.protocol.request
 
+import dev.cdb.protocol.codec.FROM_FIELD
 import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.STEPS_FIELD
+import dev.cdb.protocol.codec.TO_FIELD
 import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
@@ -10,8 +13,6 @@ import dev.cdb.protocol.json.JsonObject
 
 private const val HOLD_FIELD = "holdMs"
 private const val DURATION_FIELD = "durationMs"
-private const val FROM_FIELD = "from"
-private const val TO_FIELD = "to"
 
 internal fun Command.LongPress.toLongPressJson(): JsonObject =
     jsonObject(

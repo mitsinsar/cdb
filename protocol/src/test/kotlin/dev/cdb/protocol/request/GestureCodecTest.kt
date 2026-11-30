@@ -107,4 +107,13 @@ class GestureCodecTest {
 
         assertTrue(rejectionOf(line).contains("direction"))
     }
+
+    @Test
+    fun `rejects a scrollUntil whose container is a point`() {
+        val line =
+            """$ENVELOPE"command":"scrollUntil","target":$SAVE_TARGET,"container":$POINT_TARGET,""" +
+                """"direction":"down","maxSteps":5,"timeoutMs":9}"""
+
+        assertTrue(rejectionOf(line).contains("container"))
+    }
 }

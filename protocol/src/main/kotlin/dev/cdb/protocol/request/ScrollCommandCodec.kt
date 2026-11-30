@@ -1,6 +1,8 @@
 package dev.cdb.protocol.request
 
+import dev.cdb.protocol.codec.CONTAINER_FIELD
 import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.STEPS_FIELD
 import dev.cdb.protocol.codec.enumChoice
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
@@ -9,7 +11,6 @@ import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonObject
 
-private const val CONTAINER_FIELD = "container"
 private const val DIRECTION_FIELD = "direction"
 private const val MAX_STEPS_FIELD = "maxSteps"
 private const val TIMEOUT_FIELD = "timeoutMs"

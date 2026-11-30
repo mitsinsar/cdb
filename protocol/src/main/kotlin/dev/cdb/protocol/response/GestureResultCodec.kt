@@ -1,7 +1,11 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.codec.CONTAINER_FIELD
+import dev.cdb.protocol.codec.FROM_FIELD
 import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.KIND_FIELD
+import dev.cdb.protocol.codec.STEPS_FIELD
+import dev.cdb.protocol.codec.TO_FIELD
 import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
@@ -21,10 +25,6 @@ private const val KIND_SCROLLED_TO = "scrolledTo"
 private const val KIND_DRAGGED = "dragged"
 
 private const val NODE_FIELD = "node"
-private const val CONTAINER_FIELD = "container"
-private const val STEPS_FIELD = "steps"
-private const val FROM_FIELD = "from"
-private const val TO_FIELD = "to"
 
 internal fun GestureResult.toGestureJson(): JsonObject =
     when (this) {

@@ -6,8 +6,6 @@ import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.json.JsonObject
 
-internal const val STEPS_FIELD = "steps"
-
 internal fun GestureCommand.toGestureJson(): JsonObject =
     when (this) {
         is Command.DoubleTap -> pointerJson(target, window)
