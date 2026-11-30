@@ -37,6 +37,7 @@ import dev.cdb.agent.startup.noWindowBeforeUiStart
 import dev.cdb.agent.tree.AccessibilityTreeReader
 import dev.cdb.agent.tree.ComposeSemanticsReader
 import dev.cdb.agent.tree.DumpCommand
+import dev.cdb.agent.tree.EdtTreeReader
 import dev.cdb.agent.tree.FocusAnnouncementRetry
 import dev.cdb.agent.wait.ComposeRecomposers
 import dev.cdb.agent.wait.ComposeWindowClassLoader
@@ -112,6 +113,7 @@ internal object AgentStarter {
                 val targetPointer = TargetPointer(PointerPlanner(treeReader.value), pointerEvents.value)
                 EdtTargetPointer(edtRunner, targetPointer, announcementRetry)
             }
+        val edtTreeReader = lazy { EdtTreeReader(edtRunner, treeReader.value, announcementRetry) }
         val focusOwner =
             lazy {
                 val settledClick = SettledClick(edtTargetPointer.value, recompositionWait.value)
@@ -119,7 +121,7 @@ internal object AgentStarter {
             }
         return mapOf(
             COMMAND_DUMP to
-                gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtRunner, treeReader.value, announcementRetry) },
+                gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtTreeReader.value) },
             COMMAND_TAP to
                 gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetPointer.value) },
             COMMAND_SCREENSHOT to
