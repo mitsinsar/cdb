@@ -6,6 +6,7 @@ import dev.cdb.cli.MILLIS_PER_SECOND
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.closestSuffix
 import dev.cdb.cli.output.jsonNumber
+import dev.cdb.cli.text.expectedPhrase
 import dev.cdb.cli.text.patternSelector
 import dev.cdb.cli.text.pointText
 import dev.cdb.cli.text.quoted
@@ -69,7 +70,7 @@ private fun awaitedBy(
         is WaitCondition.Appears -> awaitedElement(condition.target)
         is WaitCondition.Gone -> AwaitedText.toDisappear(awaitedElement(condition.target))
         is WaitCondition.Changes -> AwaitedText.toChange(awaitedElement(condition.target))
-        is WaitCondition.Holds -> awaitedElement(condition.target)
+        is WaitCondition.Holds -> AwaitedText.toHold(awaitedElement(condition.target), expectedPhrase(condition.check))
         WaitCondition.Idle -> AwaitedText.toGoIdle(idleSubject)
     }
 

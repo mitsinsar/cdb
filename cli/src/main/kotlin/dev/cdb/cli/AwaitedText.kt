@@ -12,6 +12,11 @@ internal object AwaitedText {
 
     fun toDisappear(awaited: String): String = "$awaited to disappear"
 
+    fun toHold(
+        awaited: String,
+        expectation: String,
+    ): String = "$awaited $expectation"
+
     fun toChange(awaited: String): String = "$awaited to change"
 
     fun toGoIdle(subject: String): String = "$subject to go idle"

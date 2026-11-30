@@ -1,6 +1,7 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.FlagNames
+import dev.cdb.cli.check.CHECK_FLAGS
 import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.kill.KillNames
@@ -48,6 +49,7 @@ internal val WAIT_PARAMETERS =
         quoted(ParameterName.GONE),
         quoted(ParameterName.CHANGES),
         quoted(ParameterName.IDLE),
+        CHECK_FLAGS,
     )
 
 internal val LAUNCH_PARAMETERS =
@@ -114,4 +116,5 @@ internal val MCP_PARAMETER_NAMES =
         dragTo = DRAG_END_PARAMETERS.selector.index,
         role = TAP_PARAMETERS.selector.role,
         regex = TAP_PARAMETERS.selector.regex,
+        checks = "the value and state check parameters",
     )

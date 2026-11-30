@@ -8,6 +8,8 @@ internal object SelectorText {
     const val REGEX_OPTION_HELP =
         "Read the text as a regular expression that may match anywhere in the element's name. Anchor it with ^ and \$."
 
+    const val NEEDS_ONE_SELECTOR = "Give exactly one of a text, --tag or --role."
+
     fun containsNeedsText(names: SelectorNames): String {
         if (isTextArgument(names)) return "${names.contains} matches a text, so it needs one."
         return "${names.contains} matches the text of ${names.text}, so it needs ${names.text}."

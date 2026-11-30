@@ -23,7 +23,7 @@ internal class FindCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = "find") {
     private val text by argument(help = FindText.TEXT_HELP).optional()
-    private val targetOptions by FindTargetOptions()
+    private val targetOptions by ElementTargetOptions(FindText.TAG_HELP, FindText.INDEX_OPTION_HELP)
     private val isValueOnly by option(VALUE_FLAG, help = FindText.VALUE_OPTION_HELP).flag()
     private val window by windowOption()
 

@@ -32,7 +32,7 @@ private fun describe(
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
         is AgentError.NotFound -> describeNotFound(app, command, error)
         is AgentError.Ambiguous -> describeAmbiguous(app, indexNameFor(command, flagNames), error)
-        is AgentError.CheckFailed -> AgentErrorText.agentFailed(labelOf(app), "The ${error.node.role} failed the check")
+        is AgentError.CheckFailed -> describeCheckFailed(labelOf(app), error)
         is AgentError.Timeout -> describeTimeout(app, command, error)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
     }

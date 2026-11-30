@@ -4,8 +4,11 @@ import dev.cdb.cli.gesture.DRAG_END_FLAGS
 import dev.cdb.cli.gesture.SCROLL_FLAGS
 import dev.cdb.cli.gesture.TAP_FLAGS
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
+
+internal const val CHECKS_CLI_NAME = "the value and state checks"
 
 internal data class FlagNames(
     val element: String,
@@ -13,6 +16,7 @@ internal data class FlagNames(
     val dragTo: String,
     val role: String,
     val regex: String,
+    val checks: String,
 )
 
 internal val CLI_FLAG_NAMES =
@@ -22,6 +26,7 @@ internal val CLI_FLAG_NAMES =
         dragTo = DRAG_END_FLAGS.selector.index,
         role = TAP_FLAGS.selector.role,
         regex = TAP_FLAGS.selector.regex,
+        checks = CHECKS_CLI_NAME,
     )
 
 internal fun indexNameFor(
@@ -41,5 +46,6 @@ internal fun flagNameFor(
     when (feature) {
         FEATURE_SELECTOR_ROLE -> names.role
         FEATURE_SELECTOR_REGEX -> names.regex
+        FEATURE_ELEMENT_CHECKS -> names.checks
         else -> feature
     }

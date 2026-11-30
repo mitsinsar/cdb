@@ -1,0 +1,98 @@
+package dev.cdb.cli.wait
+
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.SELECTOR_FEATURES
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.gesture.GESTURE_INFO
+import dev.cdb.cli.gesture.GestureCommandHarness
+import dev.cdb.cli.gesture.GestureRun
+import dev.cdb.cli.gesture.answered
+import dev.cdb.cli.gesture.failed
+import dev.cdb.protocol.request.COMMAND_WAIT
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.ElementCheck
+import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
+import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.request.WaitCondition
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.WaitOutcome
+import dev.cdb.protocol.tree.NodeState
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+private val WAIT_CHECKS_INFO =
+    GESTURE_INFO.copy(
+        commands = GESTURE_INFO.commands + COMMAND_WAIT,
+        features = SELECTOR_FEATURES + FEATURE_ELEMENT_CHECKS,
+    )
+
+class WaitChecksCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val save = sampleNode(name = "Save")
+    private val saveTarget = TapTarget.ByText("Save", TextMatch.EXACT, index = null)
+
+    @Test
+    fun `waits for a state check to hold`() {
+        val run = waitCommand(listOf("wait", "Save", "--enabled")) { answered(CommandResult.Waited(found())) }
+
+        val holds = WaitCondition.Holds(saveTarget, ElementCheck.HasState(NodeState.ENABLED, true))
+        assertEquals(listOf<Command>(Command.Wait(holds, null, 10_000, 100, 300)), run.sent)
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+    }
+
+    @Test
+    fun `waits for a value check to hold`() {
+        val run = waitCommand(listOf("wait", "Save", "--value-regex", "^5")) { answered(CommandResult.Waited(found())) }
+
+        val holds = WaitCondition.Holds(saveTarget, ElementCheck.HasValue("^5", TextMatch.REGEX))
+        assertEquals(listOf<Command>(Command.Wait(holds, null, 10_000, 100, 300)), run.sent)
+    }
+
+    @Test
+    fun `requires the checks feature for wait enabled`() {
+        val oldInfo = WAIT_CHECKS_INFO.copy(features = SELECTOR_FEATURES)
+
+        val run = waitCommand(listOf("wait", "Save", "--enabled"), oldInfo) { answered(CommandResult.Waited(found())) }
+
+        assertEquals(ExitCode.NO_APP.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("checks"), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `exits two when a check is combined with gone`() {
+        val run = waitCommand(listOf("wait", "Save", "--enabled", "--gone")) { answered(CommandResult.Waited(found())) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `says which check never held when the wait expires`() {
+        val timeout = AgentError.Timeout("expired", closest = listOf("Saved"), isWaitExpired = true)
+
+        val run = waitCommand(listOf("wait", "Save", "--disabled", "--timeout", "1s")) { failed(timeout) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val expected = "Gave up after 1s waiting for \"Save\" to be disabled in Notes (pid 101). Closest: \"Saved\"\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    private fun found() = WaitOutcome.Found(save)
+
+    private fun waitCommand(
+        arguments: List<String>,
+        info: CommandResult.InfoResult = WAIT_CHECKS_INFO,
+        answer: (Command) -> ClientResult,
+    ): GestureRun =
+        GestureCommandHarness(home, { runner -> WaitCommand(runner, WaitEnvironment({ 0L }, false)) }, info)
+            .run(arguments, answer)
+}

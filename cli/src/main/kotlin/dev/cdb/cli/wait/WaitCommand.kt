@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.optional
+import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.validate
@@ -15,6 +16,7 @@ import dev.cdb.cli.DurationText
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.WaitText
+import dev.cdb.cli.check.CheckOptions
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
@@ -54,6 +56,7 @@ internal class WaitCommand(
         WAIT_FLAGS.selector.index,
         help = waitIndexHelp(WAIT_FLAGS.changes, WAIT_FLAGS.gone),
     ).int().restrictTo(min = 0)
+    private val checkOptions by CheckOptions()
     private val isGone by option(WAIT_FLAGS.gone, help = WaitText.GONE_OPTION_HELP).flag()
     private val isChanges by option(WAIT_FLAGS.changes, help = WaitText.CHANGES_OPTION_HELP).flag()
     private val isIdle by option(WAIT_FLAGS.idle, help = WaitText.IDLE_OPTION_HELP).flag()
@@ -118,7 +121,8 @@ internal class WaitCommand(
             is ConditionChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
 
-    private fun conditionFlags(): ConditionFlags = ConditionFlags(selector(), isGone, isChanges, isIdle)
+    private fun conditionFlags(): ConditionFlags =
+        ConditionFlags(selector(), isGone, isChanges, isIdle, checkOptions.values())
 
     private fun selector(): ElementSelector = ElementSelector(text, isSubstringMatch, isRegex, tag, role, index)
 }

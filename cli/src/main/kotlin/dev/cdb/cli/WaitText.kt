@@ -1,8 +1,11 @@
 package dev.cdb.cli
 
 internal object WaitText {
-    const val HELP = "Wait until an element appears, disappears or changes, or until the app is idle."
-    const val EXAMPLE = "Example: cdb wait \"Saved\" --timeout 30s\n\nExample: cdb wait \"^Saved\" --regex --role label"
+    const val HELP =
+        "Wait until an element appears, disappears, changes or has a value or state, or until the app is idle."
+    const val EXAMPLE =
+        "Example: cdb wait \"Saved\" --timeout 30s\n\nExample: cdb wait \"Save\" --enabled\n\n" +
+            "Example: cdb wait \"^Saved\" --regex --role label"
     const val ELEMENT_VERB = "wait for"
     const val TAG_OPTION_HELP = "Test tag of the element to wait for."
     const val GONE_OPTION_HELP = "Wait until no element matches."

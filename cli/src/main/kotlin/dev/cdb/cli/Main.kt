@@ -3,6 +3,7 @@ package dev.cdb.cli
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parsers.CommandLineParser
+import dev.cdb.cli.check.AssertCommand
 import dev.cdb.cli.check.FindCommand
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.client.sendOnce
@@ -59,6 +60,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         ScrollCommand(cliRunner(directory)),
         DragCommand(cliRunner(directory)),
         FindCommand(cliRunner(directory)),
+        AssertCommand(cliRunner(directory)),
         TypeCommand(cliRunner(directory)),
         KeyCommand(cliRunner(directory)),
         ScreenshotCommand(cliRunner(directory)),

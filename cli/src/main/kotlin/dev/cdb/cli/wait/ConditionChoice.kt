@@ -1,6 +1,12 @@
 package dev.cdb.cli.wait
 
 import dev.cdb.cli.WaitRefusalText
+import dev.cdb.cli.check.CHECK_FLAGS
+import dev.cdb.cli.check.CheckChoice
+import dev.cdb.cli.check.CheckFlagValues
+import dev.cdb.cli.check.CheckNames
+import dev.cdb.cli.check.chooseCheck
+import dev.cdb.cli.check.givenChecks
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.INDEX_FLAG
@@ -17,6 +23,7 @@ internal data class ConditionNames(
     val gone: String,
     val changes: String,
     val idle: String,
+    val check: CheckNames,
 )
 
 internal val WAIT_FLAGS =
@@ -25,6 +32,7 @@ internal val WAIT_FLAGS =
         "--gone",
         "--changes",
         "--idle",
+        CHECK_FLAGS,
     )
 
 internal data class ConditionFlags(
@@ -32,6 +40,7 @@ internal data class ConditionFlags(
     val isGone: Boolean,
     val isChanges: Boolean,
     val isIdle: Boolean,
+    val check: CheckFlagValues = CheckFlagValues(),
 )
 
 internal sealed interface ConditionChoice {
@@ -48,7 +57,9 @@ internal fun chooseCondition(
     flags: ConditionFlags,
     names: ConditionNames,
 ): ConditionChoice {
-    val givenConditionCount = listOf(flags.isGone, flags.isChanges, flags.isIdle).count { isGiven -> isGiven }
+    val givenConditionCount =
+        listOf(flags.isGone, flags.isChanges, flags.isIdle).count { isGiven -> isGiven } +
+            givenChecks(flags.check).size
     if (givenConditionCount > 1) return ConditionChoice.Invalid(WaitRefusalText.oneCondition(names))
     if (flags.isIdle) return idleChoice(flags.selector, names)
     return elementChoice(flags, names)
@@ -71,10 +82,29 @@ private fun elementChoice(
     val target = targets.singleOrNull() ?: return ConditionChoice.Invalid(WaitRefusalText.needsOneTarget(names))
     selectorProblem(selector, names.selector)?.let { problem -> return ConditionChoice.Invalid(problem) }
     if (flags.isGone && selector.index != null) return ConditionChoice.Invalid(WaitRefusalText.goneTakesNoIndex(names))
-    return ConditionChoice.Chosen(elementCondition(target, flags))
+    return elementCondition(target, flags, names)
 }
 
 private fun elementCondition(
+    target: TapTarget,
+    flags: ConditionFlags,
+    names: ConditionNames,
+): ConditionChoice {
+    if (givenChecks(flags.check).isNotEmpty()) return holdsChoice(target, flags.check, names)
+    return ConditionChoice.Chosen(plainCondition(target, flags))
+}
+
+private fun holdsChoice(
+    target: TapTarget,
+    check: CheckFlagValues,
+    names: ConditionNames,
+): ConditionChoice =
+    when (val choice = chooseCheck(check, names.check)) {
+        is CheckChoice.Chosen -> ConditionChoice.Chosen(WaitCondition.Holds(target, choice.check))
+        is CheckChoice.Invalid -> ConditionChoice.Invalid(choice.problem)
+    }
+
+private fun plainCondition(
     target: TapTarget,
     flags: ConditionFlags,
 ): WaitCondition {
