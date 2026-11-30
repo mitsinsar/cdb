@@ -11,14 +11,15 @@ private const val MAC_OS_NAME_PREFIX = "Mac"
 
 internal fun osName(): String = System.getProperty(OS_NAME_PROPERTY).orEmpty()
 
+internal fun isMacOs(osName: String): Boolean = osName.startsWith(MAC_OS_NAME_PREFIX)
+
 internal data class ModifierKey(
     val keyCode: Int,
     val downMask: Int,
 )
 
 internal fun selectAllChord(osName: String): KeyPress {
-    val isMac = osName.startsWith(MAC_OS_NAME_PREFIX)
-    val modifier = if (isMac) KeyModifier.META else KeyModifier.CTRL
+    val modifier = if (isMacOs(osName)) KeyModifier.META else KeyModifier.CTRL
     return KeyPress(KeyName.A, setOf(modifier))
 }
 

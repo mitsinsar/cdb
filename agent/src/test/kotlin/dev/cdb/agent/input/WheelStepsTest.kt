@@ -15,6 +15,7 @@ import java.awt.Point as AwtPoint
 private const val FIXED_TIME_MILLIS = 1_000L
 private const val STEPS = 3
 private const val STEPS_BEFORE_DISCONNECT = 2
+private const val ROTATION_PER_STEP = 5
 
 class WheelStepsTest {
     private val posted = mutableListOf<AWTEvent>()
@@ -28,7 +29,7 @@ class WheelStepsTest {
     private val component = object : Component() {}
     private val pointer = PointerTarget(component, AwtPoint(4, 5))
     private val unreadableRecomposer = RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { })
-    private val wheelSteps = WheelSteps(events, unreadableRecomposer) { FIXED_TIME_MILLIS }
+    private val wheelSteps = WheelSteps(events, unreadableRecomposer, ROTATION_PER_STEP)
 
     @Test
     fun `turns each direction into its wheel rotation and mask`() {
@@ -54,11 +55,11 @@ class WheelStepsTest {
     }
 
     @Test
-    fun `posts one unit wheel event at the pointer for each step`() {
+    fun `posts one wheel event turning the rotation per step at the pointer for each step`() {
         val result = wheelSteps.scroll(pointer, WheelScroll(ScrollDirection.RIGHT, STEPS), ClientLink { false })
 
         val wheels = posted.filterIsInstance<MouseWheelEvent>().map(::describe)
-        val expected = WheelDescription(component, pointer.location, rotation = 1, InputEvent.SHIFT_DOWN_MASK)
+        val expected = WheelDescription(component, pointer.location, ROTATION_PER_STEP, InputEvent.SHIFT_DOWN_MASK)
         assertEquals(WheelResult.Scrolled(STEPS), result)
         assertEquals(List(STEPS) { expected }, wheels)
     }

@@ -45,7 +45,7 @@ private fun modifiersOf(direction: ScrollDirection): Int =
 internal class WheelSteps(
     private val events: PointerEvents,
     private val recompositionWait: RecompositionWait,
-    private val nowMillis: () -> Long,
+    private val rotationPerStep: Int,
 ) {
     fun scroll(
         pointer: PointerTarget,
@@ -63,8 +63,9 @@ internal class WheelSteps(
         pointer: PointerTarget,
         direction: ScrollDirection,
     ) {
+        val notch = wheelOf(direction, pointer.location, events.nowMillis())
         val mark = recompositionWait.mark()
-        events.postWheel(pointer, wheelOf(direction, pointer.location, nowMillis()))
+        events.postWheel(pointer, notch.copy(rotation = notch.rotation * rotationPerStep))
         recompositionWait.awaitRecompositionSince(mark)
     }
 }

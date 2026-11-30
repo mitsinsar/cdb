@@ -14,6 +14,7 @@ import dev.cdb.agent.input.WheelSteps
 import dev.cdb.agent.input.osName
 import dev.cdb.agent.input.popupTriggerOf
 import dev.cdb.agent.input.rightClickGesture
+import dev.cdb.agent.input.wheelRotationPerStep
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.startup.UiStartGate
 import dev.cdb.agent.startup.noWindowBeforeUiStart
@@ -46,7 +47,8 @@ private fun rightClickCommand(edtTargetPointer: EdtTargetPointer): RightClickCom
 }
 
 private fun scrollCommand(input: GestureInput): ScrollCommand {
-    val wheelSteps = WheelSteps(input.pointerEvents.value, input.recompositionWait.value, System::currentTimeMillis)
+    val rotationPerStep = wheelRotationPerStep(osName())
+    val wheelSteps = WheelSteps(input.pointerEvents.value, input.recompositionWait.value, rotationPerStep)
     return ScrollCommand(input.edtTargetPointer.value, wheelSteps)
 }
 

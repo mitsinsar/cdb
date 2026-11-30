@@ -31,7 +31,8 @@ class ScrollCommandTest {
             TargetPointer(PointerPlanner(treeReader), events),
             FocusAnnouncementRetry({ 0L }, { }),
         )
-    private val wheelSteps = WheelSteps(events, RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { }), { 0L })
+    private val wheelSteps =
+        WheelSteps(events, RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { }), rotationPerStep = 1)
     private val command = ScrollCommand(edtTargetPointer, wheelSteps)
 
     @Test
