@@ -85,4 +85,31 @@ class PortFileCodecTest {
 
         assertEquals(DecodeResult.Decoded(highest), PortFileCodec.decode(PortFileCodec.encode(highest)))
     }
+
+    @Test
+    fun `writes attached only when true`() {
+        val launched = parseObject(PortFileCodec.encode(portFile)).fields.keys
+        val attachedText = PortFileCodec.encode(portFile.copy(isAttached = true))
+
+        assertFalse("attached" in launched)
+        assertTrue(""""attached":true""" in attachedText, attachedText)
+    }
+
+    @Test
+    fun `reads a port file without attached as launched`() {
+        val slice2Text =
+            """{"pid":4242,"port":51234,"token":"secret","name":"SampleApp","agentVersion":"0.1.0",""" +
+                """"protocolVersion":1,"startedAt":"2026-11-29T10:00:00Z","launchId":"abc"}"""
+
+        val decoded = PortFileCodec.decode(slice2Text) as DecodeResult.Decoded
+
+        assertFalse(decoded.value.isAttached)
+    }
+
+    @Test
+    fun `round trips an attached port file`() {
+        val attached = portFile.copy(isAttached = true)
+
+        assertEquals(DecodeResult.Decoded(attached), PortFileCodec.decode(PortFileCodec.encode(attached)))
+    }
 }

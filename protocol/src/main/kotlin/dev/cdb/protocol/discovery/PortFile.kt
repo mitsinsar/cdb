@@ -9,4 +9,5 @@ data class PortFile(
     val protocolVersion: Int,
     val startedAt: String,
     val launchId: String? = null,
+    val isAttached: Boolean = false,
 )
