@@ -3,7 +3,6 @@ package dev.cdb.agent.input
 import dev.cdb.agent.server.ClientLink
 import java.awt.event.MouseEvent
 
-internal const val HOLD_SLICE_MS = 50L
 private const val SINGLE_PRESS = 1
 
 internal sealed interface HoldResult {
@@ -35,16 +34,11 @@ internal class HeldPress(
     private fun hold(
         holdMs: Long,
         client: ClientLink,
-    ): HoldResult {
-        var remainingMs = holdMs
-        while (remainingMs > 0) {
-            if (client.hasDisconnected()) return HoldResult.ClientLeft
-            val sliceMs = minOf(remainingMs, HOLD_SLICE_MS)
-            sleepMillis(sliceMs)
-            remainingMs -= sliceMs
+    ): HoldResult =
+        when (sleepWhileConnected(holdMs, client, sleepMillis)) {
+            ConnectedSleep.Slept -> HoldResult.Released
+            ConnectedSleep.ClientLeft -> HoldResult.ClientLeft
         }
-        return HoldResult.Released
-    }
 }
 
 private fun primaryButtonEvent(
