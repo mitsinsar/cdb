@@ -1,8 +1,6 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.input.InputTargetChoice
-import dev.cdb.cli.input.chooseInputTarget
 import dev.cdb.cli.input.pressedText
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOf
@@ -20,10 +18,7 @@ internal fun pressKeys(
 ): ToolAnswer {
     val selector =
         ElementSelector(request.on, request.contains, request.regex, request.onTag, request.role, request.index)
-    return when (val choice = chooseInputTarget(selector, ON_PARAMETERS)) {
-        is InputTargetChoice.Chosen -> pressOn(request, choice.target, runner)
-        is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
-    }
+    return sendToInputTarget(selector, ON_PARAMETERS) { target -> pressOn(request, target, runner) }
 }
 
 private fun pressOn(

@@ -1,8 +1,6 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.input.InputTargetChoice
-import dev.cdb.cli.input.chooseInputTarget
 import dev.cdb.cli.input.pastedText
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOf
@@ -19,10 +17,7 @@ internal fun pasteText(
 ): ToolAnswer {
     val selector =
         ElementSelector(request.into, request.contains, request.regex, request.intoTag, request.role, request.index)
-    return when (val choice = chooseInputTarget(selector, INTO_PARAMETERS)) {
-        is InputTargetChoice.Chosen -> pasteInto(request, choice.target, runner)
-        is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
-    }
+    return sendToInputTarget(selector, INTO_PARAMETERS) { target -> pasteInto(request, target, runner) }
 }
 
 private fun pasteInto(
