@@ -11,8 +11,11 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.request.COMMAND_DOUBLE_TAP
 import dev.cdb.protocol.request.COMMAND_DRAG
+import dev.cdb.protocol.request.COMMAND_HOVER
 import dev.cdb.protocol.request.COMMAND_LONG_PRESS
+import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCROLL
 import dev.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import dev.cdb.protocol.request.Command
@@ -22,11 +25,20 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import java.nio.file.Path
 
-private val gestureInfo =
+internal val GESTURE_INFO =
     CommandResult.InfoResult(
         "0.4.0",
         windowCount = 1,
-        SLICE_ONE_COMMANDS + listOf(COMMAND_LONG_PRESS, COMMAND_SCROLL, COMMAND_SCROLL_UNTIL, COMMAND_DRAG),
+        SLICE_ONE_COMMANDS +
+            listOf(
+                COMMAND_DOUBLE_TAP,
+                COMMAND_RIGHT_CLICK,
+                COMMAND_HOVER,
+                COMMAND_LONG_PRESS,
+                COMMAND_SCROLL,
+                COMMAND_SCROLL_UNTIL,
+                COMMAND_DRAG,
+            ),
     )
 
 internal data class GestureRun(
@@ -37,6 +49,7 @@ internal data class GestureRun(
 internal class GestureCommandHarness(
     private val home: Path,
     private val newCommand: (CommandRunner) -> CliktCommand,
+    private val info: CommandResult.InfoResult = GESTURE_INFO,
 ) {
     fun run(
         arguments: List<String>,
@@ -55,7 +68,7 @@ internal class GestureCommandHarness(
         answer: (Command) -> ClientResult,
         sent: MutableList<Command>,
     ): ClientResult {
-        if (command == Command.Info) return answered(gestureInfo)
+        if (command == Command.Info) return answered(info)
         sent.add(command)
         return answer(command)
     }

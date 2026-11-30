@@ -1,6 +1,8 @@
 package dev.cdb.cli.gesture
 
+import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.GestureText
+import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.TapText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
@@ -15,6 +17,7 @@ internal data class PointerGestureKind(
     val pastTense: String,
     val expectedResult: KClass<out CommandResult>,
     val command: (TapTarget, WindowSelector?) -> Command,
+    val send: CommandRunner.(String?, Command) -> RunOutcome,
 )
 
 internal val TAP_KIND =
@@ -25,6 +28,7 @@ internal val TAP_KIND =
         "Tapped",
         CommandResult.Tapped::class,
         Command::Tap,
+        CommandRunner::run,
     )
 
 internal val DOUBLE_TAP_KIND =
@@ -35,6 +39,7 @@ internal val DOUBLE_TAP_KIND =
         "Double-tapped",
         CommandResult.DoubleTapped::class,
         Command::DoubleTap,
+        CommandRunner::runIfSupported,
     )
 
 internal val RIGHT_CLICK_KIND =
@@ -45,6 +50,7 @@ internal val RIGHT_CLICK_KIND =
         "Right-clicked",
         CommandResult.RightClicked::class,
         Command::RightClick,
+        CommandRunner::runIfSupported,
     )
 
 internal val HOVER_KIND =
@@ -55,4 +61,5 @@ internal val HOVER_KIND =
         "Hovered over",
         CommandResult.Hovered::class,
         Command::Hover,
+        CommandRunner::runIfSupported,
     )

@@ -9,7 +9,6 @@ import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.mcp.tools.cdb.TapRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
-import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
@@ -30,7 +29,7 @@ private fun tapTarget(
     target: TapTarget,
     runner: CommandRunner,
 ): ToolAnswer {
-    val outcome = runner.run(request.app, Command.Tap(target, windowOf(request.window)))
+    val outcome = TAP_KIND.send(runner, request.app, TAP_KIND.command(target, windowOf(request.window)))
     return typedOutcomeOf<CommandResult.Tapped>(outcome).toAnswer { answer ->
         val text = gestureText(TAP_KIND.pastTense, answer.result.node, target)
         succeeded(text, CommandResultCodec.encodeObject(answer.result))

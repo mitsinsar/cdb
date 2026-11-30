@@ -28,7 +28,7 @@ internal class PointerGestureCommand(
 
     override fun run() {
         val target = tapTargetOrUsageError(targetOptions.choice(text))
-        val outcome = typedOutcomeOf<CommandResult>(runner.run(options.app, kind.command(target, window)))
+        val outcome = typedOutcomeOf<CommandResult>(kind.send(runner, options.app, kind.command(target, window)))
         val answer = answerOrExit(outcome)
         if (!kind.expectedResult.isInstance(answer.result)) exitWith(unexpectedResult(answer.app))
         echo(render(answer.result, target))
