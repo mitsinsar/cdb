@@ -5,7 +5,6 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Test
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
@@ -93,17 +92,18 @@ class ClipboardCommandsTest {
 
     @Test
     fun `answers internal without the text when the clipboard fails`() {
+        // Stands for a failure whose message echoes the text being set.
         val failing =
             object : SystemClipboard {
                 override fun contents(): Transferable? = null
 
-                override fun replace(contents: Transferable): Unit = error("busy")
+                override fun replace(contents: Transferable): Unit = error("Cannot hold $CLIPBOARD_TEXT")
             }
 
         val outcome = setOn(failing)
 
         val error = (outcome as Outcome.Failure).error
-        assertInstanceOf(AgentError.Internal::class.java, error)
-        assertEquals("java.lang.IllegalStateException: busy", (error as AgentError.Internal).message)
+        val expected = "Putting the text on the clipboard failed: java.lang.IllegalStateException"
+        assertEquals(AgentError.Internal(expected), error)
     }
 }

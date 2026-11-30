@@ -15,8 +15,9 @@ internal class ClipboardSetCommand(
         client: ClientLink,
     ): Outcome {
         val text = (command as Command.ClipboardSet).text
-        return access
-            .call { clipboard -> clipboard.replace(StringSelection(text)) }
-            .toOutcome(access) { CommandResult.ClipboardWritten }
+        return when (val written = access.call { clipboard -> clipboard.replace(StringSelection(text)) }) {
+            is ClipboardCall.Failed -> Outcome.Failure(clipboardWriteFailed(written.error))
+            else -> written.toOutcome(access) { CommandResult.ClipboardWritten }
+        }
     }
 }

@@ -89,7 +89,7 @@ internal class PasteCommand(
         when (val written = write.await()) {
             is ClipboardCall.Done -> pressPasteChord(job)
             ClipboardCall.TimedOut -> Outcome.Failure(AgentError.Timeout(access.timeoutMessage))
-            is ClipboardCall.Failed -> Outcome.Failure(outcomes.writeFailed(written.error))
+            is ClipboardCall.Failed -> Outcome.Failure(clipboardWriteFailed(written.error))
         }
 
     private fun pressPasteChord(job: PasteJob): Outcome {

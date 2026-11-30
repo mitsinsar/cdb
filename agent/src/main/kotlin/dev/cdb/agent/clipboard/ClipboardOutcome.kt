@@ -14,3 +14,7 @@ internal fun <T> ClipboardCall<T>.toOutcome(
         ClipboardCall.TimedOut -> Outcome.Failure(AgentError.Timeout(access.timeoutMessage))
         is ClipboardCall.Failed -> Outcome.Failure(internalErrorOf(error))
     }
+
+// A failed write's message may quote the text being written, so only the error's class is reported.
+internal fun clipboardWriteFailed(error: Throwable): AgentError =
+    AgentError.Internal("Putting the text on the clipboard failed: ${error.javaClass.name}")

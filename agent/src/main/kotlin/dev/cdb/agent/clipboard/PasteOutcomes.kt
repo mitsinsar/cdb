@@ -47,9 +47,6 @@ internal class PasteOutcomes(
             is Restore.Attempted -> outcomeAfterAttempt(pasted, restore.call)
         }
 
-    fun writeFailed(error: Throwable): AgentError =
-        AgentError.Internal("Putting the text on the clipboard failed: ${error.javaClass.name}")
-
     private fun outcomeAfterAttempt(
         pasted: Outcome,
         restored: ClipboardCall<Unit>,
