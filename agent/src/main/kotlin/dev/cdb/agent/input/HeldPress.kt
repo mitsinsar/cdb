@@ -3,8 +3,6 @@ package dev.cdb.agent.input
 import dev.cdb.agent.server.ClientLink
 import java.awt.event.MouseEvent
 
-private const val SINGLE_PRESS = 1
-
 internal sealed interface HoldResult {
     data object Released : HoldResult
 
@@ -50,7 +48,7 @@ internal fun primaryButtonEvent(
         id = eventId,
         button = PRIMARY_BUTTON.button,
         modifiers = PRIMARY_BUTTON.modifiersFor(eventId),
-        clickCount = SINGLE_PRESS,
+        clickCount = SINGLE_CLICK,
         isPopupTrigger = false,
         location = target.location,
         whenMillis = events.nowMillis(),

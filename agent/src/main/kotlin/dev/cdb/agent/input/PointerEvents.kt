@@ -11,6 +11,7 @@ import kotlin.math.roundToInt
 import java.awt.Point as AwtPoint
 
 internal const val NO_CLICKS = 0
+internal const val SINGLE_CLICK = 1
 private const val IS_POPUP_TRIGGER = false
 private const val WHEEL_SCROLL_AMOUNT = 1
 

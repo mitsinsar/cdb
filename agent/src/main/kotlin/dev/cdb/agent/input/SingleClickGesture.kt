@@ -3,7 +3,6 @@ package dev.cdb.agent.input
 import java.awt.event.InputEvent
 import java.awt.event.MouseEvent
 
-private const val SINGLE_CLICK = 1
 internal const val NO_DELAY_MS = 0L
 
 internal data class Click(
