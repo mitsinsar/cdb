@@ -12,7 +12,7 @@ internal const val WAIT_ANSWER_MARGIN_MS = 15_000L
 
 // Each input step sends its keys or wheel event on the UI thread, then waits at most LONGEST_STEP_SETTLE_MS for the app
 // to settle. Sending one step's events takes milliseconds; this margin covers a busy UI thread.
-private const val INPUT_STEP_SENDING_MS = 100L
+internal const val INPUT_STEP_SENDING_MS = 100L
 private const val CLEARING_STEPS = 2
 private const val TARGET_CLICK_STEPS = 1
 private const val NO_STEPS = 0
@@ -37,7 +37,7 @@ private fun cappedSum(
     return millis + extraMillis
 }
 
-internal fun inputReadTimeout(stepCount: Int): Long =
+private fun inputReadTimeout(stepCount: Int): Long =
     REQUEST_TIMEOUT_MS + stepCount * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
 
 private fun typingStepCount(type: Command.Type): Int {

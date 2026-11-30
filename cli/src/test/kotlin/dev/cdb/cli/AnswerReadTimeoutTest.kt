@@ -2,6 +2,7 @@ package dev.cdb.cli
 
 import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -22,7 +23,7 @@ class AnswerReadTimeoutTest {
     fun `waits for every input step of a scroll`() {
         val scroll = Command.Scroll(rows, window = null, ScrollDirection.DOWN, steps = 7)
 
-        assertEquals(inputReadTimeout(7), readTimeoutOf(scroll))
+        assertEquals(REQUEST_TIMEOUT_MS + 7 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS), readTimeoutOf(scroll))
     }
 
     @Test
