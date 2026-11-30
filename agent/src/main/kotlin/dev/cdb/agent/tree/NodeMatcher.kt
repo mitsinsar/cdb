@@ -1,7 +1,6 @@
 package dev.cdb.agent.tree
 
 import dev.cdb.protocol.request.TapTarget
-import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 
@@ -25,8 +24,8 @@ private fun matchesAmong(
 ): List<UiNode> =
     when (target) {
         is TapTarget.ByText -> {
-            val hasText = textMatcherOf(target)
-            nodes.filter { node -> hasText(node) && hasRole(node, target.role) }
+            val hasText = textMatcherOf(target.text, target.match)
+            nodes.filter { node -> hasText(node.name) && hasRole(node, target.role) }
         }
 
         is TapTarget.ByTag -> {
@@ -46,15 +45,3 @@ private fun hasRole(
     node: UiNode,
     role: String?,
 ): Boolean = role == null || node.role.equals(role, ignoreCase = true)
-
-private fun textMatcherOf(target: TapTarget.ByText): (UiNode) -> Boolean =
-    when (target.match) {
-        TextMatch.EXACT -> { node -> node.name == target.text }
-        TextMatch.CONTAINS -> { node -> node.name?.contains(target.text) == true }
-        TextMatch.REGEX -> regexMatcherOf(target.text)
-    }
-
-private fun regexMatcherOf(text: String): (UiNode) -> Boolean {
-    val pattern = Regex(text)
-    return { node -> node.name?.let { name -> containsPattern(name, pattern) } == true }
-}

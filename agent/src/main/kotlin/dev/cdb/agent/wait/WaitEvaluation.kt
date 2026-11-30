@@ -28,7 +28,6 @@ internal sealed interface WaitEvaluation {
 }
 
 internal const val WAIT_NEEDS_ELEMENT_MESSAGE = "Waiting for an element needs a text or tag selector"
-internal const val WAIT_HOLDS_UNSUPPORTED_MESSAGE = "This agent does not check values or states yet"
 internal const val WAIT_IDLE_MESSAGE = "Idle is judged from the app's recomposers, not from the tree"
 
 internal fun evaluate(
@@ -40,7 +39,7 @@ internal fun evaluate(
         is WaitCondition.Appears -> evaluateAppears(condition.target, snapshot)
         is WaitCondition.Gone -> evaluateGone(condition.target, snapshot)
         is WaitCondition.Changes -> evaluateChanges(condition.target, snapshot, baseline)
-        is WaitCondition.Holds -> WaitEvaluation.Error(AgentError.BadRequest(WAIT_HOLDS_UNSUPPORTED_MESSAGE))
+        is WaitCondition.Holds -> evaluateHolds(condition.target, condition.check, snapshot)
         WaitCondition.Idle -> WaitEvaluation.Error(AgentError.Internal(WAIT_IDLE_MESSAGE))
     }
 

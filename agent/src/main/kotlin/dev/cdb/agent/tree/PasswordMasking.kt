@@ -11,3 +11,5 @@ internal fun maskPasswords(node: UiNode): UiNode =
         value = if (node.role == passwordRole) MASKED_VALUE else node.value,
         children = node.children.map(::maskPasswords),
     )
+
+internal fun maskedLeaf(node: UiNode): UiNode = maskPasswords(node).copy(children = emptyList())

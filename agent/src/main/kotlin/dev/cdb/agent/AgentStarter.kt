@@ -1,5 +1,6 @@
 package dev.cdb.agent
 
+import dev.cdb.agent.check.AssertCommand
 import dev.cdb.agent.check.FindCommand
 import dev.cdb.agent.discovery.PortFileWriter
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
@@ -55,6 +56,7 @@ import dev.cdb.agent.wait.WaitSources
 import dev.cdb.agent.wait.WaitWindowReader
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.COMMAND_ASSERT
 import dev.cdb.protocol.request.COMMAND_DUMP
 import dev.cdb.protocol.request.COMMAND_FIND
 import dev.cdb.protocol.request.COMMAND_INFO
@@ -110,6 +112,8 @@ internal object AgentStarter {
                 gate.guard(emptyTreeBeforeUiStart) { DumpCommand(edtTreeReader.value) },
             COMMAND_FIND to
                 gate.guard(noWindowBeforeUiStart) { FindCommand(edtTreeReader.value) },
+            COMMAND_ASSERT to
+                gate.guard(noWindowBeforeUiStart) { AssertCommand(edtTreeReader.value) },
         )
 
     private fun windowCommandHandlers(

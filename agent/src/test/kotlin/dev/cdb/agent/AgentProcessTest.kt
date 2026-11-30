@@ -1,6 +1,7 @@
 package dev.cdb.agent
 
 import dev.cdb.agent.server.MAX_REQUEST_BYTES
+import dev.cdb.protocol.request.COMMAND_ASSERT
 import dev.cdb.protocol.request.COMMAND_DOUBLE_TAP
 import dev.cdb.protocol.request.COMMAND_DRAG
 import dev.cdb.protocol.request.COMMAND_DUMP
@@ -16,6 +17,7 @@ import dev.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
+import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 import dev.cdb.protocol.response.AgentError
@@ -45,6 +47,7 @@ class AgentProcessTest {
                     COMMAND_INFO,
                     COMMAND_DUMP,
                     COMMAND_FIND,
+                    COMMAND_ASSERT,
                     COMMAND_TAP,
                     COMMAND_SCREENSHOT,
                     COMMAND_WAIT,
@@ -59,7 +62,7 @@ class AgentProcessTest {
                     COMMAND_DRAG,
                 ),
             isUiStarted = false,
-            features = listOf(FEATURE_SELECTOR_ROLE, FEATURE_SELECTOR_REGEX),
+            features = listOf(FEATURE_SELECTOR_ROLE, FEATURE_SELECTOR_REGEX, FEATURE_ELEMENT_CHECKS),
         )
 
     @Test

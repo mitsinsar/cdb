@@ -10,10 +10,9 @@ import dev.cdb.agent.tree.NodeChoice
 import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.chooseNode
 import dev.cdb.agent.tree.closestIn
-import dev.cdb.agent.tree.closestWindowTitles
 import dev.cdb.agent.tree.findMatches
 import dev.cdb.agent.tree.indexOf
-import dev.cdb.agent.tree.maskPasswords
+import dev.cdb.agent.tree.maskedLeaf
 import dev.cdb.agent.tree.outOfRangeError
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
@@ -46,8 +45,7 @@ internal class FindCommand(
             }
 
             is WindowRead.NoWindowMatches -> {
-                val closestTitles = closestWindowTitles(windowRead.showingTitles, find.window)
-                Outcome.Failure(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
+                missingWindow(windowRead, find.window)
             }
         }
 
@@ -65,7 +63,7 @@ internal class FindCommand(
     }
 
     private fun found(nodes: List<UiNode>): Outcome =
-        Outcome.Success(CommandResult.Matches(nodes.map { node -> maskPasswords(node).copy(children = emptyList()) }))
+        Outcome.Success(CommandResult.Matches(nodes.map { node -> maskedLeaf(node) }))
 
     private fun missing(
         windowRead: WindowRead.Windows,
