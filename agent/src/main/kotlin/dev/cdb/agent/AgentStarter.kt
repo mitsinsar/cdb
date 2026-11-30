@@ -224,5 +224,6 @@ internal object AgentStarter {
             protocolVersion = ProtocolVersion.CURRENT,
             startedAt = Instant.now().toString(),
             launchId = config.launchId,
+            isAttached = config.isAttached,
         )
 }

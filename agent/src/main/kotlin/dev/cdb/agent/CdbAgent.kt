@@ -5,5 +5,5 @@ object CdbAgent {
     fun premain(ignored: String?) = AgentStarter.start(AgentConfig::fromSystemProperties)
 
     @JvmStatic
-    fun agentmain(ignored: String?) = AgentStarter.start(AgentConfig::fromSystemProperties)
+    fun agentmain(arguments: String?) = AgentStarter.start { AgentConfig.fromAgentArguments(arguments) }
 }

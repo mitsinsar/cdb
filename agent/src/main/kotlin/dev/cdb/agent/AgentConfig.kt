@@ -1,5 +1,8 @@
 package dev.cdb.agent
 
+import dev.cdb.protocol.DecodeResult
+import dev.cdb.protocol.discovery.AgentArguments
+import dev.cdb.protocol.discovery.AgentArgumentsCodec
 import dev.cdb.protocol.discovery.AgentProperties
 import dev.cdb.protocol.discovery.PortFileLocation
 import dev.cdb.protocol.discovery.appNameOf
@@ -13,15 +16,35 @@ internal data class AgentConfig(
     val appName: String,
     val agentVersion: String,
     val launchId: String?,
+    val isAttached: Boolean,
 ) {
     companion object {
         fun fromSystemProperties(): AgentConfig =
             AgentConfig(
                 cdbHome = readCdbHome(),
                 appName = readAppName(),
-                agentVersion = CdbAgent::class.java.`package`?.implementationVersion ?: FALLBACK_AGENT_VERSION,
+                agentVersion = readAgentVersion(),
                 launchId = System.getProperty(AgentProperties.LAUNCH_ID),
+                isAttached = false,
             )
+
+        fun fromAgentArguments(arguments: String?): AgentConfig {
+            val decoded = AgentArgumentsCodec.decode(arguments)
+            require(decoded is DecodeResult.Decoded) {
+                "unreadable agent arguments: ${(decoded as DecodeResult.Rejected).reason}"
+            }
+            return configFromArguments(decoded.value, System::getProperty, systemDefaults())
+        }
+
+        private fun systemDefaults(): ConfigDefaults =
+            ConfigDefaults(
+                cdbHome = PortFileLocation.defaultHome(),
+                javaCommand = System.getProperty(JAVA_COMMAND_PROPERTY),
+                agentVersion = readAgentVersion(),
+            )
+
+        private fun readAgentVersion(): String =
+            CdbAgent::class.java.`package`?.implementationVersion ?: FALLBACK_AGENT_VERSION
 
         private fun readAppName(): String =
             System.getProperty(AgentProperties.NAME) ?: appNameOf(System.getProperty(JAVA_COMMAND_PROPERTY))
@@ -32,4 +55,26 @@ internal data class AgentConfig(
             return PortFileLocation.defaultHome()
         }
     }
+}
+
+internal data class ConfigDefaults(
+    val cdbHome: Path,
+    val javaCommand: String?,
+    val agentVersion: String,
+)
+
+internal fun configFromArguments(
+    arguments: AgentArguments,
+    properties: (String) -> String?,
+    defaults: ConfigDefaults,
+): AgentConfig {
+    val home = arguments.cdbHome ?: properties(AgentProperties.HOME)
+    val name = arguments.name ?: properties(AgentProperties.NAME)
+    return AgentConfig(
+        cdbHome = home?.let(Path::of) ?: defaults.cdbHome,
+        appName = name ?: appNameOf(defaults.javaCommand),
+        agentVersion = defaults.agentVersion,
+        launchId = properties(AgentProperties.LAUNCH_ID),
+        isAttached = true,
+    )
 }

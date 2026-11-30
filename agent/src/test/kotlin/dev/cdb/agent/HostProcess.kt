@@ -1,6 +1,7 @@
 package dev.cdb.agent
 
 import dev.cdb.protocol.DecodeResult
+import dev.cdb.protocol.discovery.AgentProperties
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileCodec
 import dev.cdb.protocol.discovery.PortFileLocation
@@ -15,6 +16,8 @@ class HostProcess private constructor(
     private val cdbHome: Path,
     private val stderrFile: Path,
 ) : AutoCloseable {
+    val pid: Long get() = process.pid()
+
     val portFilePath: Path get() = PortFileLocation.pathFor(cdbHome, process.pid())
 
     fun awaitPortFile(): PortFile {
@@ -54,11 +57,28 @@ class HostProcess private constructor(
             return HostProcess(process, cdbHome, stderrFile)
         }
 
+        fun startWithoutAgent(
+            cdbHome: Path,
+            stderrFile: Path,
+        ): HostProcess {
+            val process =
+                ProcessBuilder(hostWords())
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(stderrFile.toFile())
+                    .start()
+            return HostProcess(process, cdbHome, stderrFile)
+        }
+
         private fun hostCommand(cdbHome: Path): List<String> =
             listOf(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-javaagent:${System.getProperty("cdb.agentJar")}",
-                "-Dcdb.home=$cdbHome",
+                "-D${AgentProperties.HOME}=$cdbHome",
+            ) + hostWords().drop(1)
+
+        private fun hostWords(): List<String> =
+            listOf(
+                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Djava.awt.headless=true",
                 "-cp",
                 System.getProperty("cdb.hostClasses"),
