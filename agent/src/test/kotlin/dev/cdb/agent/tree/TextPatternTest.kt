@@ -1,6 +1,8 @@
 package dev.cdb.agent.tree
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -13,32 +15,33 @@ private const val DEEP_NAME_LENGTH = 50_000
 class TextPatternTest {
     @Test
     fun `finds the pattern inside the name`() {
-        assertTrue(containsPattern("My Row 3", Regex("Row \\d")))
+        assertTrue(PatternSearch(Regex("Row \\d")).isFoundIn("My Row 3"))
     }
 
     @Test
     fun `does not find a pattern that is absent`() {
-        assertFalse(containsPattern("My Row", Regex("Row \\d")))
+        assertFalse(PatternSearch(Regex("Row \\d")).isFoundIn("My Row"))
     }
 
     @Test
-    fun `gives up on a pathological pattern`() {
+    fun `refuses a pathological pattern naming it`() {
         val name = "a".repeat(PATHOLOGICAL_LENGTH) + "!"
+        val search = PatternSearch(Regex("(.*a){8}b"))
 
-        val isFound =
+        val refusal =
             assertTimeoutPreemptively(
                 Duration.ofSeconds(1),
-                ThrowingSupplier { containsPattern(name, Regex("(a+)+$")) },
+                ThrowingSupplier { assertThrows(PatternTooExpensiveException::class.java) { search.isFoundIn(name) } },
             )
 
-        assertFalse(isFound)
+        assertEquals("(.*a){8}b", refusal.pattern)
     }
 
     @Test
-    fun `gives up when matching overflows the stack`() {
+    fun `does not match a name when matching overflows the stack`() {
         val name = "ab".repeat(DEEP_NAME_LENGTH)
 
-        val isFound = containsPattern(name, Regex("(?:a|b)*$"))
+        val isFound = PatternSearch(Regex("(?:a|b)*$")).isFoundIn(name)
 
         assertFalse(isFound)
     }

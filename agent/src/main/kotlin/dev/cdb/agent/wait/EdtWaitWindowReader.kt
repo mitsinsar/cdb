@@ -1,9 +1,9 @@
 package dev.cdb.agent.wait
 
+import dev.cdb.agent.agentErrorOf
 import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.EdtRun
 import dev.cdb.agent.edt.EdtRunner
-import dev.cdb.agent.internalErrorOf
 import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.tree.indexShowingWindows
 import dev.cdb.agent.tree.titleOf
@@ -23,7 +23,7 @@ internal class EdtWaitWindowReader(
         when (val outcome = edtRunner.run { run -> readOnEdt(WindowCheckStep(selector, policy, run)) }) {
             is EdtOutcome.Done -> outcome.value
             EdtOutcome.TimedOut -> WindowCheck.Failed(AgentError.Timeout(edtRunner.timeoutMessage))
-            is EdtOutcome.Failed -> WindowCheck.Failed(internalErrorOf(outcome.error))
+            is EdtOutcome.Failed -> WindowCheck.Failed(agentErrorOf(outcome.error))
         }
 
     private fun readOnEdt(step: WindowCheckStep): WindowCheck {

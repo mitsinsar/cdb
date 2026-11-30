@@ -3,7 +3,11 @@ package dev.cdb.agent.tree
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
+
+private const val COSTLY_NAME_LENGTH = 12
+private const val MANY_NAMES = 1_000
 
 class NodeMatcherTest {
     private val windows =
@@ -103,6 +107,24 @@ class NodeMatcherTest {
         val nameless = listOf(windowOf(namedNode(null)))
 
         val matches = findMatches(nameless, TapTarget.ByText(".*", TextMatch.REGEX, index = null))
+
+        assertEquals(emptyList<String>(), matches.map { node -> node.name })
+    }
+
+    @Test
+    fun `refuses a regex whose reads across many names exceed one budget for the lookup`() {
+        val name = "a".repeat(COSTLY_NAME_LENGTH) + "!"
+        val crowded = listOf(windowOf(*Array(MANY_NAMES) { namedNode(name) }))
+        val costly = TapTarget.ByText("(.*a){8}b", TextMatch.REGEX, index = null)
+
+        assertThrows(PatternTooExpensiveException::class.java) { findMatches(crowded, costly) }
+    }
+
+    @Test
+    fun `matches one name a costly regex reads within the budget`() {
+        val single = listOf(windowOf(namedNode("a".repeat(COSTLY_NAME_LENGTH) + "!")))
+
+        val matches = findMatches(single, TapTarget.ByText("(.*a){8}b", TextMatch.REGEX, index = null))
 
         assertEquals(emptyList<String>(), matches.map { node -> node.name })
     }

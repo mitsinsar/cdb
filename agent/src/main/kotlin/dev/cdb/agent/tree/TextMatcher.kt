@@ -13,6 +13,6 @@ internal fun textMatcherOf(
     }
 
 private fun regexMatcherOf(text: String): (String?) -> Boolean {
-    val pattern = Regex(text)
-    return { subject -> subject?.let { present -> containsPattern(present, pattern) } == true }
+    val search = PatternSearch(Regex(text))
+    return { subject -> subject?.let(search::isFoundIn) == true }
 }

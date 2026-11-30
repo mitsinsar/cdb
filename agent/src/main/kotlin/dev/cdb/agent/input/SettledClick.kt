@@ -1,7 +1,7 @@
 package dev.cdb.agent.input
 
+import dev.cdb.agent.agentErrorOf
 import dev.cdb.agent.edt.EdtOutcome
-import dev.cdb.agent.internalErrorOf
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 
@@ -23,6 +23,6 @@ internal class SettledClick(
         when (val outcome = edtTargetPointer.point(request)) {
             is EdtOutcome.Done -> outcome.value
             EdtOutcome.TimedOut -> TargetPoint.Abandoned
-            is EdtOutcome.Failed -> TargetPoint.Refused(internalErrorOf(outcome.error))
+            is EdtOutcome.Failed -> TargetPoint.Refused(agentErrorOf(outcome.error))
         }
 }

@@ -1,5 +1,7 @@
 package dev.cdb.agent.server
 
+import dev.cdb.agent.tree.PatternTooExpensiveException
+import dev.cdb.agent.tree.patternTooExpensiveMessage
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.Command
@@ -91,6 +93,17 @@ class RequestDispatcherTest {
 
         assertEquals(Response(4, Outcome.Failure(AgentError.Internal("java.lang.IllegalStateException: boom"))), failed)
         assertEquals(Response(5, infoResult), next)
+    }
+
+    @Test
+    fun `answers bad_request when a handler's regex is too expensive`() {
+        val costly = CommandHandler { _, _ -> throw PatternTooExpensiveException("(.*a){8}b") }
+        val costlyDispatcher = RequestDispatcher(token, mapOf(COMMAND_INFO to costly))
+
+        val response = costlyDispatcher.dispatch(infoLine(id = 6), connectedClient)
+
+        val refusal = AgentError.BadRequest(patternTooExpensiveMessage("(.*a){8}b"))
+        assertEquals(Response(6, Outcome.Failure(refusal)), response)
     }
 
     private fun throwingThenAnswering(): CommandHandler {
