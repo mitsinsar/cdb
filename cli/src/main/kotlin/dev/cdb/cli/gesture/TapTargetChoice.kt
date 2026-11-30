@@ -1,6 +1,5 @@
 package dev.cdb.cli.gesture
 
-import dev.cdb.cli.TapText
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.INDEX_FLAG
@@ -31,12 +30,12 @@ internal fun chooseTapTarget(
     names: TapTargetNames,
 ): TapTargetChoice {
     val targets = listOfNotNull(selector.textTarget(), selector.tagTarget(), point)
-    val target = targets.singleOrNull() ?: return TapTargetChoice.Invalid(TapText.needsOneTarget(names))
+    val target = targets.singleOrNull() ?: return TapTargetChoice.Invalid(TapTargetText.needsOneTarget(names))
     if (selector.isSubstringMatch && target !is TapTarget.ByText) {
         return TapTargetChoice.Invalid(SelectorText.containsNeedsText(names.selector))
     }
     if (selector.index != null && target is TapTarget.At) {
-        return TapTargetChoice.Invalid(TapText.indexNeedsAnElement(names))
+        return TapTargetChoice.Invalid(TapTargetText.indexNeedsAnElement(names))
     }
     return TapTargetChoice.Chosen(target)
 }

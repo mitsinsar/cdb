@@ -5,7 +5,6 @@ import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.TapText
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
@@ -199,7 +198,7 @@ class TapCommandTest {
         val result = run(listOf("tap", "--at", "1,2", "--index", "0")) { answered(CommandResult.Tapped(null)) }
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(TapText.indexNeedsAnElement(TAP_FLAGS)), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(TapTargetText.indexNeedsAnElement(TAP_FLAGS)), "Stderr: ${result.stderr}")
     }
 
     private fun run(
