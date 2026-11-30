@@ -2,8 +2,8 @@ package dev.cdb.mcp.tools.cdb
 
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MAX_STEPS
-
-private const val SHORTEST_DRAG_MS = 0L
+import dev.cdb.protocol.request.DRAG_MIN_DURATION_MS
+import dev.cdb.protocol.request.DRAG_MIN_STEPS
 
 private val dragSchema =
     ToolSchema(
@@ -15,8 +15,8 @@ private val dragSchema =
                 stringProperty(ParameterName.TO_TAG),
                 integerProperty(ParameterName.TO_INDEX, FIRST_INDEX.toLong()),
                 pointProperty(ParameterName.TO_AT),
-                stepsProperty(ParameterName.STEPS, DRAG_MAX_STEPS),
-                integerProperty(ParameterName.DURATION_MS, SHORTEST_DRAG_MS..DRAG_MAX_DURATION_MS),
+                stepsProperty(ParameterName.STEPS, DRAG_MIN_STEPS..DRAG_MAX_STEPS),
+                integerProperty(ParameterName.DURATION_MS, DRAG_MIN_DURATION_MS..DRAG_MAX_DURATION_MS),
             ),
     )
 
@@ -31,8 +31,8 @@ private fun readDragRequest(arguments: ToolArguments): ArgumentRead<DragRequest>
             toTag = arguments.string(ParameterName.TO_TAG),
             toIndex = arguments.int(ParameterName.TO_INDEX, FIRST_INDEX),
             toAt = arguments.point(ParameterName.TO_AT),
-            steps = arguments.steps(ParameterName.STEPS, DRAG_MAX_STEPS),
-            durationMs = arguments.longWithin(ParameterName.DURATION_MS, SHORTEST_DRAG_MS..DRAG_MAX_DURATION_MS),
+            steps = arguments.steps(ParameterName.STEPS, DRAG_MIN_STEPS..DRAG_MAX_STEPS),
+            durationMs = arguments.longWithin(ParameterName.DURATION_MS, DRAG_MIN_DURATION_MS..DRAG_MAX_DURATION_MS),
         )
     return arguments.requestOf(request)
 }

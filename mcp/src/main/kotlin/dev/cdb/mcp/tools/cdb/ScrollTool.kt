@@ -2,7 +2,9 @@ package dev.cdb.mcp.tools.cdb
 
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.request.SCROLL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_MIN_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
 import dev.cdb.protocol.request.ScrollDirection
 
 private val directionNames = ScrollDirection.entries.map(ScrollDirection::wireName)
@@ -18,11 +20,11 @@ private val scrollSchema =
             booleanProperty(ParameterName.IN_CONTAINS),
             stringProperty(ParameterName.IN_TAG),
             integerProperty(ParameterName.IN_INDEX, FIRST_INDEX.toLong()),
-            stepsProperty(ParameterName.STEPS, SCROLL_MAX_STEPS),
+            stepsProperty(ParameterName.STEPS, SCROLL_MIN_STEPS..SCROLL_MAX_STEPS),
             stringProperty(ParameterName.UNTIL),
             stringProperty(ParameterName.UNTIL_TAG),
             containsProperty,
-            stepsProperty(ParameterName.MAX_STEPS, SCROLL_UNTIL_MAX_STEPS),
+            stepsProperty(ParameterName.MAX_STEPS, SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS),
             durationProperty(ParameterName.TIMEOUT_MS),
         ),
     )
@@ -40,11 +42,11 @@ private fun readScrollRequest(arguments: ToolArguments): ArgumentRead<ScrollRequ
             inContains = arguments.flag(ParameterName.IN_CONTAINS),
             inTag = arguments.string(ParameterName.IN_TAG),
             inIndex = arguments.int(ParameterName.IN_INDEX, FIRST_INDEX),
-            steps = arguments.steps(ParameterName.STEPS, SCROLL_MAX_STEPS),
+            steps = arguments.steps(ParameterName.STEPS, SCROLL_MIN_STEPS..SCROLL_MAX_STEPS),
             until = arguments.string(ParameterName.UNTIL),
             untilTag = arguments.string(ParameterName.UNTIL_TAG),
             contains = arguments.contains(),
-            maxSteps = arguments.steps(ParameterName.MAX_STEPS, SCROLL_UNTIL_MAX_STEPS),
+            maxSteps = arguments.steps(ParameterName.MAX_STEPS, SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS),
             timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
         )
     return arguments.requestOf(request)

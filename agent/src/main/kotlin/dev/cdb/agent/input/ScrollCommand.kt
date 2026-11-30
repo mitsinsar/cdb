@@ -5,11 +5,10 @@ import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_MIN_STEPS
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
-
-private const val SCROLL_MIN_STEPS = 1
 
 internal class ScrollCommand(
     private val edtTargetPointer: EdtTargetPointer,

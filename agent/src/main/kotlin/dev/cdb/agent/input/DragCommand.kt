@@ -7,12 +7,11 @@ import dev.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MAX_STEPS
+import dev.cdb.protocol.request.DRAG_MIN_DURATION_MS
+import dev.cdb.protocol.request.DRAG_MIN_STEPS
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
-
-private const val DRAG_MIN_STEPS = 1
-private const val DRAG_MIN_DURATION_MS = 0L
 
 internal const val DRAG_CANCELLED_MESSAGE =
     "The client disconnected before the drag ended; the button was released early"

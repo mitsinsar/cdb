@@ -1,16 +1,14 @@
 package dev.cdb.mcp.tools.cdb
 
-private const val FEWEST_STEPS = 1L
-
 internal fun stepsProperty(
     name: String,
-    mostSteps: Int,
-): SchemaProperty = integerProperty(name, FEWEST_STEPS..mostSteps.toLong())
+    range: IntRange,
+): SchemaProperty = integerProperty(name, range.toLongRange())
 
 internal fun ToolArguments.steps(
     name: String,
-    mostSteps: Int,
-): Int? = longWithin(name, FEWEST_STEPS..mostSteps.toLong())?.toInt()
+    range: IntRange,
+): Int? = longWithin(name, range.toLongRange())?.toInt()
 
 internal fun ToolArguments.longWithin(
     name: String,
@@ -19,3 +17,5 @@ internal fun ToolArguments.longWithin(
     read(name, ArgumentText.integerWithin(range)) { value ->
         asWholeNumber(value)?.takeIf { number -> number in range }
     }
+
+private fun IntRange.toLongRange(): LongRange = first.toLong()..last.toLong()

@@ -24,9 +24,11 @@ import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
 import dev.cdb.protocol.request.SCROLL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_MIN_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
 import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
 import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
@@ -48,8 +50,8 @@ internal class ScrollCommand(
     private val containerOptions by InputTargetOptions(IN_FLAGS)
     private val steps by stepsOption(
         SCROLL_FLAGS.steps,
-        ScrollText.stepsHelp(FEWEST_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
-        SCROLL_MAX_STEPS,
+        ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
+        SCROLL_MIN_STEPS..SCROLL_MAX_STEPS,
     )
     private val untilText by option(SCROLL_FLAGS.until.text, help = ScrollText.UNTIL_OPTION_HELP)
     private val isUntilSubstringMatch by option(
@@ -59,8 +61,8 @@ internal class ScrollCommand(
     private val untilTag by option(SCROLL_FLAGS.until.tag, help = ScrollText.UNTIL_TAG_OPTION_HELP)
     private val maxSteps by stepsOption(
         SCROLL_FLAGS.maxSteps,
-        ScrollText.maxStepsHelp(FEWEST_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
-        SCROLL_UNTIL_MAX_STEPS,
+        ScrollText.maxStepsHelp(SCROLL_UNTIL_MIN_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
+        SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS,
     )
     private val timeoutMs by optionalDurationOption(
         SCROLL_FLAGS.timeout,

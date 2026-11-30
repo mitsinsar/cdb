@@ -21,6 +21,7 @@ import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MAX_STEPS
+import dev.cdb.protocol.request.DRAG_MIN_STEPS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
@@ -44,8 +45,8 @@ internal class DragCommand(
     private val toPoint by tapPointOption(DRAG_END_FLAGS.at, GestureText.atHelp(DRAG_TO_VERB))
     private val steps by stepsOption(
         "--steps",
-        DragText.stepsHelp(FEWEST_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
-        DRAG_MAX_STEPS,
+        DragText.stepsHelp(DRAG_MIN_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
+        DRAG_MIN_STEPS..DRAG_MAX_STEPS,
     ).default(DRAG_DEFAULT_STEPS)
     private val durationMs by durationOption(
         "--duration",

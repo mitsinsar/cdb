@@ -5,7 +5,6 @@ import dev.cdb.cli.GestureText
 import dev.cdb.cli.ScrollText
 import dev.cdb.cli.gesture.DRAG_NAME
 import dev.cdb.cli.gesture.DRAG_TO_VERB
-import dev.cdb.cli.gesture.FEWEST_STEPS
 import dev.cdb.cli.gesture.LONG_PRESS_NAME
 import dev.cdb.cli.gesture.PointerGestureKind
 import dev.cdb.cli.selector.SelectorText
@@ -14,14 +13,17 @@ import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MAX_STEPS
+import dev.cdb.protocol.request.DRAG_MIN_STEPS
 import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
 import dev.cdb.protocol.request.LONG_PRESS_MAX_MS
 import dev.cdb.protocol.request.LONG_PRESS_MIN_MS
 import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
 import dev.cdb.protocol.request.SCROLL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_MIN_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
 import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
 
 internal fun pointerGestureParameters(kind: PointerGestureKind): Map<String, String> = targetParameters(kind.name)
 
@@ -52,12 +54,12 @@ internal fun scrollParameters(): Map<String, String> =
             ParameterName.IN_CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.IN_TAG to ScrollText.IN_TAG_OPTION_HELP,
             ParameterName.IN_INDEX to ScrollText.IN_INDEX_OPTION_HELP,
-            ParameterName.STEPS to ScrollText.stepsHelp(FEWEST_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
+            ParameterName.STEPS to ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
             ParameterName.UNTIL to ScrollText.UNTIL_OPTION_HELP,
             ParameterName.UNTIL_TAG to ScrollText.UNTIL_TAG_OPTION_HELP,
             ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.MAX_STEPS to
-                ScrollText.maxStepsHelp(FEWEST_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
+                ScrollText.maxStepsHelp(SCROLL_UNTIL_MIN_STEPS, SCROLL_UNTIL_MAX_STEPS, SCROLL_UNTIL_DEFAULT_MAX_STEPS),
             ParameterName.TIMEOUT_MS to
                 ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, McpToolText.MILLISECONDS),
         )
@@ -70,7 +72,7 @@ internal fun dragParameters(): Map<String, String> =
             ParameterName.TO_TAG to DragText.TO_TAG_OPTION_HELP,
             ParameterName.TO_INDEX to DragText.TO_INDEX_OPTION_HELP,
             ParameterName.TO_AT to McpToolText.pointHelp(GestureText.atMeaning(DRAG_TO_VERB)),
-            ParameterName.STEPS to DragText.stepsHelp(FEWEST_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
+            ParameterName.STEPS to DragText.stepsHelp(DRAG_MIN_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
             ParameterName.DURATION_MS to
                 DragText.durationHelp(DRAG_DEFAULT_DURATION_MS, DRAG_MAX_DURATION_MS, McpToolText.MILLISECONDS),
         )

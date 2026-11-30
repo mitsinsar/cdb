@@ -1,6 +1,7 @@
 package dev.cdb.agent.input
 
 import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 

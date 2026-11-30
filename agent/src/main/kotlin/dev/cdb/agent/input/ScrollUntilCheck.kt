@@ -3,9 +3,8 @@ package dev.cdb.agent.input
 import dev.cdb.agent.tree.indexOf
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+import dev.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
 import dev.cdb.protocol.request.TapTarget
-
-internal const val SCROLL_UNTIL_MIN_STEPS = 1
 
 internal sealed interface ScrollUntilCheck {
     data object Accepted : ScrollUntilCheck
