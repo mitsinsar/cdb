@@ -6,6 +6,9 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.UiNode
 
+const val COUNTER_TIMEOUT_MS = 10_000L
+const val DROPPED_TIMEOUT_MS = 10_000L
+
 fun dumpNodes(app: SampleAppProcess): List<UiNode> {
     val outcome = (app.client.send(Command.Dump(window = null)) as? ClientResult.Answered)?.outcome
     val tree = (outcome as? Response.Outcome.Success)?.result as? CommandResult.TreeResult

@@ -19,7 +19,6 @@ private const val INCREMENT_BUTTON_NAME = "Increment"
 private const val HOLD_MS = 1_000L
 private const val TOO_SHORT_HOLD_MS = 100L
 private const val DISCONNECTED_HOLD_MS = 5_000L
-private const val COUNTER_TIMEOUT_MS = 10_000L
 private const val TOO_SHORT_HOLD_MESSAGE = "Hold for 100 ms is outside 600..30000 ms"
 
 class LongPressTest {

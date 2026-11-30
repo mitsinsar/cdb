@@ -22,8 +22,6 @@ private const val DRAG_DURATION_MS = 300L
 private const val DISCONNECTED_DRAG_DURATION_MS = 5_000L
 private const val OUTSIDE_COORDINATE = 5_000.0
 private const val OUTSIDE_WINDOW_MESSAGE_PART = "is outside the window"
-private const val DROPPED_TIMEOUT_MS = 10_000L
-private const val COUNTER_TIMEOUT_MS = 10_000L
 
 class DragTest {
     private val card = TapTarget.ByTag(CARD_TAG, index = null)

@@ -11,8 +11,6 @@ private const val MISSPELLED_TEXT = "Right-clik me"
 private const val CHECK_FAILED_EXIT_CODE = 1
 private const val LATER_ROW_TEXT = "Row 40"
 private const val MISSING_ROW_TEXT = "Row 99"
-private const val COUNTER_TIMEOUT_MS = 10_000L
-private const val DROPPED_TIMEOUT_MS = 10_000L
 
 class CliGestureTest {
     @ParameterizedTest

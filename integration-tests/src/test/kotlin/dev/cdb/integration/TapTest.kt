@@ -21,7 +21,6 @@ private const val BUTTON_TAG = "increment"
 private const val MISSPELLED_BUTTON_NAME = "Incremnt"
 private const val COUNT_BEFORE_TAP = "Count: 0"
 private const val COUNT_AFTER_TAP = "Count: 1"
-private const val COUNTER_TIMEOUT_MS = 10_000L
 
 class TapTest {
     @ParameterizedTest
