@@ -37,6 +37,13 @@ class ScrollUntilRequestCheckTest {
     }
 
     @Test
+    fun `refuses zero steps`() {
+        val check = checkScrollUntil(validRequest.copy(maxSteps = 0))
+
+        assertEquals(ScrollUntilCheck.Refused("Scrolling up to 0 steps is outside 1..500 steps"), check)
+    }
+
+    @Test
     fun `refuses a timeout that is not positive`() {
         val check = checkScrollUntil(validRequest.copy(timeoutMs = 0))
 
@@ -48,6 +55,13 @@ class ScrollUntilRequestCheckTest {
         val check = checkScrollUntil(validRequest.copy(target = rowTarget.copy(index = 1)))
 
         assertEquals(ScrollUntilCheck.Refused(INDEX_REFUSED_MESSAGE), check)
+    }
+
+    @Test
+    fun `refuses a target given as a point`() {
+        val check = checkScrollUntil(validRequest.copy(target = TapTarget.At(x = 1.0, y = 1.0)))
+
+        assertEquals(ScrollUntilCheck.Refused(POINT_REFUSED_MESSAGE), check)
     }
 
     @Test
