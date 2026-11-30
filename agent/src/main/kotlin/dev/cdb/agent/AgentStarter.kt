@@ -73,10 +73,21 @@ import java.awt.Toolkit
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 
+private const val ALREADY_RUNNING_LINE = "cdb: agent already running in this process; not starting another."
+
 internal object AgentStarter {
+    private val startClaim = StartClaim()
+
     fun start(readConfig: () -> AgentConfig) {
+        if (!startClaim.claim()) {
+            System.err.println(ALREADY_RUNNING_LINE)
+            return
+        }
         runCatching { serve(readConfig()) }
-            .onFailure { error -> System.err.println("cdb: agent not started: $error") }
+            .onFailure { error ->
+                startClaim.release()
+                System.err.println("cdb: agent not started: $error")
+            }
     }
 
     private fun serve(config: AgentConfig) {
