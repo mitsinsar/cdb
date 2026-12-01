@@ -68,7 +68,6 @@ private fun scrollFlagsOf(
 ): ScrollFlags =
     ScrollFlags(
         direction = request.direction,
-        container = null,
         until = until,
         window = windowOf(request.window),
         limits = ScrollLimits(request.steps, request.maxSteps, request.timeoutMs),

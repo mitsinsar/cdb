@@ -52,7 +52,6 @@ internal data class ScrollLimits(
 
 internal data class ScrollFlags(
     val direction: ScrollDirection?,
-    val container: TapTarget?,
     val until: TapTarget?,
     val window: WindowSelector?,
     val limits: ScrollLimits,
@@ -90,7 +89,7 @@ private fun stepsChoice(
     if (flags.limits.maxSteps != null) return ScrollChoice.Invalid(ScrollText.needsUntil(names.maxSteps, names.until))
     if (flags.limits.timeoutMs != null) return ScrollChoice.Invalid(ScrollText.needsUntil(names.timeout, names.until))
     val steps = flags.limits.steps ?: SCROLL_DEFAULT_STEPS
-    return ScrollChoice.Steps(Command.Scroll(flags.container, flags.window, directionOf(flags), steps))
+    return ScrollChoice.Steps(Command.Scroll(container = null, flags.window, directionOf(flags), steps))
 }
 
 private fun scrollUntil(
@@ -99,7 +98,7 @@ private fun scrollUntil(
 ): Command.ScrollUntil =
     Command.ScrollUntil(
         until,
-        flags.container,
+        container = null,
         flags.window,
         directionOf(flags),
         flags.limits.maxSteps ?: SCROLL_UNTIL_DEFAULT_MAX_STEPS,

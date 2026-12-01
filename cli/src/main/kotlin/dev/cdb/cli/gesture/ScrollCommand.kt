@@ -114,7 +114,6 @@ internal class ScrollCommand(
     private fun requestedFlags(): ScrollFlags =
         ScrollFlags(
             direction = direction,
-            container = null,
             until = targetOrUsageError(untilChoice()),
             window = window,
             limits = ScrollLimits(steps, maxSteps, timeoutMs),

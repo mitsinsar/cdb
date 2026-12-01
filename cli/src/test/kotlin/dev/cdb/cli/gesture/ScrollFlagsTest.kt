@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 private val noLimits = ScrollLimits(steps = null, maxSteps = null, timeoutMs = null)
-private val noFlags = ScrollFlags(direction = null, container = null, until = null, window = null, limits = noLimits)
+private val noFlags = ScrollFlags(direction = null, until = null, window = null, limits = noLimits)
 private val laterRow = TapTarget.ByText("Row 40", TextMatch.EXACT, index = null)
 
 class ScrollFlagsTest {
@@ -30,14 +30,12 @@ class ScrollFlagsTest {
 
     @Test
     fun `scrolls until the element shows with the default limits when until is given`() {
-        val rows = TapTarget.ByTag("rows", index = null)
-
-        val choice = chooseScroll(noFlags.copy(container = rows, until = laterRow), SCROLL_FLAGS)
+        val choice = chooseScroll(noFlags.copy(until = laterRow), SCROLL_FLAGS)
 
         val scrollUntil =
             Command.ScrollUntil(
                 laterRow,
-                rows,
+                container = null,
                 window = null,
                 ScrollDirection.DOWN,
                 SCROLL_UNTIL_DEFAULT_MAX_STEPS,
