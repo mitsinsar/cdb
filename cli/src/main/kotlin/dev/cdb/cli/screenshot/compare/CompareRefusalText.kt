@@ -29,6 +29,11 @@ internal object CompareRefusalText {
         "The difference image would be written over the baseline $baseline. " +
             "Give another file with ${ScreenshotFlagNames.DIFF}, such as ${ScreenshotFlagNames.DIFF} diff.png."
 
+    fun diffIsOutput(output: Path): String =
+        "The difference image would be written over the screenshot $output, so the screenshot would be lost. " +
+            "Give another file with ${ScreenshotFlagNames.DIFF} or ${ScreenshotFlagNames.OUTPUT}, " +
+            "such as ${ScreenshotFlagNames.DIFF} diff.png."
+
     fun unreadableBaseline(
         baseline: Path,
         reason: String,

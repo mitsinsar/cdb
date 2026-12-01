@@ -394,6 +394,22 @@ class ScreenshotCommandTest {
     }
 
     @Test
+    fun `refuses a difference image that is the output`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage()).toString()
+        val output = outputFolder.resolve("shot.png").toString()
+
+        val run = runWithTree(listOf("screenshot", "--compare", baseline, "--diff", output, "-o", output))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected =
+            "The difference image would be written over the screenshot $output, so the screenshot would be lost. " +
+                "Give another file with --diff or -o, such as --diff diff.png.\n"
+        assertEquals(expected, run.result.stderr)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
     fun `asks for the tree only for mask tags`() {
         writePortFile(home, notes)
         val baseline = writeBaseline(redImage()).toString()

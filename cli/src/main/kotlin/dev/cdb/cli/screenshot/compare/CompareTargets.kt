@@ -21,7 +21,9 @@ internal fun sameFileProblemOf(
 ): CommandFailure? {
     val baseline = settings.baseline
     if (isSameFile(baseline, output)) return refused(CompareRefusalText.outputIsBaseline(baseline))
-    if (isSameFile(baseline, diffPathOf(settings, output))) return refused(CompareRefusalText.diffIsBaseline(baseline))
+    val diffPath = diffPathOf(settings, output)
+    if (isSameFile(baseline, diffPath)) return refused(CompareRefusalText.diffIsBaseline(baseline))
+    if (isSameFile(output, diffPath)) return refused(CompareRefusalText.diffIsOutput(output))
     return null
 }
 
