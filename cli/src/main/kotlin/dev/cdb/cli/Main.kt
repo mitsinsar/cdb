@@ -39,6 +39,8 @@ import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.locateBundledAgent
 import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.launchrecord.LaunchRecordStore
+import dev.cdb.cli.logcat.LogcatCommand
+import dev.cdb.cli.logcat.LogcatSetup
 import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
 import dev.cdb.cli.mcp.MCP_PARAMETER_NAMES
@@ -49,6 +51,7 @@ import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
+import java.time.ZoneId
 import java.util.UUID
 
 fun main(arguments: Array<String>) {
@@ -75,6 +78,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         clipboardCommand(directory),
         ScreenshotCommand(cliRunner(directory)),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
+        LogcatCommand(directory, logcatSetup(directory)),
         LaunchCommand(
             directory,
             LaunchCommandSetup(
@@ -110,6 +114,16 @@ private fun cliToolsSetup(directory: AppDirectory): CliToolsSetup =
         attachTools = systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
         bundledAgent = launchEnvironment().bundledAgent,
         clock = ::monotonicMillis,
+    )
+
+private fun logcatSetup(directory: AppDirectory): LogcatSetup =
+    LogcatSetup(
+        runner = cliRunner(directory),
+        records = LaunchRecordStore(directory.home, System.err::println),
+        isAlive = ::isProcessAlive,
+        clock = ::monotonicMillis,
+        pause = Thread::sleep,
+        zone = ZoneId.systemDefault(),
     )
 
 private fun askLaunchedInfo(

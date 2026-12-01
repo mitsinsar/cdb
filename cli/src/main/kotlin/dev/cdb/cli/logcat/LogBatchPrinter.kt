@@ -1,0 +1,53 @@
+package dev.cdb.cli.logcat
+
+import dev.cdb.cli.CommandFailure
+import dev.cdb.cli.ExitCode
+import dev.cdb.protocol.json.toJsonText
+import java.time.ZoneId
+
+internal data class LineFormat(
+    val isJson: Boolean,
+    val zone: ZoneId,
+)
+
+internal data class LogcatSinks(
+    val printLines: (String) -> Unit,
+    val printNote: (String) -> Unit,
+)
+
+internal sealed interface PrintOutcome {
+    data object Printed : PrintOutcome
+
+    data class Failed(
+        val failure: CommandFailure,
+    ) : PrintOutcome
+}
+
+internal class LogBatchPrinter(
+    private val filter: LogFilter,
+    private val format: LineFormat,
+    private val sinks: LogcatSinks,
+) {
+    fun print(
+        batch: LogRead.Lines,
+        tail: Int?,
+    ): PrintOutcome {
+        val passed =
+            when (val outcome = filter.filter(batch.lines)) {
+                is FilterOutcome.Passed -> outcome.lines
+                is FilterOutcome.TooExpensive -> return PrintOutcome.Failed(tooExpensive(outcome.pattern))
+            }
+        batch.notes.forEach(sinks.printNote)
+        val shown = lastLines(passed, tail)
+        if (shown.isNotEmpty()) sinks.printLines(shown.joinToString("\n", transform = ::render))
+        return PrintOutcome.Printed
+    }
+
+    private fun render(line: LogLine): String {
+        if (format.isJson) return LogPrinter.json(line).toJsonText()
+        return LogPrinter.text(line, format.zone)
+    }
+}
+
+private fun tooExpensive(pattern: String): CommandFailure =
+    CommandFailure(ExitCode.BAD_USAGE, LogcatText.tooExpensive(pattern))

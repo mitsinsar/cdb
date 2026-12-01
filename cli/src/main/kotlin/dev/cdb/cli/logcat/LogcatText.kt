@@ -5,6 +5,27 @@ import dev.cdb.protocol.request.REGEX_MAX_READS_PER_LOOKUP
 internal object LogcatText {
     const val HELP = "Print the app's output, logging records and uncaught exceptions."
     const val EXAMPLE = "Example: cdb logcat -a MyApp --level warn --follow"
+    const val APP_HELP =
+        "App by name or pid; a launch id also matches a launch record. Not needed when only one app is running."
+    const val LEVEL_HELP = "Lowest level shown: trace, debug, info, warn or error. Default: trace (everything)."
+    const val GREP_HELP = "Only lines containing this text (case-sensitive)."
+    val REGEX_HELP =
+        "Read ${LOGCAT_FLAGS.grep} as a regular expression that may match anywhere in a line. Anchor it with ^ and \$."
+    const val UNCAUGHT_HELP = "Only uncaught exceptions."
+    val TAIL_HELP =
+        "Start with only the last <n> matching lines; 0 with ${LOGCAT_FLAGS.follow} shows only new ones."
+    const val FOLLOW_HELP = "Keep printing new lines until interrupted, until the timeout, or until the app exits."
+    val REGEX_NEEDS_GREP =
+        "${LOGCAT_FLAGS.regex} reads the text of ${LOGCAT_FLAGS.grep} as a pattern, so it needs ${LOGCAT_FLAGS.grep}."
+    val TIMEOUT_NEEDS_FOLLOW =
+        "${LOGCAT_FLAGS.timeout} limits ${LOGCAT_FLAGS.follow}, so it needs ${LOGCAT_FLAGS.follow}."
+
+    fun timeoutHelp(format: String): String =
+        "Stop following after this long, $format. Needs ${LOGCAT_FLAGS.follow}. Default: until interrupted."
+
+    fun invalidPattern(problem: String): String = "${LOGCAT_FLAGS.regex} needs a valid pattern, but the $problem."
+
+    fun negativeTail(tail: Int): String = "${LOGCAT_FLAGS.tail} needs 0 or more lines, not $tail."
 
     fun tooExpensive(pattern: String): String =
         "The pattern \"$pattern\" is too expensive: matching the log with it took more than " +
