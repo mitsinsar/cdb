@@ -45,6 +45,9 @@ import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
 import dev.cdb.cli.mcp.MCP_PARAMETER_NAMES
 import dev.cdb.cli.mcp.McpCommand
+import dev.cdb.cli.quit.QuitCommand
+import dev.cdb.cli.quit.QuitSetup
+import dev.cdb.cli.quit.awaitProcessExit
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.wait.WaitCommand
@@ -93,6 +96,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
             AttachCommandSetup(launchEnvironment().bundledAgent, isConsoleTerminal()),
         ),
         KillCommand(directory, killTools(directory)),
+        QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, isConsoleTerminal())),
         McpCommand { CliCdbTools(cliToolsSetup(directory)) },
     )
 

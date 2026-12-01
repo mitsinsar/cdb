@@ -95,6 +95,24 @@ class CommandRunnerTest {
     }
 
     @Test
+    fun `marks the command whose answer was lost`() {
+        writePortFile(home, notes)
+
+        val outcome = runner { _, _ -> ClientResult.Unreachable(CliText.CONNECTION_CLOSED) }.run(null, Command.Info)
+
+        assertEquals(LostAnswer(notes, Command.Info), (outcome as RunOutcome.Failed).lostAnswer)
+    }
+
+    @Test
+    fun `marks no lost answer when the connection is refused`() {
+        writePortFile(home, notes)
+
+        val outcome = runner { _, _ -> ClientResult.Refused("Connection refused") }.run(null, Command.Info)
+
+        assertEquals(null, (outcome as RunOutcome.Failed).lostAnswer)
+    }
+
+    @Test
     fun `fails with the error exit code and the agent message when the agent fails`() {
         writePortFile(home, notes)
         val internal = Response.Outcome.Failure(AgentError.Internal("IllegalStateException: boom"))

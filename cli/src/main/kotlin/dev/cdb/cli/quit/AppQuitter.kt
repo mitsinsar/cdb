@@ -1,0 +1,58 @@
+package dev.cdb.cli.quit
+
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.RunOutcome
+import dev.cdb.cli.unexpectedResult
+import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.CommandResult
+
+internal data class QuitTools(
+    val runner: CommandRunner,
+    val awaitExit: (Long, Long) -> Boolean,
+    val removeStale: (PortFile) -> Unit,
+    val isPortFilePresent: (PortFile) -> Boolean,
+    val reportWaiting: (PortFile) -> Unit,
+)
+
+internal class AppQuitter(
+    private val tools: QuitTools,
+) {
+    fun quit(
+        appQuery: String?,
+        timeoutMs: Long,
+    ): QuitOutcome =
+        when (val outcome = tools.runner.runIfSupported(appQuery, Command.Quit)) {
+            is RunOutcome.Succeeded -> answered(outcome, timeoutMs)
+            is RunOutcome.Failed -> unanswered(outcome, timeoutMs)
+        }
+
+    private fun answered(
+        outcome: RunOutcome.Succeeded,
+        timeoutMs: Long,
+    ): QuitOutcome {
+        val requested = outcome.result as? CommandResult.QuitRequested
+        if (requested == null) return QuitOutcome.Failed(unexpectedResult(outcome.app))
+        if (requested.closedWindows == 0) return QuitOutcome.NoWindow(outcome.app)
+        return awaitQuit(QuitOutcome.Quit(outcome.app, requested.closedWindows), timeoutMs)
+    }
+
+    private fun unanswered(
+        outcome: RunOutcome.Failed,
+        timeoutMs: Long,
+    ): QuitOutcome {
+        val lost = outcome.lostAnswer?.takeIf { lostAnswer -> lostAnswer.command == Command.Quit }
+        if (lost == null) return QuitOutcome.Failed(outcome.failure)
+        return awaitQuit(QuitOutcome.Quit(lost.app, closedWindows = null), timeoutMs)
+    }
+
+    private fun awaitQuit(
+        asked: QuitOutcome.Quit,
+        timeoutMs: Long,
+    ): QuitOutcome {
+        tools.reportWaiting(asked.app)
+        if (!tools.awaitExit(asked.app.pid, timeoutMs)) return QuitOutcome.StillRunning(asked.app, timeoutMs)
+        if (tools.isPortFilePresent(asked.app)) tools.removeStale(asked.app)
+        return asked
+    }
+}

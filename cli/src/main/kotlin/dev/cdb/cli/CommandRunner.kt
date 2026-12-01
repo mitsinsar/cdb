@@ -73,7 +73,7 @@ internal class CommandRunner(
     ): RunOutcome =
         when (result) {
             is ClientResult.Refused -> failed(unreachableApp(app, result.reason))
-            is ClientResult.Unreachable -> failed(unreachableApp(app, result.reason))
+            is ClientResult.Unreachable -> lostAnswerFrom(app, command, result.reason)
             is ClientResult.Answered -> outcomeOfAnswer(app, command, result.outcome)
         }
 
@@ -98,6 +98,12 @@ internal class CommandRunner(
 
     private fun failed(failure: CommandFailure): RunOutcome = RunOutcome.Failed(failure)
 }
+
+private fun lostAnswerFrom(
+    app: PortFile,
+    command: Command,
+    reason: String,
+): RunOutcome = RunOutcome.Failed(unreachableApp(app, reason), lostAnswer = LostAnswer(app, command))
 
 private fun agentTooOld(
     app: PortFile,
