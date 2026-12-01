@@ -14,10 +14,15 @@ internal class PixelImage(
     val argb: IntArray,
 )
 
-internal fun readPng(png: ByteArray): BufferedImage? =
+internal fun readPng(png: ByteArray): BufferedImage? = decodedOrNull { ImageIO.read(ByteArrayInputStream(png)) }
+
+// ImageIO readers can throw unchecked exceptions on a truncated or crafted file, not only IOException.
+internal fun decodedOrNull(decode: () -> BufferedImage?): BufferedImage? =
     try {
-        ImageIO.read(ByteArrayInputStream(png))
+        decode()
     } catch (_: IOException) {
+        null
+    } catch (_: RuntimeException) {
         null
     }
 
