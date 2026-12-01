@@ -1,20 +1,16 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launchrecord.LaunchRecordStore
-import dev.cdb.cli.launchrecord.LaunchSearch
 import dev.cdb.cli.restart.RestartOutcome
 import dev.cdb.cli.restart.RestartPrinter
 import dev.cdb.cli.restart.RestartSettings
 import dev.cdb.cli.restart.RestartTarget
 import dev.cdb.cli.restart.RestartTools
 import dev.cdb.cli.restart.Restarter
-import dev.cdb.cli.restart.chooseRestartTarget
-import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.cli.restart.restartTargetFor
 import dev.cdb.mcp.tools.cdb.RestartRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 
@@ -23,15 +19,8 @@ internal class RestartCall(
     private val records: LaunchRecordStore,
     private val toolsFor: ((String) -> Unit) -> RestartTools,
 ) {
-    fun restart(request: RestartRequest): ToolAnswer {
-        val running =
-            when (val apps = readRunningApps(directory)) {
-                is RunningApps.Listed -> apps.apps
-                is RunningApps.Unreadable -> return failedWith(appsUnreadable(apps))
-            }
-        val target = chooseRestartTarget(LaunchSearch(running, records.list(), request.app), directory.home)
-        return restartTarget(target, request)
-    }
+    fun restart(request: RestartRequest): ToolAnswer =
+        restartTarget(restartTargetFor(directory, records, request.app), request)
 
     private fun restartTarget(
         target: RestartTarget,

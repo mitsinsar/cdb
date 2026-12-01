@@ -4,8 +4,6 @@ import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.kill.IdentityCheck
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchCommandSetup
@@ -13,8 +11,6 @@ import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.stageReportingLauncherFor
 import dev.cdb.cli.launchrecord.LaunchRecord
-import dev.cdb.cli.launchrecord.LaunchSearch
-import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.protocol.json.toJsonText
 
 internal class RestartCommand(
@@ -35,14 +31,7 @@ internal class RestartCommand(
         }
     }
 
-    private fun target(): RestartTarget {
-        val running =
-            when (val apps = readRunningApps(directory)) {
-                is RunningApps.Listed -> apps.apps
-                is RunningApps.Unreadable -> exitWith(appsUnreadable(apps))
-            }
-        return chooseRestartTarget(LaunchSearch(running, launchSetup.records.list(), options.app), directory.home)
-    }
+    private fun target(): RestartTarget = restartTargetFor(directory, launchSetup.records, options.app)
 
     private fun restartTools(): RestartTools {
         val launcherSetup = LauncherSetup(directory, launchSetup.askInfo, launchSetup.environment, ::warn)

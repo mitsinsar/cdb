@@ -1,6 +1,7 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.kill.IdentityCheck
+import dev.cdb.cli.launch.LaunchStorage
 import dev.cdb.cli.launch.launcherFor
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.logcat.LogcatSetup
@@ -35,9 +36,12 @@ internal class CliLifecycleTools(
     override fun restart(request: RestartRequest): ToolAnswer = restartCall.restart(request)
 }
 
-internal fun cliLifecycleToolsOf(setup: CliToolsSetup): LifecycleTools {
+internal fun cliLifecycleToolsOf(
+    setup: CliToolsSetup,
+    storage: LaunchStorage,
+): LifecycleTools {
     val directory = setup.directory
-    val records = LaunchRecordStore(directory.home, setup.launcher.warn)
+    val records = storage.records
     val launcher = launcherFor(setup.launcher) {}
     val quitTools =
         QuitTools(

@@ -6,11 +6,7 @@ import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.launchrecord.LaunchRecordStore
-import dev.cdb.cli.selection.appsUnreadable
-import java.nio.file.Files
 import java.time.ZoneId
 
 internal data class LogcatSetup(
@@ -36,7 +32,8 @@ internal class LogcatCommand(
     override fun run() {
         val startMs = setup.clock()
         val chosen = chosenOrUsageError()
-        val reader = readerFor(sourceOrExit(), timeLeftOf(setup.clock, startMs, chosen.follow?.timeoutMs))
+        val source = logSourceFor(directory, setup.records, options.app)
+        val reader = readerFor(source, timeLeftOf(setup.clock, startMs, chosen.follow?.timeoutMs))
         val sinks = LogcatSinks(printLines = { lines -> echo(lines) }, printNote = ::warn)
         val printer = LogBatchPrinter(LogFilter(chosen.query), LineFormat(options.json, setup.zone), sinks)
         val firstRead = reader.readNew()
@@ -52,16 +49,6 @@ internal class LogcatCommand(
             is LogcatChoice.Chosen -> choice
             is LogcatChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
-
-    private fun sourceOrExit(): LogSourceChoice {
-        val running =
-            when (val apps = readRunningApps(directory)) {
-                is RunningApps.Listed -> apps.apps
-                is RunningApps.Unreadable -> exitWith(appsUnreadable(apps))
-            }
-        val inputs = SourceInputs(running, setup.records.list(), options.app, directory.home, Files::exists)
-        return chooseLogSource(inputs)
-    }
 
     private fun readerFor(
         choice: LogSourceChoice,

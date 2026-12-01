@@ -43,18 +43,21 @@ internal data class CliToolsSetup(
     val lifecycle: LifecycleSetup,
 )
 
-internal class CliCdbTools(
+internal class CliCdbTools private constructor(
     private val setup: CliToolsSetup,
+    storage: LaunchStorage,
 ) : CdbTools,
     ToolVocabulary by CliToolVocabulary,
     GestureTools by CliGestureTools(setup.runner),
     CheckTools by CliCheckTools(setup.runner),
     ClipboardTools by CliClipboardTools(setup.runner),
-    LifecycleTools by cliLifecycleToolsOf(setup) {
+    LifecycleTools by cliLifecycleToolsOf(setup, storage) {
+    constructor(setup: CliToolsSetup) : this(setup, launchStorageOf(setup))
+
     private val lister = DeviceLister(setup.directory, setup.probe)
     private val killer = AppKiller(setup.directory, setup.killTools)
     private val launchCall =
-        LaunchCall(launcherFor(setup.launcher) {}, setup.launcher.environment, launchStorageOf(setup))
+        LaunchCall(launcherFor(setup.launcher) {}, setup.launcher.environment, storage)
     private val attachCall =
         AttachCall(Attacher(setup.directory, setup.attachTools) {}, setup.bundledAgent, setup.directory.home)
     private val waitCall = WaitCall(setup.runner, setup.clock)

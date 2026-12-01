@@ -1,8 +1,6 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.logcat.AgentLogReader
 import dev.cdb.cli.logcat.AgentLogSender
 import dev.cdb.cli.logcat.FilterOutcome
@@ -19,15 +17,12 @@ import dev.cdb.cli.logcat.LogcatFlagValues
 import dev.cdb.cli.logcat.LogcatNoteText
 import dev.cdb.cli.logcat.LogcatSetup
 import dev.cdb.cli.logcat.LogcatText
-import dev.cdb.cli.logcat.SourceInputs
-import dev.cdb.cli.logcat.chooseLogSource
 import dev.cdb.cli.logcat.chooseLogcat
 import dev.cdb.cli.logcat.lastLines
-import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.cli.logcat.logSourceFor
 import dev.cdb.mcp.tools.cdb.LogsRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.response.LogLevel
-import java.nio.file.Files
 
 internal const val MCP_LOGS_DEFAULT_LIMIT = 200
 
@@ -53,7 +48,7 @@ internal class LogsCall(
         }
 
     private fun readLogs(asked: AskedLogs): ToolAnswer =
-        when (val source = chooseSource(asked.request.app)) {
+        when (val source = logSourceFor(directory, setup.records, asked.request.app)) {
             is LogSourceChoice.Failed -> failedWith(source.failure)
             is LogSourceChoice.LaunchLog -> answer(asked, launchSourceOf(source))
             is LogSourceChoice.Agent -> answer(asked, agentSourceOf(source))
@@ -65,15 +60,6 @@ internal class LogsCall(
     private fun agentSourceOf(source: LogSourceChoice.Agent): ReadSource {
         val reader = AgentLogReader(source.app, AgentLogSender(setup.runner, source.app)::send, setup.awaitExit)
         return ReadSource(AGENT_SOURCE, reader, LogcatNoteText.captureStarted(source.app.name))
-    }
-
-    private fun chooseSource(app: String?): LogSourceChoice {
-        val running =
-            when (val apps = readRunningApps(directory)) {
-                is RunningApps.Listed -> apps.apps
-                is RunningApps.Unreadable -> return LogSourceChoice.Failed(appsUnreadable(apps))
-            }
-        return chooseLogSource(SourceInputs(running, setup.records.list(), app, directory.home, Files::exists))
     }
 
     private fun answer(
