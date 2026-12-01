@@ -21,7 +21,7 @@ public class CdbPlugin implements Plugin<Project> {
         project.getTasks()
                 .withType(JavaExec.class)
                 .matching(task -> RUN_TASK_NAME.equals(task.getName()))
-                .configureEach(task -> addAgent(project, task, extension, extractTask));
+                .configureEach(task -> task.getJvmArgumentProviders().add(newArguments(project, extension, extractTask)));
     }
 
     private static CdbExtension createExtension(Project project) {
@@ -39,13 +39,13 @@ public class CdbPlugin implements Plugin<Project> {
                 task.getAgentJar().set(project.getLayout().getBuildDirectory().file(EXTRACTED_AGENT_PATH)));
     }
 
-    private static void addAgent(
-            Project project, JavaExec task, CdbExtension extension, TaskProvider<ExtractAgentJar> extractTask) {
+    private static AgentJvmArguments newArguments(
+            Project project, CdbExtension extension, TaskProvider<ExtractAgentJar> extractTask) {
         AgentJvmArguments arguments = project.getObjects().newInstance(AgentJvmArguments.class);
         arguments.getAgentJar().set(extractTask.flatMap(ExtractAgentJar::getAgentJar));
         arguments.getEnabled().set(extension.getEnabled());
         arguments.getAppName().set(extension.getAppName());
         arguments.getCdbHome().set(project.getProviders().environmentVariable(AgentPropertiesKt.CDB_HOME_VARIABLE));
-        task.getJvmArgumentProviders().add(arguments);
+        return arguments;
     }
 }
