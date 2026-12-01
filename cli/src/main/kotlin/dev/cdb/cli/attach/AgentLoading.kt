@@ -4,6 +4,10 @@ import dev.cdb.cli.AgentErrorText
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.discovery.RunningApps
+import dev.cdb.cli.discovery.readRunningApps
+import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import dev.cdb.protocol.response.AgentError
 
@@ -27,7 +31,19 @@ internal class AgentLoading(
     ): AttachResult {
         val failure = loadFailureOf(outcome, run.target.label)
         if (failure != null) return AttachResult.Failed(failure)
-        if (!hasPortFile(run.target.pid)) return failedWith(ExitCode.NO_APP, noPortFileMessage(run.target))
+        return when (val running = readRunningApps(directory)) {
+            is RunningApps.Unreadable -> AttachResult.Failed(appsUnreadable(running))
+            is RunningApps.Listed -> confirmPortFile(running.apps, run)
+        }
+    }
+
+    private fun confirmPortFile(
+        apps: List<PortFile>,
+        run: AttachRun,
+    ): AttachResult {
+        if (apps.none { app -> app.pid == run.target.pid }) {
+            return failedWith(ExitCode.NO_APP, noPortFileMessage(run.target))
+        }
         return answerResult(AgentAnswerWait(directory, tools).await(run.target.pid, run.deadlineMs), run)
     }
 
@@ -38,10 +54,9 @@ internal class AgentLoading(
         when (answer) {
             is AgentAnswer.Answered -> AttachResult.Attached(answer.portFile)
             is AgentAnswer.Errored -> agentFailed(run.target.label, answer.error)
+            is AgentAnswer.AppsUnreadable -> AttachResult.Failed(appsUnreadable(answer.running))
             AgentAnswer.TimedOut -> timedOut(AttachOutcomeText.agentSilentInTime(run.target.label, timeoutText(run)))
         }
-
-    private fun hasPortFile(pid: Long): Boolean = directory.readLiveApps().any { app -> app.pid == pid }
 
     private fun noPortFileMessage(target: AttachTarget): String =
         AttachOutcomeText.noPortFile(target.label, PortFileLocation.appsDirectory(directory.home))
