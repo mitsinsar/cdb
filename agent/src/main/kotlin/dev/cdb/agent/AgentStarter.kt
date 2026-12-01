@@ -58,6 +58,8 @@ import dev.cdb.agent.wait.WaitLoop
 import dev.cdb.agent.wait.WaitSlots
 import dev.cdb.agent.wait.WaitSources
 import dev.cdb.agent.wait.WaitWindowReader
+import dev.cdb.agent.window.WindowCommandSetup
+import dev.cdb.agent.window.windowCommandHandlers
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_ASSERT
@@ -70,6 +72,7 @@ import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.response.CaptureMethod
+import java.awt.AWTEvent
 import java.awt.Toolkit
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -109,14 +112,15 @@ internal object AgentStarter {
         val gate = UiStartGate(AwtEventQueueThreadCheck)
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
         val contentHandlers = contentCommandHandlers(gate, edtRunner)
+        val windowHandlers = windowCommandHandlers(gate, WindowCommandSetup(edtRunner, ::postToEventQueue))
         val appHandlers = appCommandHandlers(gate, edtRunner)
-        val commands = listOf(COMMAND_INFO) + contentHandlers.keys + appHandlers.keys
+        val commands = listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + appHandlers.keys
         val announcement = InfoAnnouncement(config.agentVersion, commands)
         val infoHandler =
             gate.guard(infoBeforeUiStart(announcement)) {
                 InfoCommand(announcement, edtRunner)
             }
-        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + appHandlers
+        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + windowHandlers + appHandlers
     }
 
     private fun treeCommandHandlers(
@@ -235,6 +239,8 @@ internal object AgentStarter {
             isAttached = config.isAttached,
         )
 }
+
+private fun postToEventQueue(event: AWTEvent) = Toolkit.getDefaultToolkit().systemEventQueue.postEvent(event)
 
 private fun screenshotCommand(treeCapture: TreeCapture): ScreenshotCommand =
     ScreenshotCommand(treeCapture, captureSteps(), ScreenCapture())

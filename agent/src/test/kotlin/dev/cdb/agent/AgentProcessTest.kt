@@ -22,6 +22,7 @@ import dev.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
+import dev.cdb.protocol.request.COMMAND_WINDOWS
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
@@ -70,6 +71,7 @@ class AgentProcessTest {
                     COMMAND_SCROLL,
                     COMMAND_SCROLL_UNTIL,
                     COMMAND_DRAG,
+                    COMMAND_WINDOWS,
                     COMMAND_LOGS,
                     COMMAND_QUIT,
                 ),

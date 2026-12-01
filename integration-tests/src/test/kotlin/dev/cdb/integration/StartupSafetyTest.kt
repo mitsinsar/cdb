@@ -32,6 +32,8 @@ private const val WAIT_BEFORE_UI_START_MS = 500L
 private const val WAIT_TIMEOUT_MESSAGE = "Timed out after 0.5s waiting for \"$BUTTON_NAME\" to appear"
 private val waitTimeoutBeforeUiStart =
     ClientResult.Answered(Response.Outcome.Failure(AgentError.Timeout(WAIT_TIMEOUT_MESSAGE, isWaitExpired = true)))
+private val emptyWindowListBeforeUiStart =
+    ClientResult.Answered(Response.Outcome.Success(CommandResult.WindowList(emptyList())))
 private val windowAnswersBeforeUiStart =
     listOf(
         ClientResult.Answered(
@@ -64,6 +66,17 @@ class StartupSafetyTest {
         val answers = startDelayed(sample, cdbHome).use(::sendWindowCommands)
 
         assertEquals(windowAnswersBeforeUiStart, answers)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers an empty window list before the ui starts`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val answer = startDelayed(sample, cdbHome).use { app -> app.client.send(Command.ListWindows) }
+
+        assertEquals(emptyWindowListBeforeUiStart, answer)
     }
 
     @ParameterizedTest
