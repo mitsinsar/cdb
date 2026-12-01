@@ -1,6 +1,7 @@
 package dev.cdb.cli.window
 
 import dev.cdb.cli.dump.windowLabel
+import dev.cdb.cli.labelOf
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
 import dev.cdb.cli.text.alignedLines
@@ -8,6 +9,7 @@ import dev.cdb.cli.text.boundsText
 import dev.cdb.cli.text.numberText
 import dev.cdb.cli.text.quoted
 import dev.cdb.protocol.codec.wireName
+import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonNumber
@@ -29,6 +31,11 @@ internal fun windowName(info: WindowInfo): String {
     if (info.title.isEmpty()) return windowLabel(info.index)
     return "${windowLabel(info.index)} ${quoted(info.title)}"
 }
+
+internal fun windowSubject(
+    info: WindowInfo,
+    app: PortFile,
+): String = "${windowName(info)} of ${labelOf(app)}"
 
 internal fun windowJson(info: WindowInfo): JsonObject =
     jsonObjectOf(

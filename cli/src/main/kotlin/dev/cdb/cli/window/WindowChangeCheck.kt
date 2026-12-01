@@ -1,0 +1,42 @@
+package dev.cdb.cli.window
+
+import dev.cdb.cli.text.positionText
+import dev.cdb.cli.text.sizeText
+import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.WindowChange
+import dev.cdb.protocol.window.WindowInfo
+
+internal fun checkWindowChange(
+    change: WindowChange,
+    window: WindowInfo,
+    app: PortFile,
+): ChangeCheck {
+    val subject = windowSubject(window, app)
+    return when (change) {
+        is WindowChange.Move -> checkPosition(change, window, subject)
+        is WindowChange.Resize -> checkSize(change, window, subject)
+        WindowChange.Focus, WindowChange.Minimise, WindowChange.Restore, is WindowChange.Close -> ChangeCheck.Done
+    }
+}
+
+private fun checkPosition(
+    move: WindowChange.Move,
+    window: WindowInfo,
+    subject: String,
+): ChangeCheck {
+    if (window.bounds.x == move.x.toDouble() && window.bounds.y == move.y.toDouble()) return ChangeCheck.Done
+    val asked = "${move.x},${move.y}"
+    return ChangeCheck.NotAsAsked(WindowFailureText.elsewhere(subject, positionText(window.bounds), asked))
+}
+
+private fun checkSize(
+    resize: WindowChange.Resize,
+    window: WindowInfo,
+    subject: String,
+): ChangeCheck {
+    if (window.bounds.width == resize.width.toDouble() && window.bounds.height == resize.height.toDouble()) {
+        return ChangeCheck.Done
+    }
+    val asked = "${resize.width}x${resize.height}"
+    return ChangeCheck.NotAsAsked(WindowFailureText.otherSize(subject, sizeText(window.bounds), asked))
+}
