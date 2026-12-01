@@ -38,6 +38,15 @@ class UncaughtCaptureTest {
     }
 
     @Test
+    fun `caps a long message`() {
+        val capture = UncaughtCapture(previous, recorded::add, ::printStream)
+
+        capture.uncaughtException(thread, IllegalStateException("x".repeat(LOG_MESSAGE_MAX_CHARS * 2)))
+
+        assertEquals(LOG_MESSAGE_MAX_CHARS, recorded.single().message.length)
+    }
+
+    @Test
     fun `calls the previous handler`() {
         val capture = UncaughtCapture(previous, recorded::add, ::printStream)
 

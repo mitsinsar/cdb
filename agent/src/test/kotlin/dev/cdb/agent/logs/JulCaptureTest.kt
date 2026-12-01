@@ -61,6 +61,13 @@ class JulCaptureTest {
     }
 
     @Test
+    fun `caps a long message`() {
+        capture.publish(recordOf(Level.INFO, "x".repeat(LOG_MESSAGE_MAX_CHARS * 2)))
+
+        assertEquals(LOG_MESSAGE_MAX_CHARS, recorded.single().message.length)
+    }
+
+    @Test
     fun `records nothing after it stops recording`() {
         capture.stopRecording()
 

@@ -37,7 +37,7 @@ internal class JulCapture(
             level = logLevelOf(record.level.intValue()),
             thread = Thread.currentThread().name,
             logger = record.loggerName,
-            message = formatter.formatMessage(record) ?: "",
+            message = cappedMessage(formatter.formatMessage(record) ?: ""),
             stackTrace = record.thrown?.let(::stackTraceText),
         )
 

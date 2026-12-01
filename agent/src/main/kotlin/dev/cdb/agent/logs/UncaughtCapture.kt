@@ -57,7 +57,7 @@ internal class UncaughtCapture(
             level = LogLevel.ERROR,
             thread = thread.name,
             logger = null,
-            message = "${uncaughtHeader(thread)} $error",
+            message = cappedMessage("${uncaughtHeader(thread)} $error"),
             stackTrace = stackTraceText(error),
         )
 
