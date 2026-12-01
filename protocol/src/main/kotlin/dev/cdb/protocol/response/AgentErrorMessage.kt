@@ -8,7 +8,7 @@ internal fun AgentError.describe(): String =
         is AgentError.UnsupportedVersion -> "Protocol version not supported; the agent speaks version $supported"
         is AgentError.BadRequest -> message
         is AgentError.NotFound -> describeNotFound(this)
-        is AgentError.Ambiguous -> "${matches.size} elements match; narrow the selector or pass an index"
+        is AgentError.Ambiguous -> describeAmbiguous(this)
         is AgentError.CheckFailed -> "The check failed on the ${node.role} element"
         is AgentError.Timeout -> message
         is AgentError.Internal -> message
@@ -18,4 +18,9 @@ private fun describeNotFound(error: AgentError.NotFound): String {
     val missing = "No ${error.subject.wireName()} matches"
     if (error.closest.isEmpty()) return missing
     return "$missing. Closest: ${error.closest.joinToString(", ") { text -> "\"$text\"" }}"
+}
+
+private fun describeAmbiguous(error: AgentError.Ambiguous): String {
+    if (error.windows.isNotEmpty()) return "${error.windows.size} windows match; name one by title or index"
+    return "${error.matches.size} elements match; narrow the selector or pass an index"
 }

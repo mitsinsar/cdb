@@ -2,6 +2,7 @@ package dev.cdb.protocol.response
 
 import dev.cdb.protocol.request.ElementCheck
 import dev.cdb.protocol.tree.UiNode
+import dev.cdb.protocol.window.WindowInfo
 
 object ErrorCode {
     const val UNAUTHORIZED = "unauthorized"
@@ -44,6 +45,7 @@ sealed interface AgentError {
 
     data class Ambiguous(
         val matches: List<UiNode>,
+        val windows: List<WindowInfo> = emptyList(),
     ) : AgentError {
         override val code: String = ErrorCode.AMBIGUOUS
     }

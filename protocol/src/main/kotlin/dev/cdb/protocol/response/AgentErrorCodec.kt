@@ -4,7 +4,6 @@ import dev.cdb.protocol.codec.CHECK_FIELD
 import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.STEPS_FIELD
 import dev.cdb.protocol.codec.child
-import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.optionalBoolean
@@ -37,7 +36,7 @@ internal fun FieldReader.readAgentError(): AgentError =
         ErrorCode.UNSUPPORTED_VERSION -> AgentError.UnsupportedVersion(int("supported"))
         ErrorCode.BAD_REQUEST -> AgentError.BadRequest(string("message"))
         ErrorCode.NOT_FOUND -> readNotFound()
-        ErrorCode.AMBIGUOUS -> AgentError.Ambiguous(children("matches").map { reader -> reader.readUiNode() })
+        ErrorCode.AMBIGUOUS -> readAmbiguous()
         ErrorCode.CHECK_FAILED -> AgentError.CheckFailed(readCheck(CHECK_FIELD), child("node").readUiNode())
         ErrorCode.TIMEOUT -> readTimeout()
         ErrorCode.INTERNAL -> AgentError.Internal(string("message"))
@@ -50,7 +49,7 @@ private fun AgentError.details(): JsonObject =
         is AgentError.NotFound -> notFoundDetails()
         is AgentError.Timeout -> timeoutDetails()
         is AgentError.CheckFailed -> checkFailedDetails()
-        is AgentError.Ambiguous -> jsonObject("matches" to matches.map { node -> node.toJsonObject() }.toJsonArray())
+        is AgentError.Ambiguous -> ambiguousDetails()
         else -> jsonObject()
     }
 

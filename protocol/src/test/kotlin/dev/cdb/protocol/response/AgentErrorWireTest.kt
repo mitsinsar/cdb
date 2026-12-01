@@ -2,8 +2,13 @@ package dev.cdb.protocol.response
 
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.tree.BARE_NODE_JSON
+import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.bareWireNode
+import dev.cdb.protocol.window.WindowInfo
+import dev.cdb.protocol.window.WindowKind
+import dev.cdb.protocol.window.WindowState
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 class AgentErrorWireTest {
@@ -61,6 +66,22 @@ class AgentErrorWireTest {
     }
 
     @Test
+    fun `round trips an ambiguous window choice`() {
+        val windows = listOf(sampleWindow(index = 0, title = "Main"), sampleWindow(index = 1, title = "Main"))
+        val error = AgentError.Ambiguous(matches = emptyList(), windows = windows)
+        val response = Response(id = 3L, outcome = Response.Outcome.Failure(error))
+
+        assertEquals(DecodeResult.Decoded(response), ResponseCodec.decode(ResponseCodec.encode(response)))
+    }
+
+    @Test
+    fun `writes an element ambiguity as before`() {
+        val encoded = encodedFailure(AgentError.Ambiguous(listOf(bareWireNode)))
+
+        assertFalse("windows" in encoded, encoded)
+    }
+
+    @Test
     fun `writes timeout with its message`() {
         assertEquals(
             """{"id":3,"error":{"code":"timeout","message":"slow"}}""",
@@ -110,4 +131,17 @@ class AgentErrorWireTest {
             encodedFailure(AgentError.Internal("boom")),
         )
     }
+
+    private fun sampleWindow(
+        index: Int,
+        title: String,
+    ) = WindowInfo(
+        index = index,
+        title = title,
+        kind = WindowKind.FRAME,
+        bounds = Bounds(-19_000.0, -19_500.0, 800.0, 600.0),
+        scale = 1.0,
+        states = listOf(WindowState.RESIZABLE),
+        ownerIndex = null,
+    )
 }
