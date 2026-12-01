@@ -7,6 +7,7 @@ internal object AttachText {
     const val HELP = "Load the cdb agent into a running app, found by name or pid."
     const val EXAMPLE = "Example: cdb attach MyApp"
     const val APP_HELP = "The JVM to attach to, by name or pid."
+    const val APP_OPTION_HELP = APP_HELP
     const val NAME_HELP = "Name the app shows in cdb devices."
     const val AGENT_HELP = LaunchText.AGENT_HELP
     const val DYNAMIC_AGENT_NOTE =

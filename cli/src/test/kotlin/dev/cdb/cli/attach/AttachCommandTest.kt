@@ -12,6 +12,7 @@ import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -99,6 +100,14 @@ internal class AttachCommandTest {
         assertTrue(result.stdout.contains(AttachText.HELP), "Stdout: ${result.stdout}")
         assertTrue(result.stdout.contains(AttachText.EXAMPLE), "Stdout: ${result.stdout}")
         assertTrue(result.stdout.contains("-XX:+EnableDynamicAgentLoading"), "Stdout: ${result.stdout}")
+    }
+
+    @Test
+    fun `describes the app option as the JVM to attach to`() {
+        val result = run(listOf("attach", "--help"), FakeJvmAttach())
+
+        assertTrue(result.stdout.contains(AttachText.APP_OPTION_HELP), "Stdout: ${result.stdout}")
+        assertFalse(result.stdout.contains(CliText.APP_OPTION_HELP), "Stdout: ${result.stdout}")
     }
 
     private fun loadingNotes(): FakeJvmAttach = FakeJvmAttach(listOf(notesJvm)) { writeLoaded(notes) }

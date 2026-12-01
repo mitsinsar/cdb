@@ -20,7 +20,7 @@ internal class AttachCommand(
     directory: AppDirectory,
     private val tools: AttachTools,
     private val setup: AttachCommandSetup,
-) : AppCommand(name = "attach") {
+) : AppCommand(name = "attach", appHelp = AttachText.APP_OPTION_HELP) {
     private val app by argument(help = AttachText.APP_HELP).optional()
     private val flags by AttachFlags()
     private val attacher = Attacher(directory, tools, ::reportTarget)

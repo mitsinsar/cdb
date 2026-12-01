@@ -13,8 +13,9 @@ internal data class ResolvedOptions(
 
 internal abstract class AppCommand(
     name: String,
+    appHelp: String = CliText.APP_OPTION_HELP,
 ) : CliktCommand(name = name) {
-    private val ownOptions by AppOptions()
+    private val ownOptions by AppOptions(appHelp)
     private val rootOptions by requireObject<AppOptions>()
 
     protected val options: ResolvedOptions
