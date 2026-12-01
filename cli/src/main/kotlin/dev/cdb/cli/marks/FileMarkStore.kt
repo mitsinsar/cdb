@@ -7,11 +7,14 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
-import java.nio.file.StandardOpenOption
+import java.nio.file.StandardCopyOption
 import java.time.Instant
+import java.util.UUID
 
 private const val MARKS_FOLDER = "marks"
 private const val MARK_FILE_EXTENSION = ".json"
+private const val TEMPORARY_PREFIX = ".marks-"
+private const val TEMPORARY_SUFFIX = ".tmp"
 
 internal fun systemMarkStore(cdbHome: Path): MarkStore = FileMarkStore(cdbHome, Instant::now)
 
@@ -25,8 +28,7 @@ internal class FileMarkStore(
     ) {
         val path = pathOf(app)
         Files.createDirectories(path.parent)
-        createOwnerOnlyFile(path)
-        Files.writeString(path, MarkSetCodec.encode(app, marks, clock()), StandardOpenOption.TRUNCATE_EXISTING)
+        replaceAtomically(path, MarkSetCodec.encode(app, marks, clock()))
     }
 
     override fun load(app: PortFile): StoredMarks {
@@ -47,6 +49,20 @@ internal class FileMarkStore(
 
     private fun pathOf(app: PortFile): Path =
         cdbHome.toAbsolutePath().resolve(MARKS_FOLDER).resolve("${app.pid}$MARK_FILE_EXTENSION")
+}
+
+private fun replaceAtomically(
+    path: Path,
+    text: String,
+) {
+    val temporary = path.resolveSibling("$TEMPORARY_PREFIX${UUID.randomUUID()}$TEMPORARY_SUFFIX")
+    createOwnerOnlyFile(temporary)
+    try {
+        Files.writeString(temporary, text)
+        Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        Files.deleteIfExists(temporary)
+    }
 }
 
 private fun marksOfSameProcess(

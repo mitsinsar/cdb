@@ -68,6 +68,15 @@ class FileMarkStoreTest {
     }
 
     @Test
+    fun `leaves only the mark file in its folder`() {
+        store().save(app, sampleMarkSet(name = "Save"))
+
+        store().save(app, sampleMarkSet(name = "Saved"))
+
+        assertEquals(listOf(markFile()), Files.list(markFile().parent).use { paths -> paths.toList() })
+    }
+
+    @Test
     fun `replaces the previous numbers`() {
         store().save(app, sampleMarkSet(name = "Save"))
 
