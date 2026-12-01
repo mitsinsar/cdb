@@ -1,0 +1,91 @@
+package dev.cdb.agent.window
+
+import dev.cdb.agent.screenshot.scaleOf
+import dev.cdb.agent.tree.indexShowingWindows
+import dev.cdb.agent.tree.titleOf
+import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.window.WindowKind
+import java.awt.AWTEvent
+import java.awt.Dialog
+import java.awt.Frame
+import java.awt.Toolkit
+import java.awt.Window
+import java.awt.event.WindowEvent
+
+internal class AwtWindowHandle(
+    private val window: Window,
+    private val post: (AWTEvent) -> Unit,
+) : WindowHandle {
+    override val title: String get() = titleOf(window)
+
+    override val kind: WindowKind
+        get() =
+            when (window) {
+                is Dialog -> WindowKind.DIALOG
+                is Frame -> WindowKind.FRAME
+                else -> WindowKind.WINDOW
+            }
+
+    override val bounds: Bounds
+        get() = Bounds(window.x.toDouble(), window.y.toDouble(), window.width.toDouble(), window.height.toDouble())
+
+    override val scale: Double get() = scaleOf(window)
+    override val isMinimised: Boolean get() = hasExtendedState(Frame.ICONIFIED)
+    override val isMaximised: Boolean get() = hasExtendedState(Frame.MAXIMIZED_BOTH)
+    override val isFocused: Boolean get() = window.isFocused
+
+    override val isResizable: Boolean
+        get() =
+            when (window) {
+                is Frame -> window.isResizable
+                is Dialog -> window.isResizable
+                else -> false
+            }
+
+    override val isModal: Boolean get() = (window as? Dialog)?.isModal ?: false
+    override val isFocusable: Boolean get() = (window is Frame || window is Dialog) && window.focusableWindowState
+    override val canMinimise: Boolean
+        get() = window is Frame && Toolkit.getDefaultToolkit().isFrameStateSupported(Frame.ICONIFIED)
+    override val isShowing: Boolean get() = window.isShowing
+    override val owner: WindowHandle? get() = window.owner?.let { owner -> AwtWindowHandle(owner, post) }
+
+    override fun moveTo(
+        x: Int,
+        y: Int,
+    ) = window.setLocation(x, y)
+
+    override fun resizeTo(
+        width: Int,
+        height: Int,
+    ) = window.setSize(width, height)
+
+    override fun minimise() {
+        (window as? Frame)?.extendedState = Frame.ICONIFIED
+    }
+
+    override fun restore() {
+        (window as? Frame)?.extendedState = Frame.NORMAL
+    }
+
+    override fun bringToFrontAndFocus() {
+        if (isMinimised) restore()
+        window.toFront()
+        window.requestFocus()
+    }
+
+    // Posted rather than dispatched, as the close button's event is, so a "Save changes?" the app shows does not block
+    // the command, and the app decides whether the window closes. The window is never disposed here.
+    override fun askToClose() = post(WindowEvent(window, WindowEvent.WINDOW_CLOSING))
+
+    override fun equals(other: Any?): Boolean = other is AwtWindowHandle && other.window === window
+
+    override fun hashCode(): Int = System.identityHashCode(window)
+
+    private fun hasExtendedState(state: Int): Boolean {
+        val frame = window as? Frame ?: return false
+        return frame.extendedState and state == state
+    }
+}
+
+internal fun showingWindowHandles(post: (AWTEvent) -> Unit): List<WindowHandle> =
+    indexShowingWindows(Window.getWindows().toList()).map { window -> AwtWindowHandle(window.value, post) }
