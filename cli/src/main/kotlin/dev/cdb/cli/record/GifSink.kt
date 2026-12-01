@@ -1,0 +1,88 @@
+package dev.cdb.cli.record
+
+import dev.cdb.cli.screenshot.absolutePathOf
+import dev.cdb.cli.screenshot.moveOver
+import dev.cdb.cli.screenshot.temporarySiblingOf
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Path
+import javax.imageio.IIOImage
+import javax.imageio.ImageIO
+import javax.imageio.ImageWriter
+import javax.imageio.stream.ImageOutputStream
+
+private const val GIF_FORMAT = "gif"
+
+internal class GifSink(
+    private val target: Path,
+) : FrameSink {
+    private var recording: GifRecording? = null
+    private var canvas: CanvasSize? = null
+
+    override val frameWidth: Int get() = canvas?.width ?: 0
+    override val frameHeight: Int get() = canvas?.height ?: 0
+
+    override fun write(frame: KeptFrame) {
+        try {
+            writeFrame(frame)
+        } catch (error: IOException) {
+            discard()
+            throw error
+        }
+    }
+
+    override fun finish(): Path {
+        val opened = recording ?: throw IOException(RecordText.NO_FRAMES)
+        recording = null
+        try {
+            opened.end()
+            moveOver(opened.temporary, absolutePathOf(target))
+        } finally {
+            Files.deleteIfExists(opened.temporary)
+        }
+        return absolutePathOf(target)
+    }
+
+    private fun writeFrame(frame: KeptFrame) {
+        val image = gifFrameOf(frame.png, frame.scale, canvas)
+        val opened = recording ?: open()
+        val timing = GifFrameTiming(gifDelayOf(frame.durationMs), isFirst = canvas == null)
+        opened.writer.writeToSequence(IIOImage(image, null, gifFrameMetadata(opened.writer, image, timing)), null)
+        canvas = CanvasSize(image.width, image.height)
+    }
+
+    private fun open(): GifRecording {
+        val writer = ImageIO.getImageWritersByFormatName(GIF_FORMAT).next()
+        val temporary = Files.createFile(temporarySiblingOf(absolutePathOf(target)))
+        val output = ImageIO.createImageOutputStream(temporary.toFile())
+        writer.output = output
+        writer.prepareWriteSequence(null)
+        return GifRecording(writer, output, temporary).also { opened -> recording = opened }
+    }
+
+    private fun discard() {
+        val opened = recording ?: return
+        recording = null
+        opened.close()
+        Files.deleteIfExists(opened.temporary)
+    }
+}
+
+private class GifRecording(
+    val writer: ImageWriter,
+    val output: ImageOutputStream,
+    val temporary: Path,
+) {
+    fun end() {
+        try {
+            writer.endWriteSequence()
+        } finally {
+            close()
+        }
+    }
+
+    fun close() {
+        writer.dispose()
+        output.close()
+    }
+}
