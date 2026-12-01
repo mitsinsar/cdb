@@ -1,0 +1,87 @@
+package dev.cdb.cli.logcat
+
+import dev.cdb.cli.CliText
+import dev.cdb.cli.CommandFailure
+import dev.cdb.cli.RunOutcome
+import dev.cdb.cli.unexpectedResult
+import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.LOGS_MAX_LIMIT
+import dev.cdb.protocol.response.CommandResult
+
+private sealed interface Fetched {
+    data class Batch(
+        val batch: CommandResult.LogBatch,
+    ) : Fetched
+
+    data class Failed(
+        val failure: CommandFailure,
+    ) : Fetched
+}
+
+private class Collected {
+    val lines = mutableListOf<LogLine>()
+    val notes = mutableListOf<String>()
+}
+
+internal class AgentLogReader(
+    private val app: PortFile,
+    private val send: (Command.Logs) -> RunOutcome,
+    private val isAlive: (Long) -> Boolean,
+) : LogReader {
+    private val classifier = LineClassifier()
+    private var cursor = CaptureCursor(captureStartedAt = null, lastSeq = 0L)
+
+    override fun readNew(): LogRead {
+        val collected = Collected()
+        while (true) {
+            val batch =
+                when (val fetched = fetch()) {
+                    is Fetched.Batch -> fetched.batch
+                    is Fetched.Failed -> return failedRead(fetched.failure, collected)
+                }
+            val reading = readingOf(batch, cursor, app.name)
+            take(reading, batch, collected)
+            if (reading is BatchReading.Read && !batch.hasMore) return LogRead.Lines(collected.lines, collected.notes)
+        }
+    }
+
+    private fun fetch(): Fetched =
+        when (val outcome = send(Command.Logs(cursor.lastSeq, LOGS_MAX_LIMIT))) {
+            is RunOutcome.Failed -> Fetched.Failed(outcome.failure)
+            is RunOutcome.Succeeded -> batchOf(outcome.result)
+        }
+
+    private fun batchOf(result: CommandResult): Fetched {
+        val batch = result as? CommandResult.LogBatch ?: return Fetched.Failed(unexpectedResult(app))
+        return Fetched.Batch(batch)
+    }
+
+    private fun take(
+        reading: BatchReading,
+        batch: CommandResult.LogBatch,
+        collected: Collected,
+    ) {
+        when (reading) {
+            BatchReading.Restarted -> {
+                cursor = CaptureCursor(batch.captureStartedAt, lastSeq = 0L)
+                collected.notes += LogcatNoteText.CAPTURE_RESTARTED
+            }
+
+            is BatchReading.Read -> {
+                collected.notes += reading.notes
+                collected.lines += batch.entries.map(classifier::fromEntry)
+                cursor = CaptureCursor(batch.captureStartedAt, batch.entries.lastOrNull()?.seq ?: cursor.lastSeq)
+            }
+        }
+    }
+
+    private fun failedRead(
+        failure: CommandFailure,
+        collected: Collected,
+    ): LogRead {
+        if (isAlive(app.pid)) return LogRead.Failed(failure)
+        val exited = LogcatNoteText.exited(CliText.appLabel(app.name, app.pid))
+        return LogRead.Ended(collected.lines, collected.notes + exited)
+    }
+}

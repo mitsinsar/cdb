@@ -1,0 +1,23 @@
+package dev.cdb.cli.logcat
+
+import dev.cdb.cli.CommandFailure
+
+internal sealed interface LogRead {
+    data class Lines(
+        val lines: List<LogLine>,
+        val notes: List<String>,
+    ) : LogRead
+
+    data class Ended(
+        val lines: List<LogLine>,
+        val notes: List<String>,
+    ) : LogRead
+
+    data class Failed(
+        val failure: CommandFailure,
+    ) : LogRead
+}
+
+internal interface LogReader {
+    fun readNew(): LogRead
+}

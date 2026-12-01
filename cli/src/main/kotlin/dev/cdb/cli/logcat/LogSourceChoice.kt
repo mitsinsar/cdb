@@ -1,0 +1,73 @@
+package dev.cdb.cli.logcat
+
+import dev.cdb.cli.CommandFailure
+import dev.cdb.cli.launch.defaultLogFile
+import dev.cdb.cli.launchrecord.LaunchRecord
+import dev.cdb.cli.launchrecord.LaunchSearch
+import dev.cdb.cli.launchrecord.findRecord
+import dev.cdb.cli.launchrecord.noAppOrLaunchMatches
+import dev.cdb.cli.selection.AppSelection
+import dev.cdb.cli.selection.selectApp
+import dev.cdb.cli.selection.selectionFailure
+import dev.cdb.protocol.discovery.PortFile
+import java.nio.file.Path
+
+internal sealed interface LogSourceChoice {
+    data class LaunchLog(
+        val path: Path,
+        val appName: String,
+        val pid: Long?,
+        val isRunning: Boolean,
+        val launchId: String,
+    ) : LogSourceChoice
+
+    data class Agent(
+        val app: PortFile,
+    ) : LogSourceChoice
+
+    data class Failed(
+        val failure: CommandFailure,
+    ) : LogSourceChoice
+}
+
+internal data class SourceInputs(
+    val running: List<PortFile>,
+    val records: List<LaunchRecord>,
+    val query: String?,
+    val cdbHome: Path,
+    val logExists: (Path) -> Boolean,
+)
+
+internal fun chooseLogSource(inputs: SourceInputs): LogSourceChoice =
+    when (val selection = selectApp(inputs.running, inputs.query)) {
+        is AppSelection.Selected -> runningSource(selection.app, inputs)
+        is AppSelection.SeveralRunning -> LogSourceChoice.Failed(selectionFailure(selection, inputs.cdbHome))
+        is AppSelection.NoMatch, AppSelection.NoneRunning -> recordedSource(inputs)
+    }
+
+private fun runningSource(
+    app: PortFile,
+    inputs: SourceInputs,
+): LogSourceChoice {
+    val launchId = app.launchId ?: return LogSourceChoice.Agent(app)
+    val record = inputs.records.firstOrNull { record -> record.launchId == launchId }
+    val path = logPathOf(record, launchId, inputs.cdbHome)
+    if (!inputs.logExists(path)) return LogSourceChoice.Agent(app)
+    return LogSourceChoice.LaunchLog(path, app.name, app.pid, isRunning = true, launchId = launchId)
+}
+
+private fun recordedSource(inputs: SourceInputs): LogSourceChoice {
+    val record = findRecord(inputs.records, inputs.query) ?: return LogSourceChoice.Failed(nothingMatches(inputs))
+    val isRunning = inputs.running.any { app -> app.launchId == record.launchId }
+    val path = logPathOf(record, record.launchId, inputs.cdbHome)
+    return LogSourceChoice.LaunchLog(path, record.name, record.pid, isRunning, record.launchId)
+}
+
+private fun logPathOf(
+    record: LaunchRecord?,
+    launchId: String,
+    cdbHome: Path,
+): Path = record?.logFile?.let(Path::of) ?: defaultLogFile(cdbHome, launchId)
+
+private fun nothingMatches(inputs: SourceInputs): CommandFailure =
+    noAppOrLaunchMatches(LaunchSearch(inputs.running, inputs.records, inputs.query), inputs.cdbHome)
