@@ -27,7 +27,7 @@ internal class JulCapture(
     override fun close() = Unit
 
     private fun lineOrStandIn(record: LogRecord): CapturedLine =
-        runCatching { lineOf(record) }.getOrElse { failure -> standInLine(record, failure) }
+        runCatching { lineOf(record) }.getOrElse { failure -> standInUnlessFatal(record, failure) }
 
     private fun lineOf(record: LogRecord): CapturedLine =
         CapturedLine(
@@ -39,6 +39,14 @@ internal class JulCapture(
             message = cappedMessage(formattedMessage(record)),
             stackTrace = record.thrown?.let(::stackTraceText),
         )
+
+    private fun standInUnlessFatal(
+        record: LogRecord,
+        failure: Throwable,
+    ): CapturedLine {
+        if (failure is VirtualMachineError) throw failure
+        return standInLine(record, failure)
+    }
 
     private fun standInLine(
         record: LogRecord,

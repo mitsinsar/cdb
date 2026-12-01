@@ -4,6 +4,7 @@ import dev.cdb.protocol.response.LogLevel
 import dev.cdb.protocol.response.LogSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.lang.ref.WeakReference
@@ -58,11 +59,26 @@ class JulCaptureTest {
 
     @Test
     fun `records a stand-in when the message cannot be formatted`() {
-        val record = recordOf(Level.INFO, "{0}").apply { parameters = arrayOf(UnprintableValue()) }
+        val record =
+            recordOf(Level.INFO, "{0}").apply {
+                parameters =
+                    arrayOf(UnprintableValue(AssertionError("unprintable")))
+            }
 
         capture.publish(record)
 
         assertEquals("cdb could not record a log record: java.lang.AssertionError", recorded.single().message)
+    }
+
+    @Test
+    fun `lets a virtual machine error through`() {
+        val record =
+            recordOf(Level.INFO, "{0}").apply {
+                parameters =
+                    arrayOf(UnprintableValue(StackOverflowError("deep")))
+            }
+
+        assertThrows(StackOverflowError::class.java) { capture.publish(record) }
     }
 
     @Test
@@ -135,7 +151,9 @@ class JulCaptureTest {
     private fun privateLogger(): Logger = Logger.getAnonymousLogger().apply { useParentHandlers = false }
 
     // The JDK's own formatMessage falls back to the raw text on an Exception, so only an Error reaches the capture.
-    private class UnprintableValue : Number() {
+    private class UnprintableValue(
+        private val failure: Throwable,
+    ) : Number() {
         override fun toByte(): Byte = unprintable()
 
         override fun toShort(): Short = unprintable()
@@ -148,7 +166,7 @@ class JulCaptureTest {
 
         override fun toDouble(): Double = unprintable()
 
-        private fun unprintable(): Nothing = throw AssertionError("unprintable")
+        private fun unprintable(): Nothing = throw failure
     }
 
     private abstract class ObservedNumber : Number() {
