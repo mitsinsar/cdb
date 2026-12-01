@@ -1,5 +1,6 @@
 package dev.cdb.cli.attach
 
+import dev.cdb.cli.ExitCode
 import dev.cdb.protocol.discovery.AgentArguments
 import dev.cdb.protocol.discovery.AgentArgumentsCodec
 import dev.cdb.protocol.discovery.PortFileLocation
@@ -52,6 +53,20 @@ class JdkAttachTest {
             val outcome = attach.loadAgent(loadOf(jvm.pid, home))
 
             assertEquals(LoadOutcome.Refused(AttachRefusal.DynamicLoadingDisabled), outcome)
+        }
+    }
+
+    @Test
+    fun `fails with the attach-disabled message and exit 3 when the JVM turns attach off`(
+        @TempDir home: Path,
+    ) {
+        SleepingJvmProcess.start(listOf("-XX:+DisableAttachMechanism")).use { jvm ->
+            val outcome = attach.loadAgent(loadOf(jvm.pid, home))
+            val failure = loadFailureOf(outcome, "SleepingJvmKt (pid ${jvm.pid})")
+
+            assertEquals(LoadOutcome.Refused(AttachRefusal.AttachDisabled), outcome)
+            assertEquals(ExitCode.NO_APP, failure?.exitCode)
+            assertTrue(failure?.message?.contains("-XX:+DisableAttachMechanism") == true, "Failure: $failure")
         }
     }
 
