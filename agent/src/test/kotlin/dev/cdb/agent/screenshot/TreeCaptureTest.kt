@@ -1,23 +1,31 @@
 package dev.cdb.agent.screenshot
 
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
+import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.EdtRun
 import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.tree.FOCUS_ANNOUNCEMENT_LIMIT_MS
 import dev.cdb.agent.tree.FocusAnnouncementRetry
 import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.namedNode
+import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.awt.image.BufferedImage
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.TimeUnit
 
 private const val TYPED_PASSWORD = "hunter2"
 
 class TreeCaptureTest {
     private val passwordField = namedNode("Password", role = "password text").copy(value = TYPED_PASSWORD)
     private val window = WindowTree(0, "Main", namedNode(null, listOf(passwordField), role = "frame"))
+    private val shotImage = BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB)
+    private var nowNanos = 0L
 
     private fun captureReading(read: WindowRead): TreeCapture =
         TreeCapture(
@@ -68,5 +76,36 @@ class TreeCaptureTest {
 
         assertFalse(captured.isComplete)
         assertEquals(0, captured.tree?.index)
+    }
+
+    @Test
+    fun `takes the shot again when the first read was during a focus announcement`() {
+        val shots = ConcurrentLinkedQueue(listOf(shotWith(isFocusBeingAnnounced = true), shotWith()))
+
+        val outcome = captureWithClock().runAfterAnnouncement { shots.remove() }
+
+        assertEquals(EdtOutcome.Done(shotWith()), outcome)
+    }
+
+    @Test
+    fun `keeps the announced shot when the announcement outlasts the limit`() {
+        val announced = shotWith(isFocusBeingAnnounced = true)
+
+        val outcome = captureWithClock().runAfterAnnouncement { announced }
+
+        assertEquals(EdtOutcome.Done(announced), outcome)
+        assertEquals(TimeUnit.MILLISECONDS.toNanos(FOCUS_ANNOUNCEMENT_LIMIT_MS), nowNanos)
+    }
+
+    private fun captureWithClock(): TreeCapture =
+        TreeCapture(
+            EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
+            TreeReader { _, _ -> windowsRead() },
+            FocusAnnouncementRetry(nanoTime = { nowNanos }, sleepNanos = { nanos -> nowNanos += nanos }),
+        )
+
+    private fun shotWith(isFocusBeingAnnounced: Boolean = false): WindowShot.Captured {
+        val tree = CapturedTree(window, isComplete = !isFocusBeingAnnounced, isFocusBeingAnnounced)
+        return WindowShot.Captured(shotImage, CaptureMethod.SKIKO_SNAPSHOT, scale = 1.0, tree)
     }
 }
