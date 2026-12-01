@@ -5,11 +5,8 @@ import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowChange
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
-
-internal const val CLOSE_NOT_SUPPORTED_MESSAGE = "This agent cannot apply the window change \"close\" yet"
 
 internal class ChangeWindowCommand(
     private val setup: WindowCommandSetup,
@@ -51,7 +48,7 @@ internal class ChangeWindowCommand(
             }
 
             is WindowChange.Close -> {
-                Outcome.Failure(AgentError.BadRequest(CLOSE_NOT_SUPPORTED_MESSAGE))
+                close(window, change)
             }
         }
 
@@ -72,6 +69,24 @@ internal class ChangeWindowCommand(
         windowWait
             .awaitUntil(WINDOW_FOCUS_WAIT_MS) { window.handle.isFocused }
             .toOutcome(edtRunner.timeoutMessage) { describeAfter(window) }
+
+    private fun close(
+        window: DescribedWindow,
+        close: WindowChange.Close,
+    ): Outcome =
+        edtRunner.run { applyEffect(window.handle, close) }.toOutcome(edtRunner.timeoutMessage) {
+            awaitClosed(window, close.timeoutMs)
+        }
+
+    private fun awaitClosed(
+        window: DescribedWindow,
+        timeoutMs: Long,
+    ): Outcome =
+        windowWait
+            .awaitUntil(timeoutMs) { !window.handle.isShowing }
+            .toOutcome(edtRunner.timeoutMessage) { isClosed ->
+                Outcome.Success(CommandResult.WindowClosed(window.info, isClosed))
+            }
 
     private fun describeAfter(window: DescribedWindow): Outcome =
         edtRunner

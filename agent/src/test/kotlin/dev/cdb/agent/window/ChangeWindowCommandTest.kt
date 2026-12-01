@@ -18,6 +18,8 @@ import dev.cdb.protocol.window.WindowState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
+private const val CLOSE_TIMEOUT_MS = 500L
+
 class ChangeWindowCommandTest {
     private val connectedClient = ClientLink { false }
     private val clock = FakeWindowClock()
@@ -149,6 +151,48 @@ class ChangeWindowCommandTest {
         assertEquals(Outcome.Failure(AgentError.Ambiguous(matches = emptyList(), windows = windows)), outcome)
     }
 
+    @Test
+    fun `closes a window and answers once it is gone`() {
+        val main = FakeWindowHandle()
+
+        val outcome = changeWindow(listOf(main), WindowChange.Close(CLOSE_TIMEOUT_MS))
+
+        assertEquals(true, closedWindow(outcome).isClosed)
+        assertEquals(emptyList<Long>(), clock.pauses)
+    }
+
+    @Test
+    fun `answers still open when the window outlives the timeout`() {
+        val main = FakeWindowHandle(FakeWindowState(closesWhenAsked = false))
+
+        val outcome = changeWindow(listOf(main), WindowChange.Close(CLOSE_TIMEOUT_MS))
+
+        assertEquals(false, closedWindow(outcome).isClosed)
+        assertEquals(CLOSE_TIMEOUT_MS, clock.pauses.sum())
+    }
+
+    @Test
+    fun `describes the window as it was before closing`() {
+        val main = FakeWindowHandle(FakeWindowState(isFocused = true))
+        val dialog = FakeWindowHandle(FakeWindowState(title = "Dialog"), owner = main)
+        val showing = listOf(main, dialog)
+        val before = describeWindows(showing)[1].info
+
+        val outcome = changeWindow(showing, WindowChange.Close(CLOSE_TIMEOUT_MS), WindowSelector.ByIndex(1))
+
+        assertEquals(before, closedWindow(outcome).window)
+    }
+
+    @Test
+    fun `asks a window to close by posting and never disposes it`() {
+        val main = FakeWindowHandle()
+
+        changeWindow(listOf(main), WindowChange.Close(CLOSE_TIMEOUT_MS))
+
+        assertEquals(listOf("askToClose"), main.calls)
+        assertEquals(emptyList<String>(), settleSteps)
+    }
+
     private fun changeWindow(
         showing: List<WindowHandle>,
         change: WindowChange,
@@ -157,4 +201,7 @@ class ChangeWindowCommandTest {
 
     private fun changedWindow(outcome: Outcome): WindowInfo =
         ((outcome as Outcome.Success).result as CommandResult.WindowChanged).window
+
+    private fun closedWindow(outcome: Outcome): CommandResult.WindowClosed =
+        (outcome as Outcome.Success).result as CommandResult.WindowClosed
 }
