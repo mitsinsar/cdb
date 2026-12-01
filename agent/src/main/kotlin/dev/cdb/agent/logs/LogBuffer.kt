@@ -1,10 +1,10 @@
 package dev.cdb.agent.logs
 
+import dev.cdb.protocol.request.LOG_BUFFER_MAX_ENTRIES
 import dev.cdb.protocol.response.LogEntry
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-internal const val LOG_BUFFER_MAX_ENTRIES = 2_000
 internal const val LOG_BUFFER_MAX_CHARS = 1_048_576
 internal const val LOG_BATCH_MAX_CHARS = 1_048_576
 
