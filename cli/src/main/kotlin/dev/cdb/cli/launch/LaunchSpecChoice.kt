@@ -64,5 +64,6 @@ private fun launchOptions(
         inject = requested.inject,
         launchId = context.launchId,
         cdbHome = context.cdbHome,
+        environment = requested.environment,
     )
 }

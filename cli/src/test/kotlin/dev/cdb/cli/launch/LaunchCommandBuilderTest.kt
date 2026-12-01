@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.environment.EnvironmentSettings
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -151,6 +152,38 @@ class LaunchCommandBuilderTest {
         assertEquals(mapOf("A" to "1", "B" to null), built.environment)
     }
 
+    @Test
+    fun `puts the environment options after java for a jar`() {
+        val spec = specOf(LaunchTarget.Jar(Path.of("MyApp.jar"), emptyList()), baseOptions.copy(environment = tokyo))
+
+        val built = buildProcess(spec)
+
+        val expected =
+            listOf("java", agentOption, launchIdOption, homeOption, "-Duser.timezone=Asia/Tokyo", "-jar", "MyApp.jar")
+        assertEquals(expected, built.command)
+    }
+
+    @Test
+    fun `puts the environment options in JDK_JAVA_OPTIONS for a script`() {
+        val spec = specOf(LaunchTarget.Command(listOf("./bin/MyApp")), baseOptions.copy(environment = tokyo))
+
+        val built = buildProcess(spec)
+
+        val expected = "$agentOption $launchIdOption $homeOption -Duser.timezone=Asia/Tokyo"
+        assertEquals(expected, built.environment["JDK_JAVA_OPTIONS"])
+    }
+
+    @Test
+    fun `builds the same command as before without environment flags`() {
+        val spec = specOf(LaunchTarget.Jar(Path.of("MyApp.jar"), emptyList()))
+
+        val built = buildProcess(spec)
+
+        assertEquals(listOf("java", agentOption, launchIdOption, homeOption, "-jar", "MyApp.jar"), built.command)
+    }
+
+    private val tokyo = EnvironmentSettings.NONE.copy(timeZone = "Asia/Tokyo")
+
     private val baseOptions =
         LaunchOptions(
             java = "java",
@@ -165,6 +198,7 @@ class LaunchCommandBuilderTest {
             inject = null,
             launchId = "abc123",
             cdbHome = Path.of("/home/me/.cdb"),
+            environment = EnvironmentSettings.NONE,
         )
 
     private fun specOf(

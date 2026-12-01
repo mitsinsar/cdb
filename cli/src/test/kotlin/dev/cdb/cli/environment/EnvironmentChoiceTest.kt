@@ -1,0 +1,120 @@
+package dev.cdb.cli.environment
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+private const val MAC_OS = "Mac OS X"
+private const val LINUX = "Linux"
+
+class EnvironmentChoiceTest {
+    private val nothingGiven = GivenEnvironment(locale = null, timeZone = null, scale = null)
+
+    @Test
+    fun `reads a locale tag`() {
+        val choice = choose(nothingGiven.copy(locale = "zh-Hant-TW"))
+
+        assertEquals(chosen(EnvironmentSettings.NONE.copy(locale = "zh-Hant-TW")), choice)
+    }
+
+    @Test
+    fun `reads an underscore locale as a tag`() {
+        val choice = choose(nothingGiven.copy(locale = "de_DE"))
+
+        assertEquals(chosen(EnvironmentSettings.NONE.copy(locale = "de-DE")), choice)
+    }
+
+    @Test
+    fun `refuses a locale that is not a tag`() {
+        val choice = choose(nothingGiven.copy(locale = "german"))
+
+        assertEquals(refused("--locale needs a language tag such as de-DE or pt-BR, not \"german\"."), choice)
+    }
+
+    @Test
+    fun `reads a time zone id`() {
+        val choice = choose(nothingGiven.copy(timeZone = "Asia/Tokyo"))
+
+        assertEquals(chosen(EnvironmentSettings.NONE.copy(timeZone = "Asia/Tokyo")), choice)
+    }
+
+    @Test
+    fun `refuses an offset time zone`() {
+        val choice = choose(nothingGiven.copy(timeZone = "+02:00"))
+
+        assertEquals(refused("--time-zone needs a time zone ID such as Europe/Berlin or UTC, not \"+02:00\"."), choice)
+    }
+
+    @Test
+    fun `reads a whole scale`() {
+        val choice = choose(nothingGiven.copy(scale = "3"), osName = MAC_OS)
+
+        assertEquals(chosen(EnvironmentSettings.NONE.copy(scale = "3")), choice)
+    }
+
+    @Test
+    fun `reads a fractional scale off macOS`() {
+        val choice = choose(nothingGiven.copy(scale = "1.25"), osName = LINUX)
+
+        assertEquals(chosen(EnvironmentSettings.NONE.copy(scale = "1.25")), choice)
+    }
+
+    @Test
+    fun `refuses a fractional scale on macOS`() {
+        val choice = choose(nothingGiven.copy(scale = "1.5"), osName = MAC_OS)
+
+        val expected = "macOS draws windows only at whole scales, so --scale 1.5 would be ignored. Use 1, 2, 3 or 4."
+        assertEquals(refused(expected), choice)
+    }
+
+    @Test
+    fun `refuses a scale below one`() {
+        val choice = choose(nothingGiven.copy(scale = "0.5"))
+
+        assertEquals(refused("--scale needs a number from 1 to 4, such as 2, not \"0.5\"."), choice)
+    }
+
+    @Test
+    fun `refuses a scale above four`() {
+        val choice = choose(nothingGiven.copy(scale = "5"))
+
+        assertEquals(refused("--scale needs a number from 1 to 4, such as 2, not \"5\"."), choice)
+    }
+
+    @Test
+    fun `treats system as not set`() {
+        val choice = choose(GivenEnvironment(locale = "system", timeZone = "system", scale = "system"))
+
+        assertEquals(chosen(EnvironmentSettings.NONE), choice)
+    }
+
+    @Test
+    fun `refuses a locale also given as a jvm argument`() {
+        val choice = choose(nothingGiven.copy(locale = "de-DE"), jvmArgs = listOf("-Duser.language=fr"))
+
+        assertEquals(refused("Give the locale once: --locale, or --jvm-arg -Duser.language=…, not both."), choice)
+    }
+
+    @Test
+    fun `refuses a time zone also given as a jvm argument`() {
+        val choice = choose(nothingGiven.copy(timeZone = "UTC"), jvmArgs = listOf("-Duser.timezone=Asia/Tokyo"))
+
+        assertEquals(refused("Give the time zone once: --time-zone, or --jvm-arg -Duser.timezone=…, not both."), choice)
+    }
+
+    @Test
+    fun `refuses a scale also given as a jvm argument`() {
+        val choice = choose(nothingGiven.copy(scale = "2"), jvmArgs = listOf("-Dsun.java2d.uiScale=1"))
+
+        assertEquals(refused("Give the scale once: --scale, or --jvm-arg -Dsun.java2d.uiScale=…, not both."), choice)
+    }
+
+    private fun choose(
+        given: GivenEnvironment,
+        jvmArgs: List<String> = emptyList(),
+        osName: String = MAC_OS,
+    ): EnvironmentChoice = chooseEnvironment(given, jvmArgs, osName)
+
+    private fun chosen(settings: EnvironmentSettings): EnvironmentChoice = EnvironmentChoice.Chosen(settings)
+
+    private fun refused(message: String): EnvironmentChoice = EnvironmentChoice.Refused(message)
+}

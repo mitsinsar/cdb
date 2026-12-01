@@ -1,5 +1,6 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.environment.EnvironmentSettings
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchEnvironment
@@ -75,6 +76,7 @@ private fun requestedLaunchOf(
         dataDir = request.dataDir?.let(Path::of),
         agent = null,
         inject = null,
+        environment = EnvironmentSettings.NONE,
     )
 
 private fun targetFlagsOf(request: LaunchRequest): TargetFlags =

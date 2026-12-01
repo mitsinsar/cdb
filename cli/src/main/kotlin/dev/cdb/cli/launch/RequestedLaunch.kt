@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.environment.EnvironmentSettings
 import java.nio.file.Path
 
 internal data class RequestedLaunch(
@@ -12,4 +13,5 @@ internal data class RequestedLaunch(
     val dataDir: Path?,
     val agent: Path?,
     val inject: Inject?,
+    val environment: EnvironmentSettings,
 )

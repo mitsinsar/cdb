@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.environment.jvmOptionsOf
 import dev.cdb.protocol.discovery.AgentProperties
 
 internal const val JAVA_OPTIONS_VARIABLE = "JDK_JAVA_OPTIONS"
@@ -22,7 +23,7 @@ private fun agentOptionsOf(options: LaunchOptions): List<String> =
         "-D${AgentProperties.HOME}=${options.cdbHome}",
         options.name?.let { name -> "-D${AgentProperties.NAME}=$name" },
         options.dataDir?.let { dataDir -> "-D${AgentProperties.DATA_DIR}=$dataDir" },
-    )
+    ) + jvmOptionsOf(options.environment)
 
 private fun jarCommand(
     target: LaunchTarget.Jar,

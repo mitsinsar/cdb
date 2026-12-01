@@ -17,6 +17,7 @@ internal data class LaunchEnvironment(
     val pause: (Long) -> Unit,
     val newLaunchId: () -> String,
     val isStderrTerminal: Boolean,
+    val osName: String,
 )
 
 internal data class LauncherSetup(

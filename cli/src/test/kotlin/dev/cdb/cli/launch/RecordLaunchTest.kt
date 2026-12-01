@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.environment.EnvironmentSettings
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -27,6 +28,7 @@ class RecordLaunchTest {
                     dataDir = null,
                     agent = null,
                     inject = null,
+                    environment = EnvironmentSettings.NONE,
                 ),
             workingDirectory = Path.of("/home/me/app"),
             until = Until.WINDOW,

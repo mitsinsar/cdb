@@ -10,6 +10,10 @@ import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.environment.EnvironmentChoice
+import dev.cdb.cli.environment.EnvironmentFlags
+import dev.cdb.cli.environment.EnvironmentSettings
+import dev.cdb.cli.environment.chooseEnvironment
 import dev.cdb.protocol.json.toJsonText
 
 internal class LaunchCommand(
@@ -18,6 +22,7 @@ internal class LaunchCommand(
 ) : AppCommand(name = "launch") {
     private val environment = setup.environment
     private val flags by LaunchFlags()
+    private val environmentFlags by EnvironmentFlags()
     private val command by argument(help = LaunchText.COMMAND_HELP).multiple()
     private val launcher by lazy {
         stageReportingLauncherFor(LauncherSetup(directory, setup.askInfo, environment, ::warn))
@@ -31,7 +36,7 @@ internal class LaunchCommand(
         if (flags.isAttached && options.json) throw usageError(LaunchText.ATTACH_WITH_JSON)
         val settings = LaunchSettings(flags.until, flags.timeoutMs, flags.isAttached, flags.log, flags.isKeptOnFailure)
         val context = launchContextOf(environment, directory.home)
-        val requested = flags.requested(command)
+        val requested = flags.requested(command, environmentOrExit())
         when (val result = launcher.launch(specOrExit(requested, context), settings)) {
             is LaunchResult.Failed -> {
                 exitWith(result.failure)
@@ -45,6 +50,12 @@ internal class LaunchCommand(
             }
         }
     }
+
+    private fun environmentOrExit(): EnvironmentSettings =
+        when (val choice = chooseEnvironment(environmentFlags.given(), flags.jvmArgs, environment.osName)) {
+            is EnvironmentChoice.Chosen -> choice.settings
+            is EnvironmentChoice.Refused -> exitWith(CommandFailure(ExitCode.BAD_USAGE, choice.message))
+        }
 
     private fun specOrExit(
         requested: RequestedLaunch,

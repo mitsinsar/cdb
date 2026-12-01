@@ -45,7 +45,7 @@ private fun cliToolsOf(
 ): CliCdbTools {
     val directory = allAliveAppDirectory(home)
     val stopper = AppStopper({ 0L }, directory::removeStale)
-    val environment = LaunchEnvironment(emptyMap(), null, { 0L }, { _ -> }, { "launch-1" }, false)
+    val environment = LaunchEnvironment(emptyMap(), null, { 0L }, { _ -> }, { "launch-1" }, false, "Mac OS X")
     return CliCdbTools(
         CliToolsSetup(
             directory = directory,

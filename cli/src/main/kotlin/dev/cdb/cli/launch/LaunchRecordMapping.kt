@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.environment.EnvironmentSettings
 import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.RecordedArguments
 import java.nio.file.Path
@@ -57,6 +58,7 @@ internal fun launchInputsOf(
             dataDir = launch.dataDir?.let(Path::of),
             agent = launch.agent?.let(Path::of),
             inject = inject,
+            environment = EnvironmentSettings.NONE,
         )
     return RebuiltLaunch.Rebuilt(
         LaunchInputs(requested, Path.of(record.workingDirectory), until, launch.log?.let(Path::of)),

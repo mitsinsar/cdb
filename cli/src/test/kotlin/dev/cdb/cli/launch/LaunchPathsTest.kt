@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.environment.EnvironmentSettings
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -74,5 +75,6 @@ class LaunchPathsTest {
             inject = null,
             launchId = "abc123",
             cdbHome = Path.of("/home/me/.cdb"),
+            environment = EnvironmentSettings.NONE,
         )
 }

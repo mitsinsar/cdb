@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.environment.EnvironmentSettings
 import dev.cdb.cli.launchrecord.LaunchRecord
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -28,6 +29,7 @@ class LaunchRecordMappingTest {
                     dataDir = Path.of("data"),
                     agent = Path.of("agent.jar"),
                     inject = Inject.ENV,
+                    environment = EnvironmentSettings.NONE,
                 ),
             workingDirectory = Path.of("/home/me/app"),
             until = Until.AGENT,

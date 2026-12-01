@@ -7,6 +7,7 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.environment.EnvironmentText
 import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.parseWithExitCodes
@@ -77,6 +78,15 @@ class LaunchCommandTest {
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
         assertTrue(result.stderr.contains(LaunchText.notKeyValue("=value")), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `refuses a locale that is not a tag before starting anything`() {
+        val result = run(listOf("launch", "--locale", "german", "--jar", "app.jar"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(EnvironmentText.notALocale("german")), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<LaunchRecord>(), records.list())
     }
 
     @Test
@@ -233,6 +243,7 @@ class LaunchCommandTest {
                 pause = { _ -> },
                 newLaunchId = { "launch-1" },
                 isStderrTerminal = false,
+                osName = "Mac OS X",
             )
         val setup =
             LaunchCommandSetup({ _, _ -> ClientResult.Refused("unused") }, environment, records)

@@ -1,5 +1,6 @@
 package dev.cdb.cli.launch
 
+import dev.cdb.cli.environment.EnvironmentSettings
 import java.nio.file.Path
 
 internal data class LaunchSpec(
@@ -39,4 +40,5 @@ internal data class LaunchOptions(
     val inject: Inject?,
     val launchId: String,
     val cdbHome: Path,
+    val environment: EnvironmentSettings,
 )

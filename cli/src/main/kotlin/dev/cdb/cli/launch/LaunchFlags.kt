@@ -12,6 +12,7 @@ import com.github.ajalt.clikt.parameters.types.choice
 import com.github.ajalt.clikt.parameters.types.path
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.duration.durationOption
+import dev.cdb.cli.environment.EnvironmentSettings
 
 internal const val DEFAULT_LAUNCH_TIMEOUT_MS = 30_000L
 private const val ENV_SEPARATOR = '='
@@ -44,7 +45,10 @@ internal class LaunchFlags : OptionGroup() {
     val log by option("--log", help = LaunchText.LOG_HELP).path()
     val isKeptOnFailure by option("--keep-on-failure", help = LaunchText.KEEP_ON_FAILURE_HELP).flag()
 
-    fun requested(command: List<String>): RequestedLaunch =
+    fun requested(
+        command: List<String>,
+        environment: EnvironmentSettings,
+    ): RequestedLaunch =
         RequestedLaunch(
             target = TargetFlags(jar, classpath, main, args, java, command),
             jvmArgs = jvmArgs,
@@ -55,6 +59,7 @@ internal class LaunchFlags : OptionGroup() {
             dataDir = dataDir,
             agent = agent,
             inject = inject,
+            environment = environment,
         )
 }
 

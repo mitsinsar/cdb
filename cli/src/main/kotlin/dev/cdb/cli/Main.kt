@@ -68,6 +68,7 @@ import java.time.ZoneId
 import java.util.UUID
 
 private const val HEADLESS_PROPERTY = "java.awt.headless"
+private const val OS_NAME_PROPERTY = "os.name"
 
 fun main(arguments: Array<String>) {
     // Set before any AWT class loads: on macOS, AWT otherwise shows a Dock icon while the CLI draws.
@@ -171,4 +172,5 @@ private fun launchEnvironment(): LaunchEnvironment =
         pause = Thread::sleep,
         newLaunchId = { UUID.randomUUID().toString() },
         isStderrTerminal = isConsoleTerminal(),
+        osName = System.getProperty(OS_NAME_PROPERTY),
     )
