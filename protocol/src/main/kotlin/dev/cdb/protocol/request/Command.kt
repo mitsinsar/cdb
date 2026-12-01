@@ -53,9 +53,9 @@ sealed interface Command {
     data class Logs(
         val after: Long,
         val limit: Int,
-    ) : AppCommand
+    ) : HostCommand
 
-    data object Quit : AppCommand
+    data object Quit : HostCommand
 
     data object ClipboardGet : ClipboardCommand
 
@@ -116,9 +116,9 @@ sealed interface Command {
     ) : GestureCommand
 }
 
-sealed interface AppCommand : Command
+sealed interface HostCommand : Command
 
-sealed interface ClipboardCommand : AppCommand
+sealed interface ClipboardCommand : HostCommand
 
 sealed interface GestureCommand : Command {
     val window: WindowSelector?

@@ -53,8 +53,8 @@ internal fun Command.toJsonObject(): JsonObject =
             toAssertJson()
         }
 
-        is AppCommand -> {
-            toAppJson()
+        is HostCommand -> {
+            toHostJson()
         }
 
         is GestureCommand -> {
@@ -106,7 +106,7 @@ internal fun FieldReader.readCommand(): Command =
     }
 
 private fun FieldReader.readGroupedCommand(name: String): Command =
-    readGesture(name) ?: readAppCommand(name)
+    readGesture(name) ?: readHostCommand(name)
         ?: Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
 
 private fun Command.Wait.toWaitJson(): JsonObject =

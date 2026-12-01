@@ -87,11 +87,11 @@ sealed interface CommandResult {
         val hasMore: Boolean,
         val captureStartedAt: String,
         val isNewCapture: Boolean,
-    ) : AppResult
+    ) : HostResult
 
     data class QuitRequested(
         val closedWindows: Int,
-    ) : AppResult
+    ) : HostResult
 
     data class Waited(
         val outcome: WaitOutcome,
@@ -106,9 +106,9 @@ sealed interface CommandResult {
     ) : CommandResult
 }
 
-sealed interface AppResult : CommandResult
+sealed interface HostResult : CommandResult
 
-sealed interface ClipboardResult : AppResult
+sealed interface ClipboardResult : HostResult
 
 sealed interface GestureResult : CommandResult
 

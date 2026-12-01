@@ -75,8 +75,8 @@ internal fun CommandResult.toJsonObject(): JsonObject =
             toAssertedJson()
         }
 
-        is AppResult -> {
-            toAppJson()
+        is HostResult -> {
+            toHostJson()
         }
 
         is GestureResult -> {
@@ -103,7 +103,7 @@ internal fun FieldReader.readCommandResult(): CommandResult =
         KIND_FOUND_RESULT -> readMatches()
         KIND_ASSERTED_RESULT -> readAsserted()
         KIND_SCREENSHOT -> readScreenshotResult()
-        else -> readAppResult(kind) ?: readGestureResult(kind) ?: unknownResult(kind)
+        else -> readHostResult(kind) ?: readGestureResult(kind) ?: unknownResult(kind)
     }
 
 private fun FieldReader.unknownResult(kind: String): CommandResult =
