@@ -4,6 +4,7 @@ import dev.cdb.protocol.response.LogLevel
 import dev.cdb.protocol.response.LogSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
@@ -66,6 +67,24 @@ class UncaughtCaptureTest {
     }
 
     @Test
+    fun `calls the previous handler when recording runs out of memory`() {
+        val capture = UncaughtCapture(previous, ::runOutOfMemory, ::printStream)
+
+        assertThrows(OutOfMemoryError::class.java) { capture.uncaughtException(thread, error) }
+
+        assertEquals(listOf(thread to error), handled)
+    }
+
+    @Test
+    fun `prints what the JDK prints when recording runs out of memory and there is no previous handler`() {
+        val capture = UncaughtCapture(null, ::runOutOfMemory, ::printStream)
+
+        assertThrows(OutOfMemoryError::class.java) { capture.uncaughtException(thread, error) }
+
+        assertEquals(jdkText(), printed.toString(StandardCharsets.UTF_8))
+    }
+
+    @Test
     fun `marks its own printing so the tee skips it`() {
         val checksWhilePassingOn = mutableListOf<Boolean>()
         val checkingPrevious =
@@ -109,6 +128,8 @@ class UncaughtCaptureTest {
         val sink = HeldSink()
         return UncaughtCapture(previous, sink::add, ::printStream) to WeakReference(sink)
     }
+
+    private fun runOutOfMemory(line: CapturedLine): Unit = throw OutOfMemoryError("recording ${line.thread}")
 
     private fun printStream(): PrintStream = PrintStream(printed, true, StandardCharsets.UTF_8)
 

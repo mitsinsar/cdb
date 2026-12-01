@@ -23,8 +23,11 @@ internal class UncaughtCapture(
         thread: Thread,
         error: Throwable,
     ) {
-        record(thread, error)
-        UncaughtPrinting.during { passOn(thread, error) }
+        try {
+            record(thread, error)
+        } finally {
+            UncaughtPrinting.during { passOn(thread, error) }
+        }
     }
 
     private fun record(
