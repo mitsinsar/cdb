@@ -103,6 +103,8 @@ internal class LogCapture(
             true
         } catch (ignoredMissingLogging: LinkageError) {
             false
+        } catch (ignoredLoggingFailure: Exception) {
+            false
         }
 
     private fun installUncaught(parts: CaptureParts) {

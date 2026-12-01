@@ -178,6 +178,18 @@ class LogCaptureTest {
     }
 
     @Test
+    fun `carries on without logging when the logging setup fails`() {
+        val capture = captureWith(rootHandlersSource = { throw SecurityException("no logging control") })
+
+        val first = capture.read(after = 0, limit = READ_LIMIT)
+        outSlot.get().println("still recorded")
+        val read = capture.read(after = 0, limit = READ_LIMIT)
+
+        assertTrue(first.isNewCapture)
+        assertEquals(listOf("still recorded"), read.entries.map { entry -> entry.message })
+    }
+
+    @Test
     fun `leaves the host as it was when arming fails`() {
         val failingErr = FakeStreamSlot(originalErr, failure = IllegalStateException("setErr refused"))
         val capture = captureWith(err = failingErr)
