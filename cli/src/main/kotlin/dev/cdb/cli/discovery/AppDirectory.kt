@@ -27,6 +27,8 @@ class AppDirectory(
         return live.sortedBy { portFile -> portFile.pid }
     }
 
+    fun hasPortFile(portFile: PortFile): Boolean = Files.exists(pathOf(portFile))
+
     fun removeStale(portFile: PortFile) {
         // A file that cannot be deleted now is retried by the next run, so it is not worth failing this one.
         runCatching { Files.deleteIfExists(pathOf(portFile)) }

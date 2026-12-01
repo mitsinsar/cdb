@@ -14,8 +14,6 @@ import dev.cdb.mcp.tools.cdb.LogsRequest
 import dev.cdb.mcp.tools.cdb.QuitRequest
 import dev.cdb.mcp.tools.cdb.RestartRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
-import dev.cdb.protocol.discovery.PortFileLocation
-import java.nio.file.Files
 import java.time.ZoneId
 
 internal data class LifecycleSetup(
@@ -48,7 +46,7 @@ internal fun cliLifecycleToolsOf(
             runner = setup.runner,
             awaitExit = setup.lifecycle.awaitExit,
             removeStale = directory::removeStale,
-            isPortFilePresent = { app -> Files.exists(PortFileLocation.pathFor(directory.home, app.pid)) },
+            isPortFilePresent = directory::hasPortFile,
             reportWaiting = {},
         )
     val restartCall =

@@ -8,9 +8,7 @@ import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.labelOf
 import dev.cdb.protocol.discovery.PortFile
-import dev.cdb.protocol.discovery.PortFileLocation
 import dev.cdb.protocol.json.toJsonText
-import java.nio.file.Files
 
 internal data class QuitSetup(
     val runner: CommandRunner,
@@ -25,7 +23,7 @@ internal class QuitCommand(
     private val isStderrTerminal = setup.isStderrTerminal
     private val quitter =
         AppQuitter(
-            QuitTools(setup.runner, setup.awaitExit, directory::removeStale, ::isPortFilePresent, ::reportWaiting),
+            QuitTools(setup.runner, setup.awaitExit, directory::removeStale, directory::hasPortFile, ::reportWaiting),
         )
     private val timeoutMs by durationOption(
         QUIT_TIMEOUT_FLAG,
@@ -50,9 +48,6 @@ internal class QuitCommand(
         if (options.json) return QuitPrinter.json(quit).toJsonText()
         return QuitPrinter.text(quit)
     }
-
-    private fun isPortFilePresent(app: PortFile): Boolean =
-        Files.exists(PortFileLocation.pathFor(directory.home, app.pid))
 
     private fun reportWaiting(app: PortFile) {
         if (isStderrTerminal) echo(QuitText.waiting(labelOf(app)), err = true)
