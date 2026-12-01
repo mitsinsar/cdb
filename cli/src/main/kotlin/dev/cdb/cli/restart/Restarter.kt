@@ -81,10 +81,22 @@ internal class Restarter(
         replay: Replay,
         ready: LaunchResult.Ready,
     ): RestartOutcome {
-        recordLaunch(tools.store, replay.prepared.inputs, ready.app)?.let(tools.warn)
         if (ready.others.isNotEmpty()) tools.warn(LaunchPrinter.otherApps(ready.others))
-        tools.store.delete(replay.record.launchId)
+        replaceRecord(replay, ready)
         return RestartOutcome.Restarted(ready.app, replay.stopped.previousPid, replay.stopped.how)
+    }
+
+    private fun replaceRecord(
+        replay: Replay,
+        ready: LaunchResult.Ready,
+    ) {
+        val oldLaunchId = replay.record.launchId
+        val problem = recordLaunch(tools.store, replay.prepared.inputs, ready.app)
+        if (problem == null) {
+            tools.store.delete(oldLaunchId)
+            return
+        }
+        tools.warn("$problem ${RestartText.keptOldRecord(oldLaunchId)}")
     }
 }
 

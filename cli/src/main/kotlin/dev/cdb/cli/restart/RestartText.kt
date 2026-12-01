@@ -33,5 +33,9 @@ internal object RestartText {
         return "$summary Log: $logFile"
     }
 
+    fun keptOldRecord(launchId: String): String =
+        "Kept the record of the previous launch ($launchId), " +
+            "so cdb restart can start the app again once it has stopped."
+
     fun didNotStop(appLabel: String): String = "$appLabel did not stop even when forced, so it was not started again."
 }

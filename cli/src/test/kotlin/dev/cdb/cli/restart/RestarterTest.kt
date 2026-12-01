@@ -14,6 +14,7 @@ import dev.cdb.cli.launch.RunningLaunch
 import dev.cdb.cli.launch.RunningProcess
 import dev.cdb.cli.launch.StartedLaunch
 import dev.cdb.cli.launchrecord.LaunchRecordStore
+import dev.cdb.cli.launchrecord.launchRecordPath
 import dev.cdb.cli.launchrecord.sampleArguments
 import dev.cdb.cli.launchrecord.sampleRecord
 import dev.cdb.cli.samplePortFile
@@ -26,8 +27,10 @@ import dev.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 
 private const val OLD_LAUNCH = "launch-1"
@@ -47,6 +50,7 @@ class RestarterTest {
     private val launches = mutableListOf<Pair<LaunchSpec, LaunchSettings>>()
     private var stopResult: StopResult = StopResult.Graceful
     private var launchFailure: CommandFailure? = null
+    private val warnings = mutableListOf<String>()
     private var checkedAs: (PortFile) -> CheckedApp = { portFile ->
         CheckedApp.Verified(VerifiedApp(portFile, ProcessHandle.current()))
     }
@@ -92,6 +96,17 @@ class RestarterTest {
 
         assertNull(store.read(OLD_LAUNCH))
         assertNotNull(store.read(NEW_LAUNCH))
+    }
+
+    @Test
+    fun `keeps the old record when the new one cannot be written`() {
+        store.write(record)
+        Files.createDirectories(launchRecordPath(home, NEW_LAUNCH))
+
+        restarter().restart(running(), settings)
+
+        assertNotNull(store.read(OLD_LAUNCH))
+        assertTrue(warnings.any { warning -> warning.endsWith(RestartText.keptOldRecord(OLD_LAUNCH)) }, "$warnings")
     }
 
     @Test
@@ -186,7 +201,7 @@ class RestarterTest {
                 launch = ::launch,
                 store = store,
                 contextFor = { LaunchContext(emptyMap(), Path.of("/opt/cdb/cdb-agent.jar"), NEW_LAUNCH, home, home) },
-                warn = {},
+                warn = { warning -> warnings += warning },
             ),
         )
 
