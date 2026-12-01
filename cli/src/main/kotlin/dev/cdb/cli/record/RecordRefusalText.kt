@@ -1,0 +1,21 @@
+package dev.cdb.cli.record
+
+import java.nio.file.Path
+
+internal object RecordRefusalText {
+    const val ONE_OUTPUT = "Give exactly one of ${RecordFlagNames.OUTPUT} and ${RecordFlagNames.FRAMES}."
+    const val NOT_A_GIF =
+        "cdb record writes GIF files, so ${RecordFlagNames.OUTPUT} needs a name ending in .gif, such as demo.gif. " +
+            "For other formats, record PNG frames with ${RecordFlagNames.FRAMES}."
+
+    fun fpsOutOfRange(
+        fps: Int,
+        range: IntRange,
+    ): String = "${RecordFlagNames.FPS} needs a frame rate from ${range.first} to ${range.last}, not $fps."
+
+    fun timeoutOutOfRange(maxMs: Long): String =
+        "${RecordFlagNames.TIMEOUT} needs a duration above 0 and at most ${recordDurationText(maxMs)}."
+
+    fun framesNotEmpty(folder: Path): String =
+        "The folder $folder is not empty. Give a new or empty folder, so the frames of two recordings do not mix."
+}

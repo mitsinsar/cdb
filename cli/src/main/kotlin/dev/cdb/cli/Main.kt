@@ -51,6 +51,8 @@ import dev.cdb.cli.mcp.McpCommand
 import dev.cdb.cli.quit.QuitCommand
 import dev.cdb.cli.quit.QuitSetup
 import dev.cdb.cli.quit.awaitProcessExit
+import dev.cdb.cli.record.RecordCommand
+import dev.cdb.cli.record.systemRecordSetup
 import dev.cdb.cli.restart.RestartCommand
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.stop.AppStopper
@@ -88,6 +90,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         PasteCommand(cliRunner(directory)),
         clipboardCommand(directory),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
+        RecordCommand(systemRecordSetup(cliRunner(directory))),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
         LogcatCommand(directory, logcatSetup(directory)),
         LaunchCommand(directory, launchCommandSetup(directory)),

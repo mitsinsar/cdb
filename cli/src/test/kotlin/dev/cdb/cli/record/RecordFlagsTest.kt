@@ -1,0 +1,62 @@
+package dev.cdb.cli.record
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+
+class RecordFlagsTest {
+    @TempDir
+    lateinit var folder: Path
+
+    @Test
+    fun `needs exactly one output`() {
+        val neither = chooseRecord(flags(gif = null, frames = null))
+        val both = chooseRecord(flags(gif = folder.resolve("demo.gif"), frames = folder.resolve("frames")))
+
+        val expected = RecordChoice.Invalid("Give exactly one of -o and --frames.")
+        assertEquals(listOf(expected, expected), listOf(neither, both))
+    }
+
+    @Test
+    fun `refuses a file that is not a gif`() {
+        val choice = chooseRecord(flags(gif = folder.resolve("demo.mp4")))
+
+        val expected =
+            "cdb record writes GIF files, so -o needs a name ending in .gif, such as demo.gif. " +
+                "For other formats, record PNG frames with --frames."
+        assertEquals(RecordChoice.Invalid(expected), choice)
+    }
+
+    @Test
+    fun `refuses a frames folder that is not empty`() {
+        val frames = Files.createDirectory(folder.resolve("frames"))
+        Files.writeString(frames.resolve("frame-00001.png"), "old")
+
+        val choice = chooseRecord(flags(gif = null, frames = frames))
+
+        val expected =
+            "The folder $frames is not empty. Give a new or empty folder, so the frames of two recordings do not mix."
+        assertEquals(RecordChoice.Invalid(expected), choice)
+    }
+
+    @Test
+    fun `refuses a frame rate over thirty`() {
+        val choice = chooseRecord(flags(gif = folder.resolve("demo.gif")).copy(fps = 31))
+
+        assertEquals(RecordChoice.Invalid("--fps needs a frame rate from 1 to 30, not 31."), choice)
+    }
+
+    @Test
+    fun `refuses a timeout over ten minutes`() {
+        val choice = chooseRecord(flags(gif = folder.resolve("demo.gif")).copy(timeoutMs = 600_001))
+
+        assertEquals(RecordChoice.Invalid("--timeout needs a duration above 0 and at most 10m."), choice)
+    }
+
+    private fun flags(
+        gif: Path?,
+        frames: Path? = null,
+    ): RecordFlagValues = RecordFlagValues(gif, frames, null, RECORD_DEFAULT_FPS, RECORD_DEFAULT_TIMEOUT_MS)
+}

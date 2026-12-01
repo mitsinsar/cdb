@@ -1,0 +1,178 @@
+package dev.cdb.cli.record
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CLI_FLAG_NAMES
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CaptureMethod
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Base64
+import javax.imageio.ImageIO
+
+private const val REQUEST_MS = 10L
+
+class RecordCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    @TempDir
+    lateinit var outputFolder: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+    private val colours = listOf(0xFFFF0000.toInt(), 0xFF00FF00.toInt(), 0xFF0000FF.toInt())
+    private var nowMs = 0L
+    private var requestCount = 0
+    private var hookAction: (() -> Unit)? = null
+
+    @Test
+    fun `records a gif until the timeout`() {
+        writePortFile(home, notes)
+        val gif = outputFolder.resolve("demo.gif")
+
+        val result = run(listOf("record", "-o", gif.toString(), "--timeout", "1s")) { changingFrame() }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("$gif: 10 frames over 1s (10 a second).\n", result.stdout)
+        val reader = ImageIO.getImageReadersByFormatName("gif").next()
+        reader.input = ImageIO.createImageInputStream(gif.toFile())
+        assertEquals(10, reader.getNumImages(true))
+    }
+
+    @Test
+    fun `records frames into a folder`() {
+        writePortFile(home, notes)
+        val frames = outputFolder.resolve("frames")
+
+        val result =
+            run(listOf("record", "--frames", frames.toString(), "--timeout", "300ms", "--json")) { changingFrame() }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertTrue(result.stdout.contains("\"format\":\"frames\""), "Stdout: ${result.stdout}")
+        assertEquals(
+            listOf("frame-00001.png", "frame-00002.png", "frame-00003.png"),
+            Files.list(frames).use { names ->
+                names.map { path -> path.fileName.toString() }.sorted().toList()
+            },
+        )
+    }
+
+    @Test
+    fun `finishes the file when stopped by a signal`() {
+        writePortFile(home, notes)
+        val gif = outputFolder.resolve("demo.gif")
+        var hookThread: Thread? = null
+
+        val result =
+            run(listOf("record", "-o", gif.toString(), "--json")) {
+                if (requestCount == 2) hookThread = startedHook()
+                changingFrame()
+            }
+
+        hookThread?.join()
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertTrue(result.stdout.contains("\"stoppedBy\":\"signal\""), "Stdout: ${result.stdout}")
+        val reader = ImageIO.getImageReadersByFormatName("gif").next()
+        reader.input = ImageIO.createImageInputStream(gif.toFile())
+        assertEquals(2, reader.getNumImages(true))
+    }
+
+    @Test
+    fun `fails when the window is missing at the start`() {
+        writePortFile(home, notes)
+        val gif = outputFolder.resolve("demo.gif")
+
+        val result = run(listOf("record", "-o", gif.toString())) { windowMiss() }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertFalse(Files.exists(gif))
+        assertEquals(emptyList<Path>(), Files.list(outputFolder).use { paths -> paths.toList() })
+    }
+
+    @Test
+    fun `notes a window that closed`() {
+        writePortFile(home, notes)
+        val gif = outputFolder.resolve("demo.gif")
+
+        val result =
+            run(listOf("record", "-o", gif.toString())) {
+                if (requestCount <=
+                    3
+                ) {
+                    changingFrame()
+                } else {
+                    windowMiss()
+                }
+            }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("The first showing window of Notes closed after 0.3s; the recording stops there.\n", result.stderr)
+    }
+
+    private fun startedHook(): Thread {
+        val action = checkNotNull(hookAction)
+        val thread = Thread(action)
+        thread.start()
+        while (thread.state != Thread.State.TIMED_WAITING) Thread.onSpinWait()
+        return thread
+    }
+
+    private fun changingFrame(): ClientResult {
+        val png = solidPng(20, 10, colours[requestCount % colours.size])
+        val screenshot =
+            CommandResult.ScreenshotResult(
+                Base64.getEncoder().encodeToString(png),
+                20,
+                10,
+                2.0,
+                CaptureMethod.SKIKO_SNAPSHOT,
+            )
+        return ClientResult.Answered(Response.Outcome.Success(screenshot))
+    }
+
+    private fun windowMiss(): ClientResult =
+        ClientResult.Answered(
+            Response.Outcome.Failure(AgentError.NotFound(emptyList(), subject = MissingSubject.WINDOW)),
+        )
+
+    private fun run(
+        arguments: List<String>,
+        answer: () -> ClientResult,
+    ): CliktCommandTestResult {
+        val runner =
+            CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, _, _ ->
+                requestCount += 1
+                nowMs += REQUEST_MS
+                answer()
+            }
+        val setup =
+            RecordSetup(
+                runner = runner,
+                clock = { nowMs },
+                pause = { pauseMs -> nowMs += pauseMs },
+                isTerminal = false,
+                onShutdown = { action -> AutoCloseable { }.also { hookAction = action } },
+            )
+        val command = CdbCommand().subcommands(RecordCommand(setup))
+        return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+    }
+}
