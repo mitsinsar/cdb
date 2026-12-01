@@ -14,6 +14,7 @@ import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_LOGS
 import dev.cdb.protocol.request.COMMAND_LONG_PRESS
 import dev.cdb.protocol.request.COMMAND_PASTE
+import dev.cdb.protocol.request.COMMAND_QUIT
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_SCROLL
@@ -68,6 +69,7 @@ class AgentProcessTest {
                     COMMAND_SCROLL_UNTIL,
                     COMMAND_DRAG,
                     COMMAND_LOGS,
+                    COMMAND_QUIT,
                 ),
             isUiStarted = false,
             features = listOf(FEATURE_SELECTOR_ROLE, FEATURE_SELECTOR_REGEX, FEATURE_ELEMENT_CHECKS),

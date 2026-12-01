@@ -12,6 +12,8 @@ internal val emptyTreeBeforeUiStart: Outcome =
 internal val noWindowBeforeUiStart: Outcome =
     Outcome.Failure(AgentError.NotFound(closest = emptyList(), subject = MissingSubject.WINDOW))
 
+internal val quitBeforeUiStart: Outcome = Outcome.Success(CommandResult.QuitRequested(closedWindows = 0))
+
 internal fun infoBeforeUiStart(announcement: InfoAnnouncement): Outcome =
     Outcome.Success(
         CommandResult.InfoResult(
