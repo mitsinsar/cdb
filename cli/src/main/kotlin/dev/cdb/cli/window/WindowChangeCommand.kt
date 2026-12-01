@@ -32,6 +32,7 @@ internal abstract class WindowChangeCommand(
         val answer = answerOrExit<WindowResult>(outcome)
         when (val result = answer.result) {
             is CommandResult.WindowChanged -> reportChanged(answer.app, change, result.window)
+            is CommandResult.WindowRefused -> exitWith(refusedFailure(result, change, answer.app))
             else -> exitWith(unexpectedResult(answer.app))
         }
     }
@@ -48,3 +49,9 @@ internal abstract class WindowChangeCommand(
         }
     }
 }
+
+private fun refusedFailure(
+    refused: CommandResult.WindowRefused,
+    change: WindowChange,
+    app: PortFile,
+): CommandFailure = CommandFailure(ExitCode.BAD_USAGE, WindowRefusalText.refusal(refused, change, app))

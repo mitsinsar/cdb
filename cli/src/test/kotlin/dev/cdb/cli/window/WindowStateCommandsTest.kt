@@ -1,0 +1,77 @@
+package dev.cdb.cli.window
+
+import com.github.ajalt.clikt.core.subcommands
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowChange
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.WindowRefusal
+import dev.cdb.protocol.window.WindowState
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class WindowStateCommandsTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val harness by lazy { WindowCommandHarness(home, ::windowGroup) }
+    private val minimised = MAIN_WINDOW.copy(states = listOf(WindowState.MINIMISED))
+    private val focused = MAIN_WINDOW.copy(states = listOf(WindowState.FOCUSED))
+
+    @Test
+    fun `minimises the window`() {
+        val run = harness.run(listOf("window", "minimise")) { answered(CommandResult.WindowChanged(minimised)) }
+
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+        assertEquals("Minimised window 0 \"cdb sample\" of SampleAppKt (pid 4812).\n", run.result.stdout)
+        assertEquals(listOf<Command>(Command.ChangeWindow(null, WindowChange.Minimise)), run.sent)
+    }
+
+    @Test
+    fun `accepts minimize as another name`() {
+        val run = harness.run(listOf("window", "minimize")) { answered(CommandResult.WindowChanged(minimised)) }
+
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+        assertEquals(listOf<Command>(Command.ChangeWindow(null, WindowChange.Minimise)), run.sent)
+    }
+
+    @Test
+    fun `restores the window`() {
+        val run = harness.run(listOf("window", "restore")) { answered(CommandResult.WindowChanged(MAIN_WINDOW)) }
+
+        assertEquals("Restored window 0 \"cdb sample\" of SampleAppKt (pid 4812).\n", run.result.stdout)
+        assertEquals(listOf<Command>(Command.ChangeWindow(null, WindowChange.Restore)), run.sent)
+    }
+
+    @Test
+    fun `focuses the window`() {
+        val run = harness.run(listOf("window", "focus")) { answered(CommandResult.WindowChanged(focused)) }
+
+        assertEquals("Focused window 0 \"cdb sample\" of SampleAppKt (pid 4812).\n", run.result.stdout)
+        assertEquals(listOf<Command>(Command.ChangeWindow(null, WindowChange.Focus)), run.sent)
+    }
+
+    @Test
+    fun `exits 1 when the window did not get focus`() {
+        val run = harness.run(listOf("window", "focus")) { answered(CommandResult.WindowChanged(MAIN_WINDOW)) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("did not get keyboard focus"), "Stderr: ${run.result.stderr}")
+    }
+
+    @Test
+    fun `exits 2 when the window cannot be minimised`() {
+        val refused = CommandResult.WindowRefused(MAIN_WINDOW, WindowRefusal.STATE_NOT_SUPPORTED)
+
+        val run = harness.run(listOf("window", "minimise")) { answered(refused) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.startsWith("This system does not let Java"), "Stderr: ${run.result.stderr}")
+    }
+
+    private fun windowGroup(runner: CommandRunner) = listOf(WindowCommand().subcommands(windowChangeCommands(runner)))
+}

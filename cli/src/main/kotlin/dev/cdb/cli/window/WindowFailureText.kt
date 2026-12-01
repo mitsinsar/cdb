@@ -18,4 +18,21 @@ internal object WindowFailureText {
     ): String =
         "${sentenceStart(subject)} is $size, not $askedSize: the app or the system kept it at that size, " +
             "for example because of a minimum size."
+
+    fun notMinimised(subject: String): String =
+        "${sentenceStart(subject)} is not minimised: the system did not minimise it."
+
+    fun notRestored(
+        subject: String,
+        state: String,
+    ): String = "${sentenceStart(subject)} is still $state: the system did not restore it."
+
+    fun notFocused(
+        subject: String,
+        appName: String,
+    ): String =
+        "${sentenceStart(
+            subject,
+        )} did not get keyboard focus: the system did not let $appName bring it to the front. " +
+            "Click the window once, then try again."
 }

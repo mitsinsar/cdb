@@ -2,9 +2,13 @@ package dev.cdb.cli.window
 
 import dev.cdb.cli.text.positionText
 import dev.cdb.cli.text.sizeText
+import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.WindowChange
 import dev.cdb.protocol.window.WindowInfo
+import dev.cdb.protocol.window.WindowState
+
+private val RESTORED_AWAY = setOf(WindowState.MINIMISED, WindowState.MAXIMISED)
 
 internal fun checkWindowChange(
     change: WindowChange,
@@ -15,7 +19,10 @@ internal fun checkWindowChange(
     return when (change) {
         is WindowChange.Move -> checkPosition(change, window, subject)
         is WindowChange.Resize -> checkSize(change, window, subject)
-        WindowChange.Focus, WindowChange.Minimise, WindowChange.Restore, is WindowChange.Close -> ChangeCheck.Done
+        WindowChange.Minimise -> checkMinimised(window, subject)
+        WindowChange.Restore -> checkRestored(window, subject)
+        WindowChange.Focus -> checkFocused(window, subject, app.name)
+        is WindowChange.Close -> ChangeCheck.Done
     }
 }
 
@@ -39,4 +46,29 @@ private fun checkSize(
     }
     val asked = "${resize.width}x${resize.height}"
     return ChangeCheck.NotAsAsked(WindowFailureText.otherSize(subject, sizeText(window.bounds), asked))
+}
+
+private fun checkMinimised(
+    window: WindowInfo,
+    subject: String,
+): ChangeCheck {
+    if (WindowState.MINIMISED in window.states) return ChangeCheck.Done
+    return ChangeCheck.NotAsAsked(WindowFailureText.notMinimised(subject))
+}
+
+private fun checkRestored(
+    window: WindowInfo,
+    subject: String,
+): ChangeCheck {
+    val kept = window.states.firstOrNull { state -> state in RESTORED_AWAY } ?: return ChangeCheck.Done
+    return ChangeCheck.NotAsAsked(WindowFailureText.notRestored(subject, kept.wireName()))
+}
+
+private fun checkFocused(
+    window: WindowInfo,
+    subject: String,
+    appName: String,
+): ChangeCheck {
+    if (WindowState.FOCUSED in window.states) return ChangeCheck.Done
+    return ChangeCheck.NotAsAsked(WindowFailureText.notFocused(subject, appName))
 }
