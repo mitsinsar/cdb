@@ -58,9 +58,10 @@ private fun runningSource(
 
 private fun recordedSource(inputs: SourceInputs): LogSourceChoice {
     val record = findRecord(inputs.records, inputs.query) ?: return LogSourceChoice.Failed(nothingMatches(inputs))
-    val isRunning = inputs.running.any { app -> app.launchId == record.launchId }
+    val runningApp = inputs.running.firstOrNull { app -> app.launchId == record.launchId }
+    if (runningApp != null) return runningSource(runningApp, inputs)
     val path = logPathOf(record, record.launchId, inputs.cdbHome)
-    return LogSourceChoice.LaunchLog(path, record.name, record.pid, isRunning, record.launchId)
+    return LogSourceChoice.LaunchLog(path, record.name, record.pid, isRunning = false, launchId = record.launchId)
 }
 
 private fun logPathOf(

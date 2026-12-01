@@ -68,6 +68,19 @@ class LogSourceChoiceTest {
     }
 
     @Test
+    fun `reads a running launch named by its id from its agent when it has no log file`() {
+        val inputs =
+            everyLogExists.copy(
+                running = listOf(launched),
+                records = listOf(record),
+                query = "launch-1",
+                logExists = { false },
+            )
+
+        assertEquals(LogSourceChoice.Agent(launched), chooseLogSource(inputs))
+    }
+
+    @Test
     fun `uses the default log path when the record is missing`() {
         val choice = chooseLogSource(everyLogExists.copy(running = listOf(launched)))
 
