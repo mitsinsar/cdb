@@ -9,6 +9,7 @@ val agentJar =
 dependencies {
     compileOnly(project(":protocol"))
     agentJar(project(path = ":agent", configuration = "shadowRuntimeElements"))
+    testImplementation(project(":protocol"))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
