@@ -1,9 +1,8 @@
 package dev.cdb.cli.dump
 
+import dev.cdb.cli.text.boundsText
 import dev.cdb.cli.text.escaped
-import dev.cdb.cli.text.numberText
 import dev.cdb.cli.text.quoted
-import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
@@ -27,9 +26,6 @@ private fun nonEmpty(text: String?): String? = text?.ifEmpty { null }
 
 private fun distinctDescription(node: UiNode): String? =
     nonEmpty(node.description)?.takeIf { description -> description != node.name }
-
-private fun boundsText(bounds: Bounds): String =
-    "${numberText(bounds.x)},${numberText(bounds.y)} ${numberText(bounds.width)}x${numberText(bounds.height)}"
 
 private fun statesOf(states: Set<NodeState>): String =
     states.sorted().joinToString(" ") { state -> state.name.lowercase() }
