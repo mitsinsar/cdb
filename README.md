@@ -80,7 +80,25 @@ Then:
 | `cdb key cmd+a backspace` | Press keys and chords |
 | `cdb wait "Saved"` | Wait for an element to appear, be `--gone` or `--changes`, or for the app to be `--idle` |
 | `cdb screenshot -o shot.png` | Save the window as a PNG |
+| `cdb logcat` | Print the app's output, logging records and uncaught exceptions. `--level`, `--grep`, `--uncaught`, `--tail` and `--follow` narrow and stream it |
+| `cdb quit` | Close the app's windows as a user would, and wait for it to exit. Never forces it |
+| `cdb restart` | Stop an app that `cdb launch` started and start it again the same way |
 | `cdb kill` | Ask the app to quit, then force it after a timeout |
+
+### Logs
+
+`cdb logcat` reads from one of two places:
+
+- An app started with `cdb launch` is read from its launch log, which holds everything it printed from the first byte and survives a crash. After the app has died, `cdb logcat -a MyApp` still shows its last launch, with a note that it is not running. Levels are read from the text (Logback, Log4j and slf4j-simple output get real levels); `stdout` lines are info and `stderr` lines are warnings.
+- Any other app (attached, or started by the Gradle plugin) is read from the agent, which records standard output, standard error, `java.util.logging` records and uncaught exceptions. The agent records nothing until the first `cdb logcat`, and says so: `Recording MyApp's output from now on: the agent keeps nothing from before the first logcat.` It keeps the last 2000 lines, and stops recording five minutes after the last `cdb logcat`.
+
+Passwords are safe: the agent records only what the app itself writes, and cdb never logs the text it types.
+
+### Quit, kill and restart
+
+`cdb quit` is what the window's close button does: it asks every open window to close and waits for the app to exit, so the app's own close logic runs, including a "Save changes?" question. It never forces, so an app that hides on close, or has no window, is left running, and the message points at `cdb kill`. `cdb kill` stops the process: it asks politely, then forces it after a timeout.
+
+`cdb restart` stops the app the way `kill` does and starts it again the way `cdb launch` did. `cdb launch` stores how it started each app, in `~/.cdb/launches/<launch id>.json`, readable only by you: the arguments as given and the working directory. Environment values given with `--env` are never stored: `cdb restart --env KEY=VALUE` asks for them again, and accepts only the variables the launch had. Apps that cdb did not launch, such as attached ones, cannot be restarted. An app that is not running is started again from its record.
 
 Each command has:
 
@@ -96,7 +114,7 @@ Exit codes are 0 done, 1 check or wait failed, 2 bad usage, 3 no app found, and 
 claude mcp add cdb -- cdb mcp
 ```
 
-Any MCP client can run `cdb mcp` over stdio. Its tools match the CLI commands.
+Any MCP client can run `cdb mcp` over stdio. Its tools match the CLI commands, including `logs`, `quit` and `restart`. The `logs` tool never follows: it returns the last `limit` lines and a `lastSeq`, and a model polls by passing `after` set to the `lastSeq` it got.
 
 ## Safety
 
