@@ -20,7 +20,7 @@ internal class StreamTee(
     @Volatile
     private var activeRecording: LineRecording? = recording
 
-    val stream: PrintStream = PrintStream(forwarder, true, charset)
+    val stream: PrintStream = TeePrintStream(forwarder, charset, original)
 
     fun stopRecording() {
         forwarder.stopRecording()

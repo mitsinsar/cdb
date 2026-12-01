@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.OutputStream
 import java.io.PrintStream
 import java.lang.ref.WeakReference
 import java.nio.charset.Charset
@@ -79,13 +81,31 @@ class StreamTeeTest {
     }
 
     @Test
-    fun `never closes the original`() {
+    fun `closes the original when the host closes it`() {
         val bytes = CloseTrackingStream()
         val tee = StreamTee(originalOver(bytes), recordingStdout())
 
         tee.stream.close()
 
-        assertFalse(bytes.isClosed)
+        assertTrue(bytes.isClosed)
+    }
+
+    @Test
+    fun `reports an error of the original`() {
+        val tee = StreamTee(PrintStream(FailingStream(), true, StandardCharsets.UTF_8), recordingStdout())
+
+        tee.stream.println("lost")
+
+        assertTrue(tee.stream.checkError())
+    }
+
+    @Test
+    fun `reports no error while the original has none`() {
+        val tee = StreamTee(originalOver(ByteArrayOutputStream()), recordingStdout())
+
+        tee.stream.println("kept")
+
+        assertFalse(tee.stream.checkError())
     }
 
     private fun teeWithWeaklyHeldSink(): Pair<StreamTee, WeakReference<HeldSink>> {
@@ -118,6 +138,10 @@ class StreamTeeTest {
 
     private fun originalOver(bytes: ByteArrayOutputStream): PrintStream =
         PrintStream(bytes, true, StandardCharsets.UTF_8)
+
+    private class FailingStream : OutputStream() {
+        override fun write(byte: Int): Unit = throw IOException("pipe closed")
+    }
 
     private class CloseTrackingStream : ByteArrayOutputStream() {
         var isClosed = false

@@ -32,8 +32,7 @@ internal class RecordingForwarder(
         original.flush()
     }
 
-    // The original is the host's System.out or System.err: closing it would end the host's output.
     override fun close() {
-        original.flush()
+        original.close()
     }
 }
