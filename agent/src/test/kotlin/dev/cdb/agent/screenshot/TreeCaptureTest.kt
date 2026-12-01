@@ -10,6 +10,7 @@ import dev.cdb.agent.tree.namedNode
 import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 private const val TYPED_PASSWORD = "hunter2"
@@ -51,5 +52,21 @@ class TreeCaptureTest {
         val captured = captureReading(read).readWindow(0, EdtRun(deadlineNanos = 0L))
 
         assertFalse(captured.isComplete)
+    }
+
+    @Test
+    fun `reports a complete read as complete with its window`() {
+        val captured = captureReading(windowsRead()).readWindow(0, EdtRun(deadlineNanos = 0L))
+
+        assertTrue(captured.isComplete)
+        assertEquals(0, captured.tree?.index)
+    }
+
+    @Test
+    fun `reports a read the walk budget cut short as incomplete with what it read`() {
+        val captured = captureReading(windowsRead(isComplete = false)).readWindow(0, EdtRun(deadlineNanos = 0L))
+
+        assertFalse(captured.isComplete)
+        assertEquals(0, captured.tree?.index)
     }
 }
