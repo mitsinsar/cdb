@@ -18,9 +18,15 @@ class MarkedScreenshotTest {
     fun `draws and saves the numbers`() {
         val store = RecordingStore()
 
-        val shot = markScreenshot(app, markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))), store)
+        val drawn =
+            markScreenshot(
+                app,
+                markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))),
+            ) as MarkedShot.Drawn
 
-        val drawn = shot as MarkedShot.Drawn
+        val saveNote = saveMarks(app, drawn.numbered, store)
+
+        assertEquals(null, saveNote)
         assertEquals(
             listOf(1),
             drawn.numbered.choice.nodes
@@ -33,7 +39,7 @@ class MarkedScreenshotTest {
 
     @Test
     fun `notes a window with nothing to number`() {
-        val shot = markScreenshot(app, markedScreenshotOf(sampleWindow(emptyList())), RecordingStore())
+        val shot = markScreenshot(app, markedScreenshotOf(sampleWindow(emptyList())))
 
         assertEquals(
             listOf("No element in window 0 of SampleAppKt can be numbered; the picture has no boxes."),
@@ -45,7 +51,7 @@ class MarkedScreenshotTest {
     fun `notes the elements past the limit`() {
         val elements = (0 until 160).map { index -> sampleElement("B$index", gridCell(index)) }
 
-        val shot = markScreenshot(app, markedScreenshotOf(sampleWindow(elements)), RecordingStore())
+        val shot = markScreenshot(app, markedScreenshotOf(sampleWindow(elements)))
 
         assertEquals(
             listOf("Numbered the first 150 elements; 10 more have no number. Pick a smaller window with -w."),
@@ -57,7 +63,7 @@ class MarkedScreenshotTest {
     fun `notes a partial tree`() {
         val partial = markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))).copy(isTreeComplete = false)
 
-        val shot = markScreenshot(app, partial, RecordingStore())
+        val shot = markScreenshot(app, partial)
 
         assertEquals(
             listOf(
@@ -69,12 +75,17 @@ class MarkedScreenshotTest {
 
     @Test
     fun `warns but keeps the picture when the numbers cannot be saved`() {
-        val shot = markScreenshot(app, markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))), FailingStore())
+        val drawn =
+            markScreenshot(
+                app,
+                markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))),
+            ) as MarkedShot.Drawn
 
-        val drawn = shot as MarkedShot.Drawn
+        val saveNote = saveMarks(app, drawn.numbered, FailingStore())
+
         assertEquals(
-            listOf("Could not save the numbers of SampleAppKt (pid 4812) (disk full), so --mark will not find them."),
-            drawn.notes,
+            "Could not save the numbers of SampleAppKt (pid 4812) (disk full), so --mark will not find them.",
+            saveNote,
         )
         assertEquals(200, readPng(drawn.png)?.width)
     }

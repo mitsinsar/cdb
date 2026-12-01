@@ -50,13 +50,14 @@ internal class ScreenshotCommand(
 
     private fun saveMarked(answer: AppAnswer<CommandResult.ScreenshotResult>) {
         val shot =
-            when (val marked = markScreenshot(answer.app, answer.result, marks)) {
+            when (val marked = markScreenshot(answer.app, answer.result)) {
                 is MarkedShot.Failed -> exitWith(marked.failure)
                 is MarkedShot.Drawn -> marked
             }
         val savedPath = savedPathOrExit(shot.png)
+        val saveNote = saveMarks(answer.app, shot.numbered, marks)
         warnOfScreenCapture(answer.result)
-        shot.notes.forEach { note -> echo(note, err = true) }
+        (shot.notes + listOfNotNull(saveNote)).forEach { note -> echo(note, err = true) }
         echo(renderMarked(MarkedScreenshotOutput(savedPath, answer.result, shot.numbered)))
     }
 

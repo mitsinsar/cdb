@@ -11,6 +11,8 @@ import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.marks.StoredMarks
+import dev.cdb.cli.marks.sampleMarkSet
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
@@ -48,6 +50,7 @@ class ScreenshotCommandTest {
     lateinit var outputFolder: Path
 
     private val notes = samplePortFile(pid = 101, name = "Notes")
+    private val marks = MemoryMarkStore()
 
     @Test
     fun `writes the decoded png and prints its absolute path`() {
@@ -264,6 +267,19 @@ class ScreenshotCommandTest {
         assertEquals(emptyList<Command>(), run.sent)
     }
 
+    @Test
+    fun `keeps the previous numbers when the picture cannot be written`() {
+        writePortFile(home, notes)
+        marks.save(notes, sampleMarkSet())
+        val readOnlyFolder = Files.createDirectory(outputFolder.resolve("read-only"))
+        Files.setPosixFilePermissions(readOnlyFolder, PosixFilePermissions.fromString("r-xr-xr-x"))
+
+        val run = runMarked(listOf("screenshot", "--marks", "-o", readOnlyFolder.resolve("shot.png").toString()))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertEquals(StoredMarks.Found(sampleMarkSet()), marks.load(notes))
+    }
+
     private fun screenshotOf(
         png: ByteArray,
         method: CaptureMethod = CaptureMethod.SKIKO_SNAPSHOT,
@@ -300,7 +316,7 @@ class ScreenshotCommandTest {
             CommandRunner(
                 RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
             ) { _, command, _ -> send(command) }
-        val command = CdbCommand().subcommands(ScreenshotCommand(runner, MemoryMarkStore()))
+        val command = CdbCommand().subcommands(ScreenshotCommand(runner, marks))
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
     }
 

@@ -6,7 +6,6 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.marks.MARKS_MAX
 import dev.cdb.cli.marks.MarkChoice
-import dev.cdb.cli.marks.MarkSet
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.MarkText
 import dev.cdb.cli.marks.chooseMarks
@@ -20,7 +19,6 @@ import java.io.IOException
 internal fun markScreenshot(
     app: PortFile,
     result: CommandResult.ScreenshotResult,
-    store: MarkStore,
 ): MarkedShot {
     val png = decodePng(result.pngBase64) ?: return MarkedShot.Failed(invalidImage(app))
     val image = readPng(png) ?: return MarkedShot.Failed(notPng(app))
@@ -31,22 +29,21 @@ internal fun markScreenshot(
             is MarkDrawing.NoFont -> return MarkedShot.Failed(noFont(drawing.reason))
             is MarkDrawing.Drawn -> drawing.png
         }
-    val saveProblem = saveProblemOf(app, store, choice.toMarkSet(tree.index))
     val partialNote = MarkText.PARTIAL_TREE.takeUnless { result.isTreeComplete }
     return MarkedShot.Drawn(
         drawn,
         NumberedWindow(tree.index, choice),
-        notesOf(app.name, tree, choice) + listOfNotNull(partialNote, saveProblem),
+        notesOf(app.name, tree, choice) + listOfNotNull(partialNote),
     )
 }
 
-private fun saveProblemOf(
+internal fun saveMarks(
     app: PortFile,
+    numbered: NumberedWindow,
     store: MarkStore,
-    marks: MarkSet,
 ): String? =
     try {
-        store.save(app, marks)
+        store.save(app, numbered.choice.toMarkSet(numbered.index))
         null
     } catch (error: IOException) {
         MarkText.unsaved(CliText.appLabel(app.name, app.pid), error.message ?: error.javaClass.simpleName)
