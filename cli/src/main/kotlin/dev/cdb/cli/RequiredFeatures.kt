@@ -26,7 +26,7 @@ private fun targetsOf(command: Command): List<TapTarget> =
         is Command.Paste -> listOfNotNull(command.target)
         is GestureCommand -> gestureTargets(command)
         Command.Info, is Command.Dump, is Command.Screenshot -> emptyList()
-        Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs -> emptyList()
+        Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> emptyList()
     }
 
 private fun gestureTargets(command: GestureCommand): List<TapTarget> =

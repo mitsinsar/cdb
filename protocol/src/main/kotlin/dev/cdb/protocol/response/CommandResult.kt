@@ -89,6 +89,10 @@ sealed interface CommandResult {
         val isNewCapture: Boolean,
     ) : AppResult
 
+    data class QuitRequested(
+        val closedWindows: Int,
+    ) : AppResult
+
     data class Waited(
         val outcome: WaitOutcome,
     ) : CommandResult

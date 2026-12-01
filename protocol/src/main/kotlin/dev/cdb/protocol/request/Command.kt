@@ -55,6 +55,8 @@ sealed interface Command {
         val limit: Int,
     ) : AppCommand
 
+    data object Quit : AppCommand
+
     data object ClipboardGet : ClipboardCommand
 
     data class ClipboardSet(

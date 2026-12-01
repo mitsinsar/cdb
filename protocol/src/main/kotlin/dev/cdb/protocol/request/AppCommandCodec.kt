@@ -1,14 +1,22 @@
 package dev.cdb.protocol.request
 
 import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.jsonObject
+import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.json.JsonObject
 
 internal fun AppCommand.toAppJson(): JsonObject =
     when (this) {
         is ClipboardCommand -> toClipboardJson()
         is Command.Logs -> toLogsJson()
+        Command.Quit -> jsonObject(COMMAND_FIELD to wireName.toJson())
     }
 
-internal fun FieldReader.readAppCommand(name: String): AppCommand? = readClipboard(name) ?: readLogsCommand(name)
+internal fun FieldReader.readAppCommand(name: String): AppCommand? = readClipboard(name) ?: readLogsOrQuit(name)
 
-private fun FieldReader.readLogsCommand(name: String): Command.Logs? = if (name == COMMAND_LOGS) readLogs() else null
+private fun FieldReader.readLogsOrQuit(name: String): AppCommand? =
+    when (name) {
+        COMMAND_LOGS -> readLogs()
+        COMMAND_QUIT -> Command.Quit
+        else -> null
+    }

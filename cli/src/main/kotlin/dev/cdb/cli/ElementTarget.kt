@@ -16,7 +16,7 @@ internal fun Command.elementTarget(): TapTarget? =
         is Command.Paste -> target
         is GestureCommand -> gestureTarget()
         is Command.Dump, is Command.Screenshot, Command.Info -> null
-        Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs -> null
+        Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> null
     }
 
 private fun GestureCommand.gestureTarget(): TapTarget? =
