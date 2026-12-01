@@ -5,13 +5,13 @@ import java.io.PrintStream
 
 internal class RecordingForwarder(
     private val original: PrintStream,
-    private val assembler: LineAssembler,
+    assembler: LineAssembler,
 ) : OutputStream() {
     @Volatile
-    private var isRecording = true
+    private var activeAssembler: LineAssembler? = assembler
 
     fun stopRecording() {
-        isRecording = false
+        activeAssembler = null
     }
 
     override fun write(byte: Int) {
@@ -24,7 +24,7 @@ internal class RecordingForwarder(
         length: Int,
     ) {
         original.write(bytes, offset, length)
-        if (!isRecording) return
+        val assembler = activeAssembler ?: return
         guardRecording { assembler.accept(bytes, offset, length) }
     }
 

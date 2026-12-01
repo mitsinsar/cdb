@@ -4,9 +4,11 @@ import dev.cdb.protocol.response.LogSource
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import java.lang.ref.WeakReference
 import java.nio.charset.Charset
 import java.nio.charset.StandardCharsets
 
@@ -67,6 +69,16 @@ class StreamTeeTest {
     }
 
     @Test
+    fun `lets go of its sink when it stops recording`() {
+        val (tee, sinkReference) = teeWithWeaklyHeldSink()
+
+        tee.stopRecording()
+
+        assertTrue(isCollected(sinkReference))
+        tee.stream.println("still forwarded")
+    }
+
+    @Test
     fun `never closes the original`() {
         val bytes = CloseTrackingStream()
         val tee = StreamTee(originalOver(bytes), recordingStdout())
@@ -74,6 +86,13 @@ class StreamTeeTest {
         tee.stream.close()
 
         assertFalse(bytes.isClosed)
+    }
+
+    private fun teeWithWeaklyHeldSink(): Pair<StreamTee, WeakReference<HeldSink>> {
+        val sink = HeldSink()
+        val tee =
+            StreamTee(originalOver(ByteArrayOutputStream()), LineRecording(LogSource.STDOUT, sink::add, neverSkip))
+        return tee to WeakReference(sink)
     }
 
     private fun teedBytes(

@@ -9,22 +9,30 @@ private const val THREAD_DEATH_CLASS = "java.lang.ThreadDeath"
 
 internal class UncaughtCapture(
     private val previous: Thread.UncaughtExceptionHandler?,
-    private val sink: (CapturedLine) -> Unit,
+    sink: (CapturedLine) -> Unit,
     private val printTo: () -> PrintStream,
 ) : Thread.UncaughtExceptionHandler {
     @Volatile
-    private var isRecording = true
+    private var activeSink: ((CapturedLine) -> Unit)? = sink
 
     fun stopRecording() {
-        isRecording = false
+        activeSink = null
     }
 
     override fun uncaughtException(
         thread: Thread,
         error: Throwable,
     ) {
-        if (isRecording) guardRecording { sink(uncaughtLine(thread, error)) }
+        record(thread, error)
         UncaughtPrinting.during { passOn(thread, error) }
+    }
+
+    private fun record(
+        thread: Thread,
+        error: Throwable,
+    ) {
+        val sink = activeSink ?: return
+        guardRecording { sink(uncaughtLine(thread, error)) }
     }
 
     private fun passOn(

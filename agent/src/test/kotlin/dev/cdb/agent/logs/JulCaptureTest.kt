@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.lang.ref.WeakReference
 import java.util.logging.Handler
 import java.util.logging.Level
 import java.util.logging.LogRecord
@@ -77,6 +78,16 @@ class JulCaptureTest {
     }
 
     @Test
+    fun `lets go of its sink when it stops recording`() {
+        val (heldCapture, sinkReference) = captureWithWeaklyHeldSink()
+
+        heldCapture.stopRecording()
+
+        assertTrue(isCollected(sinkReference))
+        heldCapture.publish(recordOf(Level.WARNING, "after stopping"))
+    }
+
+    @Test
     fun `sees a line written from a handler as written by logging`() {
         val checksInsideLogging = mutableListOf<Boolean>()
         val logger = privateLogger()
@@ -86,6 +97,11 @@ class JulCaptureTest {
 
         assertEquals(listOf(true), checksInsideLogging)
         assertFalse(JulWriterCheck.isSkipped())
+    }
+
+    private fun captureWithWeaklyHeldSink(): Pair<JulCapture, WeakReference<HeldSink>> {
+        val sink = HeldSink()
+        return JulCapture(sink::add) to WeakReference(sink)
     }
 
     private fun recordOf(

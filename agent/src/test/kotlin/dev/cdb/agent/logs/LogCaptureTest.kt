@@ -2,6 +2,7 @@ package dev.cdb.agent.logs
 
 import dev.cdb.protocol.response.LogSource
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -9,9 +10,12 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import java.io.PrintWriter
 import java.nio.charset.StandardCharsets
 import java.time.Instant
 import java.util.logging.Handler
+import java.util.logging.Level
+import java.util.logging.LogRecord
 
 private const val TEST_LEASE_MS = 1_000L
 private const val READ_LIMIT = 100
@@ -102,6 +106,23 @@ class LogCaptureTest {
     }
 
     @Test
+    fun `stops recording through handlers the host kept`() {
+        val capture = captureWith()
+        capture.read(after = 0, limit = READ_LIMIT)
+        val keptLogHandler = rootHandlers.handlers.single()
+        val keptUncaughtHandler = checkNotNull(defaultHandler.get())
+        val watchedValue = WatchedValue()
+        val watchedError = WatchedError()
+
+        timers.single().runLatestTask()
+        keptLogHandler.publish(LogRecord(Level.WARNING, "{0}").apply { parameters = arrayOf(watchedValue) })
+        keptUncaughtHandler.uncaughtException(Thread("t"), watchedError)
+
+        assertFalse(watchedValue.wasRead)
+        assertFalse(watchedError.wasPrinted)
+    }
+
+    @Test
     fun `leaves a default handler the host replaced when the lease ends`() {
         val capture = captureWith()
         capture.read(after = 0, limit = READ_LIMIT)
@@ -176,6 +197,38 @@ class LogCaptureTest {
         val slots = CaptureSlots(outSlot, err, rootHandlersSource, defaultHandler)
         val newTimer = { FakeLeaseTimer().also(timers::add) }
         return LogCapture(CaptureSetup(slots, newTimer, TEST_LEASE_MS) { Instant.EPOCH })
+    }
+}
+
+private class WatchedValue : Number() {
+    var wasRead = false
+        private set
+
+    override fun toByte(): Byte = read().toByte()
+
+    override fun toShort(): Short = read().toShort()
+
+    override fun toInt(): Int = read()
+
+    override fun toLong(): Long = read().toLong()
+
+    override fun toFloat(): Float = read().toFloat()
+
+    override fun toDouble(): Double = read().toDouble()
+
+    private fun read(): Int {
+        wasRead = true
+        return 0
+    }
+}
+
+private class WatchedError : IllegalStateException("watched") {
+    var wasPrinted = false
+        private set
+
+    override fun printStackTrace(writer: PrintWriter) {
+        wasPrinted = true
+        super.printStackTrace(writer)
     }
 }
 

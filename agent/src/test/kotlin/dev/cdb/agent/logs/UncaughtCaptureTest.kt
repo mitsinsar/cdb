@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import java.lang.ref.WeakReference
 import java.nio.charset.StandardCharsets
 
 class UncaughtCaptureTest {
@@ -91,6 +92,22 @@ class UncaughtCaptureTest {
 
         assertEquals(emptyList<CapturedLine>(), recorded)
         assertEquals(listOf(thread to error), handled)
+    }
+
+    @Test
+    fun `lets go of its sink when it stops recording`() {
+        val (capture, sinkReference) = captureWithWeaklyHeldSink()
+
+        capture.stopRecording()
+
+        assertTrue(isCollected(sinkReference))
+        capture.uncaughtException(thread, error)
+        assertEquals(listOf(thread to error), handled)
+    }
+
+    private fun captureWithWeaklyHeldSink(): Pair<UncaughtCapture, WeakReference<HeldSink>> {
+        val sink = HeldSink()
+        return UncaughtCapture(previous, sink::add, ::printStream) to WeakReference(sink)
     }
 
     private fun printStream(): PrintStream = PrintStream(printed, true, StandardCharsets.UTF_8)

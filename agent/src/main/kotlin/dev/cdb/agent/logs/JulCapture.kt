@@ -7,19 +7,20 @@ import java.util.logging.Handler
 import java.util.logging.LogRecord
 
 internal class JulCapture(
-    private val sink: (CapturedLine) -> Unit,
+    sink: (CapturedLine) -> Unit,
 ) : Handler() {
     private val formatter = MessageFormatter()
 
     @Volatile
-    private var isRecording = true
+    private var activeSink: ((CapturedLine) -> Unit)? = sink
 
     fun stopRecording() {
-        isRecording = false
+        activeSink = null
     }
 
     override fun publish(record: LogRecord?) {
-        if (!isRecording || record == null) return
+        val sink = activeSink ?: return
+        if (record == null) return
         guardRecording { sink(lineOrStandIn(record)) }
     }
 

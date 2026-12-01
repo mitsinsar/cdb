@@ -12,26 +12,34 @@ internal data class LineRecording(
 
 internal class StreamTee(
     val original: PrintStream,
-    private val recording: LineRecording,
+    recording: LineRecording,
 ) {
     private val charset = charsetOf(original, System.getProperty(encodingPropertyOf(recording.source)))
     private val forwarder = RecordingForwarder(original, LineAssembler(charset, ::record))
+
+    @Volatile
+    private var activeRecording: LineRecording? = recording
 
     val stream: PrintStream = PrintStream(forwarder, true, charset)
 
     fun stopRecording() {
         forwarder.stopRecording()
+        activeRecording = null
     }
 
     private fun record(message: String) {
+        val recording = activeRecording ?: return
         if (recording.skip.isSkipped()) return
-        recording.sink(streamLine(message))
+        recording.sink(streamLine(recording.source, message))
     }
 
-    private fun streamLine(message: String): CapturedLine =
+    private fun streamLine(
+        source: LogSource,
+        message: String,
+    ): CapturedLine =
         CapturedLine(
             time = Instant.now(),
-            source = recording.source,
+            source = source,
             level = null,
             thread = Thread.currentThread().name,
             logger = null,
