@@ -48,6 +48,7 @@ import dev.cdb.cli.mcp.McpCommand
 import dev.cdb.cli.quit.QuitCommand
 import dev.cdb.cli.quit.QuitSetup
 import dev.cdb.cli.quit.awaitProcessExit
+import dev.cdb.cli.restart.RestartCommand
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.wait.WaitCommand
@@ -82,14 +83,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         ScreenshotCommand(cliRunner(directory)),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
         LogcatCommand(directory, logcatSetup(directory)),
-        LaunchCommand(
-            directory,
-            LaunchCommandSetup(
-                ::askLaunchedInfo,
-                launchEnvironment(),
-                LaunchRecordStore(directory.home, System.err::println),
-            ),
-        ),
+        LaunchCommand(directory, launchCommandSetup(directory)),
         AttachCommand(
             directory,
             systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
@@ -97,6 +91,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         ),
         KillCommand(directory, killTools(directory)),
         QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, isConsoleTerminal())),
+        RestartCommand(directory, launchCommandSetup(directory), killTools(directory)),
         McpCommand { CliCdbTools(cliToolsSetup(directory)) },
     )
 
@@ -129,6 +124,9 @@ private fun logcatSetup(directory: AppDirectory): LogcatSetup =
         pause = Thread::sleep,
         zone = ZoneId.systemDefault(),
     )
+
+private fun launchCommandSetup(directory: AppDirectory): LaunchCommandSetup =
+    LaunchCommandSetup(::askLaunchedInfo, launchEnvironment(), LaunchRecordStore(directory.home, System.err::println))
 
 private fun askLaunchedInfo(
     app: PortFile,
