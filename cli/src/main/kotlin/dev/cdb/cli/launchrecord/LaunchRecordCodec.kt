@@ -28,23 +28,13 @@ private fun decodeValue(value: JsonValue): DecodeResult<LaunchRecord> {
     if (value !is JsonObject) return DecodeResult.Rejected("it is not a JSON object")
     val reader = RecordFieldReader(value)
     val version = reader.long("version")
-    val record = reader.readRecord()
-    val problem = reader.problem
-    return when {
-        problem != null -> {
-            DecodeResult.Rejected(problem)
-        }
-
-        version != RECORD_VERSION -> {
-            DecodeResult.Rejected(
-                "its version is $version, and this cdb reads version $RECORD_VERSION",
-            )
-        }
-
-        else -> {
-            DecodeResult.Decoded(record)
-        }
+    reader.problem?.let { problem -> return DecodeResult.Rejected(problem) }
+    if (version != RECORD_VERSION) {
+        return DecodeResult.Rejected("its version is $version, and this cdb reads version $RECORD_VERSION")
     }
+    val record = reader.readRecord()
+    reader.problem?.let { problem -> return DecodeResult.Rejected(problem) }
+    return DecodeResult.Decoded(record)
 }
 
 private fun RecordFieldReader.readRecord(): LaunchRecord =

@@ -52,6 +52,15 @@ class LaunchRecordCodecTest {
     }
 
     @Test
+    fun `reports a newer version before looking at other fields`() {
+        val text = """{"version":2,"somethingNew":true}"""
+
+        val decoded = LaunchRecordCodec.decode(text)
+
+        assertTrue(decoded is DecodeResult.Rejected && decoded.reason.contains("version is 2"), "Decoded: $decoded")
+    }
+
+    @Test
     fun `rejects a record with a missing field naming it`() {
         val text = LaunchRecordCodec.encode(sampleRecord()).replace("\"pid\"", "\"pidx\"")
 
