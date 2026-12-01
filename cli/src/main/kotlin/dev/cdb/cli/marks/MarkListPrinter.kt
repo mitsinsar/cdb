@@ -4,11 +4,9 @@ import dev.cdb.cli.dump.nodeLine
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonObject
-import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.CommandResultCodec
+import dev.cdb.protocol.tree.UiNodeCodec
 
 private const val NUMBER_FIELD = "number"
-private const val FOUND_NODES_FIELD = "nodes"
 private const val NUMBER_GAP = "  "
 
 internal object MarkListPrinter {
@@ -19,16 +17,10 @@ internal object MarkListPrinter {
         }
     }
 
-    fun json(nodes: List<NumberedNode>): JsonArray =
-        JsonArray(
-            nodes.zip(flatNodeObjectsOf(nodes)) { numbered, node ->
-                JsonObject(mapOf(NUMBER_FIELD to jsonNumber(numbered.number.toLong())) + node.fields)
-            },
-        )
+    fun json(nodes: List<NumberedNode>): JsonArray = JsonArray(nodes.map(::numberedJson))
 }
 
-private fun flatNodeObjectsOf(nodes: List<NumberedNode>): List<JsonObject> {
-    val found = CommandResultCodec.encodeObject(CommandResult.Matches(nodes.map { numbered -> numbered.node }))
-    val items = (found.fields[FOUND_NODES_FIELD] as? JsonArray)?.items.orEmpty()
-    return items.filterIsInstance<JsonObject>()
+private fun numberedJson(numbered: NumberedNode): JsonObject {
+    val number = NUMBER_FIELD to jsonNumber(numbered.number.toLong())
+    return JsonObject(mapOf(number) + UiNodeCodec.encodeFlatObject(numbered.node).fields)
 }

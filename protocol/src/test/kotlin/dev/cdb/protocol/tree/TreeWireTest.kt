@@ -24,6 +24,13 @@ class TreeWireTest {
     }
 
     @Test
+    fun `writes a flat ui node without its children`() {
+        val parent = bareWireNode.copy(children = listOf(bareWireNode))
+
+        assertEquals(BARE_NODE_JSON, UiNodeCodec.encodeFlatObject(parent).toJsonText())
+    }
+
+    @Test
     fun `writes a window tree with its contract names`() {
         val window = WindowTree(index = 0, title = "Main", root = bareWireNode)
 

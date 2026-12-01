@@ -29,6 +29,10 @@ internal fun UiNode.toJsonObject(): JsonObject =
 
 internal fun UiNode.toFlatJsonObject(): JsonObject = copy(children = emptyList()).toJsonObject()
 
+object UiNodeCodec {
+    fun encodeFlatObject(node: UiNode): JsonObject = node.toFlatJsonObject()
+}
+
 internal fun FieldReader.readUiNode(): UiNode =
     UiNode(
         role = string("role"),
