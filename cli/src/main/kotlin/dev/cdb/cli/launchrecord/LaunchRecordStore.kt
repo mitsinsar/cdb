@@ -32,7 +32,7 @@ internal class LaunchRecordStore(
     fun list(): List<LaunchRecord> {
         val folder = cdbHome.resolve(LAUNCHES_FOLDER)
         if (!Files.isDirectory(folder)) return emptyList()
-        return recordFilesIn(folder).mapNotNull(::load).sortedByDescending { record -> record.startedAt }
+        return newestFirst(recordFilesIn(folder).mapNotNull(::load))
     }
 
     fun delete(launchId: String) {
