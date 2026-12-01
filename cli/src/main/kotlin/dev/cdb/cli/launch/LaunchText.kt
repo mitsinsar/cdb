@@ -70,6 +70,11 @@ internal object LaunchText {
         reason: String,
     ): String = "Could not create the log file $logFile: $reason"
 
+    fun couldNotRecord(
+        appLabel: String,
+        reason: String,
+    ): String = "Could not save how $appLabel was launched ($reason), so cdb restart will not work for it."
+
     fun launchedAppsUnreadable(reason: String): String =
         "Other JVMs of this launch may still be running, because cdb could not look for them. $reason"
 }

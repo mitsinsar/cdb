@@ -1,7 +1,9 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
+import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchEnvironment
+import dev.cdb.cli.launch.LaunchInputs
 import dev.cdb.cli.launch.LaunchPrinter
 import dev.cdb.cli.launch.LaunchResult
 import dev.cdb.cli.launch.LaunchSettings
@@ -13,6 +15,8 @@ import dev.cdb.cli.launch.TargetFlags
 import dev.cdb.cli.launch.Until
 import dev.cdb.cli.launch.chooseLaunchSpec
 import dev.cdb.cli.launch.launchContextOf
+import dev.cdb.cli.launch.recordLaunch
+import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.text.quoted
 import dev.cdb.mcp.tools.cdb.LaunchRequest
 import dev.cdb.mcp.tools.cdb.LaunchUntil
@@ -26,14 +30,17 @@ internal class LaunchCall(
     private val environment: LaunchEnvironment,
     private val cdbHome: Path,
 ) {
+    private val records = LaunchRecordStore(cdbHome) {}
+
     fun launch(request: LaunchRequest): ToolAnswer {
         val cwd = request.cwd?.let(Path::of)
         if (cwd != null && !Files.isDirectory(cwd)) {
             return ToolAnswer.InvalidArguments(McpToolText.noSuchFolder(quoted(ParameterName.CWD), cwd))
         }
         val context = launchContextOf(environment, cdbHome)
-        return when (val choice = chooseLaunchSpec(requestedLaunchOf(request, cwd), context, LAUNCH_PARAMETERS)) {
-            is SpecChoice.Built -> launchSpec(choice.spec, request)
+        val requested = requestedLaunchOf(request, cwd)
+        return when (val choice = chooseLaunchSpec(requested, context, LAUNCH_PARAMETERS)) {
+            is SpecChoice.Built -> launchSpec(choice.spec, request, inputsOf(requested, context, request))
             is SpecChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
             is SpecChoice.Refused -> ToolAnswer.Failed(choice.problem)
         }
@@ -42,12 +49,19 @@ internal class LaunchCall(
     private fun launchSpec(
         spec: LaunchSpec,
         request: LaunchRequest,
+        inputs: LaunchInputs,
     ): ToolAnswer =
         when (val result = launcher.launch(spec, settingsOf(request))) {
             is LaunchResult.Failed -> failedWith(result.failure)
-            is LaunchResult.Ready -> readyAnswer(result)
+            is LaunchResult.Ready -> readyAnswer(result).also { recordLaunch(records, inputs, result.app) }
         }
 }
+
+private fun inputsOf(
+    requested: RequestedLaunch,
+    context: LaunchContext,
+    request: LaunchRequest,
+): LaunchInputs = LaunchInputs(requested, context.workingDirectory, untilOf(request.until), null)
 
 private fun requestedLaunchOf(
     request: LaunchRequest,

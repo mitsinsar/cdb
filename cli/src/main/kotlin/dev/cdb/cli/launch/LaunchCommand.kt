@@ -11,6 +11,7 @@ import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.toJsonText
 
@@ -21,6 +22,7 @@ internal class LaunchCommand(
 ) : AppCommand(name = "launch") {
     private val flags by LaunchFlags()
     private val command by argument(help = LaunchText.COMMAND_HELP).multiple()
+    private val records = LaunchRecordStore(directory.home, ::warn)
     private val launcher by lazy { launcherFor(LauncherSetup(directory, askInfo, environment, ::warn), ::reportStage) }
 
     override fun help(context: Context): String = LaunchText.HELP
@@ -30,22 +32,37 @@ internal class LaunchCommand(
     override fun run() {
         if (flags.isAttached && options.json) throw usageError(LaunchText.ATTACH_WITH_JSON)
         val settings = LaunchSettings(flags.until, flags.timeoutMs, flags.isAttached, flags.log, flags.isKeptOnFailure)
-        when (val result = launcher.launch(specOrExit(), settings)) {
-            is LaunchResult.Failed -> exitWith(result.failure)
-            is LaunchResult.Ready -> reportReady(result)
+        val context = launchContextOf(environment, directory.home)
+        val requested = flags.requested(command)
+        when (val result = launcher.launch(specOrExit(requested, context), settings)) {
+            is LaunchResult.Failed -> {
+                exitWith(result.failure)
+            }
+
+            is LaunchResult.Ready -> {
+                reportReady(
+                    result,
+                    LaunchInputs(requested, context.workingDirectory, flags.until, flags.log),
+                )
+            }
         }
     }
 
-    private fun specOrExit(): LaunchSpec {
-        val context = launchContextOf(environment, directory.home)
-        return when (val choice = chooseLaunchSpec(flags.requested(command), context, LAUNCH_FLAGS)) {
+    private fun specOrExit(
+        requested: RequestedLaunch,
+        context: LaunchContext,
+    ): LaunchSpec =
+        when (val choice = chooseLaunchSpec(requested, context, LAUNCH_FLAGS)) {
             is SpecChoice.Built -> choice.spec
             is SpecChoice.Invalid -> throw usageError(choice.problem)
             is SpecChoice.Refused -> exitWith(CommandFailure(ExitCode.BAD_USAGE, choice.problem))
         }
-    }
 
-    private fun reportReady(ready: LaunchResult.Ready) {
+    private fun reportReady(
+        ready: LaunchResult.Ready,
+        inputs: LaunchInputs,
+    ) {
+        recordLaunch(records, inputs, ready.app)?.let(::warn)
         if (ready.others.isNotEmpty()) warn(LaunchPrinter.otherApps(ready.others))
         if (!flags.isAttached) {
             echo(render(ready.app))
