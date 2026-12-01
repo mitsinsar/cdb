@@ -89,7 +89,7 @@ Then:
 
 `cdb logcat` reads from one of two places:
 
-- An app started with `cdb launch` is read from its launch log, which holds everything it printed from the first byte and survives a crash. After the app has died, `cdb logcat -a MyApp` still shows its last launch, with a note that it is not running. Levels are read from the text (Logback, Log4j and slf4j-simple output get real levels); `stdout` lines are info and `stderr` lines are warnings.
+- An app started with `cdb launch` is read from its launch log, which holds everything it printed from the first byte and survives a crash. After the app has died, `cdb logcat -a MyApp` still shows its last launch, with a note that it is not running. Levels are read from the text (Logback, Log4j and slf4j-simple output get real levels); `stdout` lines are info and `stderr` lines are warnings. An app started with `cdb launch --attach` and no `--log` printed to its terminal, so it has no launch log: while it runs it is read from the agent, and after it has died there is nothing to read.
 - Any other app (attached, or started by the Gradle plugin) is read from the agent, which records standard output, standard error, `java.util.logging` records and uncaught exceptions. The agent records nothing until the first `cdb logcat`, and says so: `Recording MyApp's output from now on: the agent keeps nothing from before the first logcat.` It keeps the last 2000 lines, and stops recording five minutes after the last `cdb logcat`.
 
 Passwords are safe: the agent records only what the app itself writes, and cdb never logs the text it types.
