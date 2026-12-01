@@ -1,5 +1,6 @@
 package dev.cdb.agent.info
 
+import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
@@ -13,6 +14,7 @@ internal val agentFeatures =
         FEATURE_ELEMENT_CHECKS,
         FEATURE_SELECTOR_MARK,
         FEATURE_SCREENSHOT_TREE,
+        FEATURE_CLEAR_FIELD,
     )
 
 internal data class InfoAnnouncement(

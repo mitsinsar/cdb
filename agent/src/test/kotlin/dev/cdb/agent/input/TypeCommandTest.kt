@@ -9,6 +9,7 @@ import dev.cdb.protocol.request.KeyModifier
 import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
 import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response.Outcome
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -57,4 +58,26 @@ class TypeCommandTest {
         assertTrue((outcome as Outcome.Failure).error is AgentError.BadRequest, "Outcome: $outcome")
         assertEquals(emptyList<KeyEvent>(), sentEvents)
     }
+
+    @Test
+    fun `clears without typing when the text is empty`() {
+        val sentEvents = mutableListOf<KeyEvent>()
+        val command = TypeCommand(focusedComponent, keySteps, KeySender(sentEvents::add, selectAll))
+
+        val outcome = command.handle(Command.Type("", target = null, window = null, clear = true), connectedClient)
+
+        assertEquals(Outcome.Success(CommandResult.Typed(node = null, characterCount = 0)), outcome)
+        assertEquals(keysOf(clearingEvents()), keysOf(sentEvents))
+    }
+
+    private fun clearingEvents(): List<KeyEvent> {
+        val events = mutableListOf<KeyEvent>()
+        val sender = KeySender(events::add, selectAll)
+        sender.selectAll(component)
+        sender.press(component, KeyPress(KeyName.BACKSPACE))
+        return events
+    }
+
+    private fun keysOf(events: List<KeyEvent>): List<String> =
+        events.map { event -> "${event.id} ${event.keyCode} ${event.modifiersEx}" }
 }
