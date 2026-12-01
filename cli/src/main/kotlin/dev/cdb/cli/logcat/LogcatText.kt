@@ -31,6 +31,13 @@ internal object LogcatText {
         "The pattern \"$pattern\" is too expensive: matching the log with it took more than " +
             "$REGEX_MAX_READS_PER_LOOKUP character reads. Simplify it, or anchor it with ^ and \$."
 
+    fun noLaunchLog(
+        appName: String,
+        launchId: String,
+    ): String =
+        "$appName ($launchId) was launched with --attach and no --log, so its output went to the terminal it ran in " +
+            "and there is no launch log to read."
+
     fun launchLogUnreadable(
         logFile: String,
         appName: String,

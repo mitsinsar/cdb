@@ -1,6 +1,7 @@
 package dev.cdb.cli.logcat
 
 import dev.cdb.cli.CommandFailure
+import dev.cdb.cli.ExitCode
 import dev.cdb.cli.launch.defaultLogFile
 import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.LaunchSearch
@@ -51,7 +52,7 @@ private fun runningSource(
 ): LogSourceChoice {
     val launchId = app.launchId ?: return LogSourceChoice.Agent(app)
     val record = inputs.records.firstOrNull { record -> record.launchId == launchId }
-    val path = logPathOf(record, launchId, inputs.cdbHome)
+    val path = logPathOf(record, launchId, inputs.cdbHome) ?: return LogSourceChoice.Agent(app)
     if (!inputs.logExists(path)) return LogSourceChoice.Agent(app)
     return LogSourceChoice.LaunchLog(path, app.name, app.pid, isRunning = true, launchId = launchId)
 }
@@ -60,7 +61,7 @@ private fun recordedSource(inputs: SourceInputs): LogSourceChoice {
     val record = findRecord(inputs.records, inputs.query) ?: return LogSourceChoice.Failed(nothingMatches(inputs))
     val runningApp = inputs.running.firstOrNull { app -> app.launchId == record.launchId }
     if (runningApp != null) return runningSource(runningApp, inputs)
-    val path = logPathOf(record, record.launchId, inputs.cdbHome)
+    val path = logPathOf(record, record.launchId, inputs.cdbHome) ?: return attachedWithoutLog(record)
     return LogSourceChoice.LaunchLog(path, record.name, record.pid, isRunning = false, launchId = record.launchId)
 }
 
@@ -68,7 +69,13 @@ private fun logPathOf(
     record: LaunchRecord?,
     launchId: String,
     cdbHome: Path,
-): Path = record?.logFile?.let(Path::of) ?: defaultLogFile(cdbHome, launchId)
+): Path? {
+    if (record == null) return defaultLogFile(cdbHome, launchId)
+    return record.logFile?.let(Path::of)
+}
+
+private fun attachedWithoutLog(record: LaunchRecord): LogSourceChoice =
+    LogSourceChoice.Failed(CommandFailure(ExitCode.NO_APP, LogcatText.noLaunchLog(record.name, record.launchId)))
 
 private fun nothingMatches(inputs: SourceInputs): CommandFailure =
     noAppOrLaunchMatches(LaunchSearch(inputs.running, inputs.records, inputs.query), inputs.cdbHome)

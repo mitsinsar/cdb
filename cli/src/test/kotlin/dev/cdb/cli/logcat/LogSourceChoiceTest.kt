@@ -96,6 +96,25 @@ class LogSourceChoiceTest {
     }
 
     @Test
+    fun `says there is no launch log when the app that has died was launched with attach`() {
+        val attachedLaunch = record.copy(logFile = null)
+
+        val choice = chooseLogSource(everyLogExists.copy(records = listOf(attachedLaunch))) as LogSourceChoice.Failed
+
+        assertEquals(ExitCode.NO_APP, choice.failure.exitCode)
+        assertEquals(LogcatText.noLaunchLog("SampleAppKt", "launch-1"), choice.failure.message)
+    }
+
+    @Test
+    fun `reads a running app launched with attach from its agent`() {
+        val attachedLaunch = record.copy(logFile = null)
+
+        val choice = chooseLogSource(everyLogExists.copy(running = listOf(launched), records = listOf(attachedLaunch)))
+
+        assertEquals(LogSourceChoice.Agent(launched), choice)
+    }
+
+    @Test
     fun `lists running apps and launches when nothing matches`() {
         val inputs = everyLogExists.copy(running = listOf(attached), records = listOf(record), query = "Foo")
 
