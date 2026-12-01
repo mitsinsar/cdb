@@ -7,10 +7,14 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.lang.ref.WeakReference
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.logging.Handler
 import java.util.logging.Level
 import java.util.logging.LogRecord
 import java.util.logging.Logger
+
+private const val RELEASE_WAIT_MS = 2_000L
 
 class JulCaptureTest {
     private val recorded = mutableListOf<CapturedLine>()
@@ -69,6 +73,22 @@ class JulCaptureTest {
     }
 
     @Test
+    fun `formats records from two threads at once`() {
+        val shared = JulCapture {}
+        val entered = CountDownLatch(1)
+        val released = CountDownLatch(1)
+        val waitingValue = WaitingValue(entered, released)
+        val firstThread = Thread { shared.publish(recordWith(waitingValue)) }
+
+        firstThread.start()
+        entered.await()
+        shared.publish(recordWith(ReleasingValue(released)))
+        firstThread.join()
+
+        assertTrue(waitingValue.wasAlwaysReleased)
+    }
+
+    @Test
     fun `records nothing after it stops recording`() {
         capture.stopRecording()
 
@@ -109,6 +129,9 @@ class JulCaptureTest {
         message: String,
     ): LogRecord = LogRecord(level, message).apply { loggerName = "echo" }
 
+    private fun recordWith(parameter: Number): LogRecord =
+        recordOf(Level.INFO, "{0}").apply { parameters = arrayOf(parameter) }
+
     private fun privateLogger(): Logger = Logger.getAnonymousLogger().apply { useParentHandlers = false }
 
     // The JDK's own formatMessage falls back to the raw text on an Exception, so only an Error reaches the capture.
@@ -126,6 +149,47 @@ class JulCaptureTest {
         override fun toDouble(): Double = unprintable()
 
         private fun unprintable(): Nothing = throw AssertionError("unprintable")
+    }
+
+    private abstract class ObservedNumber : Number() {
+        override fun toByte(): Byte = read().toByte()
+
+        override fun toShort(): Short = read().toShort()
+
+        override fun toInt(): Int = read()
+
+        override fun toLong(): Long = read().toLong()
+
+        override fun toFloat(): Float = read().toFloat()
+
+        override fun toDouble(): Double = read().toDouble()
+
+        abstract fun read(): Int
+    }
+
+    private class WaitingValue(
+        private val entered: CountDownLatch,
+        private val released: CountDownLatch,
+    ) : ObservedNumber() {
+        @Volatile
+        var wasAlwaysReleased = true
+            private set
+
+        override fun read(): Int {
+            entered.countDown()
+            val isReleased = released.await(RELEASE_WAIT_MS, TimeUnit.MILLISECONDS)
+            wasAlwaysReleased = wasAlwaysReleased && isReleased
+            return 0
+        }
+    }
+
+    private class ReleasingValue(
+        private val released: CountDownLatch,
+    ) : ObservedNumber() {
+        override fun read(): Int {
+            released.countDown()
+            return 0
+        }
     }
 
     private class CheckingHandler(

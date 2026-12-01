@@ -9,8 +9,6 @@ import java.util.logging.LogRecord
 internal class JulCapture(
     sink: (CapturedLine) -> Unit,
 ) : Handler() {
-    private val formatter = MessageFormatter()
-
     @Volatile
     private var activeSink: ((CapturedLine) -> Unit)? = sink
 
@@ -38,7 +36,7 @@ internal class JulCapture(
             level = logLevelOf(record.level.intValue()),
             thread = Thread.currentThread().name,
             logger = record.loggerName,
-            message = cappedMessage(formatter.formatMessage(record) ?: ""),
+            message = cappedMessage(formattedMessage(record)),
             stackTrace = record.thrown?.let(::stackTraceText),
         )
 
@@ -56,6 +54,10 @@ internal class JulCapture(
             stackTrace = null,
         )
 }
+
+// Formatter.formatMessage is synchronized on older JDKs, 11 among them: one formatter shared across publishes
+// would make every logging thread in the host wait on one lock while it runs the host's parameter toString()s.
+private fun formattedMessage(record: LogRecord): String = MessageFormatter().formatMessage(record) ?: ""
 
 private class MessageFormatter : Formatter() {
     override fun format(record: LogRecord): String = formatMessage(record) ?: ""
