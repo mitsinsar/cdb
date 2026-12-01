@@ -1,6 +1,7 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.attach.FakeClock
 import dev.cdb.cli.attach.FakeJvmAttach
@@ -11,6 +12,7 @@ import dev.cdb.cli.ignoreWarning
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchEnvironment
 import dev.cdb.cli.launch.LauncherSetup
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.protocol.request.Command
 import java.nio.file.Path
@@ -29,7 +31,10 @@ internal fun cliToolsAnswering(
     return CliCdbTools(
         CliToolsSetup(
             directory = directory,
-            runner = CommandRunner(directory, MCP_PARAMETER_NAMES) { _, command, _ -> send(command) },
+            runner =
+                CommandRunner(
+                    RunnerSetup(directory, MCP_PARAMETER_NAMES, MemoryMarkStore()),
+                ) { _, command, _ -> send(command) },
             probe = { portFile -> ProbeResult.Stale(portFile) },
             killTools = KillTools(stopper, { _ -> null }, { _ -> notAsked }),
             launcher = LauncherSetup(directory, { _, _ -> notAsked }, environment, ignoreWarning),

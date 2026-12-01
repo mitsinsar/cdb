@@ -3,8 +3,10 @@ package dev.cdb.cli.quit
 import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.discovery.PortFile
@@ -98,7 +100,10 @@ class AppQuitterTest {
 
     private fun quitter(): AppQuitter {
         writePortFile(home, app)
-        val runner = CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ -> answer(command) }
+        val runner =
+            CommandRunner(
+                RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
+            ) { _, command, _ -> answer(command) }
         val tools =
             QuitTools(
                 runner = runner,

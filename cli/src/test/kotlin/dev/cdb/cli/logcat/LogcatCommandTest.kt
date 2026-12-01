@@ -7,6 +7,7 @@ import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.ignoreWarning
@@ -14,6 +15,7 @@ import dev.cdb.cli.launch.defaultLogFile
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.launchrecord.LaunchRecordText
 import dev.cdb.cli.launchrecord.sampleRecord
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
@@ -128,7 +130,10 @@ class LogcatCommandTest {
 
     private fun run(arguments: List<String>): CliktCommandTestResult {
         val directory = allAliveAppDirectory(home)
-        val runner = CommandRunner(directory, CLI_FLAG_NAMES) { _, _, _ -> ClientResult.Refused("connection refused") }
+        val runner =
+            CommandRunner(
+                RunnerSetup(directory, CLI_FLAG_NAMES, MemoryMarkStore()),
+            ) { _, _, _ -> ClientResult.Refused("connection refused") }
         val setup =
             LogcatSetup(
                 runner = runner,

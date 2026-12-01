@@ -6,12 +6,14 @@ import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.WaitRefusalText
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
@@ -238,7 +240,7 @@ class WaitCommandTest {
         }
 
     private fun fakeRunner(answerWait: () -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ ->
+        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
             when (command) {
                 is Command.Wait -> {
                     sentWaits.add(command)

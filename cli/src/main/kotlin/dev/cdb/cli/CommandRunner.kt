@@ -4,6 +4,8 @@ import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
+import dev.cdb.cli.marks.AppMarks
+import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.selection.AppSelection
 import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.cli.selection.selectApp
@@ -14,23 +16,38 @@ import dev.cdb.protocol.request.wireName
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 
+internal data class RunnerSetup(
+    val directory: AppDirectory,
+    val flagNames: FlagNames,
+    val marks: MarkStore,
+)
+
 internal class CommandRunner(
-    private val directory: AppDirectory,
-    private val flagNames: FlagNames,
+    private val setup: RunnerSetup,
     private val send: (PortFile, Command, Long) -> ClientResult,
 ) {
+    private val directory = setup.directory
+    private val flagNames = setup.flagNames
+
     fun run(
         appQuery: String?,
         command: Command,
-    ): RunOutcome {
-        if (requiredFeatures(command).isNotEmpty()) return runIfSupported(appQuery, command)
-        return runOnApp(appQuery) { app -> sendTo(app, command) }
-    }
+    ): RunOutcome = runOnApp(appQuery) { app -> sendChecked(app, command) }
+
+    fun run(
+        appQuery: String?,
+        draft: CommandDraft,
+    ): RunOutcome = runOnApp(appQuery) { app -> sendDrafted(app, draft) { command -> sendChecked(app, command) } }
 
     fun runIfSupported(
         appQuery: String?,
         command: Command,
     ): RunOutcome = runOnApp(appQuery) { app -> sendIfSupported(app, command) }
+
+    fun runIfSupported(
+        appQuery: String?,
+        draft: CommandDraft,
+    ): RunOutcome = runOnApp(appQuery) { app -> sendDrafted(app, draft) { command -> sendIfSupported(app, command) } }
 
     private fun runOnApp(
         appQuery: String?,
@@ -50,6 +67,24 @@ internal class CommandRunner(
             is AppSelection.NotSelected -> RunOutcome.Failed(selectionFailure(selection, directory.home))
         }
 
+    private fun sendDrafted(
+        app: PortFile,
+        draft: CommandDraft,
+        sendCommand: (Command) -> RunOutcome,
+    ): RunOutcome =
+        when (val outcome = draft.commandWith(AppMarks(app, { setup.marks.load(app) }, flagNames))) {
+            is DraftOutcome.Ready -> sendCommand(outcome.command)
+            is DraftOutcome.Refused -> failed(outcome.failure)
+        }
+
+    private fun sendChecked(
+        app: PortFile,
+        command: Command,
+    ): RunOutcome {
+        if (requiredFeatures(command).isNotEmpty()) return sendIfSupported(app, command)
+        return sendTo(app, command)
+    }
+
     private fun sendIfSupported(
         app: PortFile,
         command: Command,
@@ -64,40 +99,45 @@ internal class CommandRunner(
     private fun sendTo(
         app: PortFile,
         command: Command,
-    ): RunOutcome = outcomeOf(app, command, send(app, command, readTimeoutOf(command)))
+    ): RunOutcome = outcomeOf(SentCommand(app, command), send(app, command, readTimeoutOf(command)), flagNames)
+}
 
-    private fun outcomeOf(
-        app: PortFile,
-        command: Command,
-        result: ClientResult,
-    ): RunOutcome =
-        when (result) {
-            is ClientResult.Refused -> failed(unreachableApp(app, result.reason))
-            is ClientResult.Unreachable -> lostAnswerFrom(app, command, result.reason)
-            is ClientResult.Answered -> outcomeOfAnswer(app, command, result.outcome)
-        }
+private data class SentCommand(
+    val app: PortFile,
+    val command: Command,
+)
 
-    private fun outcomeOfAnswer(
-        app: PortFile,
-        command: Command,
-        outcome: Response.Outcome,
-    ): RunOutcome =
-        when (outcome) {
-            is Response.Outcome.Success -> RunOutcome.Succeeded(app, outcome.result)
-            is Response.Outcome.Failure -> agentRefused(app, command, outcome)
-        }
-
-    private fun agentRefused(
-        app: PortFile,
-        command: Command,
-        failure: Response.Outcome.Failure,
-    ): RunOutcome {
-        val refusal = AgentRefusal(app, failure.error)
-        return RunOutcome.Failed(agentFailure(refusal, command, flagNames), refusal)
+private fun outcomeOf(
+    sent: SentCommand,
+    result: ClientResult,
+    flagNames: FlagNames,
+): RunOutcome =
+    when (result) {
+        is ClientResult.Refused -> failed(unreachableApp(sent.app, result.reason))
+        is ClientResult.Unreachable -> lostAnswerFrom(sent.app, sent.command, result.reason)
+        is ClientResult.Answered -> outcomeOfAnswer(sent, result.outcome, flagNames)
     }
 
-    private fun failed(failure: CommandFailure): RunOutcome = RunOutcome.Failed(failure)
+private fun outcomeOfAnswer(
+    sent: SentCommand,
+    outcome: Response.Outcome,
+    flagNames: FlagNames,
+): RunOutcome =
+    when (outcome) {
+        is Response.Outcome.Success -> RunOutcome.Succeeded(sent.app, outcome.result)
+        is Response.Outcome.Failure -> agentRefused(sent, outcome, flagNames)
+    }
+
+private fun agentRefused(
+    sent: SentCommand,
+    failure: Response.Outcome.Failure,
+    flagNames: FlagNames,
+): RunOutcome {
+    val refusal = AgentRefusal(sent.app, failure.error)
+    return RunOutcome.Failed(agentFailure(refusal, sent.command, flagNames), refusal)
 }
+
+private fun failed(failure: CommandFailure): RunOutcome = RunOutcome.Failed(failure)
 
 private fun lostAnswerFrom(
     app: PortFile,

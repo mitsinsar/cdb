@@ -2,6 +2,11 @@ package dev.cdb.cli
 
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
+import dev.cdb.cli.marks.Mark
+import dev.cdb.cli.marks.MarkSet
+import dev.cdb.cli.marks.MarkStore
+import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_INFO
@@ -12,6 +17,7 @@ import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import dev.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
+import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -22,6 +28,7 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -35,6 +42,7 @@ class CommandRunnerTest {
     private val notes = samplePortFile(pid = 101, name = "Notes")
     private val mail = samplePortFile(pid = 202, name = "Mail")
     private val info = CommandResult.InfoResult("0.1.0", windowCount = 1)
+    private val saveElement = MarkedElement("push button", "Save", null, 0, Bounds(0.0, 295.0, 101.0, 36.0))
 
     @Test
     fun `sends the command to the only running app`() {
@@ -253,7 +261,9 @@ class CommandRunnerTest {
         val readTimeouts = mutableMapOf<String, Long>()
         val waitingInfo = info.copy(commands = SLICE_ONE_COMMANDS + COMMAND_WAIT)
         val recordingRunner =
-            CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, readTimeoutMs ->
+            CommandRunner(
+                RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
+            ) { _, command, readTimeoutMs ->
                 readTimeouts[command.wireName] = readTimeoutMs
                 answered(waitingInfo)
             }
@@ -295,11 +305,55 @@ class CommandRunnerTest {
         assertTrue(extraMs >= CLICK_AND_CLEAR_STEPS * LONGEST_STEP_SETTLE_MS, "Extra read time: $extraMs ms")
     }
 
+    @Test
+    fun `sends a drafted command to the selected app`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val tap = Command.Tap(TapTarget.ByText("Save", TextMatch.EXACT, index = null), window = null)
+
+        val outcome =
+            runner { _, command -> answered(CommandResult.Tapped(null)).also { sent.add(command) } }
+                .run(null, CommandDraft { DraftOutcome.Ready(tap) })
+
+        assertEquals(RunOutcome.Succeeded(notes, CommandResult.Tapped(null)), outcome)
+        assertEquals(listOf<Command>(tap), sent)
+    }
+
+    @Test
+    fun `checks the mark feature before sending a drafted mark`() {
+        writePortFile(home, notes)
+        val marks = MemoryMarkStore()
+        marks.save(notes, MarkSet(0, listOf(Mark(1, saveElement))))
+        val sent = mutableListOf<Command>()
+        val draft = draftWith(TargetDraft.Numbered(1)) { target -> Command.Tap(target, window = null) }
+
+        val outcome = runner(marks) { _, command -> answered(info).also { sent.add(command) } }.run(null, draft)
+
+        assertEquals(ExitCode.NO_APP, failureOf(outcome).exitCode)
+        assertEquals(listOf<Command>(Command.Info), sent)
+    }
+
+    @Test
+    fun `fails without sending when the draft is refused`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val failure = CommandFailure(ExitCode.BAD_USAGE, "No numbers")
+
+        val outcome =
+            runner { _, command -> answered(info).also { sent.add(command) } }
+                .run(null, CommandDraft { DraftOutcome.Refused(failure) })
+
+        assertEquals(RunOutcome.Failed(failure), outcome)
+        assertEquals(emptyList<Command>(), sent)
+    }
+
     private fun readTimeoutSentFor(command: Command): Long {
         writePortFile(home, notes)
         var sentTimeoutMs = 0L
         val recordingRunner =
-            CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, _, readTimeoutMs ->
+            CommandRunner(
+                RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
+            ) { _, _, readTimeoutMs ->
                 sentTimeoutMs = readTimeoutMs
                 answered(info)
             }
@@ -316,8 +370,12 @@ class CommandRunnerTest {
         return failureOf(runner { _, _ -> answer }.run(null, command))
     }
 
-    private fun runner(send: (PortFile, Command) -> ClientResult) =
-        CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { app, command, _ -> send(app, command) }
+    private fun runner(
+        marks: MarkStore = MemoryMarkStore(),
+        send: (PortFile, Command) -> ClientResult,
+    ) = CommandRunner(
+        RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, marks),
+    ) { app, command, _ -> send(app, command) }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 

@@ -1,5 +1,7 @@
 package dev.cdb.cli.marks
 
+import dev.cdb.protocol.request.FIRST_MARK_NUMBER
+
 internal object MarkText {
     const val PARTIAL_TREE =
         "The tree was too large or the app too busy to read it all in time, so some elements have no number."
@@ -23,4 +25,27 @@ internal object MarkText {
     fun noFont(reason: String): String =
         "Could not draw the numbers, because Java found no font on this machine ($reason). " +
             "Install fontconfig and a font, for example fonts-dejavu."
+
+    fun noNumbers(
+        appLabel: String,
+        retake: String,
+    ): String = "There are no numbered elements for $appLabel yet. Take a numbered screenshot first: $retake"
+
+    fun notInSet(
+        number: Int,
+        appLabel: String,
+        lastNumber: Int?,
+    ): String = "There is no element $number in the last numbered screenshot of $appLabel; ${numbersText(lastNumber)}."
+
+    fun unreadable(
+        appLabel: String,
+        location: String,
+        reason: String,
+    ): String =
+        "Could not read the numbered elements of $appLabel from $location: $reason. Take a new numbered screenshot."
+
+    private fun numbersText(lastNumber: Int?): String {
+        if (lastNumber == null) return "it numbered no elements"
+        return "it has $FIRST_MARK_NUMBER to $lastNumber"
+    }
 }

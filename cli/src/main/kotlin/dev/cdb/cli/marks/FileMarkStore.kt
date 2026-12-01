@@ -13,6 +13,8 @@ import java.time.Instant
 private const val MARKS_FOLDER = "marks"
 private const val MARK_FILE_EXTENSION = ".json"
 
+internal fun systemMarkStore(cdbHome: Path): MarkStore = FileMarkStore(cdbHome, Instant::now)
+
 internal class FileMarkStore(
     private val cdbHome: Path,
     private val clock: () -> Instant,

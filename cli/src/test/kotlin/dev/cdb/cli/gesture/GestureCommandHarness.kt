@@ -7,8 +7,10 @@ import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
@@ -59,7 +61,10 @@ internal class GestureCommandHarness(
         writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
         val sent = mutableListOf<Command>()
         val directory = allAliveAppDirectory(home)
-        val runner = CommandRunner(directory, CLI_FLAG_NAMES) { _, command, _ -> answerOf(command, answer, sent) }
+        val runner =
+            CommandRunner(
+                RunnerSetup(directory, CLI_FLAG_NAMES, MemoryMarkStore()),
+            ) { _, command, _ -> answerOf(command, answer, sent) }
         val command = CdbCommand().subcommands(newCommand(runner))
         val result = command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         return GestureRun(result, sent)

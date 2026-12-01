@@ -7,6 +7,7 @@ import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.marks.MemoryMarkStore
@@ -295,7 +296,10 @@ class ScreenshotCommandTest {
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ): CliktCommandTestResult {
-        val runner = CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ -> send(command) }
+        val runner =
+            CommandRunner(
+                RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
+            ) { _, command, _ -> send(command) }
         val command = CdbCommand().subcommands(ScreenshotCommand(runner, MemoryMarkStore()))
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
     }

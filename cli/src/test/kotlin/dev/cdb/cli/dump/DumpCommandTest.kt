@@ -7,8 +7,10 @@ import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
@@ -225,7 +227,11 @@ class DumpCommandTest {
         send: (Command) -> ClientResult,
     ) = CdbCommand()
         .subcommands(
-            DumpCommand(CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ -> send(command) }),
+            DumpCommand(
+                CommandRunner(
+                    RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
+                ) { _, command, _ -> send(command) },
+            ),
         ).let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }
