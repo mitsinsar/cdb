@@ -1,11 +1,8 @@
 package dev.cdb.agent;
 
 import java.io.BufferedReader;
-import java.io.FileDescriptor;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.logging.Logger;
 
@@ -41,8 +38,6 @@ public final class EchoHost {
             Logger.getLogger("echo").warning(text);
         } else if (word.equals("throw")) {
             throwOnNewThread(text);
-        } else if (word.equals("replace-out")) {
-            System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true));
         } else if (word.equals("handler")) {
             Thread.setDefaultUncaughtExceptionHandler((thread, error) -> System.err.println("previous handler ran"));
         } else {
