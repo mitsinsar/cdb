@@ -126,6 +126,36 @@ class DragCommandTest {
     }
 
     @Test
+    fun `says a numbered end moved and how to retake when both ends are numbered`() {
+        val markHarness = GestureCommandHarness(home, ::DragCommand, MARK_INFO).also { it.rememberMarks(TWELVE_MARKS) }
+        val miss = AgentError.NotFound(listOf("Saved"), MissingSubject.ELEMENT)
+
+        val run = markHarness.run(listOf("drag", "--mark", "3", "--to-mark", "12")) { failed(miss) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val expected =
+            "An end of the drag is no longer where the numbered screenshot showed it in Notes (pid 101): " +
+                "the screen changed. From element 3 (push button \"Row 3\"), to element 12 (push button \"Save\"). " +
+                "Now there: \"Saved\". Take a new numbered screenshot: cdb screenshot --marks\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    @Test
+    fun `adds how to retake when one end of a missed drag is numbered`() {
+        val markHarness = GestureCommandHarness(home, ::DragCommand, MARK_INFO).also { it.rememberMarks(TWELVE_MARKS) }
+        val miss = AgentError.NotFound(listOf("Bin"), MissingSubject.ELEMENT)
+
+        val run = markHarness.run(listOf("drag", "--mark", "12", "--to", "Bim")) { failed(miss) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val expected =
+            "An end of the drag matches no element in Notes (pid 101): " +
+                "from element 12 (push button \"Save\"), to text \"Bim\". Closest: \"Bin\". " +
+                "If the screen changed, take a new numbered screenshot: cdb screenshot --marks\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    @Test
     fun `names both ends when the agent finds no element for an end`() {
         val miss = AgentError.NotFound(listOf("Drop zone"), MissingSubject.ELEMENT)
 

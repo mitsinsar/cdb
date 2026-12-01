@@ -39,12 +39,26 @@ private fun describeMissingElement(
 ): String {
     val (app, command, error) = refusal
     val closest = error.closest
-    if (command is Command.Drag) return MissText.noElementAtDragEnds(command, labelOf(app), closest)
+    if (command is Command.Drag) return describeMissedDrag(command, refusal, flagNames)
     return when (val target = command.elementTarget()) {
         is TapTarget.ByText -> MissText.noElementWithText(target, labelOf(app), closest)
         is TapTarget.ByTag -> MissText.noElementTagged(target.tag, labelOf(app), closest)
         is TapTarget.ByMark -> MissText.markMoved(MarkMiss(target, labelOf(app), closest), flagNames.retakeMarks)
         is TapTarget.ByRole, is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
+    }
+}
+
+private fun describeMissedDrag(
+    drag: Command.Drag,
+    refusal: NotFoundRefusal,
+    flagNames: FlagNames,
+): String {
+    val miss = DragMarkMiss(drag, labelOf(refusal.app), refusal.error.closest)
+    val numberedEndCount = listOf(drag.from, drag.to).count { end -> end is TapTarget.ByMark }
+    return when (numberedEndCount) {
+        0 -> MissText.noElementAtDragEnds(drag, miss.appLabel, miss.closest)
+        1 -> DragMarkMissText.oneEndMissing(miss, flagNames.retakeMarks)
+        else -> DragMarkMissText.bothEndsMoved(miss, flagNames.retakeMarks)
     }
 }
 

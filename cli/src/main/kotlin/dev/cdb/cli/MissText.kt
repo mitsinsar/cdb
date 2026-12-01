@@ -75,7 +75,7 @@ private fun indexedLines(summaries: List<String>): List<String> {
     return summaries.mapIndexed { index, summary -> "  ${index.toString().padStart(indexWidth)}  $summary" }
 }
 
-private fun nowThere(closest: List<String>): String {
+internal fun nowThere(closest: List<String>): String {
     if (closest.isEmpty()) return "Nothing is there now."
     return "Now there: ${closest.joinToString(", ", transform = ::quoted)}."
 }

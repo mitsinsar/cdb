@@ -247,7 +247,7 @@ Dragged unknown at 640,253 to label "Drop zone" at 794,241.5
 
 `--json` result kind `dragged`, with `from` and `to` nodes; an end given as a point is left out.
 
-When an end matches nothing, the message names both selectors, since the agent cannot tell which end missed.
+When an end matches nothing, the message names both selectors, since the agent cannot tell which end missed. When both ends are numbers, it says an end is no longer where the numbered screenshot showed it, lists what is there now, and asks for a new numbered screenshot (exit 1); when one end is a number, the usual message adds `If the screen changed, take a new numbered screenshot: cdb screenshot --marks`.
 
 ---
 
