@@ -1,0 +1,351 @@
+[Docs](../README.md) › [Commands](README.md) › Apps and lifecycle
+
+# Apps and lifecycle
+
+Find apps, load the agent, and start, stop and restart them.
+
+- [`cdb devices`](#cdb-devices): list apps that have the agent
+- [`cdb launch`](#cdb-launch): start an app with the agent
+- [`cdb attach`](#cdb-attach): load the agent into a running app
+- [`cdb quit`](#cdb-quit): close the app as a user would
+- [`cdb kill`](#cdb-kill): stop the process
+- [`cdb restart`](#cdb-restart): stop an app cdb launched and start it again
+
+`quit`, `kill` and `restart` side by side:
+
+| | Goes through | The app's close logic runs | Forces |
+| --- | --- | --- | --- |
+| `quit` | The app: closes its windows like the close button | Yes, including "Save changes?" | Never |
+| `kill` | The OS: SIGTERM, then force after a timeout | No (JVM shutdown hooks do run) | After `--timeout` |
+| `restart` | `kill`, then `launch` again | No | After `--stop-timeout` |
+
+---
+
+## `cdb devices`
+
+List running apps that have the cdb agent.
+
+```
+cdb devices [--json]
+```
+
+```
+$ cdb devices
+SampleAppKt  pid 59267  1 window  v0.1.0-SNAPSHOT
+```
+
+Columns: name, pid, window count, agent version. An app that does not answer in time is still listed, with `? windows` and a warning on stderr. Port files of processes that no longer exist, or whose port refuses connections, are deleted.
+
+`--json` prints a list:
+
+```json
+[{"name":"SampleAppKt","pid":59267,"windowCount":1,"agentVersion":"0.1.0-SNAPSHOT"}]
+```
+
+`windowCount` is `null` when the app did not answer.
+
+**Exit codes:** 0 at least one app listed; 3 no app is running (`--json` still prints `[]`).
+
+```
+No app with the cdb agent is running. Looked in /Users/me/.cdb/apps. Start the app with the cdb agent loaded, or set CDB_HOME if the agent uses another folder.
+```
+
+---
+
+## `cdb launch`
+
+Start an app with the cdb agent loaded and wait until it is ready.
+
+```
+cdb launch --jar <file> [--arg <value>]... [options]
+cdb launch --classpath <cp> --main <class> [--arg <value>]... [options]
+cdb launch [options] -- <command>...
+```
+
+Give exactly one of `--jar`, `--classpath` with `--main`, or a command after `--`.
+
+```bash
+cdb launch --jar build/compose/jars/MyApp.jar
+cdb launch --classpath "lib/*" --main com.example.MainKt --arg --demo
+cdb launch -- ./build/install/MyApp/bin/MyApp
+cdb launch -- java -Xmx2g -cp app.jar com.example.MainKt
+cdb launch --jar MyApp.jar --env API_URL=http://localhost:8080 --data-dir /tmp/fresh --name MyApp
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--jar <path>` | Jar to run | |
+| `-cp`, `--classpath <cp>` | Classpath to run `--main` from | |
+| `--main <class>` | Main class to run from `--classpath` | |
+| `-- <command>...` | Any command: a java command line or the app's start script | |
+| `--arg <value>` | Argument passed to the app, with `--jar` or `--main`. Repeatable | none |
+| `--java <path>` | Java executable for `--jar` and `--main` | `$JAVA_HOME/bin/java`, else `java` on `PATH` |
+| `--jvm-arg <arg>` | Extra JVM argument. Repeatable | none |
+| `--env KEY=VALUE` | Set an environment variable for the app. Repeatable | inherit |
+| `--unset-env KEY` | Remove a variable from the app's environment. Repeatable | |
+| `--cwd <path>` | Working directory for the app. Relative `--jar`, `--classpath`, `--agent` and `--data-dir` paths are still read from the current one | the current one |
+| `--name <text>` | Name the app shows in `cdb devices` (sets `cdb.name`) | the jar or main class name |
+| `--data-dir <path>` | Sets the system property `cdb.dataDir`, for apps that read it | not set |
+| `--agent <path>` | Agent jar to load | the one bundled with cdb |
+| `--inject javaagent\|env` | How to load the agent: `javaagent` inserts `-javaagent:` after `java`, `env` sets `JDK_JAVA_OPTIONS` | automatic |
+| `--until agent\|window` | When the app counts as ready: once its agent is up, or once a window shows | `window` |
+| `--timeout <duration>` | How long to wait for the app to be ready | `30s` |
+| `--attach` | Stay attached: stream the app's output and exit with its exit code | detached |
+| `--log <path>` | File for the app's output | `<cdb home>/logs/<launch id>.log` when detached; none when attached |
+| `--keep-on-failure` | Leave the app running when it does not become ready in time | stop it |
+| `--json` | Print the result as JSON | |
+
+### How it works
+
+- **Loading the agent.** For `--jar` and `--main`, and for a command after `--` that starts with a `java` executable, cdb adds `-javaagent:` right after `java`. For anything else, such as a start script, it sets `JDK_JAVA_OPTIONS` (adding to any value already there), so whatever `java` the script runs loads the agent. `--inject` overrides the choice. With `env`, every JVM the command starts gets the agent; `launch` reports the first one that becomes ready and names the others on stderr.
+- **Ready.** cdb waits for a port file carrying this launch's id. With `--until window` (the default), it also waits until the app's UI has started and a window shows.
+- **Detached by default.** The app keeps running after the terminal closes (through `nohup`), and everything it prints goes to the log file from the first byte. Log files are readable only by you.
+- **`--attach`** streams the app's output through cdb's stdout and stderr, passes Ctrl-C to the app, and exits with the app's exit code. It cannot be combined with `--json`.
+- **Launch records.** Once the app is ready, cdb saves how it was started in `<cdb home>/launches/<launch id>.json`: the arguments as given and the directory cdb ran in. Values given with `--env` are never stored, only the variable names. `cdb restart` and `cdb logcat` read these records.
+- **Packaged apps are refused.** A `.app` bundle, an `.exe` or `.msi`, or a recognisable jpackage launcher usually has no `java.instrument`, so the agent cannot load into it.
+
+### Output
+
+```
+$ cdb launch --classpath "lib/*" --main dev.cdb.sample.SampleAppKt
+Launched SampleAppKt (pid 59267). Log: /Users/me/.cdb/logs/f4cd9472-3f91-4fea-9986-219fd92a3035.log
+```
+
+The pid is always the app JVM's, not that of a start script. `--json`:
+
+```json
+{"name":"SampleAppKt","pid":59267,"launchId":"f4cd9472-3f91-4fea-9986-219fd92a3035","logFile":"/Users/me/.cdb/logs/f4cd9472-3f91-4fea-9986-219fd92a3035.log","agentVersion":"0.1.0-SNAPSHOT"}
+```
+
+`logFile` is `null` when there is no log.
+
+### Failures
+
+When the app is not ready in time, or exits early, cdb prints what it reached and the last lines of the app's output on stderr. By default it then stops everything this launch started, so nothing is left half-started; `--keep-on-failure` leaves it running. The same applies if cdb is stopped with Ctrl-C while waiting.
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| Not ready in time | `The app was not ready within 30s: the agent came up, but the app's UI did not start.` | 1 |
+| Exited before ready | `The app exited with code 1 before it was ready.` | 3 |
+| Exited with 0, no app | `The command exited with code 0 and no app came up within 30s; is another copy already running?` | 1 |
+| Packaged app | `/Applications/MyApp.app looks like a packaged app. Packaged apps usually ship a runtime without the java.instrument module, so the agent cannot load into them. Run the app's jar instead: cdb launch --jar <app.jar>.` | 2 |
+| No agent jar | `No agent jar found next to this cdb. Give one with --agent <cdb-agent.jar>, or reinstall cdb.` | 2 |
+| `--attach` with `--json` | `--attach streams the app's own output to stdout, so it cannot be combined with --json.` | 2 |
+| No target | `Give exactly one of --jar, --classpath with --main, or a command after --.` | 2 |
+
+**Exit codes:** 0 ready; 1 not ready in time; 2 bad usage; 3 the app exited early or could not be started; 4 agent error. With `--attach`, the app's own exit code.
+
+---
+
+## `cdb attach`
+
+Load the cdb agent into a running app, found by name or pid.
+
+```
+cdb attach <app> [--name <text>] [--agent <path>] [--timeout <duration>] [--json]
+```
+
+```bash
+cdb attach              # no app: lists the JVMs it can attach to
+cdb attach SampleAppKt
+cdb attach 4812 --json
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `<app>` or `-a <app>` | The JVM to attach to, by name or pid. Give it once | required |
+| `--name <text>` | Name the app shows in `cdb devices` | derived from its command, as for `launch` |
+| `--agent <path>` | Agent jar to load | the one bundled with cdb |
+| `--timeout <duration>` | How long to wait for the attach and for the agent's answer | `15s` |
+| `--json` | Print the result as JSON | |
+
+### How it works
+
+- **Finding the JVM.** A pid is used as given. A name is matched exactly against the names cdb derives from the JDK's list of running JVMs (the same rule `devices` uses: `SampleAppKt` for `dev.cdb.sample.SampleAppKt`). Only JVMs of your own user can be attached. cdb never opens the attach mechanism of a JVM it is not going to load into.
+- **Already attached.** If the app already has an agent that answers, cdb loads nothing and says so, with exit 0. A second agent is never started in one process: the agent itself refuses to start twice.
+- **The JDK warning.** On JDK 21 and newer the app prints a warning that an agent was loaded dynamically. That is expected. Start the app with `-XX:+EnableDynamicAgentLoading` to hide it. A future JDK may refuse dynamic agents unless that flag is set.
+- **Afterwards** the app works with every command, including `kill`. `restart` refuses it, since cdb does not know how it was started.
+
+### Output
+
+```
+$ cdb attach 60148
+Attached to SampleAppKt (pid 60148).
+```
+
+When stderr is a terminal, cdb first prints `Attaching to SampleAppKt (pid 60148)…` on stderr. When the agent is already there: `SampleAppKt (pid 60148) already has the cdb agent.` `--json`:
+
+```json
+{"name":"SampleAppKt","pid":60148,"agentVersion":"0.1.0-SNAPSHOT","alreadyAttached":true}
+```
+
+### Failures
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| No app given | `Name the app to attach to: cdb attach <name or pid>. Attachable: java (pid 28450), SampleAppKt (pid 60148), GradleDaemon (pid 6598).` | 2 |
+| No match | `No running JVM is named "Nope" or has that pid. Attachable: …. Pick one: cdb attach <pid>.` | 3 |
+| Several match | `Several JVMs are named "MainKt": MainKt (pid 1), MainKt (pid 2). Pick one: cdb attach <pid>.` | 3 |
+| No such pid | `No process with pid 999 is running.` | 3 |
+| Another user's JVM | `<app> belongs to the user build, and cdb runs as me. The JDK attaches only to JVMs of the same user: run cdb as build.` | 3 |
+| Dynamic agents turned off | `<app> does not allow agents loaded after start (-XX:-EnableDynamicAgentLoading). Restart it with -XX:+EnableDynamicAgentLoading, or start it with cdb launch.` | 3 |
+| Attach turned off | `<app> does not accept attach: it was started with -XX:+DisableAttachMechanism, or it is not a HotSpot JVM. Start it with cdb launch, or add the Gradle plugin dev.cdb.` | 3 |
+| No `java.instrument` | `<app> runs on a Java runtime without the java.instrument module, as packaged apps usually do, so the agent cannot load into it. Run the app's jar with cdb launch --jar <app.jar> instead.` | 3 |
+| JVM older than 11 | `<app> runs Java 8, and the cdb agent needs Java 11 or newer. Run the app on a newer JDK.` | 3 |
+| cdb runs without `jdk.attach` | `This cdb runs on <java.home>, which has no jdk.attach module, so it cannot attach. Point JAVA_HOME at a full JDK and run cdb again.` | 3 |
+| Not finished in time | `Attaching to <app> did not finish within 15s. The JVM may be busy or paused in a debugger, and the agent may still load: run cdb devices.` | 1 |
+
+Here `<app>` stands for `name (pid n)`. See [Troubleshooting](../troubleshooting.md#cdb-attach-is-refused) for more.
+
+**Exit codes:** 0 attached, or already attached; 1 not finished within `--timeout`; 2 bad usage; 3 no JVM found or attach refused; 4 the agent answered with an internal error.
+
+---
+
+## `cdb quit`
+
+Ask an app to close its windows, as a user would, and wait for it to exit. Never forces it: use `cdb kill` for that.
+
+```
+cdb quit [-a <app>] [--timeout <duration>] [--json]
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `-a <app>` | App to act on, by name or pid | the only running app |
+| `--timeout <duration>` | How long to wait for the app to exit | `10s` |
+| `--json` | Print the result as JSON | |
+
+The agent posts a window-closing event to every showing top-level window, which is what the close button does. A Compose `Window(onCloseRequest = …)` runs its `onCloseRequest`, so the app can save, ask, or refuse. cdb only waits. An app that hides on close, or has no window (a tray-only app), cannot be quit this way.
+
+```
+$ cdb quit
+SampleAppKt (pid 60038) quit.
+```
+
+`--json`:
+
+```json
+{"name":"SampleAppKt","pid":60038,"closedWindows":1}
+```
+
+`closedWindows` is `null` when the connection dropped before the agent answered (the app may already have been closing).
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| Still running at the timeout | `SampleAppKt (pid 4812) is still running 10s after its windows were asked to close. It may be asking something, such as whether to save: run cdb dump -a 4812 to see. cdb kill -a 4812 stops it.` | 1 |
+| No window to close | `SampleAppKt (pid 4812) has no open window to close, so it cannot be asked to quit the way a user would. Stop it with cdb kill -a 4812.` | 1 |
+
+**Exit codes:** 0 the app exited; 1 it did not exit in time, or had no window; 2 bad usage; 3 no app, not reachable, or agent too old; 4 agent error.
+
+---
+
+## `cdb kill`
+
+Stop an app: ask it to quit, then force it after a timeout.
+
+```
+cdb kill [-a <app> | --all] [--timeout <duration> | --force] [--no-force] [--json]
+```
+
+```bash
+cdb kill
+cdb kill -a MyApp --timeout 10s
+cdb kill -a 4812 --force
+cdb kill --all
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `-a <app>` | App to act on, by name or pid | the only running app |
+| `--all` | Stop every running app that has the cdb agent | |
+| `--timeout <duration>` | How long to wait for the app to quit before forcing it | `5s` |
+| `--force` | Force the app to stop at once, without asking it to quit first | |
+| `--no-force` | Only ask; leave the app running if it has not quit by the timeout | |
+| `--json` | Print the result as JSON | |
+
+`--force` with `--no-force`, `--force` with `--timeout`, and `--all` with `-a` are refused (exit 2).
+
+The first step is SIGTERM on macOS and Linux, so the JVM's shutdown hooks run; on Windows the first step is already forceful. `kill` only stops apps it found through a port file, and first checks that the pid still belongs to the app that wrote it, so a reused pid is never signalled. A port file that fails that check is removed as stale. After a forced stop, cdb removes the app's port file.
+
+```
+$ cdb kill
+Stopped SampleAppKt (pid 60071)
+```
+
+After forcing: `Forced SampleAppKt (pid 60071) to stop after 5s`. `--json` is a list, one entry per app; `how` is `graceful`, `forced` or `still_running`:
+
+```json
+[{"name":"SampleAppKt","pid":60107,"how":"graceful"}]
+```
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| `--no-force` and still running | `<app> did not quit in time. Run cdb kill -a <pid> without --no-force to force it.` | 1 |
+| Pid reused by another process | `Did not stop <app>: the process with pid <pid> is not the app that wrote its port file, so the port file was stale. Removed it.` | 3 |
+| Process gone | `Did not stop <app>: no process with pid <pid> is running, so its port file was stale. Removed it.` | 3 |
+
+**Exit codes:** 0 every selected app stopped; 1 an app is still running; 2 bad usage; 3 no app found, or an app could not be verified or was stale. When both 1 and 3 apply, 3 wins.
+
+---
+
+## `cdb restart`
+
+Stop an app that `cdb launch` started and start it again the same way.
+
+```
+cdb restart [-a <app>] [--env KEY=VALUE]... [--stop-timeout <duration>] [--timeout <duration>] [--keep-on-failure] [--json]
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `-a <app>` | A running app by name or pid; if none runs, a launch by name, pid or launch id | the only running app, else the newest launch |
+| `--env KEY=VALUE` | The value of a variable the app was launched with. Repeat it for each variable | none |
+| `--stop-timeout <duration>` | How long to wait for the app to quit before forcing it | `5s` |
+| `--timeout <duration>` | How long to wait for the new app to be ready | `30s` |
+| `--keep-on-failure` | Leave the new app running when it does not become ready in time | stop it |
+| `--json` | Print the result as JSON | |
+
+### How it works
+
+1. It finds the app. If none is running, it looks in the launch records, so an app that crashed can be started again.
+2. It checks that it can start the app again before stopping anything.
+3. It stops the app the way `kill` does (SIGTERM, force after `--stop-timeout`), together with any other JVM of the same launch.
+4. It starts it again from the launch record: the same arguments, resolved from the same working directory, with a new launch id, detached.
+5. Once the new app is ready, it forgets the old record. The old log file stays.
+
+`--env` values are never stored, so an app launched with `--env` needs them again: `cdb restart --env API_URL=…`. Only variables the launch had are accepted.
+
+### Output
+
+```
+$ cdb restart
+Restarted SampleAppKt: pid 59267 stopped, pid 60029 started. Log: /Users/me/.cdb/logs/0b8435af-8326-4b34-9d01-02a944c96c03.log
+```
+
+When it was not running: `Started SampleAppKt again (pid 4901); it was not running. Log: …`. `--json` is `launch`'s JSON plus `previousPid` and `stopped` (`graceful`, `forced` or `not_running`):
+
+```json
+{"name":"SampleAppKt","pid":60038,"launchId":"9a23e734-2065-46ac-b3d9-7c24bf1cd65e","logFile":"/Users/me/.cdb/logs/9a23e734-2065-46ac-b3d9-7c24bf1cd65e.log","agentVersion":"0.1.0-SNAPSHOT","previousPid":60029,"stopped":"graceful"}
+```
+
+### Apps it cannot restart
+
+These are refused with exit 2, before anything is stopped:
+
+| Case | Message |
+| --- | --- |
+| Attached | `SampleAppKt (pid 60148) was attached with cdb attach, so cdb does not know how it was started. Quit it with cdb quit, start it the way you did, and attach again.` |
+| Gradle plugin or `-javaagent` | `MyApp (pid 60291) was not started by cdb launch: it loaded the agent through the Gradle plugin or -javaagent, so cdb does not know how to start it again. Restart it the way you started it, for example ./gradlew run.` |
+| Record missing | `SampleAppKt (pid 4812) was started by cdb launch, but its launch record <file> is missing, so cdb cannot start it the same way. Stop it with cdb kill -a 4812 and launch it again.` |
+| Env values missing | `SampleAppKt was launched with --env API_URL, DEBUG, and cdb does not store environment values. Give them again: cdb restart -a SampleAppKt --env API_URL=… --env DEBUG=…` |
+| Unknown `--env` | `--env FOO was not given when SampleAppKt was launched, and restart starts it the same way. Launch it again with cdb launch to change its environment.` |
+
+Nothing matching at all exits 3:
+
+```
+No running app and no launch matches "Nope". Launched before: SampleAppKt (d38aa749-c920-4576-acd9-da9d95fc807f).
+```
+
+**Exit codes:** 0 restarted; 1 the old app did not stop, or the new one was not ready in time; 2 bad usage, or the app cannot be restarted; 3 no app or launch matches, or the new app exited early; 4 agent error.
+
+Next: [Reading the screen](reading.md)

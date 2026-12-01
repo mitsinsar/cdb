@@ -1,0 +1,90 @@
+[Docs](README.md) › Contributing
+
+# Contributing
+
+How to build cdb, run its checks, and write changes that fit the codebase.
+
+## Build
+
+You need JDK 21. The build uses a Java 21 toolchain and does not download one. Gradle comes with the wrapper (9.9.3).
+
+```bash
+./gradlew :cli:installDist        # the CLI, with the agent bundled, in cli/build/install/cdb
+./gradlew :agent:shadowJar        # the shaded agent jar alone
+./gradlew :gradle-plugin:jar      # the Gradle plugin
+```
+
+Run one Gradle build at a time. Integration tests start real sample apps, and two runs at once fight over them.
+
+## Check
+
+```bash
+./gradlew check
+```
+
+This runs ktlint, detekt, the unit tests of every module, and the integration tests. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both.
+
+To fix formatting, run `./gradlew ktlintFormat`. The Gradle plugin is Java, which ktlint and detekt do not check; it compiles with `-Xlint:all -Werror`.
+
+## Tests stay invisible
+
+Test runs must not get in the way of the person running them:
+
+- **Hidden sample apps.** Integration tests start the samples with `-Dapple.awt.UIElement=true` (no Dock icon, no focus) and `-Dcdb.sample.offscreen=true` (an undecorated window placed off screen, out of Mission Control). Use the shared `hiddenSampleJvmArguments` in `integration-tests` for any new test that starts a sample.
+- **Headless unit tests.** Unit-test JVMs run with `java.awt.headless=true`. Only `integration-tests` gets a real AWT.
+- **No real clipboard by default.** Tests that touch the system clipboard are marked `@TouchesClipboard` and run only when asked, because they overwrite your clipboard:
+
+  ```bash
+  ./gradlew :integration-tests:test -PclipboardTests
+  ```
+
+  Run them once, in the foreground, and never at the same time as another run.
+- **Seeing the windows.** To watch the sample windows while debugging a test, keep them on screen:
+
+  ```bash
+  ./gradlew :integration-tests:test -PshowSampleWindows
+  ```
+
+Other test rules: no fixed ports (use a free-port helper), no fixed sleeps (wait on a condition with a deadline), no reliance on real time, network or test order. Test names state the behaviour, as `` `reports closest matches when no element has the text` ``.
+
+The sample app reads a few system properties that tests use: `cdb.sample.uiDelayMs` (start the UI late), `cdb.sample.chatter` and `cdb.sample.chatterStartFile` (print and log on a timer), `cdb.sample.slowExitMs` (exit slowly), `cdb.sample.ignoreClose` (ignore a close request).
+
+## Coding rules, in short
+
+The project follows a strict set of rules. The ones you will meet first:
+
+- **Small functions.** One thing each, about 20 lines, at most three parameters, no boolean flags that switch behaviour, return early, nesting at most two deep.
+- **Meaningful files.** One concept per file, named for what is inside, about 150 lines. No `Utils`, `Helpers` or `Common` files. Packages are named after concepts (`tree/`, `input/`), not file kinds.
+- **Separation.** Pure logic (matching, formatting, choosing) takes data and returns data; code that touches windows, sockets, files or the clock is kept thin and apart. A command computes a result; a printer turns it into text or JSON.
+- **Dependencies point one way.** `cli` and `mcp` depend on `protocol`, never on `agent`. Collaborators are passed in through constructors.
+- **No duplication.** One home for each fact: constants, user-facing text and defaults live in one place.
+- **Names.** Say what a thing is or does, with no abbreviations and no single-letter names, lambdas included.
+- **Comments.** Only when the code cannot say why: a security constraint, a non-obvious ordering, a workaround for a Compose or JDK bug.
+- **Outcomes are sealed types,** not nulls with meaning. No `!!`, no `@Suppress`.
+- **Errors.** Validate input at the boundary, fail early and specifically, and say what to do. Never swallow an error. A missing element is a result, not an exception.
+- **The agent is a guest.** See [Architecture: The agent is a guest](architecture.md#the-agent-is-a-guest). The agent adds no runtime dependency, ever.
+- **Output.** Only the result on stdout; `--json` fields are added, never renamed; exit codes keep their meaning.
+- **Tests come with the change.** A bug fix starts with a test that fails because of the bug.
+- **No new dependency** without discussing it first.
+
+## Commits
+
+One change per commit, in the form `type(scope): description`:
+
+```
+feat(cli): add wait command
+fix(agent): release the button when a drag is cancelled
+docs: explain the launch log
+```
+
+- Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `style`. Scopes: `agent`, `protocol`, `cli`, `mcp`, `gradle-plugin`, `inspector`, `build`.
+- The description is lower case, imperative, with no full stop. The body says why, when that is not obvious.
+- Checks pass before every commit. Do not mix a refactor with a behaviour change.
+- A refactor never renames anything stored or sent: protocol fields, `--json` fields, port-file fields, CLI flags, MCP tool names.
+
+## Where to start reading
+
+- [Architecture](architecture.md) for the modules and the protocol.
+- `agent/src/main/kotlin/dev/cdb/agent/CdbAgent.kt`, the agent's entry point, and `cli/src/main/kotlin/dev/cdb/cli/Main.kt`, the CLI's.
+
+Next: [Docs index](README.md)

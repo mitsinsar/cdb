@@ -1,0 +1,46 @@
+[cdb](../README.md) › Docs
+
+# cdb documentation
+
+cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running app from the command line, a script, or an AI agent. Start with Getting started, then use the rest as a reference.
+
+## Learn
+
+| Page | What it covers |
+| --- | --- |
+| [Getting started](getting-started.md) | Build the CLI, load the agent into your app four ways, and run your first commands |
+| [Concepts](concepts.md) | Agent, CLI and MCP; how apps are found; selectors, windows, output and exit codes |
+
+## Reference
+
+| Page | What it covers |
+| --- | --- |
+| [Command reference](commands/README.md) | Every command, grouped, with links |
+| [Apps and lifecycle](commands/apps-and-lifecycle.md) | `devices`, `launch`, `attach`, `quit`, `kill`, `restart` |
+| [Reading the screen](commands/reading.md) | `dump`, `find`, `screenshot` |
+| [Input](commands/input.md) | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll`, `drag`, `type`, `key`, `paste`, `clipboard` |
+| [Waiting and checking](commands/checking.md) | `wait`, `assert` |
+| [Logs](commands/logs.md) | `logcat` |
+| [MCP server](mcp.md) | Setting up `cdb mcp` for Claude Code and other clients, and every tool |
+| [Gradle plugin](gradle-plugin.md) | Applying `dev.cdb`, the `cdb { }` block, and what it changes |
+
+## Help
+
+| Page | What it covers |
+| --- | --- |
+| [Troubleshooting](troubleshooting.md) | Common failures, their exact messages, and what to do |
+
+## Inside cdb
+
+| Page | What it covers |
+| --- | --- |
+| [Architecture](architecture.md) | Modules, the protocol, how the agent stays a safe guest |
+| [Contributing](contributing.md) | Building, running the checks, invisible tests, commit format and coding rules |
+
+## Quick answers
+
+- **How do I get my app under cdb?** [Load the agent](getting-started.md#load-the-agent-into-your-app).
+- **How do I pick an element?** [Selectors](concepts.md#selectors).
+- **What do the exit codes mean?** [Exit codes](concepts.md#exit-codes).
+- **Where are cdb's files?** [The cdb home](concepts.md#the-cdb-home).
+- **Can Claude drive my app?** [MCP server](mcp.md).

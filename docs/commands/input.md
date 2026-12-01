@@ -1,0 +1,392 @@
+[Docs](../README.md) › [Commands](README.md) › Input
+
+# Input
+
+Send pointer gestures, text and keys into the app, and use its clipboard.
+
+- Pointer: [`tap`](#cdb-tap), [`double-tap`, `right-click`, `hover`](#cdb-double-tap-cdb-right-click-cdb-hover), [`long-press`](#cdb-long-press), [`scroll`](#cdb-scroll), [`drag`](#cdb-drag)
+- Keyboard: [`type`](#cdb-type), [`key`](#cdb-key), [`paste`](#cdb-paste)
+- Clipboard: [`clipboard get` and `clipboard set`](#cdb-clipboard)
+
+All of them send events into the app's windows from inside its process. Your real mouse does not move, and no window takes focus. The app does not need to be the active application.
+
+Every command here selects its element with the shared selector described in [Concepts: Selectors](../concepts.md#selectors). Each command answers once the app has received the input. It does not wait for the app to react: follow it with [`cdb wait`](checking.md#cdb-wait) for that.
+
+---
+
+## `cdb tap`
+
+Tap an element by its text, its test tag or window coordinates.
+
+```
+cdb tap <text> [--contains | --regex] [--role <role>] [--index <n>] [-w <window>]
+cdb tap --tag <tag> [--role <role>] [--index <n>] [-w <window>]
+cdb tap --role <role> [--index <n>] [-w <window>]
+cdb tap --at <x>,<y> [-w <window>]
+```
+
+```bash
+cdb tap "Settings"
+cdb tap "^Save" --regex --role "push button"
+cdb tap --tag increment
+cdb tap --at 50,20
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `<text>` | Text of the element to tap: an exact match on its name, unless `--contains` is given |
+| `--contains` | Match the text anywhere in the element's name |
+| `--regex` | Read the text as a regular expression that may match anywhere in the name. Anchor it with `^` and `$` |
+| `--tag <tag>` | Test tag of the element to tap |
+| `--role <role>` | Role as `dump` prints it, for example `"push button"`. With a text or tag it narrows that match |
+| `--at <x>,<y>` | Window coordinates to tap, as in `dump` |
+| `--index <n>` | Which match to tap when several match, counting from 0. Not with `--at` |
+| `-w`, `--window` | Window to act on, by title or index. All windows by default |
+
+Give exactly one of a text, `--tag`, `--role` alone, or `--at`. The tap lands at the centre of the element: a press, a release and a click, from one read of the tree, so the element cannot move in between.
+
+### Output
+
+```
+$ cdb tap Increment
+Tapped push button "Increment" at 56,24
+
+$ cdb tap --at 50,20
+Tapped at 50,20
+```
+
+`--json`:
+
+```json
+{"kind":"tapped","node":{"role":"push button","name":"Increment","states":["enabled","focused","showing"],"bounds":{"x":0,"y":6,"width":112,"height":36},"testTag":"increment","windowIndex":0,"children":[]}}
+```
+
+### Failures
+
+```
+$ cdb tap Incremnt
+No element "Incremnt" in SampleAppKt (pid 59267). Closest: "Increment", "Animate", "Line 1"
+
+$ cdb tap --tag nope
+No element tagged "nope" in SampleAppKt (pid 59267). Closest: "logo", "rows", "card"
+
+$ cdb tap --contains Row
+10 elements match in SampleAppKt (pid 59267); use --index to pick one:
+  0  label "Row 1" at 459.5,56.5
+  1  label "Row 2" at 460.5,73.5
+  …
+```
+
+Coordinates outside the window, or an `--index` out of range, are refused with exit 2.
+
+**Exit codes, for all pointer commands:** 0 done; 1 no match, several matches, or the app was too busy; 2 bad usage; 3 no app, or the agent is too old for the command; 4 agent error.
+
+---
+
+## `cdb double-tap`, `cdb right-click`, `cdb hover`
+
+The other single-point gestures. Same selector and flags as `tap`.
+
+```bash
+cdb double-tap "Item 3"
+cdb double-tap "^Row [0-9]+$" --regex --index 2
+cdb right-click --tag file-row --index 2
+cdb right-click --role image --index 0
+cdb hover --tag settings-button
+cdb hover "Help" --role "push button"
+```
+
+| Command | What it sends |
+| --- | --- |
+| `double-tap` | Two clicks with click counts 1 and 2, timestamped 50 ms apart, well inside Compose's double-tap timeout |
+| `right-click` | A secondary-button click, marked as the popup trigger, so a `ContextMenuArea` opens |
+| `hover` | The pointer enters and moves to the element. It stays there, so a tooltip stays up |
+
+A context menu and a tooltip show up in `dump` once open, so you can read and tap them.
+
+```
+$ cdb double-tap --tag double-target
+Double-tapped unknown at 640,20
+
+$ cdb right-click "Right-click me"
+Right-clicked label "Right-click me" at 668,88.5
+
+$ cdb hover --tag hover-target
+Hovered over unknown at 640,117
+```
+
+`--json` result kinds: `doubleTapped`, `rightClicked`, `hovered`, each with the `node` (absent for `--at`).
+
+---
+
+## `cdb long-press`
+
+Press and hold an element.
+
+```bash
+cdb long-press "Photo" --hold 2s
+cdb long-press "^Photo" --regex --role image
+```
+
+Same selector and flags as `tap`, plus:
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--hold <duration>` | How long to hold, from `600ms` to `30s` | `1s` |
+
+The minimum is above Compose's 500 ms long-press timeout. The release is always sent, even when cdb is interrupted, so no button is left held down.
+
+```
+$ cdb long-press --tag long-target --hold 700ms
+Long-pressed unknown at 640,60
+```
+
+`--json` result kind: `longPressed`.
+
+---
+
+## `cdb scroll`
+
+Scroll the window, or an element in it, by wheel steps, or until an element shows.
+
+```
+cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>] [--steps <n>]
+cdb scroll [direction] --until <text> | --until-tag <tag> [--max-steps <n>] [--timeout <duration>] [container flags]
+```
+
+```bash
+cdb scroll down --in-tag results --steps 5
+cdb scroll --until "Item 80" --in-tag results
+cdb scroll --until "^Item 8[0-9]$" --regex --in-role list
+cdb scroll right --in-tag columns
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `<direction>` | `up`, `down`, `left` or `right` | `down` |
+| `--in <text>` | Text of the element to scroll inside: exact, unless `--in-contains` | the window's content |
+| `--in-contains`, `--in-regex` | How `--in` matches | |
+| `--in-tag <tag>` | Test tag of the element to scroll inside | |
+| `--in-role <role>` | Role of the element to scroll inside, or narrows `--in`/`--in-tag` | |
+| `--in-index <n>` | Which container when several match | |
+| `--steps <n>` | Wheel steps to scroll, 1 to 100 | `3` |
+| `--until <text>` | Scroll until the element with this text shows: exact, unless `--contains` | |
+| `--contains`, `--regex` | How `--until` matches | |
+| `--until-tag <tag>` | Scroll until the element with this test tag shows | |
+| `--role <role>` | Role of the element to scroll to; narrows `--until`/`--until-tag` | |
+| `--max-steps <n>` | Most wheel steps with `--until`, 1 to 500 | `50` |
+| `--timeout <duration>` | Give up `--until` after this long | `10s` |
+| `-w`, `--window` | Window to act on | all windows |
+
+- One step is one wheel event: 5 wheel notches on macOS, about 50 points, and 1 notch elsewhere (not measured off macOS). `left` and `right` are wheel events with Shift held, which Compose reads as horizontal.
+- With `--until`, cdb reads the tree, and scrolls one step at a time until the element is shown inside the container (or the window). "Shown" means its bounds lie inside the container's, give or take one point, so an element that exists but is off screen in a long column does not count. It stops at the first shown match; `--index` is not accepted.
+- When two steps in a row change nothing inside the container, it has reached the end.
+
+### Output
+
+```
+$ cdb scroll down --in-tag rows --steps 2
+Scrolled down 2 steps in scroll pane "rows"
+
+$ cdb scroll --until "Row 40" --in-tag rows
+Scrolled to label "Row 40" in 6 steps
+
+$ cdb scroll --until "Row 999" --in-tag rows
+Scrolled to the end of the element with tag "rows" in 4 steps without finding text "Row 999" in SampleAppKt (pid 59267). Closest: "Row 39", "Row 49", "Row 37"
+```
+
+`--json` result kinds: `scrolled` (`container` node when one was given, `steps`) and `scrolledTo` (`node`, `steps`):
+
+```json
+{"kind":"scrolledTo","node":{"role":"label","name":"Row 45","states":["enabled","showing"],"bounds":{"x":440,"y":174,"width":50,"height":17},"windowIndex":0,"children":[]},"steps":1}
+```
+
+`scroll --until` that does not find the element, at the end of the list or at `--max-steps` or `--timeout`, exits 1 with the closest matches seen along the way.
+
+Known limit: on Compose 1.12.2 the tree can keep stale rows of a lazy list, with their old bounds, after a scroll. Scrolling down worked in every test; scrolling up with `--until` can act on a stale row.
+
+---
+
+## `cdb drag`
+
+Drag from an element or window coordinates to another, with the mouse button held down.
+
+```bash
+cdb drag "Card A" --to "Done column"
+cdb drag "Card A" --to-role list --to-index 1
+cdb drag --at 120,300 --to-at 480,300 --steps 20 --duration 500ms
+```
+
+The start takes the shared selector (`<text>`, `--contains`, `--regex`, `--tag`, `--role`, `--index`, `--at`). The end has its own:
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--to <text>` | Text of the element to drag to: exact, unless `--to-contains` | |
+| `--to-contains`, `--to-regex` | How `--to` matches | |
+| `--to-tag <tag>` | Test tag of the element to drag to | |
+| `--to-role <role>` | Role of the element to drag to, or narrows `--to`/`--to-tag` | |
+| `--to-index <n>` | Which end element when several match | |
+| `--to-at <x>,<y>` | Window coordinates to drag to | |
+| `--steps <n>` | Pointer moves the drag takes, 1 to 200 | `10` |
+| `--duration <duration>` | How long the drag takes, at most `30s` | `300ms` |
+
+cdb presses at the start, moves in a straight line in `--steps` even steps over `--duration`, and releases at the end. Both ends are found in one read of the tree. An end element that moves during the drag is not followed. The release is always sent.
+
+```
+$ cdb drag --tag card --to "Drop zone"
+Dragged unknown at 640,253 to label "Drop zone" at 794,241.5
+```
+
+`--json` result kind `dragged`, with `from` and `to` nodes; an end given as a point is left out.
+
+When an end matches nothing, the message names both selectors, since the agent cannot tell which end missed.
+
+---
+
+## `cdb type`
+
+Type text into the element that has keyboard focus, or into one you name.
+
+```
+cdb type <text> [--into <text> [--contains | --regex] | --into-tag <tag>] [--role <role>] [--index <n>] [--clear] [-w <window>]
+```
+
+```bash
+cdb type "hello world" --into "Search"
+cdb type "secret" --into-tag password --clear
+cdb type "more"                                   # into whatever has focus
+cdb type -- "-starts with a dash"
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `<text>` | Text to type, as one argument. A newline is pressed as Enter and a tab as Tab. Put `--` before a text that starts with `-` |
+| `--into <text>` | Text of the element to tap before typing: exact, unless `--contains` |
+| `--contains`, `--regex` | How `--into` matches |
+| `--into-tag <tag>` | Test tag of the element to tap before typing |
+| `--role <role>` | Role of the element, or narrows `--into`/`--into-tag` |
+| `--index <n>` | Which match when several match |
+| `--clear` | Select everything in the element and delete it before typing |
+| `-w`, `--window` | Window to act on |
+
+`type` uses `--help` only, without `-h`, so `-h` stays usable as text after `--`.
+
+- **Focus.** With `--into`, cdb taps the element first and checks that it took keyboard focus. Without it, the keys go to the element that has focus (the `focused` state in `dump`). Keys never go to another window.
+- **Text.** Up to 10,000 characters (UTF-16 units) per command, sent in small steps so the UI thread is never held for long. Accented letters and emoji arrive intact.
+- **Passwords.** The typed text never appears in cdb's output, errors or logs. Only the character count is reported.
+
+```
+$ cdb type hello --into Search
+Typed 5 characters into text "Search"
+
+$ cdb type abc
+Typed 3 characters
+```
+
+`--json`: kind `typed`, with `node` (when `--into` was used) and `characterCount`.
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| Nothing has focus | `SampleAppKt (pid 59267) rejected the request: No element has keyboard focus; name an element to type into` | 2 |
+| The element did not take focus | `SampleAppKt (pid 59267) rejected the request: The <role> "<name>" did not take keyboard focus` | 2 |
+
+`key` says the same, ending in "to press the keys on".
+
+---
+
+## `cdb key`
+
+Press keys in order on the element that has keyboard focus, or on one you name.
+
+```
+cdb key <keys>... [--on <text> [--contains | --regex] | --on-tag <tag>] [--role <role>] [--index <n>] [-w <window>]
+```
+
+```bash
+cdb key enter
+cdb key tab tab enter
+cdb key cmd+a backspace --on "Search"
+cdb key ctrl+shift+k
+cdb key enter --on "Search" --role text
+```
+
+Each key is modifiers and a key joined by `+`. Case does not matter.
+
+| | Names |
+| --- | --- |
+| Keys | `a`–`z`, `0`–`9`, `enter` (alias `return`), `tab`, `escape` (alias `esc`), `backspace`, `delete`, `space`, `up`, `down`, `left`, `right`, `home`, `end`, `page_up`, `page_down`, `f1`–`f12` |
+| Modifiers | `shift`, `ctrl` (alias `control`), `alt` (aliases `option`, `opt`), `meta` (aliases `cmd`, `command`) |
+
+The element flags (`--on`, `--on-tag`, `--contains`, `--regex`, `--role`, `--index`, `-w`) work as `type --into` does.
+
+Letters, space and unshifted digits also type their character, as a real keyboard does, unless `ctrl`, `alt` or `meta` is held. Every key and modifier pressed is released, even on failure. On macOS the usual shortcuts use `cmd`: `cmd+a`, `cmd+c`.
+
+```
+$ cdb key enter
+Pressed enter
+
+$ cdb key cmd+a backspace --on Search
+Pressed cmd+a backspace on text "Search"
+```
+
+`--json`: kind `pressed`, with `node` when `--on` was used.
+
+An unknown name exits 2 and lists the valid ones:
+
+```
+Error: invalid value for <keys>: "foo" is not a key. Keys: a, b, c, …, f12, return, esc.
+```
+
+---
+
+## `cdb paste`
+
+Paste text into the element that has keyboard focus, or into one you name, through the clipboard. The clipboard is put back afterwards.
+
+```bash
+cdb paste "hello world" --into "Search"
+cdb paste "hello world" --into "^Search" --regex --role text
+cdb paste "https://example.com" --no-restore
+```
+
+The element flags are those of `type` (`--into`, `--into-tag`, `--contains`, `--regex`, `--role`, `--index`, `-w`), plus:
+
+| Flag | Meaning |
+| --- | --- |
+| `--no-restore` | Leave the pasted text on the clipboard instead of putting back what was there |
+
+How it works: cdb saves everything on the clipboard (every format it offers: text, rich text, images, files), puts the text there, presses the paste shortcut (`cmd+v` on macOS, `ctrl+v` elsewhere), waits for the app to read it, and restores what was saved. This exercises the app's own paste handling, unlike `type`.
+
+```
+Pasted 5 characters into text "Search"
+```
+
+`--json`: kind `pasted`, with `node` and `characterCount`, never the text.
+
+- A clipboard format that cannot be read, or a clipboard over 64 MB, is refused before anything changes (exit 2). The message suggests `--no-restore`.
+- A restore that fails after a successful paste exits 4 and says that the text was pasted but the clipboard could not be put back.
+
+`paste` touches your real system clipboard, briefly.
+
+---
+
+## `cdb clipboard`
+
+Read or write the app's clipboard, which is the system clipboard.
+
+```bash
+cdb clipboard get
+cdb clipboard set "https://example.com"
+cdb -a MyApp clipboard get
+```
+
+| Command | What it does |
+| --- | --- |
+| `clipboard get` | Print the text on the clipboard exactly as it is. A newline is added only when stdout is a terminal. Prints nothing when the clipboard holds no text |
+| `clipboard set <text>` | Put text on the clipboard. Put `--` before a text that starts with `-` |
+
+Both take `-a` and `--json`. `--json` for `get` is `{"kind":"clipboard","text":"…"}`, with `text` left out when there is no text. `set` prints `Set the clipboard (<n> characters)`. Only text is supported.
+
+Clipboard calls run off the app's UI thread and give up after 2 seconds.
+
+Next: [Waiting and checking](checking.md)

@@ -1,0 +1,71 @@
+[Docs](README.md) › Architecture
+
+# Architecture
+
+How cdb is put together: the modules, what goes over the socket, how the agent stays out of the app's way, and how the project was built up.
+
+## Modules
+
+| Module | What it is | Depends on | Language, bytecode |
+| --- | --- | --- | --- |
+| `protocol` | What the agent and the CLI send each other: requests, results, errors, the port file, the agent's attach arguments, and a small JSON codec | nothing | Kotlin, Java 11 |
+| `agent` | The Java agent that runs inside the app | `protocol`, shaded in | Kotlin, Java 11 |
+| `cli` | The `cdb` command, and the implementation of the MCP tools | `protocol`, `mcp`, Clikt | Kotlin, Java 17 |
+| `mcp` | The MCP server: JSON-RPC over stdio, tool schemas, and the `CdbTools` interface it calls | `protocol` | Kotlin, Java 17 |
+| `gradle-plugin` | The Gradle plugin `dev.cdb` | `protocol` at compile time only | Java, Java 11 |
+| `integration-tests` | End-to-end tests against real sample apps | `cli`, `protocol` | Kotlin |
+| `sample-apps/floor`, `sample-apps/newest` | One test window (`sample-apps/shared-src`) built on Compose 1.5.12 and 1.12.2. Separate Gradle builds, never shipped | Compose Desktop | Kotlin |
+
+```
+           protocol
+          ↗   ↑    ↖
+     agent   mcp    gradle-plugin (compile only)
+              ↑
+             cli
+```
+
+- `cli` never imports from `agent`. The CLI's distribution bundles the agent jar (`agent/cdb-agent.jar`), but that is packaging, not a code dependency. The Gradle plugin bundles the same jar as a resource.
+- `mcp` declares the `CdbTools` interface and never sees sockets or processes. `cli` implements it with the code its commands already use, so a tool and its command cannot drift apart.
+- Inside each module, packages are named after the concept they serve: `tree/`, `input/`, `wait/`, `logs/`, `screenshot/`, `attach/`, `launch/`.
+
+## The protocol
+
+Newline-delimited JSON over a TCP socket on `127.0.0.1`: one request and one response per line, many per connection.
+
+```json
+{"id":1,"token":"…","protocolVersion":1,"command":"tap","target":{"kind":"text","text":"Increment","match":"exact"}}
+{"id":1,"result":{"kind":"tapped","node":{…}}}
+{"id":2,"error":{"code":"not_found","message":"…","closest":["Increment"]}}
+```
+
+- **Checks, in order:** the envelope (`id`, `token`, `protocolVersion`), then the token (compared in constant time, never logged; a wrong one closes the connection), then the version, then the command. Requests are validated before any work runs.
+- **Error codes:** `unauthorized`, `unsupported_version`, `bad_request`, `not_found`, `ambiguous`, `timeout`, `check_failed`, `internal`. The CLI maps them to [exit codes](concepts.md#exit-codes).
+- **Versioning.** The protocol is at version 1, and every change since the first release has been additive: new commands, new optional fields. Responses tolerate values a later agent adds; requests are strict. The agent's `info` answer lists its `commands` and `features`, and the CLI refuses a request an older agent cannot serve, rather than letting it be misread.
+- **Golden tests** pin the exact wire text of every message, so a rename fails the build. Names that are stored or sent (protocol fields, port-file fields, `--json` fields, CLI flags, MCP tool names) are never renamed.
+- **No serialization library.** The agent cannot bring one without risking a clash with the app's own, so `protocol` has a small hand-written JSON reader and writer, shared by every module.
+
+## The agent is a guest
+
+The agent runs in an app someone else wrote. It must never be the reason that app breaks. These rules shape all of its code:
+
+- **It never crashes the host.** Every entry point catches what it throws and reports it to the CLI as an error. A failure to start prints one `cdb:` line to stderr and leaves the app running.
+- **It never blocks the UI thread.** Trees are read and input is sent on the event dispatch thread in short, bounded steps: at most 500 ms per tree walk, 20,000 nodes and 200 levels. Waiting, socket serving and encoding happen on background threads. A wait keeps the UI thread busy at most about a fifth of the time. A step that times out is skipped when its turn comes, so a late tap never clicks.
+- **It does nothing until asked.** Loading it opens one socket and writes one port file. No polling, no work per frame, no listeners left on windows. It touches no AWT class until the app has started its own UI, so it cannot change how the app sets up AWT. Log capture starts at the first `logcat` and removes itself five minutes after the last.
+- **It brings nothing the app might also have.** The agent jar has no dependency outside the JDK. The Kotlin standard library it is written with is shaded and relocated under `dev.cdb.shaded.kotlin`, and a test fails the build if the jar holds any class outside `dev/cdb/`.
+- **Localhost only, with a token.** The socket binds to `127.0.0.1`. A request without the app's token is refused. A small worker pool and a connection cap keep a local process from piling up threads; idle connections close after 30 s and requests over 1 MiB are refused.
+- **It leaves things as they were.** No mouse button or key is left held after a failure. `paste` puts the clipboard back. Log capture puts back the streams and handlers it installed, unless the app has replaced them since. The port file is removed when the app exits, and a second load into the same process is refused.
+- **Public APIs first.** Where no public API exists (test tags, the in-process screenshot, recomposer state, focus announcements), the internal one is isolated in a single file that names what it relies on, and any failure falls back instead of throwing.
+
+## How things are read and sent
+
+- **The tree** comes from `javax.accessibility`, which Compose fills from its semantics. Test tags and names are read from Compose's semantics by reflection, so they are the same on every supported version.
+- **Pointer input** is AWT mouse events posted to the system event queue, addressed to the component under the point. They reach Compose even when the app is not the active application.
+- **Key input** is AWT key events dispatched straight to the window's focus owner, since posted key events are dropped while the app is in the background.
+- **Screenshots** come from Skiko's snapshot of the window's Skia layer, with screen capture as the last fallback.
+- **Waits** run in the agent, as one request. The agent reads Compose's recomposition count to skip tree walks when nothing changed.
+
+## Not built yet
+
+A live inspector, process information (memory, threads, CPU), testing on Linux and Windows, and publishing (Maven Central, Homebrew).
+
+Next: [Contributing](contributing.md)

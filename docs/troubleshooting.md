@@ -1,0 +1,175 @@
+[Docs](README.md) › Troubleshooting
+
+# Troubleshooting
+
+Common failures, the message cdb prints, and what to do. Every message names what was tried and what to do next, so start by reading it.
+
+## No app found
+
+```
+No app with the cdb agent is running. Looked in /Users/me/.cdb/apps. Start the app with the cdb agent loaded, or set CDB_HOME if the agent uses another folder.
+```
+
+Exit 3. cdb found no port file of a running app.
+
+- **The agent is not loaded.** Start the app with `cdb launch`, the Gradle plugin, `cdb attach`, or `-javaagent` ([four ways](getting-started.md#load-the-agent-into-your-app)).
+- **The agent did not start.** It prints one line to the app's stderr, starting with `cdb:`. Look in the app's output, or in `cdb logcat` for a launched app.
+- **Different cdb homes.** The CLI reads `CDB_HOME`; the agent reads the system property `cdb.home`. If you set `CDB_HOME` and added `-javaagent` by hand, also pass `-Dcdb.home=<same folder>` to the app. `cdb launch`, `cdb attach` and the Gradle plugin do this for you.
+
+## Several apps are running
+
+```
+Several apps are running: SampleAppKt (pid 59267), MyApp (pid 60291). Pick one with -a <name or pid>.
+```
+
+Exit 3. Add `-a <name or pid>`. A name that matches nothing lists what is running:
+
+```
+No running app is named "Foo" or has that pid. Running: SampleAppKt (pid 59267). Pick one with -a <name or pid>.
+```
+
+## An element is not found
+
+```
+No element "Incremnt" in SampleAppKt (pid 59267). Closest: "Increment", "Animate", "Line 1"
+```
+
+Exit 1. A text matches the element's whole name, exactly and with case, by default.
+
+- Check the closest matches: a typo, or different case.
+- Use `--contains` for part of a name, or `--regex` for a pattern.
+- Run `cdb dump --compact` or `cdb find --contains <part>` to see what the app exposes.
+- An element with no name shows up as `unknown`. Give it a `contentDescription` or `Modifier.testTag("…")` in your app, and select it with `--tag`.
+- The element may not exist yet. Use `cdb wait "<text>"` before acting on it.
+- In a lazy list, rows outside the viewport do not exist in the tree. Use `cdb scroll --until "<text>"`.
+
+When several elements match, cdb lists them with indexes. Add `--index <n>`, or narrow with `--role`.
+
+## The app was too busy
+
+```
+SampleAppKt (pid 59267) did not finish in time: <reason>
+```
+
+Exit 1. The agent reads the tree on the app's UI thread in short steps, and gives up rather than freeze the app. The UI thread was busy for seconds, or the tree was very large. Retry, or narrow the read with `-w <window>`. A `dump` that could only read part of the tree still prints it, with a warning, and exits 0.
+
+## `cdb attach` is refused
+
+Each refusal names its cause and exits 3. The most common ones:
+
+| Message starts with | Cause | What to do |
+| --- | --- | --- |
+| `… does not allow agents loaded after start (-XX:-EnableDynamicAgentLoading)` | The JVM forbids agents loaded at run time | Restart the app with `-XX:+EnableDynamicAgentLoading`, or start it with `cdb launch` |
+| `… does not accept attach: it was started with -XX:+DisableAttachMechanism` | Attach is turned off, or the JVM is not HotSpot | Use `cdb launch` or the Gradle plugin |
+| `… runs on a Java runtime without the java.instrument module` | A packaged app's slimmed runtime | Run the app's jar with `cdb launch --jar` |
+| `… belongs to the user …, and cdb runs as …` | Another user's process | Run cdb as that user |
+| `… runs Java 8, and the cdb agent needs Java 11 or newer` | The app's JVM is too old | Run the app on JDK 11 or newer |
+| `This cdb runs on …, which has no jdk.attach module` | cdb itself runs on a slimmed runtime | Point `JAVA_HOME` at a full JDK |
+| `Loaded the agent into …, but it wrote no port file` | The agent is already in the app under another cdb home, or failed to start | Look for a `cdb:` line in the app's stderr; check `CDB_HOME` |
+| `… already has a cdb agent, but it did not answer` | The existing agent is stuck, or the app is frozen | Check that the app is responsive |
+
+An attach that takes longer than `--timeout` (15 s by default) exits 1. The JVM may be busy or paused in a debugger; run `cdb devices` to see whether the agent came up anyway.
+
+## The JDK warns about a dynamically loaded agent
+
+```
+WARNING: A Java agent has been loaded dynamically (…/cdb-agent.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+```
+
+This appears in the app's own stderr after `cdb attach`, on JDK 21 and newer. It is expected and harmless. Start the app with `-XX:+EnableDynamicAgentLoading` to hide it. A future JDK may refuse dynamic agents unless that flag is set; `cdb launch` and the Gradle plugin load the agent at start-up and are not affected.
+
+## Packaged apps
+
+```
+/Applications/MyApp.app looks like a packaged app. Packaged apps usually ship a runtime without the java.instrument module, so the agent cannot load into them. Run the app's jar instead: cdb launch --jar <app.jar>.
+```
+
+Exit 2 when `cdb launch` recognises the package up front, exit 3 when the app's JVM fails at start with "java.instrument not found". Packaged Compose apps (`packageDmg`, `createDistributable` and the like) are built with a runtime that usually leaves out `java.instrument`, which every Java agent needs. Run the app's jar on a full JDK instead:
+
+```bash
+cdb launch --jar build/compose/jars/MyApp-macos-arm64-1.0.jar
+```
+
+## `cdb launch` times out
+
+```
+The app was not ready within 30s: the agent came up, but the app's UI did not start.
+```
+
+Exit 1, with the last lines of the app's output on stderr. The message says how far the app got:
+
+| Reached | Likely cause |
+| --- | --- |
+| `the process started, but its agent never came up` | The agent did not load: a JVM without `java.instrument`, or a start script that does not pass `JDK_JAVA_OPTIONS` on. Try `--inject javaagent` with a `java` command line |
+| `the agent came up, but the app's UI did not start` | The app is slow to start, or waits for something. Raise `--timeout`, or use `--until agent` |
+| `the UI started, but no window opened` | The app has no window (a tray app), or opens it later |
+
+cdb stops what it started unless you pass `--keep-on-failure`, which leaves the app running so you can look at it.
+
+`The command exited with code 0 and no app came up within 30s; is another copy already running?` means the command handed off and ended without an app appearing. Single-instance apps do this when a copy is already running.
+
+## Stale port files
+
+A port file is left behind when an app is killed without running its shutdown hooks. You do not need to clean up:
+
+- Every command ignores and deletes a port file whose process no longer exists.
+- `cdb devices` also deletes one whose port refuses connections.
+- `cdb kill` checks that the pid still belongs to the app that wrote the file, and removes the file instead of signalling a process that reused the pid.
+
+A file cdb cannot read is never deleted, only skipped with a warning:
+
+```
+Warning: skipped the port file /Users/me/.cdb/apps/4812.json, which could not be read: <reason>. A newer cdb agent may have written it; use a cdb that matches the agent.
+```
+
+## The agent is too old
+
+```
+The agent in MyApp (pid 4812) is older and doesn't support logs; relaunch it with cdb launch
+```
+
+Exit 3. The app was started with an agent from an older cdb. Restart the app so it loads the current agent. A JVM cannot unload an agent, so `cdb attach` cannot replace an old one.
+
+## A protocol or token mismatch
+
+```
+MyApp (pid 4812) refused the token from its port file. Restart the app so it writes a new one.
+MyApp (pid 4812) speaks protocol version 2, but this cdb speaks version 1. Use a cdb that matches the agent in the app.
+```
+
+Exit 3. Restart the app, or use the cdb that matches its agent.
+
+## Typing goes nowhere
+
+```
+SampleAppKt (pid 59267) rejected the request: No element has keyboard focus; name an element to type into
+```
+
+Exit 2. Name the field: `cdb type "text" --into "Search"`. If the element is found but does not take focus (`… did not take keyboard focus`), it is not a text field, or something covers it.
+
+## Screenshots
+
+- **Blank image error** (`screenshot blank; on macOS grant Screen Recording to the app's process`): the in-process capture failed and the screen capture came back blank. On macOS, give the app's process Screen Recording permission in System Settings, and make sure the window is visible.
+- **"this is a capture of the screen" warning:** the in-process capture failed and cdb captured the screen instead. The image shows whatever covers the window.
+- **A popup is missing from the image:** only the window's first Compose layer is captured.
+
+## `cdb quit` does not quit
+
+```
+SampleAppKt (pid 4812) is still running 10s after its windows were asked to close. It may be asking something, such as whether to save: run cdb dump -a 4812 to see. cdb kill -a 4812 stops it.
+```
+
+Exit 1. The app's close logic ran and did not exit: it may show a dialog, or hide its window on close. Look with `cdb dump`, answer the dialog with `cdb tap`, or stop the process with `cdb kill`.
+
+## Logs are empty for an attached app
+
+The agent records nothing until the first `cdb logcat`, and keeps nothing from before. Run `cdb logcat` once to start recording, then again (or `--follow`). For output from start-up on, start the app with `cdb launch`, which writes everything to its launch log.
+
+## Known limits
+
+- Tested on macOS only. Linux and Windows are untested; scroll step sizes there are not measured.
+- On Compose 1.12.2, the tree can keep stale rows of a lazy list after a scroll.
+- Apps that use two Compose versions in separate class loaders: test tags are read only for the windows of the first.
+
+Next: [Architecture](architecture.md)
