@@ -30,6 +30,16 @@ class RecordFlagsTest {
     }
 
     @Test
+    fun `refuses an output that is a folder`() {
+        val existing = Files.createDirectory(folder.resolve("out.gif"))
+
+        val choice = chooseRecord(flags(gif = existing))
+
+        val expected = "$existing is a folder. Give a GIF file with -o, for example -o demo.gif."
+        assertEquals(RecordChoice.Invalid(expected), choice)
+    }
+
+    @Test
     fun `refuses a frames folder that is not empty`() {
         val frames = Files.createDirectory(folder.resolve("frames"))
         Files.writeString(frames.resolve("frame-00001.png"), "old")

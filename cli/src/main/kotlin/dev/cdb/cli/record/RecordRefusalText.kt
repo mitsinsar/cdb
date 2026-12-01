@@ -16,6 +16,10 @@ internal object RecordRefusalText {
     fun timeoutOutOfRange(maxMs: Long): String =
         "${RecordFlagNames.TIMEOUT} needs a duration above 0 and at most ${recordDurationText(maxMs)}."
 
+    fun outputIsFolder(path: Path): String =
+        "$path is a folder. Give a GIF file with ${RecordFlagNames.OUTPUT}, " +
+            "for example ${RecordFlagNames.OUTPUT} demo.gif."
+
     fun framesNotEmpty(folder: Path): String =
         "The folder $folder is not empty. Give a new or empty folder, so the frames of two recordings do not mix."
 }

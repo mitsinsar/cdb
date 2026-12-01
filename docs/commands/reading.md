@@ -434,6 +434,7 @@ Identical frames are merged, so `-framerate` gives the pace only roughly when th
 | --- | --- | --- |
 | Both or neither of `-o` and `--frames` | `Give exactly one of -o and --frames.` | 2 |
 | `-o` not a GIF | `cdb record writes GIF files, so -o needs a name ending in .gif, such as demo.gif. For other formats, record PNG frames with --frames.` | 2 |
+| `-o` is a folder | `/Users/me/out.gif is a folder. Give a GIF file with -o, for example -o demo.gif.` | 2 |
 | Frames folder not empty | `The folder frames is not empty. Give a new or empty folder, so the frames of two recordings do not mix.` | 2 |
 | `--fps` out of range | `--fps needs a frame rate from 1 to 30, not 31.` | 2 |
 | `--timeout` out of range | `--timeout needs a duration above 0 and at most 10m.` | 2 |

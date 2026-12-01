@@ -1,7 +1,9 @@
 package dev.cdb.cli.record
 
 import dev.cdb.cli.ScreenshotText
+import dev.cdb.cli.screenshot.absolutePathOf
 import dev.cdb.cli.screenshot.folderOf
+import dev.cdb.cli.screenshot.isFolder
 import dev.cdb.cli.screenshot.isInExistingFolder
 import dev.cdb.protocol.request.WindowSelector
 import java.io.IOException
@@ -88,6 +90,7 @@ private fun outputProblemOf(flags: RecordFlagValues): String? {
 }
 
 private fun gifProblemOf(gif: Path): String? {
+    if (isFolder(gif)) return RecordRefusalText.outputIsFolder(absolutePathOf(gif))
     if (!gif.fileName.toString().endsWith(GIF_EXTENSION, ignoreCase = true)) return RecordRefusalText.NOT_A_GIF
     if (!isInExistingFolder(gif)) return ScreenshotText.missingFolder(folderOf(gif) ?: gif)
     return null
