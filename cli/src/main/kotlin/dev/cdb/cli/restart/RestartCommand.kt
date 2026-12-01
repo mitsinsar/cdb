@@ -10,10 +10,8 @@ import dev.cdb.cli.kill.IdentityCheck
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchCommandSetup
 import dev.cdb.cli.launch.LaunchContext
-import dev.cdb.cli.launch.LaunchOutcomeText
-import dev.cdb.cli.launch.LaunchStage
 import dev.cdb.cli.launch.LauncherSetup
-import dev.cdb.cli.launch.launcherFor
+import dev.cdb.cli.launch.stageReportingLauncherFor
 import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.LaunchSearch
 import dev.cdb.cli.selection.appsUnreadable
@@ -48,7 +46,7 @@ internal class RestartCommand(
 
     private fun restartTools(): RestartTools {
         val launcherSetup = LauncherSetup(directory, launchSetup.askInfo, launchSetup.environment, ::warn)
-        val launcher = launcherFor(launcherSetup, ::reportStage)
+        val launcher = stageReportingLauncherFor(launcherSetup)
         return RestartTools(
             identityCheck = IdentityCheck(killTools.findProcess, killTools.askInfo)::check,
             stop = killTools.stopper::stopVerified,
@@ -65,10 +63,6 @@ internal class RestartCommand(
     private fun render(restarted: RestartOutcome.Restarted): String {
         if (options.json) return RestartPrinter.json(restarted).toJsonText()
         return RestartPrinter.text(restarted)
-    }
-
-    private fun reportStage(stage: LaunchStage) {
-        if (launchSetup.environment.isStderrTerminal) warn(LaunchOutcomeText.waitingFor(stage))
     }
 
     private fun warn(message: String) {

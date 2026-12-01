@@ -41,6 +41,11 @@ internal fun launcherFor(
     return Launcher(tools, reportStage)
 }
 
+internal fun stageReportingLauncherFor(setup: LauncherSetup): Launcher =
+    launcherFor(setup) { stage ->
+        if (setup.environment.isStderrTerminal) setup.warn(LaunchOutcomeText.waitingFor(stage))
+    }
+
 internal fun launchContextOf(
     environment: LaunchEnvironment,
     cdbHome: Path,

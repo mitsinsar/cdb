@@ -20,7 +20,7 @@ internal class LaunchCommand(
     private val flags by LaunchFlags()
     private val command by argument(help = LaunchText.COMMAND_HELP).multiple()
     private val launcher by lazy {
-        launcherFor(LauncherSetup(directory, setup.askInfo, environment, ::warn), ::reportStage)
+        stageReportingLauncherFor(LauncherSetup(directory, setup.askInfo, environment, ::warn))
     }
 
     override fun help(context: Context): String = LaunchText.HELP
@@ -78,10 +78,6 @@ internal class LaunchCommand(
     private fun exitWithAppCode(running: RunningLaunch) {
         val exitCode = launcher.awaitExit(running)
         if (exitCode != ExitCode.DONE.value) throw ProgramResult(exitCode)
-    }
-
-    private fun reportStage(stage: LaunchStage) {
-        if (environment.isStderrTerminal) warn(LaunchOutcomeText.waitingFor(stage))
     }
 
     private fun warn(message: String) {
