@@ -35,13 +35,20 @@ internal class TreeCapture(
 private fun capturedTreeOf(read: WindowRead): CapturedTree =
     when (read) {
         is WindowRead.Windows -> {
-            CapturedTree(read.windows.firstOrNull()?.let(::maskWindow), read.isComplete, read.isFocusBeingAnnounced)
+            capturedTreeOf(read)
         }
 
         is WindowRead.NoWindowMatches -> {
             CapturedTree(tree = null, isComplete = false, isFocusBeingAnnounced = false)
         }
     }
+
+private fun capturedTreeOf(read: WindowRead.Windows): CapturedTree =
+    CapturedTree(
+        tree = read.windows.firstOrNull()?.let(::maskWindow),
+        isComplete = read.isComplete && !read.isFocusBeingAnnounced,
+        isFocusBeingAnnounced = read.isFocusBeingAnnounced,
+    )
 
 private fun isDuringAnnouncement(outcome: EdtOutcome<WindowShot>): Boolean =
     (outcome as? EdtOutcome.Done)?.value?.capturedTree?.isFocusBeingAnnounced == true

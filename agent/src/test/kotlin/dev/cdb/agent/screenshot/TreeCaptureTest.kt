@@ -9,6 +9,7 @@ import dev.cdb.agent.tree.WindowRead
 import dev.cdb.agent.tree.namedNode
 import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 private const val TYPED_PASSWORD = "hunter2"
@@ -41,5 +42,14 @@ class TreeCaptureTest {
                 ?.single()
                 ?.value,
         )
+    }
+
+    @Test
+    fun `reports the tree incomplete when the read was during a focus announcement`() {
+        val read = windowsRead(isComplete = true, isFocusBeingAnnounced = true)
+
+        val captured = captureReading(read).readWindow(0, EdtRun(deadlineNanos = 0L))
+
+        assertFalse(captured.isComplete)
     }
 }
