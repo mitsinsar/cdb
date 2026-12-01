@@ -455,6 +455,6 @@ Identical frames are merged, so `-framerate` gives the pace only roughly when th
 | Some screenshots failed | `3 screenshots failed during the recording; the frame before each one is shown longer. First failure: <message>` (stderr, the file is kept) | 0 |
 | Every screenshot after the first failed | `Every screenshot after the first failed (29 screenshots), so /Users/me/demo.gif holds only the first frame. First failure: <message>` (stderr, the file is kept) | 1 |
 
-**Exit codes:** 0 saved (also when the window closed or the app stopped answering after the first frame, or when some screenshots failed); 1 the window was not found at the start, or every screenshot after the first failed; 2 bad usage or the file could not be written; 3 no app, or not reachable at the start; 4 agent error. `stoppedBy` in `--json` tells a timeout from a closed window or a stopped app.
+**Exit codes:** 0 saved (also when the window closed or the app stopped answering after the first frame, or when some screenshots failed); 1 the window was not found at the start, or every screenshot after the first failed; 2 bad usage or the file could not be written; 3 no app, or not reachable at the start; 4 agent error. `stoppedBy` in `--json` tells a timeout from a closed window or a stopped app. When every screenshot after the first failed, the exit is 1 whatever `stoppedBy` says, also `windowGone` or `appGone`: an app that hangs and then quits ends with exit 1. The summary, or the `--json` with `failedFrames`, is still printed on stdout before that exit.
 
 Next: [Input](input.md)
