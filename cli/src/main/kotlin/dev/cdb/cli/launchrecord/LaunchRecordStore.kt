@@ -12,6 +12,11 @@ import java.nio.file.StandardOpenOption
 private const val LAUNCHES_FOLDER = "launches"
 private const val RECORD_EXTENSION = ".json"
 
+internal fun launchRecordPath(
+    cdbHome: Path,
+    launchId: String,
+): Path = cdbHome.resolve(LAUNCHES_FOLDER).resolve("$launchId$RECORD_EXTENSION")
+
 internal class LaunchRecordStore(
     private val cdbHome: Path,
     private val warn: (String) -> Unit,
@@ -39,7 +44,7 @@ internal class LaunchRecordStore(
         Files.deleteIfExists(pathOf(launchId))
     }
 
-    fun pathOf(launchId: String): Path = cdbHome.resolve(LAUNCHES_FOLDER).resolve("$launchId$RECORD_EXTENSION")
+    fun pathOf(launchId: String): Path = launchRecordPath(cdbHome, launchId)
 
     private fun recordFilesIn(folder: Path): List<Path> =
         when (val listing = listFolder(folder, Files::list)) {
