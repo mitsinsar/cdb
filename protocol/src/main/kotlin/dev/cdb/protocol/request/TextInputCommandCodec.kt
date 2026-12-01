@@ -32,12 +32,13 @@ internal fun Command.Key.toKeyJson(): JsonObject =
 
 internal fun FieldReader.readType(): Command.Type {
     val text = string(TEXT_FIELD)
-    if (text.isEmpty()) reject(TEXT_FIELD, "must not be empty")
+    val clear = optionalBoolean(CLEAR_FIELD) ?: false
+    if (text.isEmpty() && !clear) reject(TEXT_FIELD, "must not be empty unless clear is set")
     return Command.Type(
         text = text,
         target = readOptionalElementTarget(),
         window = readOptionalWindow(),
-        clear = optionalBoolean(CLEAR_FIELD) ?: false,
+        clear = clear,
     )
 }
 

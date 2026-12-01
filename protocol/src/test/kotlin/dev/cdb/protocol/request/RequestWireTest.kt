@@ -138,7 +138,15 @@ class RequestWireTest {
     }
 
     @Test
-    fun `rejects a type command with empty text`() {
+    fun `accepts an empty text when clearing`() {
+        val command = Command.Type("", target = null, window = null, clear = true)
+
+        val expected = """$ENVELOPE"command":"type","text":"","clear":true}"""
+        assertEquals(DecodeResult.Decoded(Request(7L, "secret", 1, command)), RequestCodec.decode(expected))
+    }
+
+    @Test
+    fun `rejects an empty text without clearing`() {
         val reason = (RequestCodec.decode("""$ENVELOPE"command":"type","text":""}""") as DecodeResult.Rejected).reason
 
         assertTrue("text" in reason, reason)
