@@ -1,0 +1,100 @@
+package dev.cdb.cli.window
+
+import dev.cdb.cli.CLI_FLAG_NAMES
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.CommandResult
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+private const val TIMEOUT_MS = 5_000L
+
+class WindowCloserTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val dialog = SAVE_DIALOG.copy(title = "Dialog")
+    private val byTitle = WindowSelector.ByTitle("Dialog")
+    private val waits = mutableListOf<Pair<Long, Long>>()
+    private val removed = mutableListOf<PortFile>()
+    private var closeAnswer: ClientResult = answered(CommandResult.WindowClosed(dialog, isClosed = true))
+    private var hasExited = true
+    private var isPortFileLeft = false
+
+    @Test
+    fun `reports a closed window`() {
+        val outcome = closer().close(null, byTitle, TIMEOUT_MS)
+
+        assertEquals(WindowCloseOutcome.Closed(SAMPLE_APP, dialog, hasAppExited = false), outcome)
+        assertEquals(emptyList<Pair<Long, Long>>(), waits)
+    }
+
+    @Test
+    fun `reports a window still open after the timeout`() {
+        closeAnswer = answered(CommandResult.WindowClosed(dialog, isClosed = false))
+
+        val outcome = closer().close(null, byTitle, TIMEOUT_MS)
+
+        assertEquals(WindowCloseOutcome.StillOpen(SAMPLE_APP, dialog, TIMEOUT_MS), outcome)
+    }
+
+    @Test
+    fun `reports the app exited when the answer was lost and the process ended`() {
+        closeAnswer = ClientResult.Unreachable("the agent closed the connection")
+
+        val outcome = closer().close(null, null, TIMEOUT_MS)
+
+        assertEquals(WindowCloseOutcome.Closed(SAMPLE_APP, window = null, hasAppExited = true), outcome)
+        assertEquals(listOf(SAMPLE_APP.pid to TIMEOUT_MS), waits)
+        assertEquals(emptyList<PortFile>(), removed)
+    }
+
+    @Test
+    fun `removes the port file the exited app left`() {
+        closeAnswer = ClientResult.Unreachable("the agent closed the connection")
+        isPortFileLeft = true
+
+        closer().close(null, null, TIMEOUT_MS)
+
+        assertEquals(listOf(SAMPLE_APP), removed)
+    }
+
+    @Test
+    fun `fails as unreachable when the answer was lost and the process lives on`() {
+        closeAnswer = ClientResult.Unreachable("the agent closed the connection")
+        hasExited = false
+
+        val outcome = closer().close(null, null, TIMEOUT_MS) as WindowCloseOutcome.Refused
+
+        assertEquals(ExitCode.NO_APP, outcome.failure.exitCode)
+        assertEquals(
+            "Could not reach SampleAppKt (pid 4812): the agent closed the connection. " +
+                "Check that the app is still running; cdb devices lists the apps that answer.",
+            outcome.failure.message,
+        )
+        assertEquals(emptyList<PortFile>(), removed)
+    }
+
+    private fun closer(): WindowCloser {
+        writePortFile(home, SAMPLE_APP)
+        val runner =
+            CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
+                if (command == Command.Info) answered(WINDOW_INFO) else closeAnswer
+            }
+        val awaitExit = { pid: Long, timeoutMs: Long ->
+            waits.add(pid to timeoutMs)
+            hasExited
+        }
+        return WindowCloser(WindowCloseTools(runner, awaitExit, { isPortFileLeft }, { app -> removed.add(app) }))
+    }
+}

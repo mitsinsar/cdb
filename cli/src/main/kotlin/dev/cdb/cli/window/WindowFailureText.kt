@@ -1,5 +1,6 @@
 package dev.cdb.cli.window
 
+import dev.cdb.cli.DurationText
 import dev.cdb.cli.text.sentenceStart
 
 internal object WindowFailureText {
@@ -35,4 +36,12 @@ internal object WindowFailureText {
             subject,
         )} did not get keyboard focus: the system did not let $appName bring it to the front. " +
             "Click the window once, then try again."
+
+    fun stillOpen(
+        open: WindowCloseOutcome.StillOpen,
+        subject: String,
+    ): String =
+        "${sentenceStart(subject)} is still open ${DurationText.of(open.timeoutMs)} after it was asked to close. " +
+            "It may be asking something, such as whether to save: " +
+            "run cdb dump -a ${open.app.pid} -w ${open.window.index} to see."
 }

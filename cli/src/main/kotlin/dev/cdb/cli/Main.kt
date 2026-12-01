@@ -59,9 +59,9 @@ import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment
-import dev.cdb.cli.window.WindowCommand
+import dev.cdb.cli.window.WindowCommandSetup
 import dev.cdb.cli.window.WindowsCommand
-import dev.cdb.cli.window.windowChangeCommands
+import dev.cdb.cli.window.windowCommand
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import java.time.ZoneId
@@ -94,7 +94,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         KeyCommand(cliRunner(directory)),
         PasteCommand(cliRunner(directory)),
         clipboardCommand(directory),
-        WindowCommand().subcommands(windowChangeCommands(cliRunner(directory))),
+        windowCommand(directory, WindowCommandSetup(cliRunner(directory), ::awaitProcessExit)),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
         RecordCommand(systemRecordSetup(cliRunner(directory))),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
