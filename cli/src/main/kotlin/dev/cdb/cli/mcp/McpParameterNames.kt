@@ -152,4 +152,5 @@ internal val MCP_PARAMETER_NAMES =
         screenshotTree = quoted(ParameterName.MARKS),
         retakeMarks = RETAKE_MARKS_MCP_HINT,
         window = quoted(ParameterName.WINDOW),
+        clearField = "${quoted(ParameterName.CLEAR)} with an empty ${quoted(ParameterName.TEXT)}",
     )

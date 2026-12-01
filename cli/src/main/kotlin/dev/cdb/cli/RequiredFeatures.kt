@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
@@ -15,6 +16,7 @@ internal fun requiredFeatures(command: Command): Set<String> {
     val features = targetsOf(command).flatMapTo(linkedSetOf(), ::featuresOf)
     if (command is Command.Wait && command.condition is WaitCondition.Holds) features.add(FEATURE_ELEMENT_CHECKS)
     if (command is Command.Screenshot && command.withTree) features.add(FEATURE_SCREENSHOT_TREE)
+    if (command is Command.Type && command.text.isEmpty()) features.add(FEATURE_CLEAR_FIELD)
     return features
 }
 

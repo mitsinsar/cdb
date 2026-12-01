@@ -1,5 +1,6 @@
 package dev.cdb.cli.input
 
+import dev.cdb.cli.ClearText
 import dev.cdb.cli.InputText
 import dev.cdb.cli.PasteText
 import dev.cdb.cli.text.roleAndName
@@ -10,6 +11,11 @@ internal fun typedText(result: CommandResult.Typed): String {
     val characterText = InputText.characters(result.characterCount)
     val elementText = elementTextOf(result.node) ?: return InputText.typed(characterText)
     return InputText.typedInto(characterText, elementText)
+}
+
+internal fun clearedText(result: CommandResult.Typed): String {
+    val elementText = elementTextOf(result.node) ?: return ClearText.CLEARED_FOCUSED
+    return ClearText.cleared(elementText)
 }
 
 internal fun pastedText(result: CommandResult.Pasted): String {

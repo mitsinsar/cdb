@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
@@ -83,5 +84,12 @@ class RequiredFeaturesTest {
     @Test
     fun `requires nothing for a plain screenshot`() {
         assertEquals(emptySet<String>(), requiredFeatures(Command.Screenshot(window = null)))
+    }
+
+    @Test
+    fun `requires the clear field feature for an empty text`() {
+        val clear = Command.Type("", save, window = null, clear = true)
+
+        assertEquals(setOf(FEATURE_CLEAR_FIELD), requiredFeatures(clear))
     }
 }

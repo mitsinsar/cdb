@@ -23,6 +23,7 @@ import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
@@ -54,6 +55,7 @@ class TypeCommandTest {
     private val sentTypes = mutableListOf<Command.Type>()
     private val marks = MemoryMarkStore()
     private val searchElement = MarkedElement("text", "Search", null, 0, search.bounds)
+    private val clearingInfo = typingInfo.copy(features = listOf(FEATURE_CLEAR_FIELD))
     private var agentInfo = typingInfo
 
     @Test
@@ -139,6 +141,62 @@ class TypeCommandTest {
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
         assertTrue(result.stderr.contains(InputText.EMPTY_TEXT), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command.Type>(), sentTypes)
+    }
+
+    @Test
+    fun `clears a field when the text is empty and clear is given`() {
+        writePortFile(home, notes)
+        agentInfo = clearingInfo
+
+        val result = run(listOf("type", "", "--clear", "--into", "Search")) { typed(search, 0) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        val target = TapTarget.ByText("Search", TextMatch.EXACT, index = null)
+        assertEquals(listOf(Command.Type("", target, window = null, clear = true)), sentTypes)
+    }
+
+    @Test
+    fun `refuses an empty text without clear with the hint`() {
+        val result = run(listOf("type", "", "--into", "Search")) { typed(search, 0) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        val expected = "The text to type is empty. To only clear a field, add --clear."
+        assertTrue(result.stderr.contains(expected), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command.Type>(), sentTypes)
+    }
+
+    @Test
+    fun `says it cleared the field`() {
+        writePortFile(home, notes)
+        agentInfo = clearingInfo
+
+        val result = run(listOf("type", "", "--clear", "--into", "Search")) { typed(search, 0) }
+
+        assertEquals("Cleared text \"Search\"\n", result.stdout)
+    }
+
+    @Test
+    fun `says it cleared the focused element`() {
+        writePortFile(home, notes)
+        agentInfo = clearingInfo
+
+        val result = run(listOf("type", "", "--clear")) { typed(node = null, characterCount = 0) }
+
+        assertEquals("Cleared the focused element\n", result.stdout)
+    }
+
+    @Test
+    fun `says the agent is too old to clear without typing`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("type", "", "--clear")) { typed(node = null, characterCount = 0) }
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        val expected =
+            "The agent in Notes (pid 101) is older and doesn't support --clear with an empty text; " +
+                "relaunch it with cdb launch\n"
+        assertEquals(expected, result.stderr)
         assertEquals(emptyList<Command.Type>(), sentTypes)
     }
 

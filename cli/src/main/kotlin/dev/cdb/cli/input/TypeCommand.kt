@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.AppCommand
+import dev.cdb.cli.ClearText
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.InputText
 import dev.cdb.cli.draftWithOptional
@@ -23,7 +24,7 @@ internal class TypeCommand(
     }
 
     private val text by argument(help = InputText.TYPE_TEXT_HELP).validate { value ->
-        if (value.isEmpty()) fail(InputText.EMPTY_TEXT)
+        if (value.isEmpty() && !isClear) fail(ClearText.EMPTY_TEXT_WITHOUT_CLEAR)
     }
     private val targetOptions by InputTargetOptions(INTO_FLAGS)
     private val isClear by option("--clear", help = InputText.CLEAR_OPTION_HELP).flag()
@@ -42,6 +43,7 @@ internal class TypeCommand(
 
     private fun render(result: CommandResult.Typed): String {
         if (options.json) return CommandResultCodec.encode(result)
+        if (text.isEmpty()) return clearedText(result)
         return typedText(result)
     }
 }
