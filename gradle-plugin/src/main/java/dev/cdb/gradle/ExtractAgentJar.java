@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import org.gradle.api.DefaultTask;
 import org.gradle.api.file.RegularFileProperty;
@@ -13,7 +14,7 @@ import org.gradle.api.tasks.UntrackedTask;
 
 @UntrackedTask(because = "The agent jar comes from the plugin's own classpath.")
 public abstract class ExtractAgentJar extends DefaultTask {
-    /** Overwritten whenever its bytes differ from the bundled agent. */
+    /** Replaced atomically whenever its bytes differ from the bundled agent. */
     @OutputFile
     public abstract RegularFileProperty getAgentJar();
 
@@ -25,7 +26,17 @@ public abstract class ExtractAgentJar extends DefaultTask {
             return;
         }
         Files.createDirectories(target.getParent());
-        Files.write(target, bundledAgent);
+        writeAtomically(target, bundledAgent);
+    }
+
+    private static void writeAtomically(Path target, byte[] content) throws IOException {
+        Path temporary = Files.createTempFile(target.getParent(), target.getFileName().toString(), ".tmp");
+        try {
+            Files.write(temporary, content);
+            Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
 
     private static byte[] readBundledAgent() throws IOException {
