@@ -11,6 +11,8 @@ internal enum class ConsoleKind { NONE, UNCHECKED, TERMINAL, REDIRECTED }
 
 internal fun isTerminal(kind: ConsoleKind): Boolean = kind == ConsoleKind.TERMINAL || kind == ConsoleKind.UNCHECKED
 
+internal fun isConsoleTerminal(): Boolean = isTerminal(currentConsoleKind())
+
 internal fun currentConsoleKind(): ConsoleKind {
     val console = System.console() ?: return ConsoleKind.NONE
     val isTerminal =

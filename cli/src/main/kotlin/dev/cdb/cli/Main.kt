@@ -50,7 +50,6 @@ import dev.cdb.cli.wait.WaitEnvironment
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 fun main(arguments: Array<String>) {
     val command = cdbCommand(AppDirectory(CdbHome.resolve(), ::isProcessAlive, System.err::println))
@@ -134,7 +133,3 @@ private fun launchEnvironment(): LaunchEnvironment =
         newLaunchId = { UUID.randomUUID().toString() },
         isStderrTerminal = isConsoleTerminal(),
     )
-
-private fun isConsoleTerminal(): Boolean = isTerminal(currentConsoleKind())
-
-private fun monotonicMillis(): Long = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
