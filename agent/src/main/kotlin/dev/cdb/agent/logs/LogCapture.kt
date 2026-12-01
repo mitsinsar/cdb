@@ -56,7 +56,9 @@ internal class LogCapture(
         val current = armed
         val capture = current ?: arm()
         armed = capture
-        renewLease(capture.timer)
+        runCatching { renewLease(capture.timer) }
+            .onFailure { failure -> undoAfterFailure({ endLease(leaseNumber) }, failure) }
+            .getOrThrow()
         return ArmedRead(capture, isNewCapture = current == null)
     }
 
@@ -82,7 +84,7 @@ internal class LogCapture(
     private fun arm(): ArmedCapture {
         val parts = CaptureParts(LogBuffer(), setup.clock())
         return runCatching { installAll(parts) }
-            .onFailure { failure -> removeAfterFailure(parts, failure) }
+            .onFailure { failure -> undoAfterFailure(parts::removeAll, failure) }
             .getOrThrow()
     }
 
@@ -128,11 +130,11 @@ internal class LogCapture(
         }
     }
 
-    private fun removeAfterFailure(
-        parts: CaptureParts,
+    private fun undoAfterFailure(
+        undo: () -> Unit,
         failure: Throwable,
     ) {
-        runCatching(parts::removeAll).onFailure(failure::addSuppressed)
+        runCatching(undo).onFailure(failure::addSuppressed)
     }
 }
 

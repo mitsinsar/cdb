@@ -190,12 +190,27 @@ class LogCaptureTest {
         assertEquals(emptyList<Handler>(), rootHandlers.handlers)
     }
 
+    @Test
+    fun `puts everything back when the lease cannot be scheduled`() {
+        val capture = captureWith(scheduleFailure = IllegalStateException("no lease thread"))
+
+        val thrown = assertThrows(IllegalStateException::class.java) { capture.read(after = 0, limit = READ_LIMIT) }
+
+        assertEquals("no lease thread", thrown.message)
+        assertSame(originalOut, outSlot.get())
+        assertSame(originalErr, errSlot.get())
+        assertEquals(emptyList<Handler>(), rootHandlers.handlers)
+        assertSame(previousHandler, defaultHandler.get())
+        assertTrue(timers.single().isShutdown)
+    }
+
     private fun captureWith(
         err: StreamSlot = errSlot,
         rootHandlersSource: () -> RootHandlers = { rootHandlers },
+        scheduleFailure: RuntimeException? = null,
     ): LogCapture {
         val slots = CaptureSlots(outSlot, err, rootHandlersSource, defaultHandler)
-        val newTimer = { FakeLeaseTimer().also(timers::add) }
+        val newTimer = { FakeLeaseTimer(scheduleFailure).also(timers::add) }
         return LogCapture(CaptureSetup(slots, newTimer, TEST_LEASE_MS) { Instant.EPOCH })
     }
 }
@@ -266,7 +281,9 @@ private class FakeDefaultHandlerSlot(
     }
 }
 
-private class FakeLeaseTimer : LeaseTimer {
+private class FakeLeaseTimer(
+    private val scheduleFailure: RuntimeException?,
+) : LeaseTimer {
     private val tasks = mutableListOf<() -> Unit>()
     val delays = mutableListOf<Long>()
     var isShutdown = false
@@ -276,6 +293,7 @@ private class FakeLeaseTimer : LeaseTimer {
         delayMs: Long,
         task: () -> Unit,
     ) {
+        if (scheduleFailure != null) throw scheduleFailure
         delays.add(delayMs)
         tasks.add(task)
     }
