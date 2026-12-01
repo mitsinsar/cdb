@@ -1,6 +1,7 @@
 package dev.cdb.agent.tree
 
 import dev.cdb.protocol.tree.UiNode
+import dev.cdb.protocol.tree.WindowTree
 import javax.accessibility.AccessibleRole
 
 private val passwordRole = roleNameOf(AccessibleRole.PASSWORD_TEXT)
@@ -13,3 +14,5 @@ internal fun maskPasswords(node: UiNode): UiNode =
     )
 
 internal fun maskedLeaf(node: UiNode): UiNode = maskPasswords(node).copy(children = emptyList())
+
+internal fun maskWindow(window: WindowTree): WindowTree = window.copy(root = maskPasswords(window.root))

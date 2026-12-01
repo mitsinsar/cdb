@@ -6,6 +6,7 @@ import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.tree.FocusAnnouncementRetry
 import dev.cdb.agent.tree.TreeReader
 import dev.cdb.agent.tree.WindowRead
+import dev.cdb.agent.tree.maskWindow
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.tree.WindowTree
 
@@ -33,8 +34,13 @@ internal class TreeCapture(
 
 private fun capturedTreeOf(read: WindowRead): CapturedTree =
     when (read) {
-        is WindowRead.Windows -> CapturedTree(read.windows.firstOrNull(), read.isComplete, read.isFocusBeingAnnounced)
-        is WindowRead.NoWindowMatches -> CapturedTree(tree = null, isComplete = false, isFocusBeingAnnounced = false)
+        is WindowRead.Windows -> {
+            CapturedTree(read.windows.firstOrNull()?.let(::maskWindow), read.isComplete, read.isFocusBeingAnnounced)
+        }
+
+        is WindowRead.NoWindowMatches -> {
+            CapturedTree(tree = null, isComplete = false, isFocusBeingAnnounced = false)
+        }
     }
 
 private fun isDuringAnnouncement(outcome: EdtOutcome<WindowShot>): Boolean =

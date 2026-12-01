@@ -9,7 +9,6 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response.Outcome
-import dev.cdb.protocol.tree.WindowTree
 
 internal class DumpCommand(
     private val edtTreeReader: EdtTreeReader,
@@ -43,6 +42,4 @@ internal class DumpCommand(
         val isComplete = windowRead.isComplete && !windowRead.isFocusBeingAnnounced
         return CommandResult.TreeResult(windowRead.windows.map(::maskWindow), windowRead.hasTestTags, isComplete)
     }
-
-    private fun maskWindow(window: WindowTree): WindowTree = window.copy(root = maskPasswords(window.root))
 }
