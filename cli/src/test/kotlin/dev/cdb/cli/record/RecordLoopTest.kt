@@ -2,6 +2,7 @@ package dev.cdb.cli.record
 
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
+import dev.cdb.protocol.response.CaptureMethod
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.io.IOException
@@ -180,7 +181,8 @@ class RecordLoopTest {
         }
     }
 
-    private fun frameNumbered(number: Int): FrameRead = FrameRead.Frame(byteArrayOf(number.toByte()), 2.0)
+    private fun frameNumbered(number: Int): FrameRead =
+        FrameRead.Frame(byteArrayOf(number.toByte()), 2.0, CaptureMethod.SKIKO_SNAPSHOT)
 }
 
 private class RecordingSink : FrameSink {

@@ -8,6 +8,7 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.marks.MemoryMarkStore
@@ -164,6 +165,20 @@ class RecordCommandTest {
     private fun internalError(): ClientResult =
         ClientResult.Answered(Response.Outcome.Failure(AgentError.Internal("Capture failed")))
 
+    @Test
+    fun `warns once when frames are captured from the screen`() {
+        writePortFile(home, notes)
+        val gif = outputFolder.resolve("demo.gif")
+
+        val result =
+            run(listOf("record", "-o", gif.toString(), "--timeout", "1s")) {
+                changingFrame(CaptureMethod.SCREEN_CAPTURE)
+            }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals(ScreenshotText.SCREEN_CAPTURED + "\n", result.stderr)
+    }
+
     private fun startedHook(): Thread {
         val action = checkNotNull(hookAction)
         val thread = Thread(action)
@@ -172,16 +187,9 @@ class RecordCommandTest {
         return thread
     }
 
-    private fun changingFrame(): ClientResult {
+    private fun changingFrame(method: CaptureMethod = CaptureMethod.SKIKO_SNAPSHOT): ClientResult {
         val png = solidPng(20, 10, colours[requestCount % colours.size])
-        val screenshot =
-            CommandResult.ScreenshotResult(
-                Base64.getEncoder().encodeToString(png),
-                20,
-                10,
-                2.0,
-                CaptureMethod.SKIKO_SNAPSHOT,
-            )
+        val screenshot = CommandResult.ScreenshotResult(Base64.getEncoder().encodeToString(png), 20, 10, 2.0, method)
         return ClientResult.Answered(Response.Outcome.Success(screenshot))
     }
 

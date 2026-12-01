@@ -380,6 +380,7 @@ Give exactly one of `-o` and `--frames`.
 - **GIF:** frames are scaled to the window's logical size (a 900x400 window on a Retina display gives a 900x400 GIF) and written one at a time. Each frame lasts until the next kept one, at least 20 ms. The GIF loops forever. If the window is resized, frames are cropped or padded to the first frame's size. The file is written next to its target and moved into place when the recording ends.
 - **Frames:** each kept frame's PNG is written as the app sent it, at full resolution, numbered from 1.
 - Memory holds at most the frame being written and the one before, however long the recording.
+- When the window cannot draw itself and frames come from a capture of the screen, cdb warns once on stderr, as `screenshot` does.
 - A screenshot that fails during the recording (the app busy, or a capture error) is skipped: the frame before it is shown longer and the recording goes on. The summary on stderr says how many failed and why the first one did; `failedFrames` in `--json` counts them.
 - It stops at the timeout, on Ctrl-C or SIGTERM (the file is finished first, waiting at most 5 s), when the window closes, or when the app stops answering. The last two keep what was recorded and say so on stderr.
 

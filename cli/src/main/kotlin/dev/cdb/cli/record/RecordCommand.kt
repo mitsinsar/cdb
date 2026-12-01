@@ -12,12 +12,14 @@ import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.MILLIS_PER_SECOND
+import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.isConsoleTerminal
 import dev.cdb.cli.monotonicMillis
 import dev.cdb.cli.onShutdown
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.json.toJsonText
+import dev.cdb.protocol.response.CaptureMethod
 import java.io.IOException
 import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
@@ -79,7 +81,8 @@ internal class RecordCommand(
     ) {
         val sink = sinkFor(settings.output)
         val screenshots = ScreenshotFrameSource(setup.runner, options.app, settings.window)
-        val source = FirstFrameNotice(screenshots) { noteStart(settings, screenshots) }
+        val started = FrameNotice(screenshots, { true }) { noteStart(settings, screenshots) }
+        val source = FrameNotice(started, ::isScreenCapture) { echo(ScreenshotText.SCREEN_CAPTURED, err = true) }
         val loop = RecordLoop(source, sink, LoopControl(setup.clock, setup.pause, stop))
         val summary =
             when (val outcome = loop.record(LoopSettings(MILLIS_PER_SECOND / settings.fps, settings.timeoutMs))) {
@@ -116,6 +119,8 @@ internal class RecordCommand(
             exitWith(unwritableRecording(sink.path, error))
         }
 }
+
+private fun isScreenCapture(frame: FrameRead.Frame): Boolean = frame.method == CaptureMethod.SCREEN_CAPTURE
 
 private fun sinkFor(output: RecordOutput): FrameSink =
     when (output) {

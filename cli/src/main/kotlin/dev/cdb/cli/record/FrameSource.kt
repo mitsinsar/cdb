@@ -13,6 +13,7 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 
@@ -20,6 +21,7 @@ internal sealed interface FrameRead {
     class Frame(
         val png: ByteArray,
         val scale: Double,
+        val method: CaptureMethod,
     ) : FrameRead
 
     data class WindowGone(
@@ -70,7 +72,7 @@ private fun frameOf(outcome: TypedOutcome<CommandResult.ScreenshotResult>): Fram
 
 private fun decodedFrame(answer: AppAnswer<CommandResult.ScreenshotResult>): FrameRead {
     val png = decodePng(answer.result.pngBase64) ?: return FrameRead.Failed(invalidImage(answer.app))
-    return FrameRead.Frame(png, answer.result.scale)
+    return FrameRead.Frame(png, answer.result.scale, answer.result.method)
 }
 
 private fun missOf(outcome: RunOutcome.Failed): FrameRead {
