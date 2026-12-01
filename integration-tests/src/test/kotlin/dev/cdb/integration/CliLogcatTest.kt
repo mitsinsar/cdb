@@ -9,15 +9,21 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
+import java.nio.file.Files
 import java.nio.file.Path
 
 private const val READY_LINE = "cdb-sample: ready"
 private const val CHATTER_ON = "-Dcdb.sample.chatter=true"
-private const val CHATTER_DELAY = "-Dcdb.sample.chatterDelayMs=4000"
+private const val CHATTER_START_FILE_NAME = "chatter-start"
 private const val FOLLOW_TIMEOUT = "4s"
 private const val PASSWORD_FIELD_NAME = "Password"
 private const val TYPED_PASSWORD = "distinctive-secret-4417"
 private const val CAPTURE_NOTE = "Recording"
+
+private data class FollowedChatter(
+    val arming: CliktCommandTestResult,
+    val following: CliktCommandTestResult,
+)
 
 class CliLogcatTest {
     @ParameterizedTest
@@ -61,10 +67,11 @@ class CliLogcatTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val result = followChatter(sample, cdbHome, listOf("--json"))
+        val followed = followChatter(sample, cdbHome, listOf("--json"))
 
+        val result = followed.following
+        assertTrue(followed.arming.stderr.contains(CAPTURE_NOTE), "Stderr: ${followed.arming.stderr}")
         assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
-        assertTrue(result.stderr.contains(CAPTURE_NOTE), "Stderr: ${result.stderr}")
         val lines =
             result.stdout
                 .lines()
@@ -83,7 +90,7 @@ class CliLogcatTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val result = followChatter(sample, cdbHome, listOf("--uncaught"))
+        val result = followChatter(sample, cdbHome, listOf("--uncaught")).following
 
         assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
         assertTrue(result.stdout.contains("cdb-sample: boom"), "Stdout: ${result.stdout}")
@@ -114,16 +121,20 @@ class CliLogcatTest {
         sample: SampleAppBuild,
         cdbHome: Path,
         flags: List<String>,
-    ): CliktCommandTestResult =
-        withLaunchCleanup(cdbHome) {
-            PlainSampleApp.start(sample, cdbHome, listOf(CHATTER_ON, CHATTER_DELAY)).use { app ->
-                app.awaitReady()
-                val agentJar = System.getProperty("cdb.agentJar")
-                val attached = runCli(cdbHome, listOf("attach", app.pid.toString(), "--agent", agentJar))
-                check(attached.statusCode == 0) { "attach failed: ${attached.stderr}" }
-                runCli(cdbHome, listOf("logcat", "--follow", "--timeout", FOLLOW_TIMEOUT) + flags)
-            }
+    ): FollowedChatter {
+        val startFile = cdbHome.resolve(CHATTER_START_FILE_NAME)
+        val chatter = listOf(CHATTER_ON, "-Dcdb.sample.chatterStartFile=$startFile")
+        PlainSampleApp.start(sample, cdbHome, chatter).use { app ->
+            app.awaitReady()
+            val agentJar = System.getProperty("cdb.agentJar")
+            val attached = runCli(cdbHome, listOf("attach", app.pid.toString(), "--agent", agentJar))
+            check(attached.statusCode == 0) { "attach failed: ${attached.stderr}" }
+            val arming = runCli(cdbHome, listOf("logcat"))
+            Files.createFile(startFile)
+            val following = runCli(cdbHome, listOf("logcat", "--follow", "--timeout", FOLLOW_TIMEOUT) + flags)
+            return FollowedChatter(arming, following)
         }
+    }
 
     private fun messageOf(line: JsonObject): String = (line.fields["message"] as JsonString).value
 
