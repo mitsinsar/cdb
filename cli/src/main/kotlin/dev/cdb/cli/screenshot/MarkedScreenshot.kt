@@ -45,8 +45,22 @@ internal fun saveMarks(
         store.save(app, numbered.choice.toMarkSet(numbered.index))
         null
     } catch (error: IOException) {
-        MarkText.unsaved(CliText.appLabel(app.name, app.pid), error.message ?: error.javaClass.simpleName)
+        forgetAfterFailedSave(app, store, reasonOf(error))
     }
+
+private fun forgetAfterFailedSave(
+    app: PortFile,
+    store: MarkStore,
+    saveReason: String,
+): String {
+    val appLabel = CliText.appLabel(app.name, app.pid)
+    return try {
+        store.forget(app)
+        MarkText.unsaved(appLabel, saveReason)
+    } catch (error: IOException) {
+        MarkText.unsavedAndStale(appLabel, saveReason, reasonOf(error))
+    }
+}
 
 private fun notesOf(
     appName: String,

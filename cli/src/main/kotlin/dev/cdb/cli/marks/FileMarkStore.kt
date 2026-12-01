@@ -47,6 +47,10 @@ internal class FileMarkStore(
         }
     }
 
+    override fun forget(app: PortFile) {
+        Files.deleteIfExists(pathOf(app))
+    }
+
     private fun pathOf(app: PortFile): Path =
         cdbHome.toAbsolutePath().resolve(MARKS_FOLDER).resolve("${app.pid}$MARK_FILE_EXTENSION")
 }

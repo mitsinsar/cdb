@@ -17,6 +17,10 @@ internal class MemoryMarkStore : MarkStore {
         marksByProcess[AppProcess(app.pid, app.startedAt)]?.let { marks -> StoredMarks.Found(marks) }
             ?: StoredMarks.None
 
+    override fun forget(app: PortFile) {
+        marksByProcess.remove(AppProcess(app.pid, app.startedAt))
+    }
+
     private data class AppProcess(
         val pid: Long,
         val startedAt: String,

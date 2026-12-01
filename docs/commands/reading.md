@@ -255,6 +255,8 @@ Which elements get a number: those that are showing, inside the window and their
 
 Notes go to stderr: no element to number (exit 0, the picture has no boxes), the cap of 150, and a tree too large to read in time.
 
+When the numbers cannot be saved, the picture is still written (exit 0) and cdb removes the earlier numbers of that app, so `--mark` refuses rather than act on a picture you no longer see: `Could not save the numbers of SampleAppKt (pid 19487) (<reason>), so --mark will not find them.` If even that removal fails, the note says so: `… or remove the earlier ones (<reason>), so --mark may still use the numbers of an earlier screenshot.`
+
 **The validity rule.** A number is safe to use only while it names the same thing:
 
 - A number belongs to the last numbered screenshot of that app: the last `cdb screenshot --marks` from any terminal (MCP sessions keep their own, see [MCP](../mcp.md#numbered-screenshots)). A new numbered screenshot replaces all numbers.

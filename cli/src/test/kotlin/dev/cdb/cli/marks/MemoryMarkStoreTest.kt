@@ -36,4 +36,14 @@ class MemoryMarkStoreTest {
 
         assertEquals(StoredMarks.None, loaded)
     }
+
+    @Test
+    fun `loads nothing after it forgot the numbers`() {
+        val store = MemoryMarkStore()
+        store.save(app, sampleMarkSet())
+
+        store.forget(app)
+
+        assertEquals(StoredMarks.None, store.load(app))
+    }
 }

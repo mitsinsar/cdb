@@ -22,4 +22,6 @@ internal interface MarkStore {
     )
 
     fun load(app: PortFile): StoredMarks
+
+    fun forget(app: PortFile)
 }

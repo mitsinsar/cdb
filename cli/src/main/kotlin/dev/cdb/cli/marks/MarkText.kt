@@ -22,6 +22,14 @@ internal object MarkText {
         reason: String,
     ): String = "Could not save the numbers of $appLabel ($reason), so --mark will not find them."
 
+    fun unsavedAndStale(
+        appLabel: String,
+        saveReason: String,
+        forgetReason: String,
+    ): String =
+        "Could not save the numbers of $appLabel ($saveReason) or remove the earlier ones ($forgetReason), " +
+            "so --mark may still use the numbers of an earlier screenshot."
+
     fun noFont(reason: String): String =
         "Could not draw the numbers, because Java found no font on this machine ($reason). " +
             "Install fontconfig and a font, for example fonts-dejavu."

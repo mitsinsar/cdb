@@ -3,6 +3,7 @@ package dev.cdb.cli.screenshot
 import dev.cdb.cli.marks.MarkSet
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.StoredMarks
+import dev.cdb.cli.marks.sampleMarkSet
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.screenshot.annotate.MARK_COLOURS
 import dev.cdb.protocol.discovery.PortFile
@@ -90,6 +91,37 @@ class MarkedScreenshotTest {
         assertEquals(200, readPng(drawn.png)?.width)
     }
 
+    @Test
+    fun `forgets the previous numbers when the new ones cannot be saved`() {
+        val store = FailingStore(previous = sampleMarkSet())
+        val drawn =
+            markScreenshot(
+                app,
+                markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))),
+            ) as MarkedShot.Drawn
+
+        saveMarks(app, drawn.numbered, store)
+
+        assertEquals(StoredMarks.None, store.load(app))
+    }
+
+    @Test
+    fun `warns that the previous numbers may still be used when they cannot be removed`() {
+        val drawn =
+            markScreenshot(
+                app,
+                markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))),
+            ) as MarkedShot.Drawn
+
+        val saveNote = saveMarks(app, drawn.numbered, FailingStore(forgetFailure = IOException("read-only")))
+
+        assertEquals(
+            "Could not save the numbers of SampleAppKt (pid 4812) (disk full) " +
+                "or remove the earlier ones (read-only), so --mark may still use the numbers of an earlier screenshot.",
+            saveNote,
+        )
+    }
+
     private fun gridCell(index: Int): Bounds = Bounds((index % 20) * 5.0, (index / 20) * 5.0, 5.0, 5.0)
 
     private class RecordingStore : MarkStore {
@@ -103,14 +135,27 @@ class MarkedScreenshotTest {
         }
 
         override fun load(app: PortFile): StoredMarks = StoredMarks.None
+
+        override fun forget(app: PortFile) = Unit
     }
 
-    private class FailingStore : MarkStore {
+    private class FailingStore(
+        private var previous: MarkSet? = null,
+        private val forgetFailure: IOException? = null,
+    ) : MarkStore {
         override fun save(
             app: PortFile,
             marks: MarkSet,
         ): Unit = throw IOException("disk full")
 
-        override fun load(app: PortFile): StoredMarks = StoredMarks.None
+        override fun load(app: PortFile): StoredMarks {
+            val marks = previous ?: return StoredMarks.None
+            return StoredMarks.Found(marks)
+        }
+
+        override fun forget(app: PortFile) {
+            if (forgetFailure != null) throw forgetFailure
+            previous = null
+        }
     }
 }

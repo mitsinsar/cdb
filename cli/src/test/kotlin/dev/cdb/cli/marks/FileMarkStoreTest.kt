@@ -84,4 +84,20 @@ class FileMarkStoreTest {
 
         assertEquals(StoredMarks.Found(sampleMarkSet(name = "Saved")), store().load(app))
     }
+
+    @Test
+    fun `loads nothing after it forgot the numbers`() {
+        store().save(app, sampleMarkSet())
+
+        store().forget(app)
+
+        assertEquals(StoredMarks.None, store().load(app))
+    }
+
+    @Test
+    fun `does nothing when it forgets numbers it never saved`() {
+        store().forget(app)
+
+        assertEquals(StoredMarks.None, store().load(app))
+    }
 }
