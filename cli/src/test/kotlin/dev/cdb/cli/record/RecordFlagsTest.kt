@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
 
 class RecordFlagsTest {
     @TempDir
@@ -48,6 +49,29 @@ class RecordFlagsTest {
 
         val expected =
             "The folder $frames is not empty. Give a new or empty folder, so the frames of two recordings do not mix."
+        assertEquals(RecordChoice.Invalid(expected), choice)
+    }
+
+    @Test
+    fun `refuses a frames path that is a file`() {
+        val file = Files.writeString(folder.resolve("notes.txt"), "notes")
+
+        val choice = chooseRecord(flags(gif = null, frames = file))
+
+        val expected = "$file is a file, not a folder. Give a new or empty folder with --frames."
+        assertEquals(RecordChoice.Invalid(expected), choice)
+    }
+
+    @Test
+    fun `refuses a frames folder it cannot read`() {
+        val frames = Files.createDirectory(folder.resolve("frames"))
+        Files.setPosixFilePermissions(frames, PosixFilePermissions.fromString("---------"))
+
+        val choice = chooseRecord(flags(gif = null, frames = frames))
+
+        Files.setPosixFilePermissions(frames, PosixFilePermissions.fromString("rwx------"))
+        val expected =
+            "Could not read the folder $frames: AccessDeniedException. Give a folder cdb can read with --frames."
         assertEquals(RecordChoice.Invalid(expected), choice)
     }
 

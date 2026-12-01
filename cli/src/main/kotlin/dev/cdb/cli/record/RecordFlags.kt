@@ -5,6 +5,7 @@ import dev.cdb.cli.screenshot.absolutePathOf
 import dev.cdb.cli.screenshot.folderOf
 import dev.cdb.cli.screenshot.isFolder
 import dev.cdb.cli.screenshot.isInExistingFolder
+import dev.cdb.cli.screenshot.reasonOf
 import dev.cdb.protocol.request.WindowSelector
 import java.io.IOException
 import java.nio.file.Files
@@ -98,13 +99,16 @@ private fun gifProblemOf(gif: Path): String? {
 
 private fun framesProblemOf(frames: Path): String? {
     if (!Files.exists(frames)) return null
-    if (Files.isDirectory(frames) && isEmptyFolder(frames)) return null
-    return RecordRefusalText.framesNotEmpty(frames)
+    if (!Files.isDirectory(frames)) return RecordRefusalText.framesIsFile(frames)
+    return try {
+        folderContentProblemOf(frames)
+    } catch (error: IOException) {
+        RecordRefusalText.unreadableFrames(frames, reasonOf(error))
+    }
 }
 
-private fun isEmptyFolder(folder: Path): Boolean =
-    try {
-        Files.list(folder).use { entries -> entries.findAny().isEmpty }
-    } catch (_: IOException) {
-        false
-    }
+private fun folderContentProblemOf(frames: Path): String? {
+    val isEmpty = Files.list(frames).use { entries -> entries.findAny().isEmpty }
+    if (isEmpty) return null
+    return RecordRefusalText.framesNotEmpty(frames)
+}

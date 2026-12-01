@@ -50,7 +50,7 @@ internal fun absolutePathOf(path: Path): Path = path.toAbsolutePath().normalize(
 
 internal fun folderOf(path: Path): Path? = absolutePathOf(path).parent
 
-private fun reasonOf(error: IOException): String =
+internal fun reasonOf(error: IOException): String =
     when (error) {
         is FileSystemException -> error.reason ?: error.javaClass.simpleName
         else -> error.message ?: error.javaClass.simpleName
