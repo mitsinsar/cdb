@@ -218,6 +218,70 @@ class TapCommandTest {
         assertTrue(result.stderr.contains(TapTargetText.indexNeedsAnElement(TAP_FLAGS)), "Stderr: ${result.stderr}")
     }
 
+    @Test
+    fun `taps a numbered element`() {
+        val run = markHarness(TAP_KIND).run(listOf("tap", "--mark", "12")) { answered(CommandResult.Tapped(settings)) }
+
+        assertEquals(listOf(Command.Tap(TapTarget.ByMark(12, SAVE_ELEMENT), window = null)), run.sent)
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+    }
+
+    @Test
+    fun `refuses a mark with a text`() {
+        val run = markHarness(TAP_KIND).run(listOf("tap", "Save", "--mark", "12")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("Give exactly one of a text, --tag, --at or --mark."), run.result.stderr)
+    }
+
+    @Test
+    fun `refuses a mark with index`() {
+        val arguments = listOf("tap", "--mark", "12", "--index", "1")
+
+        val run = markHarness(TAP_KIND).run(arguments) { error("No request expected") }
+
+        val expected = "--index picks one of several matches, and --mark already names one element; leave out --index."
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains(expected), run.result.stderr)
+    }
+
+    @Test
+    fun `refuses a mark of zero`() {
+        val run = markHarness(TAP_KIND).run(listOf("tap", "--mark", "0")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `refuses a number the app does not have`() {
+        val run = markHarness(TAP_KIND).run(listOf("tap", "--mark", "99")) { error("No request expected") }
+
+        val expected = "There is no element 99 in the last numbered screenshot of Notes (pid 101); it has 1 to 12."
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains(expected), run.result.stderr)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `reports an element that changed`() {
+        val saved = failed(AgentError.NotFound(listOf("Saved")))
+
+        val run = markHarness(TAP_KIND).run(listOf("tap", "--mark", "12")) { saved }
+
+        val expected =
+            "Element 12 (push button \"Save\") is no longer where the numbered screenshot showed it in " +
+                "Notes (pid 101): the screen changed. Now there: \"Saved\". " +
+                "Take a new numbered screenshot: cdb screenshot --marks\n"
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertEquals(expected, run.result.stderr)
+    }
+
+    private fun markHarness(kind: PointerGestureKind): GestureCommandHarness =
+        GestureCommandHarness(home, { runner -> PointerGestureCommand(runner, kind) }, MARK_INFO).also { harness ->
+            harness.rememberMarks(TWELVE_MARKS)
+        }
+
     private fun run(
         arguments: List<String>,
         send: (Command) -> ClientResult,

@@ -1,5 +1,6 @@
 package dev.cdb.cli.gesture
 
+import dev.cdb.cli.CommandDraft
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.GestureText
 import dev.cdb.cli.RunOutcome
@@ -17,7 +18,7 @@ internal data class PointerGestureKind(
     val verb: GestureVerb,
     val expectedResult: KClass<out CommandResult>,
     val command: (TapTarget, WindowSelector?) -> Command,
-    val send: CommandRunner.(String?, Command) -> RunOutcome,
+    val send: CommandRunner.(String?, CommandDraft) -> RunOutcome,
 )
 
 internal val TAP_KIND =

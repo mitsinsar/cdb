@@ -72,6 +72,36 @@ class DragCommandTest {
     }
 
     @Test
+    fun `drags from one numbered element to another`() {
+        val markHarness = GestureCommandHarness(home, ::DragCommand, MARK_INFO).also { it.rememberMarks(TWELVE_MARKS) }
+
+        val run =
+            markHarness.run(listOf("drag", "--mark", "3", "--to-mark", "12")) {
+                answered(CommandResult.Dragged(card, card))
+            }
+
+        val from = TapTarget.ByMark(3, TWELVE_MARKS.marks[2].element)
+        val expected =
+            Command.Drag(
+                from,
+                TapTarget.ByMark(12, SAVE_ELEMENT),
+                null,
+                DRAG_DEFAULT_STEPS,
+                DRAG_DEFAULT_DURATION_MS,
+            )
+        assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `refuses a to mark with a to text`() {
+        val run = harness.run(listOf("drag", "Card", "--to", "Bin", "--to-mark", "12")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--to-mark"), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
     fun `exits two when no end is given`() {
         val run = harness.run(listOf("drag", "Card")) { error("No request expected") }
 

@@ -32,6 +32,17 @@ class PointerGestureHelpTest {
         }
     }
 
+    @Test
+    fun `lists the mark flag`() {
+        val kinds = listOf(TAP_KIND, DOUBLE_TAP_KIND, RIGHT_CLICK_KIND, HOVER_KIND)
+
+        kinds.forEach { kind ->
+            val output = helpOf(kind)
+
+            assertTrue(output.contains("--mark"), "Help of ${kind.name}: $output")
+        }
+    }
+
     private fun helpOf(kind: PointerGestureKind): String {
         val runner =
             CommandRunner(

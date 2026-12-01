@@ -10,6 +10,7 @@ import dev.cdb.cli.gesture.TapTargetChoice
 import dev.cdb.cli.gesture.chooseTapTarget
 import dev.cdb.cli.gesture.gestureText
 import dev.cdb.cli.gesture.pointerResultNode
+import dev.cdb.cli.readyDraft
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.cli.unexpectedResult
@@ -87,7 +88,7 @@ private fun sendPointerGesture(
     runner: CommandRunner,
 ): ToolAnswer {
     val (request, target) = chosen
-    val outcome = kind.send(runner, request.app, kind.command(target, windowOf(request.window)))
+    val outcome = kind.send(runner, request.app, readyDraft(kind.command(target, windowOf(request.window))))
     return typedOutcomeOf<CommandResult>(outcome).toAnswer { answer ->
         if (!kind.expectedResult.isInstance(answer.result)) return@toAnswer failedWith(unexpectedResult(answer.app))
         val text = gestureText(kind.verb, pointerResultNode(answer.result), target)

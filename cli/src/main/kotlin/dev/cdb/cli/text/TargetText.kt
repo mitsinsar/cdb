@@ -14,7 +14,9 @@ internal fun targetText(target: TapTarget): String =
     }
 
 internal fun markText(target: TapTarget.ByMark): String =
-    "element ${target.number} (${roleAndName(target.element.role, target.element.name)})"
+    "${numberedElementText(target.number)} (${roleAndName(target.element.role, target.element.name)})"
+
+internal fun numberedElementText(number: Int): String = "element $number"
 
 internal fun textSelector(target: TapTarget.ByText): String =
     when (target.match) {

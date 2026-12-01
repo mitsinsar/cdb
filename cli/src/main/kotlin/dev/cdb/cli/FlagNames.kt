@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.gesture.DRAG_END_FLAGS
+import dev.cdb.cli.gesture.MARK_FLAG
 import dev.cdb.cli.gesture.SCROLL_FLAGS
 import dev.cdb.cli.gesture.TAP_FLAGS
 import dev.cdb.protocol.request.Command
@@ -11,7 +12,6 @@ import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 
 internal const val CHECKS_CLI_NAME = "the value and state checks"
-private const val MARK_CLI_NAME = "--mark"
 private const val SCREENSHOT_TREE_CLI_NAME = "--marks or --mask-tag"
 private const val RETAKE_MARKS_CLI_HINT = "cdb screenshot --marks"
 
@@ -35,7 +35,7 @@ internal val CLI_FLAG_NAMES =
         role = TAP_FLAGS.selector.role,
         regex = TAP_FLAGS.selector.regex,
         checks = CHECKS_CLI_NAME,
-        mark = MARK_CLI_NAME,
+        mark = MARK_FLAG,
         screenshotTree = SCREENSHOT_TREE_CLI_NAME,
         retakeMarks = RETAKE_MARKS_CLI_HINT,
     )

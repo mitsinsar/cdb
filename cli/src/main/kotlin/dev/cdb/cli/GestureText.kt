@@ -1,5 +1,7 @@
 package dev.cdb.cli
 
+import dev.cdb.cli.selector.SelectorText
+
 internal object GestureText {
     const val DOUBLE_TAP_HELP = "Double-tap an element by its text, its test tag or window coordinates."
     const val DOUBLE_TAP_EXAMPLE =
@@ -19,6 +21,8 @@ internal object GestureText {
     ): String = "Text of the element to $verb: an exact match on its name, unless $containsName is given."
 
     fun tagHelp(verb: String): String = "Test tag of the element to $verb."
+
+    fun markHelp(verb: String): String = "Number of the element to $verb, ${SelectorText.MARK_SOURCE}."
 
     fun atMeaning(verb: String): String = "Window coordinates to $verb"
 

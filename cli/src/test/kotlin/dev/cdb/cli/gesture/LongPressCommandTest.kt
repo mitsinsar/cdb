@@ -54,4 +54,19 @@ class LongPressCommandTest {
         assertTrue(run.result.stderr.contains(message), "Stderr: ${run.result.stderr}")
         assertEquals(emptyList<Command>(), run.sent)
     }
+
+    @Test
+    fun `long presses a numbered element`() {
+        val markHarness =
+            GestureCommandHarness(
+                home,
+                ::LongPressCommand,
+                MARK_INFO,
+            ).also { it.rememberMarks(TWELVE_MARKS) }
+
+        val run = markHarness.run(listOf("long-press", "--mark", "12")) { answered(CommandResult.LongPressed(photo)) }
+
+        val expected = Command.LongPress(TapTarget.ByMark(12, SAVE_ELEMENT), window = null, LONG_PRESS_DEFAULT_MS)
+        assertEquals(listOf<Command>(expected), run.sent)
+    }
 }

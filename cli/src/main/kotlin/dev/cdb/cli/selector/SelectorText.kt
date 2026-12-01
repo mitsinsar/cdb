@@ -5,11 +5,18 @@ internal object SelectorText {
     const val INDEX_OPTION_HELP = "Which match to tap when several match, counting from 0."
     const val ROLE_OPTION_HELP =
         "Role of the element as dump prints it, for example \"push button\". With a text or tag it narrows that match."
+    const val MARK_SOURCE = "from the last numbered screenshot (cdb screenshot --marks)"
     const val REGEX_OPTION_HELP =
         "Read the text as a regular expression that may match anywhere in the element's name. Anchor it with ^ and \$."
 
     fun needsOneSelector(names: SelectorNames): String =
         "Give exactly one of ${names.text}, ${names.tag} or ${names.role}."
+
+    fun indexWithMark(
+        indexName: String,
+        markName: String,
+    ): String =
+        "$indexName picks one of several matches, and $markName already names one element; leave out $indexName."
 
     fun goneTakesNoIndex(
         goneName: String,

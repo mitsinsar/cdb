@@ -7,11 +7,12 @@ import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.GestureText
+import dev.cdb.cli.draftWith
+import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.cli.unexpectedResult
 import dev.cdb.cli.window.windowOption
-import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 
@@ -28,8 +29,9 @@ internal class PointerGestureCommand(
     override fun helpEpilog(context: Context): String = kind.example
 
     override fun run() {
-        val target = tapTargetOrUsageError(targetOptions.choice(text))
-        val outcome = typedOutcomeOf<CommandResult>(kind.send(runner, options.app, kind.command(target, window)))
+        val target = tapDraftOrUsageError(targetOptions.choice(text))
+        val draft = draftWith(target) { resolved -> kind.command(resolved, window) }
+        val outcome = typedOutcomeOf<CommandResult>(kind.send(runner, options.app, draft))
         val answer = answerOrExit(outcome)
         if (!kind.expectedResult.isInstance(answer.result)) exitWith(unexpectedResult(answer.app))
         echo(render(answer.result, target))
@@ -37,7 +39,7 @@ internal class PointerGestureCommand(
 
     private fun render(
         result: CommandResult,
-        target: TapTarget,
+        target: TargetDraft,
     ): String {
         if (options.json) return CommandResultCodec.encode(result)
         return gestureText(kind.verb, pointerResultNode(result), target)
