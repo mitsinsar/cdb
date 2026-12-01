@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.selector.SelectorNames
+import dev.cdb.cli.selector.SelectorText
 
 internal object ScrollText {
     const val HELP = "Scroll the window, or an element in it, by wheel steps, or until an element shows."
@@ -10,6 +11,7 @@ internal object ScrollText {
     const val DIRECTION_HELP = "Which way to scroll: up, down, left or right. Default: down."
     const val IN_TAG_OPTION_HELP = "Test tag of the element to scroll inside."
     const val IN_INDEX_OPTION_HELP = "Which match to scroll inside when several match, counting from 0."
+    const val IN_MARK_OPTION_HELP = "Number of the element to scroll inside, ${SelectorText.MARK_SOURCE}."
     const val UNTIL_TAG_OPTION_HELP = "Scroll until the element with this test tag shows."
 
     fun inHelp(containsName: String): String =

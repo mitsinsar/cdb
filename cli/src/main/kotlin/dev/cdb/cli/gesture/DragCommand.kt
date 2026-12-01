@@ -15,10 +15,9 @@ import dev.cdb.cli.draftWithBoth
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.input.InputTargetOptions
 import dev.cdb.cli.input.TargetFlags
-import dev.cdb.cli.input.targetOrUsageError
+import dev.cdb.cli.input.draftOrUsageError
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.CONTAINS_FLAG
-import dev.cdb.cli.selector.markOption
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
@@ -37,6 +36,8 @@ private val TO_FLAGS =
         DragText.toHelp(DRAG_END_FLAGS.selector.contains),
         DragText.TO_TAG_OPTION_HELP,
         DragText.TO_INDEX_OPTION_HELP,
+        TO_MARK_FLAG,
+        GestureText.markHelp(DRAG_TO_VERB),
     )
 
 internal class DragCommand(
@@ -46,7 +47,6 @@ internal class DragCommand(
     private val fromOptions by TapTargetOptions(DRAG_NAME)
     private val toOptions by InputTargetOptions(TO_FLAGS)
     private val toPoint by tapPointOption(DRAG_END_FLAGS.at, GestureText.atHelp(DRAG_TO_VERB))
-    private val toMark by markOption(TO_MARK_FLAG, GestureText.markHelp(DRAG_TO_VERB))
     private val steps by stepsOption(
         "--steps",
         DragText.stepsHelp(DRAG_MIN_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
@@ -81,7 +81,7 @@ internal class DragCommand(
     private fun requestedFrom(): TargetDraft = tapDraftOrUsageError(fromOptions.choice(text))
 
     private fun requestedTo(): TargetDraft {
-        val element = targetOrUsageError(toOptions.choice())?.let(TargetDraft::Given)
-        return tapDraftOrUsageError(chooseDragEnd(DragEndFlags(element, toPoint, toMark), DRAG_END_FLAGS))
+        val element = draftOrUsageError(toOptions.choice())
+        return tapDraftOrUsageError(chooseDragEnd(DragEndFlags(element, toPoint), DRAG_END_FLAGS))
     }
 }

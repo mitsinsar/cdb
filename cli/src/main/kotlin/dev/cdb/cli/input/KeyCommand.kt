@@ -8,6 +8,7 @@ import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.InputText
+import dev.cdb.cli.draftWithOptional
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.KeyPress
@@ -37,7 +38,9 @@ internal class KeyCommand(
     override fun helpEpilog(context: Context): String = InputText.KEY_EXAMPLE
 
     override fun run() {
-        val key = Command.Key(keys.map(RequestedKey::keyPress), targetOrUsageError(targetOptions.choice()), window)
+        val target = draftOrUsageError(targetOptions.choice())
+        val presses = keys.map(RequestedKey::keyPress)
+        val key = draftWithOptional(target) { resolved -> Command.Key(presses, resolved, window) }
         val answer = answerOrExit<CommandResult.Pressed>(runner.runIfSupported(options.app, key))
         echo(render(answer.result))
     }

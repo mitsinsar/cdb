@@ -13,6 +13,8 @@ import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.marks.Mark
+import dev.cdb.cli.marks.MarkSet
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
@@ -21,6 +23,8 @@ import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
+import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -48,6 +52,8 @@ class TypeCommandTest {
     private val typingCommands = SLICE_ONE_COMMANDS + COMMAND_WAIT + COMMAND_TYPE + COMMAND_KEY
     private val typingInfo = CommandResult.InfoResult("0.3.0", windowCount = 1, typingCommands)
     private val sentTypes = mutableListOf<Command.Type>()
+    private val marks = MemoryMarkStore()
+    private val searchElement = MarkedElement("text", "Search", null, 0, search.bounds)
     private var agentInfo = typingInfo
 
     @Test
@@ -280,6 +286,44 @@ class TypeCommandTest {
         assertEquals(emptyList<Command.Type>(), sentTypes)
     }
 
+    @Test
+    fun `types into a numbered element`() {
+        writePortFile(home, notes)
+        marks.save(notes, MarkSet(0, listOf(Mark(1, searchElement))))
+        agentInfo = typingInfo.copy(features = listOf(FEATURE_SELECTOR_MARK))
+
+        run(listOf("type", "hello", "--into-mark", "1")) { typed(search, characterCount = 5) }
+
+        assertEquals(listOf(Command.Type("hello", TapTarget.ByMark(1, searchElement), window = null)), sentTypes)
+    }
+
+    @Test
+    fun `refuses an into mark with an into text`() {
+        writePortFile(home, notes)
+
+        val result =
+            run(listOf("type", "hello", "--into", "Search", "--into-mark", "1")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("Give at most one of --into, --into-tag and --into-mark."), result.stderr)
+        assertEquals(emptyList<Command.Type>(), sentTypes)
+    }
+
+    @Test
+    fun `reports a numbered element that changed`() {
+        writePortFile(home, notes)
+        marks.save(notes, MarkSet(0, listOf(Mark(1, searchElement))))
+        agentInfo = typingInfo.copy(features = listOf(FEATURE_SELECTOR_MARK))
+
+        val result = run(listOf("type", "hello", "--into-mark", "1")) { failed(AgentError.NotFound(emptyList())) }
+
+        val expected =
+            "Element 1 (text \"Search\") is no longer where the numbered screenshot showed it in Notes (pid 101): " +
+                "the screen changed. Nothing is there now. Take a new numbered screenshot: cdb screenshot --marks\n"
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(expected, result.stderr)
+    }
+
     private fun assertTextNeverShown(result: CliktCommandTestResult) {
         assertFalse(result.output.contains(SECRET), "Output: ${result.output}")
     }
@@ -294,7 +338,7 @@ class TypeCommandTest {
         }
 
     private fun fakeRunner(answerType: () -> ClientResult) =
-        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
+        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, marks)) { _, command, _ ->
             when (command) {
                 is Command.Type -> {
                     sentTypes.add(command)

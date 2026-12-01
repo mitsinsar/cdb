@@ -16,15 +16,13 @@ internal val DRAG_END_FLAGS =
 internal data class DragEndFlags(
     val element: TargetDraft?,
     val point: TapTarget.At?,
-    val mark: Int? = null,
 )
 
 internal fun chooseDragEnd(
     flags: DragEndFlags,
     names: TapTargetNames,
 ): TapDraftChoice {
-    val marked = flags.mark?.let(TargetDraft::Numbered)
-    val end = listOfNotNull(flags.element, flags.point?.let(TargetDraft::Given), marked).singleOrNull()
+    val end = listOfNotNull(flags.element, flags.point?.let(TargetDraft::Given)).singleOrNull()
     if (end == null) return TapDraftChoice.Invalid(TapTargetText.needsOneTarget(names))
     return TapDraftChoice.Chosen(end)
 }

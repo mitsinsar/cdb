@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.selector.SelectorNames
+import dev.cdb.cli.selector.SelectorText
 
 internal object InputText {
     const val TYPE_HELP = "Type text into the element that has keyboard focus, or into one you name."
@@ -20,6 +21,8 @@ internal object InputText {
     const val KEYS_HELP =
         "Keys to press, each as modifiers and a key joined by +, for example enter, tab or ctrl+shift+k. " +
             "Case does not matter."
+    const val INTO_MARK_OPTION_HELP = "Number of the element to tap before typing, ${SelectorText.MARK_SOURCE}."
+    const val ON_MARK_OPTION_HELP = "Number of the element to tap before pressing, ${SelectorText.MARK_SOURCE}."
     const val ON_TAG_OPTION_HELP = "Test tag of the element to tap before pressing."
     const val EMPTY_TEXT = "The text to type is empty."
     const val EXTRA_ARGUMENT = "Give the text to type as one argument, in quotes."
@@ -32,6 +35,11 @@ internal object InputText {
         "Text of the element to tap before pressing: an exact match on its name, unless $containsName is given."
 
     fun oneTargetAtMost(names: SelectorNames): String = "Give at most one of ${names.text} and ${names.tag}."
+
+    fun oneTargetOrMark(
+        names: SelectorNames,
+        markName: String,
+    ): String = "Give at most one of ${names.text}, ${names.tag} and $markName."
 
     fun indexNeedsTarget(names: SelectorNames): String =
         "${names.index} picks among elements that match ${names.text} or ${names.tag}, so it needs one of them."

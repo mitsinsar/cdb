@@ -12,12 +12,14 @@ import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.ScrollText
+import dev.cdb.cli.draftWithOptional
 import dev.cdb.cli.duration.optionalDurationOption
 import dev.cdb.cli.input.InputTargetChoice
 import dev.cdb.cli.input.InputTargetOptions
-import dev.cdb.cli.input.TargetFlags
 import dev.cdb.cli.input.chooseInputTarget
+import dev.cdb.cli.input.draftOrUsageError
 import dev.cdb.cli.input.targetOrUsageError
+import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.selector.regexOption
@@ -34,14 +36,6 @@ import dev.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
 import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
-
-private val IN_FLAGS =
-    TargetFlags(
-        SCROLL_FLAGS.container,
-        ScrollText.inHelp(SCROLL_FLAGS.container.contains),
-        ScrollText.IN_TAG_OPTION_HELP,
-        ScrollText.IN_INDEX_OPTION_HELP,
-    )
 
 internal class ScrollCommand(
     private val runner: CommandRunner,
@@ -83,20 +77,29 @@ internal class ScrollCommand(
     override fun helpEpilog(context: Context): String = ScrollText.EXAMPLE
 
     override fun run() {
+        val container = draftOrUsageError(containerOptions.choice())
         when (val choice = chooseScroll(requestedFlags(), SCROLL_FLAGS)) {
-            is ScrollChoice.Steps -> scrollSteps(choice.scroll)
-            is ScrollChoice.Until -> scrollUntil(choice.scrollUntil)
+            is ScrollChoice.Steps -> scrollSteps(choice.scroll, container)
+            is ScrollChoice.Until -> scrollUntil(choice.scrollUntil, container)
             is ScrollChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
     }
 
-    private fun scrollSteps(scroll: Command.Scroll) {
-        val answer = answerOrExit<CommandResult.Scrolled>(runner.runIfSupported(options.app, scroll))
+    private fun scrollSteps(
+        scroll: Command.Scroll,
+        container: TargetDraft?,
+    ) {
+        val draft = draftWithOptional(container) { resolved -> scroll.copy(container = resolved) }
+        val answer = answerOrExit<CommandResult.Scrolled>(runner.runIfSupported(options.app, draft))
         echo(render(answer.result) { scrolledText(answer.result, scroll.direction) })
     }
 
-    private fun scrollUntil(scrollUntil: Command.ScrollUntil) {
-        val answer = answerOrExit<CommandResult.ScrolledTo>(runner.runIfSupported(options.app, scrollUntil))
+    private fun scrollUntil(
+        scrollUntil: Command.ScrollUntil,
+        container: TargetDraft?,
+    ) {
+        val draft = draftWithOptional(container) { resolved -> scrollUntil.copy(container = resolved) }
+        val answer = answerOrExit<CommandResult.ScrolledTo>(runner.runIfSupported(options.app, draft))
         echo(render(answer.result) { scrolledToText(answer.result) })
     }
 
@@ -111,7 +114,7 @@ internal class ScrollCommand(
     private fun requestedFlags(): ScrollFlags =
         ScrollFlags(
             direction = direction,
-            container = targetOrUsageError(containerOptions.choice()),
+            container = null,
             until = targetOrUsageError(untilChoice()),
             window = window,
             limits = ScrollLimits(steps, maxSteps, timeoutMs),

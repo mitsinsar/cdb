@@ -11,6 +11,8 @@ import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.marks.Mark
+import dev.cdb.cli.marks.MarkSet
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
@@ -19,9 +21,11 @@ import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.KeyModifier
 import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
+import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -45,6 +49,7 @@ class KeyCommandTest {
     private val typingCommands = SLICE_ONE_COMMANDS + COMMAND_WAIT + COMMAND_TYPE + COMMAND_KEY
     private val typingInfo = CommandResult.InfoResult("0.3.0", windowCount = 1, typingCommands)
     private val sentKeys = mutableListOf<Command.Key>()
+    private val marks = MemoryMarkStore()
     private var agentInfo = typingInfo
 
     @Test
@@ -157,6 +162,18 @@ class KeyCommandTest {
         assertEquals(emptyList<Command.Key>(), sentKeys)
     }
 
+    @Test
+    fun `presses keys on a numbered element`() {
+        writePortFile(home, notes)
+        val searchElement = MarkedElement("text", "Search", null, 0, search.bounds)
+        marks.save(notes, MarkSet(0, listOf(Mark(1, searchElement))))
+        agentInfo = typingInfo.copy(features = listOf(FEATURE_SELECTOR_MARK))
+
+        run(listOf("key", "Enter", "--on-mark", "1")) { pressed(search) }
+
+        assertEquals(listOf(TapTarget.ByMark(1, searchElement)), sentKeys.map { key -> key.target })
+    }
+
     private fun run(
         arguments: List<String>,
         answerKey: () -> ClientResult,
@@ -167,7 +184,7 @@ class KeyCommandTest {
         }
 
     private fun fakeRunner(answerKey: () -> ClientResult) =
-        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
+        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, marks)) { _, command, _ ->
             when (command) {
                 is Command.Key -> {
                     sentKeys.add(command)

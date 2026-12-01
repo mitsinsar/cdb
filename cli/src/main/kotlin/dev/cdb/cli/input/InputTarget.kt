@@ -17,6 +17,8 @@ internal data class TargetFlags(
     val textHelp: String,
     val tagHelp: String,
     val indexHelp: String,
+    val mark: String,
+    val markHelp: String,
 )
 
 internal val INTO_FLAGS =
@@ -25,11 +27,14 @@ internal val INTO_FLAGS =
         InputText.intoHelp(CONTAINS_FLAG),
         InputText.INTO_TAG_OPTION_HELP,
         SelectorText.INDEX_OPTION_HELP,
+        "--into-mark",
+        InputText.INTO_MARK_OPTION_HELP,
     )
 internal val PASTE_FLAGS =
     INTO_FLAGS.copy(
         textHelp = PasteText.intoHelp(CONTAINS_FLAG),
         tagHelp = PasteText.INTO_TAG_OPTION_HELP,
+        markHelp = PasteText.INTO_MARK_OPTION_HELP,
     )
 internal val ON_FLAGS =
     TargetFlags(
@@ -37,6 +42,8 @@ internal val ON_FLAGS =
         InputText.onHelp(CONTAINS_FLAG),
         InputText.ON_TAG_OPTION_HELP,
         SelectorText.INDEX_OPTION_HELP,
+        "--on-mark",
+        InputText.ON_MARK_OPTION_HELP,
     )
 
 internal sealed interface InputTargetChoice {

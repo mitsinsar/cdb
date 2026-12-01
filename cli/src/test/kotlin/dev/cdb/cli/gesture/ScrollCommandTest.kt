@@ -2,7 +2,10 @@ package dev.cdb.cli.gesture
 
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.SELECTOR_FEATURES
+import dev.cdb.cli.marks.Mark
+import dev.cdb.cli.marks.MarkSet
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
 import dev.cdb.protocol.request.ScrollDirection
@@ -177,5 +180,21 @@ class ScrollCommandTest {
                 .lines()
                 .first()
         assertEquals("2 elements match in Notes (pid 101); use --in-index to pick one:", header)
+    }
+
+    @Test
+    fun `scrolls inside a numbered element`() {
+        val rowsElement = MarkedElement("list", null, "rows", 0, rowsList.bounds)
+        val markHarness =
+            GestureCommandHarness(home, ::ScrollCommand, MARK_INFO).also { harness ->
+                harness.rememberMarks(MarkSet(0, listOf(Mark(1, rowsElement))))
+            }
+
+        val scrolled = answered(CommandResult.Scrolled(rowsList, steps = 3))
+
+        val run = markHarness.run(listOf("scroll", "--in-mark", "1")) { scrolled }
+
+        val expected = Command.Scroll(TapTarget.ByMark(1, rowsElement), window = null, ScrollDirection.DOWN, steps = 3)
+        assertEquals(listOf<Command>(expected), run.sent)
     }
 }

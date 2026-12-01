@@ -13,12 +13,16 @@ import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.marks.Mark
+import dev.cdb.cli.marks.MarkSet
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.request.COMMAND_PASTE
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
+import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -45,6 +49,7 @@ class PasteCommandTest {
     private val search = sampleNode(name = "Search").copy(role = "text")
     private val pasteInfo = CommandResult.InfoResult("0.4.0", windowCount = 1, SLICE_ONE_COMMANDS + COMMAND_PASTE)
     private val sentPastes = mutableListOf<Command.Paste>()
+    private val marks = MemoryMarkStore()
     private var agentInfo = pasteInfo
 
     @Test
@@ -244,6 +249,19 @@ class PasteCommandTest {
         assertEquals(emptyList<Command.Paste>(), sentPastes)
     }
 
+    @Test
+    fun `pastes into a numbered element`() {
+        writePortFile(home, notes)
+        val searchElement = MarkedElement("text", "Search", null, 0, search.bounds)
+        marks.save(notes, MarkSet(0, listOf(Mark(1, searchElement))))
+        agentInfo = pasteInfo.copy(features = listOf(FEATURE_SELECTOR_MARK))
+
+        run(listOf("paste", "hi", "--into-mark", "1")) { answered(CommandResult.Pasted(search, 2)) }
+
+        val expected = Command.Paste("hi", TapTarget.ByMark(1, searchElement), window = null, restore = true)
+        assertEquals(listOf(expected), sentPastes)
+    }
+
     private fun assertNeverShown(result: CliktCommandTestResult) {
         assertFalse(result.output.contains(SECRET), "Output: ${result.output}")
     }
@@ -256,7 +274,7 @@ class PasteCommandTest {
         .let { command -> command.test(arguments) { argv -> command.parseWithExitCodes(argv) } }
 
     private fun fakeRunner(answerPaste: () -> ClientResult) =
-        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
+        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, marks)) { _, command, _ ->
             when (command) {
                 is Command.Paste -> {
                     sentPastes.add(command)

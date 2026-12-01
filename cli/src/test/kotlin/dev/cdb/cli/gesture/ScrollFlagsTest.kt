@@ -1,6 +1,10 @@
 package dev.cdb.cli.gesture
 
 import dev.cdb.cli.ScrollText
+import dev.cdb.cli.input.InputDraftChoice
+import dev.cdb.cli.input.InputTargetInput
+import dev.cdb.cli.input.chooseInputDraft
+import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_DEFAULT_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
@@ -61,5 +65,15 @@ class ScrollFlagsTest {
         val choice = chooseScroll(noFlags.copy(limits = noLimits.copy(timeoutMs = 2_000L)), SCROLL_FLAGS)
 
         assertEquals(ScrollChoice.Invalid(ScrollText.needsUntil(SCROLL_FLAGS.timeout, SCROLL_FLAGS.until)), choice)
+    }
+
+    @Test
+    fun `refuses an in mark with in tag`() {
+        val selector =
+            ElementSelector(null, isSubstringMatch = false, isRegex = false, tag = "rows", role = null, index = null)
+
+        val choice = chooseInputDraft(InputTargetInput(selector, mark = 1), IN_FLAGS)
+
+        assertEquals(InputDraftChoice.Invalid("Give at most one of --in, --in-tag and --in-mark."), choice)
     }
 }

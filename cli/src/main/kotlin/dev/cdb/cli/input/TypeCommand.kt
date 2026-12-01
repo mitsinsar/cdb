@@ -9,6 +9,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.InputText
+import dev.cdb.cli.draftWithOptional
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
@@ -33,7 +34,8 @@ internal class TypeCommand(
     override fun helpEpilog(context: Context): String = InputText.TYPE_EXAMPLE
 
     override fun run() {
-        val type = Command.Type(text, targetOrUsageError(targetOptions.choice()), window, isClear)
+        val target = draftOrUsageError(targetOptions.choice())
+        val type = draftWithOptional(target) { resolved -> Command.Type(text, resolved, window, isClear) }
         val answer = answerOrExit<CommandResult.Typed>(runner.runIfSupported(options.app, type))
         echo(render(answer.result))
     }

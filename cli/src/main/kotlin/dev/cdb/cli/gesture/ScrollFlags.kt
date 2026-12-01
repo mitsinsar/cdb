@@ -1,6 +1,7 @@
 package dev.cdb.cli.gesture
 
 import dev.cdb.cli.ScrollText
+import dev.cdb.cli.input.TargetFlags
 import dev.cdb.cli.selector.CONTAINS_FLAG
 import dev.cdb.cli.selector.INDEX_FLAG
 import dev.cdb.cli.selector.REGEX_FLAG
@@ -29,6 +30,16 @@ internal val SCROLL_FLAGS =
         steps = "--steps",
         maxSteps = "--max-steps",
         timeout = "--timeout",
+    )
+
+internal val IN_FLAGS =
+    TargetFlags(
+        SCROLL_FLAGS.container,
+        ScrollText.inHelp(SCROLL_FLAGS.container.contains),
+        ScrollText.IN_TAG_OPTION_HELP,
+        ScrollText.IN_INDEX_OPTION_HELP,
+        "--in-mark",
+        ScrollText.IN_MARK_OPTION_HELP,
     )
 
 internal val DEFAULT_SCROLL_DIRECTION = ScrollDirection.DOWN

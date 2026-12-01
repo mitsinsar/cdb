@@ -9,6 +9,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.PasteText
+import dev.cdb.cli.draftWithOptional
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
@@ -33,7 +34,9 @@ internal class PasteCommand(
     override fun helpEpilog(context: Context): String = PasteText.EXAMPLE
 
     override fun run() {
-        val paste = Command.Paste(text, targetOrUsageError(targetOptions.choice()), window, restore = !isNoRestore)
+        val target = draftOrUsageError(targetOptions.choice())
+        val paste =
+            draftWithOptional(target) { resolved -> Command.Paste(text, resolved, window, restore = !isNoRestore) }
         val answer = answerOrExit<CommandResult.Pasted>(runner.runIfSupported(options.app, paste))
         echo(if (options.json) CommandResultCodec.encode(answer.result) else pastedText(answer.result))
     }
