@@ -7,7 +7,6 @@ internal const val DIFF_CHANGED_COLOUR = 0xFFFF0000.toInt()
 internal const val DIFF_MASKED_COLOUR = 0xFF808080.toInt()
 private const val DIFF_FADE = 0.75
 private const val OPAQUE = 0xFF000000.toInt()
-private const val CHANNEL_MAX = 0xFF
 private const val RED_SHIFT = 16
 private const val GREEN_SHIFT = 8
 

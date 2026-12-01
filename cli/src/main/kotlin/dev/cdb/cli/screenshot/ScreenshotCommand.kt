@@ -20,6 +20,7 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.screenshot.compare.BaselineCheck
+import dev.cdb.cli.screenshot.compare.CHANNEL_MAX
 import dev.cdb.cli.screenshot.compare.CapturedImage
 import dev.cdb.cli.screenshot.compare.CompareChoice
 import dev.cdb.cli.screenshot.compare.CompareFlagValues
@@ -43,8 +44,6 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import java.nio.file.Path
-
-private const val CHANNEL_MAX = 255
 
 internal class ScreenshotCommand(
     private val runner: CommandRunner,

@@ -5,7 +5,7 @@ import dev.cdb.cli.screenshot.PixelImage
 import java.util.BitSet
 import kotlin.math.abs
 
-private const val CHANNEL_MASK = 0xFF
+internal const val CHANNEL_MAX = 0xFF
 private const val CHANNEL_COUNT = 4
 private const val BITS_PER_CHANNEL = 8
 private val channelShifts = (0 until CHANNEL_COUNT).map { channel -> channel * BITS_PER_CHANNEL }
@@ -98,4 +98,4 @@ private fun isDifferent(
 private fun channelOf(
     argb: Int,
     shift: Int,
-): Int = (argb ushr shift) and CHANNEL_MASK
+): Int = (argb ushr shift) and CHANNEL_MAX
