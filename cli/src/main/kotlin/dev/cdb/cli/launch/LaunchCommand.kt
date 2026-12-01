@@ -9,21 +9,19 @@ import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.launchrecord.LaunchRecordStore
-import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.toJsonText
 
 internal class LaunchCommand(
     private val directory: AppDirectory,
-    askInfo: (PortFile, Long) -> ClientResult,
-    private val environment: LaunchEnvironment,
+    private val setup: LaunchCommandSetup,
 ) : AppCommand(name = "launch") {
+    private val environment = setup.environment
     private val flags by LaunchFlags()
     private val command by argument(help = LaunchText.COMMAND_HELP).multiple()
-    private val records = LaunchRecordStore(directory.home, ::warn)
-    private val launcher by lazy { launcherFor(LauncherSetup(directory, askInfo, environment, ::warn), ::reportStage) }
+    private val launcher by lazy {
+        launcherFor(LauncherSetup(directory, setup.askInfo, environment, ::warn), ::reportStage)
+    }
 
     override fun help(context: Context): String = LaunchText.HELP
 
@@ -62,7 +60,7 @@ internal class LaunchCommand(
         ready: LaunchResult.Ready,
         inputs: LaunchInputs,
     ) {
-        recordLaunch(records, inputs, ready.app)?.let(::warn)
+        recordLaunch(setup.records, inputs, ready.app)?.let(::warn)
         if (ready.others.isNotEmpty()) warn(LaunchPrinter.otherApps(ready.others))
         if (!flags.isAttached) {
             echo(render(ready.app))

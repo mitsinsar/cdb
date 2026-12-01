@@ -33,10 +33,12 @@ import dev.cdb.cli.input.TypeCommand
 import dev.cdb.cli.kill.KillCommand
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchCommand
+import dev.cdb.cli.launch.LaunchCommandSetup
 import dev.cdb.cli.launch.LaunchEnvironment
 import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.locateBundledAgent
 import dev.cdb.cli.launch.ownCliJar
+import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
 import dev.cdb.cli.mcp.MCP_PARAMETER_NAMES
@@ -74,7 +76,14 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         clipboardCommand(directory),
         ScreenshotCommand(cliRunner(directory)),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
-        LaunchCommand(directory, ::askLaunchedInfo, launchEnvironment()),
+        LaunchCommand(
+            directory,
+            LaunchCommandSetup(
+                ::askLaunchedInfo,
+                launchEnvironment(),
+                LaunchRecordStore(directory.home, System.err::println),
+            ),
+        ),
         AttachCommand(
             directory,
             systemAttachTools(::askLaunchedInfo, ::monotonicMillis),

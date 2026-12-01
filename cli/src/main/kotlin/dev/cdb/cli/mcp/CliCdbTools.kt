@@ -8,8 +8,10 @@ import dev.cdb.cli.devices.ProbeResult
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.kill.AppKiller
 import dev.cdb.cli.kill.KillTools
+import dev.cdb.cli.launch.LaunchStorage
 import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.launcherFor
+import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.mcp.tools.cdb.AttachRequest
 import dev.cdb.mcp.tools.cdb.CdbTools
 import dev.cdb.mcp.tools.cdb.CheckTools
@@ -49,7 +51,7 @@ internal class CliCdbTools(
     private val lister = DeviceLister(setup.directory, setup.probe)
     private val killer = AppKiller(setup.directory, setup.killTools)
     private val launchCall =
-        LaunchCall(launcherFor(setup.launcher) {}, setup.launcher.environment, setup.directory.home)
+        LaunchCall(launcherFor(setup.launcher) {}, setup.launcher.environment, launchStorageOf(setup))
     private val attachCall =
         AttachCall(Attacher(setup.directory, setup.attachTools) {}, setup.bundledAgent, setup.directory.home)
     private val waitCall = WaitCall(setup.runner, setup.clock)
@@ -73,4 +75,9 @@ internal class CliCdbTools(
     override fun wait(request: WaitRequest): ToolAnswer = waitCall.waitFor(request)
 
     override fun screenshot(request: ScreenshotRequest): ToolAnswer = takeScreenshot(request, setup.runner)
+}
+
+private fun launchStorageOf(setup: CliToolsSetup): LaunchStorage {
+    val home = setup.directory.home
+    return LaunchStorage(home, LaunchRecordStore(home, setup.launcher.warn))
 }

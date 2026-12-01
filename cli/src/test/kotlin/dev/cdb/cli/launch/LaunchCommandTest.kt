@@ -7,6 +7,7 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,6 +25,7 @@ class LaunchCommandTest {
     @TempDir
     lateinit var home: Path
 
+    private val records by lazy { LaunchRecordStore(home) {} }
     private val agentJar by lazy { Files.createFile(home.resolve("cdb-agent.jar")) }
 
     @Test
@@ -200,7 +202,9 @@ class LaunchCommandTest {
                 newLaunchId = { "launch-1" },
                 isStderrTerminal = false,
             )
-        val launch = LaunchCommand(allAliveAppDirectory(home), { _, _ -> ClientResult.Refused("unused") }, environment)
+        val setup =
+            LaunchCommandSetup({ _, _ -> ClientResult.Refused("unused") }, environment, records)
+        val launch = LaunchCommand(allAliveAppDirectory(home), setup)
         val command = CdbCommand().subcommands(launch)
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
     }

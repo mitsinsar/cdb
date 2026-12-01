@@ -8,6 +8,7 @@ import dev.cdb.cli.launch.LaunchPrinter
 import dev.cdb.cli.launch.LaunchResult
 import dev.cdb.cli.launch.LaunchSettings
 import dev.cdb.cli.launch.LaunchSpec
+import dev.cdb.cli.launch.LaunchStorage
 import dev.cdb.cli.launch.Launcher
 import dev.cdb.cli.launch.RequestedLaunch
 import dev.cdb.cli.launch.SpecChoice
@@ -16,7 +17,6 @@ import dev.cdb.cli.launch.Until
 import dev.cdb.cli.launch.chooseLaunchSpec
 import dev.cdb.cli.launch.launchContextOf
 import dev.cdb.cli.launch.recordLaunch
-import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.text.quoted
 import dev.cdb.mcp.tools.cdb.LaunchRequest
 import dev.cdb.mcp.tools.cdb.LaunchUntil
@@ -28,16 +28,14 @@ import java.nio.file.Path
 internal class LaunchCall(
     private val launcher: Launcher,
     private val environment: LaunchEnvironment,
-    private val cdbHome: Path,
+    private val storage: LaunchStorage,
 ) {
-    private val records = LaunchRecordStore(cdbHome) {}
-
     fun launch(request: LaunchRequest): ToolAnswer {
         val cwd = request.cwd?.let(Path::of)
         if (cwd != null && !Files.isDirectory(cwd)) {
             return ToolAnswer.InvalidArguments(McpToolText.noSuchFolder(quoted(ParameterName.CWD), cwd))
         }
-        val context = launchContextOf(environment, cdbHome)
+        val context = launchContextOf(environment, storage.cdbHome)
         val requested = requestedLaunchOf(request, cwd)
         return when (val choice = chooseLaunchSpec(requested, context, LAUNCH_PARAMETERS)) {
             is SpecChoice.Built -> launchSpec(choice.spec, request, inputsOf(requested, context, request))
@@ -53,7 +51,7 @@ internal class LaunchCall(
     ): ToolAnswer =
         when (val result = launcher.launch(spec, settingsOf(request))) {
             is LaunchResult.Failed -> failedWith(result.failure)
-            is LaunchResult.Ready -> readyAnswer(result).also { recordLaunch(records, inputs, result.app) }
+            is LaunchResult.Ready -> readyAnswer(result).also { recordLaunch(storage.records, inputs, result.app) }
         }
 }
 
