@@ -19,6 +19,7 @@ import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.toJsonArray
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonValue
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.tree.readUiNode
@@ -136,8 +137,11 @@ private fun CommandResult.ScreenshotResult.toScreenshotJson(): JsonObject =
         "scale" to scale.toJson(),
         "method" to method.wireName().toJson(),
         "tree" to tree?.toJsonObject(),
-        "isTreeComplete" to isTreeComplete.takeUnless { isComplete -> isComplete }?.toJson(),
+        "isTreeComplete" to incompleteTreeJson(),
     )
+
+private fun CommandResult.ScreenshotResult.incompleteTreeJson(): JsonValue? =
+    if (isTreeComplete) null else isTreeComplete.toJson()
 
 private fun FieldReader.readScreenshotResult(): CommandResult.ScreenshotResult =
     CommandResult.ScreenshotResult(

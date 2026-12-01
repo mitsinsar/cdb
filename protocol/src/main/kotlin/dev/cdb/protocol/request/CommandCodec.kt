@@ -8,6 +8,7 @@ import dev.cdb.protocol.codec.optionalBoolean
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonValue
 
 internal const val COMMAND_FIELD = "command"
 private const val CONDITION_FIELD = "condition"
@@ -134,8 +135,10 @@ private fun Command.Screenshot.toScreenshotJson(): JsonObject =
     jsonObject(
         COMMAND_FIELD to wireName.toJson(),
         WINDOW_FIELD to window?.toJsonObject(),
-        WITH_TREE_FIELD to withTree.takeIf { isAsked -> isAsked }?.toJson(),
+        WITH_TREE_FIELD to withTreeJson(),
     )
+
+private fun Command.Screenshot.withTreeJson(): JsonValue? = if (withTree) withTree.toJson() else null
 
 private fun FieldReader.readScreenshot(): Command.Screenshot =
     Command.Screenshot(readOptionalWindow(), optionalBoolean(WITH_TREE_FIELD) ?: false)
