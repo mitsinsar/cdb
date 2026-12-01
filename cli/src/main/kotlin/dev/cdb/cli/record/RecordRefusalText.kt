@@ -1,5 +1,6 @@
 package dev.cdb.cli.record
 
+import dev.cdb.cli.DurationText
 import java.nio.file.Path
 
 internal object RecordRefusalText {
@@ -14,7 +15,7 @@ internal object RecordRefusalText {
     ): String = "${RecordFlagNames.FPS} needs a frame rate from ${range.first} to ${range.last}, not $fps."
 
     fun timeoutOutOfRange(maxMs: Long): String =
-        "${RecordFlagNames.TIMEOUT} needs a duration above 0 and at most ${recordDurationText(maxMs)}."
+        "${RecordFlagNames.TIMEOUT} needs a duration above 0 and at most ${DurationText.inLargestUnit(maxMs)}."
 
     fun outputIsFolder(path: Path): String =
         "$path is a folder. Give a GIF file with ${RecordFlagNames.OUTPUT}, " +

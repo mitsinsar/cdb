@@ -1,9 +1,9 @@
 package dev.cdb.cli.duration
 
 import dev.cdb.cli.DurationText
+import dev.cdb.cli.MILLIS_PER_MINUTE
 import dev.cdb.cli.MILLIS_PER_SECOND
 
-private const val MILLIS_PER_MINUTE = 60_000L
 private val durationPattern = Regex("""(\d+)(ms|s|m)?""")
 private val millisPerUnit = mapOf("ms" to 1L, "s" to MILLIS_PER_SECOND, "m" to MILLIS_PER_MINUTE)
 

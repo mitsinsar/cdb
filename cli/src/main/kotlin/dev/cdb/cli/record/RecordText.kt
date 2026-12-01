@@ -7,7 +7,6 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.nio.file.Path
 
-private const val MILLIS_PER_MINUTE = 60_000L
 private const val SHOWN_DECIMALS = 1
 
 internal object RecordText {
@@ -30,15 +29,15 @@ internal object RecordText {
         defaultMs: Long,
         maxMs: Long,
     ): String =
-        "Stop after this long, ${DurationText.CLI_FORMAT}, at most ${recordDurationText(maxMs)}. " +
-            "Default: ${recordDurationText(defaultMs)}."
+        "Stop after this long, ${DurationText.CLI_FORMAT}, at most ${DurationText.inLargestUnit(maxMs)}. " +
+            "Default: ${DurationText.inLargestUnit(defaultMs)}."
 
     fun started(
         settings: RecordSettings,
         appName: String,
     ): String =
         "Recording ${windowText(settings.window)} of $appName at ${settings.fps} frames a second " +
-            "for ${recordDurationText(settings.timeoutMs)}. Press Ctrl-C to stop."
+            "for ${DurationText.inLargestUnit(settings.timeoutMs)}. Press Ctrl-C to stop."
 
     fun windowClosed(
         window: WindowSelector?,
@@ -77,11 +76,6 @@ internal object RecordText {
         val rate = summary.frames * MILLIS_PER_SECOND.toDouble() / summary.durationMs.coerceAtLeast(1)
         return "$path: $frames over ${secondsText(summary.durationMs)} (${decimalText(rate)} a second)."
     }
-}
-
-internal fun recordDurationText(millis: Long): String {
-    if (millis % MILLIS_PER_MINUTE == 0L) return "${millis / MILLIS_PER_MINUTE}m"
-    return DurationText.of(millis)
 }
 
 private fun windowText(window: WindowSelector?): String =
