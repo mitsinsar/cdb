@@ -10,6 +10,8 @@ internal object ScreenshotText {
     const val OUTPUT_OPTION_HELP = "File to write the PNG to. An existing file is overwritten."
     const val WINDOW_OPTION_HELP =
         "Window to capture, by title or by index. A number is an index. The first showing window by default."
+    const val MARKS_OPTION_HELP =
+        "Draw a numbered box around each element, print the list, and remember the numbers for --mark."
     const val DEFAULT_OUTPUT_FILE = "cdb-screenshot.png"
     const val SCREEN_CAPTURED =
         "Warning: the window could not draw itself to an image, so this is a capture of the screen. " +
@@ -33,4 +35,10 @@ internal object ScreenshotText {
 
     fun invalidImage(appLabel: String): String =
         "$appLabel sent a screenshot that is not valid base64. Check that cdb and the agent are the same version."
+
+    fun notPng(appLabel: String): String =
+        "$appLabel sent a screenshot that is not a PNG image. Check that cdb and the agent are the same version."
+
+    fun missingTree(appLabel: String): String =
+        "$appLabel sent a screenshot without its window's tree. Check that cdb and the agent are the same version."
 }

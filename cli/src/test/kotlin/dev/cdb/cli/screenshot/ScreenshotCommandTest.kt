@@ -9,11 +9,19 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.json.JsonArray
+import dev.cdb.protocol.json.JsonNumber
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonParseResult
+import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.json.parseJson
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
@@ -192,17 +200,103 @@ class ScreenshotCommandTest {
         assertFalse(result.stdout.contains("All windows"), "Help: ${result.stdout}")
     }
 
+    @Test
+    fun `asks for the tree with marks`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png").toString()
+
+        val run = runMarked(listOf("screenshot", "--marks", "-o", output))
+
+        assertEquals(listOf(Command.Screenshot(null, withTree = true)), run.sent)
+    }
+
+    @Test
+    fun `prints the path and the numbered list`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png")
+
+        val run = runMarked(listOf("screenshot", "--marks", "-o", output.toString()))
+
+        val expectedLine = "1  push button \"Save\" 10,10 40x20 enabled showing"
+        assertEquals("${output.toAbsolutePath().normalize()}\n$expectedLine\n", run.result.stdout)
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+        assertTrue(readPng(Files.readAllBytes(output)) != null)
+    }
+
+    @Test
+    fun `writes marks and window in json`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png").toString()
+
+        val run = runMarked(listOf("screenshot", "--marks", "--json", "-o", output))
+
+        val json = (parseJson(run.result.stdout.trim()) as JsonParseResult.Parsed).value as JsonObject
+        assertEquals(JsonNumber(0.0), json.fields["window"])
+        val mark = (json.fields["marks"] as JsonArray).items.single() as JsonObject
+        assertEquals(JsonNumber(1.0), mark.fields["number"])
+        assertEquals(JsonString("Save"), mark.fields["name"])
+        assertEquals(JsonNumber(200.0), json.fields["width"])
+    }
+
+    @Test
+    fun `asks for no tree without marks`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+        val output = outputFolder.resolve("shot.png").toString()
+
+        run(
+            listOf("screenshot", "-o", output),
+        ) { command -> answered(screenshotOf(pngBytes)).also { sent.add(command) } }
+
+        assertEquals(listOf(Command.Screenshot(null, withTree = false)), sent)
+    }
+
+    @Test
+    fun `refuses an agent without the tree feature`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("shot.png").toString()
+
+        val run = runMarked(listOf("screenshot", "--marks", "-o", output), features = emptyList())
+
+        assertEquals(ExitCode.NO_APP.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--marks or --mask-tag"), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
     private fun screenshotOf(
         png: ByteArray,
         method: CaptureMethod = CaptureMethod.SKIKO_SNAPSHOT,
     ) = CommandResult.ScreenshotResult(Base64.getEncoder().encodeToString(png), 800, 600, 2.0, method)
+
+    private data class MarkedRun(
+        val result: CliktCommandTestResult,
+        val sent: List<Command>,
+    )
+
+    private fun runMarked(
+        arguments: List<String>,
+        features: List<String> = listOf(FEATURE_SCREENSHOT_TREE),
+    ): MarkedRun {
+        val sent = mutableListOf<Command>()
+        val info = CommandResult.InfoResult("0.7.0", windowCount = 1, features = features)
+        val screenshot = markedScreenshotOf(sampleWindow(listOf(sampleElement("Save"))))
+        val result =
+            run(arguments) { command ->
+                if (command == Command.Info) {
+                    answered(info)
+                } else {
+                    answered(screenshot).also { sent.add(command) }
+                }
+            }
+        return MarkedRun(result, sent)
+    }
 
     private fun run(
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ): CliktCommandTestResult {
         val runner = CommandRunner(allAliveAppDirectory(home), CLI_FLAG_NAMES) { _, command, _ -> send(command) }
-        val command = CdbCommand().subcommands(ScreenshotCommand(runner))
+        val command = CdbCommand().subcommands(ScreenshotCommand(runner, MemoryMarkStore()))
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
     }
 

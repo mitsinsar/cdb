@@ -1,5 +1,6 @@
 package dev.cdb.cli.screenshot
 
+import dev.cdb.cli.marks.MarkListPrinter
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
 import dev.cdb.protocol.codec.wireName
@@ -21,3 +22,21 @@ internal fun screenshotJson(result: CommandResult.ScreenshotResult): JsonObject 
         "scale" to JsonNumber(result.scale),
         "method" to JsonString(result.method.wireName()),
     )
+
+internal data class MarkedScreenshotOutput(
+    val path: Path,
+    val result: CommandResult.ScreenshotResult,
+    val numbered: NumberedWindow,
+)
+
+internal fun markedScreenshotJson(marked: MarkedScreenshotOutput): JsonObject {
+    val markFields =
+        mapOf(
+            "window" to jsonNumber(marked.numbered.index.toLong()),
+            "marks" to MarkListPrinter.json(marked.numbered.choice.nodes),
+        )
+    return JsonObject(savedScreenshotJson(marked.path, marked.result).fields + markFields)
+}
+
+internal fun markedScreenshotText(marked: MarkedScreenshotOutput): String =
+    (listOf(marked.path.toString()) + MarkListPrinter.lines(marked.numbered.choice.nodes)).joinToString("\n")

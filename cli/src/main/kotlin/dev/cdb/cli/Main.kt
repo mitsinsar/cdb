@@ -41,6 +41,7 @@ import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.logcat.LogcatCommand
 import dev.cdb.cli.logcat.LogcatSetup
+import dev.cdb.cli.marks.FileMarkStore
 import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
 import dev.cdb.cli.mcp.LifecycleSetup
@@ -56,6 +57,7 @@ import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
+import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 
@@ -85,7 +87,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         KeyCommand(cliRunner(directory)),
         PasteCommand(cliRunner(directory)),
         clipboardCommand(directory),
-        ScreenshotCommand(cliRunner(directory)),
+        ScreenshotCommand(cliRunner(directory), FileMarkStore(directory.home, Instant::now)),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
         LogcatCommand(directory, logcatSetup(directory)),
         LaunchCommand(directory, launchCommandSetup(directory)),
