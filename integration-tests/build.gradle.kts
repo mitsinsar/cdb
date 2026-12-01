@@ -17,13 +17,21 @@ val agentJar =
         isTransitive = false
     }
 
+val pluginJar =
+    configurations.create("pluginJar") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
 dependencies {
+    testImplementation(gradleTestKit())
     testImplementation(project(":cli"))
     testImplementation(project(":protocol"))
     testImplementation(libs.clikt)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
     agentJar(project(path = ":agent", configuration = "shadowRuntimeElements"))
+    pluginJar(project(":gradle-plugin"))
 }
 
 fun composeVersionOf(sampleName: String): String {
@@ -64,12 +72,14 @@ tasks.test {
     useJUnitPlatform()
     dependsOn(":cli:installDist")
     inputs.files(agentJar)
+    inputs.files(pluginJar)
     installSampleApps.forEach { installTask -> inputs.files(installTask) }
     val runsClipboardTests = project.hasProperty(clipboardTestsProperty)
     inputs.property(clipboardTestsProperty, runsClipboardTests)
     jvmArgumentProviders.add {
         listOfNotNull(
             "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
+            "-Dcdb.pluginJar=${pluginJar.singleFile.absolutePath}",
             "-Dcdb.sampleApps=${sampleAppNames.joinToString(",", transform = ::sampleAppEntry)}",
             "-Dcdb.cli=${cliStartScript.asFile.absolutePath}",
             "-Dcdb.showSampleWindows=true".takeIf { project.hasProperty("showSampleWindows") },
