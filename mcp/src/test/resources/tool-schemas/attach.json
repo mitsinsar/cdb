@@ -1,0 +1,14 @@
+{
+  "name": "attach",
+  "description": "Describes attach.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "attach app." },
+      "name": { "type": "string", "description": "attach name." },
+      "timeoutMs": { "type": "integer", "minimum": 0, "description": "attach timeoutMs." }
+    },
+    "required": ["app"],
+    "additionalProperties": false
+  }
+}

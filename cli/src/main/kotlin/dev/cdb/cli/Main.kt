@@ -99,6 +99,8 @@ private fun cliToolsSetup(directory: AppDirectory): CliToolsSetup =
         probe = ::probeApp,
         killTools = killTools(directory),
         launcher = LauncherSetup(directory, ::askLaunchedInfo, launchEnvironment(), System.err::println),
+        attachTools = systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
+        bundledAgent = launchEnvironment().bundledAgent,
         clock = ::monotonicMillis,
     )
 

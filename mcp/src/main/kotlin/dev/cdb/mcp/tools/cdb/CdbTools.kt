@@ -19,6 +19,8 @@ interface CdbTools :
 
     fun launch(request: LaunchRequest): ToolAnswer
 
+    fun attach(request: AttachRequest): ToolAnswer
+
     fun kill(request: KillRequest): ToolAnswer
 
     fun dump(request: DumpRequest): ToolAnswer

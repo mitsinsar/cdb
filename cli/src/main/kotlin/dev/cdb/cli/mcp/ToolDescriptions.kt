@@ -13,6 +13,8 @@ import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.ScrollText
 import dev.cdb.cli.TapText
 import dev.cdb.cli.WaitText
+import dev.cdb.cli.attach.AttachText
+import dev.cdb.cli.attach.DEFAULT_ATTACH_TIMEOUT_MS
 import dev.cdb.cli.gesture.DOUBLE_TAP_KIND
 import dev.cdb.cli.gesture.HOVER_KIND
 import dev.cdb.cli.gesture.RIGHT_CLICK_KIND
@@ -44,6 +46,7 @@ private val descriptions: Map<String, ToolTexts> =
     mapOf(
         ToolName.DEVICES to ToolTexts(CliText.DEVICES_HELP, emptyMap()),
         ToolName.LAUNCH to ToolTexts(LaunchText.HELP, launchParameters()),
+        ToolName.ATTACH to ToolTexts(AttachText.HELP, attachParameters()),
         ToolName.KILL to ToolTexts(KillText.HELP, killParameters()),
         ToolName.DUMP to ToolTexts(CliText.DUMP_HELP, dumpParameters()),
         ToolName.TAP to ToolTexts(TapText.HELP, tapParameters()),
@@ -81,6 +84,13 @@ private fun launchParameters(): Map<String, String> =
         ParameterName.UNTIL to LaunchText.UNTIL_HELP,
         ParameterName.TIMEOUT_MS to LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, McpToolText.MILLISECONDS),
         ParameterName.KEEP_ON_FAILURE to LaunchText.KEEP_ON_FAILURE_HELP,
+    )
+
+private fun attachParameters(): Map<String, String> =
+    mapOf(
+        ParameterName.APP to AttachText.APP_HELP,
+        ParameterName.NAME to AttachText.NAME_HELP,
+        ParameterName.TIMEOUT_MS to AttachText.timeoutHelp(DEFAULT_ATTACH_TIMEOUT_MS, McpToolText.MILLISECONDS),
     )
 
 private fun killParameters(): Map<String, String> =

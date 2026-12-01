@@ -1,6 +1,8 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.attach.AttachTools
+import dev.cdb.cli.attach.Attacher
 import dev.cdb.cli.devices.DeviceLister
 import dev.cdb.cli.devices.ProbeResult
 import dev.cdb.cli.discovery.AppDirectory
@@ -8,6 +10,7 @@ import dev.cdb.cli.kill.AppKiller
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.launcherFor
+import dev.cdb.mcp.tools.cdb.AttachRequest
 import dev.cdb.mcp.tools.cdb.CdbTools
 import dev.cdb.mcp.tools.cdb.CheckTools
 import dev.cdb.mcp.tools.cdb.ClipboardTools
@@ -23,6 +26,7 @@ import dev.cdb.mcp.tools.cdb.ToolVocabulary
 import dev.cdb.mcp.tools.cdb.TypeRequest
 import dev.cdb.mcp.tools.cdb.WaitRequest
 import dev.cdb.protocol.discovery.PortFile
+import java.nio.file.Path
 
 internal data class CliToolsSetup(
     val directory: AppDirectory,
@@ -30,6 +34,8 @@ internal data class CliToolsSetup(
     val probe: (PortFile) -> ProbeResult,
     val killTools: KillTools,
     val launcher: LauncherSetup,
+    val attachTools: AttachTools,
+    val bundledAgent: Path?,
     val clock: () -> Long,
 )
 
@@ -44,11 +50,15 @@ internal class CliCdbTools(
     private val killer = AppKiller(setup.directory, setup.killTools)
     private val launchCall =
         LaunchCall(launcherFor(setup.launcher) {}, setup.launcher.environment, setup.directory.home)
+    private val attachCall =
+        AttachCall(Attacher(setup.directory, setup.attachTools) {}, setup.bundledAgent, setup.directory.home)
     private val waitCall = WaitCall(setup.runner, setup.clock)
 
     override fun devices(): ToolAnswer = devicesAnswer(lister.list(), setup.directory.home)
 
     override fun launch(request: LaunchRequest): ToolAnswer = launchCall.launch(request)
+
+    override fun attach(request: AttachRequest): ToolAnswer = attachCall.attach(request)
 
     override fun kill(request: KillRequest): ToolAnswer = killApps(request, killer)
 

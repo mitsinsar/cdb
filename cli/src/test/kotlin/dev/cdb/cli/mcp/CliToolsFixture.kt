@@ -2,6 +2,9 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.attach.FakeClock
+import dev.cdb.cli.attach.FakeJvmAttach
+import dev.cdb.cli.attach.attachToolsOf
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.devices.ProbeResult
 import dev.cdb.cli.ignoreWarning
@@ -28,6 +31,8 @@ internal fun cliToolsAnswering(
             probe = { portFile -> ProbeResult.Stale(portFile) },
             killTools = KillTools(stopper, { _ -> null }, { _ -> notAsked }),
             launcher = LauncherSetup(directory, { _, _ -> notAsked }, environment, ignoreWarning),
+            attachTools = attachToolsOf(FakeJvmAttach(), FakeClock()),
+            bundledAgent = null,
             clock = { 0L },
         ),
     )

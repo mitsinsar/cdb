@@ -37,6 +37,7 @@ class ToolSchemasGoldenTest {
             listOf(
                 "devices",
                 "launch",
+                "attach",
                 "kill",
                 "dump",
                 "tap",

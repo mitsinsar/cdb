@@ -102,6 +102,8 @@ class FakeCdbTools(
 
     override fun launch(request: LaunchRequest): ToolAnswer = record(request)
 
+    override fun attach(request: AttachRequest): ToolAnswer = record(request)
+
     override fun kill(request: KillRequest): ToolAnswer = record(request)
 
     override fun dump(request: DumpRequest): ToolAnswer = record(request)
