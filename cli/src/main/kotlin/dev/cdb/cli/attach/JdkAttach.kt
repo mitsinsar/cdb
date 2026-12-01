@@ -30,7 +30,16 @@ internal class JdkAttach : JvmAttach {
         try {
             return loadInto(machine, load)
         } finally {
+            detachQuietly(machine)
+        }
+    }
+
+    private fun detachQuietly(machine: VirtualMachine) {
+        // A failing detach must not replace the load's result or the real refusal.
+        try {
             machine.detach()
+        } catch (ignoredDetail: IOException) {
+            return
         }
     }
 
