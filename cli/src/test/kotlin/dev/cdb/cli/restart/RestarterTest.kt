@@ -2,11 +2,13 @@ package dev.cdb.cli.restart
 
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.KillText
 import dev.cdb.cli.kill.CheckedApp
 import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchResult
 import dev.cdb.cli.launch.LaunchSettings
 import dev.cdb.cli.launch.LaunchSpec
+import dev.cdb.cli.launch.LaunchText
 import dev.cdb.cli.launch.LaunchedApp
 import dev.cdb.cli.launch.RunningLaunch
 import dev.cdb.cli.launch.RunningProcess
@@ -20,6 +22,7 @@ import dev.cdb.cli.stop.StopPlan
 import dev.cdb.cli.stop.StopResult
 import dev.cdb.cli.stop.StoppedApp
 import dev.cdb.cli.stop.VerifiedApp
+import dev.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -44,6 +47,9 @@ class RestarterTest {
     private val launches = mutableListOf<Pair<LaunchSpec, LaunchSettings>>()
     private var stopResult: StopResult = StopResult.Graceful
     private var launchFailure: CommandFailure? = null
+    private var checkedAs: (PortFile) -> CheckedApp = { portFile ->
+        CheckedApp.Verified(VerifiedApp(portFile, ProcessHandle.current()))
+    }
 
     @Test
     fun `stops then starts the app again`() {
@@ -116,6 +122,58 @@ class RestarterTest {
         assertEquals(home, spec.options.cwd)
     }
 
+    @Test
+    fun `refuses an unreadable record before stopping`() {
+        val unreadable = record.copy(launch = record.launch.copy(until = "someday"))
+
+        val outcome = restarter().restart(RestartTarget.Running(oldApp, unreadable, listOf(oldApp)), settings)
+
+        val expected = CommandFailure(ExitCode.BAD_USAGE, LaunchText.unknownStoredValue("until", "someday"))
+        assertEquals(RestartOutcome.Failed(expected), outcome)
+        assertEquals(0, stopCalls.size)
+    }
+
+    @Test
+    fun `refuses a record it cannot build a launch from before stopping`() {
+        val withoutTarget = record.copy(launch = sampleArguments(jar = null))
+
+        val outcome = restarter().restart(RestartTarget.Running(oldApp, withoutTarget, listOf(oldApp)), settings)
+
+        assertEquals(ExitCode.BAD_USAGE, (outcome as RestartOutcome.Failed).failure.exitCode)
+        assertEquals(0, stopCalls.size)
+        assertEquals(0, launches.size)
+    }
+
+    @Test
+    fun `refuses an env value the launch did not have before stopping`() {
+        val outcome = restarter().restart(running(), settings.copy(env = mapOf("FOO" to "1")))
+
+        val message = RestartRefusalText.envUnexpected(listOf("FOO"), "SampleAppKt")
+        assertEquals(RestartOutcome.Failed(CommandFailure(ExitCode.BAD_USAGE, message)), outcome)
+        assertEquals(0, stopCalls.size)
+    }
+
+    @Test
+    fun `refuses an app it cannot verify without stopping anything`() {
+        checkedAs = { portFile -> CheckedApp.Unverifiable(portFile) }
+
+        val outcome = restarter().restart(running(), settings)
+
+        val expected = CommandFailure(ExitCode.CHECK_FAILED, KillText.unverifiable("SampleAppKt (pid 4812)", 4812L))
+        assertEquals(RestartOutcome.Failed(expected), outcome)
+        assertEquals(0, stopCalls.size)
+        assertEquals(0, launches.size)
+    }
+
+    @Test
+    fun `stops every app of the launch together`() {
+        val helper = samplePortFile(pid = 4813L, name = "Helper").copy(launchId = OLD_LAUNCH)
+
+        restarter().restart(RestartTarget.Running(oldApp, record, listOf(oldApp, helper)), settings)
+
+        assertEquals(listOf(listOf(oldApp, helper)), stopCalls.map { (apps, _) -> apps.map(VerifiedApp::portFile) })
+    }
+
     private fun running(): RestartTarget = RestartTarget.Running(oldApp, record, listOf(oldApp))
 
     private fun launchedApp(): LaunchedApp = LaunchedApp(newApp, NEW_LAUNCH, logFile = null)
@@ -123,7 +181,7 @@ class RestarterTest {
     private fun restarter(): Restarter =
         Restarter(
             RestartTools(
-                identityCheck = { portFile -> CheckedApp.Verified(VerifiedApp(portFile, ProcessHandle.current())) },
+                identityCheck = { portFile -> checkedAs(portFile) },
                 stop = ::stop,
                 launch = ::launch,
                 store = store,
