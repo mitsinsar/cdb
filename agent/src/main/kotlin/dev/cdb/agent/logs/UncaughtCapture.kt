@@ -1,0 +1,65 @@
+package dev.cdb.agent.logs
+
+import dev.cdb.protocol.response.LogLevel
+import dev.cdb.protocol.response.LogSource
+import java.io.PrintStream
+import java.time.Instant
+
+private const val THREAD_DEATH_CLASS = "java.lang.ThreadDeath"
+
+internal class UncaughtCapture(
+    private val previous: Thread.UncaughtExceptionHandler?,
+    private val sink: (CapturedLine) -> Unit,
+    private val printTo: () -> PrintStream,
+) : Thread.UncaughtExceptionHandler {
+    @Volatile
+    private var isRecording = true
+
+    fun stopRecording() {
+        isRecording = false
+    }
+
+    override fun uncaughtException(
+        thread: Thread,
+        error: Throwable,
+    ) {
+        if (isRecording) guardRecording { sink(uncaughtLine(thread, error)) }
+        UncaughtPrinting.during { passOn(thread, error) }
+    }
+
+    private fun passOn(
+        thread: Thread,
+        error: Throwable,
+    ) {
+        val handler = previous ?: return printAsTheJdkDoes(thread, error)
+        handler.uncaughtException(thread, error)
+    }
+
+    // The JDK's own default, from ThreadGroup.uncaughtException: calling the thread group from here would come
+    // back to this handler and loop.
+    private fun printAsTheJdkDoes(
+        thread: Thread,
+        error: Throwable,
+    ) {
+        if (error.javaClass.name == THREAD_DEATH_CLASS) return
+        val stream = printTo()
+        stream.print("${uncaughtHeader(thread)} ")
+        error.printStackTrace(stream)
+    }
+
+    private fun uncaughtLine(
+        thread: Thread,
+        error: Throwable,
+    ): CapturedLine =
+        CapturedLine(
+            time = Instant.now(),
+            source = LogSource.UNCAUGHT,
+            level = LogLevel.ERROR,
+            thread = thread.name,
+            logger = null,
+            message = "${uncaughtHeader(thread)} $error",
+            stackTrace = stackTraceText(error),
+        )
+
+    private fun uncaughtHeader(thread: Thread): String = "Exception in thread \"${thread.name}\""
+}
