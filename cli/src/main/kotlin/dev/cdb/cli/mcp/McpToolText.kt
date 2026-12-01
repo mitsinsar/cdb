@@ -26,6 +26,10 @@ internal object McpToolText {
 
     fun pointHelp(meaning: String): String = "$meaning, as an object with x and y."
 
+    fun sourceRestarted(after: Long): String =
+        "The log started again since sequence number $after (the app or its capture restarted), " +
+            "so every kept line is shown."
+
     fun noSuchFolder(
         parameter: String,
         path: Path,

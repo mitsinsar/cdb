@@ -13,7 +13,7 @@ internal const val AGENT_SOURCE = "agent"
 internal const val LAUNCH_LOG_SOURCE = "launchLog"
 
 internal data class LogsRead(
-    val sourceName: String,
+    val source: ReadSource,
     val lines: List<LogLine>,
     val notes: List<String>,
 )

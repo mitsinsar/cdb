@@ -16,6 +16,7 @@ import dev.cdb.cli.logcat.LogReader
 import dev.cdb.cli.logcat.LogSourceChoice
 import dev.cdb.cli.logcat.LogcatChoice
 import dev.cdb.cli.logcat.LogcatFlagValues
+import dev.cdb.cli.logcat.LogcatNoteText
 import dev.cdb.cli.logcat.LogcatSetup
 import dev.cdb.cli.logcat.LogcatText
 import dev.cdb.cli.logcat.SourceInputs
@@ -29,6 +30,12 @@ import dev.cdb.protocol.response.LogLevel
 import java.nio.file.Files
 
 internal const val MCP_LOGS_DEFAULT_LIMIT = 200
+
+internal data class ReadSource(
+    val name: String,
+    val reader: LogReader,
+    val newCaptureNote: String?,
+)
 
 private data class AskedLogs(
     val request: LogsRequest,
@@ -48,12 +55,17 @@ internal class LogsCall(
     private fun readLogs(asked: AskedLogs): ToolAnswer =
         when (val source = chooseSource(asked.request.app)) {
             is LogSourceChoice.Failed -> failedWith(source.failure)
-            is LogSourceChoice.LaunchLog -> answer(asked, LAUNCH_LOG_SOURCE, LaunchLogReader(source, setup.isAlive))
-            is LogSourceChoice.Agent -> answer(asked, AGENT_SOURCE, agentReaderOf(source))
+            is LogSourceChoice.LaunchLog -> answer(asked, launchSourceOf(source))
+            is LogSourceChoice.Agent -> answer(asked, agentSourceOf(source))
         }
 
-    private fun agentReaderOf(source: LogSourceChoice.Agent): LogReader =
-        AgentLogReader(source.app, AgentLogSender(setup.runner, source.app)::send, setup.awaitExit)
+    private fun launchSourceOf(source: LogSourceChoice.LaunchLog): ReadSource =
+        ReadSource(LAUNCH_LOG_SOURCE, LaunchLogReader(source, setup.isAlive), newCaptureNote = null)
+
+    private fun agentSourceOf(source: LogSourceChoice.Agent): ReadSource {
+        val reader = AgentLogReader(source.app, AgentLogSender(setup.runner, source.app)::send, setup.awaitExit)
+        return ReadSource(AGENT_SOURCE, reader, LogcatNoteText.captureStarted(source.app.name))
+    }
 
     private fun chooseSource(app: String?): LogSourceChoice {
         val running =
@@ -66,13 +78,12 @@ internal class LogsCall(
 
     private fun answer(
         asked: AskedLogs,
-        sourceName: String,
-        reader: LogReader,
+        source: ReadSource,
     ): ToolAnswer {
         val read =
-            when (val result = reader.readNew()) {
-                is LogRead.Lines -> LogsRead(sourceName, result.lines, result.notes)
-                is LogRead.Ended -> LogsRead(sourceName, result.lines, result.notes)
+            when (val result = source.reader.readNew()) {
+                is LogRead.Lines -> LogsRead(source, result.lines, result.notes)
+                is LogRead.Ended -> LogsRead(source, result.lines, result.notes)
                 is LogRead.Failed -> return failedWith(result.failure)
             }
         return filtered(asked, read)
@@ -101,9 +112,22 @@ private fun reportOf(
 ): LogsReport {
     val after = request.after ?: 0L
     val limit = request.limit ?: MCP_LOGS_DEFAULT_LIMIT
+    val newestSeq = read.lines.maxOfOrNull { line -> line.seq } ?: 0L
+    if (isRestarted(after, newestSeq, read)) {
+        val restartNote = McpToolText.sourceRestarted(after)
+        return LogsReport(read.source.name, read.notes + restartNote, lastLines(passed, limit), newestSeq)
+    }
     val shown = lastLines(passed.filter { line -> line.seq > after }, limit)
-    val lastSeq = maxOf(after, read.lines.maxOfOrNull { line -> line.seq } ?: 0L)
-    return LogsReport(read.sourceName, read.notes, shown, lastSeq)
+    return LogsReport(read.source.name, read.notes, shown, maxOf(after, newestSeq))
+}
+
+private fun isRestarted(
+    after: Long,
+    newestSeq: Long,
+    read: LogsRead,
+): Boolean {
+    if (after == 0L) return false
+    return newestSeq < after || read.source.newCaptureNote in read.notes
 }
 
 private fun flagValuesOf(request: LogsRequest): LogcatFlagValues =
