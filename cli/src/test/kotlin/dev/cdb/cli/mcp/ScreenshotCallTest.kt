@@ -1,6 +1,8 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MarkText
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.screenshot.markedScreenshotOf
 import dev.cdb.cli.screenshot.sampleElement
@@ -19,11 +21,13 @@ import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -66,13 +70,56 @@ class ScreenshotCallTest {
         assertEquals(Command.Tap(TapTarget.ByMark(1, element), window = null), sent.last())
     }
 
-    private fun tools(): CliCdbTools {
+    @Test
+    fun `adds the notes to the text`() {
+        val partial = markedScreenshotOf(sampleWindow(emptyList())).copy(isTreeComplete = false)
+
+        val answer = tools(partial).screenshot(ScreenshotRequest(marks = true)) as ToolAnswer.Succeeded
+
+        val notes =
+            "No element in window 0 of Notes can be numbered; the picture has no boxes.\n" +
+                MarkText.PARTIAL_TREE
+        assertTrue(answer.text.endsWith(notes), answer.text)
+    }
+
+    @Test
+    fun `adds the screen capture warning to the text`() {
+        val captured = screenshot.copy(method = CaptureMethod.SCREEN_CAPTURE)
+
+        val answer = tools(captured).screenshot(ScreenshotRequest(marks = true)) as ToolAnswer.Succeeded
+
+        assertTrue(answer.text.endsWith(ScreenshotText.SCREEN_CAPTURED), answer.text)
+    }
+
+    @Test
+    fun `fails when the answer has no tree`() {
+        val answer = tools(screenshot.copy(tree = null)).screenshot(ScreenshotRequest(marks = true))
+
+        val expected =
+            "Notes (pid 101) sent a screenshot without its window's tree. " +
+                "Check that cdb and the agent are the same version."
+        assertEquals(ToolAnswer.Failed(expected), answer)
+    }
+
+    @Test
+    fun `names the marks parameter when the agent is too old`() {
+        val answer = tools(features = emptyList()).screenshot(ScreenshotRequest(marks = true))
+
+        val message = (answer as ToolAnswer.Failed).message
+        assertTrue(message.contains("\"marks\""), message)
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    private fun tools(
+        answer: CommandResult.ScreenshotResult = screenshot,
+        features: List<String> = MARK_FEATURES,
+    ): CliCdbTools {
         writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
-        val info = CommandResult.InfoResult("0.7.0", windowCount = 1, SLICE_ONE_COMMANDS, features = MARK_FEATURES)
+        val info = CommandResult.InfoResult("0.7.0", windowCount = 1, SLICE_ONE_COMMANDS, features = features)
         return cliToolsAnswering(home) { command ->
             if (command == Command.Info) return@cliToolsAnswering answered(info)
             sent.add(command)
-            if (command is Command.Screenshot) answered(screenshot) else answered(CommandResult.Tapped(null))
+            if (command is Command.Screenshot) answered(answer) else answered(CommandResult.Tapped(null))
         }
     }
 
