@@ -11,11 +11,13 @@ import dev.cdb.cli.quit.QuitText
 import dev.cdb.cli.restart.RestartText
 import dev.cdb.mcp.tools.cdb.ParameterName
 import dev.cdb.mcp.tools.cdb.ToolTexts
+import dev.cdb.protocol.request.LOGS_MAX_LIMIT
 
 internal const val LOGS_HELP =
     "Read the app's output, logging records and uncaught exceptions: the last lines it kept, never following. " +
-        "Answer with after set to the lastSeq of the previous answer to read only what is new."
-private const val LIMIT_HELP = "Most lines to return, the last ones: 1 to 1000. Default: $MCP_LOGS_DEFAULT_LIMIT."
+        "Call again with after set to the lastSeq of the previous answer to read only what is new."
+private const val LIMIT_HELP =
+    "Most lines to return, the last ones: 1 to $LOGS_MAX_LIMIT. Default: $MCP_LOGS_DEFAULT_LIMIT."
 private const val RESTART_ENV_HELP =
     "The value of a variable the app was launched with: one per key and value."
 private const val AFTER_HELP = "Only lines after this sequence number, as given by lastSeq of an earlier answer."
