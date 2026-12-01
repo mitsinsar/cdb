@@ -15,6 +15,7 @@ import dev.cdb.cli.launchrecord.sampleRecord
 import dev.cdb.cli.restart.PreviousStop
 import dev.cdb.cli.restart.RestartOutcome
 import dev.cdb.cli.restart.RestartPrinter
+import dev.cdb.cli.restart.RestartRefusalText
 import dev.cdb.cli.restart.RestartTools
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.stop.StopPlan
@@ -25,7 +26,6 @@ import dev.cdb.cli.writePortFile
 import dev.cdb.mcp.tools.cdb.RestartRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -61,11 +61,11 @@ class RestartCallTest {
 
     @Test
     fun `fails for an attached app`() {
-        writePortFile(home, samplePortFile(pid = 4812L, name = "SampleAppKt"))
+        writePortFile(home, samplePortFile(pid = 4812L, name = "SampleAppKt").copy(isAttached = true))
 
         val answer = cliToolsAnswering(home) { ClientResult.Refused("not asked") }.restart(RestartRequest())
 
-        assertTrue(answer is ToolAnswer.Failed, answer.toString())
+        assertEquals(ToolAnswer.Failed(RestartRefusalText.attached("SampleAppKt (pid 4812)")), answer)
     }
 
     private fun fakeTools(

@@ -12,7 +12,6 @@ private const val WARNING_EVERY_TICKS = 5
 private const val THROW_AT_TICK = 10
 private const val LOGGER_NAME = "cdb.sample"
 
-// Touches no Compose or AWT class, so it can start before the UI like the other sample switches.
 fun startChatterIfAsked() {
     if (!System.getProperty(CHATTER_PROPERTY).toBoolean()) return
     Thread(::chatter, "cdb-sample-chatter").apply { isDaemon = true }.start()

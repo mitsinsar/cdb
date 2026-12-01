@@ -36,6 +36,7 @@ import java.awt.EventQueue
 
 private const val WINDOW_TITLE = "cdb sample"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
+private const val IGNORE_CLOSE_PROPERTY = "cdb.sample.ignoreClose"
 private const val PREFILLED_PASSWORD = "hunter2"
 private const val READY_LINE = "cdb-sample: ready"
 private val windowSize = DpSize(900.dp, 400.dp)
@@ -52,11 +53,12 @@ private val searchedLabelWidth = 100.dp
 
 fun runSampleUi() {
     val isHidden = System.getProperty(HIDDEN_PROPERTY).toBoolean()
+    val ignoresClose = System.getProperty(IGNORE_CLOSE_PROPERTY).toBoolean()
     application {
         var isDialogOpen by remember { mutableStateOf(false) }
         SampleWindow(
             spec = SampleWindowSpec(WINDOW_TITLE, windowSize, isResizable = false, isVisible = !isHidden),
-            onCloseRequest = ::exitApplication,
+            onCloseRequest = { if (!ignoresClose) exitApplication() },
         ) {
             SampleContent(onOpenDialog = { isDialogOpen = true })
             // Compose shows the window from a task it posts to the event queue after composition.

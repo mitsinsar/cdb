@@ -10,11 +10,14 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.TimeUnit
 
 private const val CHECK_FAILED_EXIT_CODE = 1
 private const val SLOW_EXIT_PROPERTY = "cdb.sample.slowExitMs"
 private const val SLOW_EXIT_MS = "5000"
 private const val SHORT_TIMEOUT = "500ms"
+private const val IGNORE_CLOSE_PROPERTY = "cdb.sample.ignoreClose"
+private const val EXIT_TIMEOUT_MS = 10_000L
 
 class CliQuitTest {
     @ParameterizedTest
@@ -49,7 +52,33 @@ class CliQuitTest {
             assertEquals(CHECK_FAILED_EXIT_CODE, result.statusCode, "Stderr: ${result.stderr}")
             assertTrue(result.stderr.contains("cdb kill"), "Stderr: ${result.stderr}")
             assertTrue(isProcessAlive(app.portFile.pid))
-            runCli(cdbHome, listOf("kill", "--force"))
+            forceStop(app.portFile.pid)
+            assertFalse(isProcessAlive(app.portFile.pid))
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `leaves an app that ignores the close request running`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val ignoringClose = SampleAppOptions(systemProperties = mapOf(IGNORE_CLOSE_PROPERTY to "true"))
+        SampleAppProcess.start(sample, cdbHome, ignoringClose).use { app ->
+            app.awaitReady()
+
+            val result = runCli(cdbHome, listOf("quit", "--timeout", SHORT_TIMEOUT))
+
+            assertEquals(CHECK_FAILED_EXIT_CODE, result.statusCode, "Stderr: ${result.stderr}")
+            assertTrue(result.stderr.contains("cdb kill"), "Stderr: ${result.stderr}")
+            assertTrue(isProcessAlive(app.portFile.pid))
+        }
+    }
+
+    private fun forceStop(pid: Long) {
+        ProcessHandle.of(pid).ifPresent { process ->
+            process.destroyForcibly()
+            process.onExit().get(EXIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         }
     }
 }

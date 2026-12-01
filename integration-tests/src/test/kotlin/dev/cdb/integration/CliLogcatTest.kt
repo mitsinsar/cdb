@@ -51,7 +51,9 @@ class CliLogcatTest {
     ) {
         withLaunchCleanup(cdbHome) {
             val launched = launchSample(cdbHome, sample)
-            awaitCondition(STARTUP_TIMEOUT_MS) { runCli(cdbHome, listOf("logcat")).stdout.contains(READY_LINE) }
+            val isReady =
+                awaitCondition(STARTUP_TIMEOUT_MS) { runCli(cdbHome, listOf("logcat")).stdout.contains(READY_LINE) }
+            assertTrue(isReady, "The launch log never showed $READY_LINE")
             runCli(cdbHome, listOf("kill", "--force"))
 
             val result = runCli(cdbHome, listOf("logcat", "-a", launched.name))
