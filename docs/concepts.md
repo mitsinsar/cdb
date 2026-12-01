@@ -115,10 +115,12 @@ Every command that acts on an element finds it with the same selector:
 | `--role <role>` | Alone: elements with that role. With a text or tag: narrows that match | `cdb find --role "check box"` |
 | `--at x,y` | A point in window coordinates (pointer commands only) | `cdb tap --at 50,20` |
 | `--index n` | The n-th match when several match, counting from 0 | `cdb tap "Row" --contains --index 2` |
+| `--mark n` | The element numbered n in the last numbered screenshot, while it is still there (input commands only; see [the validity rule](commands/reading.md#numbered-screenshots)) | `cdb tap --mark 12` |
 
 - A role is compared without regard to case with the role `dump` prints.
 - A regular expression finds a match anywhere in the name, as `grep` does. Anchor it with `^` and `$` to match the whole name. A pattern is at most 1,000 characters, and one lookup may read at most 10,000,000 characters while matching; a pattern that needs more is refused as too expensive, so a bad pattern cannot freeze the app.
-- Some commands have a second selector with its own flag names: `type --into`, `key --on`, `paste --into`, `scroll --in` and `--until`, and `drag --to`. They work the same way. The command pages list them.
+- Some commands have a second selector with its own flag names: `type --into`, `key --on`, `paste --into`, `scroll --in` and `--until`, and `drag --to`. They work the same way. The command pages list them. The mark flag of each is `--into-mark`, `--on-mark`, `--in-mark` and `--to-mark`.
+- A mark replaces the whole selector: it does not go with a text, `--tag`, `--role`, `--at`, `--contains`, `--regex` or `--index`. Numbers count from 1, unlike `--index`.
 
 ### When nothing matches, or too much does
 

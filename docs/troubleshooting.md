@@ -153,6 +153,24 @@ Exit 2. Name the field: `cdb type "text" --into "Search"`. If the element is fou
 - **Blank image error** (`screenshot blank; on macOS grant Screen Recording to the app's process`): the in-process capture failed and the screen capture came back blank. On macOS, give the app's process Screen Recording permission in System Settings, and make sure the window is visible.
 - **"this is a capture of the screen" warning:** the in-process capture failed and cdb captured the screen instead. The image shows whatever covers the window.
 - **A popup is missing from the image:** only the window's first Compose layer is captured.
+- **No font to draw the numbers** (`screenshot --marks`, exit 2):
+
+  ```
+  Could not draw the numbers, because Java found no font on this machine (<reason>). Install fontconfig and a font, for example fonts-dejavu.
+  ```
+
+  The CLI draws the numbers itself, headless, and needs one font. A minimal Linux (a container, a CI image) often has none: install `fontconfig` and a font package such as `fonts-dejavu`. Not seen on macOS.
+- **A comparison fails on another machine:** baselines are per display scale (the message says so when the sizes differ), and another GPU or font rendering can move edges by a shade. Raise `--threshold` a little, allow a `--tolerance` such as `0.1%`, or mask what changes with `--mask` or `--mask-tag` (a clock, a blinking caret in a focused field).
+
+## A numbered element is refused
+
+```
+Element 2 (label "Count: 0") is no longer where the numbered screenshot showed it in SampleAppKt (pid 19487): the screen changed. Now there: "Count: 1", "groupbox", "unknown". Take a new numbered screenshot: cdb screenshot --marks
+```
+
+Exit 1.
+
+A number belongs to the last numbered screenshot of that app, and it is accepted only while its element is still there: same role, name, test tag and window, within one logical pixel of the same place ([the validity rule](commands/reading.md#numbered-screenshots)). The screen changed since the picture: take a new one with `cdb screenshot --marks` and use its numbers. cdb never acts on another element in its place.
 
 ## `cdb quit` does not quit
 

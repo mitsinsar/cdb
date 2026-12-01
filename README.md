@@ -48,13 +48,13 @@ Other ways to load the agent: the Gradle plugin `dev.cdb` for `./gradlew run`, `
 | Area | Commands |
 | --- | --- |
 | Apps | `devices`, `launch`, `attach`, `quit`, `kill`, `restart` |
-| Reading | `dump` (full or compact tree, filtered), `find`, `screenshot` |
+| Reading | `dump` (full or compact tree, filtered), `find`, `screenshot` (also with numbered elements, or compared with a baseline for CI), `record` (GIF or PNG frames) |
 | Input | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll` (also until an element shows), `drag`, `type`, `key`, `paste`, `clipboard` |
 | Checking | `wait` (appears, gone, changes, a value or state, idle), `assert` |
 | Logs | `logcat`: output, `java.util.logging` and uncaught exceptions, filtered and followed |
-| AI agents | `cdb mcp`: 24 tools matching the commands |
+| AI agents | `cdb mcp`: 24 tools matching the commands; numbered screenshots let a model say "tap 12" |
 
-Every command has `--help` with an example, `--json` for scripts, and the same [exit codes](docs/concepts.md#exit-codes). Elements are found by text, test tag, role or regex, and a miss names the closest matches.
+Every command has `--help` with an example, `--json` for scripts, and the same [exit codes](docs/concepts.md#exit-codes). Elements are found by text, test tag, role or regex, or by their number in a numbered screenshot, and a miss names the closest matches.
 
 The agent is a careful guest: it listens only on `127.0.0.1` with a per-app token, does nothing until asked, never blocks the UI thread, and brings no dependency that could clash with your app's.
 

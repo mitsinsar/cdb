@@ -44,7 +44,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
   Invalid arguments (a wrong type, two parameters that exclude each other, an unknown tool) are JSON-RPC errors, code `-32602`, naming the parameters:
 
   ```json
-  {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"Give exactly one of \"text\", \"tag\" or \"at\"."}}
+  {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"Give exactly one of \"text\", \"tag\", \"at\" or \"mark\"."}}
   ```
 
 ## Tools
@@ -64,6 +64,7 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | `role` | string | Role as `dump` prints it. With a text or tag it narrows that match |
 | `index` | integer ≥ 0 | Which match when several match |
 | `at` | `{x, y}` | Window coordinates (pointer tools only) |
+| `mark` | integer ≥ 1 | Number of the element in the last `screenshot` with `marks` (pointer tools only). Not with any other of these |
 
 ### Apps and lifecycle
 
@@ -83,11 +84,11 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | Tool | Parameters | Like |
 | --- | --- | --- |
 | `dump` | `app`, `window`, `filter`, `maxDepth` (≥ 1) | [`cdb dump --compact`](commands/reading.md#cdb-dump) |
-| `find` | selector (no `at`), `valuesOnly` | [`cdb find`](commands/reading.md#cdb-find) |
-| `screenshot` | `app`, `window` | [`cdb screenshot`](commands/reading.md#cdb-screenshot) |
+| `find` | selector (no `at` or `mark`), `valuesOnly` | [`cdb find`](commands/reading.md#cdb-find) |
+| `screenshot` | `app`, `window`, `marks` | [`cdb screenshot`](commands/reading.md#cdb-screenshot) |
 
 - `dump` answers the compact text tree, which fits a model's context, and the full tree (after `filter`) as `structuredContent`. `maxDepth` shortens only the text.
-- `screenshot` answers an `image` item (`image/png`, base64) and a text line such as `Captured 1800x800 pixels at scale 2.` It writes no file.
+- `screenshot` answers an `image` item (`image/png`, base64) and a text line such as `Captured 1800x800 pixels at scale 2.` It writes no file. With `marks: true` the image is the numbered picture and the text lists the numbers; see [Numbered screenshots](#numbered-screenshots).
 
 ### Input
 
@@ -95,11 +96,11 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | --- | --- | --- |
 | `tap`, `double-tap`, `right-click`, `hover` | selector | [`cdb tap`](commands/input.md#cdb-tap) and [friends](commands/input.md#cdb-double-tap-cdb-right-click-cdb-hover) |
 | `long-press` | selector, `holdMs` (600 to 30000) | [`cdb long-press`](commands/input.md#cdb-long-press) |
-| `scroll` | `app`, `window`, `direction` (`up`, `down`, `left`, `right`), `in`, `inContains`, `inRegex`, `inTag`, `inRole`, `inIndex`, `steps` (1 to 100), `until`, `untilTag`, `contains`, `regex`, `role`, `maxSteps` (1 to 500), `timeoutMs` | [`cdb scroll`](commands/input.md#cdb-scroll) |
-| `drag` | selector for the start; `to`, `toContains`, `toRegex`, `toTag`, `toRole`, `toIndex`, `toAt` for the end; `steps` (1 to 200), `durationMs` (0 to 30000) | [`cdb drag`](commands/input.md#cdb-drag) |
-| `type` | `app`, `window`, `text` (required), `into`, `intoTag`, `contains`, `regex`, `role`, `index`, `clear` | [`cdb type`](commands/input.md#cdb-type) |
-| `key` | `app`, `window`, `keys` (required, array of key specs such as `"cmd+a"`), `on`, `onTag`, `contains`, `regex`, `role`, `index` | [`cdb key`](commands/input.md#cdb-key) |
-| `paste` | `app`, `window`, `text` (required), `into`, `intoTag`, `contains`, `regex`, `role`, `index`, `noRestore` | [`cdb paste`](commands/input.md#cdb-paste) |
+| `scroll` | `app`, `window`, `direction` (`up`, `down`, `left`, `right`), `in`, `inContains`, `inRegex`, `inTag`, `inRole`, `inIndex`, `inMark`, `steps` (1 to 100), `until`, `untilTag`, `contains`, `regex`, `role`, `maxSteps` (1 to 500), `timeoutMs` | [`cdb scroll`](commands/input.md#cdb-scroll) |
+| `drag` | selector for the start; `to`, `toContains`, `toRegex`, `toTag`, `toRole`, `toIndex`, `toAt`, `toMark` for the end; `steps` (1 to 200), `durationMs` (0 to 30000) | [`cdb drag`](commands/input.md#cdb-drag) |
+| `type` | `app`, `window`, `text` (required), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `clear` | [`cdb type`](commands/input.md#cdb-type) |
+| `key` | `app`, `window`, `keys` (required, array of key specs such as `"cmd+a"`), `on`, `onTag`, `onMark`, `contains`, `regex`, `role`, `index` | [`cdb key`](commands/input.md#cdb-key) |
+| `paste` | `app`, `window`, `text` (required), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `noRestore` | [`cdb paste`](commands/input.md#cdb-paste) |
 | `clipboard-get` | `app` | [`cdb clipboard get`](commands/input.md#cdb-clipboard) |
 | `clipboard-set` | `app`, `text` (required) | [`cdb clipboard set`](commands/input.md#cdb-clipboard) |
 
@@ -107,8 +108,8 @@ The tools marked *selector* below take these, as the CLI's selector does:
 
 | Tool | Parameters | Like |
 | --- | --- | --- |
-| `wait` | selector (no `at`); one of `gone`, `changes`, `idle`, `value`, `valueContains`, `valueRegex`, `enabled`, `disabled`, `focused`, `checked`, `unchecked`, `selected`; `timeoutMs`, `pollMs` (≥ 1), `quietForMs` | [`cdb wait`](commands/checking.md#cdb-wait) |
-| `assert` | selector (no `at`); one of `gone`, `value`, `valueContains`, `valueRegex`, `enabled`, `disabled`, `focused`, `checked`, `unchecked`, `selected` | [`cdb assert`](commands/checking.md#cdb-assert) |
+| `wait` | selector (no `at` or `mark`); one of `gone`, `changes`, `idle`, `value`, `valueContains`, `valueRegex`, `enabled`, `disabled`, `focused`, `checked`, `unchecked`, `selected`; `timeoutMs`, `pollMs` (≥ 1), `quietForMs` | [`cdb wait`](commands/checking.md#cdb-wait) |
+| `assert` | selector (no `at` or `mark`); one of `gone`, `value`, `valueContains`, `valueRegex`, `enabled`, `disabled`, `focused`, `checked`, `unchecked`, `selected` | [`cdb assert`](commands/checking.md#cdb-assert) |
 
 A failed `assert`, a `wait` that times out, and a `find` with no match are tool results with `isError: true`.
 
@@ -117,6 +118,42 @@ A failed `assert`, a `wait` that times out, and a `find` with no match are tool 
 | Tool | Parameters | Like |
 | --- | --- | --- |
 | `logs` | `app`, `level` (`trace` to `error`), `grep`, `regex`, `uncaught`, `limit` (1 to 1000, default 200), `after` (≥ 0) | [`cdb logcat`](commands/logs.md#cdb-logcat) without `--follow` |
+
+## Numbered screenshots
+
+A model that sees a picture can name what it sees by number instead of guessing a text or coordinates. Call `screenshot` with `marks: true`:
+
+```json
+{"name":"screenshot","arguments":{"marks":true}}
+```
+
+The answer has the numbered picture as an `image` item, the CLI's list as text, and the CLI's `--json` (without `path`) as `structuredContent`:
+
+```
+Captured 1800x800 pixels at scale 2. Numbered 47 elements; pass a number as mark to tap, type and the other input tools.
+ 1  push button "Increment" [tag=increment] 0,6 112x36 enabled focused showing
+ 2  label "Count: 8" 0,48 57x17 enabled showing
+ 3  text "Search" value="hello" 0,65 280x56 enabled showing
+ …
+```
+
+The notes the CLI prints on stderr (nothing to number, more than 150, a partial tree) are added to the text.
+
+Then pass a number to an input tool: `mark` for `tap`, `double-tap`, `right-click`, `hover`, `long-press` and the start of `drag`; `toMark` for the end of `drag`; `inMark` for `scroll`; `intoMark` for `type` and `paste`; `onMark` for `key`. A mark replaces the rest of that selector.
+
+```json
+{"name":"tap","arguments":{"mark":1}}
+```
+
+The numbers follow the [validity rule](commands/reading.md#numbered-screenshots), with one difference: each `cdb mcp` session keeps its own numbers in memory, from its own last `screenshot` with `marks`. A `cdb screenshot --marks` in a terminal does not renumber the model's picture, and the model's numbers cannot be used from a terminal.
+
+A changed element, or a number from no screenshot, is a tool result with `isError: true`, and the hint names the tool:
+
+```
+Element 2 (label "Count: 8") is no longer where the numbered screenshot showed it in SampleAppKt (pid 19487): the screen changed. Now there: "Count: 9", "groupbox", "unknown". Take a new numbered screenshot: call screenshot with marks: true
+```
+
+A mark with another parameter of the same selector is an invalid-arguments error: `Give exactly one of "text", "tag", "at" or "mark".`
 
 ## Polling logs
 

@@ -6,7 +6,8 @@ See what is in the app's windows: the whole tree, the elements that match a sele
 
 - [`cdb dump`](#cdb-dump): print the UI tree
 - [`cdb find`](#cdb-find): list the elements that match a selector
-- [`cdb screenshot`](#cdb-screenshot): save a window as a PNG
+- [`cdb screenshot`](#cdb-screenshot): save a window as a PNG, with [numbered elements](#numbered-screenshots), or [compared with a baseline](#comparing-with-a-baseline)
+- [`cdb record`](#cdb-record): record a window as an animated GIF or PNG frames
 
 The line format, roles, states and coordinates are explained in [Concepts: Elements and the tree](../concepts.md#elements-and-the-tree).
 
@@ -160,12 +161,30 @@ Save a screenshot of the app's window as a PNG.
 
 ```
 cdb screenshot [-o <file>] [-w <window>] [-a <app>] [--json]
+               [--marks]
+               [--compare <baseline> [--diff <file>] [--threshold <0-255>] [--tolerance <percent>]
+                [--mask <x,y,width,height>]... [--mask-tag <tag>]...]
+```
+
+```bash
+cdb screenshot -o shot.png
+cdb screenshot --marks -o shot.png
+cdb screenshot --compare baseline.png --mask-tag clock
 ```
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
 | `-o`, `--output <path>` | File to write the PNG to. An existing file is overwritten | `cdb-screenshot.png` |
 | `-w`, `--window <title or index>` | Window to capture | the first showing window |
+| `--marks` | Draw a numbered box around each element, print the list, and remember the numbers for `--mark` | off |
+| `--compare <file>` | Compare with this PNG; exit 1 when they differ | off |
+| `--diff <file>` | Where to write the difference image when they differ | `<output name>-diff.png` next to the output |
+| `--threshold <n>` | A pixel differs when a colour channel differs by more than this, 0 to 255 | `8` |
+| `--tolerance <p>` | Share of compared pixels that may differ, as a percentage such as `0.5%` | `0%` |
+| `--mask <x,y,width,height>` | Leave this rectangle out, in window coordinates. Repeatable | none |
+| `--mask-tag <tag>` | Leave out every element with this test tag. Repeatable | none |
+
+`--marks` and `--compare` do not go together. With `--marks` the file written is the numbered picture; with `--compare` it is the plain screenshot.
 
 The image covers the whole window at physical pixels. On a Retina display a 900x400 window gives an 1800x800 image at scale 2. Divide a pixel position by the scale to get the coordinates `tap --at` takes.
 
@@ -198,6 +217,124 @@ When the screen capture is used, cdb warns on stderr: `Warning: the window could
 
 Only the first Compose layer of a window is captured. A popup drawn in its own layer is missing from the image.
 
+### Numbered screenshots
+
+`--marks` draws a numbered, coloured box around each element worth acting on in the window, saves that picture, prints the list that maps each number to its element, and remembers the numbers for the app. Then `--mark <n>` on any input command acts on that element: `cdb tap --mark 12`.
+
+```
+$ cdb screenshot --marks -o shot.png
+/Users/me/shot.png
+ 1  push button "Increment" [tag=increment] 0,6 112x36 enabled showing
+ 2  label "Count: 0" 0,48 57x17 enabled showing
+ 3  text "Search" 0,65 280x56 enabled showing
+ 4  push button "Settings" 12,133 24x24 enabled showing
+ 5  unknown [tag=logo] 0,169 24x24 enabled showing
+ 6  password text "Password" value="***" 0,233 280x56 enabled showing
+ …
+44  check box "Remember me" value="0" [tag=remember] 500,220 120x24 enabled showing
+45  push button "Locked" 500,250 89x36 showing
+46  label "Picked" [tag=picked] 500,292 45x17 enabled selected showing
+47  push button "Copy link" 500,315 106x36 enabled showing
+
+$ cdb tap --mark 1
+Tapped push button "Increment" at 56,24
+
+$ cdb type hello --into-mark 3
+Typed 5 characters into text "Search"
+```
+
+Each line is the number, right-aligned, two spaces, then the element as `dump` prints it. The picture is the screenshot with a box along each element's visible part, in one of eight dark colours by number, and the number on a filled label near the box's top-left corner.
+
+`--json` adds the window and the list, each mark with the fields `find --json` writes plus `number`:
+
+```json
+{"path":"/Users/me/shot.png","width":1800,"height":800,"scale":2,"method":"skiko_snapshot","window":0,"marks":[{"number":1,"role":"push button","name":"Increment","states":["enabled","showing"],"bounds":{"x":0,"y":6,"width":112,"height":36},"testTag":"increment","windowIndex":0,"children":[]},…]}
+```
+
+Which elements get a number: those that are showing, inside the window and their scroll panes (rows scrolled out of a list get none), at least 4 logical pixels wide and high, and that have a name or a test tag or an actionable role (`push button`, `check box`, `text`, `slider`, `menu item`, `scroll pane` and the like). A wrapper with the same bounds as its numbered parent, and a button's own text, get no extra number. Numbers count from 1 in tree order, at most 150; past that a note says how many have none. Passwords show as `***`, as in `dump`.
+
+Notes go to stderr: no element to number (exit 0, the picture has no boxes), the cap of 150, and a tree too large to read in time.
+
+**The validity rule.** A number is safe to use only while it names the same thing:
+
+- A number belongs to the last numbered screenshot of that app: the last `cdb screenshot --marks` from any terminal (MCP sessions keep their own, see [MCP](../mcp.md#numbered-screenshots)). A new numbered screenshot replaces all numbers.
+- It is accepted only while its element is still there: the same role, name, test tag and window, within one logical pixel of the same place. Otherwise the command is refused with exit 1, naming what is there now. It never acts on another element.
+- It dies with the app process: a restarted app has no numbers until a new numbered screenshot.
+
+The numbers are kept in `~/.cdb/marks/<pid>.json`, readable only by you.
+
+Failures of `--mark` (on any input command):
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| No numbers for this app | `There are no numbered elements for SampleAppKt (pid 19487) yet. Take a numbered screenshot first: cdb screenshot --marks` | 2 |
+| Number not in the set | `There is no element 999 in the last numbered screenshot of SampleAppKt (pid 19487); it has 1 to 47.` | 2 |
+| Mark file unreadable | `Could not read the numbered elements of SampleAppKt (pid 19487) from <file>: <reason>. Take a new numbered screenshot.` | 2 |
+| Element changed or moved | `Element 2 (label "Count: 0") is no longer where the numbered screenshot showed it in SampleAppKt (pid 19487): the screen changed. Now there: "Count: 1", "groupbox", "unknown". Take a new numbered screenshot: cdb screenshot --marks` | 1 |
+| Nothing there now | the same, with `Nothing is there now.` | 1 |
+| With another selector flag | `Give exactly one of a text, --tag, --at or --mark.` | 2 |
+| With `--index` | `--index picks one of several matches, and --mark already names one element; leave out --index.` | 2 |
+
+"Now there" lists what is at the element's centre now, innermost first.
+
+### Comparing with a baseline
+
+`--compare <baseline>` takes the screenshot, writes it to `-o` as usual, and compares it pixel by pixel with a PNG saved earlier. It exits 1 when they differ, for CI.
+
+- A pixel differs when its alpha, red, green or blue differs by more than `--threshold` (8 by default, of 255).
+- They match when the share of differing pixels is at most `--tolerance` (`0%` by default: no pixel may differ).
+- `--mask x,y,width,height` leaves out a rectangle in window coordinates; `--mask-tag <tag>` leaves out every element with that test tag in this screenshot's tree. Both repeat. A tag that matches nothing is exit 2.
+- Images of different pixel sizes are not compared (exit 1): a baseline belongs to one window size and one display scale.
+- When they differ, cdb writes a difference image (`<output name>-diff.png` by default, or `--diff`): unchanged pixels faded towards white, differing pixels red, masked pixels grey.
+
+```bash
+cdb screenshot -o baseline.png                  # once, on a known-good build
+cdb screenshot --compare baseline.png           # in CI
+```
+
+```
+$ cdb screenshot --compare baseline.png
+/Users/me/cdb-screenshot.png matches /Users/me/baseline.png: 0 of 1440000 pixels differ.
+
+$ cdb tap Increment
+Tapped push button "Increment" at 56,24
+
+$ cdb wait --idle
+Idle after 0.4s
+
+$ cdb screenshot --compare baseline.png
+/Users/me/cdb-screenshot.png differs from /Users/me/baseline.png: 226 of 1440000 pixels differ (0.016%), more than the tolerance of 0%. Difference: /Users/me/cdb-screenshot-diff.png
+
+$ cdb screenshot --compare baseline.png --mask 0,46,61,21
+/Users/me/cdb-screenshot.png matches /Users/me/baseline.png: 0 of 1434876 pixels differ.
+```
+
+A match prints on stdout; a difference prints on stderr and exits 1. The counts are of compared pixels, so masked pixels are left out of both numbers.
+
+`--json` (on stdout, also when they differ) adds a `compare` object:
+
+```json
+{"path":"/Users/me/cdb-screenshot.png","width":1800,"height":800,"scale":2,"method":"skiko_snapshot","compare":{"baseline":"/Users/me/baseline.png","matches":false,"baselineWidth":1800,"baselineHeight":800,"comparedPixels":1440000,"maskedPixels":0,"differentPixels":18017,"differentRatio":0.012511805555555556,"threshold":8,"tolerance":0,"diffPath":"/Users/me/cdb-screenshot-diff.png"}}
+```
+
+`tolerance` and `differentRatio` are fractions (`0.005` for `0.5%`). On a size mismatch the pixel counts and `differentRatio` are null; `diffPath` is null when no difference image was written.
+
+A tap leaves the pointer over what it tapped, and a pressed button animates for a moment, so in a script take both pictures after `cdb wait --idle`. A focused text field may show a blinking caret in a real window: mask it.
+
+Failures of `--compare`:
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| They differ | the line above | 1 |
+| Different sizes | `<shot> is 1800x800 pixels and <baseline> is 900x400, so they cannot be compared. This screenshot is at scale 2: take the baseline with the same window size on a display of the same scale.` | 1 |
+| No baseline file | `The baseline nothere.png does not exist. Save one first with cdb screenshot -o nothere.png.` | 2 |
+| Not a PNG | `Could not read the baseline bad.png as a PNG image: the file is not an image.` | 2 |
+| A mask tag matches nothing | `No element in window 0 of SampleAppKt has the test tag "nothere", so it cannot be masked. Run cdb dump --compact to see the tags.` | 2 |
+| Bad tolerance | `--tolerance needs a percentage from 0% to 100%, such as 0.5%, not "0.5".` | 2 |
+| Bad mask | `--mask needs x,y,width,height in window coordinates, such as 10,20,200,30, not "10,20".` | 2 |
+| A compare flag without `--compare` | `--tolerance needs --compare.` | 2 |
+| With `--marks` | `--marks draws boxes on the screenshot, so it cannot be compared with a baseline. Leave out one of them.` | 2 |
+
 ### Failures
 
 | Case | Message | Exit |
@@ -207,6 +344,99 @@ Only the first Compose layer of a window is captured. A popup drawn in its own l
 | Write failed | `Could not write the screenshot to <path>: <reason>` | 2 |
 | Every method came back blank | `The cdb agent in <app> failed: screenshot blank; on macOS grant Screen Recording to the app's process` | 4 |
 
-**Exit codes:** 0 saved; 1 window not found or app busy; 2 bad usage or write failure; 3 no app; 4 agent error.
+**Exit codes:** 0 saved, or saved and matched; 1 window not found or app busy, or the comparison differs or the sizes do not match; 2 bad usage, a write failure, a bad compare flag, a missing or unreadable baseline, a mask tag that matches nothing, or no font to draw numbers; 3 no app, or the agent is too old for `--marks` or `--mask-tag`; 4 agent error.
+
+---
+
+## `cdb record`
+
+Record a window as an animated GIF, or as PNG frames, until the timeout or Ctrl-C.
+
+```
+cdb record (-o <file.gif> | --frames <folder>) [-w <window>] [-a <app>] [--fps <n>] [--timeout <duration>] [--json]
+```
+
+```bash
+cdb record -o demo.gif --timeout 20s
+cdb record --frames frames --fps 20 --timeout 5s
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `-o`, `--output <file>` | The GIF to write; must end in `.gif`. An existing file is replaced when the recording ends | |
+| `--frames <folder>` | Write each frame as `frame-00001.png` … into this folder, created if missing; it must be empty | |
+| `-w`, `--window <title or index>` | Window to record | the first showing window |
+| `--fps <n>` | Frames a second to try for, 1 to 30 | `10` |
+| `--timeout <duration>` | Stop after this long, at most `10m` | `30s` |
+
+Give exactly one of `-o` and `--frames`.
+
+### How it records
+
+- cdb asks the app for a screenshot every `1000 / fps` ms, one at a time, counted from the start of the previous request. A slow app or a large window lowers the frame rate instead of piling up requests. Each request is one short step on the app's UI thread, as every screenshot is.
+- A frame identical to the one before is not kept; the one before is shown longer.
+- **GIF:** frames are scaled to the window's logical size (a 900x400 window on a Retina display gives a 900x400 GIF) and written one at a time. Each frame lasts until the next kept one, at least 20 ms. The GIF loops forever. If the window is resized, frames are cropped or padded to the first frame's size. The file is written next to its target and moved into place when the recording ends.
+- **Frames:** each kept frame's PNG is written as the app sent it, at full resolution, numbered from 1.
+- Memory holds at most the frame being written and the one before, however long the recording.
+- It stops at the timeout, on Ctrl-C or SIGTERM (the file is finished first, waiting at most 5 s), when the window closes, or when the app stops answering. The last two keep what was recorded and say so on stderr.
+
+When stderr is a terminal, cdb says what it records: `Recording the first showing window of SampleAppKt at 10 frames a second for 30s. Press Ctrl-C to stop.`
+
+### Output
+
+The file's path and what was recorded:
+
+```
+$ cdb record -o demo.gif --timeout 3s
+/Users/me/demo.gif: 9 frames over 3s (3 a second).
+```
+
+The rate counts kept frames, so a window that did not change records few. `--json`:
+
+```json
+{"path":"/Users/me/demo.gif","format":"gif","frames":9,"durationMs":3004,"width":900,"height":400,"scale":2,"stoppedBy":"timeout"}
+```
+
+`format` is `gif` or `frames`; `width` and `height` are the written frames' size; `stoppedBy` is `timeout`, `signal`, `windowGone` or `appGone`. With `--frames`, the path is the folder's:
+
+```
+$ cdb record --frames frames --timeout 1s
+/Users/me/frames: 1 frame over 1s (1 a second).
+```
+
+### Recording a script
+
+`record` does not run a command; record in the background and stop it when the script is done, as `adb shell screenrecord` is used:
+
+```bash
+cdb record -o run.gif --timeout 2m & recorder=$!
+cdb tap "Save" && cdb wait "Saved"
+kill -INT $recorder; wait $recorder
+```
+
+Stopped this way, the file is complete and the exit status is the shell's usual 130 (143 for SIGTERM), with the summary already printed.
+
+For a video, record frames and hand them to a video tool. cdb does not run one itself:
+
+```bash
+cdb record --frames frames --timeout 10s
+ffmpeg -framerate 10 -i frames/frame-%05d.png -pix_fmt yuv420p demo.mp4
+```
+
+Identical frames are merged, so `-framerate` gives the pace only roughly when the window was still for a while.
+
+### Failures
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| Both or neither of `-o` and `--frames` | `Give exactly one of -o and --frames.` | 2 |
+| `-o` not a GIF | `cdb record writes GIF files, so -o needs a name ending in .gif, such as demo.gif. For other formats, record PNG frames with --frames.` | 2 |
+| Frames folder not empty | `The folder frames is not empty. Give a new or empty folder, so the frames of two recordings do not mix.` | 2 |
+| `--fps` out of range | `--fps needs a frame rate from 1 to 30, not 31.` | 2 |
+| `--timeout` out of range | `--timeout needs a duration above 0 and at most 10m.` | 2 |
+| Window closed while recording | `Window "Main" of SampleAppKt closed after 4.2s; the recording stops there.` (stderr, the file is kept) | 0 |
+| App stopped answering | `SampleAppKt (pid 19487) stopped answering after 4.2s; the recording stops there.` (stderr, the file is kept) | 0 |
+
+**Exit codes:** 0 saved (also when the window closed or the app stopped answering after the first frame); 1 the window was not found at the start; 2 bad usage or the file could not be written; 3 no app, or not reachable at the start; 4 agent error. `stoppedBy` in `--json` tells a timeout from a closed window or a stopped app.
 
 Next: [Input](input.md)

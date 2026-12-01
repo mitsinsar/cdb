@@ -31,7 +31,8 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | --- | --- |
 | [`dump`](reading.md#cdb-dump) | Print the UI tree of the app's windows |
 | [`find`](reading.md#cdb-find) | List the elements that match a text, a test tag or a role |
-| [`screenshot`](reading.md#cdb-screenshot) | Save a window as a PNG |
+| [`screenshot`](reading.md#cdb-screenshot) | Save a window as a PNG, with numbered boxes around its elements, or compared with a baseline |
+| [`record`](reading.md#cdb-record) | Record a window as an animated GIF or as PNG frames |
 
 ## Input
 

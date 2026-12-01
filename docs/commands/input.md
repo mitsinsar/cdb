@@ -23,6 +23,7 @@ cdb tap <text> [--contains | --regex] [--role <role>] [--index <n>] [-w <window>
 cdb tap --tag <tag> [--role <role>] [--index <n>] [-w <window>]
 cdb tap --role <role> [--index <n>] [-w <window>]
 cdb tap --at <x>,<y> [-w <window>]
+cdb tap --mark <n> [-w <window>]
 ```
 
 ```bash
@@ -30,6 +31,7 @@ cdb tap "Settings"
 cdb tap "^Save" --regex --role "push button"
 cdb tap --tag increment
 cdb tap --at 50,20
+cdb tap --mark 12
 ```
 
 | Flag | Meaning |
@@ -40,10 +42,11 @@ cdb tap --at 50,20
 | `--tag <tag>` | Test tag of the element to tap |
 | `--role <role>` | Role as `dump` prints it, for example `"push button"`. With a text or tag it narrows that match |
 | `--at <x>,<y>` | Window coordinates to tap, as in `dump` |
-| `--index <n>` | Which match to tap when several match, counting from 0. Not with `--at` |
+| `--index <n>` | Which match to tap when several match, counting from 0. Not with `--at` or `--mark` |
+| `--mark <n>` | Number of the element to tap, from the last numbered screenshot ([`cdb screenshot --marks`](reading.md#numbered-screenshots)) |
 | `-w`, `--window` | Window to act on, by title or index. All windows by default |
 
-Give exactly one of a text, `--tag`, `--role` alone, or `--at`. The tap lands at the centre of the element: a press, a release and a click, from one read of the tree, so the element cannot move in between.
+Give exactly one of a text, `--tag`, `--role` alone, `--at`, or `--mark`. The tap lands at the centre of the element: a press, a release and a click, from one read of the tree, so the element cannot move in between.
 
 ### Output
 
@@ -53,6 +56,9 @@ Tapped push button "Increment" at 56,24
 
 $ cdb tap --at 50,20
 Tapped at 50,20
+
+$ cdb tap --mark 1
+Tapped push button "Increment" at 56,24
 ```
 
 `--json`:
@@ -85,7 +91,7 @@ Coordinates outside the window, or an `--index` out of range, are refused with e
 
 ## `cdb double-tap`, `cdb right-click`, `cdb hover`
 
-The other single-point gestures. Same selector and flags as `tap`.
+The other single-point gestures. Same selector and flags as `tap`, including `--mark`.
 
 ```bash
 cdb double-tap "Item 3"
@@ -128,7 +134,7 @@ cdb long-press "Photo" --hold 2s
 cdb long-press "^Photo" --regex --role image
 ```
 
-Same selector and flags as `tap`, plus:
+Same selector and flags as `tap` (including `--mark`), plus:
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
@@ -169,6 +175,7 @@ cdb scroll right --in-tag columns
 | `--in-tag <tag>` | Test tag of the element to scroll inside | |
 | `--in-role <role>` | Role of the element to scroll inside, or narrows `--in`/`--in-tag` | |
 | `--in-index <n>` | Which container when several match | |
+| `--in-mark <n>` | Number of the element to scroll inside, from the last numbered screenshot | |
 | `--steps <n>` | Wheel steps to scroll, 1 to 100 | `3` |
 | `--until <text>` | Scroll until the element with this text shows: exact, unless `--contains` | |
 | `--contains`, `--regex` | How `--until` matches | |
@@ -217,7 +224,7 @@ cdb drag "Card A" --to-role list --to-index 1
 cdb drag --at 120,300 --to-at 480,300 --steps 20 --duration 500ms
 ```
 
-The start takes the shared selector (`<text>`, `--contains`, `--regex`, `--tag`, `--role`, `--index`, `--at`). The end has its own:
+The start takes the shared selector (`<text>`, `--contains`, `--regex`, `--tag`, `--role`, `--index`, `--at`, `--mark`). The end has its own:
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
@@ -227,6 +234,7 @@ The start takes the shared selector (`<text>`, `--contains`, `--regex`, `--tag`,
 | `--to-role <role>` | Role of the element to drag to, or narrows `--to`/`--to-tag` | |
 | `--to-index <n>` | Which end element when several match | |
 | `--to-at <x>,<y>` | Window coordinates to drag to | |
+| `--to-mark <n>` | Number of the element to drag to, from the last numbered screenshot | |
 | `--steps <n>` | Pointer moves the drag takes, 1 to 200 | `10` |
 | `--duration <duration>` | How long the drag takes, at most `30s` | `300ms` |
 
@@ -248,7 +256,7 @@ When an end matches nothing, the message names both selectors, since the agent c
 Type text into the element that has keyboard focus, or into one you name.
 
 ```
-cdb type <text> [--into <text> [--contains | --regex] | --into-tag <tag>] [--role <role>] [--index <n>] [--clear] [-w <window>]
+cdb type <text> [--into <text> [--contains | --regex] | --into-tag <tag> | --into-mark <n>] [--role <role>] [--index <n>] [--clear] [-w <window>]
 ```
 
 ```bash
@@ -266,6 +274,7 @@ cdb type -- "-starts with a dash"
 | `--into-tag <tag>` | Test tag of the element to tap before typing |
 | `--role <role>` | Role of the element, or narrows `--into`/`--into-tag` |
 | `--index <n>` | Which match when several match |
+| `--into-mark <n>` | Number of the element to tap before typing, from the last numbered screenshot |
 | `--clear` | Select everything in the element and delete it before typing |
 | `-w`, `--window` | Window to act on |
 
@@ -299,7 +308,7 @@ Typed 3 characters
 Press keys in order on the element that has keyboard focus, or on one you name.
 
 ```
-cdb key <keys>... [--on <text> [--contains | --regex] | --on-tag <tag>] [--role <role>] [--index <n>] [-w <window>]
+cdb key <keys>... [--on <text> [--contains | --regex] | --on-tag <tag> | --on-mark <n>] [--role <role>] [--index <n>] [-w <window>]
 ```
 
 ```bash
@@ -317,7 +326,7 @@ Each key is modifiers and a key joined by `+`. Case does not matter.
 | Keys | `a`–`z`, `0`–`9`, `enter` (alias `return`), `tab`, `escape` (alias `esc`), `backspace`, `delete`, `space`, `up`, `down`, `left`, `right`, `home`, `end`, `page_up`, `page_down`, `f1`–`f12` |
 | Modifiers | `shift`, `ctrl` (alias `control`), `alt` (aliases `option`, `opt`), `meta` (aliases `cmd`, `command`) |
 
-The element flags (`--on`, `--on-tag`, `--contains`, `--regex`, `--role`, `--index`, `-w`) work as `type --into` does.
+The element flags (`--on`, `--on-tag`, `--on-mark`, `--contains`, `--regex`, `--role`, `--index`, `-w`) work as `type --into` does.
 
 Letters, space and unshifted digits also type their character, as a real keyboard does, unless `ctrl`, `alt` or `meta` is held. Every key and modifier pressed is released, even on failure. On macOS the usual shortcuts use `cmd`: `cmd+a`, `cmd+c`.
 
@@ -349,7 +358,7 @@ cdb paste "hello world" --into "^Search" --regex --role text
 cdb paste "https://example.com" --no-restore
 ```
 
-The element flags are those of `type` (`--into`, `--into-tag`, `--contains`, `--regex`, `--role`, `--index`, `-w`), plus:
+The element flags are those of `type` (`--into`, `--into-tag`, `--into-mark`, `--contains`, `--regex`, `--role`, `--index`, `-w`), plus:
 
 | Flag | Meaning |
 | --- | --- |
