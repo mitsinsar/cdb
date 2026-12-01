@@ -3,8 +3,6 @@ package dev.cdb.cli.screenshot.annotate
 import dev.cdb.cli.marks.NumberedNode
 import dev.cdb.cli.screenshot.PixelBox
 import dev.cdb.cli.screenshot.pixelBoxOf
-import dev.cdb.cli.screenshot.pngBytesOf
-import java.awt.AWTError
 import java.awt.Color
 import java.awt.Font
 import java.awt.FontMetrics
@@ -39,19 +37,7 @@ internal fun drawMarks(
     image: BufferedImage,
     nodes: List<NumberedNode>,
     scale: Double,
-): MarkDrawing {
-    val canvas =
-        try {
-            drawnCopyOf(image, nodes, scale)
-        } catch (error: AWTError) {
-            return MarkDrawing.NoFont(reasonOf(error))
-        } catch (error: InternalError) {
-            return MarkDrawing.NoFont(reasonOf(error))
-        } catch (error: UnsatisfiedLinkError) {
-            return MarkDrawing.NoFont(reasonOf(error))
-        }
-    return MarkDrawing.Drawn(pngBytesOf(canvas))
-}
+): MarkDrawing = drawnOrNoFont { drawnCopyOf(image, nodes, scale) }
 
 private fun drawnCopyOf(
     image: BufferedImage,
@@ -133,5 +119,3 @@ private fun drawLabel(
     graphics.color = Color(MARK_LABEL_TEXT_COLOUR, true)
     graphics.drawString(label.number.toString(), box.x + padding, box.y + padding + graphics.fontMetrics.ascent)
 }
-
-private fun reasonOf(error: Throwable): String = error.message ?: error.javaClass.simpleName
