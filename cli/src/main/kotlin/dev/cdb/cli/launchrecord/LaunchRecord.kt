@@ -27,4 +27,7 @@ internal data class RecordedArguments(
     val inject: String?,
     val until: String,
     val log: String?,
+    val locale: String?,
+    val timeZone: String?,
+    val scale: String?,
 )

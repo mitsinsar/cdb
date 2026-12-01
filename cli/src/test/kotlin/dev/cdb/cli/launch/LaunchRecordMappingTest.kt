@@ -57,6 +57,16 @@ class LaunchRecordMappingTest {
     }
 
     @Test
+    fun `keeps the environment through a record`() {
+        val environment = EnvironmentSettings(locale = "de-DE", timeZone = "Asia/Tokyo", scale = "3")
+        val inputs = everything.copy(requested = everything.requested.copy(environment = environment))
+
+        val rebuilt = launchInputsOf(recordOf(inputs), inputs.requested.env)
+
+        assertEquals(RebuiltLaunch.Rebuilt(inputs), rebuilt)
+    }
+
+    @Test
     fun `reports a stored readiness it does not know`() {
         val record = recordOf(everything)
         val stored = record.copy(launch = record.launch.copy(until = "soon"))

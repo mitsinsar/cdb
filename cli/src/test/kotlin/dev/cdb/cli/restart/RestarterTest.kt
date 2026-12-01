@@ -3,6 +3,8 @@ package dev.cdb.cli.restart
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.KillText
+import dev.cdb.cli.environment.EnvironmentText
+import dev.cdb.cli.environment.GivenEnvironment
 import dev.cdb.cli.kill.CheckedApp
 import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchResult
@@ -44,7 +46,14 @@ class RestarterTest {
     private val newApp = samplePortFile(pid = 4901L, name = "SampleAppKt").copy(launchId = NEW_LAUNCH)
     private val record by lazy { sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString()) }
     private val store by lazy { LaunchRecordStore(home) {} }
-    private val settings = RestartSettings(emptyMap(), STOP_TIMEOUT_MS, timeoutMs = 30_000L, isKeptOnFailure = false)
+    private val settings =
+        RestartSettings(
+            emptyMap(),
+            STOP_TIMEOUT_MS,
+            timeoutMs = 30_000L,
+            isKeptOnFailure = false,
+            environment = GivenEnvironment.NONE,
+        )
     private val stopCalls = mutableListOf<Pair<List<VerifiedApp>, StopPlan>>()
     private val launches = mutableListOf<Pair<LaunchSpec, LaunchSettings>>()
     private var stopResult: StopResult = StopResult.Graceful
@@ -95,6 +104,34 @@ class RestarterTest {
 
         assertFalse(Files.exists(launchRecordPath(home, OLD_LAUNCH)))
         assertTrue(Files.exists(launchRecordPath(home, NEW_LAUNCH)))
+    }
+
+    @Test
+    fun `records the environment given on restart`() {
+        store.write(record)
+
+        restarter().restart(running(), settings.copy(environment = GivenEnvironment.NONE.copy(locale = "fr-FR")))
+
+        assertEquals(
+            "fr-FR",
+            store
+                .list()
+                .single()
+                .launch.locale,
+        )
+    }
+
+    @Test
+    fun `refuses an environment flag before stopping`() {
+        val outcome =
+            restarter().restart(
+                running(),
+                settings.copy(environment = GivenEnvironment.NONE.copy(scale = "9")),
+            )
+
+        val expected = CommandFailure(ExitCode.BAD_USAGE, EnvironmentText.notAScale("9"))
+        assertEquals(RestartOutcome.Failed(expected), outcome)
+        assertEquals(0, stopCalls.size)
     }
 
     @Test
@@ -199,7 +236,16 @@ class RestarterTest {
                 stop = ::stop,
                 launch = ::launch,
                 store = store,
-                contextFor = { LaunchContext(emptyMap(), Path.of("/opt/cdb/cdb-agent.jar"), NEW_LAUNCH, home, home) },
+                contextFor = {
+                    LaunchContext(
+                        emptyMap(),
+                        Path.of("/opt/cdb/cdb-agent.jar"),
+                        NEW_LAUNCH,
+                        home,
+                        home,
+                        "Mac OS X",
+                    )
+                },
                 warn = { warning -> warnings += warning },
             ),
         )

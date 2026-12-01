@@ -25,6 +25,9 @@ internal fun recordedArgumentsOf(inputs: LaunchInputs): RecordedArguments {
         inject = requested.inject?.let(INJECT_NAMES::nameOf),
         until = UNTIL_NAMES.nameOf(inputs.until),
         log = inputs.log?.toString(),
+        locale = requested.environment.locale,
+        timeZone = requested.environment.timeZone,
+        scale = requested.environment.scale,
     )
 }
 
@@ -58,7 +61,7 @@ internal fun launchInputsOf(
             dataDir = launch.dataDir?.let(Path::of),
             agent = launch.agent?.let(Path::of),
             inject = inject,
-            environment = EnvironmentSettings.NONE,
+            environment = EnvironmentSettings(launch.locale, launch.timeZone, launch.scale),
         )
     return RebuiltLaunch.Rebuilt(
         LaunchInputs(requested, Path.of(record.workingDirectory), until, launch.log?.let(Path::of)),

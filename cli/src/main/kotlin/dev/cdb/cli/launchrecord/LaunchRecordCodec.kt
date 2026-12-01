@@ -14,6 +14,9 @@ import dev.cdb.protocol.json.parseJson
 import dev.cdb.protocol.json.toJsonText
 
 private const val RECORD_VERSION = 1L
+private const val LOCALE_FIELD = "locale"
+private const val TIME_ZONE_FIELD = "timeZone"
+private const val SCALE_FIELD = "scale"
 
 internal object LaunchRecordCodec {
     fun encode(record: LaunchRecord): String = record.toJsonObject().toJsonText()
@@ -74,6 +77,9 @@ private fun JsonFieldReader.readArguments(): RecordedArguments =
         inject = nullableString("inject"),
         until = string("until"),
         log = nullableString("log"),
+        locale = optionalString(LOCALE_FIELD),
+        timeZone = optionalString(TIME_ZONE_FIELD),
+        scale = optionalString(SCALE_FIELD),
     )
 
 private fun LaunchRecord.toJsonObject(): JsonObject =
@@ -107,6 +113,9 @@ private fun RecordedArguments.toFields(): Map<String, JsonValue> =
         "inject" to inject.toJsonValue(),
         "until" to JsonString(until),
         "log" to log.toJsonValue(),
+        LOCALE_FIELD to locale.toJsonValue(),
+        TIME_ZONE_FIELD to timeZone.toJsonValue(),
+        SCALE_FIELD to scale.toJsonValue(),
     )
 
 private fun String?.toJsonValue(): JsonValue = if (this == null) JsonNull else JsonString(this)

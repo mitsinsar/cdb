@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.cli.environment.EnvironmentFlags
 import dev.cdb.cli.kill.IdentityCheck
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchCommandSetup
@@ -19,13 +20,14 @@ internal class RestartCommand(
     private val killTools: KillTools,
 ) : AppCommand(name = "restart", appHelp = RestartText.APP_HELP) {
     private val flags by RestartFlags()
+    private val environmentFlags by EnvironmentFlags()
 
     override fun help(context: Context): String = RestartText.HELP
 
     override fun helpEpilog(context: Context): String = RestartText.EXAMPLE
 
     override fun run() {
-        when (val outcome = Restarter(restartTools()).restart(target(), flags.settings())) {
+        when (val outcome = Restarter(restartTools()).restart(target(), flags.settings(environmentFlags.given()))) {
             is RestartOutcome.Restarted -> echo(render(outcome))
             is RestartOutcome.Failed -> exitWith(outcome.failure)
         }

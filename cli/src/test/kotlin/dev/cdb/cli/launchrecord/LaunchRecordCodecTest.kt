@@ -39,6 +39,9 @@ class LaunchRecordCodecTest {
                 inject = "env",
                 until = "agent",
                 log = "app.log",
+                locale = null,
+                timeZone = null,
+                scale = null,
             )
 
         assertRoundTrips(sampleRecord().copy(launch = everything))
@@ -47,6 +50,27 @@ class LaunchRecordCodecTest {
     @Test
     fun `round trips a record with only the required fields`() {
         assertRoundTrips(sampleRecord().copy(logFile = null))
+    }
+
+    @Test
+    fun `round trips a record with the environment`() {
+        val environment = sampleArguments().copy(locale = "de-DE", timeZone = "Asia/Tokyo", scale = "3")
+
+        assertRoundTrips(sampleRecord().copy(launch = environment))
+    }
+
+    @Test
+    fun `reads a record without the environment fields`() {
+        val sliceSevenText =
+            """{"version":1,"launchId":"launch-1","name":"SampleAppKt","pid":4812,""" +
+                """"startedAt":"2026-12-01T10:42:00Z","workingDirectory":"/home/me/app",""" +
+                """"logFile":"/home/me/.cdb/logs/launch-1.log","jar":"build/app.jar","classpath":null,""" +
+                """"main":null,"args":[],"java":null,"command":[],"jvmArgs":[],"envKeys":[],"unsetEnv":[],""" +
+                """"cwd":null,"givenName":null,"dataDir":null,"agent":null,"inject":null,"until":"window","log":null}"""
+
+        val decoded = LaunchRecordCodec.decode(sliceSevenText)
+
+        assertEquals(DecodeResult.Decoded(sampleRecord()), decoded)
     }
 
     @Test

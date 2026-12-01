@@ -15,7 +15,11 @@ internal data class GivenEnvironment(
     val locale: String?,
     val timeZone: String?,
     val scale: String?,
-)
+) {
+    companion object {
+        val NONE = GivenEnvironment(locale = null, timeZone = null, scale = null)
+    }
+}
 
 internal sealed interface EnvironmentChoice {
     data class Chosen(

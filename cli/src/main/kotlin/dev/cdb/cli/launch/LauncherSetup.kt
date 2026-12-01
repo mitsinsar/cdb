@@ -57,4 +57,5 @@ internal fun launchContextOf(
         environment.newLaunchId(),
         cdbHome.toAbsolutePath(),
         Path.of("").toAbsolutePath(),
+        environment.osName,
     )

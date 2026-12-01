@@ -1,5 +1,6 @@
 package dev.cdb.cli.restart
 
+import dev.cdb.cli.environment.GivenEnvironment
 import dev.cdb.cli.kill.CheckedApp
 import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchPrinter
@@ -19,6 +20,7 @@ internal data class RestartSettings(
     val stopTimeoutMs: Long,
     val timeoutMs: Long,
     val isKeptOnFailure: Boolean,
+    val environment: GivenEnvironment,
 )
 
 internal data class RestartTools(
@@ -52,7 +54,7 @@ internal class Restarter(
         stop: () -> StopReport,
     ): RestartOutcome {
         val prepared =
-            when (val preparation = prepareLaunch(record, settings.env, tools.contextFor(record))) {
+            when (val preparation = prepareLaunch(record, settings, tools.contextFor(record))) {
                 is PreparedLaunch.Ready -> preparation
                 is PreparedLaunch.Refused -> return RestartOutcome.Failed(preparation.failure)
             }

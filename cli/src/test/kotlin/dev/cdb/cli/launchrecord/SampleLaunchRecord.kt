@@ -21,6 +21,9 @@ internal fun sampleArguments(
         inject = null,
         until = "window",
         log = null,
+        locale = null,
+        timeZone = null,
+        scale = null,
     )
 
 internal fun sampleRecord(

@@ -77,7 +77,16 @@ class RestartCallTest {
             stop = { apps, _: StopPlan -> apps.map { app -> StoppedApp(app.portFile, StopResult.Graceful) } },
             launch = { spec, _ -> launch(spec) },
             store = store,
-            contextFor = { LaunchContext(emptyMap(), Path.of("/opt/cdb/cdb-agent.jar"), NEW_LAUNCH, home, home) },
+            contextFor = {
+                LaunchContext(
+                    emptyMap(),
+                    Path.of("/opt/cdb/cdb-agent.jar"),
+                    NEW_LAUNCH,
+                    home,
+                    home,
+                    "Mac OS X",
+                )
+            },
             warn = warn,
         )
 

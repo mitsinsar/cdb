@@ -8,6 +8,7 @@ internal data class LaunchContext(
     val launchId: String,
     val cdbHome: Path,
     val workingDirectory: Path,
+    val osName: String,
 )
 
 internal sealed interface SpecChoice {

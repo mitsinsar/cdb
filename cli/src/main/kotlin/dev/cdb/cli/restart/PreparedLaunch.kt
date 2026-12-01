@@ -2,6 +2,8 @@ package dev.cdb.cli.restart
 
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.environment.EnvironmentChoice
+import dev.cdb.cli.environment.EnvironmentSettings
 import dev.cdb.cli.launch.LAUNCH_FLAGS
 import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchInputs
@@ -26,20 +28,30 @@ internal sealed interface PreparedLaunch {
 
 internal fun prepareLaunch(
     record: LaunchRecord,
-    givenEnv: Map<String, String>,
+    settings: RestartSettings,
     context: LaunchContext,
 ): PreparedLaunch {
     val env =
-        when (val check = checkEnv(record, givenEnv)) {
+        when (val check = checkEnv(record, settings.env)) {
             is EnvCheck.Covered -> check.env
             is EnvCheck.Missing -> return refused(RestartRefusalText.envMissing(record.name, check.keys))
             is EnvCheck.Unexpected -> return refused(RestartRefusalText.envUnexpected(check.keys, record.name))
         }
-    return when (val rebuilt = launchInputsOf(record, env)) {
-        is RebuiltLaunch.Rebuilt -> specFor(rebuilt.inputs, context)
-        is RebuiltLaunch.Unreadable -> refused(rebuilt.problem)
+    val inputs =
+        when (val rebuilt = launchInputsOf(record, env)) {
+            is RebuiltLaunch.Rebuilt -> rebuilt.inputs
+            is RebuiltLaunch.Unreadable -> return refused(rebuilt.problem)
+        }
+    return when (val choice = restartEnvironment(inputs.requested, settings.environment, context.osName)) {
+        is EnvironmentChoice.Chosen -> specFor(withEnvironment(inputs, choice.settings), context)
+        is EnvironmentChoice.Refused -> refused(choice.message)
     }
 }
+
+private fun withEnvironment(
+    inputs: LaunchInputs,
+    environment: EnvironmentSettings,
+): LaunchInputs = inputs.copy(requested = inputs.requested.copy(environment = environment))
 
 private fun specFor(
     inputs: LaunchInputs,
