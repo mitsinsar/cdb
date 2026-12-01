@@ -1,0 +1,160 @@
+package dev.cdb.agent.window
+
+import dev.cdb.agent.edt.EDT_TIMEOUT_MS
+import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.server.ClientLink
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowChange
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.Response.Outcome
+import dev.cdb.protocol.response.WindowRefusal
+import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.window.WindowInfo
+import dev.cdb.protocol.window.WindowKind
+import dev.cdb.protocol.window.WindowState
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class ChangeWindowCommandTest {
+    private val connectedClient = ClientLink { false }
+    private val clock = FakeWindowClock()
+    private val settleSteps = mutableListOf<String>()
+    private val settle =
+        object : WindowSettle {
+            override fun <T> awaitAfter(change: () -> T): T {
+                settleSteps += "before change"
+                return change().also { settleSteps += "after change" }
+            }
+        }
+    private val setup =
+        WindowCommandSetup(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), settle, clock.windowWaitClock, post = {})
+
+    @Test
+    fun `moves the chosen window and describes it after settling`() {
+        val main = FakeWindowHandle(FakeWindowState(title = "cdb sample"))
+        val dialog = FakeWindowHandle(FakeWindowState(title = "Dialog"))
+
+        val move = WindowChange.Move(-19_000, -19_500)
+
+        val outcome = changeWindow(listOf(main, dialog), move, WindowSelector.ByTitle("Dialog"))
+
+        val window = changedWindow(outcome)
+        assertEquals(1, window.index)
+        assertEquals(Bounds(x = -19_000.0, y = -19_500.0, width = 900.0, height = 400.0), window.bounds)
+        assertEquals(listOf("moveTo"), dialog.calls)
+        assertEquals(emptyList<String>(), main.calls)
+        assertEquals(listOf("before change", "after change"), settleSteps)
+    }
+
+    @Test
+    fun `resizes the chosen window`() {
+        val main = FakeWindowHandle()
+
+        val outcome = changeWindow(listOf(main), WindowChange.Resize(400, 250))
+
+        assertEquals(Bounds(x = -20_000.0, y = -20_000.0, width = 400.0, height = 250.0), changedWindow(outcome).bounds)
+    }
+
+    @Test
+    fun `minimises a frame`() {
+        val main = FakeWindowHandle()
+
+        val outcome = changeWindow(listOf(main), WindowChange.Minimise)
+
+        assertEquals(listOf(WindowState.MINIMISED), changedWindow(outcome).states)
+    }
+
+    @Test
+    fun `restores a frame`() {
+        val main = FakeWindowHandle(FakeWindowState(isMinimised = true))
+
+        val outcome = changeWindow(listOf(main), WindowChange.Restore)
+
+        assertEquals(emptyList<WindowState>(), changedWindow(outcome).states)
+    }
+
+    @Test
+    fun `answers a refusal without changing the window`() {
+        val dialog = FakeWindowHandle(FakeWindowState(kind = WindowKind.DIALOG))
+
+        val outcome = changeWindow(listOf(dialog), WindowChange.Minimise)
+
+        val before = describeWindows(listOf(dialog)).single().info
+        assertEquals(Outcome.Success(CommandResult.WindowRefused(before, WindowRefusal.NOT_A_FRAME)), outcome)
+        assertEquals(emptyList<String>(), dialog.calls)
+    }
+
+    @Test
+    fun `focuses a window and waits until it is focused`() {
+        val main = FakeWindowHandle(FakeWindowState(isMinimised = true))
+
+        val outcome = changeWindow(listOf(main), WindowChange.Focus)
+
+        assertEquals(listOf(WindowState.FOCUSED), changedWindow(outcome).states)
+        assertEquals(emptyList<Long>(), clock.pauses)
+        assertEquals(emptyList<String>(), settleSteps)
+    }
+
+    @Test
+    fun `answers the window unfocused when focus does not arrive in time`() {
+        val main = FakeWindowHandle(FakeWindowState(takesFocusWhenAsked = false))
+
+        val outcome = changeWindow(listOf(main), WindowChange.Focus)
+
+        assertEquals(emptyList<WindowState>(), changedWindow(outcome).states)
+        assertEquals(WINDOW_FOCUS_WAIT_MS, clock.pauses.sum())
+    }
+
+    @Test
+    fun `brings a window to the front only for focus`() {
+        val changes =
+            listOf(
+                WindowChange.Move(0, 0),
+                WindowChange.Resize(1, 1),
+                WindowChange.Minimise,
+                WindowChange.Restore,
+                WindowChange.Focus,
+            )
+
+        val callsPerChange =
+            changes.map { change ->
+                val window = FakeWindowHandle()
+                changeWindow(listOf(window), change)
+                window.calls.contains("bringToFrontAndFocus")
+            }
+
+        assertEquals(listOf(false, false, false, false, true), callsPerChange)
+    }
+
+    @Test
+    fun `answers a window miss with the showing titles`() {
+        val main = FakeWindowHandle(FakeWindowState(title = "cdb sample"))
+
+        val outcome = changeWindow(listOf(main), WindowChange.Move(0, 0), WindowSelector.ByTitle("Settings"))
+
+        assertEquals(Outcome.Failure(AgentError.NotFound(listOf("cdb sample"), MissingSubject.WINDOW)), outcome)
+        assertEquals(emptyList<String>(), main.calls)
+    }
+
+    @Test
+    fun `answers several windows when none is named`() {
+        val showing = listOf(FakeWindowHandle(), FakeWindowHandle(FakeWindowState(title = "Dialog")))
+
+        val outcome = changeWindow(showing, WindowChange.Move(0, 0))
+
+        val windows = describeWindows(showing).map { window -> window.info }
+        assertEquals(Outcome.Failure(AgentError.Ambiguous(matches = emptyList(), windows = windows)), outcome)
+    }
+
+    private fun changeWindow(
+        showing: List<WindowHandle>,
+        change: WindowChange,
+        selector: WindowSelector? = null,
+    ): Outcome = ChangeWindowCommand(setup) { showing }.handle(Command.ChangeWindow(selector, change), connectedClient)
+
+    private fun changedWindow(outcome: Outcome): WindowInfo =
+        ((outcome as Outcome.Success).result as CommandResult.WindowChanged).window
+}

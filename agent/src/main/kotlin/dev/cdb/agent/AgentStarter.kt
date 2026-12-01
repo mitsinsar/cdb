@@ -16,7 +16,6 @@ import dev.cdb.agent.input.KeySender
 import dev.cdb.agent.input.KeySteps
 import dev.cdb.agent.input.PointerEvents
 import dev.cdb.agent.input.PointerPlanner
-import dev.cdb.agent.input.RecompositionWait
 import dev.cdb.agent.input.SettledClick
 import dev.cdb.agent.input.TapCommand
 import dev.cdb.agent.input.TargetPointer
@@ -46,8 +45,6 @@ import dev.cdb.agent.tree.ComposeSemanticsReader
 import dev.cdb.agent.tree.DumpCommand
 import dev.cdb.agent.tree.EdtTreeReader
 import dev.cdb.agent.tree.FocusAnnouncementRetry
-import dev.cdb.agent.wait.ComposeRecomposers
-import dev.cdb.agent.wait.ComposeWindowClassLoader
 import dev.cdb.agent.wait.EdtWaitWindowReader
 import dev.cdb.agent.wait.MAX_CONCURRENT_WAITS
 import dev.cdb.agent.wait.RecomposerState
@@ -58,7 +55,6 @@ import dev.cdb.agent.wait.WaitLoop
 import dev.cdb.agent.wait.WaitSlots
 import dev.cdb.agent.wait.WaitSources
 import dev.cdb.agent.wait.WaitWindowReader
-import dev.cdb.agent.window.WindowCommandSetup
 import dev.cdb.agent.window.windowCommandHandlers
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
@@ -72,7 +68,6 @@ import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.response.CaptureMethod
-import java.awt.AWTEvent
 import java.awt.Toolkit
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -111,8 +106,9 @@ internal object AgentStarter {
     private fun commandHandlers(config: AgentConfig): Map<String, CommandHandler> {
         val gate = UiStartGate(AwtEventQueueThreadCheck)
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
-        val contentHandlers = contentCommandHandlers(gate, edtRunner)
-        val windowHandlers = windowCommandHandlers(gate, WindowCommandSetup(edtRunner, ::postToEventQueue))
+        val recomposition = RecompositionSources(edtRunner)
+        val contentHandlers = contentCommandHandlers(gate, edtRunner, recomposition)
+        val windowHandlers = windowCommandHandlers(gate, windowCommandSetup(edtRunner, recomposition))
         val appHandlers = appCommandHandlers(gate, edtRunner)
         val commands = listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + appHandlers.keys
         val announcement = InfoAnnouncement(config.agentVersion, commands)
@@ -139,13 +135,12 @@ internal object AgentStarter {
     private fun contentCommandHandlers(
         gate: UiStartGate,
         edtRunner: EdtRunner,
+        recomposition: RecompositionSources,
     ): Map<String, CommandHandler> {
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
         val pointerEvents =
             lazy { PointerEvents({ Toolkit.getDefaultToolkit().systemEventQueue }, System::currentTimeMillis) }
-        val recomposers = lazy { ComposeRecomposers(ComposeWindowClassLoader(edtRunner)::find) }
-        val recompositionWait =
-            lazy { RecompositionWait(recomposers.value, System::nanoTime, TimeUnit.NANOSECONDS::sleep) }
+        val recompositionWait = recomposition.recompositionWait
         val announcementRetry = FocusAnnouncementRetry(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
         val edtTargetPointer =
             lazy {
@@ -169,7 +164,7 @@ internal object AgentStarter {
                     waitCommand(
                         gate,
                         lazy { EdtWaitWindowReader(edtRunner, treeReader.value, System::nanoTime) },
-                        recomposers,
+                        recomposition.recomposers,
                     ),
             ) +
             textInputCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
@@ -239,8 +234,6 @@ internal object AgentStarter {
             isAttached = config.isAttached,
         )
 }
-
-private fun postToEventQueue(event: AWTEvent) = Toolkit.getDefaultToolkit().systemEventQueue.postEvent(event)
 
 private fun screenshotCommand(treeCapture: TreeCapture): ScreenshotCommand =
     ScreenshotCommand(treeCapture, captureSteps(), ScreenCapture())
