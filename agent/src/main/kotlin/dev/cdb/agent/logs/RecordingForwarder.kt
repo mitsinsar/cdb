@@ -25,7 +25,7 @@ internal class RecordingForwarder(
     ) {
         original.write(bytes, offset, length)
         val assembler = activeAssembler ?: return
-        guardRecording { assembler.accept(bytes, offset, length) }
+        guardStreamRecording { assembler.accept(bytes, offset, length) }
     }
 
     override fun flush() {

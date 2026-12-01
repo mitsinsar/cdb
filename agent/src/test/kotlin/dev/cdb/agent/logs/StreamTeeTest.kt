@@ -49,6 +49,17 @@ class StreamTeeTest {
     }
 
     @Test
+    fun `keeps forwarding when recording overflows the stack`() {
+        val bytes = ByteArrayOutputStream()
+        val overflowingSink: (CapturedLine) -> Unit = { throw StackOverflowError() }
+        val tee = StreamTee(originalOver(bytes), LineRecording(LogSource.STDOUT, overflowingSink, neverSkip))
+
+        tee.stream.println("still here")
+
+        assertEquals("still here${System.lineSeparator()}", bytes.toString(StandardCharsets.UTF_8))
+    }
+
+    @Test
     fun `skips a line the filter skips`() {
         val tee =
             StreamTee(originalOver(ByteArrayOutputStream()), LineRecording(LogSource.STDOUT, recorded::add) { true })

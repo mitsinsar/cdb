@@ -12,3 +12,13 @@ internal inline fun guardRecording(record: () -> Unit) {
         return
     }
 }
+
+// In a print the host's bytes are already out, and the check for logging frames deepens the host's stack: a stack
+// overflow there is ours, not the host's.
+internal inline fun guardStreamRecording(record: () -> Unit) {
+    try {
+        guardRecording(record)
+    } catch (ignoredStackOverflow: StackOverflowError) {
+        return
+    }
+}
