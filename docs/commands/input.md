@@ -85,7 +85,7 @@ $ cdb tap --contains Row
 
 Coordinates outside the window, or an `--index` out of range, are refused with exit 2.
 
-**Exit codes, for all pointer commands:** 0 done; 1 no match, several matches, a numbered element that changed, or the app was too busy; 2 bad usage, including a number when the app has no numbers, a number outside the last numbered screenshot, or an unreadable mark file; 3 no app, or the agent is too old for the command; 4 agent error. The `--mark` refusals and their messages are listed under [Numbered screenshots](reading.md#numbered-screenshots).
+**Exit codes, for all pointer commands:** 0 done; 1 no match, several matches, a numbered element that changed, or the app was too busy; 2 bad usage, including a number when the app has no numbers, a number outside the last numbered screenshot, `-w` naming another window than the number's, or an unreadable mark file; 3 no app, or the agent is too old for the command; 4 agent error. The `--mark` refusals and their messages are listed under [Numbered screenshots](reading.md#numbered-screenshots).
 
 ---
 

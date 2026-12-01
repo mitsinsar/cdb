@@ -155,6 +155,8 @@ Element 2 (label "Count: 8") is no longer where the numbered screenshot showed i
 
 A mark with another parameter of the same selector is an invalid-arguments error: `Give exactly one of "text", "tag", "at" or "mark".`
 
+A `window` index other than the window the number came from is refused the same way as a number from no screenshot: `Element 2 (label "Count: 8") is in window 0 of the numbered screenshot, but "window" names window 1. Leave out "window": the number already names its window.`
+
 ## Polling logs
 
 The `logs` tool never follows. It returns the last `limit` matching lines that are kept, and a `lastSeq`:

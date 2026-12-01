@@ -151,4 +151,5 @@ internal val MCP_PARAMETER_NAMES =
         mark = quoted(ParameterName.MARK),
         screenshotTree = quoted(ParameterName.MARKS),
         retakeMarks = RETAKE_MARKS_MCP_HINT,
+        window = quoted(ParameterName.WINDOW),
     )

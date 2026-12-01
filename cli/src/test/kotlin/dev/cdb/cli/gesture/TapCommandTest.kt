@@ -277,6 +277,28 @@ class TapCommandTest {
         assertEquals(expected, run.result.stderr)
     }
 
+    @Test
+    fun `refuses a mark with a window other than its own`() {
+        val run = markHarness(TAP_KIND).run(listOf("tap", "--mark", "12", "-w", "1")) { error("No request expected") }
+
+        val expected =
+            "Element 12 (push button \"Save\") is in window 0 of the numbered screenshot, but -w names window 1. " +
+                "Leave out -w: the number already names its window.\n"
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertEquals(expected, run.result.stderr)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `taps a numbered element in the window it names`() {
+        val arguments = listOf("tap", "--mark", "12", "-w", "0")
+
+        val run = markHarness(TAP_KIND).run(arguments) { answered(CommandResult.Tapped(settings)) }
+
+        val expected = Command.Tap(TapTarget.ByMark(12, SAVE_ELEMENT), window = WindowSelector.ByIndex(0))
+        assertEquals(listOf(expected), run.sent)
+    }
+
     private fun markHarness(kind: PointerGestureKind): GestureCommandHarness =
         GestureCommandHarness(home, { runner -> PointerGestureCommand(runner, kind) }, MARK_INFO).also { harness ->
             harness.rememberMarks(TWELVE_MARKS)

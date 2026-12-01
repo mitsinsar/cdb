@@ -6,6 +6,7 @@ import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.marks.AppMarks
 import dev.cdb.cli.marks.MarkStore
+import dev.cdb.cli.marks.markWindowChecked
 import dev.cdb.cli.selection.AppSelection
 import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.cli.selection.selectApp
@@ -71,11 +72,13 @@ internal class CommandRunner(
         app: PortFile,
         draft: CommandDraft,
         sendCommand: (Command) -> RunOutcome,
-    ): RunOutcome =
-        when (val outcome = draft.commandWith(AppMarks(app, { setup.marks.load(app) }, flagNames))) {
+    ): RunOutcome {
+        val drafted = draft.commandWith(AppMarks(app, { setup.marks.load(app) }, flagNames))
+        return when (val outcome = markWindowChecked(drafted, flagNames.window)) {
             is DraftOutcome.Ready -> sendCommand(outcome.command)
             is DraftOutcome.Refused -> failed(outcome.failure)
         }
+    }
 
     private fun sendChecked(
         app: PortFile,

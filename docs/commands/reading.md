@@ -275,6 +275,7 @@ Failures of `--mark` (on any input command):
 | Element changed or moved | `Element 2 (label "Count: 0") is no longer where the numbered screenshot showed it in SampleAppKt (pid 19487): the screen changed. Now there: "Count: 1", "groupbox", "unknown". Take a new numbered screenshot: cdb screenshot --marks` | 1 |
 | Nothing there now | the same, with `Nothing is there now.` | 1 |
 | With another selector flag | `Give exactly one of a text, --tag, --at or --mark.` | 2 |
+| With `-w` naming another window by index | `Element 2 (label "Count: 0") is in window 0 of the numbered screenshot, but -w names window 1. Leave out -w: the number already names its window.` | 2 |
 | With `--index` | `--index picks one of several matches, and --mark already names one element; leave out --index.` | 2 |
 
 "Now there" lists what is at the element's centre now, innermost first.

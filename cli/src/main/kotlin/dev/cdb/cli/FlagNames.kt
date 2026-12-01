@@ -4,6 +4,7 @@ import dev.cdb.cli.gesture.DRAG_END_FLAGS
 import dev.cdb.cli.gesture.MARK_FLAG
 import dev.cdb.cli.gesture.SCROLL_FLAGS
 import dev.cdb.cli.gesture.TAP_FLAGS
+import dev.cdb.cli.window.WINDOW_FLAG
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
@@ -25,6 +26,7 @@ internal data class FlagNames(
     val mark: String,
     val screenshotTree: String,
     val retakeMarks: String,
+    val window: String,
 )
 
 internal val CLI_FLAG_NAMES =
@@ -38,6 +40,7 @@ internal val CLI_FLAG_NAMES =
         mark = MARK_FLAG,
         screenshotTree = SCREENSHOT_TREE_CLI_NAME,
         retakeMarks = RETAKE_MARKS_CLI_HINT,
+        window = WINDOW_FLAG,
     )
 
 internal fun indexNameFor(

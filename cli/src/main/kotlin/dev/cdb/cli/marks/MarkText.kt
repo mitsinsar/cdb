@@ -1,6 +1,8 @@
 package dev.cdb.cli.marks
 
+import dev.cdb.cli.text.markText
 import dev.cdb.protocol.request.FIRST_MARK_NUMBER
+import dev.cdb.protocol.request.TapTarget
 
 internal object MarkText {
     const val PARTIAL_TREE =
@@ -29,6 +31,15 @@ internal object MarkText {
     ): String =
         "Could not save the numbers of $appLabel ($saveReason) or remove the earlier ones ($forgetReason), " +
             "so --mark may still use the numbers of an earlier screenshot."
+
+    fun otherWindow(
+        mark: TapTarget.ByMark,
+        windowIndex: Int,
+        windowName: String,
+    ): String =
+        "${markText(mark).replaceFirstChar(Char::uppercaseChar)} is in window ${mark.element.windowIndex} " +
+            "of the numbered screenshot, but $windowName names window $windowIndex. " +
+            "Leave out $windowName: the number already names its window."
 
     fun noFont(reason: String): String =
         "Could not draw the numbers, because Java found no font on this machine ($reason). " +
