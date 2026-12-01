@@ -7,8 +7,11 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -164,6 +167,27 @@ class LaunchCommandTest {
             result.stderr.contains(javaHome.resolve("bin").resolve("java").toString()),
             "Stderr: ${result.stderr}",
         )
+    }
+
+    @Test
+    fun `records a ready launch`() {
+        writePortFile(home, samplePortFile(pid = 4812L, name = "Notes").copy(launchId = "launch-1"))
+
+        val result = run(listOf("launch", "--until", "agent", "--", "sleep", SLEEP_SECONDS))
+        sleepingChildren().forEach(ProcessHandle::destroyForcibly)
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, "Stderr: ${result.stderr}")
+        val record = records.read("launch-1")
+        assertEquals("Notes", record?.name)
+        assertEquals(listOf("sleep", SLEEP_SECONDS), record?.launch?.command)
+    }
+
+    @Test
+    fun `records nothing when the launch fails`() {
+        val result = run(listOf("launch", "--", home.resolve("no-such-command").toString()))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertEquals(emptyList<LaunchRecord>(), records.list())
     }
 
     private fun runWithUnreadableApps(arguments: List<String>): CliktCommandTestResult {
