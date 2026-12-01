@@ -1,6 +1,7 @@
 package dev.cdb.integration
 
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import dev.cdb.protocol.json.JsonBoolean
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -86,6 +87,24 @@ class CliLogcatTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `shows an uncaught exception once and never as a stderr line`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result = followChatter(sample, cdbHome, listOf("--json")).following
+
+        val booms =
+            result.stdout
+                .lines()
+                .filter(String::isNotEmpty)
+                .map(::parseObject)
+                .filter(::mentionsBoom)
+        assertEquals(listOf("uncaught"), booms.map(::sourceOf), "Stdout: ${result.stdout}")
+        assertTrue(booms.single().fields["uncaught"] == JsonBoolean(true), "Line: ${booms.single()}")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `shows only the uncaught exception`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
@@ -135,6 +154,8 @@ class CliLogcatTest {
             return FollowedChatter(arming, following)
         }
     }
+
+    private fun mentionsBoom(line: JsonObject): Boolean = messageOf(line).contains("cdb-sample: boom")
 
     private fun messageOf(line: JsonObject): String = (line.fields["message"] as JsonString).value
 
