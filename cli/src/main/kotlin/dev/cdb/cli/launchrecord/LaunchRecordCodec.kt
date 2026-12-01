@@ -34,6 +34,13 @@ private fun decodeValue(value: JsonValue): DecodeResult<LaunchRecord> {
     }
     val record = reader.readRecord()
     reader.problem?.let { problem -> return DecodeResult.Rejected(problem) }
+    return withCheckedLaunchId(record)
+}
+
+private fun withCheckedLaunchId(record: LaunchRecord): DecodeResult<LaunchRecord> {
+    if (!isLaunchId(record.launchId)) {
+        return DecodeResult.Rejected("its launchId \"${record.launchId}\" is not a launch id")
+    }
     return DecodeResult.Decoded(record)
 }
 

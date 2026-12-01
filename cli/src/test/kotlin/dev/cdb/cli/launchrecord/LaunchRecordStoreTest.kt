@@ -3,6 +3,7 @@ package dev.cdb.cli.launchrecord
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
@@ -69,6 +70,11 @@ class LaunchRecordStoreTest {
             warnings.single().startsWith("Skipped the launch record ${store.pathOf("broken")}: "),
             warnings.single(),
         )
+    }
+
+    @Test
+    fun `refuses a launch id that is a path`() {
+        assertThrows(IllegalArgumentException::class.java) { store().pathOf("../outside") }
     }
 
     @Test

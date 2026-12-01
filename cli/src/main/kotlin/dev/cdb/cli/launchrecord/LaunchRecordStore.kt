@@ -44,7 +44,10 @@ internal class LaunchRecordStore(
         Files.deleteIfExists(pathOf(launchId))
     }
 
-    fun pathOf(launchId: String): Path = launchRecordPath(cdbHome, launchId)
+    fun pathOf(launchId: String): Path {
+        require(isLaunchId(launchId)) { "\"$launchId\" is not a launch id" }
+        return launchRecordPath(cdbHome, launchId)
+    }
 
     private fun recordFilesIn(folder: Path): List<Path> =
         when (val listing = listFolder(folder, Files::list)) {

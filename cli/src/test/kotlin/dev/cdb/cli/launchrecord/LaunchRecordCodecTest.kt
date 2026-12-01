@@ -13,6 +13,13 @@ class LaunchRecordCodecTest {
     }
 
     @Test
+    fun `rejects a launch id that is a path`() {
+        val decoded = LaunchRecordCodec.decode(LaunchRecordCodec.encode(sampleRecord(launchId = "../../outside")))
+
+        assertTrue(decoded is DecodeResult.Rejected, "Decoded: $decoded")
+    }
+
+    @Test
     fun `round trips a record with every field`() {
         val everything =
             RecordedArguments(
