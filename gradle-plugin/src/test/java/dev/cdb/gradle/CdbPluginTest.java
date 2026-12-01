@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.cdb.protocol.DecodeResult;
 import dev.cdb.protocol.discovery.PortFile;
 import dev.cdb.protocol.discovery.PortFileCodec;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -131,6 +133,27 @@ class CdbPluginTest {
         BuildResult result = build().writeBuildScript("build.gradle.kts", script).run("run");
 
         assertHasNoAgent(result);
+    }
+
+    @Test
+    @DisplayName("refuses a project path with an equals sign")
+    void refusesAProjectPathWithAnEqualsSign() throws IOException {
+        Path equalsDirectory = Files.createDirectory(projectDirectory.resolve("with=equals"));
+
+        BuildResult result = new ThrowawayBuild(equalsDirectory, cdbHome).writeGroovyBuild("").runAndFail("run");
+
+        assertTrue(result.getOutput().contains("The agent jar path ") && result.getOutput().contains("with=equals/build"), result.getOutput());
+        assertTrue(result.getOutput().contains("enabled = false"), result.getOutput());
+    }
+
+    @Test
+    @DisplayName("refuses a cdb home with an equals sign")
+    void refusesACdbHomeWithAnEqualsSign() throws IOException {
+        Path equalsHome = Files.createDirectory(cdbHome.resolve("with=equals"));
+
+        BuildResult result = new ThrowawayBuild(projectDirectory, equalsHome).writeGroovyBuild("").runAndFail("run");
+
+        assertTrue(result.getOutput().contains("The CDB_HOME path ") && result.getOutput().contains("with=equals"), result.getOutput());
     }
 
     private static void assertHasNoAgent(BuildResult result) {

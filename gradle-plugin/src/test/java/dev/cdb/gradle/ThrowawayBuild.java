@@ -68,6 +68,10 @@ final class ThrowawayBuild {
         return runner(environmentWithCdbHome(), arguments).build();
     }
 
+    BuildResult runAndFail(String... arguments) {
+        return runner(environmentWithCdbHome(), arguments).buildAndFail();
+    }
+
     BuildResult runWithoutCdbHome(String... arguments) {
         Map<String, String> environment = new HashMap<>(System.getenv());
         environment.remove(CDB_HOME_VARIABLE);
