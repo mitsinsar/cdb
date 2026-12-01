@@ -59,3 +59,15 @@ internal class JulCapture(
 private class MessageFormatter : Formatter() {
     override fun format(record: LogRecord): String = formatMessage(record) ?: ""
 }
+
+internal fun installJulCapture(
+    rootHandlers: RootHandlers,
+    sink: (CapturedLine) -> Unit,
+): () -> Unit {
+    val capture = JulCapture(sink)
+    rootHandlers.add(capture)
+    return {
+        capture.stopRecording()
+        rootHandlers.remove(capture)
+    }
+}
