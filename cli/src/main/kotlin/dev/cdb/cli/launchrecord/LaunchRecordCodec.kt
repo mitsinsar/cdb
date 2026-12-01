@@ -1,5 +1,6 @@
 package dev.cdb.cli.launchrecord
 
+import dev.cdb.cli.json.JsonFieldReader
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
 import dev.cdb.protocol.DecodeResult
@@ -26,7 +27,7 @@ internal object LaunchRecordCodec {
 
 private fun decodeValue(value: JsonValue): DecodeResult<LaunchRecord> {
     if (value !is JsonObject) return DecodeResult.Rejected("it is not a JSON object")
-    val reader = RecordFieldReader(value)
+    val reader = JsonFieldReader(value)
     val version = reader.long("version")
     reader.problem?.let { problem -> return DecodeResult.Rejected(problem) }
     if (version != RECORD_VERSION) {
@@ -44,7 +45,7 @@ private fun withCheckedLaunchId(record: LaunchRecord): DecodeResult<LaunchRecord
     return DecodeResult.Decoded(record)
 }
 
-private fun RecordFieldReader.readRecord(): LaunchRecord =
+private fun JsonFieldReader.readRecord(): LaunchRecord =
     LaunchRecord(
         launchId = string("launchId"),
         name = string("name"),
@@ -55,7 +56,7 @@ private fun RecordFieldReader.readRecord(): LaunchRecord =
         launch = readArguments(),
     )
 
-private fun RecordFieldReader.readArguments(): RecordedArguments =
+private fun JsonFieldReader.readArguments(): RecordedArguments =
     RecordedArguments(
         jar = nullableString("jar"),
         classpath = nullableString("classpath"),

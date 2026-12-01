@@ -39,7 +39,7 @@ class MarkSetCodecTest {
 
         val decoded = MarkSetCodec.decode(text)
 
-        assertEquals("field \"startedAt\" must be a string", (decoded as DecodeResult.Rejected).reason)
+        assertEquals("field \"startedAt\" must be present", (decoded as DecodeResult.Rejected).reason)
     }
 
     @Test

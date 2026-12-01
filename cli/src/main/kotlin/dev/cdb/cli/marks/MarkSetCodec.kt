@@ -1,5 +1,6 @@
 package dev.cdb.cli.marks
 
+import dev.cdb.cli.json.JsonFieldReader
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
 import dev.cdb.protocol.DecodeResult
@@ -48,7 +49,7 @@ internal object MarkSetCodec {
 
 private fun decodeValue(value: JsonValue): DecodeResult<StoredMarkFile> {
     if (value !is JsonObject) return DecodeResult.Rejected("it is not a JSON object")
-    val reader = MarkFileReader(value)
+    val reader = JsonFieldReader(value)
     val version = reader.long("version")
     reader.problem?.let { problem -> return DecodeResult.Rejected(problem) }
     if (version != MARK_FILE_VERSION) {
@@ -59,16 +60,16 @@ private fun decodeValue(value: JsonValue): DecodeResult<StoredMarkFile> {
     return DecodeResult.Decoded(stored)
 }
 
-private fun MarkFileReader.readMarkFile(): StoredMarkFile =
+private fun JsonFieldReader.readMarkFile(): StoredMarkFile =
     StoredMarkFile(
         pid = long("pid"),
         startedAt = string("startedAt"),
         marks = MarkSet(long("window").toInt(), children("marks").map { mark -> mark.readMark() }),
     )
 
-private fun MarkFileReader.readMark(): Mark = Mark(long("number").toInt(), child("element").readElement())
+private fun JsonFieldReader.readMark(): Mark = Mark(long("number").toInt(), child("element").readElement())
 
-private fun MarkFileReader.readElement(): MarkedElement =
+private fun JsonFieldReader.readElement(): MarkedElement =
     MarkedElement(
         role = string("role"),
         name = optionalString("name"),
@@ -77,7 +78,7 @@ private fun MarkFileReader.readElement(): MarkedElement =
         bounds = child("bounds").readBounds(),
     )
 
-private fun MarkFileReader.readBounds(): Bounds = Bounds(double("x"), double("y"), double("width"), double("height"))
+private fun JsonFieldReader.readBounds(): Bounds = Bounds(double("x"), double("y"), double("width"), double("height"))
 
 private fun Mark.toJsonObject(): JsonObject =
     jsonObjectOf(
