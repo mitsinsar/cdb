@@ -97,7 +97,8 @@ class DragCommandTest {
         val run = harness.run(listOf("drag", "Card", "--to", "Bin", "--to-mark", "12")) { error("No request expected") }
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
-        assertTrue(run.result.stderr.contains("--to-mark"), "Stderr: ${run.result.stderr}")
+        val expected = "Give at most one of --to, --to-tag and --to-mark."
+        assertTrue(run.result.stderr.contains(expected), "Stderr: ${run.result.stderr}")
         assertEquals(emptyList<Command>(), run.sent)
     }
 
