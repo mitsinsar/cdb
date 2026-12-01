@@ -338,6 +338,7 @@ Failures of `--compare`:
 | `--diff` (or the default `<output name>-diff.png`) is the baseline | `The difference image would be written over the baseline shot-diff.png. Give another file with --diff, such as --diff diff.png.` | 2 |
 | `--diff` is the same file as `-o` | `The difference image would be written over the screenshot shot.png, so the screenshot would be lost. Give another file with --diff or -o, such as --diff diff.png.` | 2 |
 | A mask tag matches nothing | `No element in window 0 of SampleAppKt has the test tag "nothere", so it cannot be masked. Run cdb dump --compact to see the tags.` | 2 |
+| A mask tag not in the part of the tree read in time | `No element with the test tag "clock" was found in window 0 of SampleAppKt, but the tree was too large or the app too busy to read it all in time, so it may be there. Try again, or mask its area with --mask x,y,width,height.` | 2 |
 | Bad tolerance | `--tolerance needs a percentage from 0% to 100%, such as 0.5%, not "0.5".` | 2 |
 | Bad mask | `--mask needs x,y,width,height in window coordinates, such as 10,20,200,30, not "10,20".` | 2 |
 | A compare flag without `--compare` | `--tolerance needs --compare.` | 2 |

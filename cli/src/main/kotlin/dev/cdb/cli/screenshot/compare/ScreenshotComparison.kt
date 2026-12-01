@@ -108,7 +108,16 @@ private fun unknownMaskTag(
     tag: String,
 ): CommandFailure {
     val tree = answer.result.tree ?: return missingTree(answer.app)
-    return CommandFailure(ExitCode.BAD_USAGE, CompareRefusalText.unknownMaskTag(tree.index, answer.app.name, tag))
+    val miss = MaskTagMiss(tree.index, answer.app.name, tag)
+    val message =
+        if (answer.result.isTreeComplete) {
+            MaskTagMissText.unknownTag(
+                miss,
+            )
+        } else {
+            MaskTagMissText.tagNotRead(miss)
+        }
+    return CommandFailure(ExitCode.BAD_USAGE, message)
 }
 
 private fun judged(

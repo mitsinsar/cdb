@@ -39,14 +39,6 @@ internal object CompareRefusalText {
         reason: String,
     ): String = "Could not read the baseline $baseline as a PNG image: $reason."
 
-    fun unknownMaskTag(
-        windowIndex: Int,
-        appName: String,
-        tag: String,
-    ): String =
-        "No element in window $windowIndex of $appName has the test tag \"$tag\", so it cannot be masked. " +
-            "Run cdb dump --compact to see the tags."
-
     fun unwritableDiff(
         path: Path,
         reason: String,

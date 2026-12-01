@@ -31,7 +31,6 @@ import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
-import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -419,7 +418,7 @@ class ScreenshotCommandTest {
         val tagged =
             runWithTree(
                 listOf("screenshot", "--compare", baseline, "--mask-tag", "save", "-o", output),
-                tree = taggedTree,
+                screenshot = markedScreenshotOf(taggedTree),
             )
         val untagged = runWithTree(listOf("screenshot", "--compare", baseline, "-o", output))
 
@@ -439,6 +438,27 @@ class ScreenshotCommandTest {
         val expected =
             "No element in window 0 of Notes has the test tag \"clock\", so it cannot be masked. " +
                 "Run cdb dump --compact to see the tags.\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    @Test
+    fun `says the tree was cut short when a mask tag is not in the part read`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage()).toString()
+        val output = outputFolder.resolve("shot.png").toString()
+        val partial = markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))).copy(isTreeComplete = false)
+
+        val run =
+            runWithTree(
+                listOf("screenshot", "--compare", baseline, "--mask-tag", "clock", "-o", output),
+                screenshot = partial,
+            )
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected =
+            "No element with the test tag \"clock\" was found in window 0 of Notes, but the tree was too large " +
+                "or the app too busy to read it all in time, so it may be there. " +
+                "Try again, or mask its area with --mask x,y,width,height.\n"
         assertEquals(expected, run.result.stderr)
     }
 
@@ -464,11 +484,10 @@ class ScreenshotCommandTest {
     private fun runWithTree(
         arguments: List<String>,
         features: List<String> = listOf(FEATURE_SCREENSHOT_TREE),
-        tree: WindowTree = sampleWindow(listOf(sampleElement("Save"))),
+        screenshot: CommandResult.ScreenshotResult = markedScreenshotOf(sampleWindow(listOf(sampleElement("Save")))),
     ): MarkedRun {
         val sent = mutableListOf<Command>()
         val info = CommandResult.InfoResult("0.7.0", windowCount = 1, features = features)
-        val screenshot = markedScreenshotOf(tree)
         val result =
             run(arguments) { command ->
                 if (command == Command.Info) {
