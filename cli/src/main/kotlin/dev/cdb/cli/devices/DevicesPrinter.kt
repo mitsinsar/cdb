@@ -4,38 +4,21 @@ import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.cli.text.alignedLines
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.json.JsonValue
 
-private const val COLUMN_SEPARATOR = "  "
 private const val UNKNOWN_WINDOW_COUNT = "?"
 
 internal object DevicesPrinter {
-    fun text(apps: List<LiveApp>): String {
-        val rows = apps.map(::rowOf)
-        val widths = columnWidths(rows)
-        return rows.joinToString("\n") { row -> alignedLine(row, widths) }
-    }
+    fun text(apps: List<LiveApp>): String = alignedLines(apps.map(::rowOf)).joinToString("\n")
 
     fun json(apps: List<LiveApp>): JsonArray = JsonArray(apps.map(::jsonOf))
 
     private fun rowOf(app: LiveApp): List<String> =
         listOf(app.portFile.name, "pid ${app.portFile.pid}", windowsLabel(app), "v${versionOf(app)}")
-
-    private fun columnWidths(rows: List<List<String>>): List<Int> {
-        val columnCount = rows.maxOfOrNull { row -> row.size } ?: 0
-        return List(columnCount) { column -> rows.maxOf { row -> row[column].length } }
-    }
-
-    private fun alignedLine(
-        row: List<String>,
-        widths: List<Int>,
-    ): String {
-        val paddedCells = row.dropLast(1).mapIndexed { column, cell -> cell.padEnd(widths[column]) }
-        return (paddedCells + row.last()).joinToString(COLUMN_SEPARATOR)
-    }
 
     private fun windowsLabel(app: LiveApp): String =
         when (val info = app.info) {
