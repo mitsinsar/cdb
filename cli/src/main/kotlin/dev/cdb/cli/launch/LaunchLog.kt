@@ -1,15 +1,12 @@
 package dev.cdb.cli.launch
 
-import java.nio.file.FileSystems
+import dev.cdb.cli.discovery.createOwnerOnlyFile
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.attribute.PosixFilePermissions
 
 internal const val LOG_TAIL_LINES = 20
 private const val LOGS_FOLDER = "logs"
 private const val LOG_EXTENSION = ".log"
-private const val POSIX_VIEW = "posix"
-private const val OWNER_READ_WRITE = "rw-------"
 
 internal fun defaultLogFile(
     cdbHome: Path,
@@ -18,12 +15,7 @@ internal fun defaultLogFile(
 
 internal fun createLogFile(logFile: Path) {
     logFile.toAbsolutePath().parent?.let(Files::createDirectories)
-    if (Files.exists(logFile)) return
-    if (!isPosix()) {
-        Files.createFile(logFile)
-        return
-    }
-    Files.createFile(logFile, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_READ_WRITE)))
+    createOwnerOnlyFile(logFile)
 }
 
 internal fun readLogTail(logFile: Path): List<String> {
@@ -35,5 +27,3 @@ internal fun readLogTail(logFile: Path): List<String> {
 internal fun deleteUnusedLog(logFile: Path) {
     runCatching { Files.deleteIfExists(logFile) }
 }
-
-private fun isPosix(): Boolean = POSIX_VIEW in FileSystems.getDefault().supportedFileAttributeViews()

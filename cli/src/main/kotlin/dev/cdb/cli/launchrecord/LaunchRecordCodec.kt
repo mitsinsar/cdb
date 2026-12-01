@@ -1,0 +1,116 @@
+package dev.cdb.cli.launchrecord
+
+import dev.cdb.cli.output.jsonNumber
+import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.protocol.DecodeResult
+import dev.cdb.protocol.json.JsonArray
+import dev.cdb.protocol.json.JsonNull
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonParseResult
+import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.json.JsonValue
+import dev.cdb.protocol.json.parseJson
+import dev.cdb.protocol.json.toJsonText
+
+private const val RECORD_VERSION = 1L
+
+internal object LaunchRecordCodec {
+    fun encode(record: LaunchRecord): String = record.toJsonObject().toJsonText()
+
+    fun decode(text: String): DecodeResult<LaunchRecord> =
+        when (val parsed = parseJson(text)) {
+            is JsonParseResult.Invalid -> DecodeResult.Rejected("it is not valid JSON (${parsed.reason})")
+            is JsonParseResult.Parsed -> decodeValue(parsed.value)
+        }
+}
+
+private fun decodeValue(value: JsonValue): DecodeResult<LaunchRecord> {
+    if (value !is JsonObject) return DecodeResult.Rejected("it is not a JSON object")
+    val reader = RecordFieldReader(value)
+    val version = reader.long("version")
+    val record = reader.readRecord()
+    val problem = reader.problem
+    return when {
+        problem != null -> {
+            DecodeResult.Rejected(problem)
+        }
+
+        version != RECORD_VERSION -> {
+            DecodeResult.Rejected(
+                "its version is $version, and this cdb reads version $RECORD_VERSION",
+            )
+        }
+
+        else -> {
+            DecodeResult.Decoded(record)
+        }
+    }
+}
+
+private fun RecordFieldReader.readRecord(): LaunchRecord =
+    LaunchRecord(
+        launchId = string("launchId"),
+        name = string("name"),
+        pid = long("pid"),
+        startedAt = string("startedAt"),
+        workingDirectory = string("workingDirectory"),
+        logFile = nullableString("logFile"),
+        launch = readArguments(),
+    )
+
+private fun RecordFieldReader.readArguments(): RecordedArguments =
+    RecordedArguments(
+        jar = nullableString("jar"),
+        classpath = nullableString("classpath"),
+        main = nullableString("main"),
+        args = stringList("args"),
+        java = nullableString("java"),
+        command = stringList("command"),
+        jvmArgs = stringList("jvmArgs"),
+        envKeys = stringList("envKeys"),
+        unsetEnv = stringList("unsetEnv"),
+        cwd = nullableString("cwd"),
+        givenName = nullableString("givenName"),
+        dataDir = nullableString("dataDir"),
+        agent = nullableString("agent"),
+        inject = nullableString("inject"),
+        until = string("until"),
+        log = nullableString("log"),
+    )
+
+private fun LaunchRecord.toJsonObject(): JsonObject =
+    JsonObject(
+        jsonObjectOf(
+            "version" to jsonNumber(RECORD_VERSION),
+            "launchId" to JsonString(launchId),
+            "name" to JsonString(name),
+            "pid" to jsonNumber(pid),
+            "startedAt" to JsonString(startedAt),
+            "workingDirectory" to JsonString(workingDirectory),
+            "logFile" to logFile.toJsonValue(),
+        ).fields + launch.toFields(),
+    )
+
+private fun RecordedArguments.toFields(): Map<String, JsonValue> =
+    mapOf(
+        "jar" to jar.toJsonValue(),
+        "classpath" to classpath.toJsonValue(),
+        "main" to main.toJsonValue(),
+        "args" to args.toJsonValue(),
+        "java" to java.toJsonValue(),
+        "command" to command.toJsonValue(),
+        "jvmArgs" to jvmArgs.toJsonValue(),
+        "envKeys" to envKeys.toJsonValue(),
+        "unsetEnv" to unsetEnv.toJsonValue(),
+        "cwd" to cwd.toJsonValue(),
+        "givenName" to givenName.toJsonValue(),
+        "dataDir" to dataDir.toJsonValue(),
+        "agent" to agent.toJsonValue(),
+        "inject" to inject.toJsonValue(),
+        "until" to JsonString(until),
+        "log" to log.toJsonValue(),
+    )
+
+private fun String?.toJsonValue(): JsonValue = if (this == null) JsonNull else JsonString(this)
+
+private fun List<String>.toJsonValue(): JsonValue = JsonArray(map { text -> JsonString(text) })
