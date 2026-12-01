@@ -69,17 +69,18 @@ class CliCompareTest {
     ) {
         val run = CompareRun(cdbHome, outputFolder)
 
-        val compared =
+        val (unmasked, masked) =
             withSearchField(sample, cdbHome) { app ->
                 tapAndWait(cdbHome, INCREMENT_BUTTON_NAME, COUNT_AFTER_FIRST_TAP)
                 val before = awaitNamedNode(app, COUNT_AFTER_FIRST_TAP).bounds
                 run.saveIdleBaseline()
                 tapAndWait(cdbHome, INCREMENT_BUTTON_NAME, COUNT_AFTER_SECOND_TAP)
                 val mask = maskText(unionOf(before, awaitNamedNode(app, COUNT_AFTER_SECOND_TAP).bounds))
-                run.compareWhenIdle(listOf("--mask", mask))
+                run.compareWhenIdle(emptyList()) to run.compareWhenIdle(listOf("--mask", mask))
             }
 
-        assertEquals(0, compared.statusCode, "Stderr: ${compared.stderr}")
+        assertEquals(CHECK_FAILED_EXIT_CODE, unmasked.statusCode, "Stderr: ${unmasked.stderr}")
+        assertEquals(0, masked.statusCode, "Stderr: ${masked.stderr}")
     }
 
     @ParameterizedTest
@@ -91,15 +92,16 @@ class CliCompareTest {
     ) {
         val run = CompareRun(cdbHome, outputFolder)
 
-        val compared =
+        val (unmasked, masked) =
             withSearchField(sample, cdbHome) {
                 run.saveIdleBaseline()
-                runCli(cdbHome, listOf("tap", REMEMBER_TEXT))
-                runCli(cdbHome, listOf("wait", "--tag", REMEMBER_TAG, "--checked"))
-                run.compareWhenIdle(listOf("--mask-tag", REMEMBER_TAG))
+                runSucceeding(cdbHome, listOf("tap", REMEMBER_TEXT))
+                runSucceeding(cdbHome, listOf("wait", "--tag", REMEMBER_TAG, "--checked"))
+                run.compareWhenIdle(emptyList()) to run.compareWhenIdle(listOf("--mask-tag", REMEMBER_TAG))
             }
 
-        assertEquals(0, compared.statusCode, "Stderr: ${compared.stderr}")
+        assertEquals(CHECK_FAILED_EXIT_CODE, unmasked.statusCode, "Stderr: ${unmasked.stderr}")
+        assertEquals(0, masked.statusCode, "Stderr: ${masked.stderr}")
     }
 
     private fun tapAndWait(
@@ -107,9 +109,16 @@ class CliCompareTest {
         text: String,
         expected: String,
     ) {
-        runCli(cdbHome, listOf("tap", text))
-        val waited = runCli(cdbHome, listOf("wait", expected))
-        check(waited.statusCode == 0) { "\"$expected\" did not show: ${waited.stderr}" }
+        runSucceeding(cdbHome, listOf("tap", text))
+        runSucceeding(cdbHome, listOf("wait", expected))
+    }
+
+    private fun runSucceeding(
+        cdbHome: Path,
+        arguments: List<String>,
+    ) {
+        val result = runCli(cdbHome, arguments)
+        check(result.statusCode == 0) { "cdb ${arguments.joinToString(" ")} failed: ${result.stderr}" }
     }
 
     private fun unionOf(
