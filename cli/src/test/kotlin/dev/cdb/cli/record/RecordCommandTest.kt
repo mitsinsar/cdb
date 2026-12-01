@@ -128,6 +128,42 @@ class RecordCommandTest {
         assertEquals("The first showing window of Notes closed after 0.3s; the recording stops there.\n", result.stderr)
     }
 
+    @Test
+    fun `notes screenshots that failed mid-recording`() {
+        writePortFile(home, notes)
+        val gif = outputFolder.resolve("demo.gif")
+
+        val result =
+            run(listOf("record", "-o", gif.toString(), "--timeout", "1s", "--json")) {
+                if (requestCount == 2) internalError() else changingFrame()
+            }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertTrue(result.stdout.contains("\"failedFrames\":1"), "Stdout: ${result.stdout}")
+        val expected =
+            "1 screenshot failed during the recording; the frame before each one is shown longer. First failure: "
+        assertTrue(result.stderr.startsWith(expected), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `exits one when every screenshot after the first failed`() {
+        writePortFile(home, notes)
+        val gif = outputFolder.resolve("demo.gif")
+
+        val result =
+            run(listOf("record", "-o", gif.toString(), "--timeout", "1s")) {
+                if (requestCount == 1) changingFrame() else internalError()
+            }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        val expected = "Every screenshot after the first failed (9 screenshots), so $gif holds only the first frame. "
+        assertTrue(result.stderr.startsWith(expected), "Stderr: ${result.stderr}")
+        assertTrue(Files.exists(gif))
+    }
+
+    private fun internalError(): ClientResult =
+        ClientResult.Answered(Response.Outcome.Failure(AgentError.Internal("Capture failed")))
+
     private fun startedHook(): Thread {
         val action = checkNotNull(hookAction)
         val thread = Thread(action)

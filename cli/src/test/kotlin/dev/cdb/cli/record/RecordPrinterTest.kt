@@ -22,7 +22,7 @@ class RecordPrinterTest {
 
         val expected =
             """{"path":"/abs/demo.gif","format":"gif","frames":84,"durationMs":9600,"width":900,"height":400,""" +
-                """"scale":2,"stoppedBy":"timeout"}"""
+                """"scale":2,"stoppedBy":"timeout","failedFrames":0}"""
         assertEquals(expected, json)
     }
 

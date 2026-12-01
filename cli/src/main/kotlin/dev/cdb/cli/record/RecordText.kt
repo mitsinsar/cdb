@@ -53,6 +53,17 @@ internal object RecordText {
         elapsedMs: Long,
     ): String = "$appLabel stopped answering after ${secondsText(elapsedMs)}; the recording stops there."
 
+    fun framesFailed(failures: FailedFrames): String =
+        "${screenshotsText(failures.count)} failed during the recording; the frame before each one is shown longer. " +
+            firstFailureText(failures)
+
+    fun everyLaterFrameFailed(
+        path: Path,
+        failures: FailedFrames,
+    ): String =
+        "Every screenshot after the first failed (${screenshotsText(failures.count)}), " +
+            "so $path holds only the first frame. ${firstFailureText(failures)}"
+
     fun unwritable(
         path: Path,
         reason: String,
@@ -79,6 +90,10 @@ private fun windowText(window: WindowSelector?): String =
         is WindowSelector.ByIndex -> "window ${window.index}"
         is WindowSelector.ByTitle -> "window \"${window.title}\""
     }
+
+private fun screenshotsText(count: Int): String = if (count == 1) "1 screenshot" else "$count screenshots"
+
+private fun firstFailureText(failures: FailedFrames): String = "First failure: ${failures.first?.message.orEmpty()}"
 
 private fun secondsText(millis: Long): String = "${decimalText(millis.toDouble() / MILLIS_PER_SECOND)}s"
 

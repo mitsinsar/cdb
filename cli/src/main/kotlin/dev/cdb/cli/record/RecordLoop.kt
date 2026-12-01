@@ -34,6 +34,8 @@ private data class LoopState(
     val pending: PendingFrame,
     val requestedAtMs: Long,
     val writtenCount: Int,
+    val laterFrameCount: Int = 0,
+    val failures: FailedFrames = FailedFrames.NONE,
 )
 
 private sealed interface LoopStep {
@@ -96,7 +98,7 @@ internal class RecordLoop(
             is FrameRead.Frame -> LoopStep.Continue(withFrame(state, read, requestedAtMs))
             is FrameRead.WindowGone -> LoopStep.Stopped(state, StopReason.WINDOW_GONE)
             is FrameRead.AppGone -> LoopStep.Stopped(state, StopReason.APP_GONE)
-            is FrameRead.Failed -> LoopStep.Continue(state.copy(requestedAtMs = requestedAtMs))
+            is FrameRead.Failed -> LoopStep.Continue(withFailure(state, read.failure, requestedAtMs))
         }
     }
 
@@ -105,10 +107,17 @@ internal class RecordLoop(
         frame: FrameRead.Frame,
         capturedAtMs: Long,
     ): LoopState {
-        if (frame.png.contentEquals(state.pending.frame.png)) return state.copy(requestedAtMs = capturedAtMs)
+        val counted = state.copy(requestedAtMs = capturedAtMs, laterFrameCount = state.laterFrameCount + 1)
+        if (frame.png.contentEquals(state.pending.frame.png)) return counted
         writeFrame(state.pending, capturedAtMs)
-        return LoopState(PendingFrame(frame, capturedAtMs), capturedAtMs, state.writtenCount + 1)
+        return counted.copy(pending = PendingFrame(frame, capturedAtMs), writtenCount = state.writtenCount + 1)
     }
+
+    private fun withFailure(
+        state: LoopState,
+        failure: CommandFailure,
+        requestedAtMs: Long,
+    ): LoopState = state.copy(requestedAtMs = requestedAtMs, failures = state.failures.plus(failure))
 
     private fun finished(
         stopped: LoopStep.Stopped,
@@ -116,7 +125,15 @@ internal class RecordLoop(
     ): RecordSummary {
         val stopMs = control.clock()
         writeFrame(stopped.state.pending, stopMs)
-        return RecordSummary(stopped.state.writtenCount + 1, stopMs - run.startMs, stopped.reason, run.scale)
+        val state = stopped.state
+        return RecordSummary(
+            frames = state.writtenCount + 1,
+            durationMs = stopMs - run.startMs,
+            stoppedBy = stopped.reason,
+            scale = run.scale,
+            failures = state.failures,
+            isEveryLaterFrameFailed = state.failures.count > 0 && state.laterFrameCount == 0,
+        )
     }
 
     private fun writeFrame(

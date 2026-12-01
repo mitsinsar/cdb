@@ -380,6 +380,7 @@ Give exactly one of `-o` and `--frames`.
 - **GIF:** frames are scaled to the window's logical size (a 900x400 window on a Retina display gives a 900x400 GIF) and written one at a time. Each frame lasts until the next kept one, at least 20 ms. The GIF loops forever. If the window is resized, frames are cropped or padded to the first frame's size. The file is written next to its target and moved into place when the recording ends.
 - **Frames:** each kept frame's PNG is written as the app sent it, at full resolution, numbered from 1.
 - Memory holds at most the frame being written and the one before, however long the recording.
+- A screenshot that fails during the recording (the app busy, or a capture error) is skipped: the frame before it is shown longer and the recording goes on. The summary on stderr says how many failed and why the first one did; `failedFrames` in `--json` counts them.
 - It stops at the timeout, on Ctrl-C or SIGTERM (the file is finished first, waiting at most 5 s), when the window closes, or when the app stops answering. The last two keep what was recorded and say so on stderr.
 
 When stderr is a terminal, cdb says what it records: `Recording the first showing window of SampleAppKt at 10 frames a second for 30s. Press Ctrl-C to stop.`
@@ -396,10 +397,10 @@ $ cdb record -o demo.gif --timeout 3s
 The rate counts kept frames, so a window that did not change records few. `--json`:
 
 ```json
-{"path":"/Users/me/demo.gif","format":"gif","frames":9,"durationMs":3004,"width":900,"height":400,"scale":2,"stoppedBy":"timeout"}
+{"path":"/Users/me/demo.gif","format":"gif","frames":9,"durationMs":3004,"width":900,"height":400,"scale":2,"stoppedBy":"timeout","failedFrames":0}
 ```
 
-`format` is `gif` or `frames`; `width` and `height` are the written frames' size; `stoppedBy` is `timeout`, `signal`, `windowGone` or `appGone`. With `--frames`, the path is the folder's:
+`format` is `gif` or `frames`; `width` and `height` are the written frames' size; `stoppedBy` is `timeout`, `signal`, `windowGone` or `appGone`; `failedFrames` counts the screenshots that failed during the recording (see below). With `--frames`, the path is the folder's:
 
 ```
 $ cdb record --frames frames --timeout 1s
@@ -438,7 +439,9 @@ Identical frames are merged, so `-framerate` gives the pace only roughly when th
 | `--timeout` out of range | `--timeout needs a duration above 0 and at most 10m.` | 2 |
 | Window closed while recording | `Window "Main" of SampleAppKt closed after 4.2s; the recording stops there.` (stderr, the file is kept) | 0 |
 | App stopped answering | `SampleAppKt (pid 19487) stopped answering after 4.2s; the recording stops there.` (stderr, the file is kept) | 0 |
+| Some screenshots failed | `3 screenshots failed during the recording; the frame before each one is shown longer. First failure: <message>` (stderr, the file is kept) | 0 |
+| Every screenshot after the first failed | `Every screenshot after the first failed (29 screenshots), so /Users/me/demo.gif holds only the first frame. First failure: <message>` (stderr, the file is kept) | 1 |
 
-**Exit codes:** 0 saved (also when the window closed or the app stopped answering after the first frame); 1 the window was not found at the start; 2 bad usage or the file could not be written; 3 no app, or not reachable at the start; 4 agent error. `stoppedBy` in `--json` tells a timeout from a closed window or a stopped app.
+**Exit codes:** 0 saved (also when the window closed or the app stopped answering after the first frame, or when some screenshots failed); 1 the window was not found at the start, or every screenshot after the first failed; 2 bad usage or the file could not be written; 3 no app, or not reachable at the start; 4 agent error. `stoppedBy` in `--json` tells a timeout from a closed window or a stopped app.
 
 Next: [Input](input.md)

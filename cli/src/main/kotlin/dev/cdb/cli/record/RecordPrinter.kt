@@ -22,6 +22,11 @@ internal fun recordedJson(recorded: Recorded): JsonObject =
         "height" to jsonNumber(recorded.height.toLong()),
         "scale" to JsonNumber(recorded.summary.scale),
         "stoppedBy" to JsonString(recorded.summary.stoppedBy.wireName),
+        "failedFrames" to
+            jsonNumber(
+                recorded.summary.failures.count
+                    .toLong(),
+            ),
     )
 
 internal data class Recorded(

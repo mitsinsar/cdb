@@ -103,6 +103,30 @@ class RecordLoopTest {
     }
 
     @Test
+    fun `counts screenshots that failed mid-recording`() {
+        val busy = CommandFailure(ExitCode.CHECK_FAILED, "Notes is busy.")
+
+        val outcome = record(framesFailingAt(setOf(2, 3), busy))
+
+        val summary = (outcome as LoopOutcome.Recorded).summary
+        assertEquals(FailedFrames(2, busy), summary.failures)
+        assertEquals(false, summary.isEveryLaterFrameFailed)
+        assertEquals(300L, sink.durations().first())
+    }
+
+    @Test
+    fun `reports when every screenshot after the first failed`() {
+        val busy = CommandFailure(ExitCode.CHECK_FAILED, "Notes is busy.")
+
+        val outcome = record(framesFailingAt((2..100).toSet(), busy))
+
+        val summary = (outcome as LoopOutcome.Recorded).summary
+        assertEquals(true, summary.isEveryLaterFrameFailed)
+        assertEquals(1, summary.frames)
+        assertEquals(9, summary.failures.count)
+    }
+
+    @Test
     fun `fails when the window is missing at the start`() {
         val outcome = record { FrameRead.WindowGone(windowMiss) }
 
@@ -141,6 +165,18 @@ class RecordLoopTest {
             count += 1
             nowMs += REQUEST_MS
             if (count <= 2) frameNumbered(count) else last
+        }
+    }
+
+    private fun framesFailingAt(
+        failing: Set<Int>,
+        failure: CommandFailure,
+    ): FrameSource {
+        var count = 0
+        return FrameSource {
+            count += 1
+            nowMs += REQUEST_MS
+            if (count in failing) FrameRead.Failed(failure) else frameNumbered(count)
         }
     }
 

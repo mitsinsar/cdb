@@ -8,7 +8,9 @@ import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CliText
+import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
 import dev.cdb.cli.MILLIS_PER_SECOND
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.isConsoleTerminal
@@ -87,6 +89,7 @@ internal class RecordCommand(
         val recorded = Recorded(finishedOrExit(sink), settings.output, summary, sink.frameWidth, sink.frameHeight)
         echo(if (options.json) recordedJson(recorded).toJsonText() else recordedText(recorded))
         stopNoteOf(settings, screenshots, summary)?.let { note -> echo(note, err = true) }
+        reportFailedFrames(recorded)
     }
 
     private fun noteStart(
@@ -95,6 +98,15 @@ internal class RecordCommand(
     ) {
         val app = screenshots.recordedApp ?: return
         if (setup.isTerminal) echo(RecordText.started(settings, app.name), err = true)
+    }
+
+    private fun reportFailedFrames(recorded: Recorded) {
+        val failures = recorded.summary.failures
+        if (failures.count == 0) return
+        if (recorded.summary.isEveryLaterFrameFailed) {
+            exitWith(CommandFailure(ExitCode.CHECK_FAILED, RecordText.everyLaterFrameFailed(recorded.path, failures)))
+        }
+        echo(RecordText.framesFailed(failures), err = true)
     }
 
     private fun finishedOrExit(sink: FrameSink): Path =
