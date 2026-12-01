@@ -25,6 +25,21 @@ class LaunchRecordQueryTest {
     }
 
     @Test
+    fun `orders records by time when their fractions of a second differ in length`() {
+        val earlier = sample.copy(launchId = "id-earlier", startedAt = "2026-12-01T10:00:00.120Z")
+        val later = sample.copy(launchId = "id-later", startedAt = "2026-12-01T10:00:00.1205Z")
+
+        assertEquals(listOf(later, earlier), newestFirst(listOf(earlier, later)))
+    }
+
+    @Test
+    fun `puts a record with an unreadable time last`() {
+        val unreadable = sample.copy(launchId = "id-unreadable", startedAt = "yesterday")
+
+        assertEquals(listOf(sample, unreadable), newestFirst(listOf(unreadable, sample)))
+    }
+
+    @Test
     fun `takes the newest record when no query is given`() {
         assertEquals(sample, findRecord(listOf(other, sample), null))
     }

@@ -1,7 +1,17 @@
 package dev.cdb.cli.launchrecord
 
+import java.time.Instant
+import java.time.format.DateTimeParseException
+
 internal fun newestFirst(records: List<LaunchRecord>): List<LaunchRecord> =
-    records.sortedByDescending { record -> record.startedAt }
+    records.sortedByDescending { record -> startedInstantOf(record) }
+
+private fun startedInstantOf(record: LaunchRecord): Instant =
+    try {
+        Instant.parse(record.startedAt)
+    } catch (ignoredUnreadableTime: DateTimeParseException) {
+        Instant.MIN
+    }
 
 internal fun findRecord(
     records: List<LaunchRecord>,
