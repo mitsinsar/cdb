@@ -103,6 +103,8 @@ sealed interface CommandResult {
         val height: Int,
         val scale: Double,
         val method: CaptureMethod,
+        val tree: WindowTree? = null,
+        val isTreeComplete: Boolean = true,
     ) : CommandResult
 }
 

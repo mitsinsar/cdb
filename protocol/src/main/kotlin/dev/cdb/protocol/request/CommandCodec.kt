@@ -4,12 +4,14 @@ import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.long
+import dev.cdb.protocol.codec.optionalBoolean
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.json.JsonObject
 
 internal const val COMMAND_FIELD = "command"
 private const val CONDITION_FIELD = "condition"
+private const val WITH_TREE_FIELD = "withTree"
 
 internal fun Command.toJsonObject(): JsonObject =
     when (this) {
@@ -30,7 +32,7 @@ internal fun Command.toJsonObject(): JsonObject =
         }
 
         is Command.Screenshot -> {
-            jsonObject(COMMAND_FIELD to wireName.toJson(), WINDOW_FIELD to window?.toJsonObject())
+            toScreenshotJson()
         }
 
         is Command.Wait -> {
@@ -77,7 +79,7 @@ internal fun FieldReader.readCommand(): Command =
         }
 
         COMMAND_SCREENSHOT -> {
-            Command.Screenshot(readOptionalWindow())
+            readScreenshot()
         }
 
         COMMAND_WAIT -> {
@@ -127,3 +129,13 @@ private fun FieldReader.readWait(): Command.Wait =
         pollMs = long("pollMs"),
         quietForMs = long("quietForMs"),
     )
+
+private fun Command.Screenshot.toScreenshotJson(): JsonObject =
+    jsonObject(
+        COMMAND_FIELD to wireName.toJson(),
+        WINDOW_FIELD to window?.toJsonObject(),
+        WITH_TREE_FIELD to withTree.takeIf { isAsked -> isAsked }?.toJson(),
+    )
+
+private fun FieldReader.readScreenshot(): Command.Screenshot =
+    Command.Screenshot(readOptionalWindow(), optionalBoolean(WITH_TREE_FIELD) ?: false)

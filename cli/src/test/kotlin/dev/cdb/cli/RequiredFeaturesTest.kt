@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
@@ -70,5 +71,17 @@ class RequiredFeaturesTest {
 
         assertEquals(setOf(FEATURE_SELECTOR_MARK), requiredFeatures(tap))
         assertEquals(setOf(FEATURE_SELECTOR_MARK), requiredFeatures(drag))
+    }
+
+    @Test
+    fun `requires the tree feature for a screenshot with its tree`() {
+        val screenshot = Command.Screenshot(window = null, withTree = true)
+
+        assertEquals(setOf(FEATURE_SCREENSHOT_TREE), requiredFeatures(screenshot))
+    }
+
+    @Test
+    fun `requires nothing for a plain screenshot`() {
+        assertEquals(emptySet<String>(), requiredFeatures(Command.Screenshot(window = null)))
     }
 }

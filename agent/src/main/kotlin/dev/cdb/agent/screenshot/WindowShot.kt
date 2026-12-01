@@ -8,10 +8,12 @@ internal sealed interface WindowShot {
         val image: BufferedImage,
         val method: CaptureMethod,
         val scale: Double,
+        val tree: CapturedTree? = null,
     ) : WindowShot
 
     data class OnScreen(
         val area: ScreenArea,
+        val tree: CapturedTree? = null,
     ) : WindowShot
 
     data class NoWindowMatches(
@@ -22,3 +24,18 @@ internal sealed interface WindowShot {
 
     data object Abandoned : WindowShot
 }
+
+internal val WindowShot.capturedTree: CapturedTree?
+    get() =
+        when (this) {
+            is WindowShot.Captured -> tree
+            is WindowShot.OnScreen -> tree
+            is WindowShot.NoWindowMatches, WindowShot.Blank, WindowShot.Abandoned -> null
+        }
+
+internal fun WindowShot.withTree(tree: CapturedTree?): WindowShot =
+    when (this) {
+        is WindowShot.Captured -> copy(tree = tree)
+        is WindowShot.OnScreen -> copy(tree = tree)
+        is WindowShot.NoWindowMatches, WindowShot.Blank, WindowShot.Abandoned -> this
+    }

@@ -16,6 +16,7 @@ sealed interface Command {
 
     data class Screenshot(
         val window: WindowSelector?,
+        val withTree: Boolean = false,
     ) : Command
 
     data class Wait(

@@ -135,6 +135,8 @@ private fun CommandResult.ScreenshotResult.toScreenshotJson(): JsonObject =
         "height" to height.toJson(),
         "scale" to scale.toJson(),
         "method" to method.wireName().toJson(),
+        "tree" to tree?.toJsonObject(),
+        "isTreeComplete" to isTreeComplete.takeUnless { isComplete -> isComplete }?.toJson(),
     )
 
 private fun FieldReader.readScreenshotResult(): CommandResult.ScreenshotResult =
@@ -144,6 +146,8 @@ private fun FieldReader.readScreenshotResult(): CommandResult.ScreenshotResult =
         height = int("height"),
         scale = double("scale"),
         method = enumChoiceOr("method", CaptureMethod.UNKNOWN),
+        tree = optionalChild("tree")?.readWindowTree(),
+        isTreeComplete = optionalBoolean("isTreeComplete") ?: true,
     )
 
 private fun FieldReader.readTreeResult(): CommandResult.TreeResult =

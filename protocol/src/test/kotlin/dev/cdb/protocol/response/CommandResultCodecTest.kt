@@ -5,10 +5,41 @@ import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.sampleNode
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CommandResultCodecTest {
+    private val plainScreenshot =
+        CommandResult.ScreenshotResult("aGVsbG8=", width = 800, height = 600, scale = 2.0, CaptureMethod.PAINT)
+
+    @Test
+    fun `round trips a screenshot with its tree`() {
+        val screenshot = plainScreenshot.copy(tree = WindowTree(0, "Main", sampleNode()))
+
+        val decoded = CommandResultCodec.decode(CommandResultCodec.encode(screenshot))
+
+        assertEquals(DecodeResult.Decoded(screenshot), decoded)
+    }
+
+    @Test
+    fun `leaves out the tree and completeness when not set`() {
+        val line = CommandResultCodec.encode(plainScreenshot)
+
+        assertFalse("tree" in line)
+        assertFalse("isTreeComplete" in line)
+    }
+
+    @Test
+    fun `round trips a partial tree`() {
+        val screenshot = plainScreenshot.copy(tree = WindowTree(0, "Main", sampleNode()), isTreeComplete = false)
+
+        val line = CommandResultCodec.encode(screenshot)
+
+        assertTrue(""""isTreeComplete":false""" in line)
+        assertEquals(DecodeResult.Decoded(screenshot), CommandResultCodec.decode(line))
+    }
+
     @Test
     fun `round-trips a tree result on its own`() {
         val tree = CommandResult.TreeResult(listOf(WindowTree(0, "Main", sampleNode())), hasTestTags = false)

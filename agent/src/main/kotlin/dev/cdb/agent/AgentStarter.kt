@@ -30,6 +30,7 @@ import dev.cdb.agent.screenshot.PaintCapture
 import dev.cdb.agent.screenshot.ScreenCapture
 import dev.cdb.agent.screenshot.ScreenshotCommand
 import dev.cdb.agent.screenshot.SkikoSnapshotCapture
+import dev.cdb.agent.screenshot.TreeCapture
 import dev.cdb.agent.server.AgentServer
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.server.ConnectionHandler
@@ -148,6 +149,7 @@ internal object AgentStarter {
                 EdtTargetPointer(edtRunner, targetPointer, announcementRetry)
             }
         val edtTreeReader = lazy { EdtTreeReader(edtRunner, treeReader.value, announcementRetry) }
+        val treeCapture = lazy { TreeCapture(edtRunner, treeReader.value, announcementRetry) }
         val focusOwner =
             lazy {
                 val settledClick = SettledClick(edtTargetPointer.value, recompositionWait.value)
@@ -158,7 +160,7 @@ internal object AgentStarter {
                 COMMAND_TAP to
                     gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetPointer.value) },
                 COMMAND_SCREENSHOT to
-                    gate.guard(noWindowBeforeUiStart) { ScreenshotCommand(edtRunner, captureSteps(), ScreenCapture()) },
+                    gate.guard(noWindowBeforeUiStart) { screenshotCommand(treeCapture.value) },
                 COMMAND_WAIT to
                     waitCommand(
                         gate,
@@ -202,12 +204,6 @@ internal object AgentStarter {
         )
     }
 
-    private fun captureSteps(): List<CaptureStep> =
-        listOf(
-            CaptureStep(CaptureMethod.SKIKO_SNAPSHOT, SkikoSnapshotCapture()),
-            CaptureStep(CaptureMethod.PAINT, PaintCapture()),
-        )
-
     private fun publishAndAccept(
         writer: PortFileWriter,
         portFile: PortFile,
@@ -239,3 +235,12 @@ internal object AgentStarter {
             isAttached = config.isAttached,
         )
 }
+
+private fun screenshotCommand(treeCapture: TreeCapture): ScreenshotCommand =
+    ScreenshotCommand(treeCapture, captureSteps(), ScreenCapture())
+
+private fun captureSteps(): List<CaptureStep> =
+    listOf(
+        CaptureStep(CaptureMethod.SKIKO_SNAPSHOT, SkikoSnapshotCapture()),
+        CaptureStep(CaptureMethod.PAINT, PaintCapture()),
+    )

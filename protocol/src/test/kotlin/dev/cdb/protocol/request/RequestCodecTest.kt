@@ -35,6 +35,23 @@ class RequestCodecTest {
     }
 
     @Test
+    fun `encodes a plain screenshot request as before`() {
+        val line = RequestCodec.encode(request(Command.Screenshot(window = null)))
+
+        assertEquals("""{"id":7,"token":"secret","protocolVersion":1,"command":"screenshot"}""", line)
+    }
+
+    @Test
+    fun `round trips a screenshot request with its tree`() {
+        val command = Command.Screenshot(WindowSelector.ByIndex(0), withTree = true)
+
+        val line = RequestCodec.encode(request(command))
+
+        assertTrue(""""withTree":true""" in line)
+        assertEquals(DecodeResult.Decoded(request(command)), roundTrip(command))
+    }
+
+    @Test
     fun `writes command arguments beside the command`() {
         val command = Command.Dump(WindowSelector.ByTitle("Main"))
 

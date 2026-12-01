@@ -1,7 +1,6 @@
 package dev.cdb.agent.screenshot
 
 import dev.cdb.agent.edt.EdtRun
-import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.edt.toOutcome
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
@@ -21,7 +20,7 @@ import java.util.Base64
 internal const val BLANK_SCREENSHOT_MESSAGE = "screenshot blank; on macOS grant Screen Recording to the app's process"
 
 internal class ScreenshotCommand(
-    private val edtRunner: EdtRunner,
+    private val treeCapture: TreeCapture,
     private val captureSteps: List<CaptureStep>,
     private val screenGrabber: ScreenGrabber,
 ) : CommandHandler {
@@ -29,33 +28,45 @@ internal class ScreenshotCommand(
         command: Command,
         client: ClientLink,
     ): Outcome {
-        val selector = (command as Command.Screenshot).window
-        return edtRunner
-            .run { run ->
-                captureSelectedWindow(selector, run)
-            }.toOutcome(edtRunner.timeoutMessage) { shot ->
-                answer(shot, selector)
+        val screenshot = command as Command.Screenshot
+        return treeCapture
+            .runAfterAnnouncement { run ->
+                captureSelectedWindow(screenshot, run)
+            }.toOutcome(treeCapture.timeoutMessage) { shot ->
+                answer(shot, screenshot.window)
             }
     }
 
     private fun captureSelectedWindow(
-        selector: WindowSelector?,
+        screenshot: Command.Screenshot,
         run: EdtRun,
     ): WindowShot =
-        when (val selection = selectWindows(indexShowingWindows(Window.getWindows().toList()), selector)) {
-            is WindowSelection.Selected -> captureChosen(selection.windows, run)
+        when (val selection = selectWindows(indexShowingWindows(Window.getWindows().toList()), screenshot.window)) {
+            is WindowSelection.Selected -> captureChosen(selection.windows, screenshot, run)
             is WindowSelection.NoMatch -> WindowShot.NoWindowMatches(selection.showingTitles)
         }
 
     private fun captureChosen(
         windows: List<IndexedValue<Window>>,
+        screenshot: Command.Screenshot,
         run: EdtRun,
     ): WindowShot {
-        val window = chooseWindowToCapture(windows) ?: return WindowShot.NoWindowMatches(emptyList())
-        return captureWithFirstWorkingStep(window, run)
+        val chosen = chooseWindowToCapture(windows) ?: return WindowShot.NoWindowMatches(emptyList())
+        val tree = readTreeWhenAsked(chosen.index, screenshot, run)
+        return captureWithFirstWorkingStep(chosen.value, run).withTree(tree)
     }
 
-    private fun chooseWindowToCapture(windows: List<IndexedValue<Window>>): Window? = windows.firstOrNull()?.value
+    private fun chooseWindowToCapture(windows: List<IndexedValue<Window>>): IndexedValue<Window>? =
+        windows.firstOrNull()
+
+    private fun readTreeWhenAsked(
+        index: Int,
+        screenshot: Command.Screenshot,
+        run: EdtRun,
+    ): CapturedTree? {
+        if (!screenshot.withTree) return null
+        return treeCapture.readWindow(index, run)
+    }
 
     private fun captureWithFirstWorkingStep(
         window: Window,
@@ -75,10 +86,10 @@ internal class ScreenshotCommand(
     ): Outcome =
         when (shot) {
             is WindowShot.Captured -> Outcome.Success(resultOf(shot))
-            is WindowShot.OnScreen -> answer(captureScreenArea(shot.area, screenGrabber), selector)
+            is WindowShot.OnScreen -> answer(captureScreenArea(shot.area, screenGrabber).withTree(shot.tree), selector)
             is WindowShot.NoWindowMatches -> notFound(closestWindowTitles(shot.showingTitles, selector))
             WindowShot.Blank -> Outcome.Failure(AgentError.Internal(BLANK_SCREENSHOT_MESSAGE))
-            WindowShot.Abandoned -> Outcome.Failure(AgentError.Timeout(edtRunner.timeoutMessage))
+            WindowShot.Abandoned -> Outcome.Failure(AgentError.Timeout(treeCapture.timeoutMessage))
         }
 
     private fun resultOf(shot: WindowShot.Captured): CommandResult.ScreenshotResult =
@@ -88,6 +99,8 @@ internal class ScreenshotCommand(
             height = shot.image.height,
             scale = shot.scale,
             method = shot.method,
+            tree = shot.tree?.tree,
+            isTreeComplete = shot.tree?.isComplete ?: true,
         )
 
     private fun notFound(closest: List<String>): Outcome =

@@ -2,6 +2,7 @@ package dev.cdb.integration
 
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CaptureMethod
@@ -10,6 +11,7 @@ import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -21,10 +23,13 @@ import java.nio.file.Path
 import java.util.Base64
 import javax.imageio.ImageIO
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private const val RED_SQUARE_CENTER_X = 400 + 50
 private const val RED_SQUARE_CENTER_Y = 250 + 50
 private const val CHANNEL_TOLERANCE = 8
+private const val PIXEL_SIZE_TOLERANCE = 1
+private const val BUTTON_NAME = "Increment"
 private val red = Color(0xFF, 0x00, 0x00)
 
 class ScreenshotTest {
@@ -68,6 +73,54 @@ class ScreenshotTest {
         assertEquals(ClientResult.Answered(notFound), result)
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `sends the captured window's tree when asked`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, BUTTON_NAME)
+                app.client.send(Command.Screenshot(window = null, withTree = true))
+            }
+        val screenshot = checkNotNull(successOf(result) as? CommandResult.ScreenshotResult) { "Answer: $result" }
+
+        val tree = checkNotNull(screenshot.tree) { "Expected a tree with the screenshot" }
+        val rootBounds = tree.root.bounds
+        assertEquals(0, tree.index)
+        assertTrue(flattenNodes(tree.root).any { node -> node.name == BUTTON_NAME }, "No $BUTTON_NAME in $tree")
+        assertTrue(isNearSize(screenshot.width, rootBounds.width * screenshot.scale), "Width of $screenshot")
+        assertTrue(isNearSize(screenshot.height, rootBounds.height * screenshot.scale), "Height of $screenshot")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `sends no tree unless asked`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val screenshot = takeScreenshot(sample, cdbHome)
+
+        assertNull(screenshot.tree)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `lists the screenshot tree feature`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                app.awaitReady()
+                app.client.send(Command.Info)
+            }
+
+        val features = ((successOf(result) as? CommandResult.InfoResult)?.features).orEmpty()
+        assertTrue(FEATURE_SCREENSHOT_TREE in features, "Features in info: $features")
+    }
+
     private fun takeScreenshot(
         sample: SampleAppBuild,
         cdbHome: Path,
@@ -95,6 +148,11 @@ class ScreenshotTest {
         val bytes = Base64.getDecoder().decode(pngBase64)
         return checkNotNull(ImageIO.read(ByteArrayInputStream(bytes))) { "The screenshot is not a PNG" }
     }
+
+    private fun isNearSize(
+        pixels: Int,
+        expected: Double,
+    ): Boolean = abs(pixels - expected.roundToInt()) <= PIXEL_SIZE_TOLERANCE
 
     private fun isNear(
         actual: Color,
