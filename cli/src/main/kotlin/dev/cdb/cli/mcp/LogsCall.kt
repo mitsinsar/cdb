@@ -53,7 +53,7 @@ internal class LogsCall(
         }
 
     private fun agentReaderOf(source: LogSourceChoice.Agent): LogReader =
-        AgentLogReader(source.app, AgentLogSender(setup.runner, source.app)::send, setup.isAlive)
+        AgentLogReader(source.app, AgentLogSender(setup.runner, source.app)::send, setup.awaitExit)
 
     private fun chooseSource(app: String?): LogSourceChoice {
         val running =

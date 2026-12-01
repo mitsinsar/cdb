@@ -66,4 +66,12 @@ private fun logcatSetupOf(
     setup: CliToolsSetup,
     records: LaunchRecordStore,
 ): LogcatSetup =
-    LogcatSetup(setup.runner, records, setup.lifecycle.isAlive, setup.clock, { _ -> }, setup.lifecycle.zone)
+    LogcatSetup(
+        runner = setup.runner,
+        records = records,
+        isAlive = setup.lifecycle.isAlive,
+        awaitExit = setup.lifecycle.awaitExit,
+        clock = setup.clock,
+        pause = { _ -> },
+        zone = setup.lifecycle.zone,
+    )

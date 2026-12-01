@@ -134,6 +134,7 @@ class LogcatCommandTest {
                 runner = runner,
                 records = LaunchRecordStore(home, ignoreWarning),
                 isAlive = { isAppAlive },
+                awaitExit = { _, _ -> !isAppAlive },
                 clock = { 0L },
                 pause = {},
                 zone = ZoneId.of("UTC"),

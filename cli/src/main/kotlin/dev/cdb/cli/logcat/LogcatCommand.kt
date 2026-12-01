@@ -17,6 +17,7 @@ internal data class LogcatSetup(
     val runner: CommandRunner,
     val records: LaunchRecordStore,
     val isAlive: (Long) -> Boolean,
+    val awaitExit: (Long, Long) -> Boolean,
     val clock: () -> Long,
     val pause: (Long) -> Unit,
     val zone: ZoneId,
@@ -69,7 +70,7 @@ internal class LogcatCommand(
 
             is LogSourceChoice.Agent -> {
                 val sender = AgentLogSender(setup.runner, choice.app)
-                AgentLogReader(choice.app, sender::send, setup.isAlive)
+                AgentLogReader(choice.app, sender::send, setup.awaitExit)
             }
 
             is LogSourceChoice.Failed -> {

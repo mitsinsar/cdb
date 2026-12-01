@@ -20,7 +20,8 @@ class AgentLogReaderTest {
     private val requests = mutableListOf<Command.Logs>()
     private val answers = ArrayDeque<RunOutcome>()
     private var isAppAlive = true
-    private val reader = AgentLogReader(app, ::answer) { isAppAlive }
+    private val exitWaits = mutableListOf<Pair<Long, Long>>()
+    private val reader = AgentLogReader(app, ::answer, ::awaitExit)
 
     @Test
     fun `reads until the agent has no more`() {
@@ -78,11 +79,44 @@ class AgentLogReaderTest {
     }
 
     @Test
+    fun `ends when the app exits shortly after its agent stops answering`() {
+        val exitingReader = AgentLogReader(app, ::answer) { _, waitMs -> waitMs > 0 }
+        answers += succeeded(batch(listOf(1L)))
+        answers += RunOutcome.Failed(CommandFailure(ExitCode.NO_APP, "No running app is named \"4812\""))
+        exitingReader.readNew()
+
+        val read = exitingReader.readNew()
+
+        assertEquals(LogRead.Ended(emptyList(), listOf(LogcatNoteText.exited("SampleAppKt (pid 4812)"))), read)
+    }
+
+    @Test
+    fun `fails when the app keeps running after its agent stops answering`() {
+        val lost = CommandFailure(ExitCode.NO_APP, "Could not reach SampleAppKt (pid 4812): read timed out.")
+        answers += succeeded(batch(listOf(1L)))
+        answers += RunOutcome.Failed(lost)
+        reader.readNew()
+
+        val read = reader.readNew()
+
+        assertEquals(LogRead.Failed(lost), read)
+        assertEquals(listOf(app.pid to AGENT_GONE_EXIT_WAIT_MS), exitWaits)
+    }
+
+    @Test
     fun `fails when the agent is too old`() {
         val tooOld = CommandFailure(ExitCode.NO_APP, "SampleAppKt (pid 4812) runs an agent too old for logs.")
         answers += RunOutcome.Failed(tooOld)
 
         assertEquals(LogRead.Failed(tooOld), reader.readNew())
+    }
+
+    private fun awaitExit(
+        pid: Long,
+        waitMs: Long,
+    ): Boolean {
+        exitWaits += pid to waitMs
+        return !isAppAlive
     }
 
     private fun answer(logs: Command.Logs): RunOutcome {

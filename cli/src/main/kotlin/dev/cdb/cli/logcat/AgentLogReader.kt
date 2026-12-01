@@ -9,6 +9,8 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LOGS_MAX_LIMIT
 import dev.cdb.protocol.response.CommandResult
 
+internal const val AGENT_GONE_EXIT_WAIT_MS = 5_000L
+
 private sealed interface Fetched {
     data class Batch(
         val batch: CommandResult.LogBatch,
@@ -27,7 +29,7 @@ private class Collected {
 internal class AgentLogReader(
     private val app: PortFile,
     private val send: (Command.Logs) -> RunOutcome,
-    private val isAlive: (Long) -> Boolean,
+    private val awaitExit: (Long, Long) -> Boolean,
 ) : LogReader {
     private val classifier = LineClassifier()
     private var cursor = CaptureCursor(captureStartedAt = null, lastSeq = 0L)
@@ -76,11 +78,15 @@ internal class AgentLogReader(
         }
     }
 
+    // The agent's shutdown hook removes the port file while the app is still exiting, so an app that has answered
+    // before is given a moment to end before its silence counts as a failure.
+    private fun exitWaitMs(): Long = if (cursor.captureStartedAt == null) 0L else AGENT_GONE_EXIT_WAIT_MS
+
     private fun failedRead(
         failure: CommandFailure,
         collected: Collected,
     ): LogRead {
-        if (isAlive(app.pid)) return LogRead.Failed(failure)
+        if (!awaitExit(app.pid, exitWaitMs())) return LogRead.Failed(failure)
         val exited = LogcatNoteText.exited(CliText.appLabel(app.name, app.pid))
         return LogRead.Ended(collected.lines, collected.notes + exited)
     }

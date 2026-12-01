@@ -122,6 +122,7 @@ private fun logcatSetup(directory: AppDirectory): LogcatSetup =
         runner = cliRunner(directory),
         records = LaunchRecordStore(directory.home, System.err::println),
         isAlive = ::isProcessAlive,
+        awaitExit = ::awaitProcessExit,
         clock = ::monotonicMillis,
         pause = Thread::sleep,
         zone = ZoneId.systemDefault(),
