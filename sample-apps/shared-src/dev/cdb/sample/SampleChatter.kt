@@ -3,6 +3,8 @@ package dev.cdb.sample
 import java.util.logging.Logger
 
 private const val CHATTER_PROPERTY = "cdb.sample.chatter"
+private const val CHATTER_DELAY_PROPERTY = "cdb.sample.chatterDelayMs"
+private const val NO_CHATTER_DELAY_MS = 0L
 private const val CHATTER_INTERVAL_MS = 200L
 private const val WARNING_EVERY_TICKS = 5
 private const val THROW_AT_TICK = 10
@@ -15,6 +17,7 @@ fun startChatterIfAsked() {
 }
 
 private fun chatter() {
+    Thread.sleep(System.getProperty(CHATTER_DELAY_PROPERTY)?.toLong() ?: NO_CHATTER_DELAY_MS)
     val logger = Logger.getLogger(LOGGER_NAME)
     var tick = 0
     while (true) {
