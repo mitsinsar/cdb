@@ -59,6 +59,7 @@ import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment
+import dev.cdb.cli.window.WindowsCommand
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import java.time.ZoneId
@@ -76,6 +77,7 @@ fun main(arguments: Array<String>) {
 fun cdbCommand(directory: AppDirectory): CliktCommand =
     CdbCommand().subcommands(
         DevicesCommand(directory, ::probeApp),
+        WindowsCommand(cliRunner(directory)),
         DumpCommand(cliRunner(directory)),
         PointerGestureCommand(cliRunner(directory), TAP_KIND),
         PointerGestureCommand(cliRunner(directory), DOUBLE_TAP_KIND),

@@ -1,9 +1,12 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.text.summarize
+import dev.cdb.cli.window.SeveralWindows
+import dev.cdb.cli.window.WindowText
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 
 internal fun unreachableApp(
@@ -31,18 +34,37 @@ private fun describe(
         is AgentError.UnsupportedVersion -> describeUnsupportedVersion(app, error)
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
         is AgentError.NotFound -> describeNotFound(NotFoundRefusal(app, command, error), flagNames)
-        is AgentError.Ambiguous -> describeAmbiguous(app, indexNameFor(command, flagNames), error)
+        is AgentError.Ambiguous -> describeAmbiguous(AmbiguousRefusal(app, command, error), flagNames)
         is AgentError.CheckFailed -> describeCheckFailed(labelOf(app), error)
         is AgentError.Timeout -> describeTimeout(app, command, error)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
     }
 }
 
+private data class AmbiguousRefusal(
+    val app: PortFile,
+    val command: Command,
+    val error: AgentError.Ambiguous,
+)
+
 private fun describeAmbiguous(
-    app: PortFile,
-    indexName: String,
-    error: AgentError.Ambiguous,
-): String = MissText.severalElementsMatch(labelOf(app), indexName, error.matches.map(::summarize))
+    refusal: AmbiguousRefusal,
+    flagNames: FlagNames,
+): String {
+    val (app, command, error) = refusal
+    if (error.windows.isNotEmpty()) return describeSeveralWindows(refusal, flagNames.window)
+    return MissText.severalElementsMatch(labelOf(app), indexNameFor(command, flagNames), error.matches.map(::summarize))
+}
+
+private fun describeSeveralWindows(
+    refusal: AmbiguousRefusal,
+    windowFlag: String,
+): String {
+    val several = SeveralWindows(labelOf(refusal.app), windowFlag, refusal.error.windows)
+    val title = (refusal.command.windowSelector() as? WindowSelector.ByTitle)?.title
+    if (title == null) return WindowText.severalWindows(several)
+    return WindowText.severalTitled(several, title)
+}
 
 private fun describeTimeout(
     app: PortFile,
