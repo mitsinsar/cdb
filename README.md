@@ -38,11 +38,33 @@ cdb launch --jar app.jar                         # or: --classpath "lib/*" --mai
 cdb launch -- ./build/install/MyApp/bin/MyApp    # any java command line or start script
 ```
 
+Or load the agent into an app that is already running:
+
+```bash
+cdb attach MyApp                                 # by name or pid; `cdb attach` alone lists the JVMs it can reach
+```
+
+Or let Gradle do it. Add the plugin to your app's build (the plugin is built in this repo and not published yet):
+
+```kotlin
+plugins { id("dev.cdb") }
+
+cdb {
+    enabled = false      // default true, or the Gradle property cdb.enabled
+    appName = "MyApp"    // default: the app's main class
+}
+```
+
+Then `./gradlew run` loads the agent. Only the task named `run` gets it: packaged and release tasks never do. `-Pcdb.enabled=false` turns it off for one run.
+
+On JDK 21 and newer, an attached agent makes the app print a warning about a dynamically loaded agent. That is expected. Starting the app with `-XX:+EnableDynamicAgentLoading` hides it.
+
 Then:
 
 | Command | What it does |
 | --- | --- |
 | `cdb devices` | List running apps that have the agent |
+| `cdb attach MyApp` | Load the agent into a running app, by name or pid |
 | `cdb dump` | Print the UI tree. `--compact` and `--filter` shorten it |
 | `cdb tap "Settings"` | Tap an element by text, `--tag`, or `--at x,y` |
 | `cdb double-tap`, `right-click`, `long-press`, `hover` | The other pointer gestures, with the same selector |
@@ -85,7 +107,7 @@ The agent runs as a guest inside your app:
 ./gradlew check
 ```
 
-This runs ktlint, detekt, unit tests, and integration tests against real sample apps on both Compose versions. The modules are `agent`, `protocol`, `cli`, `mcp`, `integration-tests` and `sample-apps`.
+This runs ktlint, detekt, unit tests, and integration tests against real sample apps on both Compose versions. The modules are `agent`, `protocol`, `cli`, `mcp`, `gradle-plugin`, `integration-tests` and `sample-apps`.
 
 ## License
 
