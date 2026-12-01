@@ -9,6 +9,7 @@ import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
 import java.util.BitSet
@@ -29,6 +30,17 @@ class ComparePrinterTest {
             "/abs/cdb-screenshot.png differs from /abs/baseline.png: 3822 of 1438000 pixels differ (0.27%), " +
                 "more than the tolerance of 0%. Difference: /abs/cdb-screenshot-diff.png"
         assertEquals(expected, text)
+    }
+
+    @Test
+    fun `shows enough digits to tell the share from the tolerance`() {
+        val justOver = PixelComparison.Compared(10_000_000, 0, 50_004, BitSet(), BitSet())
+        val compared =
+            ComparedScreenshot(shot, result, settings.copy(tolerance = 0.005), CompareOutcome.Differed(justOver, diff))
+
+        val text = comparedText(compared)
+
+        assertTrue(text.contains("50004 of 10000000 pixels differ (0.50004%), more than the tolerance of 0.5%."), text)
     }
 
     @Test
