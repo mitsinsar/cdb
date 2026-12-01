@@ -42,7 +42,8 @@ public abstract class ExtractAgentJar extends DefaultTask {
     private static byte[] readBundledAgent() throws IOException {
         try (InputStream resource = CdbPlugin.class.getResourceAsStream(CdbPlugin.AGENT_RESOURCE)) {
             if (resource == null) {
-                throw new IOException("The plugin jar has no " + CdbPlugin.AGENT_RESOURCE + " resource");
+                throw new IOException("The plugin jar has no " + CdbPlugin.AGENT_RESOURCE
+                        + " resource. Reinstall the dev.cdb plugin, or rebuild it if it comes from source.");
             }
             return resource.readAllBytes();
         }
