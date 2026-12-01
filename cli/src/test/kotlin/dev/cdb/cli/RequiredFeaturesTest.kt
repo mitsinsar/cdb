@@ -1,17 +1,22 @@
 package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
+import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WaitCondition
+import dev.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class RequiredFeaturesTest {
     private val save = TapTarget.ByText("Save", TextMatch.EXACT, index = null)
+    private val saveMark =
+        TapTarget.ByMark(12, MarkedElement("push button", "Save", null, 0, Bounds(0.0, 295.0, 101.0, 36.0)))
 
     @Test
     fun `requires the role feature for a role anywhere in the command`() {
@@ -56,5 +61,14 @@ class RequiredFeaturesTest {
         val drag = Command.Drag(save, TapTarget.At(1.0, 2.0), window = null, steps = 10, durationMs = 300)
 
         assertEquals(emptySet<String>(), requiredFeatures(drag))
+    }
+
+    @Test
+    fun `requires the mark feature for a mark target`() {
+        val tap = Command.Tap(saveMark, window = null)
+        val drag = Command.Drag(save, saveMark, window = null, steps = 10, durationMs = 300)
+
+        assertEquals(setOf(FEATURE_SELECTOR_MARK), requiredFeatures(tap))
+        assertEquals(setOf(FEATURE_SELECTOR_MARK), requiredFeatures(drag))
     }
 }

@@ -38,4 +38,5 @@ private fun describe(target: TapTarget): String =
         is TapTarget.ByTag -> "tag \"${target.tag}\""
         is TapTarget.ByRole -> "role \"${target.role}\""
         is TapTarget.At -> "${target.x},${target.y}"
+        is TapTarget.ByMark -> "element ${target.number}"
     }

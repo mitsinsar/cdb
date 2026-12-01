@@ -42,7 +42,7 @@ internal fun FieldReader.readUiNode(): UiNode =
         children = children("children").map { reader -> reader.readUiNode() },
     )
 
-private fun Bounds.toJsonObject(): JsonObject =
+internal fun Bounds.toJsonObject(): JsonObject =
     jsonObject("x" to x.toJson(), "y" to y.toJson(), "width" to width.toJson(), "height" to height.toJson())
 
-private fun FieldReader.readBounds(): Bounds = Bounds(double("x"), double("y"), double("width"), double("height"))
+internal fun FieldReader.readBounds(): Bounds = Bounds(double("x"), double("y"), double("width"), double("height"))

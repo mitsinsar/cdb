@@ -5,8 +5,13 @@ import dev.cdb.protocol.tree.UiNode
 internal fun summarize(node: UiNode): String =
     listOfNotNull(roleAndName(node).ifEmpty { null }, "at ${pointText(node.bounds.center)}").joinToString(" ")
 
-internal fun roleAndName(node: UiNode): String =
+internal fun roleAndName(node: UiNode): String = roleAndName(node.role, node.name)
+
+internal fun roleAndName(
+    role: String,
+    name: String?,
+): String =
     listOfNotNull(
-        node.role.ifEmpty { null },
-        node.name?.ifEmpty { null }?.let(::quoted),
+        role.ifEmpty { null },
+        name?.ifEmpty { null }?.let(::quoted),
     ).joinToString(" ")

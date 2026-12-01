@@ -4,41 +4,46 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.NotFoundReason
 
 internal fun describeNotFound(
-    app: PortFile,
-    command: Command,
-    error: AgentError.NotFound,
+    refusal: NotFoundRefusal,
+    flagNames: FlagNames,
 ): String {
+    val (app, command, error) = refusal
     if (error.reason == NotFoundReason.END_OF_SCROLL && command is Command.ScrollUntil) {
         val miss = ScrollMiss(command.target, command.container, error.steps)
         return ScrollMissText.endOfScroll(miss, labelOf(app), error.closest)
     }
-    return describeMissing(app, command, error)
+    return describeMissing(refusal, flagNames)
 }
 
 private fun describeMissing(
-    app: PortFile,
-    command: Command,
-    error: AgentError.NotFound,
+    refusal: NotFoundRefusal,
+    flagNames: FlagNames,
 ): String =
-    when (error.subject) {
-        MissingSubject.WINDOW -> describeMissingWindow(app, command.windowSelector(), error.closest)
-        MissingSubject.ELEMENT -> describeMissingElement(app, command, error.closest)
+    when (refusal.error.subject) {
+        MissingSubject.WINDOW -> {
+            describeMissingWindow(refusal.app, refusal.command.windowSelector(), refusal.error.closest)
+        }
+
+        MissingSubject.ELEMENT -> {
+            describeMissingElement(refusal, flagNames)
+        }
     }
 
 private fun describeMissingElement(
-    app: PortFile,
-    command: Command,
-    closest: List<String>,
+    refusal: NotFoundRefusal,
+    flagNames: FlagNames,
 ): String {
+    val (app, command, error) = refusal
+    val closest = error.closest
     if (command is Command.Drag) return MissText.noElementAtDragEnds(command, labelOf(app), closest)
     return when (val target = command.elementTarget()) {
         is TapTarget.ByText -> MissText.noElementWithText(target, labelOf(app), closest)
         is TapTarget.ByTag -> MissText.noElementTagged(target.tag, labelOf(app), closest)
+        is TapTarget.ByMark -> MissText.markMoved(MarkMiss(target, labelOf(app), closest), flagNames.retakeMarks)
         is TapTarget.ByRole, is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
     }
 }

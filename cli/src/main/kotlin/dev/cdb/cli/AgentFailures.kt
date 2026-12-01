@@ -30,7 +30,7 @@ private fun describe(
         AgentError.Unauthorized -> AgentErrorText.tokenRefused(labelOf(app))
         is AgentError.UnsupportedVersion -> describeUnsupportedVersion(app, error)
         is AgentError.BadRequest -> AgentErrorText.requestRejected(labelOf(app), error.message)
-        is AgentError.NotFound -> describeNotFound(app, command, error)
+        is AgentError.NotFound -> describeNotFound(NotFoundRefusal(app, command, error), flagNames)
         is AgentError.Ambiguous -> describeAmbiguous(app, indexNameFor(command, flagNames), error)
         is AgentError.CheckFailed -> describeCheckFailed(labelOf(app), error)
         is AgentError.Timeout -> describeTimeout(app, command, error)

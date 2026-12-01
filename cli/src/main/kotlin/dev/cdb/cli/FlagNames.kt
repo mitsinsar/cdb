@@ -5,10 +5,15 @@ import dev.cdb.cli.gesture.SCROLL_FLAGS
 import dev.cdb.cli.gesture.TAP_FLAGS
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
+import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 
 internal const val CHECKS_CLI_NAME = "the value and state checks"
+private const val MARK_CLI_NAME = "--mark"
+private const val SCREENSHOT_TREE_CLI_NAME = "--marks or --mask-tag"
+private const val RETAKE_MARKS_CLI_HINT = "cdb screenshot --marks"
 
 internal data class FlagNames(
     val element: String,
@@ -17,6 +22,9 @@ internal data class FlagNames(
     val role: String,
     val regex: String,
     val checks: String,
+    val mark: String,
+    val screenshotTree: String,
+    val retakeMarks: String,
 )
 
 internal val CLI_FLAG_NAMES =
@@ -27,6 +35,9 @@ internal val CLI_FLAG_NAMES =
         role = TAP_FLAGS.selector.role,
         regex = TAP_FLAGS.selector.regex,
         checks = CHECKS_CLI_NAME,
+        mark = MARK_CLI_NAME,
+        screenshotTree = SCREENSHOT_TREE_CLI_NAME,
+        retakeMarks = RETAKE_MARKS_CLI_HINT,
     )
 
 internal fun indexNameFor(
@@ -47,5 +58,7 @@ internal fun flagNameFor(
         FEATURE_SELECTOR_ROLE -> names.role
         FEATURE_SELECTOR_REGEX -> names.regex
         FEATURE_ELEMENT_CHECKS -> names.checks
+        FEATURE_SELECTOR_MARK -> names.mark
+        FEATURE_SCREENSHOT_TREE -> names.screenshotTree
         else -> feature
     }

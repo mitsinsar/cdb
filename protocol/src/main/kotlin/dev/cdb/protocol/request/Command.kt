@@ -157,6 +157,11 @@ sealed interface TapTarget {
         val x: Double,
         val y: Double,
     ) : TapTarget
+
+    data class ByMark(
+        val number: Int,
+        val element: MarkedElement,
+    ) : TapTarget
 }
 
 enum class TextMatch { EXACT, CONTAINS, REGEX }

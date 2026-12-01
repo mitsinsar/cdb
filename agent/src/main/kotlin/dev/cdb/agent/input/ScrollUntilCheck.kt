@@ -28,7 +28,7 @@ internal fun checkScrollUntil(scrollUntil: Command.ScrollUntil): ScrollUntilChec
             ScrollUntilCheck.Refused(POINT_REFUSED_MESSAGE)
         }
 
-        indexOf(scrollUntil.target) != null -> {
+        isIndexed(scrollUntil.target) -> {
             ScrollUntilCheck.Refused(INDEX_REFUSED_MESSAGE)
         }
 
@@ -36,3 +36,5 @@ internal fun checkScrollUntil(scrollUntil: Command.ScrollUntil): ScrollUntilChec
             ScrollUntilCheck.Accepted
         }
     }
+
+private fun isIndexed(target: TapTarget): Boolean = target !is TapTarget.ByMark && indexOf(target) != null

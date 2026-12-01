@@ -1,5 +1,6 @@
 package dev.cdb.cli
 
+import dev.cdb.cli.text.markText
 import dev.cdb.cli.text.quoted
 import dev.cdb.cli.text.targetText
 import dev.cdb.cli.text.textSelector
@@ -46,6 +47,14 @@ internal object MissText {
         "An end of the drag matches no element in $appLabel: " +
             "from ${targetText(drag.from)}, to ${targetText(drag.to)}.${closestSuffix(closest)}"
 
+    fun markMoved(
+        miss: MarkMiss,
+        retake: String,
+    ): String =
+        "${markText(miss.target).replaceFirstChar(Char::uppercaseChar)} is no longer where the numbered " +
+            "screenshot showed it in ${miss.appLabel}: the screen changed. ${nowThere(miss.closest)} " +
+            "Take a new numbered screenshot: $retake"
+
     fun eitherName(
         first: String,
         second: String,
@@ -64,6 +73,11 @@ internal object MissText {
 private fun indexedLines(summaries: List<String>): List<String> {
     val indexWidth = summaries.lastIndex.toString().length
     return summaries.mapIndexed { index, summary -> "  ${index.toString().padStart(indexWidth)}  $summary" }
+}
+
+private fun nowThere(closest: List<String>): String {
+    if (closest.isEmpty()) return "Nothing is there now."
+    return "Now there: ${closest.joinToString(", ", transform = ::quoted)}."
 }
 
 internal fun closestSuffix(closest: List<String>): String {

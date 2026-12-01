@@ -13,6 +13,7 @@ import dev.cdb.cli.wait.ConditionNames
 import dev.cdb.mcp.tools.cdb.ParameterName
 
 private const val CHECKS_MCP_NAME = "the value and state parameters"
+private const val RETAKE_MARKS_MCP_HINT = "call screenshot with ${ParameterName.MARKS}: true"
 
 internal val ELEMENT_PARAMETERS =
     SelectorNames(
@@ -136,4 +137,7 @@ internal val MCP_PARAMETER_NAMES =
         role = TAP_PARAMETERS.selector.role,
         regex = TAP_PARAMETERS.selector.regex,
         checks = CHECKS_MCP_NAME,
+        mark = quoted(ParameterName.MARK),
+        screenshotTree = quoted(ParameterName.MARKS),
+        retakeMarks = RETAKE_MARKS_MCP_HINT,
     )

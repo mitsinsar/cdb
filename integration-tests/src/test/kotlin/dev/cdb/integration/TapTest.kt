@@ -2,6 +2,7 @@ package dev.cdb.integration
 
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WindowSelector
@@ -9,6 +10,7 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
@@ -150,6 +152,40 @@ class TapTest {
         assertTrue(failureOf(result) is AgentError.BadRequest, "Expected BadRequest, got $result")
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `taps an element by its mark`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val hasCounted =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, COUNT_BEFORE_TAP)
+                assertTapped(app.client.send(tapByMark(awaitNamedNode(app, BUTTON_NAME))))
+                awaitCount(app)
+            }
+
+        assertTrue(hasCounted, "No \"$COUNT_AFTER_TAP\" within $COUNTER_TIMEOUT_MS ms of tapping the mark")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `refuses a mark whose element changed`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                val countLabel = awaitNamedNode(app, COUNT_BEFORE_TAP)
+                assertTapped(app.client.send(tapByText(BUTTON_NAME)))
+                assertTrue(awaitCount(app), "No \"$COUNT_AFTER_TAP\" within $COUNTER_TIMEOUT_MS ms")
+                app.client.send(tapByMark(countLabel))
+            }
+
+        val closest = ((failureOf(result) as? AgentError.NotFound)?.closest).orEmpty()
+        assertTrue(closest.contains(COUNT_AFTER_TAP), "Expected NotFound containing $COUNT_AFTER_TAP, got $result")
+    }
+
     private fun assertTapped(result: ClientResult) {
         val outcome = (result as? ClientResult.Answered)?.outcome
         assertTrue((outcome as? Response.Outcome.Success)?.result is CommandResult.Tapped, "Tap answered $result")
@@ -162,6 +198,11 @@ class TapTest {
 
     private fun tapByText(text: String): Command.Tap =
         Command.Tap(TapTarget.ByText(text, TextMatch.EXACT, index = null), window = null)
+
+    private fun tapByMark(node: UiNode): Command.Tap {
+        val element = MarkedElement(node.role, node.name, node.testTag, node.windowIndex, node.bounds)
+        return Command.Tap(TapTarget.ByMark(1, element), window = null)
+    }
 
     private fun tapByTag(tag: String): Command.Tap = Command.Tap(TapTarget.ByTag(tag, index = null), window = null)
 

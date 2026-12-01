@@ -7,6 +7,7 @@ import dev.cdb.cli.WaitText
 import dev.cdb.cli.closestSuffix
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.text.expectedPhrase
+import dev.cdb.cli.text.markText
 import dev.cdb.cli.text.patternSelector
 import dev.cdb.cli.text.pointText
 import dev.cdb.cli.text.quoted
@@ -99,6 +100,7 @@ private fun awaitedElement(target: TapTarget): String =
         is TapTarget.ByTag -> AwaitedText.tag(quoted(target.tag))
         is TapTarget.ByRole -> roleSelector(target.role)
         is TapTarget.At -> AwaitedText.point(pointText(Point(target.x, target.y)))
+        is TapTarget.ByMark -> markText(target)
     }
 
 private fun awaitedText(target: TapTarget.ByText): String =

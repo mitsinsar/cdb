@@ -2,6 +2,7 @@ package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 import dev.cdb.protocol.request.GestureCommand
@@ -55,6 +56,7 @@ private fun featuresOf(target: TapTarget): List<String> =
         is TapTarget.ByTag -> listOfNotNull(roleFeature(target.role))
         is TapTarget.ByRole -> listOf(FEATURE_SELECTOR_ROLE)
         is TapTarget.At -> emptyList()
+        is TapTarget.ByMark -> listOf(FEATURE_SELECTOR_MARK)
     }
 
 private fun roleFeature(role: String?): String? = role?.let { FEATURE_SELECTOR_ROLE }

@@ -10,7 +10,11 @@ internal fun targetText(target: TapTarget): String =
         is TapTarget.ByTag -> "tag ${quoted(target.tag)}"
         is TapTarget.ByRole -> roleSelector(target.role)
         is TapTarget.At -> pointText(Point(target.x, target.y))
+        is TapTarget.ByMark -> markText(target)
     }
+
+internal fun markText(target: TapTarget.ByMark): String =
+    "element ${target.number} (${roleAndName(target.element.role, target.element.name)})"
 
 internal fun textSelector(target: TapTarget.ByText): String =
     when (target.match) {

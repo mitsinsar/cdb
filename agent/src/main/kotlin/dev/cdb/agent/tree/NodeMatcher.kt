@@ -39,6 +39,10 @@ private fun matchesAmong(
         is TapTarget.At -> {
             emptyList()
         }
+
+        is TapTarget.ByMark -> {
+            nodes.filter { node -> isMarkedElement(node, target.element) }
+        }
     }
 
 private fun hasRole(

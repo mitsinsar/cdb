@@ -75,7 +75,7 @@ internal class PointerPlanner(
                 }
             }
 
-            is TapTarget.ByTag, is TapTarget.ByRole -> {
+            is TapTarget.ByTag, is TapTarget.ByRole, is TapTarget.ByMark -> {
                 planChosen(chooseNode(findMatches(windows, target), indexOf(target))) {
                     missingElement(windowRead) { closestIn(windows, target) }
                 }

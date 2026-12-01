@@ -38,6 +38,7 @@ internal fun indexOf(target: TapTarget): Int? =
         is TapTarget.ByTag -> target.index
         is TapTarget.ByRole -> target.index
         is TapTarget.At -> null
+        is TapTarget.ByMark -> 0
     }
 
 internal fun outOfRangeError(choice: NodeChoice.IndexOutOfRange): AgentError.BadRequest =

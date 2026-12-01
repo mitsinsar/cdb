@@ -28,6 +28,8 @@ object ParameterName {
     const val Y = "y"
     const val CONTAINS = "contains"
     const val INDEX = "index"
+    const val MARK = "mark"
+    const val MARKS = "marks"
     const val ROLE = "role"
     const val REGEX = "regex"
     const val INTO = "into"
