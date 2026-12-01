@@ -7,9 +7,11 @@ import dev.cdb.cli.unexpectedResult
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LOGS_MAX_LIMIT
+import dev.cdb.protocol.request.LOG_BUFFER_MAX_ENTRIES
 import dev.cdb.protocol.response.CommandResult
 
 internal const val AGENT_GONE_EXIT_WAIT_MS = 5_000L
+internal const val AGENT_MAX_FETCHES_PER_READ = LOG_BUFFER_MAX_ENTRIES / LOGS_MAX_LIMIT + 1
 
 private sealed interface Fetched {
     data class Batch(
@@ -36,7 +38,7 @@ internal class AgentLogReader(
 
     override fun readNew(): LogRead {
         val collected = Collected()
-        while (true) {
+        repeat(AGENT_MAX_FETCHES_PER_READ) {
             val batch =
                 when (val fetched = fetch()) {
                     is Fetched.Batch -> fetched.batch
@@ -46,6 +48,7 @@ internal class AgentLogReader(
             take(reading, batch, collected)
             if (reading is BatchReading.Read && !batch.hasMore) return LogRead.Lines(collected.lines, collected.notes)
         }
+        return LogRead.Lines(collected.lines, collected.notes)
     }
 
     private fun fetch(): Fetched =

@@ -35,6 +35,18 @@ class AgentLogReaderTest {
     }
 
     @Test
+    fun `stops after a bounded number of requests when the agent always has more`() {
+        val seqs = 1L..(AGENT_MAX_FETCHES_PER_READ + 1).toLong()
+        seqs.forEach { seq -> answers += succeeded(batch(listOf(seq), hasMore = seq < seqs.last)) }
+
+        val first = reader.readNew() as LogRead.Lines
+        val next = reader.readNew() as LogRead.Lines
+
+        assertEquals((1L..AGENT_MAX_FETCHES_PER_READ.toLong()).toList(), first.lines.map(LogLine::seq))
+        assertEquals(listOf(seqs.last), next.lines.map(LogLine::seq))
+    }
+
+    @Test
     fun `notes a new capture`() {
         answers += succeeded(batch(emptyList()).copy(isNewCapture = true))
 
