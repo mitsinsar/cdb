@@ -5,7 +5,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.UUID
 
-private const val TEMPORARY_PREFIX = ".cdb-screenshot-"
+private const val TEMPORARY_PREFIX = ".cdb-"
 private const val TEMPORARY_SUFFIX = ".tmp"
 private const val POSIX_ATTRIBUTE_VIEW = "posix"
 

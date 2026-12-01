@@ -2,6 +2,7 @@ package dev.cdb.cli.record
 
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -47,6 +48,19 @@ class GifSinkTest {
         assertArrayEquals(byteArrayOf(1, 2, 3), Files.readAllBytes(target))
         sink.finish()
         assertEquals(1, gifReaderOf(target).getNumImages(true))
+    }
+
+    @Test
+    fun `writes to a temporary file named for cdb`() {
+        val target = folder.resolve("demo.gif")
+        val sink = GifSink(target)
+
+        sink.write(KeptFrame(solidPng(20, 10, 0xFFFF0000.toInt()), 2.0, 100))
+
+        val temporary = Files.list(folder).use { paths -> paths.map { path -> path.fileName.toString() }.toList() }
+        sink.finish()
+        assertEquals(1, temporary.size)
+        assertTrue(Regex("""\.cdb-[0-9a-f-]+\.tmp""").matches(temporary.single()), "Temporary: $temporary")
     }
 
     private fun gifReaderOf(path: Path): ImageReader {
