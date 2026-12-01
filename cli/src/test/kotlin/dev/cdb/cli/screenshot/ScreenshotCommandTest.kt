@@ -17,6 +17,7 @@ import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.protocol.json.JsonArray
+import dev.cdb.protocol.json.JsonBoolean
 import dev.cdb.protocol.json.JsonNumber
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonParseResult
@@ -29,12 +30,14 @@ import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
@@ -209,7 +212,7 @@ class ScreenshotCommandTest {
         writePortFile(home, notes)
         val output = outputFolder.resolve("shot.png").toString()
 
-        val run = runMarked(listOf("screenshot", "--marks", "-o", output))
+        val run = runWithTree(listOf("screenshot", "--marks", "-o", output))
 
         assertEquals(listOf(Command.Screenshot(null, withTree = true)), run.sent)
     }
@@ -219,7 +222,7 @@ class ScreenshotCommandTest {
         writePortFile(home, notes)
         val output = outputFolder.resolve("shot.png")
 
-        val run = runMarked(listOf("screenshot", "--marks", "-o", output.toString()))
+        val run = runWithTree(listOf("screenshot", "--marks", "-o", output.toString()))
 
         val expectedLine = "1  push button \"Save\" 10,10 40x20 enabled showing"
         assertEquals("${output.toAbsolutePath().normalize()}\n$expectedLine\n", run.result.stdout)
@@ -232,7 +235,7 @@ class ScreenshotCommandTest {
         writePortFile(home, notes)
         val output = outputFolder.resolve("shot.png").toString()
 
-        val run = runMarked(listOf("screenshot", "--marks", "--json", "-o", output))
+        val run = runWithTree(listOf("screenshot", "--marks", "--json", "-o", output))
 
         val json = (parseJson(run.result.stdout.trim()) as JsonParseResult.Parsed).value as JsonObject
         assertEquals(JsonNumber(0.0), json.fields["window"])
@@ -260,7 +263,7 @@ class ScreenshotCommandTest {
         writePortFile(home, notes)
         val output = outputFolder.resolve("shot.png").toString()
 
-        val run = runMarked(listOf("screenshot", "--marks", "-o", output), features = emptyList())
+        val run = runWithTree(listOf("screenshot", "--marks", "-o", output), features = emptyList())
 
         assertEquals(ExitCode.NO_APP.value, run.result.statusCode)
         assertTrue(run.result.stderr.contains("--marks or --mask-tag"), "Stderr: ${run.result.stderr}")
@@ -274,11 +277,118 @@ class ScreenshotCommandTest {
         val readOnlyFolder = Files.createDirectory(outputFolder.resolve("read-only"))
         Files.setPosixFilePermissions(readOnlyFolder, PosixFilePermissions.fromString("r-xr-xr-x"))
 
-        val run = runMarked(listOf("screenshot", "--marks", "-o", readOnlyFolder.resolve("shot.png").toString()))
+        val run = runWithTree(listOf("screenshot", "--marks", "-o", readOnlyFolder.resolve("shot.png").toString()))
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
         assertEquals(StoredMarks.Found(sampleMarkSet()), marks.load(notes))
     }
+
+    @Test
+    fun `exits one when the screenshot differs`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage())
+        val output = outputFolder.resolve("shot.png")
+
+        val run = runWithTree(listOf("screenshot", "--compare", baseline.toString(), "-o", output.toString()))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertEquals("", run.result.stdout)
+        assertTrue(run.result.stderr.contains("differs from $baseline"), "Stderr: ${run.result.stderr}")
+        assertTrue(Files.exists(outputFolder.resolve("shot-diff.png")))
+    }
+
+    @Test
+    fun `prints json and exits one when it differs`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage())
+        val output = outputFolder.resolve("shot.png").toString()
+
+        val run = runWithTree(listOf("screenshot", "--json", "--compare", baseline.toString(), "-o", output))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val json = (parseJson(run.result.stdout.trim()) as JsonParseResult.Parsed).value as JsonObject
+        val compare = json.fields["compare"] as JsonObject
+        assertEquals(JsonBoolean(false), compare.fields["matches"])
+        assertEquals(JsonNumber(20_000.0), compare.fields["differentPixels"])
+    }
+
+    @Test
+    fun `refuses marks with compare`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage())
+
+        val run = runWithTree(listOf("screenshot", "--marks", "--compare", baseline.toString()))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("cannot be compared with a baseline"), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `refuses tolerance without compare`() {
+        writePortFile(home, notes)
+
+        val run = runWithTree(listOf("screenshot", "--tolerance", "1%"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--tolerance needs --compare."), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `refuses a missing baseline before capturing`() {
+        writePortFile(home, notes)
+        val baseline = outputFolder.resolve("baseline.png")
+
+        val run = runWithTree(listOf("screenshot", "--compare", baseline.toString()))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected = "The baseline $baseline does not exist. Save one first with cdb screenshot -o $baseline.\n"
+        assertEquals(expected, run.result.stderr)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `asks for the tree only for mask tags`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage()).toString()
+        val output = outputFolder.resolve("shot.png").toString()
+        val taggedTree = sampleWindow(listOf(sampleElement("Save").copy(testTag = "save")))
+
+        val tagged =
+            runWithTree(
+                listOf("screenshot", "--compare", baseline, "--mask-tag", "save", "-o", output),
+                tree = taggedTree,
+            )
+        val untagged = runWithTree(listOf("screenshot", "--compare", baseline, "-o", output))
+
+        assertEquals(listOf(Command.Screenshot(null, withTree = true)), tagged.sent)
+        assertEquals(listOf(Command.Screenshot(null, withTree = false)), untagged.sent)
+    }
+
+    @Test
+    fun `refuses a mask tag no element has`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage()).toString()
+        val output = outputFolder.resolve("shot.png").toString()
+
+        val run = runWithTree(listOf("screenshot", "--compare", baseline, "--mask-tag", "clock", "-o", output))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected =
+            "No element in window 0 of Notes has the test tag \"clock\", so it cannot be masked. " +
+                "Run cdb dump --compact to see the tags.\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    private fun redImage(): BufferedImage {
+        val image = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB)
+        image.setRGB(0, 0, 200, 100, IntArray(200 * 100) { 0xFFFF0000.toInt() }, 0, 200)
+        return image
+    }
+
+    private fun writeBaseline(image: BufferedImage): Path =
+        Files.write(outputFolder.resolve("baseline.png"), pngBytesOf(image)).toAbsolutePath().normalize()
 
     private fun screenshotOf(
         png: ByteArray,
@@ -290,13 +400,14 @@ class ScreenshotCommandTest {
         val sent: List<Command>,
     )
 
-    private fun runMarked(
+    private fun runWithTree(
         arguments: List<String>,
         features: List<String> = listOf(FEATURE_SCREENSHOT_TREE),
+        tree: WindowTree = sampleWindow(listOf(sampleElement("Save"))),
     ): MarkedRun {
         val sent = mutableListOf<Command>()
         val info = CommandResult.InfoResult("0.7.0", windowCount = 1, features = features)
-        val screenshot = markedScreenshotOf(sampleWindow(listOf(sampleElement("Save"))))
+        val screenshot = markedScreenshotOf(tree)
         val result =
             run(arguments) { command ->
                 if (command == Command.Info) {

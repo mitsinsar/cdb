@@ -3,7 +3,6 @@ package dev.cdb.cli.screenshot
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.marks.MARKS_MAX
 import dev.cdb.cli.marks.MarkChoice
 import dev.cdb.cli.marks.MarkStore
@@ -58,11 +57,5 @@ private fun notesOf(
         MarkText.nothingToNumber(tree.index, appName).takeIf { choice.nodes.isEmpty() },
         MarkText.capped(MARKS_MAX, choice.unnumberedCount).takeIf { choice.unnumberedCount > 0 },
     )
-
-private fun notPng(app: PortFile): CommandFailure =
-    CommandFailure(ExitCode.AGENT_ERROR, ScreenshotText.notPng(CliText.appLabel(app.name, app.pid)))
-
-private fun missingTree(app: PortFile): CommandFailure =
-    CommandFailure(ExitCode.AGENT_ERROR, ScreenshotText.missingTree(CliText.appLabel(app.name, app.pid)))
 
 private fun noFont(reason: String): CommandFailure = CommandFailure(ExitCode.BAD_USAGE, MarkText.noFont(reason))

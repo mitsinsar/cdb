@@ -12,6 +12,12 @@ internal object ScreenshotText {
         "Window to capture, by title or by index. A number is an index. The first showing window by default."
     const val MARKS_OPTION_HELP =
         "Draw a numbered box around each element, print the list, and remember the numbers for --mark."
+    const val COMPARE_OPTION_HELP = "Compare with this PNG; exit 1 when they differ."
+    const val DIFF_OPTION_HELP =
+        "Where to write the difference image when they differ. By default <output name>-diff.png next to the output."
+    const val MASK_OPTION_HELP =
+        "Leave this rectangle out of the comparison, as x,y,width,height in window coordinates. Repeatable."
+    const val MASK_TAG_OPTION_HELP = "Leave every element with this test tag out of the comparison. Repeatable."
     const val DEFAULT_OUTPUT_FILE = "cdb-screenshot.png"
     const val SCREEN_CAPTURED =
         "Warning: the window could not draw itself to an image, so this is a capture of the screen. " +
@@ -22,6 +28,12 @@ internal object ScreenshotText {
         height: Int,
         scale: Double,
     ): String = "Captured ${width}x$height pixels at scale ${numberText(scale)}."
+
+    fun thresholdHelp(default: Int): String =
+        "A pixel differs when a colour channel differs by more than this, from 0 to 255. $default by default."
+
+    fun toleranceHelp(default: String): String =
+        "Share of compared pixels that may differ, as a percentage such as 0.5%. $default by default."
 
     fun missingFolder(folder: Path): String =
         "The folder $folder does not exist. Create it, or pick another path with -o."
