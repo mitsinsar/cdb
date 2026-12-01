@@ -177,7 +177,7 @@ class LaunchCommandTest {
         sleepingChildren().forEach(ProcessHandle::destroyForcibly)
 
         assertEquals(ExitCode.DONE.value, result.statusCode, "Stderr: ${result.stderr}")
-        val record = records.read("launch-1")
+        val record = records.list().singleOrNull()
         assertEquals("Notes", record?.name)
         assertEquals(listOf("sleep", SLEEP_SECONDS), record?.launch?.command)
     }

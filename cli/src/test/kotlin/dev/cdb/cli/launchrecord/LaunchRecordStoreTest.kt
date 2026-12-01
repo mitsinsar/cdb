@@ -2,7 +2,6 @@ package dev.cdb.cli.launchrecord
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -28,7 +27,7 @@ class LaunchRecordStoreTest {
 
         store.write(sampleRecord(launchId = "launch-1"))
 
-        val permissions = Files.getPosixFilePermissions(store.pathOf("launch-1"))
+        val permissions = Files.getPosixFilePermissions(launchRecordPath(home, "launch-1"))
         assertEquals("rw-------", PosixFilePermissions.toString(permissions))
     }
 
@@ -37,7 +36,7 @@ class LaunchRecordStoreTest {
         val store = store()
         store.write(sampleRecord(launchId = "launch-1"))
 
-        assertEquals(sampleRecord(launchId = "launch-1"), store.read("launch-1"))
+        assertEquals(listOf(sampleRecord(launchId = "launch-1")), store.list())
     }
 
     @Test
@@ -60,21 +59,21 @@ class LaunchRecordStoreTest {
     fun `skips and reports an unreadable record`() {
         val store = store()
         store.write(sampleRecord(launchId = "good"))
-        Files.writeString(store.pathOf("broken"), "{not json")
+        Files.writeString(launchRecordPath(home, "broken"), "{not json")
 
         val listed = store.list()
 
         assertEquals(listOf("good"), listed.map { record -> record.launchId })
         assertEquals(1, warnings.size)
         assertTrue(
-            warnings.single().startsWith("Skipped the launch record ${store.pathOf("broken")}: "),
+            warnings.single().startsWith("Skipped the launch record ${launchRecordPath(home, "broken")}: "),
             warnings.single(),
         )
     }
 
     @Test
     fun `refuses a launch id that is a path`() {
-        assertThrows(IllegalArgumentException::class.java) { store().pathOf("../outside") }
+        assertThrows(IllegalArgumentException::class.java) { store().write(sampleRecord(launchId = "../outside")) }
     }
 
     @Test
@@ -84,12 +83,7 @@ class LaunchRecordStoreTest {
 
         store.delete("launch-1")
 
-        assertFalse(Files.exists(store.pathOf("launch-1")))
-        assertNull(store.read("launch-1"))
-    }
-
-    @Test
-    fun `reads nothing for an unknown launch id`() {
-        assertNull(store().read("nope"))
+        assertFalse(Files.exists(launchRecordPath(home, "launch-1")))
+        assertEquals(emptyList<LaunchRecord>(), store.list())
     }
 }

@@ -25,8 +25,7 @@ import dev.cdb.cli.stop.StoppedApp
 import dev.cdb.cli.stop.VerifiedApp
 import dev.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -94,8 +93,8 @@ class RestarterTest {
 
         restarter().restart(running(), settings)
 
-        assertNull(store.read(OLD_LAUNCH))
-        assertNotNull(store.read(NEW_LAUNCH))
+        assertFalse(Files.exists(launchRecordPath(home, OLD_LAUNCH)))
+        assertTrue(Files.exists(launchRecordPath(home, NEW_LAUNCH)))
     }
 
     @Test
@@ -105,7 +104,7 @@ class RestarterTest {
 
         restarter().restart(running(), settings)
 
-        assertNotNull(store.read(OLD_LAUNCH))
+        assertTrue(Files.exists(launchRecordPath(home, OLD_LAUNCH)))
         assertTrue(warnings.any { warning -> warning.endsWith(RestartText.keptOldRecord(OLD_LAUNCH)) }, "$warnings")
     }
 
@@ -118,7 +117,7 @@ class RestarterTest {
         val outcome = restarter().restart(running(), settings)
 
         assertEquals(RestartOutcome.Failed(notReady), outcome)
-        assertNotNull(store.read(OLD_LAUNCH))
+        assertTrue(Files.exists(launchRecordPath(home, OLD_LAUNCH)))
     }
 
     @Test

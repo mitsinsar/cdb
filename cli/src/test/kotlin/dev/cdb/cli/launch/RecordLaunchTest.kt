@@ -41,7 +41,7 @@ class RecordLaunchTest {
         val warning = recordLaunch(store, inputs, app)
 
         assertNull(warning)
-        val record = store.read("launch-1")
+        val record = store.list().singleOrNull()
         assertEquals("Notes", record?.name)
         assertEquals(4812L, record?.pid)
         assertEquals("/logs/launch-1.log", record?.logFile)

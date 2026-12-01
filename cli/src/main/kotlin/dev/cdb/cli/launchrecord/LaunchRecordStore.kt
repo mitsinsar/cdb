@@ -28,12 +28,6 @@ internal class LaunchRecordStore(
         Files.writeString(path, LaunchRecordCodec.encode(record), StandardOpenOption.TRUNCATE_EXISTING)
     }
 
-    fun read(launchId: String): LaunchRecord? {
-        val path = pathOf(launchId)
-        if (!Files.exists(path)) return null
-        return load(path)
-    }
-
     fun list(): List<LaunchRecord> {
         val folder = cdbHome.resolve(LAUNCHES_FOLDER)
         if (!Files.isDirectory(folder)) return emptyList()
@@ -44,7 +38,7 @@ internal class LaunchRecordStore(
         Files.deleteIfExists(pathOf(launchId))
     }
 
-    fun pathOf(launchId: String): Path {
+    private fun pathOf(launchId: String): Path {
         require(isLaunchId(launchId)) { "\"$launchId\" is not a launch id" }
         return launchRecordPath(cdbHome, launchId)
     }
