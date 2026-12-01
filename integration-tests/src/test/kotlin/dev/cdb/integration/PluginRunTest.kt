@@ -1,14 +1,17 @@
 package dev.cdb.integration
 
 import org.gradle.testkit.runner.GradleRunner
+import org.gradle.testkit.runner.UnexpectedBuildFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.fail
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.io.File
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
 private const val INCREMENT_BUTTON_NAME = "Increment"
@@ -27,15 +30,16 @@ class PluginRunTest {
         withLaunchCleanup(cdbHome) {
             val build = startBuild(projectDirectory, cdbHome)
             try {
-                val app = awaitValue(STARTUP_TIMEOUT_MS) { liveApps(cdbHome).singleOrNull() }
-                assertTrue(app != null, "No app registered under $cdbHome")
+                val app =
+                    awaitValue(STARTUP_TIMEOUT_MS) { liveApps(cdbHome).singleOrNull() }
+                        ?: fail("No app registered under $cdbHome. Gradle output:\n${build.output()}")
 
                 assertTrue(awaitDumpContaining(cdbHome, INCREMENT_BUTTON_NAME), "No $INCREMENT_BUTTON_NAME in the dump")
-                assertEquals(0, runCli(cdbHome, listOf("kill", "-a", app!!.pid.toString())).statusCode)
+                assertEquals(0, runCli(cdbHome, listOf("kill", "-a", app.pid.toString())).statusCode)
             } finally {
-                build.join(STARTUP_TIMEOUT_MS)
+                build.thread.join(STARTUP_TIMEOUT_MS)
             }
-            assertFalse(build.isAlive, "The Gradle build is still running")
+            assertFalse(build.thread.isAlive, "The Gradle build is still running")
         }
     }
 
@@ -48,7 +52,7 @@ class PluginRunTest {
     private fun startBuild(
         projectDirectory: Path,
         cdbHome: Path,
-    ): Thread {
+    ): RunningBuild {
         val runner =
             GradleRunner
                 .create()
@@ -56,6 +60,25 @@ class PluginRunTest {
                 .withPluginClasspath(listOf(File(System.getProperty("cdb.pluginJar"))))
                 .withEnvironment(System.getenv() + (CDB_HOME_VARIABLE to cdbHome.toString()))
                 .withArguments("run", "--offline")
-        return thread(name = BUILD_THREAD_NAME, isDaemon = true) { runCatching { runner.run() } }
+        val output = AtomicReference("The Gradle build has not finished")
+        val buildThread =
+            thread(name = BUILD_THREAD_NAME, isDaemon = true) {
+                output.set(runToOutput(runner))
+            }
+        return RunningBuild(buildThread, output)
+    }
+
+    private fun runToOutput(runner: GradleRunner): String =
+        try {
+            runner.run().output
+        } catch (failure: UnexpectedBuildFailure) {
+            failure.buildResult.output
+        }
+
+    private class RunningBuild(
+        val thread: Thread,
+        private val output: AtomicReference<String>,
+    ) {
+        fun output(): String = output.get()
     }
 }
