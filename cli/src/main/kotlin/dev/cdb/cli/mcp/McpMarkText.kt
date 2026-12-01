@@ -9,10 +9,10 @@ internal object McpMarkText {
         "Draw a numbered box around each element and list them, so a number can be passed as " +
             "${ParameterName.MARK} to the input tools until the next numbered screenshot."
 
-    fun numberedLead(count: Int): String =
-        "Numbered ${elementsText(
-            count,
-        )}; pass a number as ${ParameterName.MARK} to tap, type and the other input tools."
+    fun numberedLead(count: Int): String {
+        val elements = elementsText(count)
+        return "Numbered $elements; pass a number as ${ParameterName.MARK} to tap, type and the other input tools."
+    }
 
     fun markParameterHelp(action: String): String = "Number of the element to $action, $MCP_MARK_SOURCE."
 
