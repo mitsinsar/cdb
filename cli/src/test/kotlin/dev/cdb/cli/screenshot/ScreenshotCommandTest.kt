@@ -8,6 +8,7 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.marks.MemoryMarkStore
@@ -344,6 +345,50 @@ class ScreenshotCommandTest {
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
         val expected = "The baseline $baseline does not exist. Save one first with cdb screenshot -o $baseline.\n"
+        assertEquals(expected, run.result.stderr)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `refuses an output that is the baseline`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage())
+        val sameFile = outputFolder.resolve(".").resolve("baseline.png").toString()
+
+        val run = runWithTree(listOf("screenshot", "--compare", baseline.toString(), "-o", sameFile))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected =
+            "The screenshot would be written over the baseline $baseline, so it would always match. " +
+                "Write it to another file with -o, such as -o current.png.\n"
+        assertEquals(expected, run.result.stderr)
+        assertEquals(emptyList<Command>(), run.sent)
+        assertEquals(pngBytesOf(redImage()).toList(), Files.readAllBytes(baseline).toList())
+    }
+
+    @Test
+    fun `refuses the default output as the baseline`() {
+        writePortFile(home, notes)
+
+        val run = runWithTree(listOf("screenshot", "--compare", ScreenshotText.DEFAULT_OUTPUT_FILE))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("would be written over the baseline"), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `refuses a difference image that is the baseline`() {
+        writePortFile(home, notes)
+        val baseline = writeBaseline(redImage()).toString()
+        val output = outputFolder.resolve("shot.png").toString()
+
+        val run = runWithTree(listOf("screenshot", "--compare", baseline, "--diff", baseline, "-o", output))
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected =
+            "The difference image would be written over the baseline $baseline. " +
+                "Give another file with --diff, such as --diff diff.png.\n"
         assertEquals(expected, run.result.stderr)
         assertEquals(emptyList<Command>(), run.sent)
     }

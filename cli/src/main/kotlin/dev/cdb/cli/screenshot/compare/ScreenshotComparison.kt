@@ -14,13 +14,25 @@ import dev.cdb.cli.screenshot.writePng
 import dev.cdb.protocol.response.CommandResult
 import java.nio.file.Path
 
-private const val PNG_EXTENSION = ".png"
-private const val EXTENSION_SEPARATOR = "."
-
 internal data class CapturedImage(
     val image: PixelImage,
     val path: Path,
 )
+
+internal data class PreparedCompare(
+    val settings: CompareSettings,
+    val baseline: PixelImage,
+)
+
+internal sealed interface BaselineCheck {
+    data class Ready(
+        val prepared: PreparedCompare,
+    ) : BaselineCheck
+
+    data class Refused(
+        val failure: CommandFailure,
+    ) : BaselineCheck
+}
 
 internal sealed interface CompareOutcome {
     sealed interface Finished : CompareOutcome
@@ -45,37 +57,38 @@ internal sealed interface CompareOutcome {
 
 internal fun compareWithBaseline(
     captured: CapturedImage,
-    settings: CompareSettings,
+    prepared: PreparedCompare,
     masks: List<PixelBox>,
 ): CompareOutcome {
-    val baseline =
-        when (val read = readBaseline(settings.baseline)) {
-            is BaselineRead.Read -> read.image
-            is BaselineRead.Refused -> return CompareOutcome.Failed(baselineFailure(settings.baseline, read))
-        }
-    return when (val comparison = comparePixels(ImagePair(baseline, captured.image), masks, settings.threshold)) {
+    val images = ImagePair(prepared.baseline, captured.image)
+    return when (val comparison = comparePixels(images, masks, prepared.settings.threshold)) {
         is PixelComparison.SizeMismatch -> CompareOutcome.SizeMismatch(comparison)
-        is PixelComparison.Compared -> judged(captured, settings, comparison)
+        is PixelComparison.Compared -> judged(captured, prepared.settings, comparison)
     }
 }
 
-internal fun baselineProblemOf(baseline: Path): CommandFailure? =
-    when (val read = readBaseline(baseline)) {
-        is BaselineRead.Read -> null
-        is BaselineRead.Refused -> baselineFailure(baseline, read)
+internal fun checkedBaseline(
+    settings: CompareSettings,
+    output: Path,
+): BaselineCheck {
+    sameFileProblemOf(settings, output)?.let { failure -> return BaselineCheck.Refused(failure) }
+    return when (val read = readBaseline(settings.baseline)) {
+        is BaselineRead.Read -> BaselineCheck.Ready(PreparedCompare(settings, read.image))
+        is BaselineRead.Refused -> BaselineCheck.Refused(baselineFailure(settings.baseline, read))
     }
+}
 
 internal fun compareScreenshot(
     answer: AppAnswer<CommandResult.ScreenshotResult>,
     captured: CapturedImage,
-    settings: CompareSettings,
+    prepared: PreparedCompare,
 ): CompareOutcome {
     val masks =
-        when (val boxes = maskBoxesOf(settings, answer.result.tree, answer.result.scale)) {
+        when (val boxes = maskBoxesOf(prepared.settings, answer.result.tree, answer.result.scale)) {
             is MaskBoxes.Resolved -> boxes.boxes
             is MaskBoxes.UnknownTag -> return CompareOutcome.Failed(unknownMaskTag(answer, boxes.tag))
         }
-    return compareWithBaseline(captured, settings, masks)
+    return compareWithBaseline(captured, prepared, masks)
 }
 
 private fun baselineFailure(
@@ -104,17 +117,12 @@ private fun judged(
     comparison: PixelComparison.Compared,
 ): CompareOutcome {
     if (comparison.matches(settings.tolerance)) return CompareOutcome.Matched(comparison)
-    val diffPath = settings.diff ?: defaultDiffPathOf(captured.path)
+    val diffPath = diffPathOf(settings, captured.path)
     val png = pngBytesOf(imageOf(diffImage(captured.image, comparison)))
     return when (val write = writePng(png, diffPath)) {
         is PngWrite.Written -> CompareOutcome.Differed(comparison, write.path)
         is PngWrite.Failed -> CompareOutcome.Failed(unwritableDiff(diffPath, write.reason))
     }
-}
-
-private fun defaultDiffPathOf(output: Path): Path {
-    val stem = output.fileName.toString().substringBeforeLast(EXTENSION_SEPARATOR)
-    return output.resolveSibling("$stem$DIFF_FILE_SUFFIX$PNG_EXTENSION")
 }
 
 private fun unwritableDiff(

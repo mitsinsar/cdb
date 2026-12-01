@@ -61,10 +61,9 @@ class ScreenshotComparisonTest {
 
     @Test
     fun `reports a missing baseline`() {
-        val outcome =
-            compareWithBaseline(CapturedImage(black, shotPath()), settingsFor(folder.resolve("none.png")), emptyList())
+        val check = checkedBaseline(settingsFor(folder.resolve("none.png")), shotPath())
 
-        val failure = (outcome as CompareOutcome.Failed).failure
+        val failure = (check as BaselineCheck.Refused).failure
         assertEquals(ExitCode.BAD_USAGE, failure.exitCode)
         assertTrue(
             failure.message.endsWith(
@@ -77,9 +76,9 @@ class ScreenshotComparisonTest {
     fun `reports a baseline that is not a png`() {
         val baseline = Files.writeString(folder.resolve("baseline.png"), "not an image")
 
-        val outcome = compareWithBaseline(CapturedImage(black, shotPath()), settingsFor(baseline), emptyList())
+        val check = checkedBaseline(settingsFor(baseline), shotPath())
 
-        val failure = (outcome as CompareOutcome.Failed).failure
+        val failure = (check as BaselineCheck.Refused).failure
         assertEquals(ExitCode.BAD_USAGE, failure.exitCode)
         assertEquals("Could not read the baseline $baseline as a PNG image: the file is not an image.", failure.message)
     }
@@ -89,7 +88,8 @@ class ScreenshotComparisonTest {
         baseline: PixelImage,
     ): CompareOutcome {
         val baselinePath = Files.write(folder.resolve("baseline.png"), pngBytesOf(imageOf(baseline)))
-        return compareWithBaseline(CapturedImage(current, shotPath()), settingsFor(baselinePath), emptyList())
+        val prepared = (checkedBaseline(settingsFor(baselinePath), shotPath()) as BaselineCheck.Ready).prepared
+        return compareWithBaseline(CapturedImage(current, shotPath()), prepared, emptyList())
     }
 
     private fun shotPath(): Path = folder.resolve("shot.png")

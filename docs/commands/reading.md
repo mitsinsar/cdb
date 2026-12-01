@@ -329,6 +329,8 @@ Failures of `--compare`:
 | Different sizes | `<shot> is 1800x800 pixels and <baseline> is 900x400, so they cannot be compared. This screenshot is at scale 2: take the baseline with the same window size on a display of the same scale.` | 1 |
 | No baseline file | `The baseline nothere.png does not exist. Save one first with cdb screenshot -o nothere.png.` | 2 |
 | Not a PNG | `Could not read the baseline bad.png as a PNG image: the file is not an image.` | 2 |
+| `-o` (or the default `cdb-screenshot.png`) is the baseline | `The screenshot would be written over the baseline cdb-screenshot.png, so it would always match. Write it to another file with -o, such as -o current.png.` | 2 |
+| `--diff` (or the default `<output name>-diff.png`) is the baseline | `The difference image would be written over the baseline shot-diff.png. Give another file with --diff, such as --diff diff.png.` | 2 |
 | A mask tag matches nothing | `No element in window 0 of SampleAppKt has the test tag "nothere", so it cannot be masked. Run cdb dump --compact to see the tags.` | 2 |
 | Bad tolerance | `--tolerance needs a percentage from 0% to 100%, such as 0.5%, not "0.5".` | 2 |
 | Bad mask | `--mask needs x,y,width,height in window coordinates, such as 10,20,200,30, not "10,20".` | 2 |

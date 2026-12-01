@@ -19,17 +19,18 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.marks.MarkStore
+import dev.cdb.cli.screenshot.compare.BaselineCheck
 import dev.cdb.cli.screenshot.compare.CapturedImage
 import dev.cdb.cli.screenshot.compare.CompareChoice
 import dev.cdb.cli.screenshot.compare.CompareFlagValues
 import dev.cdb.cli.screenshot.compare.CompareOutcome
 import dev.cdb.cli.screenshot.compare.CompareRefusalText
-import dev.cdb.cli.screenshot.compare.CompareSettings
 import dev.cdb.cli.screenshot.compare.CompareText
 import dev.cdb.cli.screenshot.compare.ComparedScreenshot
 import dev.cdb.cli.screenshot.compare.DEFAULT_COMPARE_THRESHOLD
 import dev.cdb.cli.screenshot.compare.DEFAULT_COMPARE_TOLERANCE
-import dev.cdb.cli.screenshot.compare.baselineProblemOf
+import dev.cdb.cli.screenshot.compare.PreparedCompare
+import dev.cdb.cli.screenshot.compare.checkedBaseline
 import dev.cdb.cli.screenshot.compare.chooseCompare
 import dev.cdb.cli.screenshot.compare.compareScreenshot
 import dev.cdb.cli.screenshot.compare.comparedScreenshotJson
@@ -49,7 +50,7 @@ internal class ScreenshotCommand(
     private val runner: CommandRunner,
     private val marks: MarkStore,
 ) : AppCommand(name = "screenshot") {
-    private val output by option("-o", "--output", help = ScreenshotText.OUTPUT_OPTION_HELP)
+    private val output by option(ScreenshotFlagNames.OUTPUT, "--output", help = ScreenshotText.OUTPUT_OPTION_HELP)
         .path()
         .default(Path.of(ScreenshotText.DEFAULT_OUTPUT_FILE))
         .validate { path -> outputProblemOf(path)?.let { problem -> fail(problem) } }
@@ -76,7 +77,13 @@ internal class ScreenshotCommand(
 
     override fun run() {
         val compare = requestedCompare()
-        val withTree = isMarked || compare?.maskTags.orEmpty().isNotEmpty()
+        val withTree =
+            isMarked ||
+                compare
+                    ?.settings
+                    ?.maskTags
+                    .orEmpty()
+                    .isNotEmpty()
         val command = Command.Screenshot(window, withTree = withTree)
         val answer = answerOrExit<CommandResult.ScreenshotResult>(runner.run(options.app, command))
         when {
@@ -86,7 +93,7 @@ internal class ScreenshotCommand(
         }
     }
 
-    private fun requestedCompare(): CompareSettings? {
+    private fun requestedCompare(): PreparedCompare? {
         val flags = CompareFlagValues(baseline, diff, threshold, tolerance, masks, maskTags, isMarked)
         val settings =
             when (val choice = chooseCompare(flags)) {
@@ -94,8 +101,10 @@ internal class ScreenshotCommand(
                 is CompareChoice.Chosen -> choice.settings
                 CompareChoice.NotAsked -> return null
             }
-        baselineProblemOf(settings.baseline)?.let { failure -> exitWith(failure) }
-        return settings
+        return when (val check = checkedBaseline(settings, output)) {
+            is BaselineCheck.Ready -> check.prepared
+            is BaselineCheck.Refused -> exitWith(check.failure)
+        }
     }
 
     private fun savePlain(answer: AppAnswer<CommandResult.ScreenshotResult>) {
@@ -122,15 +131,22 @@ internal class ScreenshotCommand(
 
     private fun saveCompared(
         answer: AppAnswer<CommandResult.ScreenshotResult>,
-        settings: CompareSettings,
+        prepared: PreparedCompare,
     ) {
         val png = decodePng(answer.result.pngBase64) ?: exitWith(invalidImage(answer.app))
         val image = readPng(png) ?: exitWith(notPng(answer.app))
         val savedPath = savedPathOrExit(png)
         warnOfScreenCapture(answer.result)
-        when (val outcome = compareScreenshot(answer, CapturedImage(pixelImageOf(image), savedPath), settings)) {
-            is CompareOutcome.Failed -> exitWith(outcome.failure)
-            is CompareOutcome.Finished -> printCompared(ComparedScreenshot(savedPath, answer.result, settings, outcome))
+        when (val outcome = compareScreenshot(answer, CapturedImage(pixelImageOf(image), savedPath), prepared)) {
+            is CompareOutcome.Failed -> {
+                exitWith(outcome.failure)
+            }
+
+            is CompareOutcome.Finished -> {
+                printCompared(
+                    ComparedScreenshot(savedPath, answer.result, prepared.settings, outcome),
+                )
+            }
         }
     }
 

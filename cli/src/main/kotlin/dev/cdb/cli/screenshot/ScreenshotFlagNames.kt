@@ -1,6 +1,7 @@
 package dev.cdb.cli.screenshot
 
 internal object ScreenshotFlagNames {
+    const val OUTPUT = "-o"
     const val MARKS = "--marks"
     const val COMPARE = "--compare"
     const val DIFF = "--diff"

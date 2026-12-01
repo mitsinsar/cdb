@@ -20,6 +20,15 @@ internal object CompareRefusalText {
     fun missingBaseline(baseline: Path): String =
         "The baseline $baseline does not exist. Save one first with cdb screenshot -o $baseline."
 
+    fun outputIsBaseline(baseline: Path): String =
+        "The screenshot would be written over the baseline $baseline, so it would always match. " +
+            "Write it to another file with ${ScreenshotFlagNames.OUTPUT}, " +
+            "such as ${ScreenshotFlagNames.OUTPUT} current.png."
+
+    fun diffIsBaseline(baseline: Path): String =
+        "The difference image would be written over the baseline $baseline. " +
+            "Give another file with ${ScreenshotFlagNames.DIFF}, such as ${ScreenshotFlagNames.DIFF} diff.png."
+
     fun unreadableBaseline(
         baseline: Path,
         reason: String,
