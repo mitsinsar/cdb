@@ -22,8 +22,13 @@ class AgentConnection(
     private val socket = Socket(InetAddress.getLoopbackAddress(), portFile.port).apply { soTimeout = READ_TIMEOUT_MS }
     private val reader = BufferedReader(InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))
 
-    fun sendInfo(id: Long): Response {
-        sendBytes(RequestCodec.encode(Request(id, portFile.token, ProtocolVersion.CURRENT, Command.Info)) + "\n")
+    fun sendInfo(id: Long): Response = send(id, Command.Info)
+
+    fun send(
+        id: Long,
+        command: Command,
+    ): Response {
+        sendBytes(RequestCodec.encode(Request(id, portFile.token, ProtocolVersion.CURRENT, command)) + "\n")
         return readResponse()
     }
 
