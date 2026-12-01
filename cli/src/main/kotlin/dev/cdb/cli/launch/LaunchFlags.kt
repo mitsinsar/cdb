@@ -1,6 +1,8 @@
 package dev.cdb.cli.launch
 
+import com.github.ajalt.clikt.core.ParameterHolder
 import com.github.ajalt.clikt.parameters.groups.OptionGroup
+import com.github.ajalt.clikt.parameters.options.OptionWithValues
 import com.github.ajalt.clikt.parameters.options.convert
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
@@ -22,9 +24,7 @@ internal class LaunchFlags : OptionGroup() {
     val args by option(LAUNCH_FLAGS.args, help = LaunchText.ARG_HELP).multiple()
     val java by option(JAVA_FLAG, help = LaunchText.JAVA_HELP)
     val jvmArgs by option("--jvm-arg", help = LaunchText.JVM_ARG_HELP).multiple()
-    val env by option("--env", help = LaunchText.ENV_HELP, metavar = ENV_METAVAR)
-        .convert { entry -> environmentEntry(entry) ?: fail(LaunchText.notKeyValue(entry)) }
-        .multiple()
+    val env by envOption(LaunchText.ENV_HELP)
     val unsetEnv by option("--unset-env", help = LaunchText.UNSET_ENV_HELP).multiple()
     val cwd by option("--cwd", help = LaunchText.CWD_HELP).path(mustExist = true, canBeFile = false)
     val name by option("--name", help = LaunchText.NAME_HELP)
@@ -57,6 +57,13 @@ internal class LaunchFlags : OptionGroup() {
             inject = inject,
         )
 }
+
+internal fun ParameterHolder.envOption(
+    help: String,
+): OptionWithValues<List<Pair<String, String>>, Pair<String, String>, Pair<String, String>> =
+    option("--env", help = help, metavar = ENV_METAVAR)
+        .convert { entry -> environmentEntry(entry) ?: fail(LaunchText.notKeyValue(entry)) }
+        .multiple()
 
 private fun environmentEntry(entry: String): Pair<String, String>? {
     val key = entry.substringBefore(ENV_SEPARATOR, missingDelimiterValue = "")
