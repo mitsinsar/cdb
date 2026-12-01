@@ -59,6 +59,15 @@ class ScreenshotComparisonTest {
     }
 
     @Test
+    fun `leaves a directory at the difference path alone when they match`() {
+        Files.createDirectory(folder.resolve("shot-diff.png"))
+
+        compare(black, baseline = black)
+
+        assertTrue(Files.isDirectory(folder.resolve("shot-diff.png")))
+    }
+
+    @Test
     fun `reports a size mismatch without a difference image`() {
         val wide = PixelImage(4, 1, IntArray(4) { BLACK })
 

@@ -142,7 +142,7 @@ private fun matchedWithoutStaleDiff(
     diffPath: Path,
 ): CompareOutcome =
     try {
-        Files.deleteIfExists(diffPath)
+        if (Files.isRegularFile(diffPath)) Files.delete(diffPath)
         CompareOutcome.Matched(comparison)
     } catch (error: IOException) {
         CompareOutcome.Failed(
