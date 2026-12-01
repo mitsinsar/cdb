@@ -108,15 +108,15 @@ internal object AgentStarter {
     private fun commandHandlers(config: AgentConfig): Map<String, CommandHandler> {
         val gate = UiStartGate(AwtEventQueueThreadCheck)
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
-        val windowHandlers = windowCommandHandlers(gate, edtRunner)
+        val contentHandlers = contentCommandHandlers(gate, edtRunner)
         val appHandlers = appCommandHandlers(gate, edtRunner)
-        val commands = listOf(COMMAND_INFO) + windowHandlers.keys + appHandlers.keys
+        val commands = listOf(COMMAND_INFO) + contentHandlers.keys + appHandlers.keys
         val announcement = InfoAnnouncement(config.agentVersion, commands)
         val infoHandler =
             gate.guard(infoBeforeUiStart(announcement)) {
                 InfoCommand(announcement, edtRunner)
             }
-        return mapOf(COMMAND_INFO to infoHandler) + windowHandlers + appHandlers
+        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + appHandlers
     }
 
     private fun treeCommandHandlers(
@@ -132,7 +132,7 @@ internal object AgentStarter {
                 gate.guard(noWindowBeforeUiStart) { AssertCommand(edtTreeReader.value) },
         )
 
-    private fun windowCommandHandlers(
+    private fun contentCommandHandlers(
         gate: UiStartGate,
         edtRunner: EdtRunner,
     ): Map<String, CommandHandler> {
