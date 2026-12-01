@@ -70,6 +70,11 @@ internal object LaunchText {
         reason: String,
     ): String = "Could not create the log file $logFile: $reason"
 
+    fun unknownStoredValue(
+        field: String,
+        value: String,
+    ): String = "The launch record has $field \"$value\", which this cdb does not know."
+
     fun couldNotRecord(
         appLabel: String,
         reason: String,

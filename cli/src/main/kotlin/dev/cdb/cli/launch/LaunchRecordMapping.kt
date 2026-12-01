@@ -21,19 +21,31 @@ internal fun recordedArgumentsOf(inputs: LaunchInputs): RecordedArguments {
         givenName = requested.name,
         dataDir = requested.dataDir?.toString(),
         agent = requested.agent?.toString(),
-        inject = requested.inject?.let(::wireNameOf),
-        until = wireNameOf(inputs.until),
+        inject = requested.inject?.let(INJECT_NAMES::nameOf),
+        until = UNTIL_NAMES.nameOf(inputs.until),
         log = inputs.log?.toString(),
     )
+}
+
+internal sealed interface RebuiltLaunch {
+    data class Rebuilt(
+        val inputs: LaunchInputs,
+    ) : RebuiltLaunch
+
+    data class Unreadable(
+        val problem: String,
+    ) : RebuiltLaunch
 }
 
 internal fun launchInputsOf(
     record: LaunchRecord,
     env: Map<String, String>,
-): LaunchInputs {
+): RebuiltLaunch {
     val launch = record.launch
-    val target =
-        TargetFlags(launch.jar?.let(Path::of), launch.classpath, launch.main, launch.args, launch.java, launch.command)
+    val inject = launch.inject?.let { stored -> INJECT_NAMES[stored] ?: return unknownValue("inject", stored) }
+    val until = UNTIL_NAMES[launch.until] ?: return unknownValue("until", launch.until)
+    val jar = launch.jar?.let(Path::of)
+    val target = TargetFlags(jar, launch.classpath, launch.main, launch.args, launch.java, launch.command)
     val requested =
         RequestedLaunch(
             target = target,
@@ -44,10 +56,14 @@ internal fun launchInputsOf(
             name = launch.givenName,
             dataDir = launch.dataDir?.let(Path::of),
             agent = launch.agent?.let(Path::of),
-            inject = Inject.entries.firstOrNull { inject -> wireNameOf(inject) == launch.inject },
+            inject = inject,
         )
-    val until = Until.entries.firstOrNull { option -> wireNameOf(option) == launch.until } ?: Until.WINDOW
-    return LaunchInputs(requested, Path.of(record.workingDirectory), until, launch.log?.let(Path::of))
+    return RebuiltLaunch.Rebuilt(
+        LaunchInputs(requested, Path.of(record.workingDirectory), until, launch.log?.let(Path::of)),
+    )
 }
 
-private fun wireNameOf(option: Enum<*>): String = option.name.lowercase()
+private fun unknownValue(
+    field: String,
+    value: String,
+): RebuiltLaunch = RebuiltLaunch.Unreadable(LaunchText.unknownStoredValue(field, value))

@@ -31,9 +31,9 @@ internal class LaunchFlags : OptionGroup() {
     val dataDir by option("--data-dir", help = LaunchText.DATA_DIR_HELP).path()
     val agent by option("--agent", help = LaunchText.AGENT_HELP).path(mustExist = true, canBeDir = false)
     val inject by option("--inject", help = LaunchText.INJECT_HELP)
-        .choice("javaagent" to Inject.JAVAAGENT, "env" to Inject.ENV)
+        .choice(INJECT_NAMES)
     val until by option("--until", help = LaunchText.UNTIL_HELP)
-        .choice("agent" to Until.AGENT, "window" to Until.WINDOW)
+        .choice(UNTIL_NAMES)
         .default(Until.WINDOW)
     val timeoutMs by durationOption(
         "--timeout",

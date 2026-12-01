@@ -49,9 +49,39 @@ class LaunchRecordMappingTest {
     fun `round trips launch inputs through a record`() {
         val record = recordOf(everything)
 
-        val inputs = launchInputsOf(record, everything.requested.env)
+        val rebuilt = launchInputsOf(record, everything.requested.env)
 
-        assertEquals(everything, inputs)
+        assertEquals(RebuiltLaunch.Rebuilt(everything), rebuilt)
+    }
+
+    @Test
+    fun `reports a stored readiness it does not know`() {
+        val record = recordOf(everything)
+        val stored = record.copy(launch = record.launch.copy(until = "soon"))
+
+        val rebuilt = launchInputsOf(stored, emptyMap())
+
+        assertEquals(RebuiltLaunch.Unreadable(LaunchText.unknownStoredValue("until", "soon")), rebuilt)
+    }
+
+    @Test
+    fun `reports a stored injection it does not know`() {
+        val record = recordOf(everything)
+        val stored = record.copy(launch = record.launch.copy(inject = "magic"))
+
+        val rebuilt = launchInputsOf(stored, emptyMap())
+
+        assertEquals(RebuiltLaunch.Unreadable(LaunchText.unknownStoredValue("inject", "magic")), rebuilt)
+    }
+
+    @Test
+    fun `stores the names the flags accept`() {
+        val recorded = recordedArgumentsOf(everything)
+
+        assertEquals("env", recorded.inject)
+        assertEquals("agent", recorded.until)
+        assertEquals(setOf("javaagent", "env"), INJECT_NAMES.keys)
+        assertEquals(setOf("agent", "window"), UNTIL_NAMES.keys)
     }
 
     @Test
