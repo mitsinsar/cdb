@@ -6,6 +6,7 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import dev.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
 import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.WindowChange
 
 // The agent's last check before it answers a timed-out wait can take two of its 5 s UI-thread timeouts (finding
 // Compose's class loader, then reading the windows), so the answer may arrive up to 10 s after the wait's timeout.
@@ -33,8 +34,12 @@ internal fun readTimeoutOf(command: Command): Long =
         is Command.Scroll -> inputReadTimeout(command.steps)
         is Command.ScrollUntil -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
         is Command.Drag -> cappedSum(REQUEST_TIMEOUT_MS, command.durationMs)
+        is Command.ChangeWindow -> windowReadTimeout(command.change)
         else -> REQUEST_TIMEOUT_MS
     }
+
+private fun windowReadTimeout(change: WindowChange): Long =
+    if (change is WindowChange.Close) cappedSum(change.timeoutMs, WAIT_ANSWER_MARGIN_MS) else REQUEST_TIMEOUT_MS
 
 private fun cappedSum(
     millis: Long,

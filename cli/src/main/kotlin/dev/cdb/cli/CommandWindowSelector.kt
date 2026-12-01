@@ -16,5 +16,7 @@ internal fun Command.windowSelector(): WindowSelector? =
         is Command.Key -> window
         is Command.Paste -> window
         is GestureCommand -> window
+        is Command.ChangeWindow -> window
         Command.Info, Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> null
+        Command.ListWindows -> null
     }

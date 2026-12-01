@@ -3,6 +3,7 @@ package dev.cdb.protocol.response
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
+import dev.cdb.protocol.window.WindowInfo
 
 sealed interface CommandResult {
     data class InfoResult(
@@ -106,6 +107,24 @@ sealed interface CommandResult {
         val tree: WindowTree? = null,
         val isTreeComplete: Boolean = true,
     ) : CommandResult
+
+    data class WindowList(
+        val windows: List<WindowInfo>,
+    ) : WindowResult
+
+    data class WindowChanged(
+        val window: WindowInfo,
+    ) : WindowResult
+
+    data class WindowClosed(
+        val window: WindowInfo,
+        val isClosed: Boolean,
+    ) : WindowResult
+
+    data class WindowRefused(
+        val window: WindowInfo,
+        val reason: WindowRefusal,
+    ) : WindowResult
 }
 
 sealed interface HostResult : CommandResult
@@ -113,5 +132,9 @@ sealed interface HostResult : CommandResult
 sealed interface ClipboardResult : HostResult
 
 sealed interface GestureResult : CommandResult
+
+sealed interface WindowResult : CommandResult
+
+enum class WindowRefusal { NOT_A_FRAME, STATE_NOT_SUPPORTED, NOT_FOCUSABLE, UNKNOWN }
 
 enum class CaptureMethod { SKIKO_SNAPSHOT, PAINT, SCREEN_CAPTURE, UNKNOWN }

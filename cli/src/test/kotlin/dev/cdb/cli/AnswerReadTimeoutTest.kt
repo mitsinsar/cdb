@@ -6,6 +6,7 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.WindowChange
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -67,5 +68,12 @@ class AnswerReadTimeoutTest {
             REQUEST_TIMEOUT_MS + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS + LONGEST_STEP_SETTLE_MS +
                 INPUT_STEP_SENDING_MS
         assertEquals(expected, readTimeoutOf(paste))
+    }
+
+    @Test
+    fun `waits for a window close as long as its timeout and the margin`() {
+        val close = Command.ChangeWindow(window = null, WindowChange.Close(timeoutMs = 7_000L))
+
+        assertEquals(7_000L + WAIT_ANSWER_MARGIN_MS, readTimeoutOf(close))
     }
 }

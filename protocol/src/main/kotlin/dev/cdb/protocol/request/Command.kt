@@ -115,11 +115,20 @@ sealed interface Command {
         val steps: Int,
         val durationMs: Long,
     ) : GestureCommand
+
+    data object ListWindows : WindowCommand
+
+    data class ChangeWindow(
+        val window: WindowSelector?,
+        val change: WindowChange,
+    ) : WindowCommand
 }
 
 sealed interface HostCommand : Command
 
 sealed interface ClipboardCommand : HostCommand
+
+sealed interface WindowCommand : Command
 
 sealed interface GestureCommand : Command {
     val window: WindowSelector?

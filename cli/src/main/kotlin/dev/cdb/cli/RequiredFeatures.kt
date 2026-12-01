@@ -30,6 +30,7 @@ private fun targetsOf(command: Command): List<TapTarget> =
         is GestureCommand -> gestureTargets(command)
         Command.Info, is Command.Dump, is Command.Screenshot -> emptyList()
         Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> emptyList()
+        Command.ListWindows, is Command.ChangeWindow -> emptyList()
     }
 
 private fun gestureTargets(command: GestureCommand): List<TapTarget> =

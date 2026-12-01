@@ -13,7 +13,6 @@ import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.optionalBoolean
 import dev.cdb.protocol.codec.optionalChild
-import dev.cdb.protocol.codec.optionalStringList
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.toJsonArray
@@ -21,12 +20,10 @@ import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonValue
 import dev.cdb.protocol.json.toJsonText
-import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.readWindowTree
 import dev.cdb.protocol.tree.toJsonObject
 
-private const val KIND_INFO = "info"
 private const val KIND_TREE = "tree"
 private const val KIND_TAPPED = "tapped"
 private const val KIND_SCREENSHOT = "screenshot"
@@ -57,11 +54,7 @@ internal fun CommandResult.toJsonObject(): JsonObject =
         }
 
         is CommandResult.Typed -> {
-            jsonObject(
-                KIND_FIELD to KIND_TYPED.toJson(),
-                "node" to node?.toJsonObject(),
-                "characterCount" to characterCount.toJson(),
-            )
+            toTypedJson()
         }
 
         is CommandResult.Pressed -> {
@@ -84,6 +77,10 @@ internal fun CommandResult.toJsonObject(): JsonObject =
             toGestureJson()
         }
 
+        is WindowResult -> {
+            toWindowJson()
+        }
+
         is CommandResult.Waited -> {
             jsonObject(KIND_FIELD to KIND_WAITED.toJson(), "outcome" to outcome.toJsonObject())
         }
@@ -104,20 +101,17 @@ internal fun FieldReader.readCommandResult(): CommandResult =
         KIND_FOUND_RESULT -> readMatches()
         KIND_ASSERTED_RESULT -> readAsserted()
         KIND_SCREENSHOT -> readScreenshotResult()
-        else -> readHostResult(kind) ?: readGestureResult(kind) ?: unknownResult(kind)
+        else -> readHostResult(kind) ?: readGestureResult(kind) ?: readWindowResult(kind) ?: unknownResult(kind)
     }
 
 private fun FieldReader.unknownResult(kind: String): CommandResult =
     CommandResult.Tapped(null).also { reject(KIND_FIELD, "has unknown result kind \"$kind\"") }
 
-private fun CommandResult.InfoResult.toInfoJson(): JsonObject =
+private fun CommandResult.Typed.toTypedJson(): JsonObject =
     jsonObject(
-        KIND_FIELD to KIND_INFO.toJson(),
-        "agentVersion" to agentVersion.toJson(),
-        "windowCount" to windowCount.toJson(),
-        "commands" to commands.map { command -> command.toJson() }.toJsonArray(),
-        "isUiStarted" to isUiStarted.toJson(),
-        "features" to features.map { feature -> feature.toJson() }.toJsonArray(),
+        KIND_FIELD to KIND_TYPED.toJson(),
+        "node" to node?.toJsonObject(),
+        "characterCount" to characterCount.toJson(),
     )
 
 private fun CommandResult.TreeResult.toTreeJson(): JsonObject =
@@ -159,13 +153,4 @@ private fun FieldReader.readTreeResult(): CommandResult.TreeResult =
         windows = children("windows").map { reader -> reader.readWindowTree() },
         hasTestTags = boolean("hasTestTags"),
         isComplete = optionalBoolean("isComplete") ?: true,
-    )
-
-private fun FieldReader.readInfoResult(): CommandResult.InfoResult =
-    CommandResult.InfoResult(
-        agentVersion = string("agentVersion"),
-        windowCount = int("windowCount"),
-        commands = optionalStringList("commands") ?: SLICE_ONE_COMMANDS,
-        isUiStarted = optionalBoolean("isUiStarted") ?: true,
-        features = optionalStringList("features") ?: emptyList(),
     )

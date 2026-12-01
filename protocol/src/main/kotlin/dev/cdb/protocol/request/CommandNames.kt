@@ -21,6 +21,8 @@ const val COMMAND_CLIPBOARD_SET = "clipboardSet"
 const val COMMAND_PASTE = "paste"
 const val COMMAND_LOGS = "logs"
 const val COMMAND_QUIT = "quit"
+const val COMMAND_WINDOWS = "windows"
+const val COMMAND_WINDOW = "window"
 
 val SLICE_ONE_COMMANDS: List<String> = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT)
 
@@ -48,4 +50,6 @@ val Command.wireName: String
             is Command.Scroll -> COMMAND_SCROLL
             is Command.ScrollUntil -> COMMAND_SCROLL_UNTIL
             is Command.Drag -> COMMAND_DRAG
+            Command.ListWindows -> COMMAND_WINDOWS
+            is Command.ChangeWindow -> COMMAND_WINDOW
         }
