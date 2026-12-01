@@ -53,8 +53,8 @@ internal fun Command.toJsonObject(): JsonObject =
             toAssertJson()
         }
 
-        is ClipboardCommand -> {
-            toClipboardJson()
+        is AppCommand -> {
+            toAppJson()
         }
 
         is GestureCommand -> {
@@ -101,10 +101,13 @@ internal fun FieldReader.readCommand(): Command =
         }
 
         else -> {
-            readClipboard(name) ?: readGesture(name)
-                ?: Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
+            readGroupedCommand(name)
         }
     }
+
+private fun FieldReader.readGroupedCommand(name: String): Command =
+    readGesture(name) ?: readAppCommand(name)
+        ?: Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
 
 private fun Command.Wait.toWaitJson(): JsonObject =
     jsonObject(

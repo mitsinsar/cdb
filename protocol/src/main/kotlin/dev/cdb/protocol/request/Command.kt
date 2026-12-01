@@ -50,6 +50,11 @@ sealed interface Command {
         val window: WindowSelector?,
     ) : Command
 
+    data class Logs(
+        val after: Long,
+        val limit: Int,
+    ) : AppCommand
+
     data object ClipboardGet : ClipboardCommand
 
     data class ClipboardSet(
@@ -109,7 +114,9 @@ sealed interface Command {
     ) : GestureCommand
 }
 
-sealed interface ClipboardCommand : Command
+sealed interface AppCommand : Command
+
+sealed interface ClipboardCommand : AppCommand
 
 sealed interface GestureCommand : Command {
     val window: WindowSelector?

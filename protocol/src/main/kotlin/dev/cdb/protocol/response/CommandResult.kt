@@ -82,6 +82,13 @@ sealed interface CommandResult {
         val characterCount: Int,
     ) : ClipboardResult
 
+    data class LogBatch(
+        val entries: List<LogEntry>,
+        val hasMore: Boolean,
+        val captureStartedAt: String,
+        val isNewCapture: Boolean,
+    ) : AppResult
+
     data class Waited(
         val outcome: WaitOutcome,
     ) : CommandResult
@@ -95,7 +102,9 @@ sealed interface CommandResult {
     ) : CommandResult
 }
 
-sealed interface ClipboardResult : CommandResult
+sealed interface AppResult : CommandResult
+
+sealed interface ClipboardResult : AppResult
 
 sealed interface GestureResult : CommandResult
 
