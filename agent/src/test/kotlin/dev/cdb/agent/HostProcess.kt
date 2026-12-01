@@ -15,6 +15,7 @@ private const val SLEEPING_HOST_MAIN_CLASS = "dev.cdb.agent.SleepingHost"
 data class HostSpec(
     val mainClass: String,
     val stdoutFile: Path,
+    val jvmArguments: List<String> = emptyList(),
 )
 
 private data class HostOutputs(
@@ -91,7 +92,7 @@ class HostProcess private constructor(
             spec: HostSpec,
         ): HostProcess {
             val process =
-                ProcessBuilder(agentWords(cdbHome) + hostWords(spec.mainClass))
+                ProcessBuilder(agentWords(cdbHome) + spec.jvmArguments + hostWords(spec.mainClass))
                     .redirectOutput(spec.stdoutFile.toFile())
                     .redirectError(stderrFile.toFile())
                     .start()

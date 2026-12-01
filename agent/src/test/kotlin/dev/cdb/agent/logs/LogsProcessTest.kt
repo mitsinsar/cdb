@@ -23,6 +23,7 @@ import java.nio.file.Path
 
 private const val ECHO_HOST_MAIN_CLASS = "dev.cdb.agent.EchoHost"
 private const val NON_ASCII_TEXT = "héllo ✓"
+private const val AWT_TOOLKIT_CLASS = "java.awt.Toolkit "
 
 class LogsProcessTest {
     private var nextRequestId = 1L
@@ -150,12 +151,35 @@ class LogsProcessTest {
         }
     }
 
+    @Test
+    fun `loads no AWT class to answer a logs request`(
+        @TempDir workDirectory: Path,
+    ) {
+        val classLog = workDirectory.resolve("classes.log")
+        withEchoHost(workDirectory, listOf("-Xlog:class+load=info:file=$classLog")) { _, connection ->
+            readLogs(connection)
+
+            val loadedClasses = Files.readString(classLog)
+
+            assertTrue(loadedClasses.contains(LogCapture::class.java.name), "The class log missed the capture")
+            assertFalse(loadedClasses.contains(AWT_TOOLKIT_CLASS))
+        }
+    }
+
     private fun withEchoHost(
         workDirectory: Path,
         test: (HostProcess, AgentConnection) -> Unit,
     ) {
+        withEchoHost(workDirectory, emptyList(), test)
+    }
+
+    private fun withEchoHost(
+        workDirectory: Path,
+        jvmArguments: List<String>,
+        test: (HostProcess, AgentConnection) -> Unit,
+    ) {
         val cdbHome = Files.createDirectory(workDirectory.resolve("cdb-home"))
-        val spec = HostSpec(ECHO_HOST_MAIN_CLASS, workDirectory.resolve("stdout.txt"))
+        val spec = HostSpec(ECHO_HOST_MAIN_CLASS, workDirectory.resolve("stdout.txt"), jvmArguments)
         HostProcess.start(cdbHome, workDirectory.resolve("stderr.txt"), spec).use { host ->
             AgentConnection(host.awaitPortFile()).use { connection -> test(host, connection) }
         }
