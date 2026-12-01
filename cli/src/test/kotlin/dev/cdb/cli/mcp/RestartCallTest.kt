@@ -1,0 +1,89 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.kill.CheckedApp
+import dev.cdb.cli.launch.LaunchContext
+import dev.cdb.cli.launch.LaunchResult
+import dev.cdb.cli.launch.LaunchSpec
+import dev.cdb.cli.launch.LaunchedApp
+import dev.cdb.cli.launch.RunningLaunch
+import dev.cdb.cli.launch.RunningProcess
+import dev.cdb.cli.launch.StartedLaunch
+import dev.cdb.cli.launchrecord.LaunchRecordStore
+import dev.cdb.cli.launchrecord.sampleRecord
+import dev.cdb.cli.restart.PreviousStop
+import dev.cdb.cli.restart.RestartOutcome
+import dev.cdb.cli.restart.RestartPrinter
+import dev.cdb.cli.restart.RestartTools
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.stop.StopPlan
+import dev.cdb.cli.stop.StopResult
+import dev.cdb.cli.stop.StoppedApp
+import dev.cdb.cli.stop.VerifiedApp
+import dev.cdb.cli.writePortFile
+import dev.cdb.mcp.tools.cdb.RestartRequest
+import dev.cdb.mcp.tools.cdb.ToolAnswer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+private const val OLD_LAUNCH = "launch-1"
+private const val NEW_LAUNCH = "launch-2"
+
+class RestartCallTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val oldApp = samplePortFile(pid = 4812L, name = "SampleAppKt").copy(launchId = OLD_LAUNCH)
+    private val newApp = samplePortFile(pid = 4901L, name = "SampleAppKt").copy(launchId = NEW_LAUNCH)
+
+    @Test
+    fun `answers the restart`() {
+        val store = LaunchRecordStore(home) {}
+        store.write(sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString()))
+        writePortFile(home, oldApp)
+        val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
+
+        val answer = call.restart(RestartRequest()) as ToolAnswer.Succeeded
+
+        val restarted =
+            RestartOutcome.Restarted(
+                LaunchedApp(newApp, NEW_LAUNCH, logFile = null),
+                4812L,
+                PreviousStop.GRACEFUL,
+            )
+        assertEquals(RestartPrinter.text(restarted), answer.text)
+        assertEquals(RestartPrinter.json(restarted), answer.json)
+    }
+
+    @Test
+    fun `fails for an attached app`() {
+        writePortFile(home, samplePortFile(pid = 4812L, name = "SampleAppKt"))
+
+        val answer = cliToolsAnswering(home) { ClientResult.Refused("not asked") }.restart(RestartRequest())
+
+        assertTrue(answer is ToolAnswer.Failed, answer.toString())
+    }
+
+    private fun fakeTools(
+        store: LaunchRecordStore,
+        warn: (String) -> Unit,
+    ): RestartTools =
+        RestartTools(
+            identityCheck = { portFile -> CheckedApp.Verified(VerifiedApp(portFile, ProcessHandle.current())) },
+            stop = { apps, _: StopPlan -> apps.map { app -> StoppedApp(app.portFile, StopResult.Graceful) } },
+            launch = { spec, _ -> launch(spec) },
+            store = store,
+            contextFor = { LaunchContext(emptyMap(), Path.of("/opt/cdb/cdb-agent.jar"), NEW_LAUNCH, home, home) },
+            warn = warn,
+        )
+
+    private fun launch(spec: LaunchSpec): LaunchResult {
+        val running =
+            RunningLaunch(spec.target, StartedLaunch(RunningProcess(), NEW_LAUNCH), logFile = null, tee = null)
+        return LaunchResult.Ready(LaunchedApp(newApp, NEW_LAUNCH, logFile = null), emptyList(), running)
+    }
+}

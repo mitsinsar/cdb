@@ -1,0 +1,12 @@
+{
+  "name": "quit",
+  "description": "Describes quit.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "quit app." },
+      "timeoutMs": { "type": "integer", "minimum": 0, "description": "quit timeoutMs." }
+    },
+    "additionalProperties": false
+  }
+}

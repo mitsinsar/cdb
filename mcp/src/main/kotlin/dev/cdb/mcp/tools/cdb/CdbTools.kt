@@ -14,7 +14,8 @@ interface CdbTools :
     ToolVocabulary,
     GestureTools,
     CheckTools,
-    ClipboardTools {
+    ClipboardTools,
+    LifecycleTools {
     fun devices(): ToolAnswer
 
     fun launch(request: LaunchRequest): ToolAnswer

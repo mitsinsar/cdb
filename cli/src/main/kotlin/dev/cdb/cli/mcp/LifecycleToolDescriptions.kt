@@ -1,0 +1,56 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.CliText
+import dev.cdb.cli.DurationText
+import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
+import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
+import dev.cdb.cli.launch.LaunchText
+import dev.cdb.cli.logcat.LogcatText
+import dev.cdb.cli.quit.DEFAULT_QUIT_TIMEOUT_MS
+import dev.cdb.cli.quit.QuitText
+import dev.cdb.cli.restart.RestartText
+import dev.cdb.mcp.tools.cdb.ParameterName
+import dev.cdb.mcp.tools.cdb.ToolTexts
+
+internal const val LOGS_HELP =
+    "Read the app's output, logging records and uncaught exceptions: the last lines it kept, never following. " +
+        "Answer with after set to the lastSeq of the previous answer to read only what is new."
+private const val LIMIT_HELP = "Most lines to return, the last ones: 1 to 1000. Default: $MCP_LOGS_DEFAULT_LIMIT."
+private const val RESTART_ENV_HELP =
+    "The value of a variable the app was launched with: one per key and value."
+private const val AFTER_HELP = "Only lines after this sequence number, as given by lastSeq of an earlier answer."
+
+internal val logsTexts =
+    ToolTexts(
+        LOGS_HELP,
+        mapOf(
+            ParameterName.APP to LogcatText.APP_HELP,
+            ParameterName.LEVEL to LogcatText.LEVEL_HELP,
+            ParameterName.GREP to LogcatText.GREP_HELP,
+            ParameterName.REGEX to LogcatText.REGEX_HELP,
+            ParameterName.UNCAUGHT to LogcatText.UNCAUGHT_HELP,
+            ParameterName.LIMIT to LIMIT_HELP,
+            ParameterName.AFTER to AFTER_HELP,
+        ),
+    )
+
+internal val quitTexts =
+    ToolTexts(
+        QuitText.HELP,
+        mapOf(
+            ParameterName.APP to CliText.APP_OPTION_HELP,
+            ParameterName.TIMEOUT_MS to QuitText.timeoutHelp(DEFAULT_QUIT_TIMEOUT_MS, McpToolText.MILLISECONDS),
+        ),
+    )
+
+internal val restartTexts =
+    ToolTexts(
+        RestartText.HELP,
+        mapOf(
+            ParameterName.APP to RestartText.APP_HELP,
+            ParameterName.ENV to RESTART_ENV_HELP,
+            ParameterName.STOP_TIMEOUT_MS to
+                RestartText.stopTimeoutHelp(DurationText.of(DEFAULT_KILL_TIMEOUT_MS), McpToolText.MILLISECONDS),
+            ParameterName.TIMEOUT_MS to LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, McpToolText.MILLISECONDS),
+        ),
+    )

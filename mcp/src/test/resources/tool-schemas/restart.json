@@ -1,0 +1,18 @@
+{
+  "name": "restart",
+  "description": "Describes restart.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "restart app." },
+      "env": {
+        "type": "object",
+        "additionalProperties": { "type": "string" },
+        "description": "restart env."
+      },
+      "stopTimeoutMs": { "type": "integer", "minimum": 0, "description": "restart stopTimeoutMs." },
+      "timeoutMs": { "type": "integer", "minimum": 0, "description": "restart timeoutMs." }
+    },
+    "additionalProperties": false
+  }
+}

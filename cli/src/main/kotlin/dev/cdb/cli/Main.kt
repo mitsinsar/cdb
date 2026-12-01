@@ -43,6 +43,7 @@ import dev.cdb.cli.logcat.LogcatCommand
 import dev.cdb.cli.logcat.LogcatSetup
 import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
+import dev.cdb.cli.mcp.LifecycleSetup
 import dev.cdb.cli.mcp.MCP_PARAMETER_NAMES
 import dev.cdb.cli.mcp.McpCommand
 import dev.cdb.cli.quit.QuitCommand
@@ -113,6 +114,7 @@ private fun cliToolsSetup(directory: AppDirectory): CliToolsSetup =
         attachTools = systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
         bundledAgent = launchEnvironment().bundledAgent,
         clock = ::monotonicMillis,
+        lifecycle = LifecycleSetup(::isProcessAlive, ::awaitProcessExit, ZoneId.systemDefault()),
     )
 
 private fun logcatSetup(directory: AppDirectory): LogcatSetup =

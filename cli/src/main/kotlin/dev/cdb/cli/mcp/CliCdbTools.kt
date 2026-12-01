@@ -21,6 +21,7 @@ import dev.cdb.mcp.tools.cdb.GestureTools
 import dev.cdb.mcp.tools.cdb.KeyRequest
 import dev.cdb.mcp.tools.cdb.KillRequest
 import dev.cdb.mcp.tools.cdb.LaunchRequest
+import dev.cdb.mcp.tools.cdb.LifecycleTools
 import dev.cdb.mcp.tools.cdb.ScreenshotRequest
 import dev.cdb.mcp.tools.cdb.TapRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
@@ -39,6 +40,7 @@ internal data class CliToolsSetup(
     val attachTools: AttachTools,
     val bundledAgent: Path?,
     val clock: () -> Long,
+    val lifecycle: LifecycleSetup,
 )
 
 internal class CliCdbTools(
@@ -47,7 +49,8 @@ internal class CliCdbTools(
     ToolVocabulary by CliToolVocabulary,
     GestureTools by CliGestureTools(setup.runner),
     CheckTools by CliCheckTools(setup.runner),
-    ClipboardTools by CliClipboardTools(setup.runner) {
+    ClipboardTools by CliClipboardTools(setup.runner),
+    LifecycleTools by cliLifecycleToolsOf(setup) {
     private val lister = DeviceLister(setup.directory, setup.probe)
     private val killer = AppKiller(setup.directory, setup.killTools)
     private val launchCall =

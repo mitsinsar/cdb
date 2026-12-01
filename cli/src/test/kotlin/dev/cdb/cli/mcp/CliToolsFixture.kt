@@ -14,11 +14,13 @@ import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.protocol.request.Command
 import java.nio.file.Path
+import java.time.ZoneId
 
 private val notAsked = ClientResult.Refused("not asked in these tests")
 
 internal fun cliToolsAnswering(
     home: Path,
+    hasExited: Boolean = true,
     send: (Command) -> ClientResult,
 ): CliCdbTools {
     val directory = allAliveAppDirectory(home)
@@ -34,6 +36,7 @@ internal fun cliToolsAnswering(
             attachTools = attachToolsOf(FakeJvmAttach(), FakeClock()),
             bundledAgent = null,
             clock = { 0L },
+            lifecycle = LifecycleSetup({ true }, { _, _ -> hasExited }, ZoneId.of("UTC")),
         ),
     )
 }

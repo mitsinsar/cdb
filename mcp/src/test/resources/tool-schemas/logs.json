@@ -1,0 +1,21 @@
+{
+  "name": "logs",
+  "description": "Describes logs.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "logs app." },
+      "level": {
+        "type": "string",
+        "enum": ["trace", "debug", "info", "warn", "error"],
+        "description": "logs level."
+      },
+      "grep": { "type": "string", "description": "logs grep." },
+      "regex": { "type": "boolean", "description": "logs regex." },
+      "uncaught": { "type": "boolean", "description": "logs uncaught." },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "logs limit." },
+      "after": { "type": "integer", "minimum": 0, "description": "logs after." }
+    },
+    "additionalProperties": false
+  }
+}

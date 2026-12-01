@@ -71,4 +71,10 @@ object ParameterName {
     const val CHECKED = "checked"
     const val UNCHECKED = "unchecked"
     const val SELECTED = "selected"
+    const val LEVEL = "level"
+    const val GREP = "grep"
+    const val UNCAUGHT = "uncaught"
+    const val LIMIT = "limit"
+    const val AFTER = "after"
+    const val STOP_TIMEOUT_MS = "stopTimeoutMs"
 }

@@ -28,6 +28,12 @@ val describedParameters =
         "all",
         "force",
         "noForce",
+        "level",
+        "grep",
+        "uncaught",
+        "limit",
+        "after",
+        "stopTimeoutMs",
         "filter",
         "maxDepth",
         "text",
@@ -105,6 +111,12 @@ class FakeCdbTools(
     override fun attach(request: AttachRequest): ToolAnswer = record(request)
 
     override fun kill(request: KillRequest): ToolAnswer = record(request)
+
+    override fun logs(request: LogsRequest): ToolAnswer = record(request)
+
+    override fun quit(request: QuitRequest): ToolAnswer = record(request)
+
+    override fun restart(request: RestartRequest): ToolAnswer = record(request)
 
     override fun dump(request: DumpRequest): ToolAnswer = record(request)
 

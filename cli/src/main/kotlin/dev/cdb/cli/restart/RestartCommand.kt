@@ -13,13 +13,11 @@ import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchOutcomeText
 import dev.cdb.cli.launch.LaunchStage
 import dev.cdb.cli.launch.LauncherSetup
-import dev.cdb.cli.launch.launchContextOf
 import dev.cdb.cli.launch.launcherFor
 import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.LaunchSearch
 import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.protocol.json.toJsonText
-import java.nio.file.Path
 
 internal class RestartCommand(
     private val directory: AppDirectory,
@@ -61,10 +59,8 @@ internal class RestartCommand(
         )
     }
 
-    private fun contextFor(record: LaunchRecord): LaunchContext {
-        val context = launchContextOf(launchSetup.environment, directory.home)
-        return context.copy(workingDirectory = Path.of(record.workingDirectory))
-    }
+    private fun contextFor(record: LaunchRecord): LaunchContext =
+        restartContextOf(launchSetup.environment, directory.home, record)
 
     private fun render(restarted: RestartOutcome.Restarted): String {
         if (options.json) return RestartPrinter.json(restarted).toJsonText()
