@@ -34,8 +34,9 @@ internal class LogcatCommand(
     override fun helpEpilog(context: Context): String = LogcatText.EXAMPLE
 
     override fun run() {
+        val startMs = setup.clock()
         val chosen = chosenOrUsageError()
-        val reader = readerFor(sourceOrExit())
+        val reader = readerFor(sourceOrExit(), timeLeftOf(setup.clock, startMs, chosen.follow?.timeoutMs))
         val sinks = LogcatSinks(printLines = { lines -> echo(lines) }, printNote = ::warn)
         val printer = LogBatchPrinter(LogFilter(chosen.query), LineFormat(options.json, setup.zone), sinks)
         val firstRead = reader.readNew()
@@ -62,7 +63,10 @@ internal class LogcatCommand(
         return chooseLogSource(inputs)
     }
 
-    private fun readerFor(choice: LogSourceChoice): LogReader =
+    private fun readerFor(
+        choice: LogSourceChoice,
+        timeLeft: () -> Long?,
+    ): LogReader =
         when (choice) {
             is LogSourceChoice.LaunchLog -> {
                 LaunchLogReader(choice, setup.isAlive)
@@ -70,7 +74,7 @@ internal class LogcatCommand(
 
             is LogSourceChoice.Agent -> {
                 val sender = AgentLogSender(setup.runner, choice.app)
-                AgentLogReader(choice.app, sender::send, setup.awaitExit)
+                AgentLogReader(choice.app, sender::send, awaitExitWithin(setup.awaitExit, timeLeft))
             }
 
             is LogSourceChoice.Failed -> {
