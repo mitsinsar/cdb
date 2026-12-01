@@ -1,5 +1,6 @@
 package dev.cdb.agent.tree
 
+import dev.cdb.protocol.request.PatternSearch
 import dev.cdb.protocol.request.TextMatch
 
 internal fun textMatcherOf(

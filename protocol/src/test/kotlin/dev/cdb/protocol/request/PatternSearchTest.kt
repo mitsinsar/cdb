@@ -1,4 +1,4 @@
-package dev.cdb.agent.tree
+package dev.cdb.protocol.request
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -12,7 +12,7 @@ import java.time.Duration
 private const val PATHOLOGICAL_LENGTH = 40
 private const val DEEP_NAME_LENGTH = 50_000
 
-class TextPatternTest {
+class PatternSearchTest {
     @Test
     fun `finds the pattern inside the name`() {
         assertTrue(PatternSearch(Regex("Row \\d")).isFoundIn("My Row 3"))

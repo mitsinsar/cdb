@@ -1,7 +1,7 @@
 package dev.cdb.agent
 
-import dev.cdb.agent.tree.PatternTooExpensiveException
 import dev.cdb.agent.tree.patternTooExpensiveMessage
+import dev.cdb.protocol.request.PatternTooExpensiveException
 import dev.cdb.protocol.response.AgentError
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

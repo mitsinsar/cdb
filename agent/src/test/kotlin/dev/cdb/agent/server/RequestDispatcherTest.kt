@@ -1,10 +1,10 @@
 package dev.cdb.agent.server
 
-import dev.cdb.agent.tree.PatternTooExpensiveException
 import dev.cdb.agent.tree.patternTooExpensiveMessage
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.PatternTooExpensiveException
 import dev.cdb.protocol.request.Request
 import dev.cdb.protocol.request.RequestCodec
 import dev.cdb.protocol.response.AgentError
