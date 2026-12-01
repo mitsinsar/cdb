@@ -17,6 +17,7 @@ internal class FrameFolderSink(
     private var writtenCount = 0
     private var size: CanvasSize? = null
 
+    override val path: Path get() = absolutePathOf(folder)
     override val frameWidth: Int get() = size?.width ?: 0
     override val frameHeight: Int get() = size?.height ?: 0
 

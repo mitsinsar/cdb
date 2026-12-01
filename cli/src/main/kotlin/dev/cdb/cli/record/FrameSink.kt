@@ -9,6 +9,7 @@ internal interface FrameSink {
     /** Closes the recording and moves it into place; fails with an IOException when it cannot. */
     fun finish(): Path
 
+    val path: Path
     val frameWidth: Int
     val frameHeight: Int
 }

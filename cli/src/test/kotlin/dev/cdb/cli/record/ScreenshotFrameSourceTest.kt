@@ -1,0 +1,91 @@
+package dev.cdb.cli.record
+
+import dev.cdb.cli.CLI_FLAG_NAMES
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.samplePortFile
+import dev.cdb.cli.writePortFile
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CaptureMethod
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.Assertions.assertArrayEquals
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+import java.util.Base64
+
+class ScreenshotFrameSourceTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+
+    private val png = byteArrayOf(1, 2, 3)
+    private val screenshot =
+        CommandResult.ScreenshotResult(
+            Base64.getEncoder().encodeToString(png),
+            200,
+            100,
+            2.0,
+            CaptureMethod.SKIKO_SNAPSHOT,
+        )
+
+    @Test
+    fun `reads a frame`() {
+        writePortFile(home, notes)
+
+        val read = sourceAnswering { ClientResult.Answered(Response.Outcome.Success(screenshot)) }.next()
+
+        val frame = read as FrameRead.Frame
+        assertArrayEquals(png, frame.png)
+        assertEquals(2.0, frame.scale)
+    }
+
+    @Test
+    fun `keeps asking the app of the first frame`() {
+        writePortFile(home, notes)
+        val source = sourceAnswering { ClientResult.Answered(Response.Outcome.Success(screenshot)) }
+        source.next()
+        writePortFile(home, samplePortFile(pid = 202, name = "Mail"))
+
+        val read = source.next()
+
+        assertTrue(read is FrameRead.Frame, "Read: $read")
+    }
+
+    @Test
+    fun `reads a window miss as window gone`() {
+        writePortFile(home, notes)
+        val miss = AgentError.NotFound(emptyList(), subject = MissingSubject.WINDOW)
+
+        val read = sourceAnswering { ClientResult.Answered(Response.Outcome.Failure(miss)) }.next()
+
+        assertEquals(ExitCode.CHECK_FAILED, (read as FrameRead.WindowGone).failure.exitCode)
+    }
+
+    @Test
+    fun `reads an unreachable app as app gone`() {
+        writePortFile(home, notes)
+
+        val read = sourceAnswering { ClientResult.Refused("Connection refused") }.next()
+
+        assertEquals(ExitCode.NO_APP, (read as FrameRead.AppGone).failure.exitCode)
+    }
+
+    private fun sourceAnswering(send: (Command) -> ClientResult): ScreenshotFrameSource {
+        val runner =
+            CommandRunner(
+                RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
+            ) { _, command, _ -> send(command) }
+        return ScreenshotFrameSource(runner, app = null, window = null)
+    }
+}

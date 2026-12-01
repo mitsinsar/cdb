@@ -19,6 +19,7 @@ internal class GifSink(
     private var recording: GifRecording? = null
     private var canvas: CanvasSize? = null
 
+    override val path: Path get() = absolutePathOf(target)
     override val frameWidth: Int get() = canvas?.width ?: 0
     override val frameHeight: Int get() = canvas?.height ?: 0
 
