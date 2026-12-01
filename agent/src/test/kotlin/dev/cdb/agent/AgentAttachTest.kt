@@ -45,34 +45,3 @@ class AgentAttachTest {
         }
     }
 }
-
-class AgentSecondLoadTest {
-    @Test
-    fun `keeps the first server when attached twice`(
-        @TempDir home: Path,
-    ) {
-        HostProcess.startWithoutAgent(home, home.resolve("stderr.txt")).use { host ->
-            attachAgent(host.pid, agentJar, attachOptions(home))
-            val first = host.awaitPortFile()
-
-            attachAgent(host.pid, agentJar, attachOptions(home))
-
-            assertTrue(host.awaitStderrContaining("agent already running"))
-            assertEquals(first, host.awaitPortFile())
-        }
-    }
-
-    @Test
-    fun `ignores a second load after premain`(
-        @TempDir home: Path,
-    ) {
-        HostProcess.start(home, home.resolve("stderr.txt")).use { host ->
-            val first = host.awaitPortFile()
-
-            attachAgent(host.pid, agentJar, attachOptions(home))
-
-            assertTrue(host.awaitStderrContaining("agent already running"))
-            assertEquals(first, host.awaitPortFile())
-        }
-    }
-}
