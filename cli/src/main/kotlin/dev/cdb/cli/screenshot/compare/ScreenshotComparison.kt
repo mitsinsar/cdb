@@ -10,8 +10,11 @@ import dev.cdb.cli.screenshot.absolutePathOf
 import dev.cdb.cli.screenshot.imageOf
 import dev.cdb.cli.screenshot.missingTree
 import dev.cdb.cli.screenshot.pngBytesOf
+import dev.cdb.cli.screenshot.reasonOf
 import dev.cdb.cli.screenshot.writePng
 import dev.cdb.protocol.response.CommandResult
+import java.io.IOException
+import java.nio.file.Files
 import java.nio.file.Path
 
 internal data class CapturedImage(
@@ -125,14 +128,27 @@ private fun judged(
     settings: CompareSettings,
     comparison: PixelComparison.Compared,
 ): CompareOutcome {
-    if (comparison.matches(settings.tolerance)) return CompareOutcome.Matched(comparison)
     val diffPath = diffPathOf(settings, captured.path)
+    if (comparison.matches(settings.tolerance)) return matchedWithoutStaleDiff(comparison, diffPath)
     val png = pngBytesOf(imageOf(diffImage(captured.image, comparison)))
     return when (val write = writePng(png, diffPath)) {
         is PngWrite.Written -> CompareOutcome.Differed(comparison, write.path)
         is PngWrite.Failed -> CompareOutcome.Failed(unwritableDiff(diffPath, write.reason))
     }
 }
+
+private fun matchedWithoutStaleDiff(
+    comparison: PixelComparison.Compared,
+    diffPath: Path,
+): CompareOutcome =
+    try {
+        Files.deleteIfExists(diffPath)
+        CompareOutcome.Matched(comparison)
+    } catch (error: IOException) {
+        CompareOutcome.Failed(
+            CommandFailure(ExitCode.BAD_USAGE, CompareRefusalText.staleDiff(absolutePathOf(diffPath), reasonOf(error))),
+        )
+    }
 
 private fun unwritableDiff(
     path: Path,

@@ -39,6 +39,12 @@ internal object CompareRefusalText {
         reason: String,
     ): String = "Could not read the baseline $baseline as a PNG image: $reason."
 
+    fun staleDiff(
+        path: Path,
+        reason: String,
+    ): String =
+        "The screenshot matches, but the difference image of an earlier run at $path could not be removed: $reason"
+
     fun unwritableDiff(
         path: Path,
         reason: String,

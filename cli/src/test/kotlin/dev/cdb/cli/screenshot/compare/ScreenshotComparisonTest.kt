@@ -50,6 +50,15 @@ class ScreenshotComparisonTest {
     }
 
     @Test
+    fun `removes the difference image of an earlier run when they match`() {
+        Files.write(folder.resolve("shot-diff.png"), pngBytesOf(imageOf(black)))
+
+        compare(black, baseline = black)
+
+        assertFalse(Files.exists(folder.resolve("shot-diff.png")))
+    }
+
+    @Test
     fun `reports a size mismatch without a difference image`() {
         val wide = PixelImage(4, 1, IntArray(4) { BLACK })
 

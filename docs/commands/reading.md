@@ -287,7 +287,7 @@ Failures of `--mark` (on any input command):
 - They match when the share of differing pixels is at most `--tolerance` (`0%` by default: no pixel may differ).
 - `--mask x,y,width,height` leaves out a rectangle in window coordinates; `--mask-tag <tag>` leaves out every element with that test tag in this screenshot's tree. Both repeat. A tag that matches nothing is exit 2.
 - Images of different pixel sizes are not compared (exit 1): a baseline belongs to one window size and one display scale.
-- When they differ, cdb writes a difference image (`<output name>-diff.png` by default, or `--diff`): unchanged pixels faded towards white, differing pixels red, masked pixels grey.
+- When they differ, cdb writes a difference image (`<output name>-diff.png` by default, or `--diff`): unchanged pixels faded towards white, differing pixels red, masked pixels grey. When they match, cdb removes a difference image an earlier run left at that path, so the file never outlives the difference it shows.
 
 ```bash
 cdb screenshot -o baseline.png                  # once, on a known-good build
@@ -338,6 +338,7 @@ Failures of `--compare`:
 | `--diff` (or the default `<output name>-diff.png`) is the baseline | `The difference image would be written over the baseline shot-diff.png. Give another file with --diff, such as --diff diff.png.` | 2 |
 | `--diff` is the same file as `-o` | `The difference image would be written over the screenshot shot.png, so the screenshot would be lost. Give another file with --diff or -o, such as --diff diff.png.` | 2 |
 | A mask tag matches nothing | `No element in window 0 of SampleAppKt has the test tag "nothere", so it cannot be masked. Run cdb dump --compact to see the tags.` | 2 |
+| They match, but the old difference image cannot be removed | `The screenshot matches, but the difference image of an earlier run at /Users/me/cdb-screenshot-diff.png could not be removed: <reason>` | 2 |
 | A mask tag not in the part of the tree read in time | `No element with the test tag "clock" was found in window 0 of SampleAppKt, but the tree was too large or the app too busy to read it all in time, so it may be there. Try again, or mask its area with --mask x,y,width,height.` | 2 |
 | Bad tolerance | `--tolerance needs a percentage from 0% to 100%, such as 0.5%, not "0.5".` | 2 |
 | Bad mask | `--mask needs x,y,width,height in window coordinates, such as 10,20,200,30, not "10,20".` | 2 |
