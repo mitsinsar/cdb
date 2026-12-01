@@ -68,7 +68,7 @@ internal class JsonFieldReader private constructor(
         return value
     }
 
-    private fun reject(
+    fun reject(
         name: String,
         expected: String,
     ) {

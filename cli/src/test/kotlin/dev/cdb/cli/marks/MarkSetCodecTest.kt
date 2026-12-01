@@ -55,4 +55,43 @@ class MarkSetCodecTest {
         assertFalse(text.contains("***"))
         assertFalse(text.contains("states"))
     }
+
+    @Test
+    fun `rejects a number below one`() {
+        val text = encodedSample().replace("\"number\":1", "\"number\":0")
+
+        assertEquals("field \"number\" must be 1 or more", rejectionOf(text))
+    }
+
+    @Test
+    fun `rejects a repeated number`() {
+        val text = encodedSample().replace("\"number\":2", "\"number\":1")
+
+        assertEquals("field \"number\" must be unique, but 1 appears more than once", rejectionOf(text))
+    }
+
+    @Test
+    fun `rejects a blank role`() {
+        val text = encodedSample().replace("\"role\":\"text\"", "\"role\":\" \"")
+
+        assertEquals("field \"role\" must be a non-blank string", rejectionOf(text))
+    }
+
+    @Test
+    fun `rejects a window that does not fit an int`() {
+        val text = encodedSample().replace("\"window\":0", "\"window\":4294967296")
+
+        assertEquals("field \"window\" must be an integer from -2147483648 to 2147483647", rejectionOf(text))
+    }
+
+    @Test
+    fun `rejects a window index that does not fit an int`() {
+        val text = encodedSample().replace("\"windowIndex\":0", "\"windowIndex\":-4294967296")
+
+        assertEquals("field \"windowIndex\" must be an integer from -2147483648 to 2147483647", rejectionOf(text))
+    }
+
+    private fun encodedSample(): String = MarkSetCodec.encode(app, sampleMarkSet(), takenAt)
+
+    private fun rejectionOf(text: String): String = (MarkSetCodec.decode(text) as DecodeResult.Rejected).reason
 }
