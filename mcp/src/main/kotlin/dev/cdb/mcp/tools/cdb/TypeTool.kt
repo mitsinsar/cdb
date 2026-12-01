@@ -13,6 +13,7 @@ private val typeSchema =
             indexProperty,
             roleProperty,
             regexProperty,
+            markProperty(ParameterName.INTO_MARK),
             booleanProperty(ParameterName.CLEAR),
         ),
         required = listOf(ParameterName.TEXT),
@@ -33,6 +34,7 @@ private fun readTypeRequest(arguments: ToolArguments): ArgumentRead<TypeRequest>
                 index = arguments.index(),
                 role = arguments.role(),
                 regex = arguments.regex(),
+                intoMark = arguments.mark(ParameterName.INTO_MARK),
                 clear = arguments.flag(ParameterName.CLEAR),
             )
         }

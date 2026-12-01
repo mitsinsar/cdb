@@ -1,5 +1,7 @@
 package dev.cdb.mcp.tools.cdb
 
+import dev.cdb.protocol.request.FIRST_MARK_NUMBER
+
 internal const val FIRST_INDEX = 0
 
 internal val containsProperty: SchemaProperty = booleanProperty(ParameterName.CONTAINS)
@@ -29,3 +31,7 @@ internal fun ToolArguments.index(): Int? = int(ParameterName.INDEX, FIRST_INDEX)
 internal fun ToolArguments.role(): String? = string(ParameterName.ROLE)
 
 internal fun ToolArguments.regex(): Boolean = flag(ParameterName.REGEX)
+
+internal fun markProperty(name: String): SchemaProperty = integerProperty(name, FIRST_MARK_NUMBER.toLong())
+
+internal fun ToolArguments.mark(name: String): Int? = int(name, FIRST_MARK_NUMBER)

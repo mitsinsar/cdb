@@ -27,6 +27,14 @@ class KeyToolTest {
     }
 
     @Test
+    fun `reads an on mark`() {
+        tools.call("key", """{"keys":["tab"],"onMark":2}""")
+
+        val keys = listOf(RequestedKey("tab", KeyPress(KeyName.TAB)))
+        assertEquals(listOf(KeyRequest(keys = keys, onMark = 2)), tools.requests)
+    }
+
+    @Test
     fun `rejects an unknown key spec as invalid params`() {
         val outcome = tools.call("key", """{"keys":["enter","hyper"]}""")
 

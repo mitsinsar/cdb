@@ -63,6 +63,20 @@ class TapToolTest {
     }
 
     @Test
+    fun `reads a mark`() {
+        tools.call("tap", """{"mark":12}""")
+
+        assertEquals(listOf(TapRequest(mark = 12)), tools.requests)
+    }
+
+    @Test
+    fun `rejects a mark of zero`() {
+        val outcome = tools.call("tap", """{"mark":0}""")
+
+        assertEquals("\"mark\" must be an integer of at least 1.", invalidMessageOf(outcome))
+    }
+
+    @Test
     fun `names the field when an argument has the wrong type`() {
         val outcome = tools.call("tap", """{"text":5}""")
 

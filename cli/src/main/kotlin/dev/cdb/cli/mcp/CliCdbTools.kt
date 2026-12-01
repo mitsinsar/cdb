@@ -12,6 +12,7 @@ import dev.cdb.cli.launch.LaunchStorage
 import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.launcherFor
 import dev.cdb.cli.launchrecord.LaunchRecordStore
+import dev.cdb.cli.marks.MarkStore
 import dev.cdb.mcp.tools.cdb.AttachRequest
 import dev.cdb.mcp.tools.cdb.CdbTools
 import dev.cdb.mcp.tools.cdb.CheckTools
@@ -41,6 +42,7 @@ internal data class CliToolsSetup(
     val bundledAgent: Path?,
     val clock: () -> Long,
     val lifecycle: LifecycleSetup,
+    val marks: MarkStore,
 )
 
 internal class CliCdbTools private constructor(
@@ -80,7 +82,7 @@ internal class CliCdbTools private constructor(
 
     override fun wait(request: WaitRequest): ToolAnswer = waitCall.waitFor(request)
 
-    override fun screenshot(request: ScreenshotRequest): ToolAnswer = takeScreenshot(request, setup.runner)
+    override fun screenshot(request: ScreenshotRequest): ToolAnswer = takeScreenshot(request, setup.runner, setup.marks)
 }
 
 private fun launchStorageOf(setup: CliToolsSetup): LaunchStorage {

@@ -13,6 +13,7 @@
       "index": { "type": "integer", "minimum": 0, "description": "type index." },
       "role": { "type": "string", "description": "type role." },
       "regex": { "type": "boolean", "description": "type regex." },
+      "intoMark": { "type": "integer", "minimum": 1, "description": "type intoMark." },
       "clear": { "type": "boolean", "description": "type clear." }
     },
     "required": ["text"],

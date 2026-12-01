@@ -6,11 +6,11 @@ import dev.cdb.cli.draftWithBoth
 import dev.cdb.cli.gesture.DragEndFlags
 import dev.cdb.cli.gesture.DragEnds
 import dev.cdb.cli.gesture.TapDraftChoice
-import dev.cdb.cli.gesture.TapTargetChoice
 import dev.cdb.cli.gesture.chooseDragEnd
 import dev.cdb.cli.gesture.draggedText
-import dev.cdb.cli.input.InputTargetChoice
-import dev.cdb.cli.input.chooseInputTarget
+import dev.cdb.cli.input.InputDraftChoice
+import dev.cdb.cli.input.InputTargetInput
+import dev.cdb.cli.input.chooseInputDraft
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOf
@@ -19,7 +19,6 @@ import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
-import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 
@@ -27,9 +26,9 @@ internal fun dragElement(
     request: DragRequest,
     runner: CommandRunner,
 ): ToolAnswer =
-    when (val choice = chooseGestureTarget(request.from)) {
-        is TapTargetChoice.Chosen -> dragTo(request, TargetDraft.Given(choice.target), runner)
-        is TapTargetChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
+    when (val choice = chooseGestureDraft(request.from)) {
+        is TapDraftChoice.Chosen -> dragTo(request, choice.target, runner)
+        is TapDraftChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
     }
 
 private fun dragTo(
@@ -39,28 +38,27 @@ private fun dragTo(
 ): ToolAnswer {
     val selector =
         ElementSelector(request.to, request.toContains, request.toRegex, request.toTag, request.toRole, request.toIndex)
-    return when (val element = chooseInputTarget(selector, DRAG_END_PARAMETERS.selector)) {
-        is InputTargetChoice.Chosen -> dragToChosen(request, DragStart(from, element.target), runner)
-        is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(element.problem)
+    val input = InputTargetInput(selector, request.toMark)
+    return when (val element = chooseInputDraft(input, DRAG_END_ELEMENT_PARAMETERS)) {
+        is InputDraftChoice.Chosen -> dragToChosen(request, DragStart(from, element.target), runner)
+        is InputDraftChoice.Invalid -> ToolAnswer.InvalidArguments(element.problem)
     }
 }
 
 private data class DragStart(
     val from: TargetDraft,
-    val toElement: TapTarget?,
+    val toElement: TargetDraft?,
 )
 
 private fun dragToChosen(
     request: DragRequest,
     start: DragStart,
     runner: CommandRunner,
-): ToolAnswer {
-    val endFlags = DragEndFlags(start.toElement?.let(TargetDraft::Given), request.toAt)
-    return when (val end = chooseDragEnd(endFlags, DRAG_END_PARAMETERS)) {
+): ToolAnswer =
+    when (val end = chooseDragEnd(DragEndFlags(start.toElement, request.toAt), DRAG_END_PARAMETERS)) {
         is TapDraftChoice.Chosen -> sendDrag(request, DragEnds(start.from, end.target), runner)
         is TapDraftChoice.Invalid -> ToolAnswer.InvalidArguments(end.problem)
     }
-}
 
 private fun dragDraftOf(
     request: DragRequest,

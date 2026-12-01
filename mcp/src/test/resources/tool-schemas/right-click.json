@@ -56,7 +56,8 @@
       "regex": {
         "type": "boolean",
         "description": "right-click regex."
-      }
+      },
+      "mark": { "type": "integer", "minimum": 1, "description": "right-click mark." }
     },
     "additionalProperties": false
   }

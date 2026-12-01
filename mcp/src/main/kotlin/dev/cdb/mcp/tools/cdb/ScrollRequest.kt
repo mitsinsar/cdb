@@ -12,6 +12,7 @@ data class ScrollRequest(
     val inIndex: Int? = null,
     val inRole: String? = null,
     val inRegex: Boolean = false,
+    val inMark: Int? = null,
     val steps: Int? = null,
     val until: String? = null,
     val untilTag: String? = null,

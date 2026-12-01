@@ -50,6 +50,7 @@
         "type": "boolean",
         "description": "scroll inRegex."
       },
+      "inMark": { "type": "integer", "minimum": 1, "description": "scroll inMark." },
       "steps": {
         "type": "integer",
         "minimum": 1,

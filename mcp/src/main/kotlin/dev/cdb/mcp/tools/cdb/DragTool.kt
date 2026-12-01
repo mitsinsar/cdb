@@ -17,6 +17,7 @@ private val dragSchema =
                 stringProperty(ParameterName.TO_ROLE),
                 booleanProperty(ParameterName.TO_REGEX),
                 pointProperty(ParameterName.TO_AT),
+                markProperty(ParameterName.TO_MARK),
                 stepsProperty(ParameterName.STEPS, DRAG_MIN_STEPS..DRAG_MAX_STEPS),
                 integerProperty(ParameterName.DURATION_MS, DRAG_MIN_DURATION_MS..DRAG_MAX_DURATION_MS),
             ),
@@ -35,6 +36,7 @@ private fun readDragRequest(arguments: ToolArguments): ArgumentRead<DragRequest>
             toRole = arguments.string(ParameterName.TO_ROLE),
             toRegex = arguments.flag(ParameterName.TO_REGEX),
             toAt = arguments.point(ParameterName.TO_AT),
+            toMark = arguments.mark(ParameterName.TO_MARK),
             steps = arguments.steps(ParameterName.STEPS, DRAG_MIN_STEPS..DRAG_MAX_STEPS),
             durationMs = arguments.longWithin(ParameterName.DURATION_MS, DRAG_MIN_DURATION_MS..DRAG_MAX_DURATION_MS),
         )

@@ -41,6 +41,7 @@ import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.logcat.LogcatCommand
 import dev.cdb.cli.logcat.LogcatSetup
+import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.marks.systemMarkStore
 import dev.cdb.cli.mcp.CliCdbTools
@@ -102,7 +103,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         KillCommand(directory, killTools(directory)),
         QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, isConsoleTerminal())),
         RestartCommand(directory, launchCommandSetup(directory), killTools(directory)),
-        McpCommand { CliCdbTools(cliToolsSetup(directory)) },
+        McpCommand { CliCdbTools(cliToolsSetup(directory, MemoryMarkStore())) },
     )
 
 private fun cliRunner(directory: AppDirectory): CommandRunner =
@@ -114,10 +115,13 @@ private fun clipboardCommand(directory: AppDirectory): CliktCommand =
         ClipboardSetCommand(cliRunner(directory)),
     )
 
-private fun cliToolsSetup(directory: AppDirectory): CliToolsSetup =
+private fun cliToolsSetup(
+    directory: AppDirectory,
+    marks: MarkStore,
+): CliToolsSetup =
     CliToolsSetup(
         directory = directory,
-        runner = CommandRunner(RunnerSetup(directory, MCP_PARAMETER_NAMES, MemoryMarkStore()), ::sendOnce),
+        runner = CommandRunner(RunnerSetup(directory, MCP_PARAMETER_NAMES, marks), ::sendOnce),
         probe = ::probeApp,
         killTools = killTools(directory),
         launcher = LauncherSetup(directory, ::askLaunchedInfo, launchEnvironment(), System.err::println),
@@ -125,6 +129,7 @@ private fun cliToolsSetup(directory: AppDirectory): CliToolsSetup =
         bundledAgent = launchEnvironment().bundledAgent,
         clock = ::monotonicMillis,
         lifecycle = LifecycleSetup(::isProcessAlive, ::awaitProcessExit, ZoneId.systemDefault()),
+        marks = marks,
     )
 
 private fun logcatSetup(directory: AppDirectory): LogcatSetup =

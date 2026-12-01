@@ -141,6 +141,27 @@ class GestureToolsTest {
     }
 
     @Test
+    fun `reads a to mark`() {
+        tools.call("drag", """{"mark":3,"toMark":7}""")
+
+        assertEquals(listOf(DragRequest(from = PointerGestureRequest(mark = 3), toMark = 7)), tools.requests)
+    }
+
+    @Test
+    fun `reads an in mark`() {
+        tools.call("scroll", """{"inMark":4}""")
+
+        assertEquals(listOf(ScrollRequest(inMark = 4)), tools.requests)
+    }
+
+    @Test
+    fun `reads a mark for a long press`() {
+        tools.call("long-press", """{"mark":5}""")
+
+        assertEquals(listOf(LongPressRequest(PointerGestureRequest(mark = 5))), tools.requests)
+    }
+
+    @Test
     fun `rejects a drag that lasts longer than the agent allows`() {
         val outcome = tools.call("drag", """{"text":"A","to":"B","durationMs":30001}""")
 

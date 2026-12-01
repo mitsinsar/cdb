@@ -12,6 +12,7 @@ import dev.cdb.cli.ignoreWarning
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchEnvironment
 import dev.cdb.cli.launch.LauncherSetup
+import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.protocol.request.Command
@@ -20,9 +21,26 @@ import java.time.ZoneId
 
 private val notAsked = ClientResult.Refused("not asked in these tests")
 
+private data class FixtureState(
+    val hasExited: Boolean,
+    val marks: MarkStore,
+)
+
 internal fun cliToolsAnswering(
     home: Path,
     hasExited: Boolean = true,
+    send: (Command) -> ClientResult,
+): CliCdbTools = cliToolsOf(home, FixtureState(hasExited, MemoryMarkStore()), send)
+
+internal fun cliToolsRemembering(
+    home: Path,
+    marks: MarkStore,
+    send: (Command) -> ClientResult,
+): CliCdbTools = cliToolsOf(home, FixtureState(hasExited = true, marks), send)
+
+private fun cliToolsOf(
+    home: Path,
+    state: FixtureState,
     send: (Command) -> ClientResult,
 ): CliCdbTools {
     val directory = allAliveAppDirectory(home)
@@ -33,7 +51,7 @@ internal fun cliToolsAnswering(
             directory = directory,
             runner =
                 CommandRunner(
-                    RunnerSetup(directory, MCP_PARAMETER_NAMES, MemoryMarkStore()),
+                    RunnerSetup(directory, MCP_PARAMETER_NAMES, state.marks),
                 ) { _, command, _ -> send(command) },
             probe = { portFile -> ProbeResult.Stale(portFile) },
             killTools = KillTools(stopper, { _ -> null }, { _ -> notAsked }),
@@ -41,7 +59,8 @@ internal fun cliToolsAnswering(
             attachTools = attachToolsOf(FakeJvmAttach(), FakeClock()),
             bundledAgent = null,
             clock = { 0L },
-            lifecycle = LifecycleSetup({ true }, { _, _ -> hasExited }, ZoneId.of("UTC")),
+            lifecycle = LifecycleSetup({ true }, { _, _ -> state.hasExited }, ZoneId.of("UTC")),
+            marks = state.marks,
         ),
     )
 }

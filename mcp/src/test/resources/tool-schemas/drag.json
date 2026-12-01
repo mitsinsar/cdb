@@ -57,6 +57,7 @@
         "type": "boolean",
         "description": "drag regex."
       },
+      "mark": { "type": "integer", "minimum": 1, "description": "drag mark." },
       "to": {
         "type": "string",
         "description": "drag to."
@@ -99,6 +100,7 @@
         "additionalProperties": false,
         "description": "drag toAt."
       },
+      "toMark": { "type": "integer", "minimum": 1, "description": "drag toMark." },
       "steps": {
         "type": "integer",
         "minimum": 1,

@@ -19,7 +19,10 @@ internal data class TargetFlags(
     val indexHelp: String,
     val mark: String,
     val markHelp: String,
-)
+) {
+    val targetNames: InputTargetNames
+        get() = InputTargetNames(names, mark)
+}
 
 internal val INTO_FLAGS =
     TargetFlags(

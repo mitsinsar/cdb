@@ -2,6 +2,8 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.marks.sampleMarkSet
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.mcp.tools.cdb.KeyRequest
@@ -13,6 +15,7 @@ import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
@@ -33,6 +36,8 @@ class InputCallsTest {
     lateinit var home: Path
 
     private val sent = mutableListOf<Command>()
+    private val marks = MemoryMarkStore()
+    private val notes = samplePortFile(pid = 101, name = "Notes")
 
     @Test
     fun `sends the role and regex of the element to type into`() {
@@ -78,11 +83,41 @@ class InputCallsTest {
         assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 
+    @Test
+    fun `types into a numbered element`() {
+        marks.save(notes, sampleMarkSet())
+
+        tools().type(TypeRequest(text = "hi", intoMark = 2))
+
+        val target = TapTarget.ByMark(2, sampleMarkSet().marks[1].element)
+        assertEquals(listOf<Command>(Command.Type("hi", target, window = null, clear = false)), sent)
+    }
+
+    @Test
+    fun `presses on a numbered element`() {
+        marks.save(notes, sampleMarkSet())
+
+        tools().key(KeyRequest(keys = listOf(RequestedKey("tab", KeyPress(KeyName.TAB))), onMark = 1))
+
+        val target = TapTarget.ByMark(1, sampleMarkSet().marks[0].element)
+        assertEquals(listOf<Command>(Command.Key(listOf(KeyPress(KeyName.TAB)), target, window = null)), sent)
+    }
+
+    @Test
+    fun `refuses an into mark with an into tag`() {
+        val answer = tools().type(TypeRequest(text = "hi", intoTag = "search", intoMark = 2))
+
+        val expected = "Give at most one of \"into\", \"intoTag\" and \"intoMark\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
     private fun tools(): CliCdbTools {
-        writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
-        val info = CommandResult.InfoResult("0.4.0", windowCount = 1, INPUT_COMMANDS, features = SELECTOR_FEATURES)
-        return cliToolsAnswering(home) { command ->
-            if (command == Command.Info) return@cliToolsAnswering ClientResult.Answered(Response.Outcome.Success(info))
+        writePortFile(home, notes)
+        val features = SELECTOR_FEATURES + FEATURE_SELECTOR_MARK
+        val info = CommandResult.InfoResult("0.4.0", windowCount = 1, INPUT_COMMANDS, features = features)
+        val infoAnswer = ClientResult.Answered(Response.Outcome.Success(info))
+        return cliToolsRemembering(home, marks) { command ->
+            if (command == Command.Info) return@cliToolsRemembering infoAnswer
             sent.add(command)
             ClientResult.Refused("not answered in these tests")
         }

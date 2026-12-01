@@ -35,6 +35,13 @@ class TypeToolTest {
     }
 
     @Test
+    fun `reads an into mark`() {
+        tools.call("type", """{"text":"hi","intoMark":3}""")
+
+        assertEquals(listOf(TypeRequest(text = "hi", intoMark = 3)), tools.requests)
+    }
+
+    @Test
     fun `requires the text`() {
         val outcome = tools.call("type", """{"into":"Search"}""")
 

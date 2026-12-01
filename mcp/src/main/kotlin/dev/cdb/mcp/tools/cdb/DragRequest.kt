@@ -11,6 +11,7 @@ data class DragRequest(
     val toRole: String? = null,
     val toRegex: Boolean = false,
     val toAt: TapTarget.At? = null,
+    val toMark: Int? = null,
     val steps: Int? = null,
     val durationMs: Long? = null,
 )

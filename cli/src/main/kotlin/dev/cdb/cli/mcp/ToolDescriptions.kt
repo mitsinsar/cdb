@@ -118,6 +118,7 @@ private fun tapParameters(): Map<String, String> =
             ParameterName.TEXT to GestureText.textHelp(TAP_KIND.name, ParameterName.CONTAINS),
             ParameterName.TAG to TapText.TAG_OPTION_HELP,
             ParameterName.AT to McpToolText.AT_HELP,
+            ParameterName.MARK to McpMarkText.markParameterHelp(TAP_KIND.name),
         )
 
 private fun typeParameters(): Map<String, String> =
@@ -127,6 +128,7 @@ private fun typeParameters(): Map<String, String> =
             ParameterName.INTO to InputText.intoHelp(ParameterName.CONTAINS),
             ParameterName.INTO_TAG to InputText.INTO_TAG_OPTION_HELP,
             ParameterName.CLEAR to InputText.CLEAR_OPTION_HELP,
+            ParameterName.INTO_MARK to McpMarkText.markParameterHelp("tap before typing"),
         )
 
 private fun keyParameters(): Map<String, String> =
@@ -135,6 +137,7 @@ private fun keyParameters(): Map<String, String> =
             ParameterName.KEYS to InputText.KEYS_HELP,
             ParameterName.ON to InputText.onHelp(ParameterName.CONTAINS),
             ParameterName.ON_TAG to InputText.ON_TAG_OPTION_HELP,
+            ParameterName.ON_MARK to McpMarkText.markParameterHelp("tap before pressing"),
         )
 
 private fun waitParameters(): Map<String, String> =
@@ -155,4 +158,8 @@ private fun waitParameters(): Map<String, String> =
         ) + checkParameters
 
 private fun screenshotParameters(): Map<String, String> =
-    mapOf(ParameterName.APP to CliText.APP_OPTION_HELP, ParameterName.WINDOW to ScreenshotText.WINDOW_OPTION_HELP)
+    mapOf(
+        ParameterName.APP to CliText.APP_OPTION_HELP,
+        ParameterName.WINDOW to ScreenshotText.WINDOW_OPTION_HELP,
+        ParameterName.MARKS to McpMarkText.MARKS_HELP,
+    )

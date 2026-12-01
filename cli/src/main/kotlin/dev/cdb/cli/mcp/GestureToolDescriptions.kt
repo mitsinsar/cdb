@@ -33,6 +33,7 @@ private fun targetParameters(verb: String): Map<String, String> =
             ParameterName.TEXT to GestureText.textHelp(verb, ParameterName.CONTAINS),
             ParameterName.TAG to GestureText.tagHelp(verb),
             ParameterName.AT to McpToolText.pointHelp(GestureText.atMeaning(verb)),
+            ParameterName.MARK to McpMarkText.markParameterHelp(verb),
         )
 
 internal fun longPressParameters(): Map<String, String> =
@@ -56,6 +57,7 @@ internal fun scrollParameters(): Map<String, String> =
             ParameterName.IN_INDEX to ScrollText.IN_INDEX_OPTION_HELP,
             ParameterName.IN_ROLE to SelectorText.ROLE_OPTION_HELP,
             ParameterName.IN_REGEX to SelectorText.REGEX_OPTION_HELP,
+            ParameterName.IN_MARK to McpMarkText.markParameterHelp("scroll inside"),
             ParameterName.STEPS to ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
             ParameterName.UNTIL to ScrollText.untilHelp(ParameterName.CONTAINS),
             ParameterName.UNTIL_TAG to ScrollText.UNTIL_TAG_OPTION_HELP,
@@ -82,6 +84,7 @@ internal fun dragParameters(): Map<String, String> =
             ParameterName.TO_ROLE to SelectorText.ROLE_OPTION_HELP,
             ParameterName.TO_REGEX to SelectorText.REGEX_OPTION_HELP,
             ParameterName.TO_AT to McpToolText.pointHelp(GestureText.atMeaning(DRAG_TO_VERB)),
+            ParameterName.TO_MARK to McpMarkText.markParameterHelp(DRAG_TO_VERB),
             ParameterName.STEPS to DragText.stepsHelp(DRAG_MIN_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
             ParameterName.DURATION_MS to
                 DragText.durationHelp(DRAG_DEFAULT_DURATION_MS, DRAG_MAX_DURATION_MS, McpToolText.MILLISECONDS),

@@ -17,7 +17,8 @@
       "contains": { "type": "boolean", "description": "key contains." },
       "index": { "type": "integer", "minimum": 0, "description": "key index." },
       "role": { "type": "string", "description": "key role." },
-      "regex": { "type": "boolean", "description": "key regex." }
+      "regex": { "type": "boolean", "description": "key regex." },
+      "onMark": { "type": "integer", "minimum": 1, "description": "key onMark." }
     },
     "required": ["keys"],
     "additionalProperties": false

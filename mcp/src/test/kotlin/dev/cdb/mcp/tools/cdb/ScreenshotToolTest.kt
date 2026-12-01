@@ -19,4 +19,13 @@ class ScreenshotToolTest {
         assertEquals(ToolOutcome.Result(content, json, isError = false), outcome)
         assertEquals(listOf(ScreenshotRequest(window = "Main")), tools.requests)
     }
+
+    @Test
+    fun `reads the marks flag`() {
+        val tools = FakeCdbTools()
+
+        tools.call("screenshot", """{"marks":true}""")
+
+        assertEquals(listOf(ScreenshotRequest(marks = true)), tools.requests)
+    }
 }

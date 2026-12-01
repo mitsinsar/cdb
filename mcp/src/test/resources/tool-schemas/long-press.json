@@ -57,6 +57,7 @@
         "type": "boolean",
         "description": "long-press regex."
       },
+      "mark": { "type": "integer", "minimum": 1, "description": "long-press mark." },
       "holdMs": {
         "type": "integer",
         "minimum": 600,

@@ -1,18 +1,18 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.input.InputTargetChoice
-import dev.cdb.cli.input.chooseInputTarget
-import dev.cdb.cli.selector.ElementSelector
-import dev.cdb.cli.selector.SelectorNames
+import dev.cdb.cli.input.InputDraftChoice
+import dev.cdb.cli.input.InputTargetInput
+import dev.cdb.cli.input.InputTargetNames
+import dev.cdb.cli.input.chooseInputDraft
+import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.mcp.tools.cdb.ToolAnswer
-import dev.cdb.protocol.request.TapTarget
 
 internal fun sendToInputTarget(
-    selector: ElementSelector,
-    names: SelectorNames,
-    send: (TapTarget?) -> ToolAnswer,
+    input: InputTargetInput,
+    names: InputTargetNames,
+    send: (TargetDraft?) -> ToolAnswer,
 ): ToolAnswer =
-    when (val choice = chooseInputTarget(selector, names)) {
-        is InputTargetChoice.Chosen -> send(choice.target)
-        is InputTargetChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
+    when (val choice = chooseInputDraft(input, names)) {
+        is InputDraftChoice.Chosen -> send(choice.target)
+        is InputDraftChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
     }

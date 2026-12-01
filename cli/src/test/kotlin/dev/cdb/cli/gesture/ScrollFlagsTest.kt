@@ -72,7 +72,7 @@ class ScrollFlagsTest {
         val selector =
             ElementSelector(null, isSubstringMatch = false, isRegex = false, tag = "rows", role = null, index = null)
 
-        val choice = chooseInputDraft(InputTargetInput(selector, mark = 1), IN_FLAGS)
+        val choice = chooseInputDraft(InputTargetInput(selector, mark = 1), IN_FLAGS.targetNames)
 
         assertEquals(InputDraftChoice.Invalid("Give at most one of --in, --in-tag and --in-mark."), choice)
     }

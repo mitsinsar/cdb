@@ -56,7 +56,8 @@
       "regex": {
         "type": "boolean",
         "description": "hover regex."
-      }
+      },
+      "mark": { "type": "integer", "minimum": 1, "description": "hover mark." }
     },
     "additionalProperties": false
   }

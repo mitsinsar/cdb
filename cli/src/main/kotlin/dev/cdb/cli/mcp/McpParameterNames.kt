@@ -5,6 +5,7 @@ import dev.cdb.cli.check.AssertCheckNames
 import dev.cdb.cli.check.CheckNames
 import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
+import dev.cdb.cli.input.InputTargetNames
 import dev.cdb.cli.kill.KillNames
 import dev.cdb.cli.launch.LaunchTargetNames
 import dev.cdb.cli.selector.SelectorNames
@@ -41,7 +42,7 @@ internal val MCP_CHECK_PARAMETERS =
 
 internal val ASSERT_PARAMETERS = AssertCheckNames(MCP_CHECK_PARAMETERS, ELEMENT_PARAMETERS.index)
 
-internal val TAP_PARAMETERS = TapTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.AT))
+internal val TAP_PARAMETERS = TapTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.AT), quoted(ParameterName.MARK))
 
 internal val INTO_PARAMETERS =
     SelectorNames(
@@ -53,14 +54,19 @@ internal val INTO_PARAMETERS =
         quoted(ParameterName.REGEX),
     )
 
-internal val ON_PARAMETERS =
-    SelectorNames(
-        quoted(ParameterName.ON),
-        quoted(ParameterName.ON_TAG),
-        quoted(ParameterName.CONTAINS),
-        quoted(ParameterName.INDEX),
-        quoted(ParameterName.ROLE),
-        quoted(ParameterName.REGEX),
+internal val INTO_TARGET_PARAMETERS = InputTargetNames(INTO_PARAMETERS, quoted(ParameterName.INTO_MARK))
+
+internal val ON_TARGET_PARAMETERS =
+    InputTargetNames(
+        SelectorNames(
+            quoted(ParameterName.ON),
+            quoted(ParameterName.ON_TAG),
+            quoted(ParameterName.CONTAINS),
+            quoted(ParameterName.INDEX),
+            quoted(ParameterName.ROLE),
+            quoted(ParameterName.REGEX),
+        ),
+        quoted(ParameterName.ON_MARK),
     )
 
 internal val WAIT_PARAMETERS =
@@ -127,7 +133,12 @@ internal val DRAG_END_PARAMETERS =
             quoted(ParameterName.TO_REGEX),
         ),
         quoted(ParameterName.TO_AT),
+        quoted(ParameterName.TO_MARK),
     )
+
+internal val SCROLL_CONTAINER_PARAMETERS = InputTargetNames(SCROLL_PARAMETERS.container, quoted(ParameterName.IN_MARK))
+
+internal val DRAG_END_ELEMENT_PARAMETERS = InputTargetNames(DRAG_END_PARAMETERS.selector, quoted(ParameterName.TO_MARK))
 
 internal val MCP_PARAMETER_NAMES =
     FlagNames(

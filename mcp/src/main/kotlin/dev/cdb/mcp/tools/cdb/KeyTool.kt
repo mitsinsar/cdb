@@ -13,6 +13,7 @@ private val keySchema =
             indexProperty,
             roleProperty,
             regexProperty,
+            markProperty(ParameterName.ON_MARK),
         ),
         required = listOf(ParameterName.KEYS),
     )
@@ -36,6 +37,7 @@ private fun readKeyRequest(
                 index = arguments.index(),
                 role = arguments.role(),
                 regex = arguments.regex(),
+                onMark = arguments.mark(ParameterName.ON_MARK),
             )
         }
     return arguments.checked(request)

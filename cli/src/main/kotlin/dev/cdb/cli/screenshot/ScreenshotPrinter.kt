@@ -13,7 +13,7 @@ import java.nio.file.Path
 internal fun savedScreenshotJson(
     path: Path,
     result: CommandResult.ScreenshotResult,
-): JsonObject = JsonObject(mapOf("path" to JsonString(path.toString())) + screenshotJson(result).fields)
+): JsonObject = JsonObject(mapOf(pathField(path)) + screenshotJson(result).fields)
 
 internal fun screenshotJson(result: CommandResult.ScreenshotResult): JsonObject =
     jsonObjectOf(
@@ -29,14 +29,22 @@ internal data class MarkedScreenshotOutput(
     val numbered: NumberedWindow,
 )
 
-internal fun markedScreenshotJson(marked: MarkedScreenshotOutput): JsonObject {
+internal fun markedScreenshotJson(marked: MarkedScreenshotOutput): JsonObject =
+    JsonObject(mapOf(pathField(marked.path)) + numberedScreenshotJson(marked.result, marked.numbered).fields)
+
+internal fun numberedScreenshotJson(
+    result: CommandResult.ScreenshotResult,
+    numbered: NumberedWindow,
+): JsonObject {
     val markFields =
         mapOf(
-            "window" to jsonNumber(marked.numbered.index.toLong()),
-            "marks" to MarkListPrinter.json(marked.numbered.choice.nodes),
+            "window" to jsonNumber(numbered.index.toLong()),
+            "marks" to MarkListPrinter.json(numbered.choice.nodes),
         )
-    return JsonObject(savedScreenshotJson(marked.path, marked.result).fields + markFields)
+    return JsonObject(screenshotJson(result).fields + markFields)
 }
 
 internal fun markedScreenshotText(marked: MarkedScreenshotOutput): String =
     (listOf(marked.path.toString()) + MarkListPrinter.lines(marked.numbered.choice.nodes)).joinToString("\n")
+
+private fun pathField(path: Path): Pair<String, JsonString> = "path" to JsonString(path.toString())

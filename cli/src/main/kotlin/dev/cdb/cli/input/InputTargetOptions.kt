@@ -28,7 +28,7 @@ internal class InputTargetOptions(
 
     fun choice(): InputDraftChoice {
         val selector = ElementSelector(text, isSubstringMatch, isRegex, tag, role, index)
-        return chooseInputDraft(InputTargetInput(selector, mark), flags)
+        return chooseInputDraft(InputTargetInput(selector, mark), flags.targetNames)
     }
 }
 

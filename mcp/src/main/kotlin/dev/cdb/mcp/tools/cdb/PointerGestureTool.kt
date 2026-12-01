@@ -11,6 +11,7 @@ internal fun pointerGestureProperties(): List<SchemaProperty> =
         indexProperty,
         roleProperty,
         regexProperty,
+        markProperty(ParameterName.MARK),
     )
 
 internal fun pointerGestureSchema(tool: String): ToolSchema = ToolSchema(tool, pointerGestureProperties())
@@ -41,4 +42,5 @@ internal fun ToolArguments.pointerGesture(): PointerGestureRequest =
         index = index(),
         role = role(),
         regex = regex(),
+        mark = mark(ParameterName.MARK),
     )

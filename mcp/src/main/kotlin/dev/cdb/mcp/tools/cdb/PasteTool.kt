@@ -13,6 +13,7 @@ private val pasteSchema =
             indexProperty,
             roleProperty,
             regexProperty,
+            markProperty(ParameterName.INTO_MARK),
             booleanProperty(ParameterName.NO_RESTORE),
         ),
         required = listOf(ParameterName.TEXT),
@@ -33,6 +34,7 @@ private fun readPasteRequest(arguments: ToolArguments): ArgumentRead<PasteReques
                 index = arguments.index(),
                 role = arguments.role(),
                 regex = arguments.regex(),
+                intoMark = arguments.mark(ParameterName.INTO_MARK),
                 noRestore = arguments.flag(ParameterName.NO_RESTORE),
             )
         }

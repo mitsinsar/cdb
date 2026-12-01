@@ -70,6 +70,13 @@ class ClipboardToolsTest {
     }
 
     @Test
+    fun `reads an into mark for paste`() {
+        tools.call("paste", """{"text":"hi","intoMark":3}""")
+
+        assertEquals(listOf(PasteRequest(text = "hi", intoMark = 3)), tools.requests)
+    }
+
+    @Test
     fun `requires the text for paste`() {
         val outcome = tools.call("paste", """{"into":"Search"}""")
 

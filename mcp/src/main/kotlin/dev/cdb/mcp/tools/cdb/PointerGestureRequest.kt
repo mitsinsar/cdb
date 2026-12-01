@@ -12,4 +12,5 @@ data class PointerGestureRequest(
     val index: Int? = null,
     val role: String? = null,
     val regex: Boolean = false,
+    val mark: Int? = null,
 )

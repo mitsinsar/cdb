@@ -48,7 +48,7 @@ class CliCdbToolsTest {
     fun `names the mcp parameters when the arguments do not combine`() {
         val answer = cliToolsAnswering(home) { answered(tree) }.tap(TapRequest(text = "Settings", tag = "settings"))
 
-        assertEquals(ToolAnswer.InvalidArguments("Give exactly one of \"text\", \"tag\" or \"at\"."), answer)
+        assertEquals(ToolAnswer.InvalidArguments("Give exactly one of \"text\", \"tag\", \"at\" or \"mark\"."), answer)
     }
 
     @Test

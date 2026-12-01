@@ -5,7 +5,8 @@
     "type": "object",
     "properties": {
       "app": { "type": "string", "description": "screenshot app." },
-      "window": { "type": ["string", "integer"], "description": "screenshot window." }
+      "window": { "type": ["string", "integer"], "description": "screenshot window." },
+      "marks": { "type": "boolean", "description": "screenshot marks." }
     },
     "additionalProperties": false
   }

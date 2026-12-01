@@ -3,8 +3,11 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.gesture.GESTURE_INFO
+import dev.cdb.cli.gesture.SAVE_ELEMENT
+import dev.cdb.cli.gesture.TWELVE_MARKS
 import dev.cdb.cli.gesture.answered
 import dev.cdb.cli.gesture.failed
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.text.summarize
 import dev.cdb.cli.writePortFile
@@ -13,6 +16,7 @@ import dev.cdb.mcp.tools.cdb.DragRequest
 import dev.cdb.mcp.tools.cdb.LongPressRequest
 import dev.cdb.mcp.tools.cdb.PointerGestureRequest
 import dev.cdb.mcp.tools.cdb.ScrollRequest
+import dev.cdb.mcp.tools.cdb.TapRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.mcp.tools.cdb.cdbToolRegistry
 import dev.cdb.protocol.json.JsonObject
@@ -21,6 +25,7 @@ import dev.cdb.protocol.json.parseJson
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
@@ -33,6 +38,7 @@ import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -43,13 +49,15 @@ private val settings =
     UiNode("button", "Settings", null, emptySet(), null, Bounds(0.0, 0.0, 80.0, 20.0), null, 0, emptyList())
 private val severalMatches = AgentError.Ambiguous(listOf(settings, settings))
 
-private val SELECTOR_GESTURE_INFO = GESTURE_INFO.copy(features = SELECTOR_FEATURES)
+private val SELECTOR_GESTURE_INFO = GESTURE_INFO.copy(features = SELECTOR_FEATURES + FEATURE_SELECTOR_MARK)
 
 class GestureCallsTest {
     @TempDir
     lateinit var home: Path
 
     private val sent = mutableListOf<Command>()
+    private val marks = MemoryMarkStore()
+    private val notes = samplePortFile(pid = 101, name = "Notes")
 
     @Test
     fun `double-taps the element the agent reports`() {
@@ -147,7 +155,7 @@ class GestureCallsTest {
     fun `names the mcp parameters when a hover has no target`() {
         val answer = toolsAnswering(CommandResult.Hovered(settings)).hover(PointerGestureRequest())
 
-        assertEquals(ToolAnswer.InvalidArguments("Give exactly one of \"text\", \"tag\" or \"at\"."), answer)
+        assertEquals(ToolAnswer.InvalidArguments("Give exactly one of \"text\", \"tag\", \"at\" or \"mark\"."), answer)
     }
 
     @Test
@@ -238,7 +246,7 @@ class GestureCallsTest {
                 CommandResult.Dragged(settings, laterRow),
             ).drag(DragRequest(PointerGestureRequest(text = "A")))
 
-        val expected = "Give exactly one of \"to\", \"toTag\" or \"toAt\"."
+        val expected = "Give exactly one of \"to\", \"toTag\", \"toAt\" or \"toMark\"."
         assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 
@@ -266,12 +274,54 @@ class GestureCallsTest {
         assertEquals(expected, firstLineOf(answer))
     }
 
+    @Test
+    fun `rejects a mark with a text`() {
+        val answer = toolsAnswering(CommandResult.Tapped(settings)).tap(TapRequest(text = "Settings", mark = 1))
+
+        val expected = "Give exactly one of \"text\", \"tag\", \"at\" or \"mark\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    @Test
+    fun `reports a numbered element that changed`() {
+        marks.save(notes, TWELVE_MARKS)
+
+        val answer = toolsAnswering(failed(AgentError.NotFound(listOf("Saved")))).tap(TapRequest(mark = 12))
+
+        val message = (answer as ToolAnswer.Failed).message
+        assertTrue(message.startsWith("Element 12 (push button \"Save\") is no longer where"), message)
+        assertTrue(message.endsWith("Take a new numbered screenshot: call screenshot with marks: true"), message)
+    }
+
+    @Test
+    fun `drags from one numbered element to another`() {
+        marks.save(notes, TWELVE_MARKS)
+
+        toolsAnswering(
+            CommandResult.Dragged(null, null),
+        ).drag(DragRequest(PointerGestureRequest(mark = 1), toMark = 12))
+
+        val drag = sent.single() as Command.Drag
+        assertEquals(TapTarget.ByMark(1, TWELVE_MARKS.marks.first().element), drag.from)
+        assertEquals(TapTarget.ByMark(12, SAVE_ELEMENT), drag.to)
+    }
+
+    @Test
+    fun `scrolls inside a numbered element`() {
+        marks.save(notes, TWELVE_MARKS)
+
+        toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(ScrollRequest(inMark = 12))
+
+        assertEquals(TapTarget.ByMark(12, SAVE_ELEMENT), (sent.single() as Command.Scroll).container)
+    }
+
     private fun toolsAnswering(result: CommandResult): CliCdbTools = toolsAnswering(answered(result))
 
     private fun toolsAnswering(answer: ClientResult): CliCdbTools {
-        writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
-        return cliToolsAnswering(home) { command ->
-            if (command == Command.Info) return@cliToolsAnswering answered(SELECTOR_GESTURE_INFO)
+        writePortFile(home, notes)
+        return cliToolsRemembering(home, marks) { command ->
+            if (command == Command.Info) return@cliToolsRemembering answered(SELECTOR_GESTURE_INFO)
             sent.add(command)
             answer
         }

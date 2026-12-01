@@ -13,6 +13,7 @@
       "index": { "type": "integer", "minimum": 0, "description": "paste index." },
       "role": { "type": "string", "description": "paste role." },
       "regex": { "type": "boolean", "description": "paste regex." },
+      "intoMark": { "type": "integer", "minimum": 1, "description": "paste intoMark." },
       "noRestore": { "type": "boolean", "description": "paste noRestore." }
     },
     "required": ["text"],

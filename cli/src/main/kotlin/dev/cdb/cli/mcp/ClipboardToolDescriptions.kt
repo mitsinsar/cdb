@@ -16,4 +16,5 @@ internal fun pasteParameters(): Map<String, String> =
             ParameterName.INTO to PasteText.intoHelp(ParameterName.CONTAINS),
             ParameterName.INTO_TAG to PasteText.INTO_TAG_OPTION_HELP,
             ParameterName.NO_RESTORE to PasteText.NO_RESTORE_OPTION_HELP,
+            ParameterName.INTO_MARK to McpMarkText.markParameterHelp("tap before pasting"),
         )
