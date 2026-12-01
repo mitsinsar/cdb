@@ -80,6 +80,27 @@ class LaunchCommandBuilderTest {
     }
 
     @Test
+    fun `inserts jvm args before the agent options after java in a command line`() {
+        val spec =
+            specOf(LaunchTarget.Command(listOf("java", "-jar", "a.jar")), baseOptions.copy(jvmArgs = listOf("-Xmx2g")))
+
+        val built = buildProcess(spec)
+
+        val expected = listOf("java", "-Xmx2g", agentOption, launchIdOption, homeOption, "-jar", "a.jar")
+        assertEquals(expected, built.command)
+    }
+
+    @Test
+    fun `puts jvm args in jdk java options after the existing value and before the agent options`() {
+        val options = baseOptions.copy(jvmArgs = listOf("-Xmx2g"), existingJavaOptions = "-Xss1m")
+        val spec = specOf(LaunchTarget.Command(listOf("./bin/MyApp")), options)
+
+        val built = buildProcess(spec)
+
+        assertEquals("-Xss1m -Xmx2g $agentOption $launchIdOption $homeOption", built.environment["JDK_JAVA_OPTIONS"])
+    }
+
+    @Test
     fun `quotes an agent path with spaces`() {
         val spacedAgent = Path.of("/opt/my cdb/cdb-agent.jar")
         val options = baseOptions.copy(agentJar = spacedAgent)

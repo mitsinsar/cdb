@@ -114,6 +114,14 @@ class LaunchCommandTest {
     }
 
     @Test
+    fun `refuses a jvm arg with a double quote when java options carry it`() {
+        val result = run(listOf("launch", "--jvm-arg", "-Dx=\"a\"", "--", "./bin/MyApp"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(LaunchText.quoteInJavaOptions("--jvm-arg", "-Dx=\"a\"") + "\n", result.stderr)
+    }
+
+    @Test
     fun `refuses a data dir with a double quote when java options carry it`() {
         val result =
             run(listOf("launch", "--data-dir", "/data/\"x\"", "--inject", "env", "--", "java", "-jar", "a.jar"))
