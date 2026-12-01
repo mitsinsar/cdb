@@ -44,7 +44,13 @@ Or load the agent into an app that is already running:
 cdb attach MyApp                                 # by name or pid; `cdb attach` alone lists the JVMs it can reach
 ```
 
-Or let Gradle do it. Add the plugin to your app's build (the plugin is built in this repo and not published yet):
+Or let Gradle do it. The plugin is built in this repo and not published yet, so include this repo's build in your app's `settings.gradle.kts`:
+
+```kotlin
+pluginManagement { includeBuild("/path/to/cdb") }
+```
+
+Then add the plugin to your app's build:
 
 ```kotlin
 plugins { id("dev.cdb") }
@@ -55,7 +61,7 @@ cdb {
 }
 ```
 
-Then `./gradlew run` loads the agent. Only the task named `run` gets it: packaged and release tasks never do. `-Pcdb.enabled=false` turns it off for one run.
+`enabled = false` as written needs Gradle 8.2 or newer; on older Gradle write `enabled.set(false)`. Then `./gradlew run` loads the agent. Only the task named `run` gets it: packaged and release tasks never do. `-Pcdb.enabled=false` turns it off for one run.
 
 On JDK 21 and newer, an attached agent makes the app print a warning about a dynamically loaded agent. That is expected. Starting the app with `-XX:+EnableDynamicAgentLoading` hides it.
 
