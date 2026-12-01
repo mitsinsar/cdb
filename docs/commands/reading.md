@@ -293,6 +293,9 @@ cdb screenshot --compare baseline.png           # in CI
 ```
 
 ```
+$ cdb screenshot -o baseline.png
+/Users/me/baseline.png
+
 $ cdb screenshot --compare baseline.png
 /Users/me/cdb-screenshot.png matches /Users/me/baseline.png: 0 of 1440000 pixels differ.
 
@@ -300,10 +303,10 @@ $ cdb tap Increment
 Tapped push button "Increment" at 56,24
 
 $ cdb wait --idle
-Idle after 0.4s
+Idle after 0.3s
 
 $ cdb screenshot --compare baseline.png
-/Users/me/cdb-screenshot.png differs from /Users/me/baseline.png: 226 of 1440000 pixels differ (0.016%), more than the tolerance of 0%. Difference: /Users/me/cdb-screenshot-diff.png
+/Users/me/cdb-screenshot.png differs from /Users/me/baseline.png: 167 of 1440000 pixels differ (0.012%), more than the tolerance of 0%. Difference: /Users/me/cdb-screenshot-diff.png
 
 $ cdb screenshot --compare baseline.png --mask 0,46,61,21
 /Users/me/cdb-screenshot.png matches /Users/me/baseline.png: 0 of 1434876 pixels differ.
@@ -311,10 +314,10 @@ $ cdb screenshot --compare baseline.png --mask 0,46,61,21
 
 A match prints on stdout; a difference prints on stderr and exits 1. The counts are of compared pixels, so masked pixels are left out of both numbers.
 
-`--json` (on stdout, also when they differ) adds a `compare` object:
+`--json` (on stdout, also when they differ) adds a `compare` object. For the difference above:
 
 ```json
-{"path":"/Users/me/cdb-screenshot.png","width":1800,"height":800,"scale":2,"method":"skiko_snapshot","compare":{"baseline":"/Users/me/baseline.png","matches":false,"baselineWidth":1800,"baselineHeight":800,"comparedPixels":1440000,"maskedPixels":0,"differentPixels":18017,"differentRatio":0.012511805555555556,"threshold":8,"tolerance":0,"diffPath":"/Users/me/cdb-screenshot-diff.png"}}
+{"path":"/Users/me/cdb-screenshot.png","width":1800,"height":800,"scale":2,"method":"skiko_snapshot","compare":{"baseline":"/Users/me/baseline.png","matches":false,"baselineWidth":1800,"baselineHeight":800,"comparedPixels":1440000,"maskedPixels":0,"differentPixels":167,"differentRatio":1.1597222222222223E-4,"threshold":8,"tolerance":0,"diffPath":"/Users/me/cdb-screenshot-diff.png"}}
 ```
 
 `tolerance` and `differentRatio` are fractions (`0.005` for `0.5%`). On a size mismatch the pixel counts and `differentRatio` are null; `diffPath` is null when no difference image was written.
