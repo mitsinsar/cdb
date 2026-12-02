@@ -1,9 +1,9 @@
 package dev.cdb.inspector.server
 
 private const val PAGE_FOLDER = "dev/cdb/inspector/page/"
-private const val HTML_FILE = "index.html"
-private const val STYLESHEET_FILE = "inspector.css"
-private const val SCRIPT_FILE = "inspector.js"
+internal const val HTML_FILE = "index.html"
+internal val STYLESHEET_FILES = listOf("inspector.css")
+internal val SCRIPT_FILES = listOf("inspector.js")
 
 internal sealed interface PageLoad {
     data class Loaded(
@@ -17,11 +17,18 @@ internal sealed interface PageLoad {
 
 internal object PageResources {
     fun load(classLoader: ClassLoader): PageLoad {
-        val html = textOf(classLoader, HTML_FILE) ?: return PageLoad.Missing(HTML_FILE)
-        val stylesheet = textOf(classLoader, STYLESHEET_FILE) ?: return PageLoad.Missing(STYLESHEET_FILE)
-        val script = textOf(classLoader, SCRIPT_FILE) ?: return PageLoad.Missing(SCRIPT_FILE)
-        return PageLoad.Loaded(PageFiles(html, stylesheet, script))
+        val loaded = mutableMapOf<String, PageFile>()
+        for ((name, contentType) in contentTypeByFile()) {
+            val text = textOf(classLoader, name) ?: return PageLoad.Missing(name)
+            loaded[pageRouteOf(name)] = PageFile(contentType, text)
+        }
+        return PageLoad.Loaded(PageFiles(loaded))
     }
+
+    private fun contentTypeByFile(): List<Pair<String, String>> =
+        listOf(HTML_FILE to HTML_CONTENT_TYPE) +
+            STYLESHEET_FILES.map { name -> name to CSS_CONTENT_TYPE } +
+            SCRIPT_FILES.map { name -> name to SCRIPT_CONTENT_TYPE }
 
     private fun textOf(
         classLoader: ClassLoader,

@@ -11,13 +11,13 @@ import java.net.URLDecoder
 
 internal const val API_PREFIX = "/api/"
 internal const val PAGE_ROUTE = "/"
-internal const val STYLESHEET_ROUTE = "/inspector.css"
-internal const val SCRIPT_ROUTE = "/inspector.js"
 internal const val SESSION_ROUTE = "${API_PREFIX}session"
 internal const val SNAPSHOT_ROUTE = "${API_PREFIX}snapshot"
 internal const val WINDOWS_ROUTE = "${API_PREFIX}windows"
 
 internal fun isApiPath(path: String): Boolean = path.startsWith(API_PREFIX)
+
+internal fun pageRouteOf(fileName: String): String = if (fileName == HTML_FILE) PAGE_ROUTE else PAGE_ROUTE + fileName
 
 internal class ApiRoutes(
     private val setup: InspectorSetup,
@@ -28,11 +28,16 @@ internal class ApiRoutes(
     fun answer(
         path: String,
         rawQuery: String?,
+    ): Answer {
+        val file = page.byRoute[path] ?: return apiAnswer(path, rawQuery)
+        return Answer(HttpURLConnection.HTTP_OK, file.contentType, file.text)
+    }
+
+    private fun apiAnswer(
+        path: String,
+        rawQuery: String?,
     ): Answer =
         when (path) {
-            PAGE_ROUTE -> Answer(HttpURLConnection.HTTP_OK, HTML_CONTENT_TYPE, page.html)
-            STYLESHEET_ROUTE -> Answer(HttpURLConnection.HTTP_OK, CSS_CONTENT_TYPE, page.stylesheet)
-            SCRIPT_ROUTE -> Answer(HttpURLConnection.HTTP_OK, SCRIPT_CONTENT_TYPE, page.script)
             SESSION_ROUTE -> jsonAnswer(sessionJson())
             SNAPSHOT_ROUTE -> snapshotRoute.answer(queryValue(rawQuery, WINDOW_PARAMETER))
             WINDOWS_ROUTE -> jsonAnswer(windowListingJson(setup.source.windows()))

@@ -1,7 +1,10 @@
 package dev.cdb.inspector.server
 
+internal data class PageFile(
+    val contentType: String,
+    val text: String,
+)
+
 internal data class PageFiles(
-    val html: String,
-    val stylesheet: String,
-    val script: String,
+    val byRoute: Map<String, PageFile>,
 )

@@ -275,17 +275,24 @@ class InspectorServerTest {
     }
 
     @Test
-    fun `serves the stylesheet and the script with their types`() {
+    fun `serves every stylesheet and script with its type and the security policy`() {
         val started = startInspector(setupWith(source, InspectorSession("Sample", null))) as InspectorStart.Started
+        val expected =
+            STYLESHEET_FILES.map { name -> "/$name" to "200 text/css; charset=utf-8 $CONTENT_SECURITY_POLICY" } +
+                SCRIPT_FILES.map { name -> "/$name" to "200 text/javascript; charset=utf-8 $CONTENT_SECURITY_POLICY" }
 
-        val types =
+        val answered =
             started.inspector.use { inspector ->
-                listOf("/inspector.css", "/inspector.js").map { path ->
-                    plainGet(inspector.port, path).headers().firstValue("Content-Type").orElse("")
-                }
+                expected.map { (path, _) -> path to statusTypeAndPolicy(plainGet(inspector.port, path)) }
             }
 
-        assertEquals(listOf("text/css; charset=utf-8", "text/javascript; charset=utf-8"), types)
+        assertEquals(expected, answered)
+    }
+
+    private fun statusTypeAndPolicy(response: HttpResponse<String>): String {
+        val headers = response.headers()
+        val type = headers.firstValue("Content-Type").orElse("")
+        return "${response.statusCode()} $type ${headers.firstValue("Content-Security-Policy").orElse("")}"
     }
 
     private fun plainGet(
@@ -297,7 +304,7 @@ class InspectorServerTest {
         session: InspectorSession = InspectorSession("Sample", null),
         source: FakeSnapshotSource = this.source,
     ): Int {
-        val server = InspectorServer(setupWith(source, session), PageToken.of(TOKEN), PageFiles("", "", ""))
+        val server = InspectorServer(setupWith(source, session), PageToken.of(TOKEN), PageFiles(emptyMap()))
         servers += server
         return server.start()
     }

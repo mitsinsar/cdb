@@ -6,13 +6,21 @@ import org.junit.jupiter.api.Test
 
 class PageResourcesTest {
     @Test
-    fun `loads the three page files from the class loader`() {
+    fun `loads every page file under its route`() {
         val load = PageResources.load(javaClass.classLoader)
 
-        val files = (load as PageLoad.Loaded).files
-        assertTrue(files.html.startsWith("<!doctype html>"))
-        assertTrue(files.stylesheet.startsWith(":root"))
-        assertTrue(files.script.startsWith("(function ()"))
+        val routes = (load as PageLoad.Loaded).files.byRoute.keys
+        val expected = listOf("/") + (STYLESHEET_FILES + SCRIPT_FILES).map { name -> "/$name" }
+        assertEquals(expected.toSet(), routes)
+    }
+
+    @Test
+    fun `serves the page itself at the root`() {
+        val load = PageResources.load(javaClass.classLoader)
+
+        val page = (load as PageLoad.Loaded).files.byRoute.getValue("/")
+        assertEquals(PageFile("text/html; charset=utf-8", page.text), page)
+        assertTrue(page.text.startsWith("<!doctype html>"))
     }
 
     @Test
