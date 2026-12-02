@@ -19,6 +19,9 @@ internal class ShellHistory private constructor(
 
     fun add(words: List<String>): ShellHistory = ShellHistory(entries + HistoryEntry(words, stepLabel(words)))
 
+    fun addUnusable(words: List<String>): ShellHistory =
+        ShellHistory(entries + HistoryEntry(words, ShellText.UNUSABLE_LINE_LABEL))
+
     fun entry(number: Int): HistoryEntry? = entries.getOrNull(number - 1)
 
     fun lines(): List<String> {

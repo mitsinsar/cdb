@@ -90,12 +90,16 @@ internal class ShellSession(
     }
 
     private fun runRemembered(words: List<String>): Int {
-        history = history.add(words)
-        return runLine(words)
+        val check = stepCheck.check(words)
+        history = history.withLine(words, check)
+        return runLine(words, check)
     }
 
-    private fun runLine(words: List<String>): Int =
-        when (val check = stepCheck.check(words)) {
+    private fun runLine(
+        words: List<String>,
+        check: StepCheckResult,
+    ): Int =
+        when (check) {
             is StepCheckResult.NotAStep -> {
                 refuse(ShellText.notInShell(check.commandName), ExitCode.BAD_USAGE)
             }
@@ -123,4 +127,13 @@ internal class ShellSession(
         setup.echo.echo(message + LINE_END, isError = true)
         return exitCode.value
     }
+}
+
+// Clikt could not read an unusable line, so which of its words are typed text is unknown; none are shown.
+private fun ShellHistory.withLine(
+    words: List<String>,
+    check: StepCheckResult,
+): ShellHistory {
+    if (check is StepCheckResult.Unusable) return addUnusable(words)
+    return add(words)
 }

@@ -28,6 +28,13 @@ class ShellHistoryTest {
     }
 
     @Test
+    fun `shows none of an unusable line's words`() {
+        val history = ShellHistory().addUnusable(listOf("typ", "zebra-secret-42"))
+
+        assertEquals(listOf("  1  unusable line (text hidden)"), history.lines())
+    }
+
+    @Test
     fun `finds an entry by number`() {
         val history = ShellHistory().add(listOf("tap", "Save")).add(listOf("type", "secret"))
 

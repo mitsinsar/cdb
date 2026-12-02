@@ -205,6 +205,16 @@ class ShellCommandTest {
     }
 
     @Test
+    fun `keeps typed text out of the history when a line is mistyped`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("typ zebra-secret-42 --into Search", "history"))
+
+        assertTrue(result.stdout.endsWith("  1  unusable line (text hidden)\n"), result.stdout)
+        assertFalse(result.stdout.contains("zebra-secret-42"), result.stdout)
+    }
+
+    @Test
     fun `runs an entry again and echoes its label`() {
         writePortFile(home, notes)
 

@@ -22,6 +22,7 @@ internal object ShellText {
         "Example: cdb shell -a Demo\n\n" +
             "Quote text that holds spaces, as in a shell: type \"Ada Lovelace\" --into Name"
     const val NO_HISTORY_YET = "No line has run yet."
+    const val UNUSABLE_LINE_LABEL = "unusable line ${StepText.HIDDEN_TEXT}"
     val OWN_WORDS: String =
         (listOf("Shell words:") + alignedLines(OWN_WORD_ROWS).map { line -> WORD_INDENT + line }).joinToString("\n")
 
