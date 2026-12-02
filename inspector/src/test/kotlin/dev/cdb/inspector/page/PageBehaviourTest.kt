@@ -12,6 +12,9 @@ private const val PAGE_STATE_SCRIPT = "page-state.js"
 private const val LIVE_SCRIPT = "live.js"
 private val HALTING_STATES = Regex("""const HALTING_STATES = new Set\(\[([^\]]*)]\)""")
 private const val LIVE_HALT_CHECK = "!page.isHalted"
+private const val ENTRY_SCRIPT = "inspector.js"
+private val RELOAD_ON_HASH_CHANGE =
+    Regex("""addEventListener\("hashchange", (\w+)\)[\s\S]*function \1\(\) \{\s*location\.reload\(\);""")
 
 class PageBehaviourTest {
     private val page = LoadedPage()
@@ -32,6 +35,13 @@ class PageBehaviourTest {
 
         assertEquals(setOf("state-stopped", "state-no-token"), quotedNamesIn(haltingStates.orEmpty()))
         assertTrue(LIVE_HALT_CHECK in page.script(LIVE_SCRIPT), "live.js schedules captures while halted")
+    }
+
+    @Test
+    fun `reloads the page when the address's token changes`() {
+        val entry = page.script(ENTRY_SCRIPT)
+
+        assertTrue(RELOAD_ON_HASH_CHANGE.containsMatchIn(entry), "inspector.js does not reload on hashchange")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =

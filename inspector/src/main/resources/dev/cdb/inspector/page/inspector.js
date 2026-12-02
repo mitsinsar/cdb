@@ -39,7 +39,12 @@ function listen() {
     setLive(event.target.checked);
   });
   document.addEventListener("visibilitychange", followVisibility);
+  window.addEventListener("hashchange", reloadWithNewToken);
   listenToTabs();
+}
+
+function reloadWithNewToken() {
+  location.reload();
 }
 
 async function start() {
