@@ -22,7 +22,7 @@ internal class LineSplitter(
         if (character == DOUBLE_QUOTE) return readDoubleQuoted()
         if (character == SINGLE_QUOTE) return readSingleQuoted()
         if (character == BACKSLASH) return readEscaped()
-        if (isVariableStart()) return readVariable()
+        if (isVariableStart()) return readVariable(searchEnd = line.length)
         readPlain(character)
         return null
     }
@@ -50,7 +50,7 @@ internal class LineSplitter(
     }
 
     private fun readDoubleQuotedCharacter(): LineWords.Unsplittable? {
-        if (isVariableStart()) return readVariable()
+        if (isVariableStart()) return readVariable(searchEnd = quotedTextEnd(line, index))
         val next = line.getOrNull(index + 1)
         val isEscape = line[index] == BACKSLASH && next in DOUBLE_QUOTE_ESCAPES
         if (isEscape) index += 1
@@ -76,9 +76,10 @@ internal class LineSplitter(
 
     private fun isVariableStart(): Boolean = line.startsWith(VARIABLE_START, index)
 
-    private fun readVariable(): LineWords.Unsplittable? {
+    private fun readVariable(searchEnd: Int): LineWords.Unsplittable? {
         val closing = line.indexOf(VARIABLE_END, index + VARIABLE_START.length)
-        if (closing < 0) return LineWords.Unsplittable(index + 1, SplitProblem.UNCLOSED_VARIABLE, VARIABLE_START)
+        val isClosed = closing in 0..searchEnd
+        if (!isClosed) return LineWords.Unsplittable(index + 1, SplitProblem.UNCLOSED_VARIABLE, VARIABLE_START)
         val name = line.substring(index + VARIABLE_START.length, closing)
         if (!VARIABLE_NAME.matches(name)) {
             return LineWords.Unsplittable(index + 1, SplitProblem.BAD_VARIABLE_NAME, variableText(name))
@@ -92,4 +93,13 @@ internal class LineSplitter(
         index: Int,
         problem: SplitProblem,
     ): LineWords.Unsplittable = LineWords.Unsplittable(index + 1, problem, written = line[index].toString())
+}
+
+private fun quotedTextEnd(
+    line: String,
+    from: Int,
+): Int {
+    val closingQuote = line.indexOf(DOUBLE_QUOTE, from)
+    if (closingQuote < 0) return line.length
+    return closingQuote
 }

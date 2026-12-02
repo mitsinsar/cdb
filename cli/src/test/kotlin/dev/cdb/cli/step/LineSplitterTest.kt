@@ -64,6 +64,13 @@ class LineSplitterTest {
     }
 
     @Test
+    fun `refuses an unclosed variable inside double quotes when a brace follows the closing quote`() {
+        val parts = splitLineParts("type \"cost \${\" --into \"{x}\"")
+
+        assertEquals(LineWords.Unsplittable(12, SplitProblem.UNCLOSED_VARIABLE, "\${"), parts)
+    }
+
+    @Test
     fun `refuses a bad variable name with its column`() {
         val parts = splitLineParts("type \"a \${1x}\"")
 
