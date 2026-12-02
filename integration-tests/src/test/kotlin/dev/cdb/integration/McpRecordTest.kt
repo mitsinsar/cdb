@@ -14,9 +14,6 @@ import javax.imageio.ImageIO
 
 private const val LEAST_FRAMES_WITH_A_TAP = 2.0
 
-// The recording takes a frame every 100 ms; a quiet second after the tap lets it capture the change before stop.
-private const val QUIET_AFTER_TAP_MS = 1_000
-
 class McpRecordTest {
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
@@ -25,23 +22,22 @@ class McpRecordTest {
         @TempDir cdbHome: Path,
         @TempDir outputFolder: Path,
     ) {
-        val gif = outputFolder.resolve("flow.gif")
+        val frames = Files.createDirectory(outputFolder.resolve("frames"))
 
         val stopped =
             withSearchField(sample, cdbHome) {
                 McpProcess.start(cdbHome).use { mcp ->
                     mcp.request("initialize", INITIALIZE_PARAMS)
-                    succeeded(mcp.callTool("record", """{"action":"start","output":"$gif"}"""))
+                    succeeded(mcp.callTool("record", """{"action":"start","frames":"$frames"}"""))
                     succeeded(mcp.callTool("tap", """{"text":"Increment"}"""))
                     succeeded(mcp.callTool("wait", """{"text":"Count: 1"}"""))
-                    succeeded(mcp.callTool("wait", """{"idle":true,"quietForMs":$QUIET_AFTER_TAP_MS}"""))
+                    assertTrue(awaitCondition(MCP_ANSWER_TIMEOUT_MS) { hasAFrame(frames) }, "No frame in $frames")
                     succeeded(mcp.callTool("record", """{"action":"stop"}"""))
                 }
             }
 
-        val frames = (stopped.fields["structuredContent"] as JsonObject).fields["frames"] as JsonNumber
-        assertTrue(frames.value >= LEAST_FRAMES_WITH_A_TAP, "Frames: ${frames.value}")
-        assertTrue(Files.isRegularFile(gif), "No file at $gif")
+        val frameCount = (stopped.fields["structuredContent"] as JsonObject).fields["frames"] as JsonNumber
+        assertTrue(frameCount.value >= LEAST_FRAMES_WITH_A_TAP, "Frames: ${frameCount.value}")
     }
 
     @ParameterizedTest
@@ -66,4 +62,7 @@ class McpRecordTest {
         assertEquals(0, exitCode)
         assertNotNull(ImageIO.read(gif.toFile()), "$gif is not a readable GIF")
     }
+
+    // A frame is written only once the next one differs, so a file here shows the tap's change was captured.
+    private fun hasAFrame(frames: Path): Boolean = Files.list(frames).use { files -> files.findAny().isPresent }
 }
