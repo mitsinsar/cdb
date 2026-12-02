@@ -43,7 +43,7 @@ private fun readLaunchRequest(arguments: ToolArguments): ArgumentRead<LaunchRequ
             keepOnFailure = arguments.flag(ParameterName.KEEP_ON_FAILURE),
             locale = arguments.string(ParameterName.LOCALE),
             timeZone = arguments.string(ParameterName.TIME_ZONE),
-            scale = arguments.number(ParameterName.SCALE),
+            scale = arguments.scale(),
         )
     return arguments.requestOf(request)
 }

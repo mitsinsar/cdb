@@ -23,7 +23,7 @@ private fun readRestartRequest(arguments: ToolArguments): ArgumentRead<RestartRe
             timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
             locale = arguments.string(ParameterName.LOCALE),
             timeZone = arguments.string(ParameterName.TIME_ZONE),
-            scale = arguments.number(ParameterName.SCALE),
+            scale = arguments.scale(),
         )
     return arguments.requestOf(request)
 }

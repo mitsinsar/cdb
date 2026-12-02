@@ -14,7 +14,7 @@
       "timeoutMs": { "type": "integer", "minimum": 0, "description": "restart timeoutMs." },
       "locale": { "type": "string", "description": "restart locale." },
       "timeZone": { "type": "string", "description": "restart timeZone." },
-      "scale": { "type": "number", "description": "restart scale." }
+      "scale": { "type": ["number", "string"], "description": "restart scale." }
     },
     "additionalProperties": false
   }

@@ -24,6 +24,7 @@ import dev.cdb.cli.stop.StoppedApp
 import dev.cdb.cli.stop.VerifiedApp
 import dev.cdb.cli.writePortFile
 import dev.cdb.mcp.tools.cdb.RestartRequest
+import dev.cdb.mcp.tools.cdb.ScaleSetting
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -66,10 +67,31 @@ class RestartCallTest {
         writePortFile(home, oldApp)
         val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
 
-        call.restart(RestartRequest(locale = "fr-FR", scale = 3.0))
+        call.restart(RestartRequest(locale = "fr-FR", scale = ScaleSetting.Value(3.0)))
 
         val recorded = store.list().single().launch
         assertEquals(listOf("fr-FR", "3"), listOf(recorded.locale, recorded.scale))
+    }
+
+    @Test
+    fun `drops a recorded scale given system`() {
+        val store = LaunchRecordStore(home) {}
+        val recordedScale = sampleRecord(launchId = OLD_LAUNCH).launch.copy(scale = "3")
+        store.write(
+            sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString(), launch = recordedScale),
+        )
+        writePortFile(home, oldApp)
+        val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
+
+        call.restart(RestartRequest(scale = ScaleSetting.Text("system")))
+
+        assertEquals(
+            null,
+            store
+                .list()
+                .single()
+                .launch.scale,
+        )
     }
 
     @Test

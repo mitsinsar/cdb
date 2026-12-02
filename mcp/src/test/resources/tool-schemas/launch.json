@@ -28,7 +28,7 @@
       "keepOnFailure": { "type": "boolean", "description": "launch keepOnFailure." },
       "locale": { "type": "string", "description": "launch locale." },
       "timeZone": { "type": "string", "description": "launch timeZone." },
-      "scale": { "type": "number", "description": "launch scale." }
+      "scale": { "type": ["number", "string"], "description": "launch scale." }
     },
     "additionalProperties": false
   }

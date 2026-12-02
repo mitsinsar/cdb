@@ -27,7 +27,7 @@ internal val environmentParameters =
     mapOf(
         ParameterName.LOCALE to EnvironmentText.LOCALE_HELP,
         ParameterName.TIME_ZONE to EnvironmentText.TIME_ZONE_HELP,
-        ParameterName.SCALE to EnvironmentText.SCALE_MEANING,
+        ParameterName.SCALE to EnvironmentText.SCALE_HELP,
     )
 
 internal val logsTexts =

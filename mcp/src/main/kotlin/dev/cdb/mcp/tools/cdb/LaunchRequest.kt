@@ -23,5 +23,5 @@ data class LaunchRequest(
     val keepOnFailure: Boolean = false,
     val locale: String? = null,
     val timeZone: String? = null,
-    val scale: Double? = null,
+    val scale: ScaleSetting? = null,
 )

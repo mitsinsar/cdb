@@ -7,5 +7,5 @@ data class RestartRequest(
     val timeoutMs: Long? = null,
     val locale: String? = null,
     val timeZone: String? = null,
-    val scale: Double? = null,
+    val scale: ScaleSetting? = null,
 )

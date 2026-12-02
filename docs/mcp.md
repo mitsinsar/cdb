@@ -71,15 +71,15 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | Tool | Parameters | Like |
 | --- | --- | --- |
 | `devices` | none | [`cdb devices`](commands/apps-and-lifecycle.md#cdb-devices) |
-| `launch` | `jar`, or `classpath` and `main`, or `command` (array of words); `args` (array), `jvmArgs` (array), `env` (object of strings), `cwd`, `name`, `dataDir`, `until` (`agent` or `window`), `timeoutMs`, `keepOnFailure`, `locale`, `timeZone`, `scale` (number) | [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) |
+| `launch` | `jar`, or `classpath` and `main`, or `command` (array of words); `args` (array), `jvmArgs` (array), `env` (object of strings), `cwd`, `name`, `dataDir`, `until` (`agent` or `window`), `timeoutMs`, `keepOnFailure`, `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) |
 | `attach` | `app` (required), `name`, `timeoutMs` | [`cdb attach`](commands/apps-and-lifecycle.md#cdb-attach) |
 | `quit` | `app`, `timeoutMs` | [`cdb quit`](commands/apps-and-lifecycle.md#cdb-quit) |
 | `kill` | `app`, `all`, `timeoutMs`, `force`, `noForce` | [`cdb kill`](commands/apps-and-lifecycle.md#cdb-kill) |
-| `restart` | `app`, `env` (object of strings), `stopTimeoutMs`, `timeoutMs`, `locale`, `timeZone`, `scale` (number) | [`cdb restart`](commands/apps-and-lifecycle.md#cdb-restart) |
+| `restart` | `app`, `env` (object of strings), `stopTimeoutMs`, `timeoutMs`, `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb restart`](commands/apps-and-lifecycle.md#cdb-restart) |
 
 `launch` always runs detached. Unlike the CLI, `attach` without an `app` does not list the JVMs on the machine; it is an invalid-arguments error.
 
-`locale`, `timeZone` and `scale` follow the rules of the [CLI flags](commands/windows-and-environment.md#simulating-the-environment), and their messages name the parameters: `"locale" needs a language tag such as de-DE or pt-BR, not "german".` A `locale` or `timeZone` of `"system"` on `restart` drops the recorded value. `scale` is a number, so a recorded scale cannot be dropped through MCP; use `cdb restart --scale system`.
+`locale`, `timeZone` and `scale` follow the rules of the [CLI flags](commands/windows-and-environment.md#simulating-the-environment), and their messages name the parameters: `"locale" needs a language tag such as de-DE or pt-BR, not "german".` A `locale`, `timeZone` or `scale` of `"system"` on `restart` drops the recorded value. `scale` takes a number, such as `2`, or the string `"system"`.
 
 ### Windows
 

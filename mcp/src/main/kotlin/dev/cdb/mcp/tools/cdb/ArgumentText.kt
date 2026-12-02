@@ -3,7 +3,7 @@ package dev.cdb.mcp.tools.cdb
 internal object ArgumentText {
     const val A_STRING = "a string"
     const val A_BOOLEAN = "a boolean"
-    const val A_NUMBER = "a number"
+    const val A_NUMBER_OR_A_STRING = "a number or a string"
     const val AN_ARRAY_OF_STRINGS = "an array of strings"
     const val AN_OBJECT_OF_STRINGS = "an object of string values"
     const val A_POINT = "an object with numbers x and y"
