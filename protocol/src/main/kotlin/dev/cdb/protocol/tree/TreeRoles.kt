@@ -1,6 +1,6 @@
-package dev.cdb.cli.marks
+package dev.cdb.protocol.tree
 
-internal const val SCROLL_PANE_ROLE = "scroll pane"
+const val SCROLL_PANE_ROLE = "scroll pane"
 
 private val WINDOW_LEVEL_ROLES = setOf("frame", "dialog", "window", "root pane", "layered pane", "glass pane")
 
@@ -21,8 +21,8 @@ private val ACTIONABLE_ROLES =
         SCROLL_PANE_ROLE,
     )
 
-internal fun isWindowLevelRole(role: String): Boolean = role.lowercase() in WINDOW_LEVEL_ROLES
+fun isWindowLevelRole(role: String): Boolean = role.lowercase() in WINDOW_LEVEL_ROLES
 
-internal fun isActionableRole(role: String): Boolean = role.lowercase() in ACTIONABLE_ROLES
+fun isActionableRole(role: String): Boolean = role.lowercase() in ACTIONABLE_ROLES
 
-internal fun isScrollPaneRole(role: String): Boolean = role.equals(SCROLL_PANE_ROLE, ignoreCase = true)
+fun isScrollPaneRole(role: String): Boolean = role.equals(SCROLL_PANE_ROLE, ignoreCase = true)

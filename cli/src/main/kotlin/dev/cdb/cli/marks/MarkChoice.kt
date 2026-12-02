@@ -6,6 +6,9 @@ import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
+import dev.cdb.protocol.tree.isActionableRole
+import dev.cdb.protocol.tree.isScrollPaneRole
+import dev.cdb.protocol.tree.isWindowLevelRole
 import kotlin.math.max
 import kotlin.math.min
 
