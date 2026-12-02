@@ -39,6 +39,7 @@ private const val WINDOWS_LISTED_ON_STATE_CHANGE = """outcome.state !== "noWindo
 private val FALLBACK_WHEN_UNLISTED =
     Regex("""if \(listing\.state !== "listed"\) \{\s*return choiceOtherThanCurrent\(FIRST_WINDOW_INDEX\);""")
 private const val FIRST_WINDOW_INDEX_IS_ZERO = "const FIRST_WINDOW_INDEX = 0;"
+private val STATE_FILLED_LATER = Regex("""setTimeout\(function \(\) \{[\s\S]*?container\.replaceChildren\(""")
 private const val PICKER_FOR_NO_WINDOW = "page.shownState.id === NO_WINDOW_STATE"
 private const val WINDOWS_UNAVAILABLE_SAID = """say("status-windows-unavailable"""
 private val WINDOW_CHOICE_CLEARS_SELECTION =
@@ -151,6 +152,13 @@ class PageBehaviourTest {
 
         assertTrue(FALLBACK_WHEN_UNLISTED.containsMatchIn(followWindow), "no fallback when windows are not listed")
         assertTrue(FIRST_WINDOW_INDEX_IS_ZERO in followWindow, followWindow)
+    }
+
+    @Test
+    fun `fills the page state a moment after it is shown`() {
+        val pageState = page.script(PAGE_STATE_SCRIPT)
+
+        assertTrue(STATE_FILLED_LATER.containsMatchIn(pageState), "page-state.js fills the region as it shows it")
     }
 
     @Test
