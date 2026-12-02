@@ -39,6 +39,9 @@ import dev.cdb.cli.screenshot.element.ElementShotRequest
 import dev.cdb.cli.screenshot.element.elementReport
 import dev.cdb.cli.screenshot.element.saveElementShot
 import dev.cdb.cli.screenshot.element.takeElementShot
+import dev.cdb.cli.screenshot.windows.AllWindowsText
+import dev.cdb.cli.screenshot.windows.allWindowsReport
+import dev.cdb.cli.screenshot.windows.takeAllWindowShots
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.json.toJsonText
 import java.nio.file.Path
@@ -72,6 +75,7 @@ internal class ScreenshotCommand(
     private val masks by option(ScreenshotFlagNames.MASK, help = ScreenshotText.MASK_OPTION_HELP)
         .convert { text -> parseMask(text) ?: fail(CompareRefusalText.badMask(text)) }
         .multiple()
+    private val isAllWindows by option(ScreenshotFlagNames.ALL_WINDOWS, help = AllWindowsText.OPTION_HELP).flag()
     private val maskTags by option(ScreenshotFlagNames.MASK_TAG, help = ScreenshotText.MASK_TAG_OPTION_HELP).multiple()
 
     override fun help(context: Context): String = ScreenshotText.HELP
@@ -87,6 +91,7 @@ internal class ScreenshotCommand(
                 ScreenshotMode.Marked -> markedReport(takeMarkedShot(request, runner, marks))
                 is ScreenshotMode.Compared -> comparedReport(takeComparedShot(request, mode.settings, runner))
                 is ScreenshotMode.OneElement -> elementReport(saveElementShot(elementShot(request, mode), output))
+                ScreenshotMode.AllWindows -> allWindowsReport(takeAllWindowShots(options.app, output, runner))
             }
         print(report)
     }
@@ -94,7 +99,7 @@ internal class ScreenshotCommand(
     private fun modeFlags(): ScreenshotModeFlags {
         val compare = CompareFlagValues(baseline, diff, threshold, tolerance, masks, maskTags)
         val element = targetOptions.draftChoice(text).takeIf { targetOptions.isGiven(text) }
-        return ScreenshotModeFlags(isMarked, compare, element)
+        return ScreenshotModeFlags(isMarked, compare, element, AllWindowsFlags(isAllWindows, window != null))
     }
 
     private fun elementShot(

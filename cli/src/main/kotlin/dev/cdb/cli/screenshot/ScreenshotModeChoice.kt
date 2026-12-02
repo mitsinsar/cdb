@@ -8,11 +8,18 @@ import dev.cdb.cli.screenshot.compare.CompareRefusalText
 import dev.cdb.cli.screenshot.compare.CompareSettings
 import dev.cdb.cli.screenshot.compare.chooseCompare
 import dev.cdb.cli.screenshot.element.ElementShotText
+import dev.cdb.cli.screenshot.windows.AllWindowsText
+
+internal data class AllWindowsFlags(
+    val isAsked: Boolean = false,
+    val isWindowGiven: Boolean = false,
+)
 
 internal data class ScreenshotModeFlags(
     val isMarked: Boolean,
     val compare: CompareFlagValues,
     val element: TapDraftChoice?,
+    val allWindows: AllWindowsFlags,
 )
 
 internal sealed interface ScreenshotMode {
@@ -28,6 +35,8 @@ internal sealed interface ScreenshotMode {
         val target: TargetDraft,
     ) : ScreenshotMode
 
+    data object AllWindows : ScreenshotMode
+
     data class Invalid(
         val problem: String,
     ) : ScreenshotMode
@@ -35,8 +44,24 @@ internal sealed interface ScreenshotMode {
 
 internal fun chooseScreenshotMode(flags: ScreenshotModeFlags): ScreenshotMode {
     val compare = chooseCompare(flags.compare)
+    if (flags.allWindows.isAsked) return allWindowsMode(flags, compare)
     val element = flags.element ?: return windowMode(flags, compare)
     return elementMode(flags, compare, element)
+}
+
+private fun allWindowsMode(
+    flags: ScreenshotModeFlags,
+    compare: CompareChoice,
+): ScreenshotMode {
+    val problem =
+        listOfNotNull(
+            (compare as? CompareChoice.Invalid)?.problem,
+            AllWindowsText.WITH_WINDOW.takeIf { flags.allWindows.isWindowGiven },
+            AllWindowsText.WITH_ELEMENT.takeIf { flags.element != null },
+            AllWindowsText.WITH_MARKS.takeIf { flags.isMarked },
+            AllWindowsText.WITH_COMPARE.takeIf { compare is CompareChoice.Chosen },
+        ).firstOrNull() ?: return ScreenshotMode.AllWindows
+    return ScreenshotMode.Invalid(problem)
 }
 
 private fun windowMode(

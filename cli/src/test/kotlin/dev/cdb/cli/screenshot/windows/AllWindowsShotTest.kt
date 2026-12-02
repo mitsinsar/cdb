@@ -1,0 +1,143 @@
+package dev.cdb.cli.screenshot.windows
+
+import dev.cdb.cli.CLI_FLAG_NAMES
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.screenshot.ShotReport
+import dev.cdb.cli.screenshot.pngBytesOf
+import dev.cdb.client.allAliveAppDirectory
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
+import dev.cdb.protocol.json.JsonArray
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.request.COMMAND_WINDOWS
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CaptureMethod
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.window.WindowInfo
+import dev.cdb.protocol.window.WindowKind
+import dev.cdb.protocol.window.WindowState
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.awt.image.BufferedImage
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Base64
+
+class AllWindowsShotTest {
+    @TempDir
+    lateinit var home: Path
+
+    @TempDir
+    lateinit var outputFolder: Path
+
+    private val app = samplePortFile(pid = 101, name = "Notes")
+    private val main = windowAt(0, "Main")
+    private val dialog = windowAt(1, "Dialog")
+    private val output by lazy { outputFolder.resolve("all.png") }
+
+    @Test
+    fun `saves one file per window in order`() {
+        val outcome = shoot(listOf(main, dialog))
+
+        val shots = (outcome as AllWindowsOutcome.Saved).shots
+        val expected = listOf(outputFolder.resolve("all-0.png"), outputFolder.resolve("all-1.png"))
+        assertEquals(expected, shots.map { shot -> shot.path })
+        assertTrue(expected.all(Files::exists))
+    }
+
+    @Test
+    fun `skips a minimised window with a note`() {
+        val outcome = shoot(listOf(main, dialog.copy(states = listOf(WindowState.MINIMISED))))
+
+        val saved = outcome as AllWindowsOutcome.Saved
+        assertEquals(listOf(0), saved.shots.map { shot -> shot.window.index })
+        assertEquals(listOf("Skipped window 1 \"Dialog\": it is minimised."), saved.notes)
+    }
+
+    @Test
+    fun `skips a window that closed with a note`() {
+        val outcome = shoot(listOf(main, dialog), closedIndex = 1)
+
+        val saved = outcome as AllWindowsOutcome.Saved
+        assertEquals(listOf(0), saved.shots.map { shot -> shot.window.index })
+        assertEquals(listOf("Skipped window 1 \"Dialog\": it closed before its picture was taken."), saved.notes)
+    }
+
+    @Test
+    fun `exits one when nothing was captured`() {
+        val outcome = shoot(listOf(main.copy(states = listOf(WindowState.MINIMISED))))
+
+        val failure = (outcome as AllWindowsOutcome.Failed).failure
+        assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
+        assertEquals("No window of Notes (pid 101) could be captured.", failure.message)
+    }
+
+    @Test
+    fun `exits three when the agent cannot list windows`() {
+        val outcome = shoot(listOf(main), commands = SLICE_ONE_COMMANDS)
+
+        assertEquals(ExitCode.NO_APP, (outcome as AllWindowsOutcome.Failed).failure.exitCode)
+    }
+
+    @Test
+    fun `prints every window as json`() {
+        val report = allWindowsReport(shoot(listOf(main, dialog))) as ShotReport.Printed
+
+        val windows = (report.json as JsonObject).fields["windows"] as JsonArray
+        val first = windows.items.first() as JsonObject
+        assertEquals(JsonString("Main"), first.fields["title"])
+        assertEquals(JsonString(outputFolder.resolve("all-0.png").toString()), first.fields["path"])
+        assertEquals(2, windows.items.size)
+    }
+
+    private fun shoot(
+        windows: List<WindowInfo>,
+        closedIndex: Int? = null,
+        commands: List<String> = SLICE_ONE_COMMANDS + COMMAND_WINDOWS,
+    ): AllWindowsOutcome {
+        writePortFile(home, app)
+        val info = CommandResult.InfoResult("0.11.0", windowCount = windows.size, commands = commands)
+        val runner =
+            CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
+                when (command) {
+                    Command.Info -> answered(info)
+                    Command.ListWindows -> answered(CommandResult.WindowList(windows))
+                    else -> screenshotAnswer(command as Command.Screenshot, closedIndex)
+                }
+            }
+        return takeAllWindowShots(null, output, runner)
+    }
+
+    private fun screenshotAnswer(
+        command: Command.Screenshot,
+        closedIndex: Int?,
+    ): ClientResult {
+        if ((command.window as WindowSelector.ByIndex).index == closedIndex) {
+            return ClientResult.Answered(
+                Response.Outcome.Failure(AgentError.NotFound(emptyList(), MissingSubject.WINDOW)),
+            )
+        }
+        val png = Base64.getEncoder().encodeToString(pngBytesOf(BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB)))
+        return answered(CommandResult.ScreenshotResult(png, 2, 2, 1.0, CaptureMethod.SKIKO_SNAPSHOT))
+    }
+
+    private fun windowAt(
+        index: Int,
+        title: String,
+    ): WindowInfo = WindowInfo(index, title, WindowKind.FRAME, Bounds(0.0, 0.0, 2.0, 2.0), 1.0, emptyList(), null)
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+}

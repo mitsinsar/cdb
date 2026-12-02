@@ -8,6 +8,7 @@ import dev.cdb.cli.screenshot.compare.CompareSettings
 import dev.cdb.cli.screenshot.compare.DEFAULT_COMPARE_THRESHOLD
 import dev.cdb.cli.screenshot.compare.DEFAULT_COMPARE_TOLERANCE
 import dev.cdb.cli.screenshot.element.ElementShotText
+import dev.cdb.cli.screenshot.windows.AllWindowsText
 import dev.cdb.protocol.request.TapTarget
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -16,7 +17,8 @@ import java.nio.file.Path
 class ScreenshotModeChoiceTest {
     private val noCompare = CompareFlagValues(null, null, null, null, emptyList(), emptyList())
     private val baseline = Path.of("baseline.png")
-    private val plainFlags = ScreenshotModeFlags(isMarked = false, compare = noCompare, element = null)
+    private val plainFlags =
+        ScreenshotModeFlags(isMarked = false, compare = noCompare, element = null, allWindows = AllWindowsFlags())
     private val save = TapDraftChoice.Chosen(TargetDraft.Given(TapTarget.ByTag("save", index = null)))
 
     @Test
@@ -64,5 +66,20 @@ class ScreenshotModeChoiceTest {
         val mode = chooseScreenshotMode(plainFlags.copy(compare = noCompare.copy(baseline = baseline), element = save))
 
         assertEquals(ScreenshotMode.Invalid(ElementShotText.WITH_COMPARE), mode)
+    }
+
+    @Test
+    fun `chooses every window`() {
+        val mode = chooseScreenshotMode(plainFlags.copy(allWindows = AllWindowsFlags(isAsked = true)))
+
+        assertEquals(ScreenshotMode.AllWindows, mode)
+    }
+
+    @Test
+    fun `refuses all windows with a window`() {
+        val mode =
+            chooseScreenshotMode(plainFlags.copy(allWindows = AllWindowsFlags(isAsked = true, isWindowGiven = true)))
+
+        assertEquals(ScreenshotMode.Invalid(AllWindowsText.WITH_WINDOW), mode)
     }
 }

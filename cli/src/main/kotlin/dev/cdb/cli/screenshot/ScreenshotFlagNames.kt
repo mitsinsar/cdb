@@ -9,4 +9,5 @@ internal object ScreenshotFlagNames {
     const val TOLERANCE = "--tolerance"
     const val MASK = "--mask"
     const val MASK_TAG = "--mask-tag"
+    const val ALL_WINDOWS = "--all-windows"
 }
