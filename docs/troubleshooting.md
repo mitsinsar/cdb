@@ -205,6 +205,22 @@ The build fails at configuration. `taskNames` may list only `JavaExec` tasks tha
 - **`… which is not a JavaExec task …`** cdb can only add `-javaagent` to a `JavaExec` task. For Compose Hot Reload's `runHot`, start it as usual and `cdb attach` to the app (not tried: Hot Reload's runtime was not available offline when this was written).
 - **`The value for extension 'cdb' property 'taskNames' is final and cannot be changed any further.`** Any `JavaExec` task created or realized before the `cdb { }` block set the list fixes it, listed or not (an eager `tasks.create(…, JavaExec)`, or a Groovy `tasks.withType(JavaExec) { … }` that realizes `run`). Move the block above it, or create the task with `tasks.register`.
 
+## `cdb info` says the Compose version is unknown
+
+```
+Compose   unknown, Skiko unknown
+```
+
+`cdb info` reads the versions from the names of the jars that hold Compose's `ComposeWindow` and Skiko's `Version`. A fat jar or a jar renamed by a packager has no version in its name, so the line reads `unknown`. Nothing else is affected, and the rest of `cdb info` is still right.
+
+## `cdb info` cannot read the process
+
+```
+This app's Java runtime has no java.management module, so cdb cannot read its memory, threads or CPU. Add the module to the runtime (in Compose's nativeDistributions: modules("java.management")).
+```
+
+Exit 4. The app runs on a trimmed runtime, usually a packaged app built with `jlink`, and that runtime left out `java.management`. Add `modules("java.management")` to `nativeDistributions` and package again. The other commands work without it.
+
 ## `cdb quit` does not quit
 
 ```

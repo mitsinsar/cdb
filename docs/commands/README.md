@@ -17,6 +17,7 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | Command | What it does |
 | --- | --- |
 | [`devices`](apps-and-lifecycle.md#cdb-devices) | List running apps that have the cdb agent |
+| [`info`](apps-and-lifecycle.md#cdb-info) | Show the app's memory, threads, CPU, Java and uptime, and optionally every thread's stack |
 | [`launch`](apps-and-lifecycle.md#cdb-launch) | Start an app with the agent loaded and wait until it is ready |
 | [`attach`](apps-and-lifecycle.md#cdb-attach) | Load the agent into a running app, found by name or pid |
 | [`quit`](apps-and-lifecycle.md#cdb-quit) | Close the app's windows as a user would, and wait for it to exit |

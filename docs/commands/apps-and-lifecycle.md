@@ -5,6 +5,7 @@
 Find apps, load the agent, and start, stop and restart them.
 
 - [`cdb devices`](#cdb-devices): list apps that have the agent
+- [`cdb info`](#cdb-info): show the app's memory, threads, CPU and Java
 - [`cdb launch`](#cdb-launch): start an app with the agent
 - [`cdb attach`](#cdb-attach): load the agent into a running app
 - [`cdb quit`](#cdb-quit): close the app as a user would
@@ -49,6 +50,107 @@ Columns: name, pid, window count, agent version. An app that does not answer in 
 ```
 No app with the cdb agent is running. Looked in /Users/me/.cdb/apps. Start the app with the cdb agent loaded, or set CDB_HOME if the agent uses another folder.
 ```
+
+---
+
+## `cdb info`
+
+Show the app's process: memory, threads, CPU, Java and uptime.
+
+```
+cdb info [-a <app>] [--threads] [--json]
+```
+
+```bash
+cdb info
+cdb info -a MyApp --threads
+cdb info --json
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `-a`, `--app <app>` | App, by name or pid | the only running app |
+| `--threads` | Add a thread dump: each thread's state, lock and top 32 stack frames | off |
+| `--json` | Print JSON | text |
+
+It answers "is my app leaking memory or stuck?": run it twice and compare the heap, or add `--threads` to see what the UI thread is waiting on. It takes at least half a second, because the agent measures CPU over 0.5 s before it answers. Nothing is printed to stderr when it succeeds.
+
+```
+$ cdb info
+App       MyApp (pid 19265), agent 0.1.0-SNAPSHOT
+Uptime    7s, since 2026-12-02T21:57:54Z
+Java      21.0.11 (JetBrains s.r.o.), OpenJDK 64-Bit Server VM 21.0.11+10-b1163.116
+System    Mac OS X 26.6.2 aarch64, 14 processors
+Compose   1.12.2, Skiko 0.150.2
+Heap      17.8 MiB used, 64.0 MiB committed, 12.0 GiB max
+Non-heap  42.7 MiB used, 44.8 MiB committed, no max
+Threads   23 live, 20 daemon, 23 peak
+CPU       0.2% of one processor over the last 0.5s, 1.4s in total
+```
+
+- **Uptime** is the JVM's, with its start time in UTC.
+- **Heap** and **Non-heap** use binary units (KiB, MiB, GiB). A max the JVM leaves undefined reads `no max`.
+- **CPU** is the recent share of one processor, as `top` shows it, so `250%` means two and a half processors busy. It is measured by the agent over about 0.5 s, so it is a snapshot, not an average. The second figure is all the CPU time the process has used.
+- A value the app or platform does not give reads `unknown`.
+
+### Compose version
+
+`Compose` and `Skiko` are read from the names of the jars that hold `ComposeWindow` and Skiko's `Version`, because Compose has no version constant. They read `unknown` when the jar's name has no version: a fat jar, or a jar renamed by a packager. A jar renamed to a misleading version shows that version. The other lines do not depend on it.
+
+### Threads
+
+`--threads` adds one block per thread after an empty line: the event thread first, then the others in the JVM's order.
+
+```
+"AWT-EventQueue-0" event thread, waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@39d9fbbc
+    at java.base@21.0.11/jdk.internal.misc.Unsafe.park(Native Method)
+    at java.base@21.0.11/java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+    ...
+"Finalizer" daemon, waiting on java.lang.ref.NativeReferenceQueue$Lock@2f954a04
+    at java.base@21.0.11/java.lang.Object.wait0(Native Method)
+    ...
+"Signal Dispatcher" daemon, runnable
+```
+
+A heading is the thread's name, `event thread` or `daemon`, its state (`new`, `runnable`, `blocked`, `waiting`, `timed waiting`, `terminated`, `unknown`), `on <lock>` when it waits for one, and `owned by "<thread>"` when another thread holds that lock. A thread is the event thread when its name starts with `AWT-EventQueue-`. A stack deeper than 32 frames is cut, and the block ends with `(more frames not shown)`. cdb's own threads (`cdb-agent-*`) are listed like any other.
+
+The dump briefly pauses the app's threads. On a sample app with 23 threads the whole command took about 1 s. It lists locks but does not look for deadlock cycles.
+
+### Output
+
+`--json` prints one object. Values the app or platform did not give are `null`, and every field is always present, except `threadDump`, which is there only with `--threads`:
+
+```json
+{"name":"MyApp","pid":19265,"agentVersion":"0.1.0-SNAPSHOT","uptimeMs":9281,"startedAt":"2026-12-02T21:57:54Z","java":{"version":"21.0.11","vendor":"JetBrains s.r.o.","vmName":"OpenJDK 64-Bit Server VM","vmVersion":"21.0.11+10-b1163.116","vmVendor":"JetBrains s.r.o."},"system":{"name":"Mac OS X","version":"26.6.2","arch":"aarch64","processors":14},"compose":{"version":"1.12.2","skikoVersion":"0.150.2"},"memory":{"heap":{"usedBytes":18622440,"committedBytes":67108864,"maxBytes":12884901888},"nonHeap":{"usedBytes":45053224,"committedBytes":47251456,"maxBytes":null}},"threads":{"live":23,"daemon":20,"peak":23},"cpu":{"recentPercent":0.3,"sampleMs":506,"totalMs":1482}}
+```
+
+JSON uses bytes and milliseconds. `recentPercent` is the share of one processor over `sampleMs` (the sample's real length), to one decimal; `totalMs` is the process's CPU time since it started.
+
+With `--threads`, `threadDump` is an array in the same order as the text:
+
+```json
+"threadDump":[{"id":25,"name":"AWT-EventQueue-0","state":"waiting","isDaemon":false,"isEventThread":true,"lock":"java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@39d9fbbc","lockOwner":null,"frames":["java.base@21.0.11/jdk.internal.misc.Unsafe.park(Native Method)"],"isStackCut":false}]
+```
+
+`state` is one of `new`, `runnable`, `blocked`, `waiting`, `timed_waiting`, `terminated`, `unknown`. `lock` and `lockOwner` are `null` when there is none.
+
+### Failures
+
+**Exit codes:** 0 done; 2 bad usage; 3 no app, several apps, the app not reachable, or an agent too old; 4 the agent hit an internal error.
+
+An agent older than this command says so:
+
+```
+The agent in MyApp (pid 4812) is older and doesn't support process; relaunch it with cdb launch
+```
+
+An app whose Java runtime was trimmed to leave out `java.management` (a packaged app with a `jlink` runtime) cannot be read, and exits 4:
+
+```
+This app's Java runtime has no java.management module, so cdb cannot read its memory, threads or CPU. Add the module to the runtime (in Compose's nativeDistributions: modules("java.management")).
+```
+
+`cdb info` is also a step in a [`cdb run`](scripting.md) script and a command in `cdb shell`.
 
 ---
 

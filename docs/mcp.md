@@ -49,7 +49,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 ## Tools
 
-28 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
+29 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
 
 Every tool that acts on an app takes an optional `app` (name or pid), like `-a`; it can be left out when one app is running. Tools that act on elements take an optional `window` (title as a string, or index as an integer).
 
@@ -75,6 +75,7 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 | Tool | Parameters | Like |
 | --- | --- | --- |
 | `devices` | none | [`cdb devices`](commands/apps-and-lifecycle.md#cdb-devices) |
+| `info` | `app`, `threads` | [`cdb info`](commands/apps-and-lifecycle.md#cdb-info) |
 | `launch` | `jar`, or `classpath` and `main`, or `command` (array of words); `args` (array), `jvmArgs` (array), `env` (object of strings), `cwd`, `name`, `dataDir`, `until` (`agent` or `window`), `timeoutMs`, `keepOnFailure`, `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) |
 | `attach` | `app` (required), `name`, `timeoutMs` | [`cdb attach`](commands/apps-and-lifecycle.md#cdb-attach) |
 | `quit` | `app`, `timeoutMs` | [`cdb quit`](commands/apps-and-lifecycle.md#cdb-quit) |

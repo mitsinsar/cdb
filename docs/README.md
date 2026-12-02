@@ -16,7 +16,7 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 | Page | What it covers |
 | --- | --- |
 | [Command reference](commands/README.md) | Every command, grouped, with links |
-| [Apps and lifecycle](commands/apps-and-lifecycle.md) | `devices`, `launch`, `attach`, `quit`, `kill`, `restart` |
+| [Apps and lifecycle](commands/apps-and-lifecycle.md) | `devices`, `info`, `launch`, `attach`, `quit`, `kill`, `restart` |
 | [Windows and environment](commands/windows-and-environment.md) | `windows`, `window`, and launching in another locale, time zone or scale |
 | [Reading the screen](commands/reading.md) | `dump`, `find`, `screenshot`, `record` |
 | [Input](commands/input.md) | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll`, `drag`, `type`, `key`, `paste`, `clipboard` |
@@ -51,4 +51,5 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 - **How do I find what is at a point?** [`cdb find --at x,y`](commands/reading.md#what-is-at-a-point---at).
 - **How do I pass a password to a script?** [`cdb run --secret`](commands/scripting.md#variables), from an environment variable; it is never printed.
 - **How do I see the tree beside the window?** [`cdb inspect`](commands/inspecting.md#cdb-inspect).
+- **Is my app leaking memory or stuck?** [`cdb info`](commands/apps-and-lifecycle.md#cdb-info), and `cdb info --threads` for what each thread is doing.
 - **Can Claude drive my app?** [MCP server](mcp.md).
