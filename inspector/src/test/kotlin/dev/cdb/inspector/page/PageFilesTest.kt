@@ -25,7 +25,24 @@ private val PAGE_STATE_TEMPLATES =
     )
 
 private val FORBIDDEN_CALLS =
-    listOf("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function")
+    listOf(
+        Regex("""\binnerHTML\b"""),
+        Regex("""\bouterHTML\b"""),
+        Regex("""\binsertAdjacentHTML\b"""),
+        Regex("""\bdocument\s*\.\s*write"""),
+        Regex("""\beval\s*\("""),
+        Regex("""\bnew\s+Function\b"""),
+        Regex("""\bDOMParser\b"""),
+        Regex("""\bparseFromString\b"""),
+        Regex("""\bcreateContextualFragment\b"""),
+        Regex("""\bsetHTMLUnsafe\b"""),
+        Regex("""\bsrcdoc\b"""),
+        Regex("""\bset(?:Timeout|Interval)\s*\(\s*["'`]"""),
+    )
+private val ATTRIBUTE_NAME = Regex("""\bsetAttribute\s*\(\s*([^,)]*)""")
+private val ALLOWED_ATTRIBUTE = Regex(""""(?:role|aria-[a-z]+)"""")
+private val ADDRESS_ASSIGNMENT = Regex("""\.(?:src|href)\s*=(?!=)[^;]*""")
+private const val PICTURE_ADDRESS = ".src = PICTURE_PREFIX + view.image.pngBase64"
 
 private val ID_LOOKUP = Regex("""\b(?:byId|showState|say|fillText|cloneTemplate|failureOf)\("([a-z][a-z0-9-]*)"""")
 private val HTML_ID = Regex("""\bid="([^"]+)"""")
@@ -75,9 +92,27 @@ class PageFilesTest {
 
     @Test
     fun `never writes markup from the script`() {
-        val found = scripts.flatMap { (name, script) -> FORBIDDEN_CALLS.filter { it in script }.map { "$name: $it" } }
+        val found =
+            scripts.flatMap { (name, script) ->
+                FORBIDDEN_CALLS.flatMap { call -> call.findAll(script).map { match -> "$name: ${match.value}" } }
+            }
 
         assertEquals(emptyList<String>(), found)
+    }
+
+    @Test
+    fun `sets only role and aria attributes by a literal name`() {
+        val names = scripts.values.flatMap { script -> ATTRIBUTE_NAME.findAll(script).map { it.groupValues[1].trim() } }
+
+        assertTrue(names.isNotEmpty())
+        assertEquals(emptyList<String>(), names.filterNot { name -> ALLOWED_ATTRIBUTE.matches(name) })
+    }
+
+    @Test
+    fun `sets no address but the picture's data url`() {
+        val assignments = scripts.values.flatMap { script -> ADDRESS_ASSIGNMENT.findAll(script).map { it.value } }
+
+        assertEquals(listOf(PICTURE_ADDRESS), assignments)
     }
 
     @Test
