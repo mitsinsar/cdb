@@ -10,4 +10,8 @@ internal class ShellPrompt(
     fun show(lastExitCode: Int) {
         if (isTerminal) echo.echo(ShellText.prompt(app, lastExitCode), isError = true)
     }
+
+    fun endLine() {
+        if (isTerminal) echo.echo(LINE_END, isError = true)
+    }
 }

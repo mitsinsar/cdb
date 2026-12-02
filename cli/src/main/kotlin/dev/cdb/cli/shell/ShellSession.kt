@@ -9,7 +9,7 @@ import dev.cdb.cli.step.StepRequest
 import dev.cdb.cli.step.StepRunner
 
 private const val HELP_FLAG = "--help"
-private const val LINE_END = "\n"
+internal const val LINE_END = "\n"
 
 internal data class ShellSessionSetup(
     val app: String,
@@ -32,7 +32,7 @@ internal class ShellSession(
 
     fun run() {
         while (true) {
-            val line = nextLine() ?: return
+            val line = nextLine() ?: return prompt.endLine()
             when (val input = classifyLine(line)) {
                 ShellInput.Exit -> return
                 is ShellAction -> lastExitCode = handle(input)

@@ -99,8 +99,17 @@ class ShellCommandTest {
         val onTerminal = shell(listOf("tap Save"), isTerminal = true)
         val piped = shell(listOf("tap Save"), isTerminal = false)
 
-        assertEquals("${START}cdb Notes> cdb Notes> ", onTerminal.stderr)
+        assertEquals("${START}cdb Notes> cdb Notes> \n", onTerminal.stderr)
         assertEquals(START, piped.stderr)
+    }
+
+    @Test
+    fun `ends the prompt's line at the end of input on a terminal`() {
+        writePortFile(home, notes)
+
+        val result = shell(emptyList(), isTerminal = true)
+
+        assertEquals("${START}cdb Notes> \n", result.stderr)
     }
 
     @Test
@@ -110,7 +119,7 @@ class ShellCommandTest {
         val result = shell(listOf("tap $MISSPELLED", "tap Save"), isTerminal = true)
 
         assertTrue(result.stderr.startsWith(START + "cdb Notes> No element"), result.stderr)
-        assertTrue(result.stderr.endsWith("\ncdb Notes (exit 1)> cdb Notes> "), result.stderr)
+        assertTrue(result.stderr.endsWith("\ncdb Notes (exit 1)> cdb Notes> \n"), result.stderr)
     }
 
     @Test

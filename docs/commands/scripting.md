@@ -190,7 +190,7 @@ The prompt goes to stderr, and only when stdin and stdout are a terminal, so pip
 | Line | What happens |
 | --- | --- |
 | Empty, or a comment | Nothing |
-| `exit`, or end of input (Ctrl-D) | The shell ends with exit 0 |
+| `exit`, or end of input (Ctrl-D) | The shell ends with exit 0. On a terminal, end of input first ends the prompt's line, so your own prompt starts on a line of its own |
 | `help` | cdb's help, then the shell's own words |
 | `help <command>` | The command's `--help` |
 | `history` | Every line entered, numbered from 1, on stdout, with typed text hidden: `  3  type (text hidden)`. A line cdb could not read (a mistyped command or flag) shows as `unusable line (text hidden)`, since which of its words are typed text cannot be told |
