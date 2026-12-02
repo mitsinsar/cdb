@@ -10,4 +10,5 @@ internal object PropertyText {
     const val BOUNDS = "Bounds"
     const val VISIBLE_PART = "Visible part"
     const val WINDOW = "Window"
+    const val LAYER = "Layer"
 }

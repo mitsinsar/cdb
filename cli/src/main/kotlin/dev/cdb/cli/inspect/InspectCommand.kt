@@ -10,6 +10,7 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.dump.nodeLine
 import dev.cdb.cli.monotonicMillis
 import dev.cdb.cli.text.boundsText
+import dev.cdb.cli.text.layerText
 import dev.cdb.cli.window.windowOption
 import dev.cdb.inspector.InspectorHandle
 import dev.cdb.inspector.InspectorSession
@@ -53,7 +54,7 @@ internal class InspectCommand(
     private fun inspectorSetupFor(ready: InspectableApp.Ready): InspectorSetup =
         InspectorSetup(
             source = RunnerSnapshotSource(setup.runner, ready.pinnedQuery),
-            wording = NodeWording(::nodeLine, ::boundsText),
+            wording = NodeWording(::nodeLine, ::boundsText, ::layerText),
             session = InspectorSession(ready.app.name, window),
             clock = ::monotonicMillis,
         )

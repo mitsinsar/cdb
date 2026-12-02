@@ -4,6 +4,8 @@ import dev.cdb.inspector.NodeWording
 import dev.cdb.inspector.sampleNode
 import dev.cdb.inspector.sampleWording
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -42,10 +44,31 @@ class PropertyRowsTest {
 
     @Test
     fun `writes bounds and the visible part with the given wording`() {
-        val wording = NodeWording(line = sampleWording.line, bounds = { bounds -> "box ${bounds.height}" })
+        val wording =
+            NodeWording(
+                line = sampleWording.line,
+                bounds = { bounds -> "box ${bounds.height}" },
+                layer = sampleWording.layer,
+            )
 
         val rows = propertyRowsOf(fullNode, visiblePart, wording).toMap()
 
         assertEquals(listOf("box 30.0", "box 10.0"), listOf(rows["Bounds"], rows["Visible part"]))
+    }
+
+    @Test
+    fun `shows the layer of an element inside one`() {
+        val item = sampleNode("push button", name = "Rename").copy(layer = NodeLayer(1, LayerKind.POPUP))
+
+        val rows = propertyRowsOf(item, null, sampleWording)
+
+        assertEquals(listOf("Window" to "0", "Layer" to "POPUP 1"), rows.takeLast(2))
+    }
+
+    @Test
+    fun `leaves out the layer of an element outside any`() {
+        val rows = propertyRowsOf(sampleNode("push button", name = "Increment"), null, sampleWording)
+
+        assertTrue(rows.none { row -> row.first == "Layer" }, "Rows: $rows")
     }
 }

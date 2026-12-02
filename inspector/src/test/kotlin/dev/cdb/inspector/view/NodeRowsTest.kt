@@ -40,7 +40,12 @@ class NodeRowsTest {
 
     @Test
     fun `writes each line with the given wording`() {
-        val wording = NodeWording(line = { node -> "line of ${node.role}" }, bounds = sampleWording.bounds)
+        val wording =
+            NodeWording(
+                line = { node -> "line of ${node.role}" },
+                bounds = sampleWording.bounds,
+                layer = sampleWording.layer,
+            )
 
         val rows = nodeRowsOf(sampleWindow(sampleNode("label")), context.copy(wording = wording))
 

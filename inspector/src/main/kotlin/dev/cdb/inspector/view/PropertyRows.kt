@@ -20,6 +20,7 @@ internal fun propertyRowsOf(
         PropertyText.BOUNDS to wording.bounds(node.bounds),
         PropertyText.VISIBLE_PART to visible?.let(wording.bounds),
         PropertyText.WINDOW to node.windowIndex.toString(),
+        PropertyText.LAYER to node.layer?.let(wording.layer),
     ).mapNotNull { (label, value) -> value?.takeIf { text -> text.isNotEmpty() }?.let { text -> label to text } }
 
 private fun statesText(states: Set<NodeState>): String =
