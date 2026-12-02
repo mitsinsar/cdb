@@ -54,7 +54,7 @@ internal class AttachCommand(
         }
 
     private fun attachableLabels(): List<String> =
-        jvmLabelsOf(tools.jvmAttach.listJvms().filter { jvm -> jvm.pid != tools.environment.ownPid })
+        jvmLabelsOf(jvmsOrEmpty(tools.jvmAttach.listJvms()).filter { jvm -> jvm.pid != tools.environment.ownPid })
 
     private fun render(result: AttachResult.Attached): String {
         if (options.json) return AttachPrinter.json(result.portFile, isAlreadyAttached = false).toJsonText()

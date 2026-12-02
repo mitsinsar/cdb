@@ -170,6 +170,15 @@ internal class AttacherTest {
     }
 
     @Test
+    fun `says jdk attach is missing when attaching to a pid without it`() {
+        val result = attacher(toolsOf(MissingJdkAttach)).attach(spec.copy(query = "999"))
+
+        val message = (result as AttachResult.Failed).failure.message
+        assertEquals(ExitCode.NO_APP, result.failure.exitCode)
+        assertTrue(message.contains("jdk.attach"), "Message: $message")
+    }
+
+    @Test
     fun `fails at once when the agent wrote no port file`() {
         val result = attacher(toolsOf(FakeJvmAttach(listOf(notesJvm)))).attach(spec)
 
@@ -195,9 +204,9 @@ internal class AttacherTest {
     fun `starts the timeout once the target is found`() {
         val slowListing =
             object : JvmAttach by FakeJvmAttach(onLoad = { writeAndLoaded(notes) }) {
-                override fun listJvms(): List<AttachableJvm> {
+                override fun listJvms(): JvmListing {
                     clock.pause(TIMEOUT_MS)
-                    return listOf(notesJvm)
+                    return JvmListing.Listed(listOf(notesJvm))
                 }
             }
 

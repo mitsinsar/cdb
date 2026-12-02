@@ -39,7 +39,11 @@ internal class TargetFinder(
         query: String,
         running: List<PortFile>,
     ): TargetSearch {
-        val jvms = tools.jvmAttach.listJvms()
+        val jvms =
+            when (val listing = tools.jvmAttach.listJvms()) {
+                is JvmListing.Listed -> listing.jvms
+                JvmListing.AttachUnavailable -> return TargetSearch.Missing(noJdkAttachFailure())
+            }
         return when (val choice = chooseJvm(jvms, query, tools.environment.ownPid)) {
             is JvmChoice.Chosen -> TargetSearch.Found(targetOf(choice.pid, nameOfJvm(jvms, choice.pid), running))
             is JvmChoice.Unlisted -> unlisted(targetOf(choice.pid, appNameOf(null), running), choice.attachable)

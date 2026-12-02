@@ -25,7 +25,7 @@ internal sealed interface LoadOutcome {
 }
 
 internal interface JvmAttach {
-    fun listJvms(): List<AttachableJvm>
+    fun listJvms(): JvmListing
 
     fun loadAgent(load: AgentLoad): LoadOutcome
 }

@@ -9,8 +9,12 @@ import java.io.IOException
 private const val SPECIFICATION_VERSION_PROPERTY = "java.specification.version"
 
 internal class JdkAttach : JvmAttach {
-    override fun listJvms(): List<AttachableJvm> =
-        VirtualMachine.list().map { descriptor -> attachableJvmOf(descriptor.id().toLong(), descriptor.displayName()) }
+    override fun listJvms(): JvmListing =
+        JvmListing.Listed(
+            VirtualMachine.list().map { descriptor ->
+                attachableJvmOf(descriptor.id().toLong(), descriptor.displayName())
+            },
+        )
 
     override fun loadAgent(load: AgentLoad): LoadOutcome =
         try {

@@ -3,8 +3,6 @@ package dev.cdb.cli.attach
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 
-private const val JAVA_HOME_PROPERTY = "java.home"
-
 internal fun loadFailureOf(
     outcome: LoadOutcome,
     appLabel: String,
@@ -13,7 +11,7 @@ internal fun loadFailureOf(
         LoadOutcome.Loaded -> null
         is LoadOutcome.TargetTooOld -> noApp(tooOldMessage(appLabel, outcome))
         is LoadOutcome.Refused -> noApp(AttachRefusalText.refusal(appLabel, outcome.refusal))
-        LoadOutcome.AttachUnavailable -> noApp(AttachOutcomeText.noJdkAttach(System.getProperty(JAVA_HOME_PROPERTY)))
+        LoadOutcome.AttachUnavailable -> noJdkAttachFailure()
     }
 
 private fun tooOldMessage(

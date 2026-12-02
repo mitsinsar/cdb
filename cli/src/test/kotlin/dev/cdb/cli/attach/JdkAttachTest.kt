@@ -26,7 +26,7 @@ class JdkAttachTest {
     @Test
     fun `lists a running JVM under its app name`() {
         SleepingJvmProcess.start().use { jvm ->
-            val listed = attach.listJvms()
+            val listed = jvmsOrEmpty(attach.listJvms())
 
             assertTrue(AttachableJvm(jvm.pid, "SleepingJvmKt") in listed, "Listed: $listed")
         }

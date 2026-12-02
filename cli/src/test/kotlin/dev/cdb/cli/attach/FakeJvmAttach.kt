@@ -6,7 +6,7 @@ internal class FakeJvmAttach(
 ) : JvmAttach {
     val loads: MutableList<AgentLoad> = mutableListOf()
 
-    override fun listJvms(): List<AttachableJvm> = jvms
+    override fun listJvms(): JvmListing = JvmListing.Listed(jvms)
 
     override fun loadAgent(load: AgentLoad): LoadOutcome {
         loads += load
