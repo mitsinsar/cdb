@@ -1,5 +1,6 @@
 package dev.cdb.cli.screenshot
 
+import dev.cdb.cli.discovery.POSIX_ATTRIBUTE_VIEW
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -7,7 +8,6 @@ import java.util.UUID
 
 private const val TEMPORARY_PREFIX = ".cdb-"
 private const val TEMPORARY_SUFFIX = ".tmp"
-private const val POSIX_ATTRIBUTE_VIEW = "posix"
 
 internal fun temporarySiblingOf(target: Path): Path =
     target.resolveSibling("$TEMPORARY_PREFIX${UUID.randomUUID()}$TEMPORARY_SUFFIX")

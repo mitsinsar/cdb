@@ -5,7 +5,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 
-private const val POSIX_VIEW = "posix"
+internal const val POSIX_ATTRIBUTE_VIEW = "posix"
 private const val OWNER_READ_WRITE = "rw-------"
 
 internal fun createOwnerOnlyFile(path: Path) {
@@ -17,4 +17,4 @@ internal fun createOwnerOnlyFile(path: Path) {
     Files.createFile(path, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_READ_WRITE)))
 }
 
-private fun isPosix(): Boolean = POSIX_VIEW in FileSystems.getDefault().supportedFileAttributeViews()
+private fun isPosix(): Boolean = POSIX_ATTRIBUTE_VIEW in FileSystems.getDefault().supportedFileAttributeViews()
