@@ -112,7 +112,7 @@ internal class FocusOwner(
         click: TargetPoint.Pointed,
         node: UiNode,
     ): FocusLookup {
-        if (isFocused(windowRead.windows, node)) return receiverIn(click)
+        if (isFocusedElement(windowRead.windows, node)) return receiverIn(click)
         if (!windowRead.isComplete) return FocusLookup.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
         return FocusLookup.Refused(
             AgentError.BadRequest("The ${node.role} \"${describe(node)}\" did not take keyboard focus"),
@@ -141,13 +141,5 @@ internal class FocusOwner(
 
 private fun hasFocusedElement(windowTree: WindowTree): Boolean =
     allNodes(listOf(windowTree)).any { node -> NodeState.FOCUSED in node.states }
-
-private fun isFocused(
-    windows: List<WindowTree>,
-    target: UiNode,
-): Boolean =
-    allNodes(windows).any { node ->
-        NodeState.FOCUSED in node.states && node.role == target.role && node.bounds == target.bounds
-    }
 
 private fun describe(node: UiNode): String = node.name ?: node.testTag.orEmpty()
