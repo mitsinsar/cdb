@@ -1,0 +1,28 @@
+package dev.cdb.cli.shell
+
+import dev.cdb.cli.step.stepLabel
+import dev.cdb.cli.text.alignedLines
+
+private const val LINE_INDENT = "  "
+
+internal data class HistoryEntry(
+    val words: List<String>,
+    val label: String,
+)
+
+internal class ShellHistory private constructor(
+    private val entries: List<HistoryEntry>,
+) {
+    constructor() : this(emptyList())
+
+    val size: Int get() = entries.size
+
+    fun add(words: List<String>): ShellHistory = ShellHistory(entries + HistoryEntry(words, stepLabel(words)))
+
+    fun entry(number: Int): HistoryEntry? = entries.getOrNull(number - 1)
+
+    fun lines(): List<String> {
+        val rows = entries.mapIndexed { index, entry -> listOf((index + 1).toString(), entry.label) }
+        return alignedLines(rows).map { line -> LINE_INDENT + line }
+    }
+}

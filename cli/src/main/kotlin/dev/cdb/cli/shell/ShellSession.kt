@@ -9,6 +9,7 @@ import dev.cdb.cli.step.StepRequest
 import dev.cdb.cli.step.StepRunner
 
 private const val HELP_FLAG = "--help"
+private const val LINE_END = "\n"
 
 internal data class ShellSessionSetup(
     val app: String,
@@ -26,6 +27,7 @@ internal class ShellSession(
     private val runner = StepRunner(setup.stepTree, setup.clock)
     private val stepCheck = StepCheck(setup.stepTree)
     private var lastExitCode = ExitCode.DONE.value
+    private var history = ShellHistory()
 
     fun run() {
         generateSequence(::nextLine)
@@ -49,12 +51,16 @@ internal class ShellSession(
                 showHelp(input.topic)
             }
 
-            ShellInput.History, is ShellInput.Rerun -> {
-                refuse(ShellText.NO_HISTORY_YET, ExitCode.BAD_USAGE)
+            ShellInput.History -> {
+                showHistory()
+            }
+
+            is ShellInput.Rerun -> {
+                rerun(input.number)
             }
 
             is ShellInput.Run -> {
-                runLine(input.words)
+                runRemembered(input.words)
             }
 
             is ShellInput.Unsplittable -> {
@@ -67,8 +73,25 @@ internal class ShellSession(
 
     private fun showHelp(topic: List<String>): Int {
         val exitCode = runner.run(StepRequest(topic + HELP_FLAG, app = null, isJson = false), setup.echo).exitCode
-        if (topic.isEmpty()) setup.echo.echo(ShellText.OWN_WORDS + "\n", isError = false)
+        if (topic.isEmpty()) setup.echo.echo(ShellText.OWN_WORDS + LINE_END, isError = false)
         return exitCode
+    }
+
+    private fun showHistory(): Int {
+        if (history.size == 0) return refuse(ShellText.NO_HISTORY_YET, ExitCode.DONE)
+        history.lines().forEach { line -> setup.echo.echo(line + LINE_END, isError = false) }
+        return ExitCode.DONE.value
+    }
+
+    private fun rerun(number: Int): Int {
+        val entry = history.entry(number) ?: return refuse(ShellText.noEntry(number, history.size), ExitCode.BAD_USAGE)
+        setup.echo.echo(entry.label + LINE_END, isError = true)
+        return runRemembered(entry.words)
+    }
+
+    private fun runRemembered(words: List<String>): Int {
+        history = history.add(words)
+        return runLine(words)
     }
 
     private fun runLine(words: List<String>): Int =
@@ -97,7 +120,7 @@ internal class ShellSession(
         message: String,
         exitCode: ExitCode,
     ): Int {
-        setup.echo.echo(message + "\n", isError = true)
+        setup.echo.echo(message + LINE_END, isError = true)
         return exitCode.value
     }
 }

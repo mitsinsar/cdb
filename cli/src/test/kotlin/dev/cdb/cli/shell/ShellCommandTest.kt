@@ -194,6 +194,55 @@ class ShellCommandTest {
         assertEquals(0, readCount)
     }
 
+    @Test
+    fun `lists the lines run so far`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("tap Save", "help", "type zebra-secret-42 --into Search", "history"))
+
+        assertTrue(result.stdout.endsWith("  1  tap Save\n  2  type (text hidden)\n"), result.stdout)
+        assertFalse(result.stdout.contains("zebra-secret-42"), result.stdout)
+    }
+
+    @Test
+    fun `runs an entry again and echoes its label`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("tap Save", "!1"))
+
+        assertEquals(START + "tap Save\n", result.stderr)
+        assertEquals(TAPPED + TAPPED, result.stdout)
+        assertEquals(listOf("Notes", "Notes"), sentTo)
+    }
+
+    @Test
+    fun `adds a rerun to the history`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("tap Save", "!1", "history"))
+
+        assertTrue(result.stdout.endsWith("  1  tap Save\n  2  tap Save\n"), result.stdout)
+    }
+
+    @Test
+    fun `reports a missing entry and keeps going`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("tap Save", "tap Save", "tap Save", "tap Save", "!9", "tap Save"), isTerminal = true)
+
+        assertTrue(result.stderr.contains("No line 9 in the history; it has 4.\ncdb Notes (exit 2)> "), result.stderr)
+        assertEquals(5, sentTo.size)
+    }
+
+    @Test
+    fun `leaves out lines that did not split`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("tap \"Save", "tap Save", "history"))
+
+        assertTrue(result.stdout.endsWith(TAPPED + "  1  tap Save\n"), result.stdout)
+    }
+
     private fun shell(
         lines: List<String>,
         vararg options: String,

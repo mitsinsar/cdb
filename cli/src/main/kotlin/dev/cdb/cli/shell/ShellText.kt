@@ -37,6 +37,11 @@ internal object ShellText {
         return "cdb $app (exit $lastExitCode)> "
     }
 
+    fun noEntry(
+        number: Int,
+        entryCount: Int,
+    ): String = "No line $number in the history; it has $entryCount."
+
     fun notInShell(commandName: String): String = "$commandName cannot run inside the shell."
 
     fun unsplittable(
