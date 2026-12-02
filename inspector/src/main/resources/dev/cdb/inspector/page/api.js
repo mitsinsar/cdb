@@ -1,3 +1,5 @@
+import { fillText } from "./templates.js";
+
 const TOKEN_HEADER = "X-Cdb-Token";
 const FORBIDDEN = 403;
 
@@ -24,9 +26,17 @@ async function readAnswer(response) {
   if (response.status === FORBIDDEN) {
     throw failureOf("state-no-token", {});
   }
-  const body = await response.json();
+  const body = await readJson(response);
   if (!response.ok) {
     throw failureOf("state-failed", { message: body.error });
   }
   return body;
+}
+
+async function readJson(response) {
+  try {
+    return await response.json();
+  } catch (unreadable) {
+    throw failureOf("state-failed", { message: fillText("failure-unreadable", { status: response.status }) });
+  }
 }

@@ -13,6 +13,9 @@ private const val LIVE_SCRIPT = "live.js"
 private val HALTING_STATES = Regex("""const HALTING_STATES = new Set\(\[([^\]]*)]\)""")
 private const val LIVE_HALT_CHECK = "!page.isHalted"
 private const val ENTRY_SCRIPT = "inspector.js"
+private const val API_SCRIPT = "api.js"
+private val FAILED_ON_UNREADABLE_ANSWER =
+    Regex("""try \{\s*return await response\.json\(\);\s*} catch \(\w+\) \{\s*throw failureOf\("state-failed"""")
 private val RELOAD_ON_HASH_CHANGE =
     Regex("""addEventListener\("hashchange", (\w+)\)[\s\S]*function \1\(\) \{\s*location\.reload\(\);""")
 
@@ -42,6 +45,13 @@ class PageBehaviourTest {
         val entry = page.script(ENTRY_SCRIPT)
 
         assertTrue(RELOAD_ON_HASH_CHANGE.containsMatchIn(entry), "inspector.js does not reload on hashchange")
+    }
+
+    @Test
+    fun `shows the failed state when an answer is not json`() {
+        val api = page.script(API_SCRIPT)
+
+        assertTrue(FAILED_ON_UNREADABLE_ANSWER.containsMatchIn(api), "api.js does not catch an unreadable answer")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =

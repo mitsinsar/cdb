@@ -25,6 +25,7 @@ private val PAGE_STATE_TEMPLATES =
         "status-live-paused",
         "status-window",
         "status-windows-unavailable",
+        "failure-unreadable",
         "window-option",
         "marker-unlabelledControl",
         "marker-unnamedElement",
