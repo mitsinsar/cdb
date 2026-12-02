@@ -4,12 +4,7 @@ import dev.cdb.cli.screenshot.ScreenshotFlagNames
 import java.nio.file.Path
 
 internal object CompareRefusalText {
-    const val MARKS_WITH_COMPARE =
-        "${ScreenshotFlagNames.MARKS} draws boxes on the screenshot, so it cannot be compared with a baseline. " +
-            "Leave out one of them."
     const val NOT_AN_IMAGE = "the file is not an image"
-
-    fun needsCompare(flag: String): String = "$flag needs ${ScreenshotFlagNames.COMPARE}."
 
     fun badTolerance(text: String): String =
         "${ScreenshotFlagNames.TOLERANCE} needs a percentage from 0% to 100%, such as 0.5%, not \"$text\"."

@@ -4,8 +4,9 @@ import dev.cdb.cli.gesture.TapDraftChoice
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.screenshot.compare.CompareChoice
 import dev.cdb.cli.screenshot.compare.CompareFlagValues
-import dev.cdb.cli.screenshot.compare.CompareRefusalText
+import dev.cdb.cli.screenshot.compare.CompareOptionNames
 import dev.cdb.cli.screenshot.compare.CompareSettings
+import dev.cdb.cli.screenshot.compare.CompareUsageText
 import dev.cdb.cli.screenshot.compare.chooseCompare
 import dev.cdb.cli.screenshot.element.ElementShotText
 import dev.cdb.cli.screenshot.windows.AllWindowsText
@@ -27,6 +28,7 @@ internal data class ScreenshotModeNames(
     val marks: String,
     val compare: String,
     val allWindows: String,
+    val compareOptions: CompareOptionNames,
 )
 
 internal sealed interface ScreenshotMode {
@@ -53,9 +55,9 @@ internal fun chooseScreenshotMode(
     flags: ScreenshotModeFlags,
     names: ScreenshotModeNames,
 ): ScreenshotMode {
-    val compare = chooseCompare(flags.compare)
+    val compare = chooseCompare(flags.compare, names)
     if (flags.allWindows.isAsked) return allWindowsMode(flags, compare, names)
-    val element = flags.element ?: return windowMode(flags, compare)
+    val element = flags.element ?: return windowMode(WindowModeFlags(flags, names), compare)
     return elementMode(ElementModeFlags(flags, element), compare, names)
 }
 
@@ -80,14 +82,19 @@ private fun allWindowsMode(
     return ScreenshotMode.Invalid(problem)
 }
 
+private data class WindowModeFlags(
+    val flags: ScreenshotModeFlags,
+    val names: ScreenshotModeNames,
+)
+
 private fun windowMode(
-    flags: ScreenshotModeFlags,
+    asked: WindowModeFlags,
     compare: CompareChoice,
 ): ScreenshotMode =
     when (compare) {
         is CompareChoice.Invalid -> ScreenshotMode.Invalid(compare.problem)
-        is CompareChoice.Chosen -> comparedMode(flags, compare.settings)
-        CompareChoice.NotAsked -> uncomparedMode(flags)
+        is CompareChoice.Chosen -> comparedMode(asked, compare.settings)
+        CompareChoice.NotAsked -> uncomparedMode(asked.flags)
     }
 
 private fun elementMode(
@@ -105,10 +112,10 @@ private fun elementMode(
 }
 
 private fun comparedMode(
-    flags: ScreenshotModeFlags,
+    asked: WindowModeFlags,
     settings: CompareSettings,
 ): ScreenshotMode {
-    if (flags.isMarked) return ScreenshotMode.Invalid(CompareRefusalText.MARKS_WITH_COMPARE)
+    if (asked.flags.isMarked) return ScreenshotMode.Invalid(CompareUsageText.marksWithCompare(asked.names.marks))
     return ScreenshotMode.Compared(settings)
 }
 

@@ -11,6 +11,7 @@ import dev.cdb.cli.input.InputTargetNames
 import dev.cdb.cli.kill.KillNames
 import dev.cdb.cli.launch.LaunchTargetNames
 import dev.cdb.cli.screenshot.ScreenshotModeNames
+import dev.cdb.cli.screenshot.compare.CompareOptionNames
 import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.cli.text.quoted
 import dev.cdb.cli.wait.ConditionNames
@@ -54,6 +55,14 @@ internal val MCP_SCREENSHOT_NAMES =
         marks = quoted(ParameterName.MARKS),
         compare = quoted(ParameterName.COMPARE),
         allWindows = quoted(ParameterName.ALL_WINDOWS),
+        compareOptions =
+            CompareOptionNames(
+                diff = quoted(ParameterName.DIFF),
+                threshold = quoted(ParameterName.THRESHOLD),
+                tolerance = quoted(ParameterName.TOLERANCE),
+                mask = quoted(ParameterName.MASKS),
+                maskTag = quoted(ParameterName.MASK_TAGS),
+            ),
     )
 
 internal val ELEMENT_MARK_PARAMETERS = InputTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.MARK))

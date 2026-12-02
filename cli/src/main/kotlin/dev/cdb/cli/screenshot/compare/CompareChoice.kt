@@ -1,6 +1,6 @@
 package dev.cdb.cli.screenshot.compare
 
-import dev.cdb.cli.screenshot.ScreenshotFlagNames
+import dev.cdb.cli.screenshot.ScreenshotModeNames
 import dev.cdb.protocol.tree.Bounds
 import java.nio.file.Path
 
@@ -25,9 +25,15 @@ internal sealed interface CompareChoice {
     ) : CompareChoice
 }
 
-internal fun chooseCompare(flags: CompareFlagValues): CompareChoice {
+internal fun chooseCompare(
+    flags: CompareFlagValues,
+    names: ScreenshotModeNames,
+): CompareChoice {
     val baseline = flags.baseline
-    if (baseline == null) return orphanFlagOf(flags)?.let(::needsCompare) ?: CompareChoice.NotAsked
+    if (baseline == null) {
+        val orphan = orphanFlagOf(flags, names.compareOptions) ?: return CompareChoice.NotAsked
+        return CompareChoice.Invalid(CompareUsageText.needsCompare(orphan, names.compare))
+    }
     val settings =
         CompareSettings(
             baseline = baseline,
@@ -40,13 +46,14 @@ internal fun chooseCompare(flags: CompareFlagValues): CompareChoice {
     return CompareChoice.Chosen(settings)
 }
 
-private fun needsCompare(flag: String): CompareChoice = CompareChoice.Invalid(CompareRefusalText.needsCompare(flag))
-
-private fun orphanFlagOf(flags: CompareFlagValues): String? =
+private fun orphanFlagOf(
+    flags: CompareFlagValues,
+    names: CompareOptionNames,
+): String? =
     listOfNotNull(
-        ScreenshotFlagNames.DIFF.takeIf { flags.diff != null },
-        ScreenshotFlagNames.THRESHOLD.takeIf { flags.threshold != null },
-        ScreenshotFlagNames.TOLERANCE.takeIf { flags.tolerance != null },
-        ScreenshotFlagNames.MASK.takeIf { flags.masks.isNotEmpty() },
-        ScreenshotFlagNames.MASK_TAG.takeIf { flags.maskTags.isNotEmpty() },
+        names.diff.takeIf { flags.diff != null },
+        names.threshold.takeIf { flags.threshold != null },
+        names.tolerance.takeIf { flags.tolerance != null },
+        names.mask.takeIf { flags.masks.isNotEmpty() },
+        names.maskTag.takeIf { flags.maskTags.isNotEmpty() },
     ).firstOrNull()

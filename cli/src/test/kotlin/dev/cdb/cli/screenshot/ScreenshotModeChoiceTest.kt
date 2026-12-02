@@ -3,8 +3,8 @@ package dev.cdb.cli.screenshot
 import dev.cdb.cli.gesture.TapDraftChoice
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.screenshot.compare.CompareFlagValues
-import dev.cdb.cli.screenshot.compare.CompareRefusalText
 import dev.cdb.cli.screenshot.compare.CompareSettings
+import dev.cdb.cli.screenshot.compare.CompareUsageText
 import dev.cdb.cli.screenshot.compare.DEFAULT_COMPARE_THRESHOLD
 import dev.cdb.cli.screenshot.compare.DEFAULT_COMPARE_TOLERANCE
 import dev.cdb.cli.screenshot.element.ElementShotText
@@ -44,7 +44,15 @@ class ScreenshotModeChoiceTest {
     fun `refuses marks with compare`() {
         val flags = plainFlags.copy(isMarked = true, compare = noCompare.copy(baseline = baseline))
 
-        assertEquals(ScreenshotMode.Invalid(CompareRefusalText.MARKS_WITH_COMPARE), modeOf(flags))
+        val expected = CompareUsageText.marksWithCompare(ScreenshotFlagNames.MARKS)
+        assertEquals(ScreenshotMode.Invalid(expected), modeOf(flags))
+    }
+
+    @Test
+    fun `names the option that needs compare`() {
+        val flags = plainFlags.copy(compare = noCompare.copy(threshold = 3))
+
+        assertEquals(ScreenshotMode.Invalid("--threshold needs --compare."), modeOf(flags))
     }
 
     @Test
