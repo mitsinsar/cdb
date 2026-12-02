@@ -238,6 +238,15 @@ class InspectorServerTest {
 
     @Test
     fun `binds only the loopback address`() {
+        val server = trackedServer(InspectorSession("Sample", null), source)
+
+        server.start()
+
+        assertTrue(server.boundAddress().isLoopbackAddress, server.boundAddress().toString())
+    }
+
+    @Test
+    fun `prints the loopback address with its port and token`() {
         val started = startInspector(setupWith(source, InspectorSession("Sample", null))) as InspectorStart.Started
 
         started.inspector.use { inspector ->
@@ -303,10 +312,15 @@ class InspectorServerTest {
     private fun startedServer(
         session: InspectorSession = InspectorSession("Sample", null),
         source: FakeSnapshotSource = this.source,
-    ): Int {
+    ): Int = trackedServer(session, source).start()
+
+    private fun trackedServer(
+        session: InspectorSession,
+        source: FakeSnapshotSource,
+    ): InspectorServer {
         val server = InspectorServer(setupWith(source, session), PageToken.of(TOKEN), PageFiles(emptyMap()))
         servers += server
-        return server.start()
+        return server
     }
 
     private fun setupWith(

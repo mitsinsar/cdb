@@ -39,6 +39,8 @@ internal class InspectorServer(
         worker.shutdownNow()
     }
 
+    fun boundAddress(): InetAddress = httpServer.address.address
+
     fun addressAt(port: Int): String = "http://$LOOPBACK_HOST:$port/#token=${token.text}"
 
     private fun bindToLoopback() {
