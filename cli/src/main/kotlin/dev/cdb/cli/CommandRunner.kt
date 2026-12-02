@@ -57,17 +57,8 @@ internal class CommandRunner(
         sendToApp: (PortFile) -> RunOutcome,
     ): RunOutcome =
         when (val running = readRunningApps(directory)) {
-            is RunningApps.Listed -> runOnSelected(selectApp(running.apps, appQuery), sendToApp)
+            is RunningApps.Listed -> runOnSelected(selectApp(running.apps, appQuery), directory, sendToApp)
             is RunningApps.Unreadable -> RunOutcome.Failed(appsUnreadable(running))
-        }
-
-    private fun runOnSelected(
-        selection: AppSelection,
-        sendToApp: (PortFile) -> RunOutcome,
-    ): RunOutcome =
-        when (selection) {
-            is AppSelection.Selected -> sendToApp(selection.app)
-            is AppSelection.NotSelected -> RunOutcome.Failed(selectionFailure(selection, directory.home))
         }
 
     private fun sendDrafted(
@@ -106,6 +97,16 @@ internal class CommandRunner(
         command: Command,
     ): RunOutcome = outcomeOf(SentCommand(app, command), send(app, command, readTimeoutOf(command)), flagNames)
 }
+
+private fun runOnSelected(
+    selection: AppSelection,
+    directory: AppDirectory,
+    sendToApp: (PortFile) -> RunOutcome,
+): RunOutcome =
+    when (selection) {
+        is AppSelection.Selected -> sendToApp(selection.app)
+        is AppSelection.NotSelected -> RunOutcome.Failed(selectionFailure(selection, directory.home))
+    }
 
 private data class SentCommand(
     val app: PortFile,
