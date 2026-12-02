@@ -3,7 +3,6 @@ import { page } from "./state.js";
 import { say } from "./templates.js";
 import { chooseWindow, loadWindows } from "./windows.js";
 
-const FIRST_WINDOW_INDEX = 0;
 const FIRST_SHOWING_WINDOW = null;
 
 export async function captureShownWindow() {
@@ -30,7 +29,7 @@ async function captureFallback() {
 
 function fallbackOf(listing) {
   if (listing.state !== "listed") {
-    return choiceOtherThanCurrent(FIRST_WINDOW_INDEX);
+    return choiceOtherThanCurrent(FIRST_SHOWING_WINDOW);
   }
   if (listing.windows.length === 0) {
     return choiceOtherThanCurrent(FIRST_SHOWING_WINDOW);
