@@ -14,11 +14,14 @@ class LogcatFlagsTest {
             tail = null,
             isFollowing = false,
             timeoutMs = null,
+            isExpecting = false,
+            isExpectingNone = false,
         )
 
     @Test
     fun `chooses everything by default`() {
-        val expected = LogcatChoice.Chosen(LogQuery(LogLevel.TRACE, null, false, false), tail = null, follow = null)
+        val query = LogQuery(LogLevel.TRACE, null, false, false)
+        val expected = LogcatChoice.Chosen(query, tail = null, follow = null, expectation = LogExpectation.NONE)
 
         assertEquals(expected, chooseLogcat(defaults))
     }
@@ -28,6 +31,27 @@ class LogcatFlagsTest {
         val choice = chooseLogcat(defaults.copy(isFollowing = true, timeoutMs = 2_000L)) as LogcatChoice.Chosen
 
         assertEquals(FollowPlan(2_000L), choice.follow)
+    }
+
+    @Test
+    fun `chooses an expected line`() {
+        val choice = chooseLogcat(defaults.copy(isExpecting = true)) as LogcatChoice.Chosen
+
+        assertEquals(LogExpectation.SOME_LINE, choice.expectation)
+    }
+
+    @Test
+    fun `chooses no expected line`() {
+        val choice = chooseLogcat(defaults.copy(isExpectingNone = true)) as LogcatChoice.Chosen
+
+        assertEquals(LogExpectation.NO_LINE, choice.expectation)
+    }
+
+    @Test
+    fun `refuses expect and expect none together`() {
+        val choice = chooseLogcat(defaults.copy(isExpecting = true, isExpectingNone = true))
+
+        assertEquals(LogcatChoice.Invalid("--expect and --expect-none ask opposite things; pass one."), choice)
     }
 
     @Test

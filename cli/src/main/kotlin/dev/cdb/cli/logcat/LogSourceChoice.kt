@@ -1,5 +1,6 @@
 package dev.cdb.cli.logcat
 
+import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.launch.defaultLogFile
@@ -29,6 +30,11 @@ internal sealed interface LogSourceChoice {
     data class Failed(
         val failure: CommandFailure,
     ) : LogSourceChoice
+}
+
+internal fun appLabelOf(log: LogSourceChoice.LaunchLog): String {
+    val pid = log.pid ?: return log.appName
+    return CliText.appLabel(log.appName, pid)
 }
 
 internal data class SourceInputs(

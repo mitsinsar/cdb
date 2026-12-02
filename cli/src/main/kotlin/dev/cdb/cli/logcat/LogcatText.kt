@@ -17,6 +17,12 @@ internal object LogcatText {
     const val FOLLOW_HELP = "Keep printing new lines until interrupted, until the timeout, or until the app exits."
     val REGEX_NEEDS_GREP =
         "${LOGCAT_FLAGS.regex} reads the text of ${LOGCAT_FLAGS.grep} as a pattern, so it needs ${LOGCAT_FLAGS.grep}."
+    const val NO_FILTER = "anything"
+    val EXPECT_HELP =
+        "Exit 1 unless a line passes the filters. With ${LOGCAT_FLAGS.follow}, stop at the first line that does."
+    val EXPECT_NONE_HELP =
+        "Exit 1 when a line passes the filters. With ${LOGCAT_FLAGS.follow}, stop at the first line that does."
+    val EXPECTATIONS_CONFLICT = "${LOGCAT_FLAGS.expect} and ${LOGCAT_FLAGS.expectNone} ask opposite things; pass one."
     val TIMEOUT_NEEDS_FOLLOW =
         "${LOGCAT_FLAGS.timeout} limits ${LOGCAT_FLAGS.follow}, so it needs ${LOGCAT_FLAGS.follow}."
 
@@ -30,6 +36,20 @@ internal object LogcatText {
     fun tooExpensive(pattern: String): String =
         "The pattern \"$pattern\" is too expensive: matching the log with it took more than " +
             "$REGEX_MAX_READS_PER_LOOKUP character reads. Simplify it, or anchor it with ^ and \$."
+
+    fun noLineMatches(
+        appLabel: String,
+        filters: String,
+    ): String = "No line of the log of $appLabel matches $filters."
+
+    fun linesMatch(
+        lineCount: Int,
+        appLabel: String,
+        filters: String,
+    ): String {
+        if (lineCount == 1) return "1 line of the log of $appLabel matches $filters."
+        return "$lineCount lines of the log of $appLabel match $filters."
+    }
 
     fun noLaunchLog(
         appName: String,

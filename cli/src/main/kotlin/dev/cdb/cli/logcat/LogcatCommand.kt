@@ -4,7 +4,10 @@ import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
+import dev.cdb.cli.CliText
+import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.client.discovery.AppDirectory
 import java.time.ZoneId
@@ -17,6 +20,11 @@ internal data class LogcatSetup(
     val clock: () -> Long,
     val pause: (Long) -> Unit,
     val zone: ZoneId,
+)
+
+private data class OpenedLog(
+    val reader: LogReader,
+    val appLabel: String,
 )
 
 internal class LogcatCommand(
@@ -33,15 +41,16 @@ internal class LogcatCommand(
         val startMs = setup.clock()
         val chosen = chosenOrUsageError()
         val source = logSourceFor(directory, setup.records, options.app)
-        val reader = readerFor(source, timeLeftOf(setup.clock, startMs, chosen.follow?.timeoutMs))
+        val log = openedLogFor(source, timeLeftOf(setup.clock, startMs, chosen.follow?.timeoutMs))
         val sinks = LogcatSinks(printLines = { lines -> echo(lines) }, printNote = ::warn)
         val printer = LogBatchPrinter(LogFilter(chosen.query), LineFormat(options.json, setup.zone), sinks)
-        val firstRead = reader.readNew()
-        printOrExit(printer.print(firstBatchOrExit(firstRead), chosen.tail))
-        val plan = chosen.follow ?: return
+        val firstRead = log.reader.readNew()
+        val firstLineCount = printedOrExit(printer.print(firstBatchOrExit(firstRead), chosen.tail))
+        val plan = chosen.follow
+        if (plan == null) return judgeOrExit(chosen, firstLineCount, log.appLabel)
         if (firstRead is LogRead.Ended) return
-        val follower = LogFollower(reader, setup.clock, setup.pause)
-        finish(follower.follow(plan) { read -> printOrExit(printer.print(read, tail = null)) })
+        val follower = LogFollower(log.reader, setup.clock, setup.pause)
+        finish(follower.follow(plan) { read -> printedOrExit(printer.print(read, tail = null)) })
     }
 
     private fun chosenOrUsageError(): LogcatChoice.Chosen =
@@ -50,18 +59,19 @@ internal class LogcatCommand(
             is LogcatChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
 
-    private fun readerFor(
+    private fun openedLogFor(
         choice: LogSourceChoice,
         timeLeft: () -> Long?,
-    ): LogReader =
+    ): OpenedLog =
         when (choice) {
             is LogSourceChoice.LaunchLog -> {
-                LaunchLogReader(choice, setup.isAlive)
+                OpenedLog(LaunchLogReader(choice, setup.isAlive), appLabelOf(choice))
             }
 
             is LogSourceChoice.Agent -> {
                 val sender = AgentLogSender(setup.runner, choice.app)
-                AgentLogReader(choice.app, sender::send, awaitExitWithin(setup.awaitExit, timeLeft))
+                val reader = AgentLogReader(choice.app, sender::send, awaitExitWithin(setup.awaitExit, timeLeft))
+                OpenedLog(reader, CliText.appLabel(choice.app.name, choice.app.pid))
             }
 
             is LogSourceChoice.Failed -> {
@@ -76,8 +86,21 @@ internal class LogcatCommand(
             is LogRead.Failed -> exitWith(read.failure)
         }
 
-    private fun printOrExit(outcome: PrintOutcome) {
-        if (outcome is PrintOutcome.Failed) exitWith(outcome.failure)
+    private fun printedOrExit(outcome: PrintOutcome): Int =
+        when (outcome) {
+            is PrintOutcome.Printed -> outcome.lineCount
+            is PrintOutcome.Failed -> exitWith(outcome.failure)
+        }
+
+    private fun judgeOrExit(
+        chosen: LogcatChoice.Chosen,
+        matchedLineCount: Int,
+        appLabel: String,
+    ) {
+        val verdict = judge(chosen.expectation, matchedLineCount)
+        if (verdict !is ExpectationVerdict.Missed) return
+        val subject = ExpectationSubject(appLabel, describeFilters(chosen.query, LOGCAT_FLAGS))
+        exitWith(CommandFailure(ExitCode.CHECK_FAILED, missedText(verdict, subject)))
     }
 
     private fun finish(end: FollowEnd) {

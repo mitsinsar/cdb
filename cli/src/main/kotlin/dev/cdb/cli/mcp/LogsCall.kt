@@ -125,4 +125,6 @@ private fun flagValuesOf(request: LogsRequest): LogcatFlagValues =
         tail = null,
         isFollowing = false,
         timeoutMs = null,
+        isExpecting = false,
+        isExpectingNone = false,
     )

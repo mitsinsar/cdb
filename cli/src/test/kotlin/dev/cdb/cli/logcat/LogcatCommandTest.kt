@@ -31,6 +31,8 @@ import java.nio.file.Path
 import java.time.ZoneId
 
 private const val LAUNCH_ID = "launch-1"
+private const val UNCAUGHT_HEADER = "Exception in thread \"main\" java.lang.IllegalStateException: boom"
+private const val STACK_FRAME = "\tat dev.cdb.sample.MainKt.main(Main.kt:12)"
 
 class LogcatCommandTest {
     @TempDir
@@ -119,6 +121,95 @@ class LogcatCommandTest {
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode)
         assertEquals(LaunchRecordText.noAppOrLaunch("Foo", emptyList(), emptyList()) + "\n", result.stderr)
+    }
+
+    @Test
+    fun `exits one when an expected line is missing`() {
+        writeLaunchedApp("cdb-sample: ready\n")
+
+        val result = run(listOf("logcat", "--grep", "Saved", "--expect"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals("", result.stdout)
+        assertEquals("No line of the log of SampleAppKt (pid 4812) matches --grep \"Saved\".\n", result.stderr)
+    }
+
+    @Test
+    fun `exits zero when an expected line is there`() {
+        writeLaunchedApp("cdb-sample: ready\nSaved draft\n")
+
+        val result = run(listOf("logcat", "--grep", "Saved", "--expect"))
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, result.stderr)
+        assertEquals("I Saved draft\n", result.stdout)
+    }
+
+    @Test
+    fun `judges only the lines left by tail`() {
+        writeLaunchedApp("Saved draft\nready\n")
+
+        val result = run(listOf("logcat", "--tail", "0", "--expect"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals("No line of the log of SampleAppKt (pid 4812) matches ${LogcatText.NO_FILTER}.\n", result.stderr)
+    }
+
+    @Test
+    fun `exits one and prints the lines when none were expected`() {
+        writeLaunchedApp("ready\n$UNCAUGHT_HEADER\n$STACK_FRAME\n")
+
+        val result = run(listOf("logcat", "--uncaught", "--expect-none"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(2, result.stdout.lines().count(String::isNotEmpty), result.stdout)
+        assertEquals("2 lines of the log of SampleAppKt (pid 4812) match --uncaught.\n", result.stderr)
+    }
+
+    @Test
+    fun `exits zero when no line was expected and none matched`() {
+        writeLaunchedApp("ready\n")
+
+        val result = run(listOf("logcat", "--uncaught", "--expect-none"))
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, result.stderr)
+        assertEquals("", result.stdout + result.stderr)
+    }
+
+    @Test
+    fun `refuses expect and expect none together`() {
+        writeLaunchedApp("ready\n")
+
+        val result = run(listOf("logcat", "--expect", "--expect-none"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LogcatText.EXPECTATIONS_CONFLICT), result.stderr)
+    }
+
+    @Test
+    fun `prints json lines and the message on stderr`() {
+        writeLaunchedApp("Saved one\nSaved two\n")
+
+        val result = run(listOf("logcat", "--grep", "Saved", "--expect-none", "--json"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        val parsed =
+            result.stdout
+                .lines()
+                .filter(String::isNotEmpty)
+                .map(::parseJson)
+        assertTrue(parsed.all { line -> line is JsonParseResult.Parsed }, result.stdout)
+        assertEquals(2, parsed.size)
+        assertEquals("2 lines of the log of SampleAppKt (pid 4812) match --grep \"Saved\".\n", result.stderr)
+    }
+
+    @Test
+    fun `still exits zero without the flags when nothing matches`() {
+        writeLaunchedApp("ready\n")
+
+        val result = run(listOf("logcat", "--grep", "Saved"))
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("", result.stdout + result.stderr)
     }
 
     private fun writeLaunchedApp(logText: String) {

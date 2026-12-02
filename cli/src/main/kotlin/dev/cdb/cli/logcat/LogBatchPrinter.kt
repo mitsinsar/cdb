@@ -16,7 +16,9 @@ internal data class LogcatSinks(
 )
 
 internal sealed interface PrintOutcome {
-    data object Printed : PrintOutcome
+    data class Printed(
+        val lineCount: Int,
+    ) : PrintOutcome
 
     data class Failed(
         val failure: CommandFailure,
@@ -40,7 +42,7 @@ internal class LogBatchPrinter(
         batch.notes.forEach(sinks.printNote)
         val shown = lastLines(passed, tail)
         if (shown.isNotEmpty()) sinks.printLines(shown.joinToString("\n", transform = ::render))
-        return PrintOutcome.Printed
+        return PrintOutcome.Printed(shown.size)
     }
 
     private fun render(line: LogLine): String {
