@@ -35,7 +35,7 @@ The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `gradl
 
 A change to `client`, `inspector` or `protocol` touches every module that uses them, so run those modules' checks too.
 
-The inspector's page has no JavaScript test runner. Its files are checked as text by `PageFilesTest` (every id the script looks up exists, no markup is written from app text, nothing is loaded from another host, colours only through tokens); how it behaves in a browser is checked by hand. No test opens a browser: tests of `cdb inspect` pass `--no-open` or a fake opener.
+The inspector's page has no JavaScript test runner. Its files are checked as text by `PageFilesTest` (every id the script looks up exists, no markup is written from app text, nothing is loaded from another host, colours only through tokens), and `PageBehaviourTest` pins the source lines of behaviour a text check can see (the token reload, the window fallback, live announcements); how it behaves in a browser is checked by hand. No test opens a browser: tests of `cdb inspect` pass `--no-open` or a fake opener.
 
 To fix formatting, run `./gradlew ktlintFormat`. The Gradle plugin is Java, which ktlint and detekt do not check; it compiles with `-Xlint:all -Werror`.
 
