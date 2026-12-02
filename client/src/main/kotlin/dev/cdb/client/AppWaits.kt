@@ -13,7 +13,12 @@ import dev.cdb.protocol.response.WaitOutcome
 import dev.cdb.protocol.tree.UiNode
 import java.time.Duration
 
-/** Returns the element once one matches [target]. Refused with `Timeout` when none does within [timeout]. */
+/**
+ * Returns the element once one matches [target].
+ * @throws CdbException.Refused with `Timeout` when none does within [timeout].
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.waitFor(
     target: TapTarget,
@@ -26,7 +31,12 @@ fun CdbApp.waitFor(
     return found.node
 }
 
-/** Returns once nothing matches [target]. Refused with `Timeout` when something still does after [timeout]. */
+/**
+ * Returns once nothing matches [target].
+ * @throws CdbException.Refused with `Timeout` when something still does after [timeout].
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.waitUntilGone(
     target: TapTarget,
@@ -36,7 +46,12 @@ fun CdbApp.waitUntilGone(
     sendExpecting<CommandResult.Waited>(waitCommand(WaitCondition.Gone(target), timeout, window))
 }
 
-/** Returns once the app's UI stops changing. Refused with `Timeout` when it still changes after [timeout]. */
+/**
+ * Returns once the app's UI stops changing.
+ * @throws CdbException.Refused with `Timeout` when it still changes after [timeout].
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.waitUntilIdle(timeout: Duration = CdbApp.DEFAULT_WAIT_TIMEOUT) {
     sendExpecting<CommandResult.Waited>(waitCommand(WaitCondition.Idle, timeout, window = null))

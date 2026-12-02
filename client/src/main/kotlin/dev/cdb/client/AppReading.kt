@@ -12,19 +12,34 @@ import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.window.WindowInfo
 import java.util.Base64
 
-/** Returns the UI tree of [window], or of every window. Refused with `NotFound` when [window] matches none. */
+/**
+ * Returns the UI tree of [window], or of every window.
+ * @throws CdbException.Refused with `NotFound` when [window] matches none.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.dump(window: WindowSelector? = null): List<WindowTree> =
     sendExpecting<CommandResult.TreeResult>(Command.Dump(window)).windows
 
-/** Returns the elements matching [target], or an empty list when none does. */
+/**
+ * Returns the elements matching [target], or an empty list when none does.
+ * @throws CdbException.Refused with `NotFound` when [window] matches none.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.find(
     target: TapTarget,
     window: WindowSelector? = null,
 ): List<UiNode> = sendExpecting<CommandResult.Matches>(Command.Find(target, window)).nodes
 
-/** Returns the element matching [target]. Refused with `NotFound`, `Ambiguous`, or `CheckFailed` on [check]. */
+/**
+ * Returns the element matching [target].
+ * @throws CdbException.Refused with `NotFound`, `Ambiguous`, or `CheckFailed` on [check].
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.assertElement(
     target: TapTarget,
@@ -32,12 +47,22 @@ fun CdbApp.assertElement(
     window: WindowSelector? = null,
 ): UiNode? = sendExpecting<CommandResult.Asserted>(Command.Assert(target, check, window)).node
 
-/** Returns a PNG of [window], or of the app's only window. Refused with `NotFound` or `Ambiguous`. */
+/**
+ * Returns a PNG of [window], or of the app's only window.
+ * @throws CdbException.Refused with `NotFound` or `Ambiguous`.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.screenshot(window: WindowSelector? = null): ByteArray {
     val screenshot = sendExpecting<CommandResult.ScreenshotResult>(Command.Screenshot(window))
     return Base64.getDecoder().decode(screenshot.pngBase64)
 }
 
-/** Returns the app's open windows. */
+/**
+ * Returns the app's open windows.
+ * @throws CdbException.Refused when the agent refuses to list them.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 fun CdbApp.windows(): List<WindowInfo> = sendExpecting<CommandResult.WindowList>(Command.ListWindows).windows

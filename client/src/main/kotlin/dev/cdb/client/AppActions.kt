@@ -9,17 +9,32 @@ import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.UiNode
 
-/** Taps the element whose text is exactly [text]. Refused with `NotFound`, or `Ambiguous` when several match. */
+/**
+ * Taps the element whose text is exactly [text].
+ * @throws CdbException.Refused with `NotFound`, or `Ambiguous` when several match.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 fun CdbApp.tap(text: String): UiNode? = tap(Select.text(text))
 
-/** Taps the element matching [target]. Refused with `NotFound`, or `Ambiguous` when several match. */
+/**
+ * Taps the element matching [target].
+ * @throws CdbException.Refused with `NotFound`, or `Ambiguous` when several match.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.tap(
     target: TapTarget,
     window: WindowSelector? = null,
 ): UiNode? = sendExpecting<CommandResult.Tapped>(Command.Tap(target, window)).node
 
-/** Types [text] into [into], or into the focused element, and returns the characters typed. Refused with `NotFound`. */
+/**
+ * Types [text] into [into], or into the focused element, and returns the characters typed.
+ * @throws CdbException.Refused with `NotFound`.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.type(
     text: String,
@@ -27,7 +42,12 @@ fun CdbApp.type(
     window: WindowSelector? = null,
 ): Int = sendExpecting<CommandResult.Typed>(Command.Type(text, into, window)).characterCount
 
-/** Clears [field], or the focused element, without typing. Refused with `NotFound`. */
+/**
+ * Clears [field], or the focused element, without typing.
+ * @throws CdbException.Refused with `NotFound`.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 @JvmOverloads
 fun CdbApp.clear(
     field: TapTarget? = null,
@@ -36,10 +56,20 @@ fun CdbApp.clear(
     sendExpecting<CommandResult.Typed>(Command.Type("", field, window, clear = true))
 }
 
-/** Presses [keys] in order on the focused element. */
+/**
+ * Presses [keys] in order on the focused element.
+ * @throws CdbException.Refused when the agent refuses the keys.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 fun CdbApp.key(vararg keys: KeyPress) {
     sendExpecting<CommandResult.Pressed>(Command.Key(keys.toList(), target = null, window = null))
 }
 
-/** Asks the app's windows to close and returns how many were asked. It does not wait for the app to exit. */
+/**
+ * Asks the app's windows to close and returns how many were asked. It does not wait for the app to exit.
+ * @throws CdbException.Refused when the agent refuses to quit.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
 fun CdbApp.quit(): Int = sendExpecting<CommandResult.QuitRequested>(Command.Quit).closedWindows
