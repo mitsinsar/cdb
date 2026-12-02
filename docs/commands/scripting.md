@@ -217,4 +217,4 @@ History is kept in memory only. Nothing is written to disk, and it ends with the
 - Ctrl-C inside `run` and the shell has not been tried by hand.
 - Terminal behaviour (the prompt check, Ctrl-D as end of input, line editing) is checked on macOS only. On Windows, end of input is normally Ctrl-Z then Enter, which has not been tried.
 
-Next: [MCP server](../mcp.md)
+Next: [Client library](../client-library.md)
