@@ -7,7 +7,6 @@ import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.MissText
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
@@ -34,11 +33,13 @@ internal class AccessibilityCommand(
         answer: AppAnswer<CommandResult.TreeResult>,
         report: AccessibilityReport,
     ) {
-        val appLabel = CliText.appLabel(answer.app.name, answer.app.pid)
-        when {
-            options.json -> echo(AccessibilityPrinter.json(report).toJsonText())
-            report.windows.isEmpty() -> echo(MissText.noWindowShowing(appLabel), err = true)
-            else -> echo(AccessibilityPrinter.text(report, appLabel))
+        if (options.json) {
+            echo(AccessibilityPrinter.json(report).toJsonText())
+            return
+        }
+        when (val text = reportTextOf(report, CliText.appLabel(answer.app.name, answer.app.pid))) {
+            is ReportText.Printed -> echo(text.text)
+            is ReportText.NoWindow -> echo(text.note, err = true)
         }
     }
 }

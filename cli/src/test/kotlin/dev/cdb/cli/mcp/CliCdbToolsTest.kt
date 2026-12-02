@@ -101,6 +101,17 @@ class CliCdbToolsTest {
     }
 
     @Test
+    fun `answers the no window note as a warning when no window is showing`() {
+        writePortFile(home, notes)
+        val empty = auditedTree()
+
+        val answer = cliToolsAnswering(home) { answered(empty) }.accessibility(AccessibilityRequest())
+
+        val json = AccessibilityPrinter.json(accessibilityReportOf(empty))
+        assertEquals(ToolAnswer.Succeeded("No window of Notes (pid 101) is showing.", json), answer)
+    }
+
+    @Test
     fun `answers failed when no app is running`() {
         val answer = cliToolsAnswering(home) { answered(tree) }.accessibility(AccessibilityRequest())
 

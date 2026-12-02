@@ -85,6 +85,17 @@ class AccessibilityCommandTest {
     }
 
     @Test
+    fun `notes on stderr and exits zero when no window is showing`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("accessibility")) { answered(auditedTree()) }
+
+        assertEquals(0, result.statusCode)
+        assertEquals("", result.stdout)
+        assertEquals("No window of Notes (pid 101) is showing.\n", result.stderr)
+    }
+
+    @Test
     fun `exits three when no app is running`() {
         val result = run(listOf("accessibility")) { answered(auditedTree()) }
 
