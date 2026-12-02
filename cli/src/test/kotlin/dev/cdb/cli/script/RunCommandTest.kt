@@ -22,6 +22,14 @@ import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
+import dev.cdb.protocol.json.JsonArray
+import dev.cdb.protocol.json.JsonNumber
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonParseResult
+import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.json.JsonValue
+import dev.cdb.protocol.json.parseJson
+import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
@@ -30,6 +38,8 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -143,6 +153,53 @@ class RunCommandTest {
         run(script, "-a", "Notes")
 
         assertEquals(listOf("Notes", "Mail"), sent.map { (app, _) -> app })
+    }
+
+    @Test
+    fun `prints one json report and exits with the failing step's code`() {
+        writePortFile(home, notes)
+        val script = script("login.cdb", "tap Save", "tap $MISSPELLED", "tap Save")
+
+        val result = run(script, "--json")
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        val report = assertInstanceOf(JsonParseResult.Parsed::class.java, parseJson(result.stdout.trimEnd())).value
+        val fields = assertInstanceOf(JsonObject::class.java, report).fields
+        assertEquals(1, result.stdout.lines().count { line -> line.isNotEmpty() })
+        assertEquals(listOf(1, 2), stepLines(fields))
+        assertEquals(JsonNumber(1.0), fields["exitCode"])
+    }
+
+    @Test
+    fun `passes a step's stderr through and into the report`() {
+        writePortFile(home, notes)
+        val script = script("login.cdb", "tap $MISSPELLED")
+
+        val result = run(script, "--json")
+
+        val stepError = result.stderr.trimEnd()
+        assertTrue(stepError.startsWith("No element"), result.stderr)
+        assertTrue(result.stdout.contains(""""stderr":[${JsonString(stepError).toJsonText()}]"""), result.stdout)
+    }
+
+    @Test
+    fun `prints nothing on stdout when a line is unusable`() {
+        writePortFile(home, notes)
+        val script = script("login.cdb", "tap Save", "tap --att 1,2")
+
+        val result = run(script, "--json")
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals("", result.stdout)
+        assertEquals(emptyList<Pair<String, Command>>(), sent)
+    }
+
+    private fun stepLines(fields: Map<String, JsonValue>): List<Int> {
+        val steps = assertInstanceOf(JsonArray::class.java, fields["steps"]).items
+        return steps.map { step ->
+            val line = assertInstanceOf(JsonObject::class.java, step).fields["line"]
+            assertInstanceOf(JsonNumber::class.java, line).value.toInt()
+        }
     }
 
     private fun script(

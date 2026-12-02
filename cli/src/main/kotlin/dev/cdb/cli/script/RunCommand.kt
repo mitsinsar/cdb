@@ -8,9 +8,11 @@ import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.step.CapturingEcho
 import dev.cdb.cli.step.StepCheck
 import dev.cdb.cli.step.StepRunner
 import dev.cdb.cli.step.echoThrough
+import dev.cdb.protocol.json.toJsonText
 
 internal data class RunSetup(
     val stepTree: () -> CliktCommand,
@@ -29,8 +31,8 @@ internal class RunCommand(
     override fun run() {
         val steps = stepsOrExit(readScript(fileName))
         preflightOrExit(steps)
-        val result = ScriptRun(StepRunner(setup.stepTree, setup.clock), setup.clock).run(steps, textMode())
-        reportText(result)
+        val runner = ScriptRun(StepRunner(setup.stepTree, setup.clock), setup.clock)
+        if (options.json) reportJson(runner.run(steps, jsonMode())) else reportText(runner.run(steps, textMode()))
     }
 
     private fun stepsOrExit(read: ScriptRead): List<ScriptStep> =
@@ -56,6 +58,21 @@ internal class RunCommand(
             newEcho = { stepEcho },
             beforeStep = { step -> echo(RunText.stepPlace(fileName, step), err = true) },
         )
+    }
+
+    private fun jsonMode(): ScriptRunMode {
+        val stepErrors = echoThrough(this)
+        return ScriptRunMode(
+            app = options.app,
+            isJson = true,
+            newEcho = { CapturingEcho(errorsPassedTo = stepErrors) },
+            beforeStep = {},
+        )
+    }
+
+    private fun reportJson(result: RunResult) {
+        echo(runJson(fileName, result).toJsonText())
+        if (result.exitCode != ExitCode.DONE.value) throw ProgramResult(result.exitCode)
     }
 
     private fun reportText(result: RunResult) {
