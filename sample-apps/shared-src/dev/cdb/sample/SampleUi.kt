@@ -61,6 +61,7 @@ fun runSampleUi() {
             onCloseRequest = { if (!ignoresClose) exitApplication() },
         ) {
             SampleContent(onOpenDialog = { isDialogOpen = true })
+            SampleEnvironment()
             // Compose shows the window from a task it posts to the event queue after composition.
             // Posting the line behind it means a window that should be visible is showing once the line appears.
             LaunchedEffect(Unit) { EventQueue.invokeLater { println(READY_LINE) } }
