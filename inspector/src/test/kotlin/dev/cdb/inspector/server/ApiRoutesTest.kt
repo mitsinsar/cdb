@@ -1,5 +1,6 @@
 package dev.cdb.inspector.server
 
+import dev.cdb.inspector.Capture
 import dev.cdb.inspector.FakeSnapshotSource
 import dev.cdb.inspector.InspectorSession
 import dev.cdb.inspector.WindowListing
@@ -94,6 +95,16 @@ class ApiRoutesTest {
         val answer = rawRequest(RawRequest("GET", port, "/api/snapshot?window=%zz", "127.0.0.1:$port", TEST_TOKEN))
 
         assertEquals(400, statusOf(answer))
+    }
+
+    @Test
+    fun `answers no window when the asked window is gone`() {
+        source.nextCapture = Capture.NoWindow("No window 1 in Sample (pid 4812).")
+        val port = fixture.start(source)
+
+        val response = fixture.get(port, "/api/snapshot?window=1")
+
+        assertEquals("""{"state":"noWindow","message":"No window 1 in Sample (pid 4812)."}""", response.body())
     }
 
     @Test
