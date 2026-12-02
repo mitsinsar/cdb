@@ -11,7 +11,6 @@ import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.WaitOutcome
 import dev.cdb.protocol.tree.LayerKind
-import dev.cdb.protocol.tree.NodeState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.io.TempDir
@@ -51,8 +50,7 @@ class PopupInputTest {
         val outcomes =
             SampleAppProcess.start(sample, cdbHome).use { app ->
                 openRemoveDialog(app)
-                focusReasonField(app)
-                app.client.send(typeInto(TYPED_REASON, target = null))
+                app.client.send(typeInto(TYPED_REASON, target = byText(REASON_LABEL)))
                 awaitFieldValue(app, REASON_LABEL, TYPED_REASON)
                 app.client.send(tapText(REMOVE_BUTTON))
                 listOf(awaitAppears(app, REMOVED_TEXT), awaitGone(app, REMOVE_DIALOG_TITLE))
@@ -93,15 +91,6 @@ class PopupInputTest {
             }
 
         assertInstanceOf(CommandResult.Asserted::class.java, result, "Result: $result")
-    }
-
-    // The dialog's layout moves the field a few points when it takes focus, and `type` into an element compares the
-    // focused element's bounds with the ones it clicked, so the field is focused by a tap before typing.
-    private fun focusReasonField(app: SampleAppProcess) {
-        app.client.send(tapText(REASON_LABEL))
-        awaitCondition(WAIT_TIMEOUT_MS) {
-            dumpNodes(app).any { node -> node.name == REASON_LABEL && NodeState.FOCUSED in node.states }
-        }
     }
 
     private fun awaitAppears(
