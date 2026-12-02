@@ -16,6 +16,7 @@ import dev.cdb.client.discovery.DiscoveryText
 import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
 import dev.cdb.mcp.tools.cdb.AccessibilityRequest
+import dev.cdb.mcp.tools.cdb.CDB_TOOL_NAMES
 import dev.cdb.mcp.tools.cdb.DumpRequest
 import dev.cdb.mcp.tools.cdb.LaunchRequest
 import dev.cdb.mcp.tools.cdb.TapRequest
@@ -75,7 +76,7 @@ class CliCdbToolsTest {
     fun `describes every parameter of every tool`() {
         val registry = cdbToolRegistry(cliToolsAnswering(home) { answered(tree) })
 
-        assertEquals(TOOL_COUNT, registry.definitions.size)
+        assertEquals(CDB_TOOL_NAMES, registry.definitions.map { definition -> definition.name })
     }
 
     @Test
@@ -120,5 +121,3 @@ class CliCdbToolsTest {
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 }
-
-private const val TOOL_COUNT = 27

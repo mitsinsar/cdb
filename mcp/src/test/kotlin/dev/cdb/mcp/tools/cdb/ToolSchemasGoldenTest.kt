@@ -16,7 +16,7 @@ class ToolSchemasGoldenTest {
     fun `lists the cdb tools in order`() {
         val names = registry.definitions.map { definition -> definition.name }
 
-        assertEquals(TOOL_NAMES, names)
+        assertEquals(CDB_TOOL_NAMES, names)
     }
 
     @ParameterizedTest
@@ -33,38 +33,7 @@ class ToolSchemasGoldenTest {
     }
 
     companion object {
-        private val TOOL_NAMES =
-            listOf(
-                "devices",
-                "launch",
-                "attach",
-                "kill",
-                "logs",
-                "quit",
-                "restart",
-                "dump",
-                "tap",
-                "double-tap",
-                "right-click",
-                "hover",
-                "long-press",
-                "scroll",
-                "drag",
-                "type",
-                "key",
-                "wait",
-                "find",
-                "assert",
-                "accessibility",
-                "screenshot",
-                "clipboard-get",
-                "clipboard-set",
-                "paste",
-                "windows",
-                "window",
-            )
-
         @JvmStatic
-        fun toolNames(): List<String> = TOOL_NAMES
+        fun toolNames(): List<String> = CDB_TOOL_NAMES
     }
 }

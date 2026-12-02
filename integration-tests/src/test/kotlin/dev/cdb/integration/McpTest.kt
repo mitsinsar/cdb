@@ -1,5 +1,6 @@
 package dev.cdb.integration
 
+import dev.cdb.mcp.tools.cdb.CDB_TOOL_NAMES
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonBoolean
 import dev.cdb.protocol.json.JsonObject
@@ -16,7 +17,6 @@ import java.nio.file.Path
 import java.util.Base64
 import javax.imageio.ImageIO
 
-private const val TOOL_COUNT = 27
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
 private const val UNNAMED_ELEMENTS_FIELD = "unnamedElements"
@@ -33,7 +33,7 @@ class McpTest {
                 mcp.request("initialize", INITIALIZE_PARAMS)
                 mcp.send("""{"jsonrpc":"2.0","method":"notifications/initialized"}""")
 
-                assertEquals(TOOL_COUNT, toolsOf(mcp.request("tools/list")).items.size)
+                assertEquals(CDB_TOOL_NAMES, toolNamesOf(mcp.request("tools/list")))
                 assertTrue(textOf(succeeded(mcp.callTool("devices"))).contains("pid ${app.portFile.pid}"))
                 assertTrue(
                     textOf(succeeded(mcp.callTool("dump", """{"filter":"Increment"}"""))).contains("\"Increment\""),
@@ -153,7 +153,10 @@ class McpTest {
     ): String =
         """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$tool","arguments":$argumentsJson}}"""
 
-    private fun toolsOf(answer: JsonObject): JsonArray = resultOf(answer).fields["tools"] as JsonArray
+    private fun toolNamesOf(answer: JsonObject): List<String> {
+        val tools = resultOf(answer).fields["tools"] as JsonArray
+        return tools.items.map { tool -> ((tool as JsonObject).fields["name"] as JsonString).value }
+    }
 
     private fun resultOf(answer: JsonObject): JsonObject = answer.fields["result"] as JsonObject
 

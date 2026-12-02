@@ -30,6 +30,7 @@ dependencies {
     testImplementation(project(":protocol"))
     testImplementation(project(":client"))
     testImplementation(testFixtures(project(":client")))
+    testImplementation(testFixtures(project(":mcp")))
     testImplementation(libs.clikt)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)

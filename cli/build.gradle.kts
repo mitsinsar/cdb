@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":mcp"))
     implementation(libs.clikt)
     testImplementation(testFixtures(project(":client")))
+    testImplementation(testFixtures(project(":mcp")))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
     agentJar(project(path = ":agent", configuration = "shadowRuntimeElements"))

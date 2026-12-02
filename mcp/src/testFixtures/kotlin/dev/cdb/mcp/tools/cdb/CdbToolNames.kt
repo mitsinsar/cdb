@@ -1,0 +1,32 @@
+package dev.cdb.mcp.tools.cdb
+
+val CDB_TOOL_NAMES: List<String> =
+    listOf(
+        "devices",
+        "launch",
+        "attach",
+        "kill",
+        "logs",
+        "quit",
+        "restart",
+        "dump",
+        "tap",
+        "double-tap",
+        "right-click",
+        "hover",
+        "long-press",
+        "scroll",
+        "drag",
+        "type",
+        "key",
+        "wait",
+        "find",
+        "assert",
+        "accessibility",
+        "screenshot",
+        "clipboard-get",
+        "clipboard-set",
+        "paste",
+        "windows",
+        "window",
+    )
