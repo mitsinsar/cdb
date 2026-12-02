@@ -1,0 +1,80 @@
+package dev.cdb.cli.step
+
+import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.CliktError
+import com.github.ajalt.clikt.core.CoreCliktCommand
+import com.github.ajalt.clikt.parsers.CommandInvocation
+import com.github.ajalt.clikt.parsers.CommandLineParser
+import dev.cdb.cli.adoptCommandContext
+import dev.cdb.cli.isUsageError
+
+internal val NOT_A_STEP = setOf("run", "shell", "mcp")
+
+internal sealed interface StepCheckResult {
+    data class Valid(
+        val commandName: String,
+    ) : StepCheckResult
+
+    data class NotAStep(
+        val commandName: String,
+    ) : StepCheckResult
+
+    data class Unusable(
+        val error: CliktError,
+        val tree: CliktCommand,
+    ) : StepCheckResult
+}
+
+internal class StepCheck(
+    private val stepTree: () -> CliktCommand,
+) {
+    fun check(words: List<String>): StepCheckResult {
+        val tree = stepTree()
+        return try {
+            checkParsed(tree, CommandLineParser.parse(tree, words).invocation)
+        } catch (error: CliktError) {
+            unusable(error, tree)
+        }
+    }
+
+    private fun checkParsed(
+        tree: CliktCommand,
+        root: CommandInvocation<CoreCliktCommand>,
+    ): StepCheckResult {
+        val chain = chainOf(root)
+        val commandName = chain.getOrNull(1)?.command?.commandName ?: tree.commandName
+        if (commandName in NOT_A_STEP) return StepCheckResult.NotAStep(commandName)
+        return try {
+            chain.forEach(::finalize)
+            StepCheckResult.Valid(commandName)
+        } catch (error: CliktError) {
+            finalizeFailure(error, tree, commandName)
+        }
+    }
+}
+
+private fun chainOf(root: CommandInvocation<CoreCliktCommand>): List<CommandInvocation<CoreCliktCommand>> =
+    generateSequence(root) { invocation -> invocation.subcommandInvocations.firstOrNull() }.toList()
+
+// Clikt finalizes eager options such as --help before the others, so "key --help" prints help instead of failing.
+private fun finalize(invocation: CommandInvocation<CoreCliktCommand>) {
+    CommandLineParser.finalizeEagerOptions(invocation)
+    CommandLineParser.finalizeCommand(invocation)
+}
+
+private fun finalizeFailure(
+    error: CliktError,
+    tree: CliktCommand,
+    commandName: String,
+): StepCheckResult {
+    if (isUsageError(error)) return unusable(error, tree)
+    return StepCheckResult.Valid(commandName)
+}
+
+private fun unusable(
+    error: CliktError,
+    tree: CliktCommand,
+): StepCheckResult {
+    adoptCommandContext(error)
+    return StepCheckResult.Unusable(error, tree)
+}

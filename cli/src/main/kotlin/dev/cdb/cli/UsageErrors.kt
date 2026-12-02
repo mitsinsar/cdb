@@ -19,11 +19,12 @@ fun CliktCommand.parseWithExitCodes(arguments: List<String>) {
     }
 }
 
-private fun isUsageError(error: CliktError): Boolean = error is UsageError || (error is PrintHelpMessage && error.error)
+internal fun isUsageError(error: CliktError): Boolean =
+    error is UsageError || (error is PrintHelpMessage && error.error)
 
 // Clikt builds a MultiUsageError without a context, so it would be formatted with the root command's usage line and
 // localization instead of those of the command the errors belong to.
-private fun adoptCommandContext(error: CliktError) {
+internal fun adoptCommandContext(error: CliktError) {
     if (error !is MultiUsageError || error.context != null) return
     error.context = error.errors.firstNotNullOfOrNull { inner -> inner.context }
 }
