@@ -27,6 +27,7 @@ import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
 import dev.cdb.protocol.request.Command
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.Test
@@ -118,6 +119,20 @@ class StepCheckTest {
         val reported = lines.map { words -> formattedError(check(*words.toTypedArray())) }
 
         assertEquals(lines.map(::cliStderr), reported)
+    }
+
+    @Test
+    fun `keeps typed text out of the check errors of commands that hide it`() {
+        val lines =
+            listOf(
+                listOf("type", "my", "secret", "pass"),
+                listOf("clipboard", "set", "top", "secret"),
+                listOf("paste", "--bogus", "secret"),
+            )
+
+        val reported = lines.map { words -> formattedError(check(*words.toTypedArray())) }
+
+        reported.forEach { text -> assertFalse(text.contains("secret"), text) }
     }
 
     @Test
