@@ -46,6 +46,6 @@ internal class AccessibilityTreeReader(
     ): WindowTree? {
         val windowOrigin = readLocationOnScreen(window.value::getLocationOnScreen) ?: return null
         val root = walker.walk(WalkTarget(window.value, window.index, windowOrigin)) ?: return null
-        return WindowTree(window.index, titleOf(window.value), root)
+        return WindowTree(window.index, titleOf(window.value), withoutRowsOutsideScrollPanes(root))
     }
 }

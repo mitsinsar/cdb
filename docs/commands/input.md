@@ -210,7 +210,7 @@ Scrolled to the end of the element with tag "rows" in 4 steps without finding te
 
 `scroll --until` that does not find the element, at the end of the list or at `--max-steps` or `--timeout`, exits 1 with the closest matches seen along the way.
 
-Known limit: on Compose 1.12.2 the tree can keep stale rows of a lazy list, with their old bounds, after a scroll. Scrolling down worked in every test; scrolling up with `--until` can act on a stale row.
+`--until` looks only at rows the scroll pane shows: Compose 1.12.2 keeps rows it laid out just past the visible end in its tree, and cdb leaves those out, as it does every element a scroll pane does not show.
 
 ---
 

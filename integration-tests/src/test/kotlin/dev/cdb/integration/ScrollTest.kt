@@ -9,6 +9,7 @@ import dev.cdb.protocol.request.ScrollDirection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -18,6 +19,7 @@ import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
 private const val SCROLL_STEPS = 5
+private const val FAR_STEPS = 20
 private const val SCROLLED_TIMEOUT_MS = 10_000L
 private const val FIRST_ITEM_NUMBER = 1
 private const val ROW_PREFIX = "Row "
@@ -72,6 +74,27 @@ class ScrollTest {
         assertTrue(observation.hasShownLaterItems, "The list under the window's centre did not scroll")
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `keeps only rows the list places after scrolling down then up`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val rows = TapTarget.ByTag(ROWS_TAG, index = null)
+
+        val nodes =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, FIRST_ROW_TEXT)
+                assertScrolled(app.client.send(Command.Scroll(rows, window = null, ScrollDirection.DOWN, FAR_STEPS)))
+                assertScrolled(app.client.send(Command.Scroll(rows, window = null, ScrollDirection.UP, SCROLL_STEPS)))
+                dumpNodes(app)
+            }
+
+        val container = nodes.first { node -> node.testTag == ROWS_TAG }
+        val unplaced = rowsOf(nodes).filterNot { row -> overlaps(row.bounds, container.bounds) }
+        assertEquals(emptyList<UiNode>(), unplaced, "Rows outside ${container.bounds}")
+    }
+
     private data class ScrolledList(
         val tag: String,
         val itemPrefix: String,
@@ -116,6 +139,14 @@ class ScrollTest {
                 }
             ScrollObservation(answer, hasShownLaterItems)
         }
+
+    private fun rowsOf(nodes: List<UiNode>): List<UiNode> =
+        nodes.filter { node -> itemNumberOf(node.name, ROW_PREFIX) != null }
+
+    private fun overlaps(
+        inner: Bounds,
+        outer: Bounds,
+    ): Boolean = inner.y + inner.height > outer.y && inner.y < outer.y + outer.height
 
     private fun showsLaterItems(
         shownBefore: List<Int>,

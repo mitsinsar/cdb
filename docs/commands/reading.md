@@ -57,6 +57,8 @@ window 0 "cdb sample"
                   text "Search" 0,65 280x56 enabled showing
 ```
 
+An element inside a scroll pane that the pane does not show, such as a row scrolled out of a list, is left out; one the pane shows in part is kept.
+
 `--compact` skips nodes that have no name, tag or value and no named descendant, and folds the containers:
 
 ```

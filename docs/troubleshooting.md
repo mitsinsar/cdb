@@ -224,7 +224,6 @@ The agent records nothing until the first `cdb logcat`, and keeps nothing from b
 ## Known limits
 
 - Tested on macOS only. Linux and Windows are untested; scroll step sizes there are not measured.
-- On Compose 1.12.2, the tree can keep stale rows of a lazy list after a scroll.
 - Apps that use two Compose versions in separate class loaders: test tags are read only for the windows of the first.
 
 Next: [Architecture](architecture.md)

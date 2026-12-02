@@ -74,7 +74,7 @@ class ScrollUntilTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
-    fun `scrolls a column that keeps every line in the tree until the line shows`(
+    fun `scrolls a plain scrolling column until the line shows`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
