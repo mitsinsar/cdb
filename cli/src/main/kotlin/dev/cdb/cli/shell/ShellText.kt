@@ -39,9 +39,9 @@ internal object ShellText {
     }
 
     fun noEntry(
-        number: Int,
+        lineNumber: String,
         entryCount: Int,
-    ): String = "No line $number in the history; it has $entryCount."
+    ): String = "No line $lineNumber in the history; it has $entryCount."
 
     fun notInShell(commandName: String): String = "$commandName cannot run inside the shell."
 

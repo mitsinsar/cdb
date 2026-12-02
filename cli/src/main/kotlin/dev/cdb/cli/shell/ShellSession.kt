@@ -60,7 +60,7 @@ internal class ShellSession(
             }
 
             is ShellAction.Rerun -> {
-                rerun(action.number)
+                rerun(action.lineNumber)
             }
 
             is ShellAction.Run -> {
@@ -87,8 +87,9 @@ internal class ShellSession(
         return ExitCode.DONE.value
     }
 
-    private fun rerun(number: Int): Int {
-        val entry = history.entry(number) ?: return refuse(ShellText.noEntry(number, history.size), ExitCode.BAD_USAGE)
+    private fun rerun(lineNumber: String): Int {
+        val entry =
+            history.entry(lineNumber) ?: return refuse(ShellText.noEntry(lineNumber, history.size), ExitCode.BAD_USAGE)
         setup.echo.echo(entry.label + LINE_END, isError = true)
         return runRemembered(entry.words)
     }

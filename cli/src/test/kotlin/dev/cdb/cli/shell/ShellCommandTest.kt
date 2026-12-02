@@ -254,6 +254,15 @@ class ShellCommandTest {
     }
 
     @Test
+    fun `reports a missing entry when its number is too large for a line count`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("tap Save", "!99999999999"))
+
+        assertEquals(START + "No line 99999999999 in the history; it has 1.\n", result.stderr)
+    }
+
+    @Test
     fun `leaves out lines that did not split`() {
         writePortFile(home, notes)
 

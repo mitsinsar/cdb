@@ -22,7 +22,10 @@ internal class ShellHistory private constructor(
     fun addUnusable(words: List<String>): ShellHistory =
         ShellHistory(entries + HistoryEntry(words, ShellText.UNUSABLE_LINE_LABEL))
 
-    fun entry(number: Int): HistoryEntry? = entries.getOrNull(number - 1)
+    fun entry(lineNumber: String): HistoryEntry? {
+        val number = lineNumber.toIntOrNull() ?: return null
+        return entries.getOrNull(number - 1)
+    }
 
     fun lines(): List<String> {
         val rows = entries.mapIndexed { index, entry -> listOf((index + 1).toString(), entry.label) }

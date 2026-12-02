@@ -38,14 +38,14 @@ class ShellHistoryTest {
     fun `finds an entry by number`() {
         val history = ShellHistory().add(listOf("tap", "Save")).add(listOf("type", "secret"))
 
-        assertEquals(HistoryEntry(listOf("type", "secret"), "type (text hidden)"), history.entry(2))
+        assertEquals(HistoryEntry(listOf("type", "secret"), "type (text hidden)"), history.entry("2"))
     }
 
     @Test
     fun `finds nothing past the end`() {
         val history = ShellHistory().add(listOf("tap", "Save"))
 
-        assertNull(history.entry(2))
-        assertNull(history.entry(0))
+        assertNull(history.entry("2"))
+        assertNull(history.entry("0"))
     }
 }

@@ -35,7 +35,7 @@ class ShellInputTest {
 
     @Test
     fun `reads an exclamation mark and a number as a rerun`() {
-        assertEquals(ShellAction.Rerun(3), classifyLine("!3"))
+        assertEquals(ShellAction.Rerun("3"), classifyLine("!3"))
     }
 
     @Test

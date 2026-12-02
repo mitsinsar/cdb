@@ -23,7 +23,7 @@ internal sealed interface ShellAction : ShellInput {
     data object History : ShellAction
 
     data class Rerun(
-        val number: Int,
+        val lineNumber: String,
     ) : ShellAction
 
     data class Run(
@@ -52,12 +52,12 @@ private fun classifyWords(words: List<String>): ShellInput {
 private fun singleWordInput(word: String): ShellInput {
     if (word == EXIT_WORD) return ShellInput.Exit
     if (word == HISTORY_WORD) return ShellAction.History
-    val number = rerunNumberOf(word) ?: return ShellAction.Run(listOf(word))
-    return ShellAction.Rerun(number)
+    val lineNumber = rerunLineNumberOf(word) ?: return ShellAction.Run(listOf(word))
+    return ShellAction.Rerun(lineNumber)
 }
 
-private fun rerunNumberOf(word: String): Int? {
+private fun rerunLineNumberOf(word: String): String? {
     val digits = word.removePrefix(RERUN_START.toString())
     if (digits == word || digits.isEmpty() || !digits.all(Char::isDigit)) return null
-    return digits.toIntOrNull()
+    return digits
 }
