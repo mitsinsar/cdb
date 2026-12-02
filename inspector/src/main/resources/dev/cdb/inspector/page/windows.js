@@ -38,6 +38,11 @@ function windowOption(listed) {
   return option;
 }
 
+export function chooseWindow(index) {
+  page.windowIndex = index;
+  page.selectedPath = null;
+}
+
 export function markCurrentWindow(index) {
   byId("window-picker").value = String(index);
 }

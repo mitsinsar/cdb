@@ -7,7 +7,7 @@ import { pick } from "./picture.js";
 import { page } from "./state.js";
 import { listenToTabs } from "./tabs.js";
 import { say } from "./templates.js";
-import { loadWindows } from "./windows.js";
+import { chooseWindow, loadWindows } from "./windows.js";
 
 async function refresh() {
   await capture();
@@ -22,7 +22,7 @@ function refreshFromState(event) {
 }
 
 async function switchWindow(event) {
-  page.windowIndex = Number(event.target.value);
+  chooseWindow(Number(event.target.value));
   const view = await capture();
   restartLive();
   if (view !== null) {

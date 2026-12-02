@@ -16,6 +16,10 @@ private const val LIVE_HALT_CHECK = "!page.isHalted"
 private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
+private const val WINDOWS_SCRIPT = "windows.js"
+private val WINDOW_CHOICE_CLEARS_SELECTION =
+    Regex("""function chooseWindow\(index\) \{\s*page\.windowIndex = index;\s*page\.selectedPath = null;""")
+private const val WINDOW_CHOSEN = "chooseWindow(Number(event.target.value));"
 private const val CAPTURE_SCRIPT = "capture.js"
 private const val DROPPED_CAPTURE = "if (page.isCapturing)"
 private const val QUEUED_CAPTURE = "captures.running.then("
@@ -83,6 +87,14 @@ class PageBehaviourTest {
 
         assertFalse(DROPPED_CAPTURE in capture, "capture.js drops a capture asked for while one runs")
         assertTrue(QUEUED_CAPTURE in capture, "capture.js does not queue a capture after the running one")
+    }
+
+    @Test
+    fun `clears the selection when another window is chosen`() {
+        val windows = page.script(WINDOWS_SCRIPT)
+
+        assertTrue(WINDOW_CHOICE_CLEARS_SELECTION.containsMatchIn(windows), "choosing a window keeps the selection")
+        assertTrue(WINDOW_CHOSEN in page.script(ENTRY_SCRIPT), "the picker does not choose through chooseWindow")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =
