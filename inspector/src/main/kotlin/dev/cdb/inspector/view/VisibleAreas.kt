@@ -2,7 +2,6 @@ package dev.cdb.inspector.view
 
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.Bounds
-import dev.cdb.protocol.tree.WindowTree
 import kotlin.math.pow
 import kotlin.math.roundToLong
 
@@ -25,14 +24,6 @@ internal data class ImageSize(
 
 internal fun imageSizeOf(screenshot: CommandResult.ScreenshotResult): ImageSize =
     ImageSize(screenshot.width, screenshot.height, screenshot.scale)
-
-internal fun visibleAreasOf(
-    tree: WindowTree,
-    image: ImageSize,
-): Map<List<Int>, Area> =
-    placedNodesOf(tree)
-        .mapNotNull { placed -> areaOf(placed.visiblePart, image)?.let { area -> placed.path to area } }
-        .toMap()
 
 internal fun areaOf(
     visiblePart: Bounds,

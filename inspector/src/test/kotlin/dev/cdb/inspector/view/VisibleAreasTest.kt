@@ -14,7 +14,7 @@ class VisibleAreasTest {
 
     @Test
     fun `gives the whole image for a window-sized root at scale one`() {
-        val areas = visibleAreasOf(windowOf(), imageAtScaleOne)
+        val areas = areasOf(windowOf(), imageAtScaleOne)
 
         assertEquals(Area(left = 0.0, top = 0.0, width = 100.0, height = 100.0), areas[emptyList()])
     }
@@ -23,7 +23,7 @@ class VisibleAreasTest {
     fun `scales bounds by two`() {
         val tree = windowOf(nodeAt("label", Bounds(x = 90.0, y = 40.0, width = 180.0, height = 80.0)))
 
-        val areas = visibleAreasOf(tree, ImageSize(width = 1800, height = 800, scale = 2.0))
+        val areas = areasOf(tree, ImageSize(width = 1800, height = 800, scale = 2.0))
 
         assertEquals(Area(left = 10.0, top = 10.0, width = 20.0, height = 20.0), areas[listOf(0)])
     }
@@ -33,7 +33,7 @@ class VisibleAreasTest {
         val row = nodeAt("label", Bounds(x = 0.0, y = 100.0, width = 900.0, height = 200.0))
         val tree = windowOf(nodeAt("scroll pane", Bounds(x = 0.0, y = 0.0, width = 900.0, height = 200.0), row))
 
-        val areas = visibleAreasOf(tree, imageAtScaleOne)
+        val areas = areasOf(tree, imageAtScaleOne)
 
         assertEquals(Area(left = 0.0, top = 25.0, width = 100.0, height = 25.0), areas[listOf(0, 0)])
     }
@@ -44,7 +44,7 @@ class VisibleAreasTest {
         val inner = nodeAt("scroll pane", Bounds(x = 0.0, y = 100.0, width = 900.0, height = 300.0), row)
         val tree = windowOf(nodeAt("scroll pane", Bounds(x = 0.0, y = 0.0, width = 900.0, height = 300.0), inner))
 
-        val areas = visibleAreasOf(tree, imageAtScaleOne)
+        val areas = areasOf(tree, imageAtScaleOne)
 
         assertEquals(Area(left = 0.0, top = 62.5, width = 100.0, height = 12.5), areas[listOf(0, 0, 0)])
     }
@@ -54,7 +54,7 @@ class VisibleAreasTest {
         val row = nodeAt("label", Bounds(x = 0.0, y = 300.0, width = 900.0, height = 50.0))
         val tree = windowOf(nodeAt("scroll pane", Bounds(x = 0.0, y = 0.0, width = 900.0, height = 200.0), row))
 
-        val areas = visibleAreasOf(tree, imageAtScaleOne)
+        val areas = areasOf(tree, imageAtScaleOne)
 
         assertNull(areas[listOf(0, 0)])
     }
@@ -63,10 +63,16 @@ class VisibleAreasTest {
     fun `rounds to two decimals`() {
         val tree = windowOf(nodeAt("label", Bounds(x = 100.0, y = 0.0, width = 100.0, height = 100.0)))
 
-        val areas = visibleAreasOf(tree, imageAtScaleOne)
+        val areas = areasOf(tree, imageAtScaleOne)
 
         assertEquals(Area(left = 11.11, top = 0.0, width = 11.11, height = 25.0), areas[listOf(0)])
     }
+
+    private fun areasOf(
+        tree: WindowTree,
+        image: ImageSize,
+    ): Map<List<Int>, Area?> =
+        placedNodesOf(tree).associate { placed -> placed.path to areaOf(placed.visiblePart, image) }
 
     private fun nodeAt(
         role: String,
