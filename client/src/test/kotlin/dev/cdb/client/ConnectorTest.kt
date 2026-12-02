@@ -4,6 +4,7 @@ import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -113,6 +114,21 @@ class ConnectorTest {
         val error = assertThrows<CdbException.Unreachable> { refusing.connect(null, NO_WAIT_MS) }
 
         assertEquals("Could not reach Notes (pid 101): $CONNECTION_REFUSED", error.message)
+    }
+
+    @Test
+    fun `throws refused when the agent refuses info`() {
+        writePortFile(home, notes)
+        val unauthorized =
+            Connector(
+                directory(),
+                { _, _, _ -> ClientResult.Answered(Response.Outcome.Failure(AgentError.Unauthorized)) },
+                ConnectTiming({ nowMs }, {}),
+            )
+
+        val error = assertThrows<CdbException.Refused> { unauthorized.connect(null, NO_WAIT_MS) }
+
+        assertEquals(AgentError.Unauthorized, error.error)
     }
 
     private fun writeNotesAndMail() {

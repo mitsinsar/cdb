@@ -13,6 +13,9 @@ object Cdb {
      * and checks that its agent answers.
      * @throws CdbException.NoApp when no app matches by [ConnectOptions.timeout], or several do.
      * @throws CdbException.Unreachable when the app's agent does not answer.
+     * @throws CdbException.Refused when the agent refuses to say its version, for example `Unauthorized` when the
+     * port file's token is not the agent's.
+     * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
      */
     @JvmStatic
     @JvmOverloads
