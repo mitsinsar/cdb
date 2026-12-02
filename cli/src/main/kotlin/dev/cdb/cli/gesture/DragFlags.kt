@@ -5,6 +5,8 @@ import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.protocol.request.TapTarget
 
 internal const val TO_MARK_FLAG = "--to-mark"
+internal const val VIA_FLAG = "--via"
+internal const val DRAG_STEPS_FLAG = "--steps"
 
 internal val DRAG_END_FLAGS =
     TapTargetNames(

@@ -4,9 +4,11 @@ import dev.cdb.cli.gesture.DRAG_END_FLAGS
 import dev.cdb.cli.gesture.MARK_FLAG
 import dev.cdb.cli.gesture.SCROLL_FLAGS
 import dev.cdb.cli.gesture.TAP_FLAGS
+import dev.cdb.cli.gesture.VIA_FLAG
 import dev.cdb.cli.window.WINDOW_FLAG
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
+import dev.cdb.protocol.request.FEATURE_DRAG_VIA
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
@@ -30,6 +32,7 @@ internal data class FlagNames(
     val retakeMarks: String,
     val window: String,
     val clearField: String,
+    val via: String,
 )
 
 internal val CLI_FLAG_NAMES =
@@ -45,6 +48,7 @@ internal val CLI_FLAG_NAMES =
         retakeMarks = RETAKE_MARKS_CLI_HINT,
         window = WINDOW_FLAG,
         clearField = CLEAR_FIELD_CLI_NAME,
+        via = VIA_FLAG,
     )
 
 internal fun indexNameFor(
@@ -68,5 +72,6 @@ internal fun flagNameFor(
         FEATURE_SELECTOR_MARK -> names.mark
         FEATURE_SCREENSHOT_TREE -> names.screenshotTree
         FEATURE_CLEAR_FIELD -> names.clearField
+        FEATURE_DRAG_VIA -> names.via
         else -> feature
     }

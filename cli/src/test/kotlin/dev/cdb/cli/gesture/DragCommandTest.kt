@@ -8,11 +8,13 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
+import dev.cdb.protocol.request.FEATURE_DRAG_VIA
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.tree.Point
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -179,5 +181,50 @@ class DragCommandTest {
                 .lines()
                 .first()
         assertEquals("2 elements match in Notes (pid 101); use --index or --to-index to pick one:", header)
+    }
+
+    @Test
+    fun `sends via points in order`() {
+        val viaInfo = GESTURE_INFO.copy(features = listOf(FEATURE_DRAG_VIA))
+        val viaHarness = GestureCommandHarness(home, ::DragCommand, viaInfo)
+        val arguments = listOf("drag", "Card", "--via", "10,20", "--via", "30.5,40", "--to-at", "50,60")
+
+        val run = viaHarness.run(arguments) { answered(CommandResult.Dragged(card, to = null)) }
+
+        val drag = run.sent.single() as Command.Drag
+        assertEquals(listOf(Point(10.0, 20.0), Point(30.5, 40.0)), drag.via)
+    }
+
+    @Test
+    fun `exits two with too few steps`() {
+        val arguments = listOf("drag", "Card", "--via", "10,20", "--to-at", "50,60", "--steps", "1")
+
+        val run = harness.run(arguments) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected = "--steps 1 is fewer than the 2 segments of the path; give at least 2."
+        assertTrue(run.result.stderr.contains(expected), "Stderr: ${run.result.stderr}")
+    }
+
+    @Test
+    fun `exits two with more than twenty via points`() {
+        val via = (1..21).flatMap { index -> listOf("--via", "$index,1") }
+
+        val run = harness.run(listOf("drag", "Card", "--to-at", "50,60") + via) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected = "--via is given 21 times; a path takes at most 20."
+        assertTrue(run.result.stderr.contains(expected), "Stderr: ${run.result.stderr}")
+    }
+
+    @Test
+    fun `exits three when the agent cannot drag through points`() {
+        val arguments = listOf("drag", "Card", "--via", "10,20", "--to-at", "50,60")
+
+        val run = harness.run(arguments) { error("No request expected") }
+
+        assertEquals(ExitCode.NO_APP.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--via"), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
     }
 }

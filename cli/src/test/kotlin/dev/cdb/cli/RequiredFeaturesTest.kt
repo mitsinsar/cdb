@@ -2,6 +2,7 @@ package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
+import dev.cdb.protocol.request.FEATURE_DRAG_VIA
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
@@ -12,6 +13,7 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.Point
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -91,5 +93,19 @@ class RequiredFeaturesTest {
         val clear = Command.Type("", save, window = null, clear = true)
 
         assertEquals(setOf(FEATURE_CLEAR_FIELD), requiredFeatures(clear))
+    }
+
+    @Test
+    fun `needs drag via for a path`() {
+        val drag = Command.Drag(save, save, window = null, steps = 10, durationMs = 300L, via = listOf(Point(1.0, 2.0)))
+
+        assertEquals(setOf(FEATURE_DRAG_VIA), requiredFeatures(drag))
+    }
+
+    @Test
+    fun `needs nothing new for a straight drag`() {
+        val drag = Command.Drag(save, save, window = null, steps = 10, durationMs = 300L)
+
+        assertEquals(emptySet<String>(), requiredFeatures(drag))
     }
 }

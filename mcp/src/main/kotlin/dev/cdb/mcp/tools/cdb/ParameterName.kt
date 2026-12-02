@@ -66,6 +66,7 @@ object ParameterName {
     const val TO_ROLE = "toRole"
     const val TO_REGEX = "toRegex"
     const val TO_AT = "toAt"
+    const val VIA = "via"
     const val DURATION_MS = "durationMs"
     const val VALUES_ONLY = "valuesOnly"
     const val VALUE = "value"
