@@ -1,0 +1,61 @@
+package dev.cdb.inspector.server
+
+import dev.cdb.inspector.Capture
+import dev.cdb.inspector.InspectorSetup
+import dev.cdb.inspector.view.CapturedWindow
+import dev.cdb.inspector.view.capturedJson
+import dev.cdb.inspector.view.failedJson
+import dev.cdb.inspector.view.noWindowJson
+import dev.cdb.inspector.view.snapshotViewOf
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.request.WindowSelector
+import java.net.HttpURLConnection
+import java.util.Base64
+
+internal const val WINDOW_PARAMETER = "window"
+
+internal class SnapshotRoute(
+    private val setup: InspectorSetup,
+) {
+    fun answer(windowValue: String?): Answer {
+        if (windowValue == null) return capturedAnswer(setup.session.initialWindow)
+        val index =
+            windowValue.toIntOrNull()?.takeIf { index -> index >= 0 }
+                ?: return errorAnswer(HttpURLConnection.HTTP_BAD_REQUEST, ServerText.badWindow(windowValue))
+        return capturedAnswer(WindowSelector.ByIndex(index))
+    }
+
+    private fun capturedAnswer(window: WindowSelector?): Answer {
+        val startedAt = setup.clock()
+        val capture = captureOrFailure(window)
+        val durationMs = setup.clock() - startedAt
+        return jsonAnswer(captureJson(capture, durationMs))
+    }
+
+    private fun captureOrFailure(window: WindowSelector?): Capture =
+        runCatching { setup.source.capture(window) }
+            .getOrElse { error -> Capture.Failed(ServerText.internalFailure(error)) }
+
+    private fun captureJson(
+        capture: Capture,
+        durationMs: Long,
+    ): JsonObject =
+        when (capture) {
+            is Capture.Taken -> takenJson(capture, durationMs)
+            is Capture.NoWindow -> noWindowJson(capture.message)
+            is Capture.Failed -> failedJson(capture.message)
+        }
+
+    private fun takenJson(
+        taken: Capture.Taken,
+        durationMs: Long,
+    ): JsonObject {
+        val tree = taken.screenshot.tree ?: return failedJson(ServerText.NO_TREE)
+        if (!isBase64(taken.screenshot.pngBase64)) return failedJson(ServerText.NOT_A_PICTURE)
+        val captured = CapturedWindow(taken.appLabel, taken.screenshot, tree, taken.notes, durationMs)
+        return capturedJson(snapshotViewOf(captured, setup.wording))
+    }
+}
+
+private fun isBase64(text: String): Boolean =
+    text.isNotEmpty() && runCatching { Base64.getDecoder().decode(text) }.isSuccess
