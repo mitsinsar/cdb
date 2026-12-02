@@ -138,6 +138,18 @@ class CliCdbToolsTest {
     }
 
     @Test
+    fun `asks the agent for threads when the info tool asks for them`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        val tools = cliToolsAnswering(home) { command -> answerProcess(command).also { sent += command } }
+
+        tools.info(InfoRequest(threads = true))
+
+        assertEquals(listOf(Command.ProcessInfo(withThreads = true)), sent.filterIsInstance<Command.ProcessInfo>())
+    }
+
+    @Test
     fun `answers failed when no app is running for info`() {
         val answer = cliToolsAnswering(home, send = ::answerProcess).info(InfoRequest())
 
