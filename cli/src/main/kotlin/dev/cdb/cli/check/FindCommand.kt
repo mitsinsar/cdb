@@ -42,9 +42,9 @@ internal class FindCommand(
     override fun run() {
         checkUsage()
         val answer =
-            when (val request = requestOrUsageError()) {
-                is FindRequest.Element -> findElements(request.target)
-                is FindRequest.AtPoint -> findAt(request.point)
+            when (val kind = kindOrUsageError()) {
+                is FindKind.Element -> findElements(kind.target)
+                is FindKind.AtPoint -> findAt(kind.point)
             }
         printMatches(answer.result)
     }
@@ -69,9 +69,9 @@ internal class FindCommand(
         terminal.rawPrint(lines.joinToString(separator = "") { line -> "$line\n" })
     }
 
-    private fun requestOrUsageError(): FindRequest =
+    private fun kindOrUsageError(): FindKind =
         when (val choice = chooseFindRequest(targetOptions.input(text, point), TAP_FLAGS)) {
-            is FindRequestChoice.Chosen -> choice.request
+            is FindRequestChoice.Chosen -> choice.kind
             is FindRequestChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
 

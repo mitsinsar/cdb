@@ -16,7 +16,7 @@ class FindRequestChoiceTest {
     fun `chooses a point alone`() {
         val choice = chooseFindRequest(TapTargetInput(noSelector, point, mark = null), TAP_FLAGS)
 
-        assertEquals(FindRequestChoice.Chosen(FindRequest.AtPoint(point)), choice)
+        assertEquals(FindRequestChoice.Chosen(FindKind.AtPoint(point)), choice)
     }
 
     @Test

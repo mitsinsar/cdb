@@ -9,19 +9,19 @@ import dev.cdb.cli.input.InputTargetNames
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.protocol.request.TapTarget
 
-internal sealed interface FindRequest {
+internal sealed interface FindKind {
     data class Element(
         val target: TargetDraft,
-    ) : FindRequest
+    ) : FindKind
 
     data class AtPoint(
         val point: TapTarget.At,
-    ) : FindRequest
+    ) : FindKind
 }
 
 internal sealed interface FindRequestChoice {
     data class Chosen(
-        val request: FindRequest,
+        val kind: FindKind,
     ) : FindRequestChoice
 
     data class Invalid(
@@ -46,11 +46,11 @@ private fun hasAnyTarget(input: TapTargetInput): Boolean {
 
 private fun requestChoiceOf(choice: TapDraftChoice): FindRequestChoice =
     when (choice) {
-        is TapDraftChoice.Chosen -> FindRequestChoice.Chosen(requestOf(choice.target))
+        is TapDraftChoice.Chosen -> FindRequestChoice.Chosen(kindOf(choice.target))
         is TapDraftChoice.Invalid -> FindRequestChoice.Invalid(choice.problem)
     }
 
-private fun requestOf(target: TargetDraft): FindRequest {
-    if (target is TargetDraft.Given && target.target is TapTarget.At) return FindRequest.AtPoint(target.target)
-    return FindRequest.Element(target)
+private fun kindOf(target: TargetDraft): FindKind {
+    if (target is TargetDraft.Given && target.target is TapTarget.At) return FindKind.AtPoint(target.target)
+    return FindKind.Element(target)
 }

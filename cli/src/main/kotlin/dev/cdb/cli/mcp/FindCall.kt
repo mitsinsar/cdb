@@ -3,6 +3,7 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.AppAnswer
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.TypedOutcome
+import dev.cdb.cli.check.FindKind
 import dev.cdb.cli.check.FindRequestChoice
 import dev.cdb.cli.check.chooseFindRequest
 import dev.cdb.cli.check.findLines
@@ -21,7 +22,6 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.tree.Point
-import dev.cdb.cli.check.FindRequest as FindChoice
 
 internal fun findElements(
     request: FindRequest,
@@ -31,7 +31,7 @@ internal fun findElements(
         ElementSelector(request.text, request.contains, request.regex, request.tag, request.role, request.index)
     val input = TapTargetInput(selector, request.at, request.mark)
     return when (val choice = chooseFindRequest(input, TAP_PARAMETERS)) {
-        is FindRequestChoice.Chosen -> answerOf(request, matchesFor(request, choice.request, runner))
+        is FindRequestChoice.Chosen -> answerOf(request, matchesFor(request, choice.kind, runner))
         is FindRequestChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
     }
 }
@@ -43,12 +43,12 @@ private data class FoundMatches(
 
 private fun matchesFor(
     request: FindRequest,
-    choice: FindChoice,
+    kind: FindKind,
     runner: CommandRunner,
 ): FoundMatches =
-    when (choice) {
-        is FindChoice.Element -> FoundMatches(matchesOf(request, choice.target, runner))
-        is FindChoice.AtPoint -> matchesAtPoint(request, choice.point, runner)
+    when (kind) {
+        is FindKind.Element -> FoundMatches(matchesOf(request, kind.target, runner))
+        is FindKind.AtPoint -> matchesAtPoint(request, kind.point, runner)
     }
 
 private fun matchesOf(
