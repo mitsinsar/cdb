@@ -28,6 +28,7 @@ internal class StepRunner(
         val startMs = clock()
         val tree = treeEchoingTo(echo)
         val exitCode = exitCodeOf(tree, argumentsOf(request), echo)
+        echo.flush()
         return StepOutcome(exitCode, echo.stdoutLines, echo.stderrLines, clock() - startMs)
     }
 

@@ -11,6 +11,8 @@ internal fun interface StepEcho {
     val stdoutLines: List<String> get() = emptyList()
 
     val stderrLines: List<String> get() = emptyList()
+
+    fun flush() = Unit
 }
 
 internal fun echoThrough(command: CliktCommand): StepEcho =

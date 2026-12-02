@@ -44,6 +44,23 @@ private class InterruptedCommand : CliktCommand(name = "interrupted") {
     override fun run(): Unit = throw InterruptedException("cancelled")
 }
 
+private const val FLUSHED_LINE = "flushed"
+
+private class FlushRecordingEcho : StepEcho {
+    private var isFlushed = false
+
+    override val stdoutLines: List<String> get() = if (isFlushed) listOf(FLUSHED_LINE) else emptyList()
+
+    override fun echo(
+        message: String,
+        isError: Boolean,
+    ) = Unit
+
+    override fun flush() {
+        isFlushed = true
+    }
+}
+
 class StepRunnerTest {
     @TempDir
     lateinit var home: Path
@@ -164,6 +181,16 @@ class StepRunnerTest {
 
         assertEquals(listOf("Tapped push button \"Settings\" at 60.25,40\n"), passed)
         assertEquals(StepOutcome(ExitCode.DONE.value, emptyList(), emptyList(), STEP_DURATION_MS), outcome)
+    }
+
+    @Test
+    fun `flushes the echo before reading its lines`() {
+        writePortFile(home, notes)
+        val echo = FlushRecordingEcho()
+
+        val outcome = stepRunner().run(request(listOf("tap", "Settings")), echo)
+
+        assertEquals(listOf(FLUSHED_LINE), outcome.stdoutLines)
     }
 
     @Test
