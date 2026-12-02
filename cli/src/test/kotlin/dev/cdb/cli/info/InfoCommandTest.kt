@@ -9,9 +9,9 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.window.CommandTestHarness
 import dev.cdb.cli.window.SAMPLE_APP
 import dev.cdb.cli.window.WINDOW_INFO
-import dev.cdb.cli.window.WindowCommandHarness
 import dev.cdb.cli.window.answered
 import dev.cdb.cli.window.failed
 import dev.cdb.client.allAliveAppDirectory
@@ -33,7 +33,7 @@ class InfoCommandTest {
     lateinit var home: Path
 
     private val harness by lazy {
-        WindowCommandHarness(home) { runner -> listOf(InfoCommand(runner)) }.apply {
+        CommandTestHarness(home) { runner -> listOf(InfoCommand(runner)) }.apply {
             info = WINDOW_INFO.copy(commands = WINDOW_INFO.commands + COMMAND_PROCESS)
         }
     }

@@ -28,12 +28,12 @@ internal val WINDOW_INFO =
 
 internal val SAMPLE_APP = samplePortFile(pid = 4812, name = "SampleAppKt")
 
-internal data class WindowRun(
+internal data class CommandTestRun(
     val result: CliktCommandTestResult,
     val sent: List<Command>,
 )
 
-internal class WindowCommandHarness(
+internal class CommandTestHarness(
     private val home: Path,
     private val newCommands: (CommandRunner) -> List<CliktCommand>,
 ) {
@@ -42,7 +42,7 @@ internal class WindowCommandHarness(
     fun run(
         arguments: List<String>,
         answer: (Command) -> ClientResult,
-    ): WindowRun {
+    ): CommandTestRun {
         writePortFile(home, SAMPLE_APP)
         val sent = mutableListOf<Command>()
         val runner =
@@ -53,7 +53,7 @@ internal class WindowCommandHarness(
             }
         val root = CdbCommand().subcommands(newCommands(runner))
         val result = root.test(arguments) { argv -> root.parseWithExitCodes(argv) }
-        return WindowRun(result, sent)
+        return CommandTestRun(result, sent)
     }
 }
 

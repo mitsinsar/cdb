@@ -19,7 +19,7 @@ class WindowCloseCommandTest {
     @TempDir
     lateinit var home: Path
 
-    private val harness by lazy { WindowCommandHarness(home, ::windowGroup) }
+    private val harness by lazy { CommandTestHarness(home, ::windowGroup) }
     private val dialog = SAVE_DIALOG.copy(title = "Dialog")
     private val lostAnswer = ClientResult.Unreachable("the agent closed the connection")
     private var isStderrTerminal = false

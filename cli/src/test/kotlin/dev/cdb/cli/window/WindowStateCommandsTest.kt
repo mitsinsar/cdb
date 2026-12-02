@@ -18,7 +18,7 @@ class WindowStateCommandsTest {
     @TempDir
     lateinit var home: Path
 
-    private val harness by lazy { WindowCommandHarness(home, ::windowGroup) }
+    private val harness by lazy { CommandTestHarness(home, ::windowGroup) }
     private val minimised = MAIN_WINDOW.copy(states = listOf(WindowState.MINIMISED))
     private val focused = MAIN_WINDOW.copy(states = listOf(WindowState.FOCUSED))
     private val showingWithDialog = listOf(MAIN_WINDOW, SAVE_DIALOG)

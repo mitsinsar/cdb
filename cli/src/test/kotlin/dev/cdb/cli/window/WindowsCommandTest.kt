@@ -13,7 +13,7 @@ class WindowsCommandTest {
     @TempDir
     lateinit var home: Path
 
-    private val harness by lazy { WindowCommandHarness(home) { runner -> listOf(WindowsCommand(runner)) } }
+    private val harness by lazy { CommandTestHarness(home) { runner -> listOf(WindowsCommand(runner)) } }
 
     @Test
     fun `prints the windows`() {

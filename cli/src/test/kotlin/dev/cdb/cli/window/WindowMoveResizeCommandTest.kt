@@ -20,7 +20,7 @@ class WindowMoveResizeCommandTest {
     @TempDir
     lateinit var home: Path
 
-    private val harness by lazy { WindowCommandHarness(home, ::windowGroup) }
+    private val harness by lazy { CommandTestHarness(home, ::windowGroup) }
     private val dialog = SAVE_DIALOG.copy(title = "Dialog")
 
     @Test
