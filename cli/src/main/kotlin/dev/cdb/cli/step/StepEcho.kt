@@ -1,5 +1,7 @@
 package dev.cdb.cli.step
 
+import com.github.ajalt.clikt.core.CliktCommand
+
 internal fun interface StepEcho {
     fun echo(
         message: String,
@@ -11,19 +13,11 @@ internal fun interface StepEcho {
     val stderrLines: List<String> get() = emptyList()
 }
 
-internal object PassThroughEcho : StepEcho {
-    override fun echo(
-        message: String,
-        isError: Boolean,
-    ) {
-        val stream = if (isError) System.err else System.out
-        stream.print(message)
-        stream.flush()
-    }
-}
+internal fun echoThrough(command: CliktCommand): StepEcho =
+    StepEcho { message, isError -> command.echo(message, trailingNewline = false, err = isError) }
 
 internal class CapturingEcho(
-    private val passErrorsThrough: Boolean,
+    private val errorsPassedTo: StepEcho? = null,
 ) : StepEcho {
     private val stdout = StringBuilder()
     private val stderr = StringBuilder()
@@ -41,7 +35,7 @@ internal class CapturingEcho(
             return
         }
         stderr.append(message)
-        if (passErrorsThrough) PassThroughEcho.echo(message, isError = true)
+        errorsPassedTo?.echo(message, isError = true)
     }
 }
 

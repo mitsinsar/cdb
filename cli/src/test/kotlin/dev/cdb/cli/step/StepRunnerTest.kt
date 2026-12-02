@@ -91,7 +91,7 @@ class StepRunnerTest {
     fun `returns four and the stack trace when the command throws`() {
         val runner = StepRunner({ CdbCommand().subcommands(ThrowingCommand()) }, ::advanceClock)
 
-        val outcome = runner.run(StepRequest(listOf("boom"), app = null, isJson = false), CapturingEcho(false))
+        val outcome = runner.run(StepRequest(listOf("boom"), app = null, isJson = false), CapturingEcho())
 
         assertEquals(ExitCode.AGENT_ERROR.value, outcome.exitCode)
         assertEquals("java.lang.IllegalStateException: the command broke", outcome.stderrLines.first())
@@ -166,8 +166,8 @@ class StepRunnerTest {
         writePortFile(home, notes)
         val runner = stepRunner()
 
-        runner.run(request(listOf("tap", "Settings", "--contains")), CapturingEcho(false))
-        runner.run(request(listOf("tap", "Save")), CapturingEcho(false))
+        runner.run(request(listOf("tap", "Settings", "--contains")), CapturingEcho())
+        runner.run(request(listOf("tap", "Save")), CapturingEcho())
 
         val expected =
             listOf(
@@ -181,7 +181,7 @@ class StepRunnerTest {
         words: List<String>,
         app: String? = null,
         isJson: Boolean = false,
-    ): StepOutcome = stepRunner().run(StepRequest(words, app, isJson), CapturingEcho(passErrorsThrough = false))
+    ): StepOutcome = stepRunner().run(StepRequest(words, app, isJson), CapturingEcho())
 
     private fun request(words: List<String>) = StepRequest(words, app = null, isJson = false)
 
