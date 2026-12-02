@@ -1,49 +1,34 @@
 package dev.cdb.inspector.view
 
+import dev.cdb.inspector.sampleNode
+import dev.cdb.inspector.sampleWindow
+import dev.cdb.inspector.sampleWording
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class HitOrderTest {
-    private val someArea = Area(left = 0.0, top = 0.0, width = 10.0, height = 10.0)
+    private val context = RowContext(ImageSize(width = 900, height = 400, scale = 1.0), sampleWording, emptyMap())
 
     @Test
     fun `puts deeper rows first`() {
-        val rows = listOf(rowOf(id = 0, depth = 0), rowOf(id = 1, depth = 1), rowOf(id = 2, depth = 2))
+        val tree = sampleWindow(sampleNode("panel", children = listOf(sampleNode("label"))))
 
-        assertEquals(listOf(2, 1, 0), hitOrderOf(rows))
+        assertEquals(listOf(2, 1, 0), hitOrderOf(tree, nodeRowsOf(tree, context)))
     }
 
     @Test
     fun `puts later siblings first`() {
-        val rows = listOf(rowOf(id = 0, depth = 0), rowOf(id = 1, depth = 1), rowOf(id = 2, depth = 1))
+        val tree = sampleWindow(sampleNode("label"), sampleNode("label"))
 
-        assertEquals(listOf(2, 1, 0), hitOrderOf(rows))
+        assertEquals(listOf(2, 1, 0), hitOrderOf(tree, nodeRowsOf(tree, context)))
     }
 
     @Test
     fun `leaves out rows that are not showing or have no area`() {
-        val rows =
-            listOf(
-                rowOf(id = 0, depth = 0),
-                rowOf(id = 1, depth = 1).copy(isShowing = false),
-                rowOf(id = 2, depth = 1).copy(area = null),
-            )
+        val tree = sampleWindow(sampleNode("label"), sampleNode("label"))
+        val rows = nodeRowsOf(tree, context)
+        val changedRows = listOf(rows[0], rows[1].copy(isShowing = false), rows[2].copy(area = null))
 
-        assertEquals(listOf(0), hitOrderOf(rows))
+        assertEquals(listOf(0), hitOrderOf(tree, changedRows))
     }
-
-    private fun rowOf(
-        id: Int,
-        depth: Int,
-    ): NodeRow =
-        NodeRow(
-            id = id,
-            path = "",
-            depth = depth,
-            line = "row $id",
-            isShowing = true,
-            area = someArea,
-            problem = null,
-            properties = emptyList(),
-        )
 }

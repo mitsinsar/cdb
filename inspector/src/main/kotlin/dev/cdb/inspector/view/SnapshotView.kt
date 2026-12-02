@@ -39,7 +39,7 @@ internal fun snapshotViewOf(
     val context = RowContext(imageSizeOf(captured.screenshot), wording, problemsByPath(findings))
     val rows = nodeRowsOf(captured.tree, context)
     val findingRows = findingRowsOf(findings, rows)
-    return SnapshotView(captured, rows, hitOrderOf(rows), findingRows, summaryOf(findingRows))
+    return SnapshotView(captured, rows, hitOrderOf(captured.tree, rows), findingRows, summaryOf(findingRows))
 }
 
 private fun summaryOf(findings: List<FindingRow>): String {
