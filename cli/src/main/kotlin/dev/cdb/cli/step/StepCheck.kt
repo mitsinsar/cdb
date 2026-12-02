@@ -23,6 +23,10 @@ internal sealed interface StepCheckResult {
         val error: CliktError,
         val tree: CliktCommand,
     ) : StepCheckResult
+
+    data class Broken(
+        val error: Exception,
+    ) : StepCheckResult
 }
 
 internal class StepCheck(
@@ -30,11 +34,8 @@ internal class StepCheck(
 ) {
     fun check(words: List<String>): StepCheckResult {
         val tree = stepTree()
-        return try {
-            checkParsed(tree, CommandLineParser.parse(tree, words).invocation)
-        } catch (error: CliktError) {
-            unusable(error, tree)
-        }
+        return runCatching { checkParsed(tree, CommandLineParser.parse(tree, words).invocation) }
+            .getOrElse { failure -> failureResult(failure, tree) }
     }
 
     private fun checkParsed(
@@ -61,6 +62,18 @@ private fun finalize(invocation: CommandInvocation<CoreCliktCommand>) {
     CommandLineParser.finalizeEagerOptions(invocation)
     CommandLineParser.finalizeCommand(invocation)
 }
+
+// A converter or validator may throw anything; the script or shell checking the step must not end with it.
+private fun failureResult(
+    failure: Throwable,
+    tree: CliktCommand,
+): StepCheckResult =
+    when (failure) {
+        is CliktError -> unusable(failure, tree)
+        is InterruptedException -> throw failure
+        is Exception -> StepCheckResult.Broken(failure)
+        else -> throw failure
+    }
 
 private fun finalizeFailure(
     error: CliktError,

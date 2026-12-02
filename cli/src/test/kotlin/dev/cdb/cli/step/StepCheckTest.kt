@@ -8,6 +8,8 @@ import com.github.ajalt.clikt.core.NoSuchOption
 import com.github.ajalt.clikt.core.NoSuchSubcommand
 import com.github.ajalt.clikt.core.PrintHelpMessage
 import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
@@ -36,6 +38,14 @@ private class NeverRunCommand(
 ) : CliktCommand(name = name) {
     override fun run() {
         fail<Unit>("$commandName ran during a check")
+    }
+}
+
+private class BrokenValidatorCommand : CliktCommand(name = "broken") {
+    private val count by option("--count").validate { value -> error("the validator broke on $value") }
+
+    override fun run() {
+        fail<Unit>("$commandName ran during a check with ${count.orEmpty()}")
     }
 }
 
@@ -136,6 +146,16 @@ class StepCheckTest {
         val result = check("tap")
 
         assertEquals(StepCheckResult.Valid("tap"), result)
+    }
+
+    @Test
+    fun `reports an exception that is not a usage error instead of throwing it`() {
+        val stepCheck = StepCheck { CdbCommand().subcommands(BrokenValidatorCommand()) }
+
+        val result = stepCheck.check(listOf("broken", "--count", "3"))
+
+        val broken = assertInstanceOf(StepCheckResult.Broken::class.java, result)
+        assertEquals("the validator broke on 3", broken.error.message)
     }
 
     @Test
