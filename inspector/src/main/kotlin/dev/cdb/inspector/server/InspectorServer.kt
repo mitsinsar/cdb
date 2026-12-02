@@ -46,7 +46,7 @@ internal class InspectorServer(
 
     private fun bindToLoopback() {
         try {
-            httpServer.bind(InetSocketAddress(InetAddress.getLoopbackAddress(), ANY_FREE_PORT), DEFAULT_BACKLOG)
+            httpServer.bind(InetSocketAddress(LOOPBACK_HOST, ANY_FREE_PORT), DEFAULT_BACKLOG)
         } catch (error: IOException) {
             releaseAfterFailedBind(error)
             throw error

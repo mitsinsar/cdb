@@ -58,12 +58,12 @@ class ServerLifecycleTest {
     }
 
     @Test
-    fun `binds only the loopback address`() {
+    fun `binds only the loopback address it prints`() {
         val server = fixture.server(source)
 
         server.start()
 
-        assertTrue(server.boundAddress().isLoopbackAddress, server.boundAddress().toString())
+        assertEquals("127.0.0.1", server.boundAddress().hostAddress)
     }
 
     @Test
