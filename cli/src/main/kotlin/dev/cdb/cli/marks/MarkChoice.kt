@@ -9,8 +9,6 @@ import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.isActionableRole
 import dev.cdb.protocol.tree.isScrollPaneRole
 import dev.cdb.protocol.tree.isWindowLevelRole
-import kotlin.math.max
-import kotlin.math.min
 
 internal const val MARKS_MAX = 150
 internal const val MARK_MIN_VISIBLE_SIZE = 4.0
@@ -52,7 +50,7 @@ private fun candidatesUnder(
     val own = candidateOf(node, context)
     val childContext =
         WalkContext(
-            clip = if (isScrollPaneRole(node.role)) intersection(context.clip, node.bounds) else context.clip,
+            clip = if (isScrollPaneRole(node.role)) context.clip.intersection(node.bounds) else context.clip,
             numberedAncestor = own?.node ?: context.numberedAncestor,
         )
     return listOfNotNull(own) + node.children.flatMap { child -> candidatesUnder(child, childContext) }
@@ -63,7 +61,7 @@ private fun candidateOf(
     context: WalkContext,
 ): Candidate? {
     if (!isWorthNumbering(node)) return null
-    val visibleBox = intersection(node.bounds, context.clip)
+    val visibleBox = node.bounds.intersection(context.clip)
     if (!isLargeEnough(visibleBox)) return null
     if (isPartOf(node, context.numberedAncestor)) return null
     return Candidate(node, visibleBox)
@@ -90,14 +88,3 @@ private fun isOwnText(
     name: String?,
     ancestorName: String?,
 ): Boolean = !name.isNullOrEmpty() && ancestorName?.contains(name) == true
-
-private fun intersection(
-    first: Bounds,
-    second: Bounds,
-): Bounds {
-    val left = max(first.x, second.x)
-    val top = max(first.y, second.y)
-    val right = min(first.x + first.width, second.x + second.width)
-    val bottom = min(first.y + first.height, second.y + second.height)
-    return Bounds(left, top, max(0.0, right - left), max(0.0, bottom - top))
-}
