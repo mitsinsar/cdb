@@ -44,12 +44,13 @@ internal class CommandRunner(
     fun runIfSupported(
         appQuery: String?,
         command: Command,
-    ): RunOutcome = runOnApp(appQuery) { app -> sendIfSupported(app, command) }
+        onAccepted: (PortFile) -> Unit = {},
+    ): RunOutcome = runOnApp(appQuery) { app -> sendAccepted(app, command, onAccepted) }
 
     fun runIfSupported(
         appQuery: String?,
         draft: CommandDraft,
-    ): RunOutcome = runOnApp(appQuery) { app -> sendDrafted(app, draft) { command -> sendIfSupported(app, command) } }
+    ): RunOutcome = runOnApp(appQuery) { app -> sendDrafted(app, draft) { command -> sendAccepted(app, command) } }
 
     private fun runOnApp(
         appQuery: String?,
@@ -85,19 +86,19 @@ internal class CommandRunner(
         app: PortFile,
         command: Command,
     ): RunOutcome {
-        if (requiredFeatures(command).isNotEmpty()) return sendIfSupported(app, command)
+        if (requiredFeatures(command).isNotEmpty()) return sendAccepted(app, command)
         return sendTo(app, command)
     }
 
-    private fun sendIfSupported(
+    private fun sendAccepted(
         app: PortFile,
         command: Command,
+        onAccepted: (PortFile) -> Unit = {},
     ): RunOutcome {
-        val info = sendTo(app, Command.Info)
-        if (info !is RunOutcome.Succeeded) return info
-        val agentInfo = info.result as? CommandResult.InfoResult ?: return failed(unexpectedResult(app))
-        val unsupported = unsupportedPartOf(command, agentInfo, flagNames) ?: return sendTo(app, command)
-        return failed(agentTooOld(app, unsupported))
+        val refusal = supportRefusalOf(sendTo(app, Command.Info), command, flagNames)
+        if (refusal != null) return refusal
+        onAccepted(app)
+        return sendTo(app, command)
     }
 
     private fun sendTo(
@@ -163,4 +164,15 @@ private fun unsupportedPartOf(
     if (command.wireName !in agentInfo.commands) return command.wireName
     val missingFeature = requiredFeatures(command).firstOrNull { feature -> feature !in agentInfo.features }
     return missingFeature?.let { feature -> flagNameFor(feature, flagNames) }
+}
+
+private fun supportRefusalOf(
+    info: RunOutcome,
+    command: Command,
+    flagNames: FlagNames,
+): RunOutcome? {
+    if (info !is RunOutcome.Succeeded) return info
+    val agentInfo = info.result as? CommandResult.InfoResult ?: return failed(unexpectedResult(info.app))
+    val unsupported = unsupportedPartOf(command, agentInfo, flagNames) ?: return null
+    return failed(agentTooOld(info.app, unsupported))
 }

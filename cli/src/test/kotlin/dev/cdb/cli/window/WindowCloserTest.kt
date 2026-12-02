@@ -9,6 +9,7 @@ import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.writePortFile
 import dev.cdb.protocol.discovery.PortFile
+import dev.cdb.protocol.request.COMMAND_WINDOW
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CommandResult
@@ -29,6 +30,7 @@ class WindowCloserTest {
     private val removed = mutableListOf<PortFile>()
     private val events = mutableListOf<String>()
     private var closeAnswer: ClientResult = answered(CommandResult.WindowClosed(dialog, isClosed = true))
+    private var info = WINDOW_INFO
     private var hasExited = true
     private var isPortFileLeft = false
 
@@ -45,6 +47,16 @@ class WindowCloserTest {
         closer().close(null, byTitle, TIMEOUT_MS)
 
         assertEquals(listOf("waiting for ${SAMPLE_APP.pid}", "sent close"), events)
+    }
+
+    @Test
+    fun `reports no waiting when the agent cannot close windows`() {
+        info = WINDOW_INFO.copy(commands = WINDOW_INFO.commands - COMMAND_WINDOW)
+
+        val outcome = closer().close(null, byTitle, TIMEOUT_MS)
+
+        assertEquals(ExitCode.NO_APP, (outcome as WindowCloseOutcome.Refused).failure.exitCode)
+        assertEquals(emptyList<String>(), events)
     }
 
     @Test
@@ -97,7 +109,7 @@ class WindowCloserTest {
         writePortFile(home, SAMPLE_APP)
         val runner =
             CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
-                if (command == Command.Info) return@CommandRunner answered(WINDOW_INFO)
+                if (command == Command.Info) return@CommandRunner answered(info)
                 events.add("sent close")
                 closeAnswer
             }

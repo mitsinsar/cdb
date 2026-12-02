@@ -1,8 +1,6 @@
 package dev.cdb.cli.window
 
-import dev.cdb.cli.CommandDraft
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.DraftOutcome
 import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.unexpectedResult
 import dev.cdb.protocol.discovery.PortFile
@@ -28,7 +26,7 @@ internal class WindowCloser(
         timeoutMs: Long,
     ): WindowCloseOutcome {
         val command = Command.ChangeWindow(window, WindowChange.Close(timeoutMs))
-        return when (val outcome = tools.runner.runIfSupported(appQuery, waitReportingDraft(command))) {
+        return when (val outcome = tools.runner.runIfSupported(appQuery, command, tools.reportWaiting)) {
             is RunOutcome.Succeeded -> answered(outcome, timeoutMs)
             is RunOutcome.Failed -> unanswered(outcome, command, timeoutMs)
         }
@@ -56,10 +54,4 @@ internal class WindowCloser(
         if (tools.isPortFilePresent(lost.app)) tools.removeStale(lost.app)
         return WindowCloseOutcome.Closed(lost.app, window = null, hasAppExited = true)
     }
-
-    private fun waitReportingDraft(command: Command): CommandDraft =
-        CommandDraft { marks ->
-            tools.reportWaiting(marks.app)
-            DraftOutcome.Ready(command)
-        }
 }
