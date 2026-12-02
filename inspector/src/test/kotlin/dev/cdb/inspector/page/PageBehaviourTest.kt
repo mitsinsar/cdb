@@ -14,6 +14,10 @@ private val HALTING_STATES = Regex("""const HALTING_STATES = new Set\(\[([^\]]*)
 private const val LIVE_HALT_CHECK = "!page.isHalted"
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
+private val POLITE_PAGE_STATE = Regex("""<section id="page-state"[^>]*\baria-live="polite"""")
+private const val STATE_SHOWN = "container.hidden = false;"
+private const val STATE_FILLED = "container.replaceChildren("
+private const val REPEATED_STATE_CHECK = "page.shownState.key === key"
 private val FAILED_ON_UNREADABLE_ANSWER =
     Regex("""try \{\s*return await response\.json\(\);\s*} catch \(\w+\) \{\s*throw failureOf\("state-failed"""")
 private val RELOAD_ON_HASH_CHANGE =
@@ -52,6 +56,15 @@ class PageBehaviourTest {
         val api = page.script(API_SCRIPT)
 
         assertTrue(FAILED_ON_UNREADABLE_ANSWER.containsMatchIn(api), "api.js does not catch an unreadable answer")
+    }
+
+    @Test
+    fun `announces a page state once when it changes`() {
+        val pageState = page.script(PAGE_STATE_SCRIPT)
+
+        assertTrue(POLITE_PAGE_STATE.containsMatchIn(page.html), "#page-state is not a polite live region")
+        assertTrue(pageState.indexOf(STATE_SHOWN) in 0 until pageState.indexOf(STATE_FILLED), pageState)
+        assertTrue(REPEATED_STATE_CHECK in pageState, "page-state.js replaces a state that did not change")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =
