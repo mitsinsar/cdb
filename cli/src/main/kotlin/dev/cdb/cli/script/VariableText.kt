@@ -26,6 +26,10 @@ internal object VariableText {
         "$name is given as both $VAR_FLAG and $SECRET_FLAG. A secret comes only from the environment, " +
             "so it never shows in the process list or the shell history."
 
+    fun secretWithControl(name: String): String =
+        "$SECRET_FLAG $name holds a tab, line break or other control character, which cdb cannot keep out of " +
+            "everything it prints. Remove it from the environment variable $name."
+
     fun secretNotSet(name: String): String =
         "$SECRET_FLAG $name needs the environment variable $name, which is not set."
 

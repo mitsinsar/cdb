@@ -48,6 +48,8 @@ internal fun chooseScriptValues(sources: ValueSources): ValuesChoice {
     val secrets = sources.secretNames.associateWith(sources.environment)
     val unset = secrets.entries.firstOrNull { (_, value) -> value == null }
     if (unset != null) return ValuesChoice.Refused(VariableText.secretNotSet(unset.key))
+    val withControl = secrets.entries.firstOrNull { (_, value) -> value.orEmpty().any(Char::isISOControl) }
+    if (withControl != null) return ValuesChoice.Refused(VariableText.secretWithControl(withControl.key))
     val setSecrets = secrets.mapValues { (_, value) -> value.orEmpty() }
     return ValuesChoice.Chosen(ScriptValues(sources.vars, setSecrets, sources.environment))
 }

@@ -77,6 +77,18 @@ class ScriptValuesTest {
         assertEquals(listOf("PASSWORD"), readNames)
     }
 
+    @Test
+    fun `refuses a secret holding a control character without printing it`() {
+        val environment = mapOf("PASSWORD" to "pa\tss")
+
+        val choice = chooseScriptValues(ValueSources(emptyMap(), listOf("PASSWORD"), environment::get))
+
+        val refusal =
+            "--secret PASSWORD holds a tab, line break or other control character, which cdb cannot keep out of " +
+                "everything it prints. Remove it from the environment variable PASSWORD."
+        assertEquals(ValuesChoice.Refused(refusal), choice)
+    }
+
     private fun chosen(sources: ValueSources): ScriptValues =
         assertInstanceOf(ValuesChoice.Chosen::class.java, chooseScriptValues(sources)).values
 }

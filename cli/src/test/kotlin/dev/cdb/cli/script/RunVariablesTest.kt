@@ -3,6 +3,7 @@ package dev.cdb.cli.script
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.step.NAMED_AFTER_TEXT_START
+import dev.cdb.cli.step.SentCommand
 import dev.cdb.cli.step.UNKNOWN_TEXT_START
 import dev.cdb.client.writePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -90,11 +91,14 @@ class RunVariablesTest {
     }
 
     @Test
-    fun `never prints a secret holding a tab or a line break in text mode`() {
+    fun `refuses a secret holding a tab or a line break before any step`() {
         val result = runSecretSteps(CONTROL_SECRET_MIDDLE)
 
-        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
-        assertEscapedSecretsAbsent(result.stdout + result.stderr)
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals("", result.stdout)
+        assertTrue(result.stderr.startsWith("--secret SHOWN holds a tab"), result.stderr)
+        assertEscapedSecretsAbsent(result.stderr)
+        assertEquals(emptyList<SentCommand>(), harness.agent.sent)
     }
 
     @Test
