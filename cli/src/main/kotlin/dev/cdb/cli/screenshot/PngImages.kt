@@ -6,6 +6,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import javax.imageio.ImageIO
 import javax.imageio.stream.MemoryCacheImageInputStream
+import javax.imageio.stream.MemoryCacheImageOutputStream
 
 private const val PNG_FORMAT = "png"
 
@@ -15,8 +16,8 @@ internal class PixelImage(
     val argb: IntArray,
 )
 
-// ImageIO's default stream caches on disk and adds a shutdown hook on its first use, which throws while the JVM shuts
-// down. A recording finished by a shutdown hook can decode its first frame then, so the cache is kept in memory.
+// ImageIO's default streams cache on disk and add a shutdown hook on their first use, which throws while the JVM shuts
+// down. A recording finished by a shutdown hook can decode or encode its first image then, so the cache is in memory.
 internal fun readPng(png: ByteArray): BufferedImage? =
     decodedOrNull { ImageIO.read(MemoryCacheImageInputStream(ByteArrayInputStream(png))) }
 
@@ -32,7 +33,7 @@ internal fun decodedOrNull(decode: () -> BufferedImage?): BufferedImage? =
 
 internal fun pngBytesOf(image: BufferedImage): ByteArray {
     val output = ByteArrayOutputStream()
-    ImageIO.write(image, PNG_FORMAT, output)
+    MemoryCacheImageOutputStream(output).use { stream -> ImageIO.write(image, PNG_FORMAT, stream) }
     return output.toByteArray()
 }
 
