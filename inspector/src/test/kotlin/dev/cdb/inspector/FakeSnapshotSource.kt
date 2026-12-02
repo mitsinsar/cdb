@@ -18,6 +18,8 @@ class FakeSnapshotSource(
 
     @Volatile var failure: RuntimeException? = null
 
+    @Volatile var listingFailure: RuntimeException? = null
+
     val askedWindows: MutableList<WindowSelector?> = CopyOnWriteArrayList()
     val events: MutableList<String> = CopyOnWriteArrayList()
     val captureStarted = CountDownLatch(1)
@@ -32,5 +34,8 @@ class FakeSnapshotSource(
         return nextCapture
     }
 
-    override fun windows(): WindowListing = listing
+    override fun windows(): WindowListing {
+        listingFailure?.let { error -> throw error }
+        return listing
+    }
 }

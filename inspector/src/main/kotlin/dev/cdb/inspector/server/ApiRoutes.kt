@@ -2,6 +2,7 @@ package dev.cdb.inspector.server
 
 import dev.cdb.inspector.InspectorSetup
 import dev.cdb.inspector.LIVE_REFRESH_INTERVAL_MS
+import dev.cdb.inspector.WindowListing
 import dev.cdb.inspector.view.windowListingJson
 import dev.cdb.protocol.json.JsonNumber
 import dev.cdb.protocol.json.JsonObject
@@ -40,9 +41,13 @@ internal class ApiRoutes(
         when (path) {
             SESSION_ROUTE -> jsonAnswer(sessionJson())
             SNAPSHOT_ROUTE -> snapshotRoute.answer(queryValue(rawQuery, WINDOW_PARAMETER))
-            WINDOWS_ROUTE -> jsonAnswer(windowListingJson(setup.source.windows()))
+            WINDOWS_ROUTE -> jsonAnswer(windowListingJson(listingOrUnavailable()))
             else -> errorAnswer(HttpURLConnection.HTTP_NOT_FOUND, ServerText.notFound(path))
         }
+
+    private fun listingOrUnavailable(): WindowListing =
+        runCatching { setup.source.windows() }
+            .getOrElse { error -> WindowListing.Unavailable(ServerText.internalFailure(error)) }
 
     private fun sessionJson(): JsonObject =
         JsonObject(

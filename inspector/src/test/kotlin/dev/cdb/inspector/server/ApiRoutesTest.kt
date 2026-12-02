@@ -144,4 +144,17 @@ class ApiRoutesTest {
             response.body(),
         )
     }
+
+    @Test
+    fun `answers unavailable when listing the windows throws`() {
+        source.listingFailure = IllegalStateException("boom")
+        val port = fixture.start(source)
+
+        val response = fixture.get(port, "/api/windows")
+
+        val message =
+            "The inspector hit an internal error (java.lang.IllegalStateException: boom). Refresh to try again."
+        assertEquals(200, response.statusCode())
+        assertEquals("""{"state":"unavailable","message":"$message"}""", response.body())
+    }
 }
