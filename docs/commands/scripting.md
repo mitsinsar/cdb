@@ -195,7 +195,7 @@ The prompt goes to stderr, and only when stdin and stdout are a terminal, so pip
 | `exit`, or end of input (Ctrl-D) | The shell ends with exit 0. On a terminal, end of input first ends the prompt's line, so your own prompt starts on a line of its own |
 | `help` | cdb's help, then the shell's own words |
 | `help <command>` | The command's `--help` |
-| `history` | Every line entered, numbered from 1, on stdout, with typed text hidden: `  3  type (text hidden)`. A line cdb could not read (a mistyped command or flag) shows as `unusable line (text hidden)`, since which of its words are typed text cannot be told |
+| `history` | Every line entered, numbered from 1, on stdout, with typed text hidden: `  3  type (text hidden)`. A line cdb could not read (a mistyped command or flag) shows as `unusable line (hidden)`, since which of its words are typed text cannot be told |
 | `!<n>` | Runs history line `n` again, after printing it on stderr |
 | `run …`, `shell …`, `mcp …`, `inspect …` | `shell cannot run inside the shell.` |
 | A line with an unclosed quote | `The quote opened at column 12 is never closed.` |

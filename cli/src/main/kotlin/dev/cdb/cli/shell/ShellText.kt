@@ -22,7 +22,7 @@ internal object ShellText {
         "Example: cdb shell -a Demo\n\n" +
             StepText.QUOTE_TEXT_HINT
     const val NO_HISTORY_YET = "No line has run yet."
-    const val UNUSABLE_LINE_LABEL = "unusable line ${StepText.HIDDEN_TEXT}"
+    const val UNUSABLE_LINE_LABEL = "unusable line (hidden)"
     val OWN_WORDS: String =
         (listOf("Shell words:") + alignedLines(OWN_WORD_ROWS).map { line -> WORD_INDENT + line }).joinToString("\n")
 
