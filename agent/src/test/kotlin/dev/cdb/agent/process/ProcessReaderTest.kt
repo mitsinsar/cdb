@@ -5,30 +5,15 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.lang.management.ManagementFactory
-
-private const val FAKE_PROCESSORS = 3
-private const val FAKE_CPU_NS = 2_000_000L
 
 class ProcessReaderTest {
     private val askedProperties = mutableListOf<String>()
 
     private val reader =
-        ProcessReader(
-            cpu = CpuSampler(cpuTimeNs = { FAKE_CPU_NS }, nanoTime = { 0L }, sleep = {}),
-            compose = ComposeVersionReader { emptyList() },
-            sources =
-                ProcessSources(
-                    runtime = ManagementFactory.getRuntimeMXBean(),
-                    memory = ManagementFactory.getMemoryMXBean(),
-                    threads = ManagementFactory.getThreadMXBean(),
-                    property = { name ->
-                        askedProperties += name
-                        "value of $name"
-                    },
-                    processors = { FAKE_PROCESSORS },
-                ),
-        )
+        testProcessReader { name ->
+            askedProperties += name
+            "value of $name"
+        }
 
     @Test
     fun `reads every part without a thread dump`() {

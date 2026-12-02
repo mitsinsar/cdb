@@ -14,6 +14,7 @@ import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_LOGS
 import dev.cdb.protocol.request.COMMAND_LONG_PRESS
 import dev.cdb.protocol.request.COMMAND_PASTE
+import dev.cdb.protocol.request.COMMAND_PROCESS
 import dev.cdb.protocol.request.COMMAND_QUIT
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
@@ -78,6 +79,7 @@ class AgentProcessTest {
                     COMMAND_WINDOW,
                     COMMAND_LOGS,
                     COMMAND_QUIT,
+                    COMMAND_PROCESS,
                 ),
             isUiStarted = false,
             features =
@@ -100,6 +102,18 @@ class AgentProcessTest {
             val response = AgentConnection(host.awaitPortFile()).use { connection -> connection.sendInfo(id = 1) }
 
             assertEquals(Response(1, Outcome.Success(expectedInfo)), response)
+        }
+    }
+
+    @Test
+    fun `lists process among the commands info announces`(
+        @TempDir workDirectory: Path,
+    ) {
+        startHost(workDirectory).use { host ->
+            val response = AgentConnection(host.awaitPortFile()).use { connection -> connection.sendInfo(id = 1) }
+
+            val info = (response.outcome as Outcome.Success).result as CommandResult.InfoResult
+            assertTrue(COMMAND_PROCESS in info.commands, "Commands: ${info.commands}")
         }
     }
 
