@@ -1,18 +1,22 @@
 import { WINDOWS_PATH, fetchJson } from "./api.js";
 import { byId } from "./dom.js";
 import { page } from "./state.js";
-import { fillText, say } from "./templates.js";
+import { fillText } from "./templates.js";
 
 const ONE_WINDOW = 1;
+
+const UNREACHED = { state: "unreached" };
 
 export async function loadWindows() {
   const loading = byId("windows-loading");
   loading.hidden = false;
   byId("window-picker").hidden = true;
   try {
-    renderListing(await fetchJson(WINDOWS_PATH));
+    const listing = await fetchJson(WINDOWS_PATH);
+    renderListing(listing);
+    return listing;
   } catch (unreachable) {
-    byId("window-picker").hidden = true;
+    return UNREACHED;
   } finally {
     loading.hidden = true;
   }
@@ -20,7 +24,6 @@ export async function loadWindows() {
 
 function renderListing(listing) {
   if (listing.state !== "listed") {
-    say("status-windows-unavailable", { message: listing.message });
     return;
   }
   const picker = byId("window-picker");

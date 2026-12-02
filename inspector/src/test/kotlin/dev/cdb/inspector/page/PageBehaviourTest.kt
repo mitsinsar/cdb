@@ -17,6 +17,7 @@ private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
 private const val WINDOWS_SCRIPT = "windows.js"
+private const val WINDOWS_UNAVAILABLE_SAID = """say("status-windows-unavailable"""
 private val WINDOW_CHOICE_CLEARS_SELECTION =
     Regex("""function chooseWindow\(index\) \{\s*page\.windowIndex = index;\s*page\.selectedPath = null;""")
 private const val WINDOW_CHOSEN = "chooseWindow(Number(event.target.value));"
@@ -95,6 +96,13 @@ class PageBehaviourTest {
 
         assertTrue(WINDOW_CHOICE_CLEARS_SELECTION.containsMatchIn(windows), "choosing a window keeps the selection")
         assertTrue(WINDOW_CHOSEN in page.script(ENTRY_SCRIPT), "the picker does not choose through chooseWindow")
+    }
+
+    @Test
+    fun `says windows cannot be listed only when the page starts`() {
+        val sayers = page.scripts.filterValues { script -> WINDOWS_UNAVAILABLE_SAID in script }.keys
+
+        assertEquals(setOf(ENTRY_SCRIPT), sayers)
     }
 
     private fun quotedNamesIn(list: String): Set<String> =

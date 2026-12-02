@@ -47,6 +47,12 @@ function reloadWithNewToken() {
   location.reload();
 }
 
+function sayIfWindowsUnavailable(listing) {
+  if (listing.state === "unavailable") {
+    say("status-windows-unavailable", { message: listing.message });
+  }
+}
+
 async function start() {
   listen();
   if (token === "") {
@@ -60,7 +66,7 @@ async function start() {
     byId("app-label").textContent = session.app;
     showState("state-loading", { app: session.app });
     await capture();
-    await loadWindows();
+    sayIfWindowsUnavailable(await loadWindows());
   } catch (failure) {
     showFailure(failure);
   }
