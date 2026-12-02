@@ -25,6 +25,7 @@ import dev.cdb.cli.gesture.TAP_KIND
 import dev.cdb.cli.input.KeyCommand
 import dev.cdb.cli.input.PasteCommand
 import dev.cdb.cli.input.TypeCommand
+import dev.cdb.cli.inspect.InspectCommand
 import dev.cdb.cli.kill.KillCommand
 import dev.cdb.cli.launch.LaunchCommand
 import dev.cdb.cli.logcat.LogcatCommand
@@ -80,14 +81,11 @@ private fun commandTree(
         windowCommand(directory, windowSetup(directory, terminals.isStderrTerminal)),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
         RecordCommand(systemRecordSetup(cliRunner(directory), terminals.isStderrTerminal)),
+        InspectCommand(inspectSetup(directory)),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, terminals.isStderrTerminal)),
         LogcatCommand(directory, logcatSetup(directory)),
         LaunchCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal)),
-        AttachCommand(
-            directory,
-            systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
-            AttachCommandSetup(launchEnvironment(terminals.isStderrTerminal).bundledAgent, terminals.isStderrTerminal),
-        ),
+        attachCommand(directory, terminals.isStderrTerminal),
         KillCommand(directory, killTools(directory)),
         QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, terminals.isStderrTerminal)),
         RestartCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal), killTools(directory)),
@@ -97,6 +95,16 @@ private fun commandTree(
             directory,
             ShellSetup({ stepCommand(directory) }, systemLineSource(), terminals.isStderrTerminal, ::monotonicMillis),
         ),
+    )
+
+private fun attachCommand(
+    directory: AppDirectory,
+    isStderrTerminal: Boolean,
+): CliktCommand =
+    AttachCommand(
+        directory,
+        systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
+        AttachCommandSetup(launchEnvironment(isStderrTerminal).bundledAgent, isStderrTerminal),
     )
 
 private fun clipboardCommand(

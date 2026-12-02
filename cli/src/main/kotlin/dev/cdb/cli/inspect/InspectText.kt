@@ -17,5 +17,10 @@ internal object InspectText {
 
     fun browserFailed(reason: String): String = "Could not open a browser ($reason). Open the address above yourself."
 
+    fun browserExited(
+        program: String,
+        exitValue: Int,
+    ): String = "$program exited with $exitValue"
+
     fun serverFailed(reason: String): String = "Could not start the inspector's web server on 127.0.0.1: $reason."
 }

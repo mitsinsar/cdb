@@ -2,6 +2,9 @@ package dev.cdb.cli
 
 import dev.cdb.cli.attach.systemAttachTools
 import dev.cdb.cli.devices.probeApp
+import dev.cdb.cli.inspect.BrowserOpener
+import dev.cdb.cli.inspect.InspectSetup
+import dev.cdb.cli.inspect.awaitCtrlC
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchCommandSetup
 import dev.cdb.cli.launch.LaunchEnvironment
@@ -21,6 +24,7 @@ import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.connection.sendOnce
 import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.client.discovery.isProcessAlive
+import dev.cdb.inspector.startInspector
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import java.time.ZoneId
@@ -91,4 +95,12 @@ internal fun launchEnvironment(isStderrTerminal: Boolean): LaunchEnvironment =
         newLaunchId = { UUID.randomUUID().toString() },
         isStderrTerminal = isStderrTerminal,
         osName = System.getProperty(OS_NAME_PROPERTY),
+    )
+
+internal fun inspectSetup(directory: AppDirectory): InspectSetup =
+    InspectSetup(
+        cliRunner(directory),
+        ::startInspector,
+        BrowserOpener(System.getProperty(OS_NAME_PROPERTY))::open,
+        ::awaitCtrlC,
     )

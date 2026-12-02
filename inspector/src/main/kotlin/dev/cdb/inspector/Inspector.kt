@@ -11,7 +11,7 @@ import java.security.SecureRandom
 
 sealed interface InspectorStart {
     class Started(
-        val inspector: RunningInspector,
+        val inspector: InspectorHandle,
     ) : InspectorStart
 
     data class Failed(
@@ -21,9 +21,9 @@ sealed interface InspectorStart {
 
 class RunningInspector internal constructor(
     private val server: InspectorServer,
-    val port: Int,
-) : AutoCloseable {
-    val url: String = server.addressAt(port)
+    override val port: Int,
+) : InspectorHandle {
+    override val url: String = server.addressAt(port)
 
     override fun close() {
         server.stop()
