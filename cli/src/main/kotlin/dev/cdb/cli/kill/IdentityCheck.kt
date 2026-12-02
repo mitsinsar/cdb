@@ -1,7 +1,7 @@
 package dev.cdb.cli.kill
 
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.stop.VerifiedApp
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response

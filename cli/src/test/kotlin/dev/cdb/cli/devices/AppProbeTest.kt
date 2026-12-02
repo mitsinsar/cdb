@@ -1,9 +1,9 @@
 package dev.cdb.cli.devices
 
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response

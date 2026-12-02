@@ -1,6 +1,5 @@
 package dev.cdb.cli
 
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
@@ -11,6 +10,8 @@ import dev.cdb.cli.selection.AppSelection
 import dev.cdb.cli.selection.appsUnreadable
 import dev.cdb.cli.selection.selectApp
 import dev.cdb.cli.selection.selectionFailure
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.connection.readTimeoutOf
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.wireName

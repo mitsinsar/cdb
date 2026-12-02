@@ -2,7 +2,7 @@ package dev.cdb.cli.devices
 
 import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

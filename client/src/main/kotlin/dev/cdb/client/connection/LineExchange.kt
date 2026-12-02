@@ -1,4 +1,4 @@
-package dev.cdb.cli.client
+package dev.cdb.client.connection
 
 internal interface LineExchange : AutoCloseable {
     fun exchange(

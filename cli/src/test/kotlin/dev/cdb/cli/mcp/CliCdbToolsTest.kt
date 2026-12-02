@@ -1,13 +1,13 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.DiscoveryText
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.CompactOptions
 import dev.cdb.cli.dump.printCompactTree
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.dump.sampleTree
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.mcp.tools.cdb.DumpRequest
 import dev.cdb.mcp.tools.cdb.LaunchRequest
 import dev.cdb.mcp.tools.cdb.TapRequest

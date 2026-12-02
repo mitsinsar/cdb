@@ -1,6 +1,6 @@
 package dev.cdb.cli.window
 
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.window.WindowState
 import org.junit.jupiter.api.Assertions.assertEquals

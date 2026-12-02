@@ -22,7 +22,6 @@ internal object CliText {
     const val FILTER_NEEDS_COMPACT_OR_JSON = "--filter applies to the compact tree or to JSON: use --compact or --json."
     const val WINDOW_OPTION_HELP =
         "Window to act on, by title or by index. A number is an index. All windows by default."
-    const val CONNECTION_CLOSED = "the agent closed the connection"
     const val TEST_TAGS_UNAVAILABLE = "Test tags are not available for this Compose version, so the dump shows none."
     const val PARTIAL_TREE =
         "Warning: the tree was too large or the app too busy to read it all in time, so this dump is partial. " +
@@ -58,13 +57,4 @@ internal object CliText {
     ): String =
         "Could not reach $appLabel: $reason. " +
             "Check that the app is still running; cdb devices lists the apps that answer."
-
-    fun invalidResponse(reason: String): String = "the agent sent a response that could not be read: $reason"
-
-    fun unexpectedResponseId(
-        expected: Long,
-        actual: Long,
-    ): String = "the agent answered request $actual instead of request $expected"
-
-    fun connectionFailed(reason: String): String = "could not talk to the agent: $reason"
 }

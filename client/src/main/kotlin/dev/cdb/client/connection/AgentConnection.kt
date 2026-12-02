@@ -1,4 +1,4 @@
-package dev.cdb.cli.client
+package dev.cdb.client.connection
 
 import java.io.BufferedReader
 import java.io.BufferedWriter

@@ -1,11 +1,11 @@
 package dev.cdb.cli.attach
 
-import dev.cdb.cli.client.ClientResult
-import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.launch.READINESS_POLL_MS
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.connection.REQUEST_TIMEOUT_MS
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.Response

@@ -1,6 +1,6 @@
 package dev.cdb.integration
 
-import dev.cdb.cli.client.ClientResult
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS

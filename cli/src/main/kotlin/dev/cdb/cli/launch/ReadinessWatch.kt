@@ -1,8 +1,8 @@
 package dev.cdb.cli.launch
 
-import dev.cdb.cli.client.ClientResult
-import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
 import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.connection.REQUEST_TIMEOUT_MS
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response

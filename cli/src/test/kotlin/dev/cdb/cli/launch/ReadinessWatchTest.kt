@@ -1,9 +1,9 @@
 package dev.cdb.cli.launch
 
 import dev.cdb.cli.allAliveAppDirectory
-import dev.cdb.cli.client.ClientResult
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir

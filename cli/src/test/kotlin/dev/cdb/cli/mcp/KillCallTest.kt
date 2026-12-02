@@ -3,12 +3,12 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.KillText
 import dev.cdb.cli.kill.CheckedApp
 import dev.cdb.cli.kill.KillReport
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.stop.StopMode
 import dev.cdb.cli.stop.StopPlan
 import dev.cdb.cli.stop.StopResult
 import dev.cdb.cli.stop.StoppedApp
 import dev.cdb.cli.stop.VerifiedApp
+import dev.cdb.client.samplePortFile
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

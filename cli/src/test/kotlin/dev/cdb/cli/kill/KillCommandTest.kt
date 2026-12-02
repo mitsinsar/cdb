@@ -9,12 +9,12 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.KillRefusalText
 import dev.cdb.cli.KillText
 import dev.cdb.cli.allAliveAppDirectory
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.portFilePath
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

@@ -3,14 +3,14 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.allAliveAppDirectory
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.marks.MemoryMarkStore
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.window.MAIN_WINDOW
 import dev.cdb.cli.window.SAVE_DIALOG
 import dev.cdb.cli.window.WINDOW_INFO
 import dev.cdb.cli.window.WindowsPrinter
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.mcp.tools.cdb.WindowAction
 import dev.cdb.mcp.tools.cdb.WindowPosition

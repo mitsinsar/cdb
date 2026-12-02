@@ -7,8 +7,8 @@ import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
 import dev.cdb.cli.portFilePath
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals

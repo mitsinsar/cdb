@@ -1,9 +1,11 @@
-package dev.cdb.cli.client
+package dev.cdb.client.connection
 
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 
-internal fun sendOnce(
+@InternalCdbApi
+fun sendOnce(
     app: PortFile,
     command: Command,
     readTimeoutMs: Long = REQUEST_TIMEOUT_MS,

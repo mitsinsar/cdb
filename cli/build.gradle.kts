@@ -11,11 +11,19 @@ val agentJar =
 
 dependencies {
     implementation(project(":protocol"))
+    implementation(project(":client"))
     implementation(project(":mcp"))
     implementation(libs.clikt)
+    testImplementation(testFixtures(project(":client")))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
     agentJar(project(path = ":agent", configuration = "shadowRuntimeElements"))
+}
+
+kotlin {
+    compilerOptions {
+        optIn.add("dev.cdb.client.InternalCdbApi")
+    }
 }
 
 distributions {

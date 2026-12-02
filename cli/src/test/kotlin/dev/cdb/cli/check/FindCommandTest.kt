@@ -3,13 +3,13 @@ package dev.cdb.cli.check
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.FindText
 import dev.cdb.cli.SELECTOR_FEATURES
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.gesture.GESTURE_INFO
 import dev.cdb.cli.gesture.GestureCommandHarness
 import dev.cdb.cli.gesture.GestureRun
 import dev.cdb.cli.gesture.answered
 import dev.cdb.cli.gesture.failed
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.COMMAND_FIND
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS

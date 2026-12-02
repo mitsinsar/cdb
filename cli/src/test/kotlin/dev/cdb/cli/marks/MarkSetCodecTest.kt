@@ -1,6 +1,6 @@
 package dev.cdb.cli.marks
 
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.NodeState

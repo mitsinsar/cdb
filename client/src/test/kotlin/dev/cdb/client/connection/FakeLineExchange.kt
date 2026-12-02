@@ -1,4 +1,4 @@
-package dev.cdb.cli.client
+package dev.cdb.client.connection
 
 internal fun fakeExchange(reply: (String) -> String?): LineExchange = timedFakeExchange { line, _ -> reply(line) }
 

@@ -1,6 +1,5 @@
-package dev.cdb.cli
+package dev.cdb.client.connection
 
-import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
 import dev.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS

@@ -1,10 +1,10 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.labelOf
 import dev.cdb.cli.quit.QuitText
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.mcp.tools.cdb.QuitRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.request.COMMAND_QUIT

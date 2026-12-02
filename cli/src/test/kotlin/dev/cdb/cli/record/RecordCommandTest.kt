@@ -10,11 +10,11 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.allAliveAppDirectory
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult

@@ -1,13 +1,13 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.ScreenshotText
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.marks.MarkText
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.screenshot.markedScreenshotOf
 import dev.cdb.cli.screenshot.sampleElement
 import dev.cdb.cli.screenshot.sampleWindow
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.mcp.tools.cdb.ScreenshotRequest
 import dev.cdb.mcp.tools.cdb.TapRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer

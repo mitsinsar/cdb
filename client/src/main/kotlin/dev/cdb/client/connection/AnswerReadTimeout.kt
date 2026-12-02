@@ -1,6 +1,6 @@
-package dev.cdb.cli
+package dev.cdb.client.connection
 
-import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
@@ -24,7 +24,8 @@ private const val CLEARING_STEPS = 2
 private const val TARGET_CLICK_STEPS = 1
 private const val NO_STEPS = 0
 
-internal fun readTimeoutOf(command: Command): Long =
+@InternalCdbApi
+fun readTimeoutOf(command: Command): Long =
     when (command) {
         is Command.Wait -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
         is Command.Type -> inputReadTimeout(typingStepCount(command))

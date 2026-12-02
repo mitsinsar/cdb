@@ -2,7 +2,7 @@ package dev.cdb.cli.launch
 
 import dev.cdb.cli.environment.EnvironmentSettings
 import dev.cdb.cli.launchrecord.LaunchRecordStore
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue

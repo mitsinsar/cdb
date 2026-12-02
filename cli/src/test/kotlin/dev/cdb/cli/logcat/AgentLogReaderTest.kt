@@ -3,7 +3,7 @@ package dev.cdb.cli.logcat
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunOutcome
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LOGS_MAX_LIMIT
 import dev.cdb.protocol.response.CommandResult

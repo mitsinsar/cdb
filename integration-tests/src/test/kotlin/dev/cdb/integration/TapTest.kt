@@ -1,6 +1,6 @@
 package dev.cdb.integration
 
-import dev.cdb.cli.client.ClientResult
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.TapTarget

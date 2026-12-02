@@ -2,7 +2,6 @@ package dev.cdb.cli.kill
 
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
@@ -12,6 +11,7 @@ import dev.cdb.cli.stop.StopPlan
 import dev.cdb.cli.stop.StopResult
 import dev.cdb.cli.stop.StoppedApp
 import dev.cdb.cli.stop.VerifiedApp
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.discovery.PortFile
 
 internal const val DEFAULT_KILL_TIMEOUT_MS = 5_000L

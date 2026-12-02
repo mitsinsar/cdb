@@ -4,10 +4,10 @@ import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.portFilePath
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import dev.cdb.protocol.response.AgentError

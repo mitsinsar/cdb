@@ -1,7 +1,7 @@
 package dev.cdb.cli.launch
 
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.launchrecord.LaunchRecordStore
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Path
 

@@ -1,6 +1,6 @@
-package dev.cdb.cli.client
+package dev.cdb.client.connection
 
-import dev.cdb.cli.CliText
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
@@ -12,9 +12,13 @@ import dev.cdb.protocol.response.ResponseCodec
 import java.io.IOException
 import java.net.ConnectException
 
+@InternalCdbApi
 const val CONNECT_TIMEOUT_MS = 2_000L
+
+@InternalCdbApi
 const val REQUEST_TIMEOUT_MS = 10_000L
 
+@InternalCdbApi
 class AgentClient internal constructor(
     private val portFile: PortFile,
     connect: () -> LineExchange,
@@ -31,9 +35,9 @@ class AgentClient internal constructor(
         try {
             exchange(nextRequest(command), readTimeoutMs)
         } catch (error: ConnectException) {
-            ClientResult.Refused(CliText.connectionFailed(describe(error)))
+            ClientResult.Refused(ConnectionText.connectionFailed(describe(error)))
         } catch (error: IOException) {
-            ClientResult.Unreachable(CliText.connectionFailed(describe(error)))
+            ClientResult.Unreachable(ConnectionText.connectionFailed(describe(error)))
         }
 
     override fun close() {
@@ -52,7 +56,7 @@ class AgentClient internal constructor(
         readTimeoutMs: Long,
     ): ClientResult {
         val line = connection.value.exchange(RequestCodec.encode(request), readTimeoutMs)
-        if (line == null) return ClientResult.Unreachable(CliText.CONNECTION_CLOSED)
+        if (line == null) return ClientResult.Unreachable(ConnectionText.CONNECTION_CLOSED)
         return interpret(line, request.id)
     }
 
@@ -61,7 +65,7 @@ class AgentClient internal constructor(
         expectedId: Long,
     ): ClientResult =
         when (val decoded = ResponseCodec.decode(line)) {
-            is DecodeResult.Rejected -> ClientResult.Unreachable(CliText.invalidResponse(decoded.reason))
+            is DecodeResult.Rejected -> ClientResult.Unreachable(ConnectionText.invalidResponse(decoded.reason))
             is DecodeResult.Decoded -> answerOf(decoded.value, expectedId)
         }
 
@@ -70,7 +74,7 @@ class AgentClient internal constructor(
         expectedId: Long,
     ): ClientResult {
         if (response.id != expectedId) {
-            return ClientResult.Unreachable(CliText.unexpectedResponseId(expectedId, response.id))
+            return ClientResult.Unreachable(ConnectionText.unexpectedResponseId(expectedId, response.id))
         }
         return ClientResult.Answered(response.outcome)
     }

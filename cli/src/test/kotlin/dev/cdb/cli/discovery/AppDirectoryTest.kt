@@ -3,8 +3,8 @@ package dev.cdb.cli.discovery
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.ignoreWarning
 import dev.cdb.cli.portFilePath
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

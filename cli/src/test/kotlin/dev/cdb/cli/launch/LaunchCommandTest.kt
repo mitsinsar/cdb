@@ -6,15 +6,15 @@ import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import dev.cdb.cli.environment.EnvironmentText
 import dev.cdb.cli.environment.MAC_OS
 import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.parseWithExitCodes
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue

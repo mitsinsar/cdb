@@ -1,9 +1,9 @@
 package dev.cdb.cli.launch
 
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.onShutdown
 import dev.cdb.cli.stop.AppStopper
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Files
 import java.nio.file.Path

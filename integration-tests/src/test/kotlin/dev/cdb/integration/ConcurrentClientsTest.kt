@@ -1,7 +1,7 @@
 package dev.cdb.integration
 
-import dev.cdb.cli.client.AgentClient
-import dev.cdb.cli.client.ClientResult
+import dev.cdb.client.connection.AgentClient
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response

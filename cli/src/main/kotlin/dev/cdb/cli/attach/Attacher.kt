@@ -1,7 +1,6 @@
 package dev.cdb.cli.attach
 
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.client.REQUEST_TIMEOUT_MS
 import dev.cdb.cli.devices.ProbeResult
 import dev.cdb.cli.devices.probeResultOf
 import dev.cdb.cli.discovery.AppDirectory
@@ -9,6 +8,7 @@ import dev.cdb.cli.discovery.RunningApps
 import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.launch.deadlineAfter
 import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.client.connection.REQUEST_TIMEOUT_MS
 import dev.cdb.protocol.discovery.PortFile
 
 internal class Attacher(

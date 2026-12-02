@@ -1,6 +1,6 @@
 package dev.cdb.cli.kill
 
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test

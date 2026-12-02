@@ -1,12 +1,12 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.SELECTOR_FEATURES
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.marks.sampleMarkSet
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.mcp.tools.cdb.KeyRequest
 import dev.cdb.mcp.tools.cdb.RequestedKey
 import dev.cdb.mcp.tools.cdb.ToolAnswer

@@ -28,11 +28,19 @@ dependencies {
     testImplementation(gradleTestKit())
     testImplementation(project(":cli"))
     testImplementation(project(":protocol"))
+    testImplementation(project(":client"))
+    testImplementation(testFixtures(project(":client")))
     testImplementation(libs.clikt)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
     agentJar(project(path = ":agent", configuration = "shadowRuntimeElements"))
     pluginJar(project(":gradle-plugin"))
+}
+
+kotlin {
+    compilerOptions {
+        optIn.add("dev.cdb.client.InternalCdbApi")
+    }
 }
 
 fun composeVersionOf(sampleName: String): String {

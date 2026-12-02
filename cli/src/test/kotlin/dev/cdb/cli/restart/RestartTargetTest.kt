@@ -6,7 +6,7 @@ import dev.cdb.cli.launchrecord.LaunchRecordText
 import dev.cdb.cli.launchrecord.LaunchSearch
 import dev.cdb.cli.launchrecord.launchRecordPath
 import dev.cdb.cli.launchrecord.sampleRecord
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.nio.file.Path

@@ -8,8 +8,6 @@ import dev.cdb.cli.attach.AttachCommandSetup
 import dev.cdb.cli.attach.systemAttachTools
 import dev.cdb.cli.check.AssertCommand
 import dev.cdb.cli.check.FindCommand
-import dev.cdb.cli.client.ClientResult
-import dev.cdb.cli.client.sendOnce
 import dev.cdb.cli.clipboard.ClipboardCommand
 import dev.cdb.cli.clipboard.ClipboardGetCommand
 import dev.cdb.cli.clipboard.ClipboardSetCommand
@@ -62,6 +60,8 @@ import dev.cdb.cli.wait.WaitEnvironment
 import dev.cdb.cli.window.WindowCommandSetup
 import dev.cdb.cli.window.WindowsCommand
 import dev.cdb.cli.window.windowCommand
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.connection.sendOnce
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import java.time.ZoneId

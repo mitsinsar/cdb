@@ -10,8 +10,8 @@ import dev.cdb.cli.attach.FakeClock
 import dev.cdb.cli.attach.FakeJvmAttach
 import dev.cdb.cli.attach.LoadOutcome
 import dev.cdb.cli.attach.attachToolsOf
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.mcp.tools.cdb.AttachRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import org.junit.jupiter.api.Assertions.assertEquals

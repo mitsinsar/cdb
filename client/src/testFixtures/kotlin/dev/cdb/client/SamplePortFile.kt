@@ -1,9 +1,9 @@
-package dev.cdb.cli
+package dev.cdb.client
 
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 
-internal fun samplePortFile(
+fun samplePortFile(
     pid: Long,
     name: String,
 ): PortFile =

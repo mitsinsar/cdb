@@ -1,6 +1,6 @@
-package dev.cdb.cli.client
+package dev.cdb.client.connection
 
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.RequestCodec

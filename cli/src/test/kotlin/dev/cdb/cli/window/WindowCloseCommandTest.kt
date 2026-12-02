@@ -4,7 +4,7 @@ import com.github.ajalt.clikt.core.subcommands
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
-import dev.cdb.cli.client.ClientResult
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowChange
 import dev.cdb.protocol.request.WindowSelector

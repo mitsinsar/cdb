@@ -1,6 +1,6 @@
 package dev.cdb.cli.attach
 
-import dev.cdb.cli.client.ClientResult
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.discovery.PortFile
 
 internal data class AttachEnvironment(

@@ -6,7 +6,6 @@ import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.attach.FakeClock
 import dev.cdb.cli.attach.FakeJvmAttach
 import dev.cdb.cli.attach.attachToolsOf
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.devices.ProbeResult
 import dev.cdb.cli.environment.MAC_OS
 import dev.cdb.cli.ignoreWarning
@@ -16,6 +15,7 @@ import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.stop.AppStopper
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import java.nio.file.Path
 import java.time.ZoneId

@@ -3,7 +3,7 @@ package dev.cdb.cli.marks
 import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.samplePortFile
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import org.junit.jupiter.api.Assertions.assertEquals

@@ -14,6 +14,7 @@ dependencyResolutionManagement {
 rootProject.name = "cdb"
 
 include("protocol")
+include("client")
 include("agent")
 include("cli")
 include("mcp")

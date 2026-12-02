@@ -2,9 +2,9 @@ package dev.cdb.cli.attach
 
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
-import dev.cdb.cli.client.ClientResult
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals

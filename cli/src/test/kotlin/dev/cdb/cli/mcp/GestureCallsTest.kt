@@ -1,16 +1,16 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.SELECTOR_FEATURES
-import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.gesture.GESTURE_INFO
 import dev.cdb.cli.gesture.SAVE_ELEMENT
 import dev.cdb.cli.gesture.TWELVE_MARKS
 import dev.cdb.cli.gesture.answered
 import dev.cdb.cli.gesture.failed
 import dev.cdb.cli.marks.MemoryMarkStore
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.text.summarize
 import dev.cdb.cli.writePortFile
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
 import dev.cdb.mcp.tools.ToolOutcome
 import dev.cdb.mcp.tools.cdb.DragRequest
 import dev.cdb.mcp.tools.cdb.LongPressRequest

@@ -4,8 +4,8 @@ import dev.cdb.cli.marks.MarkSet
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.StoredMarks
 import dev.cdb.cli.marks.sampleMarkSet
-import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.screenshot.annotate.MARK_COLOURS
+import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertEquals
