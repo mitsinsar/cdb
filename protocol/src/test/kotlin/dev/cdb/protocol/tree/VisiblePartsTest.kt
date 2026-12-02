@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class VisiblePartsTest {
+    private val someBounds = Bounds(0.0, 0.0, 10.0, 10.0)
+
     @Test
     fun `gives the root its own bounds`() {
         val root = nodeAt("panel", Bounds(0.0, 0.0, 300.0, 200.0))
@@ -82,8 +84,6 @@ class VisiblePartsTest {
 
         assertEquals(listOf(listOf(0, 0), listOf(1), listOf(0), emptyList()), paths)
     }
-
-    private val someBounds = Bounds(0.0, 0.0, 10.0, 10.0)
 
     private fun nodeAt(
         role: String,
