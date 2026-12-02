@@ -1,22 +1,27 @@
 package dev.cdb.agent.tree
 
 import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 
 internal fun findMatches(
     windows: List<WindowTree>,
     target: TapTarget,
-): List<UiNode> = matchesAmong(allNodes(windows), target)
+): List<UiNode> = matchesAmong(showingNodes(windows), target)
 
 internal fun findMatchesUnder(
     root: UiNode,
     target: TapTarget,
-): List<UiNode> = matchesAmong(flatten(root), target)
+): List<UiNode> = matchesAmong(flatten(root).filter(::isShowing), target)
+
+internal fun showingNodes(windows: List<WindowTree>): List<UiNode> = allNodes(windows).filter(::isShowing)
 
 internal fun allNodes(windows: List<WindowTree>): List<UiNode> = windows.flatMap { window -> flatten(window.root) }
 
 internal fun flatten(node: UiNode): List<UiNode> = listOf(node) + node.children.flatMap(::flatten)
+
+private fun isShowing(node: UiNode): Boolean = NodeState.SHOWING in node.states
 
 private fun matchesAmong(
     nodes: List<UiNode>,

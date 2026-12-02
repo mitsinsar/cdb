@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class HoldsEvaluationTest {
-    private val checked = namedNode("Remember").copy(states = setOf(NodeState.ENABLED, NodeState.CHECKED))
     private val unchecked = namedNode("Remember")
+    private val checked = unchecked.copy(states = unchecked.states + NodeState.CHECKED)
     private val isChecked = ElementCheck.HasState(NodeState.CHECKED, isExpected = true)
 
     @Test

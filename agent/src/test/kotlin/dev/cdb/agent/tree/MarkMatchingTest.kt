@@ -67,7 +67,7 @@ class MarkMatchingTest {
 
     @Test
     fun `matches whatever the value and states`() {
-        val typedInto = save.copy(value = "Ada", states = setOf(NodeState.FOCUSED))
+        val typedInto = save.copy(value = "Ada", states = setOf(NodeState.FOCUSED, NodeState.SHOWING))
 
         val matches = findMatches(windowWith(typedInto), markOf(save))
 

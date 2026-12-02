@@ -54,6 +54,15 @@ class ClosestMatchesTest {
     }
 
     @Test
+    fun `leaves out nodes that are not showing`() {
+        val windows = listOf(windowOf(notShowing(namedNode("Increment")), namedNode("Incremental")))
+
+        val closest = closestIn(windows, textTarget("Increment"))
+
+        assertEquals(listOf("Incremental"), closest)
+    }
+
+    @Test
     fun `ranks test tags against a tag selector`() {
         val windows = listOf(windowOf(namedNode("Increment").copy(testTag = "increment"), namedNode("logo")))
 

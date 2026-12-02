@@ -50,6 +50,24 @@ class NodeMatcherTest {
     }
 
     @Test
+    fun `does not match an element that is not showing`() {
+        val hidden = listOf(windowOf(notShowing(namedNode("Row 36"))))
+
+        val matches = findMatches(hidden, TapTarget.ByText("Row 36", TextMatch.EXACT, index = null))
+
+        assertEquals(emptyList<String>(), matches.map { node -> node.name })
+    }
+
+    @Test
+    fun `does not match an element under a node that is not showing`() {
+        val pane = namedNode(name = null, children = listOf(notShowing(namedNode("Row 36"))), role = "scroll pane")
+
+        val matches = findMatchesUnder(pane, TapTarget.ByText("Row 36", TextMatch.EXACT, index = null))
+
+        assertEquals(emptyList<String>(), matches.map { node -> node.name })
+    }
+
+    @Test
     fun `finds nothing for window coordinates`() {
         val matches = findMatches(windows, TapTarget.At(x = 1.0, y = 1.0))
 

@@ -89,7 +89,7 @@ class CheckEvaluationTest {
 
     @Test
     fun `uses the index for a state check`() {
-        val disabled = namedNode("Row 2").copy(states = emptySet())
+        val disabled = namedNode("Row 2").copy(states = setOf(NodeState.SHOWING))
         val target = TapTarget.ByText("Row", TextMatch.CONTAINS, index = 1)
 
         val verdict = evaluate(ElementCheck.HasState(NodeState.ENABLED, isExpected = false), target, first, disabled)

@@ -63,9 +63,9 @@ internal fun candidateTextsOf(
     target: TapTarget,
 ): List<String> =
     when (target) {
-        is TapTarget.ByText -> allNodes(windows).mapNotNull { node -> node.name }
-        is TapTarget.ByTag -> allNodes(windows).mapNotNull { node -> node.testTag }
-        is TapTarget.ByRole -> allNodes(windows).map { node -> node.role }
+        is TapTarget.ByText -> showingNodes(windows).mapNotNull { node -> node.name }
+        is TapTarget.ByTag -> showingNodes(windows).mapNotNull { node -> node.testTag }
+        is TapTarget.ByRole -> showingNodes(windows).map { node -> node.role }
         is TapTarget.At -> emptyList()
         is TapTarget.ByMark -> namesAtMark(windows, target.element)
     }

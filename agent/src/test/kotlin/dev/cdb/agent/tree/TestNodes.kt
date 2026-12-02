@@ -24,3 +24,5 @@ internal fun namedNode(
 
 internal fun windowOf(vararg nodes: UiNode): WindowTree =
     WindowTree(index = 0, title = "window", root = namedNode(name = null, children = nodes.toList()))
+
+internal fun notShowing(node: UiNode): UiNode = node.copy(states = node.states - NodeState.SHOWING)
