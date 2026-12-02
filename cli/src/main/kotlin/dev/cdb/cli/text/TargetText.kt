@@ -1,5 +1,6 @@
 package dev.cdb.cli.text
 
+import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.tree.Point
@@ -11,6 +12,12 @@ internal fun targetText(target: TapTarget): String =
         is TapTarget.ByRole -> roleSelector(target.role)
         is TapTarget.At -> pointText(Point(target.x, target.y))
         is TapTarget.ByMark -> markText(target)
+    }
+
+internal fun draftText(target: TargetDraft): String =
+    when (target) {
+        is TargetDraft.Given -> targetText(target.target)
+        is TargetDraft.Numbered -> numberedElementText(target.number)
     }
 
 internal fun markText(target: TapTarget.ByMark): String =

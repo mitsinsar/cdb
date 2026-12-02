@@ -2,9 +2,8 @@ package dev.cdb.cli.gesture
 
 import dev.cdb.cli.DragText
 import dev.cdb.cli.marks.TargetDraft
-import dev.cdb.cli.text.numberedElementText
+import dev.cdb.cli.text.draftText
 import dev.cdb.cli.text.summarize
-import dev.cdb.cli.text.targetText
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.UiNode
 
@@ -18,8 +17,5 @@ private fun endText(
     target: TargetDraft,
 ): String {
     if (node != null) return summarize(node)
-    return when (target) {
-        is TargetDraft.Numbered -> numberedElementText(target.number)
-        is TargetDraft.Given -> targetText(target.target)
-    }
+    return draftText(target)
 }
