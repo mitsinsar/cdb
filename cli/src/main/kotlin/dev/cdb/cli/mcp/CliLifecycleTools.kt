@@ -9,6 +9,7 @@ import dev.cdb.cli.quit.AppQuitter
 import dev.cdb.cli.quit.QuitTools
 import dev.cdb.cli.restart.RestartTools
 import dev.cdb.cli.restart.restartContextOf
+import dev.cdb.mcp.tools.cdb.InfoRequest
 import dev.cdb.mcp.tools.cdb.LifecycleTools
 import dev.cdb.mcp.tools.cdb.LogsRequest
 import dev.cdb.mcp.tools.cdb.QuitRequest
@@ -22,16 +23,23 @@ internal data class LifecycleSetup(
     val zone: ZoneId,
 )
 
+internal data class LifecycleCalls(
+    val infoCall: InfoCall,
+    val logsCall: LogsCall,
+    val quitCall: QuitCall,
+    val restartCall: RestartCall,
+)
+
 internal class CliLifecycleTools(
-    private val logsCall: LogsCall,
-    private val quitCall: QuitCall,
-    private val restartCall: RestartCall,
+    private val calls: LifecycleCalls,
 ) : LifecycleTools {
-    override fun logs(request: LogsRequest): ToolAnswer = logsCall.logs(request)
+    override fun info(request: InfoRequest): ToolAnswer = calls.infoCall.info(request)
 
-    override fun quit(request: QuitRequest): ToolAnswer = quitCall.quit(request)
+    override fun logs(request: LogsRequest): ToolAnswer = calls.logsCall.logs(request)
 
-    override fun restart(request: RestartRequest): ToolAnswer = restartCall.restart(request)
+    override fun quit(request: QuitRequest): ToolAnswer = calls.quitCall.quit(request)
+
+    override fun restart(request: RestartRequest): ToolAnswer = calls.restartCall.restart(request)
 }
 
 internal fun cliLifecycleToolsOf(
@@ -61,7 +69,8 @@ internal fun cliLifecycleToolsOf(
             )
         }
     val logsCall = LogsCall(directory, logcatSetupOf(setup, records))
-    return CliLifecycleTools(logsCall, QuitCall(AppQuitter(quitTools)), restartCall)
+    val calls = LifecycleCalls(InfoCall(setup.runner), logsCall, QuitCall(AppQuitter(quitTools)), restartCall)
+    return CliLifecycleTools(calls)
 }
 
 private fun logcatSetupOf(

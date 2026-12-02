@@ -3,6 +3,7 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.CliText
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.environment.EnvironmentText
+import dev.cdb.cli.info.InfoText
 import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launch.LaunchText
@@ -21,6 +22,8 @@ private const val LIMIT_HELP =
     "Most lines to return, the last ones: 1 to $LOGS_MAX_LIMIT. Default: $MCP_LOGS_DEFAULT_LIMIT."
 private const val RESTART_ENV_HELP =
     "The value of a variable the app was launched with: one per key and value."
+private const val INFO_THREADS_SENTENCE =
+    "With threads, also every thread's state, lock and top stack frames, which shows what a frozen UI is stuck on."
 private const val AFTER_HELP = "Only lines after this sequence number, as given by lastSeq of an earlier answer."
 
 internal val environmentParameters =
@@ -28,6 +31,15 @@ internal val environmentParameters =
         ParameterName.LOCALE to EnvironmentText.LOCALE_HELP,
         ParameterName.TIME_ZONE to EnvironmentText.TIME_ZONE_HELP,
         ParameterName.SCALE to EnvironmentText.SCALE_HELP,
+    )
+
+internal val infoTexts =
+    ToolTexts(
+        "${InfoText.HELP} $INFO_THREADS_SENTENCE",
+        mapOf(
+            ParameterName.APP to CliText.APP_OPTION_HELP,
+            ParameterName.THREADS to InfoText.THREADS_HELP,
+        ),
     )
 
 internal val logsTexts =

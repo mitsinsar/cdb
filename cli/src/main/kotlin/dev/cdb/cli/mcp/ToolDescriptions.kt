@@ -46,6 +46,7 @@ internal val selectorParameters =
 private val descriptions: Map<String, ToolTexts> =
     mapOf(
         ToolName.DEVICES to ToolTexts(CliText.DEVICES_HELP, emptyMap()),
+        ToolName.INFO to infoTexts,
         ToolName.LAUNCH to ToolTexts(LaunchText.HELP, launchParameters()),
         ToolName.ATTACH to ToolTexts(AttachText.HELP, attachParameters()),
         ToolName.KILL to ToolTexts(KillText.HELP, killParameters()),

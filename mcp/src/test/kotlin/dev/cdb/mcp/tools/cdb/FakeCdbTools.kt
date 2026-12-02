@@ -109,6 +109,7 @@ val describedParameters =
         "locale",
         "timeZone",
         "scale",
+        "threads",
     )
 
 val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("kind" to JsonString("done"))))
@@ -138,6 +139,8 @@ class FakeCdbTools(
     override fun kill(request: KillRequest): ToolAnswer = remember(request)
 
     override fun logs(request: LogsRequest): ToolAnswer = remember(request)
+
+    override fun info(request: InfoRequest): ToolAnswer = remember(request)
 
     override fun quit(request: QuitRequest): ToolAnswer = remember(request)
 

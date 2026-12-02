@@ -3,6 +3,7 @@ package dev.cdb.mcp.tools.cdb
 val CDB_TOOL_NAMES: List<String> =
     listOf(
         "devices",
+        "info",
         "launch",
         "attach",
         "kill",

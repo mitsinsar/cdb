@@ -11,6 +11,7 @@ fun cdbToolRegistry(tools: CdbTools): ToolRegistry =
     ToolRegistry(
         listOf(
             devicesTool(tools).toDefinition(tools),
+            infoTool(tools).toDefinition(tools),
             launchTool(tools).toDefinition(tools),
             attachTool(tools).toDefinition(tools),
             killTool(tools).toDefinition(tools),

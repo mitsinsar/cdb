@@ -1,0 +1,12 @@
+{
+  "name": "info",
+  "description": "Describes info.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "info app." },
+      "threads": { "type": "boolean", "description": "info threads." }
+    },
+    "additionalProperties": false
+  }
+}

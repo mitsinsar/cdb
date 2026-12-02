@@ -11,6 +11,10 @@ import dev.cdb.cli.dump.CompactOptions
 import dev.cdb.cli.dump.printCompactTree
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.dump.sampleTree
+import dev.cdb.cli.info.InfoJson
+import dev.cdb.cli.info.InfoPrinter
+import dev.cdb.cli.info.SAMPLE_REPORT
+import dev.cdb.cli.info.processViewOf
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.discovery.DiscoveryText
 import dev.cdb.client.samplePortFile
@@ -18,10 +22,14 @@ import dev.cdb.client.writePortFile
 import dev.cdb.mcp.tools.cdb.AccessibilityRequest
 import dev.cdb.mcp.tools.cdb.CDB_TOOL_NAMES
 import dev.cdb.mcp.tools.cdb.DumpRequest
+import dev.cdb.mcp.tools.cdb.InfoRequest
 import dev.cdb.mcp.tools.cdb.LaunchRequest
 import dev.cdb.mcp.tools.cdb.TapRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.mcp.tools.cdb.cdbToolRegistry
+import dev.cdb.protocol.request.COMMAND_PROCESS
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.response.Response
@@ -118,6 +126,29 @@ class CliCdbToolsTest {
 
         assertEquals(ToolAnswer.Failed(DiscoveryText.noAppRunning(home)), answer)
     }
+
+    @Test
+    fun `answers info as text and structured content`() {
+        writePortFile(home, notes)
+
+        val answer = cliToolsAnswering(home, send = ::answerProcess).info(InfoRequest())
+
+        val view = processViewOf(notes, SAMPLE_REPORT)
+        assertEquals(ToolAnswer.Succeeded(InfoPrinter.text(view), InfoJson.json(view)), answer)
+    }
+
+    @Test
+    fun `answers failed when no app is running for info`() {
+        val answer = cliToolsAnswering(home, send = ::answerProcess).info(InfoRequest())
+
+        assertEquals(ToolAnswer.Failed(DiscoveryText.noAppRunning(home)), answer)
+    }
+
+    private fun answerProcess(command: Command): ClientResult =
+        when (command) {
+            Command.Info -> answered(CommandResult.InfoResult("0.1.0", 1, SLICE_ONE_COMMANDS + COMMAND_PROCESS))
+            else -> answered(SAMPLE_REPORT)
+        }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 }
