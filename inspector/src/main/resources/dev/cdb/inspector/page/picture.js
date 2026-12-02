@@ -1,5 +1,4 @@
 import { byId } from "./dom.js";
-import { hideHover } from "./outline.js";
 import { selectAndReveal } from "./selection.js";
 import { page } from "./state.js";
 import { fillText, say } from "./templates.js";
@@ -11,7 +10,6 @@ export function renderPicture(view) {
   const picture = byId("picture");
   picture.src = PICTURE_PREFIX + view.image.pngBase64;
   picture.alt = fillText("picture-alt", { window: view.window.title });
-  hideHover();
 }
 
 function contains(area, left, top) {

@@ -16,6 +16,12 @@ private const val LIVE_HALT_CHECK = "!page.isHalted"
 private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
+private const val PICTURE_SCRIPT = "picture.js"
+private val KEPT_ACROSS_CAPTURE =
+    mapOf(
+        "tree.js" to listOf("focusedPathIn(tree)", "refocus(tree, focusedPath);", "restoreHover(rows, hoveredPath);"),
+        "findings.js" to listOf("focusedPathIn(list)", "refocus(list, focusedPath);"),
+    )
 private const val WINDOWS_SCRIPT = "windows.js"
 private const val FOLLOW_WINDOW_SCRIPT = "follow-window.js"
 private val FALLBACK_STEPS =
@@ -118,6 +124,17 @@ class PageBehaviourTest {
         assertEquals(emptyList<String>(), FALLBACK_STEPS.filterNot { step -> step in followWindow })
         assertEquals(setOf(FOLLOW_WINDOW_SCRIPT), capturers)
         assertTrue(PICKER_FOR_NO_WINDOW in page.script(WINDOWS_SCRIPT), "the picker hides when no window shows")
+    }
+
+    @Test
+    fun `keeps the hovered and focused rows across a capture`() {
+        val missing =
+            KEPT_ACROSS_CAPTURE.flatMap { (name, steps) ->
+                steps.filterNot { step -> step in page.script(name) }.map { step -> "$name: $step" }
+            }
+
+        assertEquals(emptyList<String>(), missing)
+        assertFalse("hideHover" in page.script(PICTURE_SCRIPT), "a new picture hides the hovered row's outline")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =
