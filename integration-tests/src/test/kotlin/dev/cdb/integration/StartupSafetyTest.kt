@@ -84,6 +84,21 @@ class StartupSafetyTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers process info before the ui starts`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (report, infoAfter) =
+            startDelayed(sample, cdbHome).use { app ->
+                readProcessReport(app, Command.ProcessInfo(withThreads = false)) to readInfo(app)
+            }
+
+        assertFalse(infoAfter.isUiStarted, "The process report did not arrive during the delay")
+        assertTrue(report.threads.live >= 1, "Threads: ${report.threads}")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `loads no awt class before the app does`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
@@ -92,6 +107,7 @@ class StartupSafetyTest {
             startDelayed(sample, cdbHome).use { app ->
                 val infoDuringDelay = readInfo(app)
                 val windowAnswersDuringDelay = sendWindowCommands(app)
+                readProcessReport(app, Command.ProcessInfo(withThreads = true))
                 app.awaitReady()
                 StartupRun(infoDuringDelay, windowAnswersDuringDelay, readClassLoads(app.stdoutFile))
             }
@@ -151,11 +167,17 @@ class StartupSafetyTest {
         return listOf(Command.Dump(window = null), tap, Command.Screenshot(window = null), wait).map(app.client::send)
     }
 
-    private fun readInfo(app: SampleAppProcess): CommandResult.InfoResult {
-        val result = app.client.send(Command.Info)
+    private fun readInfo(app: SampleAppProcess): CommandResult.InfoResult = successOf(app.client.send(Command.Info))
+
+    private fun readProcessReport(
+        app: SampleAppProcess,
+        command: Command.ProcessInfo,
+    ): CommandResult.ProcessReport = successOf(app.client.send(command))
+
+    private inline fun <reified T : CommandResult> successOf(result: ClientResult): T {
         val outcome = (result as? ClientResult.Answered)?.outcome
-        val info = (outcome as? Response.Outcome.Success)?.result as? CommandResult.InfoResult
-        return checkNotNull(info) { "Expected info, got $result" }
+        val answer = (outcome as? Response.Outcome.Success)?.result as? T
+        return checkNotNull(answer) { "Expected ${T::class.simpleName}, got $result" }
     }
 
     private fun isDesktopClass(classLoad: String): Boolean =

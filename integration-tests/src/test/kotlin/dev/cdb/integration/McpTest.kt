@@ -140,6 +140,24 @@ class McpTest {
         assertEquals(numberOf(cliReport, UNNAMED_ELEMENTS_FIELD), numberOf(structured, UNNAMED_ELEMENTS_FIELD))
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers info`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val answer =
+            withSearchField(sample, cdbHome) {
+                McpProcess.start(cdbHome).use { mcp ->
+                    mcp.request("initialize", INITIALIZE_PARAMS)
+                    succeeded(mcp.callTool("info"))
+                }
+            }
+
+        val compose = (answer.fields["structuredContent"] as JsonObject).fields["compose"] as JsonObject
+        assertEquals(JsonString(sample.composeVersion), compose.fields["version"])
+    }
+
     private fun launchArguments(sample: SampleAppBuild): String =
         """{"classpath":"${sample.classpath}","main":"$SAMPLE_MAIN_CLASS","jvmArgs":[$hiddenJvmArgumentsJson]}"""
 
