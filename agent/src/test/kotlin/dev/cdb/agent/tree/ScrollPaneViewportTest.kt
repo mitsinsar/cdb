@@ -59,6 +59,15 @@ class ScrollPaneViewportTest {
     }
 
     @Test
+    fun `keeps the rows of a scroll pane whose bounds could not be read`() {
+        val unread = pane(row("Row 1", y = 10.0)).copy(bounds = Bounds(0.0, 0.0, 0.0, 0.0))
+
+        val kept = withoutRowsOutsideScrollPanes(unread)
+
+        assertEquals(unread, kept)
+    }
+
+    @Test
     fun `keeps nodes outside any scroll pane`() {
         val elsewhere = row("Save", y = 900.0)
         val tree = namedNode(name = null, children = listOf(elsewhere), role = "panel")

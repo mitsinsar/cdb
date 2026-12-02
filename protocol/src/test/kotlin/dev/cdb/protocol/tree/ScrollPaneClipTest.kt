@@ -26,6 +26,13 @@ class ScrollPaneClipTest {
     }
 
     @Test
+    fun `keeps the clip of a scroll pane whose bounds have no size`() {
+        val clip = clipInside(pane(Bounds(0.0, 0.0, 0.0, 0.0)), outerPane)
+
+        assertEquals(outerPane, clip)
+    }
+
+    @Test
     fun `keeps the clip of a node that does not scroll`() {
         val clip = clipInside(sampleNode(role = "panel"), outerPane)
 

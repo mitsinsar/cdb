@@ -1,10 +1,11 @@
 package dev.cdb.protocol.tree
 
+// A scroll pane whose bounds could not be read has no size, and must not hide everything in it.
 fun clipInside(
     node: UiNode,
     clip: Bounds?,
 ): Bounds? {
-    if (!isScrollPaneRole(node.role)) return clip
+    if (!isScrollPaneRole(node.role) || !hasArea(node.bounds)) return clip
     return clip?.intersection(node.bounds) ?: node.bounds
 }
 
