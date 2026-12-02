@@ -10,7 +10,6 @@ internal object AccessibilityText {
     const val PARTIAL_TREE =
         "Warning: the tree was too large or the app too busy to read it all in time, " +
             "so this report may miss elements. Select one window with -w, or retry."
-    const val EVERY_CONTROL_LABELLED = "Every control has a label."
     private const val UNLABELLED_CONTROL_WORDS = "unlabelled control"
     private const val UNNAMED_ELEMENT_WORDS = "unnamed element"
 
@@ -22,14 +21,4 @@ internal object AccessibilityText {
 
     fun everythingNamed(appLabel: String): String =
         "Every control and element in $appLabel has a name a screen reader can read."
-
-    fun unlabelledControls(count: Int): String =
-        if (count == 1) "1 control has no label." else "$count controls have no label."
-
-    fun unnamedElements(count: Int): String =
-        if (count == 1) {
-            "1 element has no name, which is fine if it is only decorative."
-        } else {
-            "$count elements have no name, which is fine if they are only decorative."
-        }
 }
