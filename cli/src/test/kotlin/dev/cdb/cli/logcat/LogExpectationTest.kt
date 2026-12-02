@@ -15,7 +15,7 @@ class LogExpectationTest {
     fun `misses an expected line when no line matched`() {
         val verdict = judge(LogExpectation.SOME_LINE, 0)
 
-        assertEquals(ExpectationVerdict.Missed(0), verdict)
+        assertEquals(ExpectationVerdict.Missed, verdict)
     }
 
     @Test
@@ -36,6 +36,6 @@ class LogExpectationTest {
     fun `misses no line when lines matched`() {
         val verdict = judge(LogExpectation.NO_LINE, 2)
 
-        assertEquals(ExpectationVerdict.Missed(2), verdict)
+        assertEquals(ExpectationVerdict.Missed, verdict)
     }
 }

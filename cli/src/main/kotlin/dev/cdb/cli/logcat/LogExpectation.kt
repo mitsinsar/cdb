@@ -5,9 +5,7 @@ internal enum class LogExpectation { NONE, SOME_LINE, NO_LINE }
 internal sealed interface ExpectationVerdict {
     data object Met : ExpectationVerdict
 
-    data class Missed(
-        val matchedLineCount: Int,
-    ) : ExpectationVerdict
+    data object Missed : ExpectationVerdict
 }
 
 internal data class ExpectationSubject(
@@ -26,7 +24,7 @@ internal fun judge(
             LogExpectation.NO_LINE -> matchedLineCount == 0
         }
     if (isMet) return ExpectationVerdict.Met
-    return ExpectationVerdict.Missed(matchedLineCount)
+    return ExpectationVerdict.Missed
 }
 
 internal data class ExpectationCheck(
