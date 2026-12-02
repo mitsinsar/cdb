@@ -16,7 +16,10 @@
   <header class="toolbar">
     <h1 class="toolbar-title">cdb inspector</h1>
     <span id="app-label" class="app-label"></span>
+    <span id="windows-loading" class="windows-loading" hidden>Listing windows…</span>
+    <select id="window-picker" class="window-picker" aria-label="Window" hidden></select>
     <button id="refresh-button" class="button" type="button">Refresh</button>
+    <label class="live-label"><input id="live-toggle" type="checkbox"> Live</label>
     <p id="status" class="status" role="status" aria-live="polite"></p>
   </header>
 
@@ -42,11 +45,16 @@
     <section id="side-pane" class="pane" aria-label="Details">
       <div class="tabs" role="tablist">
         <button id="properties-tab" class="tab" type="button" role="tab" aria-selected="true" aria-controls="properties-panel">Properties</button>
+        <button id="accessibility-tab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="accessibility-panel">Accessibility</button>
       </div>
       <div id="properties-panel" class="tab-panel" role="tabpanel" aria-labelledby="properties-tab">
         <p id="properties-empty" class="empty">Select an element in the tree or on the picture.</p>
         <dl id="properties" class="properties" hidden></dl>
         <p id="properties-finding" class="finding" hidden></p>
+      </div>
+      <div id="accessibility-panel" class="tab-panel" role="tabpanel" aria-labelledby="accessibility-tab" hidden>
+        <p id="findings-empty" class="empty">Every control and element in this window has a name a screen reader can read.</p>
+        <ul id="findings" class="findings" hidden></ul>
       </div>
     </section>
   </main>
@@ -61,6 +69,13 @@
   <template id="status-selected">Selected {element}</template>
   <template id="status-no-element">No element there.</template>
   <template id="status-gone">The selected element is gone.</template>
+  <template id="status-live">Live: a new capture every second</template>
+  <template id="status-live-paused">Live paused while this tab is hidden</template>
+  <template id="status-window">Showing window {index} "{title}"</template>
+  <template id="status-windows-unavailable">Windows can't be listed: {message}</template>
+  <template id="window-option">{index} {title}</template>
+  <template id="marker-unlabelledControl">no label</template>
+  <template id="marker-unnamedElement">no name</template>
   <template id="picture-alt">Picture of the window {window}</template>
 </body>
 </html>

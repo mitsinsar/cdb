@@ -19,6 +19,11 @@ export function selectAndSay(row) {
   say("status-selected", { element: row.line });
 }
 
+export function selectAndReveal(row) {
+  selectAndSay(row);
+  page.rowButtons[row.id].scrollIntoView({ block: "nearest" });
+}
+
 function clearSelection() {
   page.selectedPath = null;
   outline(byId("outline-selected"), null);

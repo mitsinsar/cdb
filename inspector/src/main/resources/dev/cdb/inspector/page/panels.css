@@ -49,3 +49,38 @@
   margin: var(--space-3) 0 0;
   color: var(--color-finding);
 }
+
+.findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-finding);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.finding-item:hover {
+  background: var(--color-row-hover);
+}
+
+.finding-item code {
+  color: var(--color-text);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}

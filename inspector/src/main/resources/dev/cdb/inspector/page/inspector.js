@@ -1,28 +1,60 @@
 import { SESSION_PATH, fetchJson, token } from "./api.js";
 import { capture } from "./capture.js";
 import { byId } from "./dom.js";
+import { followVisibility, restartLive, setLive } from "./live.js";
 import { showFailure, showState } from "./page-state.js";
 import { pick } from "./picture.js";
+import { page } from "./state.js";
+import { listenToTabs } from "./tabs.js";
+import { say } from "./templates.js";
+import { loadWindows } from "./windows.js";
+
+async function refresh() {
+  await capture();
+  restartLive();
+  await loadWindows();
+}
 
 function refreshFromState(event) {
   if (event.target.closest("[data-action=refresh]")) {
-    capture();
+    refresh();
   }
 }
 
-async function start() {
-  byId("refresh-button").addEventListener("click", capture);
+async function switchWindow(event) {
+  page.windowIndex = Number(event.target.value);
+  const view = await capture();
+  restartLive();
+  if (view !== null) {
+    say("status-window", { index: view.window.index, title: view.window.title });
+  }
+}
+
+function listen() {
+  byId("refresh-button").addEventListener("click", refresh);
   byId("page-state").addEventListener("click", refreshFromState);
   byId("picture").addEventListener("click", pick);
+  byId("window-picker").addEventListener("change", switchWindow);
+  byId("live-toggle").addEventListener("change", function (event) {
+    setLive(event.target.checked);
+  });
+  document.addEventListener("visibilitychange", followVisibility);
+  listenToTabs();
+}
+
+async function start() {
+  listen();
   if (token === "") {
     showState("state-no-token", {});
     return;
   }
   try {
     const session = await fetchJson(SESSION_PATH);
+    page.liveIntervalMs = session.liveIntervalMs;
     byId("app-label").textContent = session.app;
     showState("state-loading", { app: session.app });
     await capture();
+    await loadWindows();
   } catch (failure) {
     showFailure(failure);
   }

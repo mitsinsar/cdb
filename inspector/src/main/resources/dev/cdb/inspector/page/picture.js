@@ -1,6 +1,6 @@
 import { byId } from "./dom.js";
 import { hideHover } from "./outline.js";
-import { selectAndSay } from "./selection.js";
+import { selectAndReveal } from "./selection.js";
 import { page } from "./state.js";
 import { fillText, say } from "./templates.js";
 
@@ -34,6 +34,5 @@ export function pick(event) {
     say("status-no-element", {});
     return;
   }
-  selectAndSay(page.view.nodes[id]);
-  page.rowButtons[id].scrollIntoView({ block: "nearest" });
+  selectAndReveal(page.view.nodes[id]);
 }

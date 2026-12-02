@@ -3,6 +3,7 @@ const FORBIDDEN = 403;
 
 export const SESSION_PATH = "/api/session";
 export const SNAPSHOT_PATH = "/api/snapshot";
+export const WINDOWS_PATH = "/api/windows";
 export const token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
 
 export function failureOf(templateId, values) {

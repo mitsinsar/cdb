@@ -1,11 +1,13 @@
 import { SNAPSHOT_PATH, fetchJson } from "./api.js";
 import { byId } from "./dom.js";
+import { renderFindings } from "./findings.js";
 import { showFailure, showPanes, showState } from "./page-state.js";
 import { renderPicture } from "./picture.js";
 import { restoreSelection } from "./selection.js";
 import { page } from "./state.js";
 import { say } from "./templates.js";
 import { renderTree } from "./tree.js";
+import { markCurrentWindow } from "./windows.js";
 
 function setCapturing(isCapturing) {
   page.isCapturing = isCapturing;
@@ -13,15 +15,23 @@ function setCapturing(isCapturing) {
   byId("panes").setAttribute("aria-busy", String(isCapturing));
 }
 
+function snapshotPath() {
+  if (page.windowIndex === null) {
+    return SNAPSHOT_PATH;
+  }
+  return SNAPSHOT_PATH + "?window=" + page.windowIndex;
+}
+
 export async function capture() {
   if (page.isCapturing) {
-    return;
+    return null;
   }
   setCapturing(true);
   try {
-    render(await fetchJson(SNAPSHOT_PATH));
+    return render(await fetchJson(snapshotPath()));
   } catch (failure) {
     showFailure(failure);
+    return null;
   } finally {
     setCapturing(false);
   }
@@ -30,13 +40,14 @@ export async function capture() {
 function render(view) {
   if (view.state === "captured") {
     renderCaptured(view);
-    return;
+    return view;
   }
   if (view.state === "noWindow") {
     showState("state-no-window", { message: view.message });
-    return;
+    return null;
   }
   showState("state-failed", { message: view.message });
+  return null;
 }
 
 function renderCaptured(view) {
@@ -46,6 +57,8 @@ function renderCaptured(view) {
   renderBanner(view.notes);
   renderPicture(view);
   renderTree(view.nodes);
+  renderFindings(view);
+  markCurrentWindow(view.window.index);
   say("status-captured", { time: new Date().toLocaleTimeString(), ms: view.durationMs });
   restoreSelection();
 }

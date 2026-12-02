@@ -3,4 +3,6 @@ export const page = {
   rowButtons: [],
   selectedPath: null,
   isCapturing: false,
+  windowIndex: null,
+  liveIntervalMs: 0,
 };

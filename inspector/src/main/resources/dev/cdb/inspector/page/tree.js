@@ -2,7 +2,7 @@ import { byId } from "./dom.js";
 import { hideHover, showHover } from "./outline.js";
 import { selectAndSay } from "./selection.js";
 import { page } from "./state.js";
-import { cloneTemplate } from "./templates.js";
+import { cloneTemplate, fillText } from "./templates.js";
 
 export function renderTree(rows) {
   const tree = byId("tree");
@@ -29,8 +29,23 @@ function rowButton(row) {
   button.style.setProperty("--depth", String(row.depth));
   button.classList.toggle("is-not-showing", !row.isShowing);
   button.classList.toggle("has-finding", row.problem !== null);
+  if (row.problem !== null) {
+    button.appendChild(findingMarker(row.problem));
+  }
   listenToRow(button, row);
   return button;
+}
+
+const MARKER_TEMPLATES = {
+  unlabelledControl: "marker-unlabelledControl",
+  unnamedElement: "marker-unnamedElement",
+};
+
+function findingMarker(problem) {
+  const marker = document.createElement("span");
+  marker.className = "finding-marker";
+  marker.textContent = fillText(MARKER_TEMPLATES[problem], {});
+  return marker;
 }
 
 function listenToRow(button, row) {

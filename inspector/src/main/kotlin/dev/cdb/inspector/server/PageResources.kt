@@ -9,14 +9,18 @@ internal val SCRIPT_FILES =
         "api.js",
         "capture.js",
         "dom.js",
+        "findings.js",
+        "live.js",
         "outline.js",
         "page-state.js",
         "picture.js",
         "properties.js",
         "selection.js",
         "state.js",
+        "tabs.js",
         "templates.js",
         "tree.js",
+        "windows.js",
     )
 
 internal sealed interface PageLoad {

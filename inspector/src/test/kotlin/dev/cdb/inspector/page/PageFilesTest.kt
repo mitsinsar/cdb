@@ -22,6 +22,24 @@ private val PAGE_STATE_TEMPLATES =
         "status-selected",
         "status-no-element",
         "status-gone",
+        "status-live",
+        "status-live-paused",
+        "status-window",
+        "status-windows-unavailable",
+        "window-option",
+        "marker-unlabelledControl",
+        "marker-unnamedElement",
+    )
+
+private val LIVE_WINDOW_AND_FINDING_IDS =
+    listOf(
+        "live-toggle",
+        "window-picker",
+        "windows-loading",
+        "accessibility-tab",
+        "accessibility-panel",
+        "findings",
+        "findings-empty",
     )
 
 private val FORBIDDEN_CALLS =
@@ -62,7 +80,7 @@ class PageFilesTest {
         val lookedUp = scripts.values.flatMap { script -> ID_LOOKUP.findAll(script).map { it.groupValues[1] } }.toSet()
         val declared = HTML_ID.findAll(html).map { match -> match.groupValues[1] }.toSet()
 
-        assertTrue(lookedUp.isNotEmpty())
+        assertEquals(emptyList<String>(), LIVE_WINDOW_AND_FINDING_IDS - lookedUp)
         assertEquals(emptySet<String>(), lookedUp - declared)
     }
 

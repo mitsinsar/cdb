@@ -40,6 +40,26 @@ body {
   color: var(--color-text-muted);
 }
 
+.windows-loading {
+  color: var(--color-text-muted);
+}
+
+.window-picker {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.live-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+
 .status {
   margin: 0 0 0 auto;
   color: var(--color-text-muted);
