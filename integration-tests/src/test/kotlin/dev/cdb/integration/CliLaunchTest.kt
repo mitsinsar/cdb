@@ -22,7 +22,6 @@ private const val NO_APP_EXIT_CODE = 3
 private const val ATTACHED_APP_EXIT_CODE = 7
 private const val NOT_READY_TIMEOUT = "1s"
 private const val SLOW_UI_PROPERTY = "-Dcdb.sample.uiDelayMs=5000"
-private const val READY_LINE = "cdb-sample: ready"
 private const val SAMPLE_JAR_NAME_PREFIX = "sample-app-"
 private const val LOG_FILE_FIELD = "\"logFile\":\""
 private const val ATTACHED_WAIT_MS = 60_000L

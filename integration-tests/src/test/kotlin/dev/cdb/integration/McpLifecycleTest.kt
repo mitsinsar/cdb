@@ -15,8 +15,6 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
-private const val READY_LINE = "cdb-sample: ready"
-
 class McpLifecycleTest {
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)

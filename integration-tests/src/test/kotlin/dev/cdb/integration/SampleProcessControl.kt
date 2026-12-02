@@ -10,7 +10,7 @@ internal const val SAMPLE_STDOUT_FILE_NAME = "sample-app.stdout"
 internal const val SAMPLE_MAIN_CLASS = "dev.cdb.sample.SampleAppKt"
 private const val EXIT_TIMEOUT_MS = 10_000L
 private const val STDERR_TAIL_LINES = 40
-private const val READY_LINE = "cdb-sample: ready"
+const val READY_LINE = "cdb-sample: ready"
 
 internal fun awaitSampleReady(
     process: Process,

@@ -14,7 +14,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 
-private const val READY_LINE = "cdb-sample: ready"
 private const val CHATTER_ON = "-Dcdb.sample.chatter=true"
 private const val CHATTER_START_FILE_NAME = "chatter-start"
 private const val FOLLOW_TIMEOUT = "4s"
