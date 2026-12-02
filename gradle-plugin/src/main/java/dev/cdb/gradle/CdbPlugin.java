@@ -46,6 +46,8 @@ public class CdbPlugin implements Plugin<Project> {
                         .map(Boolean::parseBoolean)
                         .orElse(true));
         extension.getTaskNames().convention(Set.of(RUN_TASK_NAME));
+        // The tasks are matched when each is created, so a list changed after that would silently miss them.
+        extension.getTaskNames().finalizeValueOnRead();
         return extension;
     }
 

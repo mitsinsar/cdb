@@ -17,6 +17,9 @@ public abstract class CdbExtension {
      * task ({@code runRelease}, {@code runDistributable}, {@code runReleaseDistributable},
      * {@code createDistributable}, {@code createReleaseDistributable}, or any name starting with {@code package}),
      * when the project has no task by that name, or when the task is not a {@code JavaExec}.
+     *
+     * <p>Set it before any listed task is created: the value is fixed the first time a task is matched against it,
+     * and setting it after that fails the build.
      */
     public abstract SetProperty<String> getTaskNames();
 }

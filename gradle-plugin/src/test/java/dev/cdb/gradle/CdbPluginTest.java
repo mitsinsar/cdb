@@ -141,6 +141,17 @@ class CdbPluginTest {
     }
 
     @Test
+    @DisplayName("fails when taskNames is set after a task it lists was created")
+    void failsWhenTaskNamesIsSetAfterATaskItListsWasCreated() {
+        String eagerTask = "tasks.create('runDemo', JavaExec) {\n"
+                + "    classpath = sourceSets.main.runtimeClasspath\n    mainClass = 'Probe'\n}\n";
+
+        BuildResult result = build().writeGroovyBuild(eagerTask + LISTING_DEMO).runAndFail(DEMO_TASK);
+
+        assertTrue(result.getOutput().contains("property 'taskNames' is final"), result.getOutput());
+    }
+
+    @Test
     @DisplayName("works with the configuration cache for a listed task")
     void worksWithTheConfigurationCacheForAListedTask() {
         ThrowawayBuild build = build().writeGroovyBuild(LISTING_DEMO + ThrowawayBuild.javaExecTask(DEMO_TASK));
