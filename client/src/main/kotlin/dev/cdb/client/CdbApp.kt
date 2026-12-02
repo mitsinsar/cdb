@@ -26,8 +26,9 @@ class CdbApp internal constructor(
     val pid: Long = portFile.pid
 
     /** Sends [command] as it is and returns the agent's result. An agent too old for the command refuses it. */
-    fun send(command: Command): CommandResult =
-        commandResultOf(portFile, command, sendToAgent(portFile, command, readTimeoutOf(command)))
+    fun send(command: Command): CommandResult = commandResultOf(portFile, command, answerTo(command))
+
+    internal fun answerTo(command: Command): ClientResult = sendToAgent(portFile, command, readTimeoutOf(command))
 
     companion object {
         @JvmField

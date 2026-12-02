@@ -5,11 +5,13 @@ import dev.cdb.client.CdbApp
 import dev.cdb.client.CdbException
 import dev.cdb.client.ConnectOptions
 import dev.cdb.client.Select
+import dev.cdb.client.find
 import dev.cdb.client.screenshot
 import dev.cdb.client.tap
 import dev.cdb.client.waitFor
 import dev.cdb.client.windows
 import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -59,6 +61,17 @@ class ClientLibraryTest {
         val windows = withConnectedSample(sample, cdbHome) { app -> app.windows() }
 
         assertEquals(1, windows.size, "Windows: $windows")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `finds no elements through the library when none matches`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val nodes = withConnectedSample(sample, cdbHome) { app -> app.find(Select.text("No such element")) }
+
+        assertEquals(emptyList<UiNode>(), nodes)
     }
 
     @ParameterizedTest

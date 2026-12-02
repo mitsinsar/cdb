@@ -11,8 +11,10 @@ import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
 import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.response.WaitOutcome
 import dev.cdb.protocol.tree.Bounds
@@ -50,6 +52,24 @@ class CdbAppCommandsTest {
         val nodes = appAnswering(CommandResult.Matches(listOf(node))).find(save)
 
         assertSent(Command.Find(save, window = null), listOf(node), nodes)
+    }
+
+    @Test
+    fun `returns no elements when none matches the target`() {
+        val missing = AgentError.NotFound(listOf("Save as"), MissingSubject.ELEMENT)
+
+        val nodes = appFailing(missing).find(save)
+
+        assertEquals(emptyList<UiNode>(), nodes)
+    }
+
+    @Test
+    fun `refuses a find when no window matches`() {
+        val missing = AgentError.NotFound(listOf("Notes"), MissingSubject.WINDOW)
+
+        val refusal = assertThrows<CdbException.Refused> { appFailing(missing).find(save, firstWindow) }
+
+        assertEquals(missing, refusal.error)
     }
 
     @Test
@@ -177,6 +197,12 @@ class CdbAppCommandsTest {
         CdbApp(samplePortFile(pid = 101, name = "Notes"), "0.2.0") { _, command, _ ->
             sent += command
             ClientResult.Answered(Response.Outcome.Success(result))
+        }
+
+    private fun appFailing(error: AgentError): CdbApp =
+        CdbApp(samplePortFile(pid = 101, name = "Notes"), "0.2.0") { _, command, _ ->
+            sent += command
+            ClientResult.Answered(Response.Outcome.Failure(error))
         }
 
     private companion object {

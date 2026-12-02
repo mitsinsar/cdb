@@ -2,11 +2,15 @@
 
 package dev.cdb.client
 
+import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.ElementCheck
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.window.WindowInfo
@@ -32,7 +36,18 @@ fun CdbApp.dump(window: WindowSelector? = null): List<WindowTree> =
 fun CdbApp.find(
     target: TapTarget,
     window: WindowSelector? = null,
-): List<UiNode> = sendExpecting<CommandResult.Matches>(Command.Find(target, window)).nodes
+): List<UiNode> {
+    val command = Command.Find(target, window)
+    val answer = answerTo(command)
+    if (isNoElementMatching(answer)) return emptyList()
+    return expectedResultOf<CommandResult.Matches>(command, answer).nodes
+}
+
+private fun isNoElementMatching(answer: ClientResult): Boolean {
+    val failure = (answer as? ClientResult.Answered)?.outcome as? Response.Outcome.Failure ?: return false
+    val error = failure.error as? AgentError.NotFound ?: return false
+    return error.subject == MissingSubject.ELEMENT
+}
 
 /**
  * Returns the element matching [target].
