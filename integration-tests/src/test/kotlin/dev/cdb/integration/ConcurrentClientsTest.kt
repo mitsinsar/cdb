@@ -5,6 +5,7 @@ package dev.cdb.integration
 import dev.cdb.client.InternalCdbApi
 import dev.cdb.client.connection.AgentClient
 import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.connection.sendOnce
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
@@ -19,7 +20,11 @@ import java.util.concurrent.TimeUnit
 
 private const val CLIENT_COUNT = 2
 private const val REQUESTS_PER_CLIENT = 20
-private const val CLIENTS_TIMEOUT_MS = 30_000L
+private const val CLIENTS_TIMEOUT_MS = 60_000L
+
+// More than the agent's 4 workers and 16 pending connections together.
+private const val CROWD_SIZE = 40
+private const val DUMPS_PER_CLIENT = 5
 
 class ConcurrentClientsTest {
     @ParameterizedTest
@@ -35,13 +40,39 @@ class ConcurrentClientsTest {
         }
     }
 
-    private fun sendInfoFromClients(openClient: () -> AgentClient): List<ClientResult> {
-        val executor = Executors.newFixedThreadPool(CLIENT_COUNT)
-        val startTogether = CyclicBarrier(CLIENT_COUNT)
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers every command when more clients connect at once than the agent holds`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        SampleAppProcess.start(sample, cdbHome).use { app ->
+            val results = sendFromClients(CROWD_SIZE) { List(DUMPS_PER_CLIENT) { sendOnce(app.portFile, dump) } }
+
+            assertEquals(emptyList<ClientResult>(), results.filterNot(::isTreeResult))
+        }
+    }
+
+    private val dump = Command.Dump(window = null)
+
+    private fun sendInfoFromClients(openClient: () -> AgentClient): List<ClientResult> =
+        sendFromClients(CLIENT_COUNT) {
+            openClient().use { client -> List(REQUESTS_PER_CLIENT) { client.send(Command.Info) } }
+        }
+
+    private fun sendFromClients(
+        clientCount: Int,
+        sendRequests: () -> List<ClientResult>,
+    ): List<ClientResult> {
+        val executor = Executors.newFixedThreadPool(clientCount)
+        val startTogether = CyclicBarrier(clientCount)
         try {
             val pending =
-                List(CLIENT_COUNT) {
-                    executor.submit<List<ClientResult>> { sendInfoRequests(openClient(), startTogether) }
+                List(clientCount) {
+                    executor.submit<List<ClientResult>> {
+                        startTogether.await()
+                        sendRequests()
+                    }
                 }
             return pending.flatMap { future -> future.get(CLIENTS_TIMEOUT_MS, TimeUnit.MILLISECONDS) }
         } finally {
@@ -49,14 +80,10 @@ class ConcurrentClientsTest {
         }
     }
 
-    private fun sendInfoRequests(
-        client: AgentClient,
-        startTogether: CyclicBarrier,
-    ): List<ClientResult> =
-        client.use {
-            startTogether.await()
-            List(REQUESTS_PER_CLIENT) { client.send(Command.Info) }
-        }
+    private fun isTreeResult(result: ClientResult): Boolean {
+        val outcome = (result as? ClientResult.Answered)?.outcome
+        return (outcome as? Response.Outcome.Success)?.result is CommandResult.TreeResult
+    }
 
     private fun isInfoResult(result: ClientResult): Boolean {
         val outcome = (result as? ClientResult.Answered)?.outcome

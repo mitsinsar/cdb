@@ -1,8 +1,14 @@
 package dev.cdb.agent.server
 
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.Response
+import dev.cdb.protocol.response.Response.Outcome
+import dev.cdb.protocol.response.ResponseCodec
+import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.nio.charset.StandardCharsets
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -14,6 +20,9 @@ private const val ACCEPT_BACKLOG = 50
 private const val WORKER_KEEP_ALIVE_MS = 0L
 private const val ACCEPT_THREAD_NAME = "cdb-agent-accept"
 private const val WORKER_THREAD_NAME = "cdb-agent-worker"
+private val busyAnswer =
+    (ResponseCodec.encode(Response(UNKNOWN_REQUEST_ID, Outcome.Failure(AgentError.Busy))) + "\n")
+        .toByteArray(StandardCharsets.UTF_8)
 
 internal class AgentServer private constructor(
     private val serverSocket: ServerSocket,
@@ -27,7 +36,7 @@ internal class AgentServer private constructor(
             TimeUnit.MILLISECONDS,
             ArrayBlockingQueue(PENDING_CONNECTION_LIMIT),
             { task -> daemonThread(WORKER_THREAD_NAME, task) },
-            { rejected, _ -> (rejected as? ServeConnection)?.socket?.close() },
+            { rejected, _ -> (rejected as? ServeConnection)?.socket?.let(::refuseAsBusy) },
         )
 
     val port: Int get() = serverSocket.localPort
@@ -69,6 +78,22 @@ internal class AgentServer private constructor(
             return AgentServer(serverSocket, connectionHandler)
         }
     }
+}
+
+// Runs on the accept thread, so it never waits: the answer fits in an empty send buffer, and it skips only the
+// request bytes already received, so closing sends a plain end of stream instead of a reset that could drop the answer.
+private fun refuseAsBusy(socket: Socket) {
+    try {
+        socket.use(::answerBusy)
+    } catch (ignoredClientGone: IOException) {
+        return
+    }
+}
+
+private fun answerBusy(socket: Socket) {
+    socket.getOutputStream().write(busyAnswer)
+    val input = socket.getInputStream()
+    input.skip(input.available().toLong())
 }
 
 private fun daemonThread(

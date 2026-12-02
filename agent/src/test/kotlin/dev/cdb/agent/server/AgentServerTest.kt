@@ -1,13 +1,17 @@
 package dev.cdb.agent.server
 
 import dev.cdb.agent.awaitCondition
+import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.Request
 import dev.cdb.protocol.request.RequestCodec
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.response.Response.Outcome
+import dev.cdb.protocol.response.ResponseCodec
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -42,14 +46,17 @@ class AgentServerTest {
     }
 
     @Test
-    fun `closes connections beyond the pending limit`() {
+    fun `answers busy and closes a connection beyond the pending limit`() {
         val server = startServer(ConnectionHandler(dispatcher))
         repeat(WORKER_POOL_SIZE + PENDING_CONNECTION_LIMIT) { connect(server) }
         val extraClient = connect(server)
 
-        val firstRead = extraClient.getInputStream().read()
+        val reader = extraClient.getInputStream().bufferedReader(StandardCharsets.UTF_8)
+        val answer = reader.readLine()
 
-        assertEquals(END_OF_STREAM, firstRead)
+        val busy = Response(UNKNOWN_REQUEST_ID, Outcome.Failure(AgentError.Busy))
+        assertEquals(DecodeResult.Decoded(busy), ResponseCodec.decode(answer.orEmpty()))
+        assertEquals(END_OF_STREAM, reader.read())
     }
 
     @Test
