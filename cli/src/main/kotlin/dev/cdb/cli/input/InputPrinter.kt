@@ -7,13 +7,21 @@ import dev.cdb.cli.text.roleAndName
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.UiNode
 
-internal fun typedText(result: CommandResult.Typed): String {
+internal fun typeResultText(
+    text: String,
+    result: CommandResult.Typed,
+): String {
+    if (text.isEmpty()) return clearedText(result)
+    return typedText(result)
+}
+
+private fun typedText(result: CommandResult.Typed): String {
     val characterText = InputText.characters(result.characterCount)
     val elementText = elementTextOf(result.node) ?: return InputText.typed(characterText)
     return InputText.typedInto(characterText, elementText)
 }
 
-internal fun clearedText(result: CommandResult.Typed): String {
+private fun clearedText(result: CommandResult.Typed): String {
     val elementText = elementTextOf(result.node) ?: return ClearText.CLEARED_FOCUSED
     return ClearText.cleared(elementText)
 }

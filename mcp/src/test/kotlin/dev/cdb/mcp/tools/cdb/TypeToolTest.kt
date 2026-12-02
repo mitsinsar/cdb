@@ -49,9 +49,19 @@ class TypeToolTest {
     }
 
     @Test
-    fun `rejects an empty text`() {
+    fun `accepts an empty text with clear`() {
+        tools.call("type", """{"text":"","into":"Search","clear":true}""")
+
+        assertEquals(listOf(TypeRequest(text = "", into = "Search", clear = true)), tools.requests)
+    }
+
+    @Test
+    fun `refuses an empty text without clear`() {
         val outcome = tools.call("type", """{"text":""}""")
 
-        assertEquals("\"text\" must not be empty.", invalidMessageOf(outcome))
+        assertEquals(
+            "\"text\" must not be empty. To only clear a field, add \"clear\": true.",
+            invalidMessageOf(outcome),
+        )
     }
 }

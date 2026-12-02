@@ -43,7 +43,6 @@ internal class TypeCommand(
 
     private fun render(result: CommandResult.Typed): String {
         if (options.json) return CommandResultCodec.encode(result)
-        if (text.isEmpty()) return clearedText(result)
-        return typedText(result)
+        return typeResultText(text, result)
     }
 }

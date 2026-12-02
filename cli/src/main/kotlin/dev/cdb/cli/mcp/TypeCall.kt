@@ -3,7 +3,7 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.draftWithOptional
 import dev.cdb.cli.input.InputTargetInput
-import dev.cdb.cli.input.typedText
+import dev.cdb.cli.input.typeResultText
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOf
@@ -33,6 +33,6 @@ private fun typeInto(
             Command.Type(request.text, resolved, windowOf(request.window), request.clear)
         }
     return typedOutcomeOf<CommandResult.Typed>(runner.runIfSupported(request.app, type)).toAnswer { answer ->
-        succeeded(typedText(answer.result), CommandResultCodec.encodeObject(answer.result))
+        succeeded(typeResultText(request.text, answer.result), CommandResultCodec.encodeObject(answer.result))
     }
 }

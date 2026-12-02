@@ -2,6 +2,7 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.marks.sampleMarkSet
 import dev.cdb.cli.samplePortFile
@@ -15,6 +16,7 @@ import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.KeyName
 import dev.cdb.protocol.request.KeyPress
@@ -111,15 +113,30 @@ class InputCallsTest {
         assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 
-    private fun tools(): CliCdbTools {
+    @Test
+    fun `answers a cleared field without typing`() {
+        val search = sampleNode(name = "Search").copy(role = "text")
+
+        val answer =
+            tools(answered(CommandResult.Typed(search, characterCount = 0)))
+                .type(TypeRequest(text = "", into = "Search", clear = true))
+
+        assertEquals("Cleared text \"Search\"", (answer as ToolAnswer.Succeeded).text)
+        val target = TapTarget.ByText("Search", TextMatch.EXACT, index = null, role = null)
+        assertEquals(listOf<Command>(Command.Type("", target, window = null, clear = true)), sent)
+    }
+
+    private fun answered(result: CommandResult): ClientResult = ClientResult.Answered(Response.Outcome.Success(result))
+
+    private fun tools(answer: ClientResult = ClientResult.Refused("not answered in these tests")): CliCdbTools {
         writePortFile(home, notes)
-        val features = SELECTOR_FEATURES + FEATURE_SELECTOR_MARK
+        val features = SELECTOR_FEATURES + FEATURE_SELECTOR_MARK + FEATURE_CLEAR_FIELD
         val info = CommandResult.InfoResult("0.4.0", windowCount = 1, INPUT_COMMANDS, features = features)
         val infoAnswer = ClientResult.Answered(Response.Outcome.Success(info))
         return cliToolsRemembering(home, marks) { command ->
             if (command == Command.Info) return@cliToolsRemembering infoAnswer
             sent.add(command)
-            ClientResult.Refused("not answered in these tests")
+            answer
         }
     }
 }
