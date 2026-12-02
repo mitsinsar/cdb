@@ -276,7 +276,8 @@ class WaitCommandTest {
         val result = run(listOf("wait", "--mark", "12")) { answered(waitedGone()) }
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode)
-        assertTrue(result.stderr.contains("--mark"), "Stderr: ${result.stderr}")
+        val refusal = "The agent in Notes (pid 101) is older and doesn't support --mark; relaunch it with cdb launch\n"
+        assertEquals(refusal, result.stderr)
         assertEquals(emptyList<Command.Wait>(), sentWaits)
     }
 

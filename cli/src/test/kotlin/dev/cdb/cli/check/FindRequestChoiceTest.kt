@@ -5,7 +5,6 @@ import dev.cdb.cli.gesture.TapTargetInput
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.protocol.request.TapTarget
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class FindRequestChoiceTest {
@@ -23,14 +22,15 @@ class FindRequestChoiceTest {
     fun `refuses a point with a text`() {
         val choice = chooseFindRequest(TapTargetInput(noSelector.copy(text = "Save"), point, mark = null), TAP_FLAGS)
 
-        assertTrue(choice is FindRequestChoice.Invalid, "Choice: $choice")
+        assertEquals(FindRequestChoice.Invalid("Give exactly one of a text, --tag, --at or --mark."), choice)
     }
 
     @Test
     fun `refuses a point with an index`() {
         val choice = chooseFindRequest(TapTargetInput(noSelector.copy(index = 1), point, mark = null), TAP_FLAGS)
 
-        assertTrue(choice is FindRequestChoice.Invalid, "Choice: $choice")
+        val refusal = "--index picks among matching elements, so it does not go with --at."
+        assertEquals(FindRequestChoice.Invalid(refusal), choice)
     }
 
     @Test

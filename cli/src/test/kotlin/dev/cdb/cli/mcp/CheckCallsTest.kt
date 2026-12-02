@@ -240,7 +240,7 @@ class CheckCallsTest {
     fun `refuses a point with a text`() {
         val answer = tools(CommandResult.Matches(listOf(volume))).find(FindRequest(text = "Volume", at = somePoint))
 
-        assertTrue(answer is ToolAnswer.InvalidArguments, "Answer: $answer")
+        assertEquals(ToolAnswer.InvalidArguments("Give exactly one of \"text\", \"tag\", \"at\" or \"mark\"."), answer)
         assertEquals(emptyList<Command>(), sent)
     }
 
