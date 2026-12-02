@@ -45,10 +45,11 @@ internal sealed interface ValuesChoice {
 internal fun chooseScriptValues(sources: ValueSources): ValuesChoice {
     val refusal = secretNamesRefusal(sources)
     if (refusal != null) return ValuesChoice.Refused(refusal)
-    val unset = sources.secretNames.firstOrNull { name -> sources.environment(name) == null }
-    if (unset != null) return ValuesChoice.Refused(VariableText.secretNotSet(unset))
-    val secrets = sources.secretNames.associateWith { name -> sources.environment(name).orEmpty() }
-    return ValuesChoice.Chosen(ScriptValues(sources.vars, secrets, sources.environment))
+    val secrets = sources.secretNames.associateWith(sources.environment)
+    val unset = secrets.entries.firstOrNull { (_, value) -> value == null }
+    if (unset != null) return ValuesChoice.Refused(VariableText.secretNotSet(unset.key))
+    val setSecrets = secrets.mapValues { (_, value) -> value.orEmpty() }
+    return ValuesChoice.Chosen(ScriptValues(sources.vars, setSecrets, sources.environment))
 }
 
 private fun secretNamesRefusal(sources: ValueSources): String? {

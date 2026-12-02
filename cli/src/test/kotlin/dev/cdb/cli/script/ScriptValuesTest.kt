@@ -67,6 +67,16 @@ class ScriptValuesTest {
         assertEquals(ValuesChoice.Refused("--secret PASSWORD is given twice; give each name once."), choice)
     }
 
+    @Test
+    fun `reads each secret from the environment once`() {
+        val readNames = mutableListOf<String>()
+        val countingEnvironment = { name: String -> environment[name].also { readNames += name } }
+
+        chooseScriptValues(ValueSources(emptyMap(), listOf("PASSWORD"), countingEnvironment))
+
+        assertEquals(listOf("PASSWORD"), readNames)
+    }
+
     private fun chosen(sources: ValueSources): ScriptValues =
         assertInstanceOf(ValuesChoice.Chosen::class.java, chooseScriptValues(sources)).values
 }
