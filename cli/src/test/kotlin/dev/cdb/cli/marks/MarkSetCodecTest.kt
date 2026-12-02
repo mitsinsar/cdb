@@ -91,6 +91,20 @@ class MarkSetCodecTest {
         assertEquals("field \"windowIndex\" must be an integer from -2147483648 to 2147483647", rejectionOf(text))
     }
 
+    @Test
+    fun `rejects a negative width`() {
+        val text = encodedSample().replace("\"width\":101", "\"width\":-101")
+
+        assertEquals("field \"width\" must be 0 or more", rejectionOf(text))
+    }
+
+    @Test
+    fun `rejects a negative height`() {
+        val text = encodedSample().replace("\"height\":36", "\"height\":-36")
+
+        assertEquals("field \"height\" must be 0 or more", rejectionOf(text))
+    }
+
     private fun encodedSample(): String = MarkSetCodec.encode(app, sampleMarkSet(), takenAt)
 
     private fun rejectionOf(text: String): String = (MarkSetCodec.decode(text) as DecodeResult.Rejected).reason

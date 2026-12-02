@@ -63,4 +63,10 @@ private fun JsonFieldReader.nonBlankString(name: String): String {
     return text
 }
 
-private fun JsonFieldReader.readBounds(): Bounds = Bounds(double("x"), double("y"), double("width"), double("height"))
+private fun JsonFieldReader.readBounds(): Bounds = Bounds(double("x"), double("y"), size("width"), size("height"))
+
+private fun JsonFieldReader.size(name: String): Double {
+    val value = double(name)
+    if (value < 0) reject(name, "0 or more")
+    return value
+}
