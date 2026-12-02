@@ -26,7 +26,6 @@ private const val SAMPLE_WALL_FIELD = "sampleWallNs"
 private const val COMPOSE_VERSION_FIELD = "version"
 private const val SKIKO_VERSION_FIELD = "skikoVersion"
 private const val MIN_PROCESSORS = 1
-private const val MIN_SAMPLE_WALL_NS = 1L
 
 internal fun RuntimeFacts.toJsonObject(): JsonObject =
     jsonObject(

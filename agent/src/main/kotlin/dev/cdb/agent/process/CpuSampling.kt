@@ -1,12 +1,12 @@
 package dev.cdb.agent.process
 
 import dev.cdb.protocol.process.CpuSample
+import dev.cdb.protocol.process.MIN_SAMPLE_WALL_NS
 import java.time.Duration
 
 internal const val CPU_SAMPLE_MS = 500L
 
 private const val NANOS_PER_MILLI = 1_000_000L
-private const val MIN_SAMPLE_WALL_NS = 1L
 
 internal class CpuSampler(
     private val cpuTimeNs: () -> Long?,
