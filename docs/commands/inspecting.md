@@ -109,9 +109,9 @@ The inspector shows your app's contents, so only the page cdb printed can read t
 
 | Code | When |
 | --- | --- |
-| 2 | Bad usage |
+| 2 | Bad usage, or the app rejected the request at the start |
 | 3 | No app, several apps, the app unreachable, or its agent too old, at the start |
-| 4 | The web server could not start: `Could not start the inspector's web server on 127.0.0.1: <reason>.` |
+| 4 | The web server could not start (`Could not start the inspector's web server on 127.0.0.1: <reason>.`), or the agent hit an internal error at the start |
 
 Otherwise `cdb inspect` runs until Ctrl-C, and exits as any program stopped by Ctrl-C does (130 on macOS and Linux). It cannot run as a step of [`cdb run`](scripting.md#cdb-run) or inside [`cdb shell`](scripting.md#cdb-shell), and there is no MCP tool for it: it is for people.
 
@@ -208,7 +208,7 @@ With nothing found: `Every control and element in MyApp (pid 4812) has a name a 
 | --- | --- |
 | 0 | No unlabelled control. Unnamed elements may be listed |
 | 1 | At least one unlabelled control, or the window was not found |
-| 2 | Bad usage |
+| 2 | Bad usage, or the app rejected the request |
 | 3 | No app found, or the app could not be reached |
 | 4 | The agent hit an internal error |
 
