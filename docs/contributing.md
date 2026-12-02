@@ -69,6 +69,21 @@ Other test rules: no fixed ports (use a free-port helper), no fixed sleeps (wait
 
 The sample app reads a few system properties that tests use: `cdb.sample.uiDelayMs` (start the UI late), `cdb.sample.chatter` and `cdb.sample.chatterStartFile` (print and log on a timer), `cdb.sample.slowExitMs` (exit slowly), `cdb.sample.ignoreClose` (ignore a close request), `cdb.sample.printEnvironment` (print `cdb-sample: environment locale=<tag> zone=<id>` once).
 
+## Run a sample app by hand
+
+The integration tests build both samples into `sample-apps/<sample>/build/install/sample-app`. To build one yourself, run `./gradlew -p sample-apps/newest installDist` (or `floor`). Start it with the installed jar or the start script, and keep it hidden:
+
+```bash
+cdb launch --jar sample-apps/newest/build/install/sample-app/lib/sample-app-newest.jar \
+  --jvm-arg -Dapple.awt.UIElement=true --jvm-arg -Dcdb.sample.offscreen=true --until window
+cdb launch --jvm-arg -Dapple.awt.UIElement=true --jvm-arg -Dcdb.sample.offscreen=true --until window \
+  -- sample-apps/newest/build/install/sample-app/bin/sample-app
+cdb windows    # the window sits at -20000,-20000
+cdb kill
+```
+
+The jar in `build/libs` does not run alone: its manifest names the Compose jars by file name, and only the installed `lib` folder has them beside it. Leave out the two `--jvm-arg` flags only when you want to see the window.
+
 ## Coding rules, in short
 
 The project follows a strict set of rules. The ones you will meet first:
