@@ -2,14 +2,14 @@ package dev.cdb.agent.window
 
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.window.WindowKind
+import java.awt.Frame
 
 internal data class FakeWindowState(
     val title: String = "cdb sample",
     val kind: WindowKind = WindowKind.FRAME,
     val bounds: Bounds = Bounds(x = -20_000.0, y = -20_000.0, width = 900.0, height = 400.0),
     val scale: Double = 2.0,
-    val isMinimised: Boolean = false,
-    val isMaximised: Boolean = false,
+    val extendedState: Int = Frame.NORMAL,
     val isFocused: Boolean = false,
     val isResizable: Boolean = false,
     val isModal: Boolean = false,
@@ -30,8 +30,8 @@ internal class FakeWindowHandle(
     override val kind: WindowKind get() = state.kind
     override val bounds: Bounds get() = state.bounds
     override val scale: Double get() = state.scale
-    override val isMinimised: Boolean get() = state.isMinimised
-    override val isMaximised: Boolean get() = state.isMaximised
+    override val isMinimised: Boolean get() = hasExtendedState(state.extendedState, Frame.ICONIFIED)
+    override val isMaximised: Boolean get() = hasExtendedState(state.extendedState, Frame.MAXIMIZED_BOTH)
     override val isFocused: Boolean get() = state.isFocused
     override val isResizable: Boolean get() = state.isResizable
     override val isModal: Boolean get() = state.isModal
@@ -57,17 +57,17 @@ internal class FakeWindowHandle(
 
     override fun minimise() {
         calls += "minimise"
-        state = state.copy(isMinimised = true)
+        state = state.copy(extendedState = minimisedState(state.extendedState))
     }
 
     override fun restore() {
         calls += "restore"
-        state = state.copy(isMinimised = false, isMaximised = false)
+        state = state.copy(extendedState = Frame.NORMAL)
     }
 
     override fun bringToFrontAndFocus() {
         calls += "bringToFrontAndFocus"
-        state = state.copy(isMinimised = false, isFocused = state.takesFocusWhenAsked)
+        state = state.copy(extendedState = unminimisedState(state.extendedState), isFocused = state.takesFocusWhenAsked)
     }
 
     override fun askToClose() {

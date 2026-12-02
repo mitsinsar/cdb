@@ -6,6 +6,7 @@ import dev.cdb.protocol.window.WindowKind
 import dev.cdb.protocol.window.WindowState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.awt.Frame
 
 class WindowDescriptionTest {
     @Test
@@ -29,8 +30,8 @@ class WindowDescriptionTest {
 
     @Test
     fun `marks a minimised and a maximised frame`() {
-        val minimised = FakeWindowHandle(FakeWindowState(isMinimised = true))
-        val maximised = FakeWindowHandle(FakeWindowState(isMaximised = true))
+        val minimised = FakeWindowHandle(FakeWindowState(extendedState = Frame.ICONIFIED))
+        val maximised = FakeWindowHandle(FakeWindowState(extendedState = Frame.MAXIMIZED_BOTH))
 
         val states = describeWindows(listOf(minimised, maximised)).map { window -> window.info.states }
 

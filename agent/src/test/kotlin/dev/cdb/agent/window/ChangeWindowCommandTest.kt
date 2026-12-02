@@ -17,6 +17,7 @@ import dev.cdb.protocol.window.WindowKind
 import dev.cdb.protocol.window.WindowState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.awt.Frame
 
 private const val CLOSE_TIMEOUT_MS = 500L
 
@@ -70,8 +71,17 @@ class ChangeWindowCommandTest {
     }
 
     @Test
+    fun `keeps a maximised frame maximised when minimising it`() {
+        val main = FakeWindowHandle(FakeWindowState(extendedState = Frame.MAXIMIZED_BOTH))
+
+        val outcome = changeWindow(listOf(main), WindowChange.Minimise)
+
+        assertEquals(listOf(WindowState.MINIMISED, WindowState.MAXIMISED), changedWindow(outcome).states)
+    }
+
+    @Test
     fun `restores a frame`() {
-        val main = FakeWindowHandle(FakeWindowState(isMinimised = true))
+        val main = FakeWindowHandle(FakeWindowState(extendedState = Frame.ICONIFIED))
 
         val outcome = changeWindow(listOf(main), WindowChange.Restore)
 
@@ -91,13 +101,22 @@ class ChangeWindowCommandTest {
 
     @Test
     fun `focuses a window and waits until it is focused`() {
-        val main = FakeWindowHandle(FakeWindowState(isMinimised = true))
+        val main = FakeWindowHandle(FakeWindowState(extendedState = Frame.ICONIFIED))
 
         val outcome = changeWindow(listOf(main), WindowChange.Focus)
 
         assertEquals(listOf(WindowState.FOCUSED), changedWindow(outcome).states)
         assertEquals(emptyList<Long>(), clock.pauses)
         assertEquals(emptyList<String>(), settleSteps)
+    }
+
+    @Test
+    fun `keeps a minimised maximised frame maximised when focusing it`() {
+        val main = FakeWindowHandle(FakeWindowState(extendedState = Frame.MAXIMIZED_BOTH or Frame.ICONIFIED))
+
+        val outcome = changeWindow(listOf(main), WindowChange.Focus)
+
+        assertEquals(listOf(WindowState.MAXIMISED, WindowState.FOCUSED), changedWindow(outcome).states)
     }
 
     @Test
