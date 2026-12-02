@@ -1,6 +1,6 @@
 package dev.cdb.cli
 
-import dev.cdb.cli.text.summarize
+import dev.cdb.cli.text.matchSummary
 import dev.cdb.cli.window.SeveralWindows
 import dev.cdb.cli.window.WindowText
 import dev.cdb.protocol.ProtocolVersion
@@ -54,7 +54,8 @@ private fun describeAmbiguous(
 ): String {
     val (app, command, error) = refusal
     if (error.windows.isNotEmpty()) return describeSeveralWindows(refusal, flagNames.window)
-    return MissText.severalElementsMatch(labelOf(app), indexNameFor(command, flagNames), error.matches.map(::summarize))
+    val matches = error.matches.map(::matchSummary)
+    return MissText.severalElementsMatch(labelOf(app), indexNameFor(command, flagNames), matches)
 }
 
 private fun describeSeveralWindows(

@@ -25,6 +25,8 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -156,6 +158,23 @@ class TapCommandTest {
                 "  0  push button \"Settings\" at 60.25,40\n" +
                 "  1  push button \"Settings\" at 60,100\n"
         assertEquals(expected, result.stderr)
+    }
+
+    @Test
+    fun `lists the layer of each match when ambiguous`() {
+        writePortFile(home, notes)
+        val inDialog = settings.copy(layer = NodeLayer(1, LayerKind.DIALOG))
+        val lower = settings.copy(bounds = Bounds(x = 10.0, y = 80.0, width = 100.0, height = 40.0))
+
+        val result = run(listOf("tap", "Settings")) { failed(AgentError.Ambiguous(listOf(inDialog, lower))) }
+
+        val expected =
+            listOf(
+                "  0  push button \"Settings\" at 60.25,40 [dialog layer 1]",
+                "  1  push button \"Settings\" at 60,100",
+            )
+        val matchLines = result.stderr.lines().subList(1, expected.size + 1)
+        assertEquals(expected, matchLines)
     }
 
     @Test

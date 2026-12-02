@@ -10,6 +10,8 @@ private const val DIALOG_WORD = "dialog"
 internal fun layerText(layer: NodeLayer): String =
     listOfNotNull(kindWord(layer.kind), LAYER_WORD, layer.index.toString()).joinToString(" ")
 
+internal fun bracketedLayerText(layer: NodeLayer): String = "[${layerText(layer)}]"
+
 private fun kindWord(kind: LayerKind): String? =
     when (kind) {
         LayerKind.POPUP -> POPUP_WORD
