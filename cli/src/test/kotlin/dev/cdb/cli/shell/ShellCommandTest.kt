@@ -2,36 +2,25 @@ package dev.cdb.cli.shell
 
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.subcommands
-import com.github.ajalt.clikt.parameters.options.option
-import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import com.github.ajalt.clikt.testing.test
-import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
-import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.dump.sampleNode
-import dev.cdb.cli.gesture.GESTURE_INFO
 import dev.cdb.cli.gesture.PointerGestureCommand
 import dev.cdb.cli.gesture.TAP_KIND
-import dev.cdb.cli.gesture.answered
-import dev.cdb.cli.gesture.failed
 import dev.cdb.cli.input.TypeCommand
-import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.cli.step.BrokenValidatorCommand
+import dev.cdb.cli.step.FakeStepAgent
+import dev.cdb.cli.step.MISSPELLED_SAVE
+import dev.cdb.cli.step.TAPPED_SAVE
 import dev.cdb.client.allAliveAppDirectory
-import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.discovery.DiscoveryText
 import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
-import dev.cdb.protocol.request.COMMAND_TYPE
-import dev.cdb.protocol.request.Command
-import dev.cdb.protocol.request.TapTarget
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
-import dev.cdb.protocol.response.MissingSubject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -40,21 +29,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
-private const val MISSPELLED = "Sav"
-private const val TAPPED = "Tapped push button \"Save\" at 60.25,40\n"
 private const val START = "cdb shell for Notes. Type help for commands, exit to leave.\n"
 
 private class NestedShellCommand : CliktCommand(name = "shell") {
     override fun run() {
         fail<Unit>("a nested shell ran")
-    }
-}
-
-private class BrokenCheckCommand : CliktCommand(name = "broken") {
-    private val count by option("--count").validate { value -> error("the validator broke on $value") }
-
-    override fun run() {
-        fail<Unit>("$commandName ran with ${count.orEmpty()}")
     }
 }
 
@@ -64,7 +43,8 @@ class ShellCommandTest {
 
     private val notes = samplePortFile(pid = 101, name = "Notes")
     private val mail = samplePortFile(pid = 202, name = "Mail")
-    private val sentTo = mutableListOf<String>()
+    private val agent by lazy { FakeStepAgent(home) }
+    private val sentTo: List<String> get() = agent.sent.map { sent -> sent.app }
     private var readCount = 0
     private var nowMs = 0L
 
@@ -77,7 +57,7 @@ class ShellCommandTest {
 
         assertEquals(ExitCode.DONE.value, result.statusCode)
         assertEquals("cdb shell for Mail. Type help for commands, exit to leave.\n", result.stderr)
-        assertEquals(TAPPED + TAPPED, result.stdout)
+        assertEquals(TAPPED_SAVE + TAPPED_SAVE, result.stdout)
         assertEquals(listOf("Mail", "Mail"), sentTo)
     }
 
@@ -116,7 +96,7 @@ class ShellCommandTest {
     fun `shows the last failing exit code in the prompt`() {
         writePortFile(home, notes)
 
-        val result = shell(listOf("tap $MISSPELLED", "tap Save"), isTerminal = true)
+        val result = shell(listOf("tap $MISSPELLED_SAVE", "tap Save"), isTerminal = true)
 
         assertTrue(result.stderr.startsWith(START + "cdb Notes> No element"), result.stderr)
         assertTrue(result.stderr.endsWith("\ncdb Notes (exit 1)> cdb Notes> \n"), result.stderr)
@@ -126,7 +106,7 @@ class ShellCommandTest {
     fun `ends with zero on exit`() {
         writePortFile(home, notes)
 
-        val result = shell(listOf("tap $MISSPELLED", "exit", "tap Save"))
+        val result = shell(listOf("tap $MISSPELLED_SAVE", "exit", "tap Save"))
 
         assertEquals(ExitCode.DONE.value, result.statusCode)
         assertEquals(listOf("Notes"), sentTo)
@@ -137,7 +117,7 @@ class ShellCommandTest {
     fun `ends with zero at the end of input`() {
         writePortFile(home, notes)
 
-        val result = shell(listOf("tap $MISSPELLED"))
+        val result = shell(listOf("tap $MISSPELLED_SAVE"))
 
         assertEquals(ExitCode.DONE.value, result.statusCode)
     }
@@ -159,7 +139,7 @@ class ShellCommandTest {
         val result = shell(listOf("tap \"Save", "tap Save"))
 
         assertEquals(START + "The quote opened at column 5 is never closed.\n", result.stderr)
-        assertEquals(TAPPED, result.stdout)
+        assertEquals(TAPPED_SAVE, result.stdout)
     }
 
     @Test
@@ -169,7 +149,7 @@ class ShellCommandTest {
         val result = shell(listOf("broken --count 3", "tap Save"))
 
         assertTrue(result.stderr.contains("the validator broke on 3"), result.stderr)
-        assertEquals(TAPPED, result.stdout)
+        assertEquals(TAPPED_SAVE, result.stdout)
     }
 
     @Test
@@ -230,7 +210,7 @@ class ShellCommandTest {
         val result = shell(listOf("tap Save", "!1"))
 
         assertEquals(START + "tap Save\n", result.stderr)
-        assertEquals(TAPPED + TAPPED, result.stdout)
+        assertEquals(TAPPED_SAVE + TAPPED_SAVE, result.stdout)
         assertEquals(listOf("Notes", "Notes"), sentTo)
     }
 
@@ -268,7 +248,7 @@ class ShellCommandTest {
 
         val result = shell(listOf("tap \"Save", "tap Save", "history"))
 
-        assertTrue(result.stdout.endsWith(TAPPED + "  1  tap Save\n"), result.stdout)
+        assertTrue(result.stdout.endsWith(TAPPED_SAVE + "  1  tap Save\n"), result.stdout)
     }
 
     private fun shell(
@@ -289,33 +269,14 @@ class ShellCommandTest {
 
     private fun stepTree(): CliktCommand =
         CdbCommand().subcommands(
-            PointerGestureCommand(fakeRunner(), TAP_KIND),
-            TypeCommand(fakeRunner()),
+            PointerGestureCommand(agent.runner(), TAP_KIND),
+            TypeCommand(agent.runner()),
             NestedShellCommand(),
-            BrokenCheckCommand(),
+            BrokenValidatorCommand(),
         )
 
     private fun advanceClock(): Long {
         nowMs += 1
         return nowMs
-    }
-
-    private fun fakeRunner() =
-        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { app, command, _ ->
-            when (command) {
-                is Command.Tap -> tapAnswer(app.name, command)
-                is Command.Type -> answered(CommandResult.Typed(null, 1))
-                else -> answered(GESTURE_INFO.copy(commands = GESTURE_INFO.commands + COMMAND_TYPE))
-            }
-        }
-
-    private fun tapAnswer(
-        appName: String,
-        command: Command.Tap,
-    ): ClientResult {
-        sentTo += appName
-        val text = (command.target as? TapTarget.ByText)?.text
-        if (text == MISSPELLED) return failed(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT))
-        return answered(CommandResult.Tapped(sampleNode(name = "Save")))
     }
 }

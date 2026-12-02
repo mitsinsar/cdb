@@ -4,22 +4,16 @@ import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import com.github.ajalt.clikt.testing.test
-import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
-import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.RunnerSetup
-import dev.cdb.cli.dump.sampleNode
-import dev.cdb.cli.gesture.GESTURE_INFO
 import dev.cdb.cli.gesture.PointerGestureCommand
 import dev.cdb.cli.gesture.TAP_KIND
-import dev.cdb.cli.gesture.answered
-import dev.cdb.cli.gesture.failed
 import dev.cdb.cli.input.TypeCommand
-import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
-import dev.cdb.client.allAliveAppDirectory
-import dev.cdb.client.connection.ClientResult
+import dev.cdb.cli.step.FakeStepAgent
+import dev.cdb.cli.step.MISSPELLED_SAVE
+import dev.cdb.cli.step.SentCommand
+import dev.cdb.cli.step.TAPPED_SAVE
 import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
 import dev.cdb.protocol.json.JsonArray
@@ -30,12 +24,6 @@ import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.json.JsonValue
 import dev.cdb.protocol.json.parseJson
 import dev.cdb.protocol.json.toJsonText
-import dev.cdb.protocol.request.COMMAND_TYPE
-import dev.cdb.protocol.request.Command
-import dev.cdb.protocol.request.TapTarget
-import dev.cdb.protocol.response.AgentError
-import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.MissingSubject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
@@ -46,7 +34,6 @@ import java.nio.file.Path
 
 private const val STEP_DURATION_MS = 1_200L
 private const val SECRET = "zebra-secret-42"
-private const val MISSPELLED = "Sav"
 
 class RunCommandTest {
     @TempDir
@@ -57,8 +44,7 @@ class RunCommandTest {
 
     private val notes = samplePortFile(pid = 101, name = "Notes")
     private val mail = samplePortFile(pid = 202, name = "Mail")
-    private val save = sampleNode(name = "Save")
-    private val sent = mutableListOf<Pair<String, Command>>()
+    private val agent by lazy { FakeStepAgent(home) }
     private var nowMs = 0L
 
     @Test
@@ -68,16 +54,15 @@ class RunCommandTest {
 
         val result = run(script)
 
-        val tapped = "Tapped push button \"Save\" at 60.25,40\n"
         assertEquals(ExitCode.DONE.value, result.statusCode)
         assertEquals("$script:2  tap Save\n$script:4  tap Save --contains\n", result.stderr)
-        assertEquals("$tapped${tapped}Ran 2 steps from $script in 6.0s.\n", result.stdout)
+        assertEquals("$TAPPED_SAVE${TAPPED_SAVE}Ran 2 steps from $script in 6.0s.\n", result.stdout)
     }
 
     @Test
     fun `prints the stopped line and exits with the step's code`() {
         writePortFile(home, notes)
-        val script = script("login.cdb", "tap Save", "tap $MISSPELLED", "tap Save")
+        val script = script("login.cdb", "tap Save", "tap $MISSPELLED_SAVE", "tap Save")
 
         val result = run(script)
 
@@ -85,7 +70,7 @@ class RunCommandTest {
         val stopped =
             "Stopped at $script:2, step 2 of 3: exit 1, the check failed: no match, several matches, or a timeout.\n"
         assertEquals(stopped, result.stderr.lines().last { line -> line.isNotEmpty() } + "\n")
-        assertEquals(2, sent.size)
+        assertEquals(2, agent.sent.size)
     }
 
     @Test
@@ -111,7 +96,7 @@ class RunCommandTest {
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
         assertEquals("", result.stdout)
         assertEquals(true, result.stderr.startsWith("$script:3: Usage: cdb tap [<options>] [<text>]\n"))
-        assertEquals(emptyList<Pair<String, Command>>(), sent)
+        assertEquals(emptyList<SentCommand>(), agent.sent)
     }
 
     @Test
@@ -165,13 +150,13 @@ class RunCommandTest {
 
         run(script, "-a", "Notes")
 
-        assertEquals(listOf("Notes", "Mail"), sent.map { (app, _) -> app })
+        assertEquals(listOf("Notes", "Mail"), agent.sent.map { sent -> sent.app })
     }
 
     @Test
     fun `prints one json report and exits with the failing step's code`() {
         writePortFile(home, notes)
-        val script = script("login.cdb", "tap Save", "tap $MISSPELLED", "tap Save")
+        val script = script("login.cdb", "tap Save", "tap $MISSPELLED_SAVE", "tap Save")
 
         val result = run(script, "--json")
 
@@ -186,7 +171,7 @@ class RunCommandTest {
     @Test
     fun `passes a step's stderr through and into the report`() {
         writePortFile(home, notes)
-        val script = script("login.cdb", "tap $MISSPELLED")
+        val script = script("login.cdb", "tap $MISSPELLED_SAVE")
 
         val result = run(script, "--json")
 
@@ -204,7 +189,7 @@ class RunCommandTest {
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
         assertEquals("", result.stdout)
-        assertEquals(emptyList<Pair<String, Command>>(), sent)
+        assertEquals(emptyList<SentCommand>(), agent.sent)
     }
 
     private fun stepLines(fields: Map<String, JsonValue>): List<Int> {
@@ -234,8 +219,8 @@ class RunCommandTest {
 
     private fun stepTree(): CliktCommand =
         CdbCommand().subcommands(
-            PointerGestureCommand(fakeRunner(), TAP_KIND),
-            TypeCommand(fakeRunner()),
+            PointerGestureCommand(agent.runner(), TAP_KIND),
+            TypeCommand(agent.runner()),
             CrashingCommand(),
         )
 
@@ -243,25 +228,6 @@ class RunCommandTest {
         val current = nowMs
         nowMs += STEP_DURATION_MS
         return current
-    }
-
-    private fun fakeRunner() =
-        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { app, command, _ ->
-            if (command !is Command.Info) sent += app.name to command
-            answerTo(command)
-        }
-
-    private fun answerTo(command: Command): ClientResult =
-        when (command) {
-            is Command.Tap -> tapAnswer(command)
-            is Command.Type -> answered(CommandResult.Typed(sampleNode(name = "Password"), SECRET.length))
-            else -> answered(GESTURE_INFO.copy(commands = GESTURE_INFO.commands + COMMAND_TYPE))
-        }
-
-    private fun tapAnswer(command: Command.Tap): ClientResult {
-        val text = (command.target as? TapTarget.ByText)?.text
-        if (text == MISSPELLED) return failed(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT))
-        return answered(CommandResult.Tapped(save))
     }
 }
 

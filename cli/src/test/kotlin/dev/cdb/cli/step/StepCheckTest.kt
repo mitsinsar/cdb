@@ -8,8 +8,6 @@ import com.github.ajalt.clikt.core.NoSuchOption
 import com.github.ajalt.clikt.core.NoSuchSubcommand
 import com.github.ajalt.clikt.core.PrintHelpMessage
 import com.github.ajalt.clikt.core.subcommands
-import com.github.ajalt.clikt.parameters.options.option
-import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
@@ -39,14 +37,6 @@ private class NeverRunCommand(
 ) : CliktCommand(name = name) {
     override fun run() {
         fail<Unit>("$commandName ran during a check")
-    }
-}
-
-private class BrokenValidatorCommand : CliktCommand(name = "broken") {
-    private val count by option("--count").validate { value -> error("the validator broke on $value") }
-
-    override fun run() {
-        fail<Unit>("$commandName ran during a check with ${count.orEmpty()}")
     }
 }
 

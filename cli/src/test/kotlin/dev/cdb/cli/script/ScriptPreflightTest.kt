@@ -2,31 +2,21 @@ package dev.cdb.cli.script
 
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.subcommands
-import com.github.ajalt.clikt.parameters.options.option
-import com.github.ajalt.clikt.parameters.options.validate
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.cdbCommand
+import dev.cdb.cli.step.BrokenValidatorCommand
 import dev.cdb.cli.step.StepCheck
 import dev.cdb.client.allAliveAppDirectory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 private const val FILE_NAME = "login.cdb"
-
-private class BrokenCheckCommand : CliktCommand(name = "broken") {
-    private val count by option("--count").validate { value -> error("the validator broke on $value") }
-
-    override fun run() {
-        fail<Unit>("$commandName ran during a preflight with ${count.orEmpty()}")
-    }
-}
 
 class ScriptPreflightTest {
     @TempDir
@@ -71,7 +61,7 @@ class ScriptPreflightTest {
     @Test
     fun `reports an internal error when checking a step throws`() {
         val steps = stepsOf("broken --count 3")
-        val preflight = ScriptPreflight(StepCheck { CdbCommand().subcommands(BrokenCheckCommand()) })
+        val preflight = ScriptPreflight(StepCheck { CdbCommand().subcommands(BrokenValidatorCommand()) })
 
         val refusal = refusalOf(preflight.check(FILE_NAME, steps))
 
