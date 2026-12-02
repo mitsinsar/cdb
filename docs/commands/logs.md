@@ -62,6 +62,8 @@ Recording SampleAppKt's output from now on: the agent keeps nothing from before 
 
 The agent keeps the last 2,000 lines (at most 1 MiB), and stops recording five minutes after the last `logcat`, removing everything it installed. If lines were dropped between two reads, `logcat` says how many on stderr. The host's own output is never changed: the agent copies it after it has been written.
 
+An app that sets its own `java.util.logging` manager with `-Djava.util.logging.manager=…` keeps it. An app that sets that property from its code only after the first `logcat` ends up with the JDK's default `LogManager`, because the first `logcat` already created the manager; set the property on the command line instead.
+
 Logging libraries such as Logback, Log4j and SLF4J are not hooked. Their console output is captured as standard output or error, and its level is read from the text (below). What they write only to a file is not seen.
 
 ### Levels
