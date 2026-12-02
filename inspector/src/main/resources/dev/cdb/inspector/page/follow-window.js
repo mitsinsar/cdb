@@ -4,10 +4,12 @@ import { say } from "./templates.js";
 import { chooseWindow, loadWindows } from "./windows.js";
 
 const FIRST_WINDOW_INDEX = 0;
+const FIRST_SHOWING_WINDOW = null;
 
 export async function captureShownWindow() {
+  const stateBefore = page.shownState;
   const outcome = await capture();
-  if (outcome.state !== "noWindow") {
+  if (outcome.state !== "noWindow" || page.shownState === stateBefore) {
     return { outcome: outcome, hasFallenBack: false };
   }
   const fallback = fallbackOf(await loadWindows());
@@ -31,7 +33,7 @@ function fallbackOf(listing) {
     return choiceOtherThanCurrent(FIRST_WINDOW_INDEX);
   }
   if (listing.windows.length === 0) {
-    return null;
+    return choiceOtherThanCurrent(FIRST_SHOWING_WINDOW);
   }
   return choiceOtherThanCurrent(listing.windows[0].index);
 }

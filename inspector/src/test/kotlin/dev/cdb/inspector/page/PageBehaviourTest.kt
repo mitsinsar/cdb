@@ -35,6 +35,7 @@ private const val FOLLOW_WINDOW_SCRIPT = "follow-window.js"
 private val FALLBACK_STEPS =
     listOf("""outcome.state !== "noWindow"""", "fallbackOf(await loadWindows())", "chooseWindow(fallback.index);")
 private const val CAPTURE_CALL = "await capture()"
+private const val WINDOWS_LISTED_ON_STATE_CHANGE = """outcome.state !== "noWindow" || page.shownState === stateBefore"""
 private val FALLBACK_WHEN_UNLISTED =
     Regex("""if \(listing\.state !== "listed"\) \{\s*return choiceOtherThanCurrent\(FIRST_WINDOW_INDEX\);""")
 private const val FIRST_WINDOW_INDEX_IS_ZERO = "const FIRST_WINDOW_INDEX = 0;"
@@ -135,6 +136,13 @@ class PageBehaviourTest {
         assertEquals(emptyList<String>(), FALLBACK_STEPS.filterNot { step -> step in followWindow })
         assertEquals(setOf(FOLLOW_WINDOW_SCRIPT), capturers)
         assertTrue(PICKER_FOR_NO_WINDOW in page.script(WINDOWS_SCRIPT), "the picker hides when no window shows")
+    }
+
+    @Test
+    fun `lists windows for the fallback only when the page state changes`() {
+        val followWindow = page.script(FOLLOW_WINDOW_SCRIPT)
+
+        assertTrue(WINDOWS_LISTED_ON_STATE_CHANGE in followWindow, "follow-window.js lists windows on every capture")
     }
 
     @Test
