@@ -33,6 +33,19 @@ internal class LogBatchPrinter(
     fun print(
         batch: LogRead.Lines,
         tail: Int?,
+    ): PrintOutcome = printChosen(batch) { passed -> lastLines(passed, tail) }
+
+    fun printFollowed(
+        batch: LogRead.Lines,
+        expectation: LogExpectation,
+    ): PrintOutcome {
+        if (expectation == LogExpectation.NONE) return print(batch, tail = null)
+        return printChosen(batch, ::firstEntry)
+    }
+
+    private fun printChosen(
+        batch: LogRead.Lines,
+        choose: (List<LogLine>) -> List<LogLine>,
     ): PrintOutcome {
         val passed =
             when (val outcome = filter.filter(batch.lines)) {
@@ -40,7 +53,7 @@ internal class LogBatchPrinter(
                 is FilterOutcome.TooExpensive -> return PrintOutcome.Failed(tooExpensive(outcome.pattern))
             }
         batch.notes.forEach(sinks.printNote)
-        val shown = lastLines(passed, tail)
+        val shown = choose(passed)
         if (shown.isNotEmpty()) sinks.printLines(shown.joinToString("\n", transform = ::render))
         return PrintOutcome.Printed(shown.size)
     }

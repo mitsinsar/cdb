@@ -225,7 +225,7 @@ class LogcatCommandTest {
         val result = run(listOf("logcat", "--grep", "Saved", "--follow", "--expect"))
 
         assertEquals(ExitCode.DONE.value, result.statusCode, result.stderr)
-        assertEquals("I Saved draft\nI Saved again\n", result.stdout)
+        assertEquals("I Saved draft\n", result.stdout)
         assertEquals(2, pauseCount)
     }
 
@@ -267,6 +267,18 @@ class LogcatCommandTest {
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
         assertEquals(3, pauseCount)
         assertEquals("A line of the log of SampleAppKt (pid 4812) matches --uncaught.\n", result.stderr)
+    }
+
+    @Test
+    fun `prints the whole stack trace of the first line that was not expected`() {
+        writeLaunchedApp("ready\n")
+        onPause = { count -> if (count == 1) appendToLog("$UNCAUGHT_HEADER\n$STACK_FRAME\n$UNCAUGHT_HEADER\n") }
+
+        val result = run(listOf("logcat", "--uncaught", "--follow", "--expect-none"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(2, result.stdout.lines().count(String::isNotEmpty), result.stdout)
+        assertTrue(result.stdout.contains("Main.kt:12"), result.stdout)
     }
 
     @Test

@@ -56,7 +56,7 @@ internal class LogcatCommand(
         }
         if (firstRead is LogRead.Ended) return exitIfFailed(followFailure(check, FollowEnd.AppExited(emptyList())))
         val follower = LogFollower(log.reader, setup.clock, setup.pause)
-        val emit = { read: LogRead.Lines -> printedOrExit(printer.print(read, tail = null)) }
+        val emit = { read: LogRead.Lines -> printedOrExit(printer.printFollowed(read, check.expectation)) }
         val end = follower.follow(plan, emit) { lineCount -> isDecided(check.expectation, lineCount) }
         if (end is FollowEnd.AppExited) end.notes.forEach(::warn)
         exitIfFailed(followFailure(check, end))
