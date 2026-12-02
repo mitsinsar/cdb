@@ -6,8 +6,13 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+
+private const val FORBIDDEN = 403
+private const val NOT_FOUND = 404
 
 class GuardOverHttpTest {
     private val fixture = ServerFixture()
@@ -60,6 +65,18 @@ class GuardOverHttpTest {
         assertEquals(emptyList<String>(), answered.warnings)
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = [403, 404, 405])
+    fun `sends the security headers when it refuses a request`(status: Int) {
+        val port = fixture.start(source)
+
+        val response = fixture.client.send(refusedRequest(port, status), HttpResponse.BodyHandlers.ofString())
+
+        assertEquals(status, response.statusCode())
+        val sent = SECURITY_HEADERS.keys.associateWith { name -> response.headers().firstValue(name).orElse("") }
+        assertEquals(SECURITY_HEADERS, sent)
+    }
+
     @Test
     fun `sends no cross-origin header`() {
         source.nextCapture = sampleCapture
@@ -76,4 +93,14 @@ class GuardOverHttpTest {
                 .map { name -> name.lowercase() }
         assertFalse(names.any { name -> name.startsWith("access-control-") }, names.toString())
     }
+
+    private fun refusedRequest(
+        port: Int,
+        status: Int,
+    ): HttpRequest =
+        when (status) {
+            FORBIDDEN -> fixture.requestFor(port, "/api/session").build()
+            NOT_FOUND -> fixture.withToken(port, "/x")
+            else -> fixture.requestFor(port, "/api/session").POST(HttpRequest.BodyPublishers.noBody()).build()
+        }
 }
