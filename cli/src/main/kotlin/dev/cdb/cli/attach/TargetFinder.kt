@@ -13,6 +13,11 @@ internal sealed interface TargetSearch {
         val target: AttachTarget,
     ) : TargetSearch
 
+    data class Unlisted(
+        val target: AttachTarget,
+        val attachableLabels: List<String>,
+    ) : TargetSearch
+
     data class Missing(
         val failure: CommandFailure,
     ) : TargetSearch
@@ -37,6 +42,7 @@ internal class TargetFinder(
         val jvms = tools.jvmAttach.listJvms()
         return when (val choice = chooseJvm(jvms, query, tools.environment.ownPid)) {
             is JvmChoice.Chosen -> TargetSearch.Found(targetOf(choice.pid, nameOfJvm(jvms, choice.pid), running))
+            is JvmChoice.Unlisted -> unlisted(targetOf(choice.pid, appNameOf(null), running), choice.attachable)
             is JvmChoice.NoMatch -> missing(AttachTargetText.noMatch(query, jvmLabelsOf(choice.attachable)))
             is JvmChoice.Several -> missing(AttachTargetText.several(query, jvmLabelsOf(choice.matching)))
         }
@@ -48,6 +54,11 @@ private fun targetOf(
     name: String,
     running: List<PortFile>,
 ): AttachTarget = AttachTarget(pid, CliText.appLabel(name, pid), running.firstOrNull { app -> app.pid == pid })
+
+private fun unlisted(
+    target: AttachTarget,
+    attachable: List<AttachableJvm>,
+): TargetSearch.Unlisted = TargetSearch.Unlisted(target, jvmLabelsOf(attachable))
 
 private fun missing(message: String): TargetSearch.Missing =
     TargetSearch.Missing(CommandFailure(ExitCode.NO_APP, message))

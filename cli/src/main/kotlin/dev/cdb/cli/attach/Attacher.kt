@@ -30,8 +30,16 @@ internal class Attacher(
     ): AttachResult =
         when (search) {
             is TargetSearch.Found -> attachTo(AttachRun(search.target, spec, deadlineFor(spec)))
+            is TargetSearch.Unlisted -> refuseUnlisted(search)
             is TargetSearch.Missing -> AttachResult.Failed(search.failure)
         }
+
+    // The JDK's attach signals the process with SIGQUIT, which ends most processes that are not JVMs.
+    private fun refuseUnlisted(search: TargetSearch.Unlisted): AttachResult.Failed {
+        val target = search.target
+        return processProblemOf(target, tools)
+            ?: failedWith(ExitCode.NO_APP, AttachTargetText.notJvm(target.pid, search.attachableLabels))
+    }
 
     private fun attachTo(run: AttachRun): AttachResult {
         existingAgentResult(run)?.let { result -> return result }

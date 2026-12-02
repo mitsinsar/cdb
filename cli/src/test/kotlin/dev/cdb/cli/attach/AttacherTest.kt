@@ -10,6 +10,7 @@ import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileLocation
+import dev.cdb.protocol.discovery.appNameOf
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -96,6 +97,26 @@ internal class AttacherTest {
             ).attach(spec.copy(query = "999"))
 
         assertEquals(failed(ExitCode.NO_APP, AttachTargetText.noSuchPid(999)), result)
+    }
+
+    @Test
+    fun `refuses a pid that is not a JVM without attaching to it`() {
+        val jvmAttach = FakeJvmAttach(listOf(notesJvm))
+
+        val result = attacher(toolsOf(jvmAttach)).attach(spec.copy(query = "999"))
+
+        assertEquals(failed(ExitCode.NO_APP, AttachTargetText.notJvm(999, listOf(notesLabel))), result)
+        assertTrue(jvmAttach.loads.isEmpty())
+    }
+
+    @Test
+    fun `reports an unlisted pid of another user as theirs`() {
+        val tools = toolsOf(FakeJvmAttach()).copy(lookUpProcess = { ProcessLookup.Running(OTHER_USER) })
+
+        val result = attacher(tools).attach(spec.copy(query = "999"))
+
+        val label = CliText.appLabel(appNameOf(null), 999)
+        assertEquals(failed(ExitCode.NO_APP, AttachTargetText.anotherUser(label, OTHER_USER, FAKE_USER)), result)
     }
 
     @Test

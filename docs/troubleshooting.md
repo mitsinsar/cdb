@@ -63,6 +63,7 @@ Each refusal names its cause and exits 3. The most common ones:
 | `… does not accept attach: it was started with -XX:+DisableAttachMechanism` | Attach is turned off, or the JVM is not HotSpot | Use `cdb launch` or the Gradle plugin |
 | `… runs on a Java runtime without the java.instrument module` | A packaged app's slimmed runtime | Run the app's jar with `cdb launch --jar` |
 | `… belongs to the user …, and cdb runs as …` | Another user's process | Run cdb as that user |
+| `Process … is not a JVM of yours that cdb can see` | The pid is not a JVM, or the JVM was started with `-XX:-UsePerfData`, which keeps it out of the JDK's list | Check the pid with `cdb attach` alone, which lists the attachable JVMs |
 | `… runs Java 8, and the cdb agent needs Java 11 or newer` | The app's JVM is too old | Run the app on JDK 11 or newer |
 | `This cdb runs on …, which has no jdk.attach module` | cdb itself runs on a slimmed runtime | Point `JAVA_HOME` at a full JDK |
 | `Loaded the agent into …, but it wrote no port file` | The agent is already in the app under another cdb home, or failed to start | Look for a `cdb:` line in the app's stderr; check `CDB_HOME` |

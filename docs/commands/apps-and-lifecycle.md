@@ -165,7 +165,7 @@ cdb attach 4812 --json
 
 ### How it works
 
-- **Finding the JVM.** A pid is used as given. A name is matched exactly against the names cdb derives from the JDK's list of running JVMs (the same rule `devices` uses: `SampleAppKt` for `dev.cdb.sample.SampleAppKt`). Only JVMs of your own user can be attached. cdb never opens the attach mechanism of a JVM it is not going to load into.
+- **Finding the JVM.** A pid must belong to a JVM in the JDK's list of running JVMs; any other process is refused before cdb tries to attach, since the JDK's attach signals the process and would end most programs that are not JVMs. A name is matched exactly against the names cdb derives from the JDK's list of running JVMs (the same rule `devices` uses: `SampleAppKt` for `dev.cdb.sample.SampleAppKt`). Only JVMs of your own user can be attached. cdb never opens the attach mechanism of a JVM it is not going to load into.
 - **Already attached.** If the app already has an agent that answers, cdb loads nothing and says so, with exit 0. A second agent is never started in one process: the agent itself refuses to start twice.
 - **The JDK warning.** On JDK 21 and newer the app prints a warning that an agent was loaded dynamically. That is expected. Start the app with `-XX:+EnableDynamicAgentLoading` to hide it. A future JDK may refuse dynamic agents unless that flag is set.
 - **Afterwards** the app works with every command, including `kill`. `restart` refuses it, since cdb does not know how it was started.
@@ -191,6 +191,7 @@ When stderr is a terminal, cdb first prints `Attaching to SampleAppKt (pid 60148
 | No match | `No running JVM is named "Nope" or has that pid. Attachable: …. Pick one: cdb attach <pid>.` | 3 |
 | Several match | `Several JVMs are named "MainKt": MainKt (pid 1), MainKt (pid 2). Pick one: cdb attach <pid>.` | 3 |
 | No such pid | `No process with pid 999 is running.` | 3 |
+| Not a JVM | `Process 4321 is not a JVM of yours that cdb can see, so cdb does not attach to it. Attachable: …. Pick one: cdb attach <pid>.` | 3 |
 | Another user's JVM | `<app> belongs to the user build, and cdb runs as me. The JDK attaches only to JVMs of the same user: run cdb as build.` | 3 |
 | Dynamic agents turned off | `<app> does not allow agents loaded after start (-XX:-EnableDynamicAgentLoading). Restart it with -XX:+EnableDynamicAgentLoading, or start it with cdb launch.` | 3 |
 | Attach turned off | `<app> does not accept attach: it was started with -XX:+DisableAttachMechanism, or it is not a HotSpot JVM. Start it with cdb launch, or add the Gradle plugin dev.cdb.` | 3 |

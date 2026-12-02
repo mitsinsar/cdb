@@ -11,10 +11,17 @@ class JvmChoiceTest {
     private val otherMail = AttachableJvm(pid = 10, name = "Mail")
 
     @Test
-    fun `chooses a JVM by pid even when it is not listed`() {
-        val choice = chooseJvm(listOf(notes), query = "999", ownPid = OWN_PID)
+    fun `chooses a listed JVM by pid`() {
+        val choice = chooseJvm(listOf(notes), query = "30", ownPid = OWN_PID)
 
-        assertEquals(JvmChoice.Chosen(999), choice)
+        assertEquals(JvmChoice.Chosen(30), choice)
+    }
+
+    @Test
+    fun `reports a pid that no listed JVM has with the attachable ones`() {
+        val choice = chooseJvm(listOf(notes, mail), query = "999", ownPid = OWN_PID)
+
+        assertEquals(JvmChoice.Unlisted(999, listOf(mail, notes)), choice)
     }
 
     @Test
