@@ -2,7 +2,7 @@ package dev.cdb.protocol.response
 
 import dev.cdb.protocol.codec.wireName
 
-internal fun AgentError.describe(): String =
+fun AgentError.describe(): String =
     when (this) {
         AgentError.Unauthorized -> "The token is missing or wrong"
         is AgentError.UnsupportedVersion -> "Protocol version not supported; the agent speaks version $supported"
