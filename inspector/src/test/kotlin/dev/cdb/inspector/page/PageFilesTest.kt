@@ -1,11 +1,7 @@
 package dev.cdb.inspector.page
 
-import dev.cdb.inspector.server.HTML_FILE
-import dev.cdb.inspector.server.PageLoad
-import dev.cdb.inspector.server.PageResources
 import dev.cdb.inspector.server.SCRIPT_FILES
 import dev.cdb.inspector.server.STYLESHEET_FILES
-import dev.cdb.inspector.server.pageRouteOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -75,20 +71,11 @@ private val IMPORTED_SCRIPT = Regex("""\bfrom\s+"([^"]+)"""")
 private val TOKEN_BLOCK = Regex(""":root\s*\{[^}]*}""")
 private val COLOUR_LITERAL = Regex("""#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(""")
 
-private const val LIVE_STATUS_TEMPLATE =
-    """<template id="status-live">Live: a new capture every {interval}</template>"""
-private const val SESSION_INTERVAL_READ = "page.liveInterval = session.liveInterval;"
-private const val LIVE_STATUS_FILL = """say("status-live", { interval: page.liveInterval })"""
-private const val PAGE_STATE_SCRIPT = "page-state.js"
-private const val LIVE_SCRIPT = "live.js"
-private val HALTING_STATES = Regex("""const HALTING_STATES = new Set\(\[([^\]]*)]\)""")
-private const val LIVE_HALT_CHECK = "!page.isHalted"
-
 class PageFilesTest {
-    private val loaded = (PageResources.load(javaClass.classLoader) as PageLoad.Loaded).files
-    private val html = pageFile(HTML_FILE)
-    private val stylesheets = STYLESHEET_FILES.associateWith(::pageFile)
-    private val scripts = SCRIPT_FILES.associateWith(::pageFile)
+    private val page = LoadedPage()
+    private val html = page.html
+    private val stylesheets = page.stylesheets
+    private val scripts = page.scripts
 
     @Test
     fun `finds every id the script looks up in the page`() {
@@ -185,28 +172,5 @@ class PageFilesTest {
         assertEquals(emptyList<String>(), literals)
     }
 
-    @Test
-    fun `fills the live status from the session's interval`() {
-        val sessionReads = scripts.values.count { script -> SESSION_INTERVAL_READ in script }
-        val liveStatusFills = scripts.values.count { script -> LIVE_STATUS_FILL in script }
-
-        assertTrue(LIVE_STATUS_TEMPLATE in html, "The live status template does not take {interval}")
-        assertEquals(1, sessionReads)
-        assertEquals(1, liveStatusFills)
-    }
-
-    @Test
-    fun `stops live while the page shows the stopped or no token state`() {
-        val haltingStates = HALTING_STATES.find(scripts.getValue(PAGE_STATE_SCRIPT))?.groupValues?.get(1)
-
-        assertEquals(setOf("state-stopped", "state-no-token"), quotedNamesIn(haltingStates.orEmpty()))
-        assertTrue(LIVE_HALT_CHECK in scripts.getValue(LIVE_SCRIPT), "live.js schedules captures while halted")
-    }
-
-    private fun quotedNamesIn(list: String): Set<String> =
-        Regex(""""([^"]+)"""").findAll(list).map { match -> match.groupValues[1] }.toSet()
-
-    private fun allFiles(): Map<String, String> = mapOf(HTML_FILE to html) + stylesheets + scripts
-
-    private fun pageFile(name: String): String = loaded.byRoute.getValue(pageRouteOf(name)).text
+    private fun allFiles(): Map<String, String> = page.allFiles()
 }

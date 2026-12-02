@@ -1,0 +1,39 @@
+package dev.cdb.inspector.page
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+private const val LIVE_STATUS_TEMPLATE =
+    """<template id="status-live">Live: a new capture every {interval}</template>"""
+private const val SESSION_INTERVAL_READ = "page.liveInterval = session.liveInterval;"
+private const val LIVE_STATUS_FILL = """say("status-live", { interval: page.liveInterval })"""
+private const val PAGE_STATE_SCRIPT = "page-state.js"
+private const val LIVE_SCRIPT = "live.js"
+private val HALTING_STATES = Regex("""const HALTING_STATES = new Set\(\[([^\]]*)]\)""")
+private const val LIVE_HALT_CHECK = "!page.isHalted"
+
+class PageBehaviourTest {
+    private val page = LoadedPage()
+
+    @Test
+    fun `fills the live status from the session's interval`() {
+        val sessionReads = page.scripts.values.count { script -> SESSION_INTERVAL_READ in script }
+        val liveStatusFills = page.scripts.values.count { script -> LIVE_STATUS_FILL in script }
+
+        assertTrue(LIVE_STATUS_TEMPLATE in page.html, "The live status template does not take {interval}")
+        assertEquals(1, sessionReads)
+        assertEquals(1, liveStatusFills)
+    }
+
+    @Test
+    fun `stops live while the page shows the stopped or no token state`() {
+        val haltingStates = HALTING_STATES.find(page.script(PAGE_STATE_SCRIPT))?.groupValues?.get(1)
+
+        assertEquals(setOf("state-stopped", "state-no-token"), quotedNamesIn(haltingStates.orEmpty()))
+        assertTrue(LIVE_HALT_CHECK in page.script(LIVE_SCRIPT), "live.js schedules captures while halted")
+    }
+
+    private fun quotedNamesIn(list: String): Set<String> =
+        Regex(""""([^"]+)"""").findAll(list).map { match -> match.groupValues[1] }.toSet()
+}
