@@ -14,7 +14,6 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.MILLIS_PER_SECOND
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.duration.durationOption
-import dev.cdb.cli.isConsoleTerminal
 import dev.cdb.cli.monotonicMillis
 import dev.cdb.cli.onShutdown
 import dev.cdb.cli.window.windowOption
@@ -141,11 +140,14 @@ private fun stopNoteOf(
     }
 }
 
-internal fun systemRecordSetup(runner: CommandRunner): RecordSetup =
+internal fun systemRecordSetup(
+    runner: CommandRunner,
+    isTerminal: Boolean,
+): RecordSetup =
     RecordSetup(
         runner = runner,
         clock = ::monotonicMillis,
         pause = Thread::sleep,
-        isTerminal = isConsoleTerminal(),
+        isTerminal = isTerminal,
         onShutdown = { action -> onShutdown(RECORD_HOOK_THREAD, action) },
     )

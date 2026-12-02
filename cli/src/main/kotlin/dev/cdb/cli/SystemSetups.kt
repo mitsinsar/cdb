@@ -40,9 +40,10 @@ internal fun cliToolsSetup(
         runner = CommandRunner(RunnerSetup(directory, MCP_PARAMETER_NAMES, marks), ::sendOnce),
         probe = ::probeApp,
         killTools = killTools(directory),
-        launcher = LauncherSetup(directory, ::askLaunchedInfo, launchEnvironment(), System.err::println),
+        launcher =
+            LauncherSetup(directory, ::askLaunchedInfo, launchEnvironment(isConsoleTerminal()), System.err::println),
         attachTools = systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
-        bundledAgent = launchEnvironment().bundledAgent,
+        bundledAgent = launchEnvironment(isConsoleTerminal()).bundledAgent,
         clock = ::monotonicMillis,
         lifecycle = LifecycleSetup(::isProcessAlive, ::awaitProcessExit, ZoneId.systemDefault()),
         marks = marks,
@@ -59,8 +60,15 @@ internal fun logcatSetup(directory: AppDirectory): LogcatSetup =
         zone = ZoneId.systemDefault(),
     )
 
-internal fun launchCommandSetup(directory: AppDirectory): LaunchCommandSetup =
-    LaunchCommandSetup(::askLaunchedInfo, launchEnvironment(), LaunchRecordStore(directory.home, System.err::println))
+internal fun launchCommandSetup(
+    directory: AppDirectory,
+    isStderrTerminal: Boolean,
+): LaunchCommandSetup =
+    LaunchCommandSetup(
+        ::askLaunchedInfo,
+        launchEnvironment(isStderrTerminal),
+        LaunchRecordStore(directory.home, System.err::println),
+    )
 
 internal fun askLaunchedInfo(
     app: PortFile,
@@ -74,13 +82,13 @@ internal fun killTools(directory: AppDirectory): KillTools =
         askInfo = { app -> sendOnce(app, Command.Info) },
     )
 
-internal fun launchEnvironment(): LaunchEnvironment =
+internal fun launchEnvironment(isStderrTerminal: Boolean): LaunchEnvironment =
     LaunchEnvironment(
         variables = System.getenv(),
         bundledAgent = ownCliJar()?.let(::locateBundledAgent),
         clock = ::monotonicMillis,
         pause = Thread::sleep,
         newLaunchId = { UUID.randomUUID().toString() },
-        isStderrTerminal = isConsoleTerminal(),
+        isStderrTerminal = isStderrTerminal,
         osName = System.getProperty(OS_NAME_PROPERTY),
     )

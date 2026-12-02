@@ -50,17 +50,13 @@ import dev.cdb.cli.window.WindowsCommand
 import dev.cdb.cli.window.windowCommand
 import dev.cdb.client.discovery.AppDirectory
 
-fun cdbCommand(directory: AppDirectory): CliktCommand =
-    commandTree(directory, WaitEnvironment(::monotonicMillis, isConsoleTerminal()))
+fun cdbCommand(directory: AppDirectory): CliktCommand = commandTree(directory, consoleTerminals())
 
-// A step's stderr may be captured into run's JSON report, where wait's redrawn progress line would be noise.
-internal fun stepWaitEnvironment(): WaitEnvironment = WaitEnvironment(::monotonicMillis, isStderrTerminal = false)
-
-private fun stepCommand(directory: AppDirectory): CliktCommand = commandTree(directory, stepWaitEnvironment())
+private fun stepCommand(directory: AppDirectory): CliktCommand = commandTree(directory, STEP_TERMINALS)
 
 private fun commandTree(
     directory: AppDirectory,
-    waitEnvironment: WaitEnvironment,
+    terminals: OutputTerminals,
 ): CliktCommand =
     CdbCommand().subcommands(
         DevicesCommand(directory, ::probeApp),
@@ -78,31 +74,39 @@ private fun commandTree(
         TypeCommand(cliRunner(directory)),
         KeyCommand(cliRunner(directory)),
         PasteCommand(cliRunner(directory)),
-        clipboardCommand(directory),
-        windowCommand(directory, WindowCommandSetup(cliRunner(directory), ::awaitProcessExit, isConsoleTerminal())),
+        clipboardCommand(directory, terminals.isStdoutTerminal),
+        windowCommand(directory, windowSetup(directory, terminals.isStderrTerminal)),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
-        RecordCommand(systemRecordSetup(cliRunner(directory))),
-        WaitCommand(cliRunner(directory), waitEnvironment),
+        RecordCommand(systemRecordSetup(cliRunner(directory), terminals.isStderrTerminal)),
+        WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, terminals.isStderrTerminal)),
         LogcatCommand(directory, logcatSetup(directory)),
-        LaunchCommand(directory, launchCommandSetup(directory)),
+        LaunchCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal)),
         AttachCommand(
             directory,
             systemAttachTools(::askLaunchedInfo, ::monotonicMillis),
-            AttachCommandSetup(launchEnvironment().bundledAgent, isConsoleTerminal()),
+            AttachCommandSetup(launchEnvironment(terminals.isStderrTerminal).bundledAgent, terminals.isStderrTerminal),
         ),
         KillCommand(directory, killTools(directory)),
-        QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, isConsoleTerminal())),
-        RestartCommand(directory, launchCommandSetup(directory), killTools(directory)),
+        QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, terminals.isStderrTerminal)),
+        RestartCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal), killTools(directory)),
         McpCommand { CliCdbTools(cliToolsSetup(directory, MemoryMarkStore())) },
         RunCommand(RunSetup(stepTree = { stepCommand(directory) }, clock = ::monotonicMillis)),
         ShellCommand(
             directory,
-            ShellSetup({ stepCommand(directory) }, systemLineSource(), isConsoleTerminal(), ::monotonicMillis),
+            ShellSetup({ stepCommand(directory) }, systemLineSource(), terminals.isStderrTerminal, ::monotonicMillis),
         ),
     )
 
-private fun clipboardCommand(directory: AppDirectory): CliktCommand =
+private fun clipboardCommand(
+    directory: AppDirectory,
+    isStdoutTerminal: Boolean,
+): CliktCommand =
     ClipboardCommand().subcommands(
-        ClipboardGetCommand(cliRunner(directory), isConsoleTerminal()),
+        ClipboardGetCommand(cliRunner(directory), isStdoutTerminal),
         ClipboardSetCommand(cliRunner(directory)),
     )
+
+private fun windowSetup(
+    directory: AppDirectory,
+    isStderrTerminal: Boolean,
+): WindowCommandSetup = WindowCommandSetup(cliRunner(directory), ::awaitProcessExit, isStderrTerminal)
