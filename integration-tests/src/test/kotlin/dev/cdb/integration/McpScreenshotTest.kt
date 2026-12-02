@@ -1,5 +1,6 @@
 package dev.cdb.integration
 
+import dev.cdb.protocol.json.JsonBoolean
 import dev.cdb.protocol.json.JsonNumber
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
@@ -30,5 +31,28 @@ class McpScreenshotTest {
         assertEquals(1, images.size)
         assertEquals(JsonString(CARD_TAG), element.fields["testTag"])
         assertEquals(JsonNumber(0.0), structured.fields["window"])
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `compares a screenshot with a baseline written a moment before`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+        @TempDir outputFolder: Path,
+    ) {
+        val baseline = outputFolder.resolve("baseline.png")
+        val current = outputFolder.resolve("current.png")
+
+        val answer =
+            withSearchField(sample, cdbHome) {
+                McpProcess.start(cdbHome).use { mcp ->
+                    mcp.request("initialize", INITIALIZE_PARAMS)
+                    succeeded(mcp.callTool("screenshot", """{"output":"$baseline"}"""))
+                    succeeded(mcp.callTool("screenshot", """{"output":"$current","compare":"$baseline"}"""))
+                }
+            }
+
+        val compare = (answer.fields["structuredContent"] as JsonObject).fields["compare"] as JsonObject
+        assertEquals(JsonBoolean(true), compare.fields["matches"], "Compare: $compare")
     }
 }
