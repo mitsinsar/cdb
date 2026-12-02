@@ -116,7 +116,7 @@ Otherwise `cdb inspect` runs until Ctrl-C, and exits as any program stopped by C
 
 ### Not verified yet
 
-- The page's script has no automated test; it is checked by hand, in one browser on macOS. Other browsers, and Linux and Windows, are untested, including whether `xdg-open` and `rundll32` keep the token after `#`. If a browser drops it, the page says the token is missing; paste the printed address instead.
+- The page's script has no automated test; it was checked by hand in one Chromium-based browser on macOS. Other browsers, and Linux and Windows, are untested, including whether `open` on macOS, `xdg-open` and `rundll32` keep the token after `#`. If a browser drops it, the page says the token is missing; paste the printed address instead.
 - Outlines line up with the picture for undecorated windows at scale 2. Decorated windows and scales other than 1 and 2 are untested.
 - Popups drawn in their own layer are in the tree but not on the picture.
 
