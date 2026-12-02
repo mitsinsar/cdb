@@ -12,6 +12,7 @@ import dev.cdb.mcp.tools.cdb.WindowAction
 import dev.cdb.mcp.tools.cdb.WindowPosition
 import dev.cdb.mcp.tools.cdb.WindowRequest
 import dev.cdb.mcp.tools.cdb.WindowsRequest
+import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowChange
 import dev.cdb.protocol.request.WindowSelector
@@ -31,6 +32,7 @@ class WindowCallsTest {
     lateinit var home: Path
 
     private val sent = mutableListOf<Command>()
+    private val infoAnswer = ClientResult.Answered(Response.Outcome.Success(WINDOW_INFO))
 
     @Test
     fun `answers the window lines and json`() {
@@ -104,6 +106,35 @@ class WindowCallsTest {
         assertEquals(listOf<Command>(close), sent)
     }
 
+    @Test
+    fun `answers that the app exited when the close answer was lost`() {
+        writePortFile(home, NOTES)
+        val tools =
+            cliToolsAnswering(home, hasExited = true) { command ->
+                if (command == Command.Info) return@cliToolsAnswering infoAnswer
+                ClientResult.Unreachable("the agent closed the connection")
+            }
+
+        val answer = tools.window(WindowRequest(window = "0", action = WindowAction.CLOSE))
+
+        val succeeded = answer as ToolAnswer.Succeeded
+        assertEquals("Closed window 0 of Notes (pid 101); the app exited.", succeeded.text)
+        val json = "{\"name\":\"Notes\",\"pid\":101,\"window\":null,\"closed\":true,\"appExited\":true}"
+        assertEquals(json, succeeded.json.toJsonText())
+    }
+
+    @Test
+    fun `answers a window still open after closing as an error`() {
+        val answer =
+            tools(CommandResult.WindowClosed(SAVE_DIALOG, isClosed = false))
+                .window(WindowRequest(window = "1", action = WindowAction.CLOSE, timeoutMs = 2_000))
+
+        val expected =
+            "Window 1 \"Save changes?\" of Notes (pid 101) is still open 2s after it was asked to close. " +
+                "It may be asking something, such as whether to save: run cdb windows -a 101 to see what it shows."
+        assertEquals(ToolAnswer.Failed(expected), answer)
+    }
+
     private fun move(
         x: Int,
         y: Int,
@@ -113,7 +144,6 @@ class WindowCallsTest {
 
     private fun tools(outcome: Response.Outcome): CliCdbTools {
         writePortFile(home, NOTES)
-        val infoAnswer = ClientResult.Answered(Response.Outcome.Success(WINDOW_INFO))
         return cliToolsAnswering(home) { command ->
             if (command == Command.Info) return@cliToolsAnswering infoAnswer
             sent.add(command)
