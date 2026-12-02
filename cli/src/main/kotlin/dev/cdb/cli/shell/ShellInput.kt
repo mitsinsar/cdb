@@ -10,48 +10,50 @@ internal const val HISTORY_WORD = "history"
 internal const val RERUN_START = '!'
 
 internal sealed interface ShellInput {
-    data object Blank : ShellInput
-
     data object Exit : ShellInput
+}
+
+internal sealed interface ShellAction : ShellInput {
+    data object Blank : ShellAction
 
     data class Help(
         val topic: List<String>,
-    ) : ShellInput
+    ) : ShellAction
 
-    data object History : ShellInput
+    data object History : ShellAction
 
     data class Rerun(
         val number: Int,
-    ) : ShellInput
+    ) : ShellAction
 
     data class Run(
         val words: List<String>,
-    ) : ShellInput
+    ) : ShellAction
 
     data class Unsplittable(
         val column: Int,
         val problem: SplitProblem,
-    ) : ShellInput
+    ) : ShellAction
 }
 
 internal fun classifyLine(line: String): ShellInput =
     when (val split = splitWords(line)) {
-        is LineWords.Unsplittable -> ShellInput.Unsplittable(split.column, split.problem)
+        is LineWords.Unsplittable -> ShellAction.Unsplittable(split.column, split.problem)
         is LineWords.Split -> classifyWords(split.words)
     }
 
 private fun classifyWords(words: List<String>): ShellInput {
-    val first = words.firstOrNull() ?: return ShellInput.Blank
-    if (first == HELP_WORD) return ShellInput.Help(words.drop(1))
-    if (words.size > 1) return ShellInput.Run(words)
+    val first = words.firstOrNull() ?: return ShellAction.Blank
+    if (first == HELP_WORD) return ShellAction.Help(words.drop(1))
+    if (words.size > 1) return ShellAction.Run(words)
     return singleWordInput(first)
 }
 
 private fun singleWordInput(word: String): ShellInput {
     if (word == EXIT_WORD) return ShellInput.Exit
-    if (word == HISTORY_WORD) return ShellInput.History
-    val number = rerunNumberOf(word) ?: return ShellInput.Run(listOf(word))
-    return ShellInput.Rerun(number)
+    if (word == HISTORY_WORD) return ShellAction.History
+    val number = rerunNumberOf(word) ?: return ShellAction.Run(listOf(word))
+    return ShellAction.Rerun(number)
 }
 
 private fun rerunNumberOf(word: String): Int? {

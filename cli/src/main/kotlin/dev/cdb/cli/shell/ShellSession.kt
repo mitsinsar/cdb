@@ -30,10 +30,13 @@ internal class ShellSession(
     private var history = ShellHistory()
 
     fun run() {
-        generateSequence(::nextLine)
-            .map(::classifyLine)
-            .takeWhile { input -> input != ShellInput.Exit }
-            .forEach { input -> lastExitCode = exitCodeOf(input) }
+        while (true) {
+            val line = nextLine() ?: return
+            when (val input = classifyLine(line)) {
+                ShellInput.Exit -> return
+                is ShellAction -> lastExitCode = handle(input)
+            }
+        }
     }
 
     private fun nextLine(): String? {
@@ -41,31 +44,31 @@ internal class ShellSession(
         return setup.lines.readLine()
     }
 
-    private fun exitCodeOf(input: ShellInput): Int =
-        when (input) {
-            ShellInput.Blank, ShellInput.Exit -> {
+    private fun handle(action: ShellAction): Int =
+        when (action) {
+            ShellAction.Blank -> {
                 lastExitCode
             }
 
-            is ShellInput.Help -> {
-                showHelp(input.topic)
+            is ShellAction.Help -> {
+                showHelp(action.topic)
             }
 
-            ShellInput.History -> {
+            ShellAction.History -> {
                 showHistory()
             }
 
-            is ShellInput.Rerun -> {
-                rerun(input.number)
+            is ShellAction.Rerun -> {
+                rerun(action.number)
             }
 
-            is ShellInput.Run -> {
-                runRemembered(input.words)
+            is ShellAction.Run -> {
+                runRemembered(action.words)
             }
 
-            is ShellInput.Unsplittable -> {
+            is ShellAction.Unsplittable -> {
                 refuse(
-                    ShellText.unsplittable(input.problem, input.column),
+                    ShellText.unsplittable(action.problem, action.column),
                     ExitCode.BAD_USAGE,
                 )
             }
