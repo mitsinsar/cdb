@@ -213,7 +213,7 @@ The agent tries these in order and uses the first that gives a non-blank image:
 | --- | --- | --- |
 | `skiko_snapshot` | Renders the window's Compose layer inside the app | Nothing |
 | `paint` | Paints the window into an image | Nothing; blank for Compose content, so useful only for plain Swing windows |
-| `screen_capture` | Captures the screen where the window is | macOS Screen Recording permission, and a visible, uncovered window |
+| `screen_capture` | Captures the screen where the window is | macOS Screen Recording permission, and a visible, uncovered window. The only method for a plain AWT window, such as a `java.awt.Dialog`, whose components draw only on screen |
 
 When the screen capture is used, cdb warns on stderr: `Warning: the window could not draw itself to an image, so this is a capture of the screen. It shows whatever covers the window, and on macOS needs Screen Recording permission.`
 
@@ -356,8 +356,9 @@ Failures of `--compare`:
 | Folder does not exist | `The folder <folder> does not exist. Create it, or pick another path with -o.` | 2 |
 | Write failed | `Could not write the screenshot to <path>: <reason>` | 2 |
 | Every method came back blank | `The cdb agent in <app> failed: screenshot blank; on macOS grant Screen Recording to the app's process` | 4 |
+| A plain AWT window (no Swing or Compose content) that the screen capture cannot see | `<app> rejected the request: The window is a plain AWT window, which cannot draw itself into an image, and capturing the screen where it sits came back blank. …` | 2 |
 
-**Exit codes:** 0 saved, or saved and matched; 1 window not found or app busy, or the comparison differs or the sizes do not match; 2 bad usage, a write failure, a bad compare flag, a missing or unreadable baseline, a mask tag that matches nothing, or no font to draw numbers; 3 no app, or the agent is too old for `--marks` or `--mask-tag`; 4 agent error.
+**Exit codes:** 0 saved, or saved and matched; 1 window not found or app busy, or the comparison differs or the sizes do not match; 2 bad usage, a plain AWT window that cannot be captured, a write failure, a bad compare flag, a missing or unreadable baseline, a mask tag that matches nothing, or no font to draw numbers; 3 no app, or the agent is too old for `--marks` or `--mask-tag`; 4 agent error.
 
 ---
 

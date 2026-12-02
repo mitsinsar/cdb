@@ -6,10 +6,12 @@ import java.awt.Rectangle
 import java.awt.Robot
 import java.awt.Window
 import java.awt.image.BufferedImage
+import javax.swing.RootPaneContainer
 
 internal data class ScreenArea(
     val bounds: Rectangle,
     val scale: Double,
+    val canWindowDrawItself: Boolean,
 )
 
 internal fun interface ScreenGrabber {
@@ -17,14 +19,14 @@ internal fun interface ScreenGrabber {
 }
 
 internal fun screenAreaOf(window: Window): ScreenArea =
-    ScreenArea(Rectangle(window.locationOnScreen, window.size), scaleOf(window))
+    ScreenArea(Rectangle(window.locationOnScreen, window.size), scaleOf(window), window is RootPaneContainer)
 
 internal fun captureScreenArea(
     area: ScreenArea,
     grabber: ScreenGrabber,
 ): WindowShot {
     val image = grabber.grab(area.bounds)
-    if (image == null || isBlank(image)) return WindowShot.Blank
+    if (image == null || isBlank(image)) return WindowShot.Blank(area.canWindowDrawItself)
     return WindowShot.Captured(image, CaptureMethod.SCREEN_CAPTURE, area.scale)
 }
 

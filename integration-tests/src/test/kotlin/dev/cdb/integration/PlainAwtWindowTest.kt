@@ -5,8 +5,10 @@ package dev.cdb.integration
 import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
@@ -25,6 +27,18 @@ class PlainAwtWindowTest {
         val result = withAwtDialog(sample, cdbHome) { app -> successOf(app.client.send(Command.Dump(awtDialog))) }
 
         assertEquals(true, (result as? CommandResult.TreeResult)?.hasTestTags, "Result: $result")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `refuses a screenshot of a plain awt dialog off screen as a bad request`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result = withAwtDialog(sample, cdbHome) { app -> app.client.send(Command.Screenshot(awtDialog)) }
+
+        val error = errorOf(result) as? AgentError.BadRequest
+        assertTrue(error?.message.orEmpty().startsWith("The window is a plain AWT window"), "Result: $result")
     }
 
     private fun <T> withAwtDialog(

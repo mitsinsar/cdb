@@ -12,7 +12,7 @@ private const val RED = 0xFFFF0000.toInt()
 private const val SCALE = 2.0
 
 class ScreenCaptureTest {
-    private val area = ScreenArea(Rectangle(10, 20, IMAGE_SIZE, IMAGE_SIZE), SCALE)
+    private val area = ScreenArea(Rectangle(10, 20, IMAGE_SIZE, IMAGE_SIZE), SCALE, canWindowDrawItself = true)
 
     @Test
     fun `captures the screen area with its scale when the capture is not blank`() {
@@ -27,14 +27,23 @@ class ScreenCaptureTest {
     fun `counts a blank screen capture as blank`() {
         val shot = captureScreenArea(area) { imageFilledWith(GREY) }
 
-        assertEquals(WindowShot.Blank, shot)
+        assertEquals(WindowShot.Blank(canWindowDrawItself = true), shot)
     }
 
     @Test
     fun `counts a screen that cannot be captured as blank`() {
         val shot = captureScreenArea(area) { null }
 
-        assertEquals(WindowShot.Blank, shot)
+        assertEquals(WindowShot.Blank(canWindowDrawItself = true), shot)
+    }
+
+    @Test
+    fun `says a blank capture of a window that cannot draw itself is one`() {
+        val plainWindowArea = area.copy(canWindowDrawItself = false)
+
+        val shot = captureScreenArea(plainWindowArea) { null }
+
+        assertEquals(WindowShot.Blank(canWindowDrawItself = false), shot)
     }
 
     @Test

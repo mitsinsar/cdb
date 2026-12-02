@@ -20,7 +20,9 @@ internal sealed interface WindowShot {
         val showingTitles: List<String>,
     ) : WindowShot
 
-    data object Blank : WindowShot
+    data class Blank(
+        val canWindowDrawItself: Boolean,
+    ) : WindowShot
 
     data object Abandoned : WindowShot
 }
@@ -30,12 +32,12 @@ internal val WindowShot.capturedTree: CapturedTree?
         when (this) {
             is WindowShot.Captured -> tree
             is WindowShot.OnScreen -> tree
-            is WindowShot.NoWindowMatches, WindowShot.Blank, WindowShot.Abandoned -> null
+            is WindowShot.NoWindowMatches, is WindowShot.Blank, WindowShot.Abandoned -> null
         }
 
 internal fun WindowShot.withTree(tree: CapturedTree?): WindowShot =
     when (this) {
         is WindowShot.Captured -> copy(tree = tree)
         is WindowShot.OnScreen -> copy(tree = tree)
-        is WindowShot.NoWindowMatches, WindowShot.Blank, WindowShot.Abandoned -> this
+        is WindowShot.NoWindowMatches, is WindowShot.Blank, WindowShot.Abandoned -> this
     }

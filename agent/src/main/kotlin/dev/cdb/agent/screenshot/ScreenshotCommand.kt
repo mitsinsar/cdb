@@ -19,6 +19,12 @@ import java.util.Base64
 
 internal const val BLANK_SCREENSHOT_MESSAGE = "screenshot blank; on macOS grant Screen Recording to the app's process"
 
+// AWT's own components draw only through their native peers, never into an image.
+internal const val PLAIN_WINDOW_BLANK_MESSAGE =
+    "The window is a plain AWT window, which cannot draw itself into an image, and capturing the screen where it " +
+        "sits came back blank. Capture it while it is on screen and uncovered; on macOS, grant Screen Recording to " +
+        "the app's process"
+
 internal class ScreenshotCommand(
     private val treeCapture: TreeCapture,
     private val captureSteps: List<CaptureStep>,
@@ -88,7 +94,7 @@ internal class ScreenshotCommand(
             is WindowShot.Captured -> Outcome.Success(resultOf(shot))
             is WindowShot.OnScreen -> answer(captureScreenArea(shot.area, screenGrabber).withTree(shot.tree), selector)
             is WindowShot.NoWindowMatches -> notFound(closestWindowTitles(shot.showingTitles, selector))
-            WindowShot.Blank -> Outcome.Failure(AgentError.Internal(BLANK_SCREENSHOT_MESSAGE))
+            is WindowShot.Blank -> blankFailure(shot)
             WindowShot.Abandoned -> Outcome.Failure(AgentError.Timeout(treeCapture.timeoutMessage))
         }
 
@@ -102,6 +108,11 @@ internal class ScreenshotCommand(
             tree = shot.tree?.tree,
             isTreeComplete = shot.tree?.isComplete ?: true,
         )
+
+    private fun blankFailure(blank: WindowShot.Blank): Outcome {
+        if (blank.canWindowDrawItself) return Outcome.Failure(AgentError.Internal(BLANK_SCREENSHOT_MESSAGE))
+        return Outcome.Failure(AgentError.BadRequest(PLAIN_WINDOW_BLANK_MESSAGE))
+    }
 
     private fun notFound(closest: List<String>): Outcome =
         Outcome.Failure(AgentError.NotFound(closest, MissingSubject.WINDOW))
