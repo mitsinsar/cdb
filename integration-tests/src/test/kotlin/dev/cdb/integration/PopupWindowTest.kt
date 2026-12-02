@@ -12,8 +12,11 @@ import dev.cdb.protocol.tree.LayerKind
 import dev.cdb.protocol.tree.NodeLayer
 import dev.cdb.protocol.window.WindowInfo
 import dev.cdb.protocol.window.WindowKind
+import dev.cdb.protocol.window.WindowState
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
@@ -22,6 +25,7 @@ import java.nio.file.Path
 private const val LAYER_TYPE_PROPERTY = "compose.layers.type"
 private const val WINDOW_LAYER_TYPE = "WINDOW"
 private const val MAIN_WINDOW_INDEX = 0
+private const val OFF_SCREEN_LIMIT = -10_000.0
 private val windowLayerOptions = SampleAppOptions(systemProperties = mapOf(LAYER_TYPE_PROPERTY to WINDOW_LAYER_TYPE))
 
 class PopupWindowTest {
@@ -39,6 +43,23 @@ class PopupWindowTest {
 
         assertEquals(WindowKind.WINDOW to MAIN_WINDOW_INDEX, popupWindow.kind to popupWindow.ownerIndex)
         assertEquals(NodeLayer(1, LayerKind.POPUP), renameLayer)
+    }
+
+    @ParameterizedTest
+    @MethodSource(LAYER_TYPE_SAMPLE_APPS_SOURCE)
+    fun `keeps the popup window off screen and unfocused`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val popupWindow =
+            SampleAppProcess.start(sample, cdbHome, windowLayerOptions).use { app ->
+                val rename = openActionsMenu(app)
+                listWindows(app).single { window -> window.index == rename.windowIndex }
+            }
+
+        val isOffScreen = popupWindow.bounds.x < OFF_SCREEN_LIMIT && popupWindow.bounds.y < OFF_SCREEN_LIMIT
+        assertTrue(isOffScreen, "Window: $popupWindow")
+        assertFalse(WindowState.FOCUSED in popupWindow.states, "Window: $popupWindow")
     }
 
     @ParameterizedTest
