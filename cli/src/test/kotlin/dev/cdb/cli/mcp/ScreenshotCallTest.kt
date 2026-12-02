@@ -52,7 +52,7 @@ class ScreenshotCallTest {
                 "1  push button \"Save\" 10,10 40x20 enabled showing"
         assertEquals(expectedText, answer.text)
         assertEquals(listOf(Command.Screenshot(null, withTree = true)), sent)
-        assertNotEquals(screenshot.pngBase64, answer.image)
+        assertNotEquals(listOf(screenshot.pngBase64), answer.images)
         val json = answer.json as JsonObject
         assertEquals(JsonNumber(0.0), json.fields["window"])
         val mark = (json.fields["marks"] as JsonArray).items.single() as JsonObject

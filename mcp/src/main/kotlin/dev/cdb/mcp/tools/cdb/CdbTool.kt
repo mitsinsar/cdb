@@ -28,4 +28,4 @@ private fun ToolAnswer.toOutcome(): ToolOutcome =
     }
 
 private fun contentOf(answer: ToolAnswer.Succeeded): List<ToolContent> =
-    listOfNotNull(ToolContent.Text(answer.text), answer.image?.let(ToolContent::Image))
+    listOf(ToolContent.Text(answer.text)) + answer.images.map(ToolContent::Image)

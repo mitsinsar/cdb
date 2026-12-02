@@ -59,7 +59,7 @@ sealed interface ToolAnswer {
     data class Succeeded(
         val text: String,
         val json: JsonValue,
-        val image: String? = null,
+        val images: List<String> = emptyList(),
     ) : ToolAnswer
 
     data class Failed(

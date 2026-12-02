@@ -35,7 +35,7 @@ private fun screenshotAnswer(answer: AppAnswer<CommandResult.ScreenshotResult>):
     val result = answer.result
     if (decodePng(result.pngBase64) == null) return failedWith(invalidImage(answer.app))
     val text = withWarnings(capturedText(result), screenCaptureWarnings(result))
-    return ToolAnswer.Succeeded(text, screenshotJson(result), image = result.pngBase64)
+    return ToolAnswer.Succeeded(text, screenshotJson(result), images = listOf(result.pngBase64))
 }
 
 private fun numberedScreenshotAnswer(
@@ -53,7 +53,7 @@ private fun numberedScreenshotAnswer(
     val warnings = screenCaptureWarnings(answer.result) + shot.notes + listOfNotNull(saveNote)
     val text = withWarnings((listOf(lead) + MarkListPrinter.lines(nodes)).joinToString(LINE_BREAK), warnings)
     val json = numberedScreenshotJson(answer.result, shot.numbered)
-    return ToolAnswer.Succeeded(text, json, image = Base64.getEncoder().encodeToString(shot.png))
+    return ToolAnswer.Succeeded(text, json, images = listOf(Base64.getEncoder().encodeToString(shot.png)))
 }
 
 private fun capturedText(result: CommandResult.ScreenshotResult): String =
