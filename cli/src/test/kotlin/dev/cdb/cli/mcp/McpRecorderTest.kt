@@ -1,9 +1,12 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CLI_FLAG_NAMES
+import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.record.RECORD_FINISH_WAIT_MS
 import dev.cdb.cli.record.RecordOutput
 import dev.cdb.cli.record.RecordSettings
 import dev.cdb.cli.record.solidPng
@@ -149,6 +152,21 @@ class McpRecorderTest {
         assertFalse(Files.exists(gif))
     }
 
+    @Test
+    fun `answers failed when the stop times out`() {
+        val recorder = recorder(::changingFrame, finishWaitMs = 0L)
+        recorder.start(null, settings)
+
+        val stop = recorder.stop()
+
+        val oneFrameMs = 1_000L / FPS
+        assertEquals(RecordingStop.Failed(unfinishedFailure(oneFrameMs)), stop)
+        assertFalse(Files.exists(gif))
+    }
+
+    private fun unfinishedFailure(waitMs: Long): CommandFailure =
+        CommandFailure(ExitCode.CHECK_FAILED, McpRecordText.unfinished(gif, waitMs))
+
     private fun <T> recording(
         answer: () -> ClientResult,
         use: (McpRecorder) -> T,
@@ -162,7 +180,10 @@ class McpRecorderTest {
         }
     }
 
-    private fun recorder(answer: () -> ClientResult): McpRecorder {
+    private fun recorder(
+        answer: () -> ClientResult,
+        finishWaitMs: Long = RECORD_FINISH_WAIT_MS,
+    ): McpRecorder {
         writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
         val runner =
             CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, _, _ ->
@@ -171,7 +192,7 @@ class McpRecorderTest {
                 answer()
             }
         val newThread = { name: String, task: Runnable -> Thread(task, name).also(threads::add) }
-        return McpRecorder(McpRecorderSetup(runner, nowMs::get, ::pause, newThread))
+        return McpRecorder(McpRecorderSetup(runner, nowMs::get, ::pause, newThread, finishWaitMs))
     }
 
     private fun pause(pauseMs: Long) {
