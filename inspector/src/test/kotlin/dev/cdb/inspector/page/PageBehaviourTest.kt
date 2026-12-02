@@ -17,6 +17,11 @@ private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
 private const val WINDOWS_SCRIPT = "windows.js"
+private const val FOLLOW_WINDOW_SCRIPT = "follow-window.js"
+private val FALLBACK_STEPS =
+    listOf("""outcome.state !== "noWindow"""", "fallbackWindowOf(await loadWindows())", "chooseWindow(fallback.index);")
+private const val CAPTURE_CALL = "await capture()"
+private const val PICKER_FOR_NO_WINDOW = "page.shownState.id === NO_WINDOW_STATE"
 private const val WINDOWS_UNAVAILABLE_SAID = """say("status-windows-unavailable"""
 private val WINDOW_CHOICE_CLEARS_SELECTION =
     Regex("""function chooseWindow\(index\) \{\s*page\.windowIndex = index;\s*page\.selectedPath = null;""")
@@ -103,6 +108,16 @@ class PageBehaviourTest {
         val sayers = page.scripts.filterValues { script -> WINDOWS_UNAVAILABLE_SAID in script }.keys
 
         assertEquals(setOf(ENTRY_SCRIPT), sayers)
+    }
+
+    @Test
+    fun `falls back to the first listed window when the chosen one is gone`() {
+        val followWindow = page.scripts[FOLLOW_WINDOW_SCRIPT].orEmpty()
+        val capturers = page.scripts.filterValues { script -> CAPTURE_CALL in script }.keys
+
+        assertEquals(emptyList<String>(), FALLBACK_STEPS.filterNot { step -> step in followWindow })
+        assertEquals(setOf(FOLLOW_WINDOW_SCRIPT), capturers)
+        assertTrue(PICKER_FOR_NO_WINDOW in page.script(WINDOWS_SCRIPT), "the picker hides when no window shows")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =

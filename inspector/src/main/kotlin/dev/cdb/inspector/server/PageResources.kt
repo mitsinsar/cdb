@@ -10,6 +10,7 @@ internal val SCRIPT_FILES =
         "capture.js",
         "dom.js",
         "findings.js",
+        "follow-window.js",
         "live.js",
         "outline.js",
         "page-state.js",

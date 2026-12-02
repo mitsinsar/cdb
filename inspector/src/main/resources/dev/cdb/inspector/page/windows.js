@@ -1,11 +1,11 @@
-import { WINDOWS_PATH, fetchJson } from "./api.js";
+import { UNREACHED, WINDOWS_PATH, fetchJson } from "./api.js";
 import { byId } from "./dom.js";
 import { page } from "./state.js";
 import { fillText } from "./templates.js";
 
-const ONE_WINDOW = 1;
-
-const UNREACHED = { state: "unreached" };
+const NO_WINDOW_STATE = "state-no-window";
+const FEWEST_WINDOWS_TO_SWITCH = 2;
+const FEWEST_WINDOWS_TO_PICK = 1;
 
 export async function loadWindows() {
   const loading = byId("windows-loading");
@@ -26,12 +26,8 @@ function renderListing(listing) {
   if (listing.state !== "listed") {
     return;
   }
-  const picker = byId("window-picker");
-  picker.replaceChildren(...listing.windows.map(windowOption));
-  picker.hidden = listing.windows.length <= ONE_WINDOW;
-  if (page.view !== null) {
-    markCurrentWindow(page.view.window.index);
-  }
+  byId("window-picker").replaceChildren(...listing.windows.map(windowOption));
+  markCurrentWindow();
 }
 
 function windowOption(listed) {
@@ -46,6 +42,26 @@ export function chooseWindow(index) {
   page.selectedPath = null;
 }
 
-export function markCurrentWindow(index) {
-  byId("window-picker").value = String(index);
+export function markCurrentWindow() {
+  const picker = byId("window-picker");
+  picker.hidden = picker.options.length < fewestWindowsToShowPicker();
+  picker.value = shownWindowValue();
+}
+
+function isShowingNoWindow() {
+  return page.shownState !== null && page.shownState.id === NO_WINDOW_STATE;
+}
+
+function fewestWindowsToShowPicker() {
+  if (isShowingNoWindow()) {
+    return FEWEST_WINDOWS_TO_PICK;
+  }
+  return FEWEST_WINDOWS_TO_SWITCH;
+}
+
+function shownWindowValue() {
+  if (page.shownState !== null || page.view === null) {
+    return "";
+  }
+  return String(page.view.window.index);
 }

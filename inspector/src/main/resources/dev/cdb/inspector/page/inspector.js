@@ -1,6 +1,6 @@
 import { SESSION_PATH, fetchJson, token } from "./api.js";
-import { capture } from "./capture.js";
 import { byId } from "./dom.js";
+import { captureShownWindow } from "./follow-window.js";
 import { followVisibility, restartLive, setLive } from "./live.js";
 import { showFailure, showState } from "./page-state.js";
 import { pick } from "./picture.js";
@@ -10,7 +10,7 @@ import { say } from "./templates.js";
 import { chooseWindow, loadWindows } from "./windows.js";
 
 async function refresh() {
-  await capture();
+  await captureShownWindow();
   restartLive();
   await loadWindows();
 }
@@ -23,10 +23,10 @@ function refreshFromState(event) {
 
 async function switchWindow(event) {
   chooseWindow(Number(event.target.value));
-  const view = await capture();
+  const shown = await captureShownWindow();
   restartLive();
-  if (view !== null) {
-    say("status-window", { index: view.window.index, title: view.window.title });
+  if (shown.outcome.state === "captured" && !shown.hasFallenBack) {
+    say("status-window", { index: shown.outcome.window.index, title: shown.outcome.window.title });
   }
 }
 
@@ -65,7 +65,7 @@ async function start() {
     page.liveInterval = session.liveInterval;
     byId("app-label").textContent = session.app;
     showState("state-loading", { app: session.app });
-    await capture();
+    await captureShownWindow();
     sayIfWindowsUnavailable(await loadWindows());
   } catch (failure) {
     showFailure(failure);

@@ -1,4 +1,4 @@
-import { SNAPSHOT_PATH, fetchJson } from "./api.js";
+import { SNAPSHOT_PATH, UNREACHED, fetchJson } from "./api.js";
 import { byId } from "./dom.js";
 import { renderFindings } from "./findings.js";
 import { showFailure, showPanes, showState } from "./page-state.js";
@@ -45,7 +45,7 @@ async function captureOnce() {
     return render(await fetchJson(snapshotPath()));
   } catch (failure) {
     showFailure(failure);
-    return null;
+    return UNREACHED;
   } finally {
     setCapturing(false);
     captures.running = null;
@@ -59,10 +59,10 @@ function render(view) {
   }
   if (view.state === "noWindow") {
     showState("state-no-window", { message: view.message });
-    return null;
+    return view;
   }
   showState("state-failed", { message: view.message });
-  return null;
+  return view;
 }
 
 function renderCaptured(view) {
@@ -73,7 +73,7 @@ function renderCaptured(view) {
   renderPicture(view);
   renderTree(view.nodes);
   renderFindings(view);
-  markCurrentWindow(view.window.index);
+  markCurrentWindow();
   say("status-captured", { time: new Date().toLocaleTimeString(), ms: view.durationMs });
   restoreSelection();
 }

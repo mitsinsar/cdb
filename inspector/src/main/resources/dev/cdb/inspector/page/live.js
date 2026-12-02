@@ -1,4 +1,4 @@
-import { capture } from "./capture.js";
+import { captureShownWindow } from "./follow-window.js";
 import { page } from "./state.js";
 import { say } from "./templates.js";
 
@@ -22,7 +22,7 @@ export function restartLive() {
 
 async function captureLive() {
   live.timer = null;
-  await capture();
+  await captureShownWindow();
   restartLive();
 }
 
