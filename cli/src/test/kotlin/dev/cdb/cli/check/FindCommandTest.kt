@@ -1,5 +1,6 @@
 package dev.cdb.cli.check
 
+import dev.cdb.cli.CliText
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.FindText
 import dev.cdb.cli.SELECTOR_FEATURES
@@ -20,6 +21,10 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.Point
+import dev.cdb.protocol.tree.UiNode
+import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -39,6 +44,11 @@ class FindCommandTest {
     private val first = sampleNode(name = "Row 1")
     private val second = sampleNode(name = "Row 2").copy(windowIndex = 1, value = "42")
     private val matches = CommandResult.Matches(listOf(first, second))
+    private val windowBounds = Bounds(0.0, 0.0, 900.0, 400.0)
+    private val label = sampleNode(name = "Save").copy(role = "label", value = "Saved", children = emptyList())
+    private val button = sampleNode(name = "Save", children = listOf(label))
+    private val panel = sampleNode(name = null, children = listOf(button)).copy(role = "panel", bounds = windowBounds)
+    private val window = windowOf(0, "cdb sample", panel)
 
     @Test
     fun `sends a find with the selector and window`() {
@@ -151,6 +161,82 @@ class FindCommandTest {
         assertEquals(ExitCode.NO_APP.value, run.result.statusCode)
         assertEquals(emptyList<Command>(), run.sent)
     }
+
+    @Test
+    fun `prints the elements at a point`() {
+        val run = find(listOf("find", "--at", "50,40")) { answered(treeOf(window)) }
+
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+        val expected =
+            "window 0 label \"Save\" value=\"Saved\" 10,20 100.5x40 enabled showing\n" +
+                "window 0 push button \"Save\" 10,20 100.5x40 enabled showing\n" +
+                "window 0 panel 0,0 900x400 enabled showing\n"
+        assertEquals(expected, run.result.stdout)
+    }
+
+    @Test
+    fun `prints them as json`() {
+        val run = find(listOf("find", "--at", "50,40", "--json")) { answered(treeOf(window)) }
+
+        val nodes = listOf(label, button.copy(children = emptyList()), panel.copy(children = emptyList()))
+        assertEquals(CommandResultCodec.encode(CommandResult.Matches(nodes)) + "\n", run.result.stdout)
+    }
+
+    @Test
+    fun `prints values at a point`() {
+        val run = find(listOf("find", "--at", "50,40", "--value")) { answered(treeOf(window)) }
+
+        assertEquals("Saved\n\n\n", run.result.stdout)
+    }
+
+    @Test
+    fun `exits one when only the window is there`() {
+        val run = find(listOf("find", "--at", "950,20")) { answered(treeOf(window)) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertEquals("", run.result.stdout)
+        val search = PointSearch("Notes (pid 101)", Point(950.0, 20.0))
+        assertEquals(FindText.nothingAt(search, window) + "\n", run.result.stderr)
+    }
+
+    @Test
+    fun `exits two when several windows are showing`() {
+        val dialog = windowOf(1, "Dialog", panel.copy(windowIndex = 1))
+
+        val run = find(listOf("find", "--at", "50,40")) { answered(treeOf(window, dialog)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val search = PointSearch("Notes (pid 101)", Point(50.0, 40.0))
+        assertEquals(FindText.severalWindowsAt(search, listOf(window, dialog), "-w") + "\n", run.result.stderr)
+    }
+
+    @Test
+    fun `sends the window flag with the dump`() {
+        val run = find(listOf("find", "--at", "50,40", "-w", "1")) { answered(treeOf(window)) }
+
+        assertEquals(listOf<Command>(Command.Dump(windowIndex(1))), run.sent)
+    }
+
+    @Test
+    fun `warns when the tree is partial`() {
+        val partial = treeOf(window).copy(isComplete = false)
+
+        val run = find(listOf("find", "--at", "50,40")) { answered(partial) }
+
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains(CliText.PARTIAL_TREE), "Stderr: ${run.result.stderr}")
+    }
+
+    private fun windowOf(
+        index: Int,
+        title: String,
+        content: UiNode,
+    ): WindowTree {
+        val frame = sampleNode(name = title, children = listOf(content)).copy(role = "frame", bounds = windowBounds)
+        return WindowTree(index, title, frame)
+    }
+
+    private fun treeOf(vararg windows: WindowTree) = CommandResult.TreeResult(windows.toList(), hasTestTags = true)
 
     private fun find(
         arguments: List<String>,

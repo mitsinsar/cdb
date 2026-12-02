@@ -22,6 +22,7 @@ internal class ElementTargetOptions(
 
     val isIndexGiven: Boolean get() = index != null
 
-    fun choice(text: String?): TapTargetChoice =
-        chooseElementTarget(ElementSelector(text, isSubstringMatch, isRegex, tag, role, index), TAP_FLAGS.selector)
+    fun selector(text: String?): ElementSelector = ElementSelector(text, isSubstringMatch, isRegex, tag, role, index)
+
+    fun choice(text: String?): TapTargetChoice = chooseElementTarget(selector(text), TAP_FLAGS.selector)
 }
