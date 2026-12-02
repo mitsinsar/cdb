@@ -12,7 +12,7 @@ import java.awt.event.WindowEvent
 import javax.swing.WindowConstants
 
 private const val OFFSCREEN_PROPERTY = "cdb.sample.offscreen"
-private const val OFFSCREEN_POSITION = -20_000
+internal const val OFFSCREEN_POSITION = -20_000
 private const val HIDES_ON_DEACTIVATE_KEY = "Window.hidesOnDeactivate"
 
 internal data class SampleWindowSpec(

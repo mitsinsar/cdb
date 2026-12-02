@@ -125,7 +125,7 @@ class AccessibleTreeWalkerTest {
     }
 
     private object NoComposeSemantics : SemanticsReader {
-        override val canReadSemantics = false
+        override val isSemanticsUnavailable = true
 
         override fun read(accessible: Accessible): NodeSemantics = NodeSemantics.NotCompose
     }

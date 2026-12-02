@@ -3,7 +3,7 @@ package dev.cdb.agent.tree
 import javax.accessibility.Accessible
 
 internal interface SemanticsReader {
-    val canReadSemantics: Boolean
+    val isSemanticsUnavailable: Boolean
 
     fun read(accessible: Accessible): NodeSemantics
 }

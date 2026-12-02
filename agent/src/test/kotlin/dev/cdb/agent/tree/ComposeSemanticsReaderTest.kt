@@ -3,6 +3,7 @@ package dev.cdb.agent.tree
 import androidx.compose.ui.platform.a11y.ComposeAccessible
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import androidx.compose.ui.platform.ComposeAccessible as OldPackageComposeAccessible
 
@@ -31,7 +32,16 @@ class ComposeSemanticsReaderTest {
 
         reader.read(ComposeAccessible())
 
-        assertFalse(reader.canReadSemantics)
+        assertTrue(reader.isSemanticsUnavailable)
+    }
+
+    @Test
+    fun `does not report semantics unavailable before it meets a compose node`() {
+        val reader = ComposeSemanticsReader()
+
+        reader.read(FakeAccessible { emptyList() })
+
+        assertFalse(reader.isSemanticsUnavailable)
     }
 
     @Test

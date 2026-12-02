@@ -34,7 +34,7 @@ internal class AccessibilityTreeReader(
         val trees = windows.mapNotNull { window -> readWindow(window, walker) }
         return WindowRead.Windows(
             trees,
-            hasTestTags = semanticsReader.canReadSemantics,
+            hasTestTags = !semanticsReader.isSemanticsUnavailable,
             isComplete = walker.isComplete,
             isFocusBeingAnnounced = walker.isFocusBeingAnnounced,
         )

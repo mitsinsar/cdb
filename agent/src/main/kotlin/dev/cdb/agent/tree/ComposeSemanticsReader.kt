@@ -6,8 +6,9 @@ internal class ComposeSemanticsReader : SemanticsReader {
     @Volatile
     private var lookup: SemanticsLookup = SemanticsLookup.NotTried
 
-    override val canReadSemantics: Boolean
-        get() = lookup is SemanticsLookup.Resolved
+    // Only a Compose node tries the lookup, so a window with no Compose content leaves it untried, not failed.
+    override val isSemanticsUnavailable: Boolean
+        get() = lookup == SemanticsLookup.Unavailable
 
     override fun read(accessible: Accessible): NodeSemantics {
         if (!ComposeSemantics.isComposeNode(accessible)) return NodeSemantics.NotCompose

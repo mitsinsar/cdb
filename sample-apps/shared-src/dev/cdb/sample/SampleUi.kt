@@ -63,6 +63,7 @@ fun runSampleUi() {
         ) {
             SampleContent(onOpenDialog = { isDialogOpen = true })
             SampleEnvironment()
+            PlainAwtDialog()
             // The first frame is drawn on the event queue right after this frame callback; posting the line
             // behind it means the window is showing and drawn once the line appears. A hidden window draws no frame.
             LaunchedEffect(Unit) {
