@@ -1,6 +1,7 @@
 package dev.cdb.integration
 
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import dev.cdb.cli.step.stepLabel
 import dev.cdb.protocol.discovery.PortFileLocation
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonNumber
@@ -129,3 +130,6 @@ class CliRunTest {
         return (output.items[0] as JsonObject).fields["windows"] as JsonArray
     }
 }
+
+// A step label hides typed text, so this quotes only lines of commands that take none, such as screenshot.
+private fun scriptLine(vararg words: String): String = stepLabel(words.toList())

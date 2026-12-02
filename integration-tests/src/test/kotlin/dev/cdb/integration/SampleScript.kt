@@ -20,5 +20,3 @@ data class SampleScript(
         return stepLabel(launchWords + listOf(NAME_FLAG, appName))
     }
 }
-
-fun scriptLine(vararg words: String): String = stepLabel(words.toList())
