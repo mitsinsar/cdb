@@ -1,0 +1,87 @@
+package dev.cdb.agent.process
+
+import dev.cdb.agent.awaitCondition
+import dev.cdb.protocol.process.ThreadState
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
+import java.lang.management.ManagementFactory
+import java.lang.management.ThreadInfo
+import java.util.concurrent.CountDownLatch
+
+private const val FULL_DEPTH = Int.MAX_VALUE
+private const val SHORT_DEPTH = 2
+
+class ThreadSnapshotsTest {
+    private val release = CountDownLatch(1)
+    private val parked = Thread({ release.await() }, "parked-on-latch").apply { isDaemon = true }
+
+    @AfterEach
+    fun releaseParkedThread() {
+        release.countDown()
+        parked.join()
+    }
+
+    @ParameterizedTest
+    @MethodSource("states")
+    fun `maps each thread state`(
+        state: Thread.State,
+        expected: ThreadState,
+    ) {
+        assertEquals(expected, threadStateOf(state))
+    }
+
+    @Test
+    fun `names the lock a waiting thread waits on`() {
+        val snapshot = threadSnapshotOf(parkedThreadInfo(), THREAD_STACK_DEPTH)
+
+        assertEquals(ThreadState.WAITING, snapshot.state)
+        assertTrue(snapshot.lock.orEmpty().startsWith("java.util.concurrent.CountDownLatch"), "Lock: ${snapshot.lock}")
+    }
+
+    @Test
+    fun `keeps at most the given number of frames and says it cut them`() {
+        val info = parkedThreadInfo()
+
+        val snapshot = threadSnapshotOf(info, SHORT_DEPTH)
+
+        assertEquals(info.stackTrace.take(SHORT_DEPTH).map { frame -> frame.toString() }, snapshot.frames)
+        assertTrue(snapshot.isStackCut)
+    }
+
+    @Test
+    fun `does not mark a stack of exactly the given depth as cut`() {
+        val info = parkedThreadInfo()
+
+        val snapshot = threadSnapshotOf(info, info.stackTrace.size)
+
+        assertEquals(info.stackTrace.size, snapshot.frames.size)
+        assertFalse(snapshot.isStackCut)
+    }
+
+    private fun parkedThreadInfo(): ThreadInfo {
+        parked.start()
+        val threads = ManagementFactory.getThreadMXBean()
+        val isParked = awaitCondition { threads.getThreadInfo(parked.id)?.threadState == Thread.State.WAITING }
+        check(isParked) { "The thread never parked" }
+        return threads.getThreadInfo(longArrayOf(parked.id), false, false, FULL_DEPTH).single()
+    }
+
+    companion object {
+        @JvmStatic
+        fun states(): List<Arguments> =
+            listOf(
+                Arguments.of(Thread.State.NEW, ThreadState.NEW),
+                Arguments.of(Thread.State.RUNNABLE, ThreadState.RUNNABLE),
+                Arguments.of(Thread.State.BLOCKED, ThreadState.BLOCKED),
+                Arguments.of(Thread.State.WAITING, ThreadState.WAITING),
+                Arguments.of(Thread.State.TIMED_WAITING, ThreadState.TIMED_WAITING),
+                Arguments.of(Thread.State.TERMINATED, ThreadState.TERMINATED),
+            )
+    }
+}
