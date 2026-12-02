@@ -2,11 +2,10 @@ package dev.cdb.cli.screenshot.element
 
 import dev.cdb.cli.AgentRefusal
 import dev.cdb.cli.AppAnswer
-import dev.cdb.cli.CommandDraft
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.DraftOutcome
 import dev.cdb.cli.FlagNames
+import dev.cdb.cli.FoundApp
 import dev.cdb.cli.TypedOutcome
 import dev.cdb.cli.agentFailure
 import dev.cdb.cli.marks.AppMarks
@@ -52,6 +51,11 @@ internal fun captureElement(
         is TargetDraft.Numbered -> captureNumbered(request, target.number, NumberedRunner(runner, marks))
     }
 
+private data class NumberedRunner(
+    val runner: CommandRunner,
+    val marks: MarkStore,
+)
+
 private fun captureFound(
     request: ElementShotRequest,
     target: TargetDraft.Given,
@@ -81,43 +85,26 @@ private fun noSingleMatch(nodes: List<UiNode>): AgentError {
     return AgentError.Ambiguous(nodes)
 }
 
-private data class NumberedRunner(
-    val runner: CommandRunner,
-    val marks: MarkStore,
-)
-
 private fun captureNumbered(
     request: ElementShotRequest,
     number: Int,
     numbered: NumberedRunner,
 ): ElementCapture {
-    val draft = CommandDraft { appMarks -> numberedCapture(appMarks.resolveNumber(number), request) }
-    val run = numbered.runner.run(request.where.app, draft)
-    val captured =
-        when (val outcome = typedOutcomeOf<CommandResult.ScreenshotResult>(run)) {
-            is TypedOutcome.Failed -> return ElementCapture.Failed(outcome.failure)
-            is TypedOutcome.Answered -> outcome.answer
+    val app =
+        when (val found = numbered.runner.findApp(request.where.app)) {
+            is FoundApp.Failed -> return ElementCapture.Failed(found.failure)
+            is FoundApp.Found -> found.app
         }
-    val appMarks = AppMarks(captured.app, { numbered.marks.load(captured.app) }, request.names)
-    return when (val resolution = appMarks.resolveNumber(number)) {
-        is MarkResolution.Found -> ElementCapture.Captured(captured, resolution.mark.element)
-        is MarkResolution.Refused -> ElementCapture.Failed(resolution.failure)
-    }
-}
-
-private fun numberedCapture(
-    resolution: MarkResolution,
-    request: ElementShotRequest,
-): DraftOutcome {
     val mark =
-        when (resolution) {
-            is MarkResolution.Refused -> return DraftOutcome.Refused(resolution.failure)
+        when (val resolution = AppMarks(app, { numbered.marks.load(app) }, request.names).resolveNumber(number)) {
+            is MarkResolution.Refused -> return ElementCapture.Failed(resolution.failure)
             is MarkResolution.Found -> resolution.mark
         }
     markWindowConflict(mark, request.where.window, request.names.window)?.let { conflict ->
-        return DraftOutcome.Refused(conflict)
+        return ElementCapture.Failed(conflict)
     }
-    return DraftOutcome.Ready(Command.Screenshot(WindowSelector.ByIndex(mark.element.windowIndex), withTree = true))
+    val capture = Command.Screenshot(WindowSelector.ByIndex(mark.element.windowIndex), withTree = true)
+    return capturedFrom(typedOutcomeOf(numbered.runner.runIfSupportedOn(app, capture)), mark.element)
 }
 
 private fun capturedFrom(

@@ -54,6 +54,7 @@ class ElementShotTest {
     private val sent = mutableListOf<Command>()
     private val save = buttonAt(Bounds(1.0, 1.0, 2.0, 2.0))
     private val byText = TargetDraft.Given(TapTarget.ByText("Save", TextMatch.EXACT, index = null))
+    private var duringScreenshot: () -> Unit = {}
 
     @Test
     fun `crops the found element from its window`() {
@@ -113,6 +114,18 @@ class ElementShotTest {
         assertFalse(sent.any { command -> command is Command.Find }, "Sent: $sent")
     }
 
+    @Test
+    fun `crops the element numbered before the capture when the numbers change during it`() {
+        writePortFile(home, app)
+        marks.save(app, MarkSet(WINDOW_INDEX, listOf(Mark(1, markedElementOf(save)))))
+        val elsewhere = buttonAt(Bounds(3.0, 3.0, 1.0, 1.0))
+        duringScreenshot = { marks.save(app, MarkSet(WINDOW_INDEX, listOf(Mark(1, markedElementOf(elsewhere))))) }
+
+        val outcome = shoot(TargetDraft.Numbered(1), emptyList(), windowOf(save))
+
+        assertEquals(PixelBox(1, 1, 2, 2), (outcome as ElementShotOutcome.Cropped).cropped.picture.crop)
+    }
+
     private fun shoot(
         target: TargetDraft,
         matches: List<UiNode>,
@@ -139,9 +152,14 @@ class ElementShotTest {
             when (command) {
                 Command.Info -> answered(info)
                 is Command.Find -> answered(CommandResult.Matches(matches))
-                else -> answered(screenshotOf(window))
+                else -> answeredScreenshot(window)
             }
         }
+    }
+
+    private fun answeredScreenshot(window: WindowTree): ClientResult {
+        duringScreenshot()
+        return answered(screenshotOf(window))
     }
 
     private fun buttonAt(bounds: Bounds): UiNode =
