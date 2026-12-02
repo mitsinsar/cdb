@@ -38,7 +38,7 @@ internal class WaitCall(
         val outcome = runner.runIfSupported(request.app, wait)
         val elapsedMs = clock() - startMs
         return when (outcome) {
-            is RunOutcome.Failed -> failedWith(waitFailureOf(outcome, wait))
+            is RunOutcome.Failed -> failedWith(waitFailureOf(outcome))
             is RunOutcome.Succeeded -> waitedAnswer(outcome, elapsedMs)
         }
     }

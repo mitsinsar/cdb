@@ -26,4 +26,5 @@ internal data class LostAnswer(
 internal data class AgentRefusal(
     val app: PortFile,
     val error: AgentError,
+    val command: Command,
 )

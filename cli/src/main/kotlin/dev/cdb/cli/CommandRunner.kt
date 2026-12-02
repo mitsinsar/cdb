@@ -144,7 +144,7 @@ private fun agentRefused(
     failure: Response.Outcome.Failure,
     flagNames: FlagNames,
 ): RunOutcome {
-    val refusal = AgentRefusal(sent.app, failure.error)
+    val refusal = AgentRefusal(sent.app, failure.error, sent.command)
     return RunOutcome.Failed(agentFailure(refusal, sent.command, flagNames), refusal)
 }
 

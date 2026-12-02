@@ -87,7 +87,7 @@ internal class WaitCommand(
         val outcome = whileShowingProgress(wait) { runner.runIfSupported(options.app, wait) }
         val elapsedMs = environment.clock() - startMs
         when (outcome) {
-            is RunOutcome.Failed -> exitWith(waitFailureOf(outcome, wait))
+            is RunOutcome.Failed -> exitWith(waitFailureOf(outcome))
             is RunOutcome.Succeeded -> echo(render(typedAnswerOrExit<CommandResult.Waited>(outcome).result, elapsedMs))
         }
     }
