@@ -77,6 +77,7 @@ internal class AwtWindowHandle(
 
     override fun bringToFrontAndFocus() {
         if (isMinimised) leaveMinimised()
+        requestAppForeground()
         window.toFront()
         window.requestFocus()
     }
