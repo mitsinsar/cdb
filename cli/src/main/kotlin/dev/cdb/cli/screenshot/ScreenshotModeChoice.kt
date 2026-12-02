@@ -22,6 +22,13 @@ internal data class ScreenshotModeFlags(
     val allWindows: AllWindowsFlags,
 )
 
+internal data class ScreenshotModeNames(
+    val window: String,
+    val marks: String,
+    val compare: String,
+    val allWindows: String,
+)
+
 internal sealed interface ScreenshotMode {
     data object Plain : ScreenshotMode
 
@@ -42,24 +49,33 @@ internal sealed interface ScreenshotMode {
     ) : ScreenshotMode
 }
 
-internal fun chooseScreenshotMode(flags: ScreenshotModeFlags): ScreenshotMode {
+internal fun chooseScreenshotMode(
+    flags: ScreenshotModeFlags,
+    names: ScreenshotModeNames,
+): ScreenshotMode {
     val compare = chooseCompare(flags.compare)
-    if (flags.allWindows.isAsked) return allWindowsMode(flags, compare)
+    if (flags.allWindows.isAsked) return allWindowsMode(flags, compare, names)
     val element = flags.element ?: return windowMode(flags, compare)
-    return elementMode(flags, compare, element)
+    return elementMode(ElementModeFlags(flags, element), compare, names)
 }
+
+private data class ElementModeFlags(
+    val flags: ScreenshotModeFlags,
+    val element: TapDraftChoice,
+)
 
 private fun allWindowsMode(
     flags: ScreenshotModeFlags,
     compare: CompareChoice,
+    names: ScreenshotModeNames,
 ): ScreenshotMode {
     val problem =
         listOfNotNull(
             (compare as? CompareChoice.Invalid)?.problem,
-            AllWindowsText.WITH_WINDOW.takeIf { flags.allWindows.isWindowGiven },
-            AllWindowsText.WITH_ELEMENT.takeIf { flags.element != null },
-            AllWindowsText.WITH_MARKS.takeIf { flags.isMarked },
-            AllWindowsText.WITH_COMPARE.takeIf { compare is CompareChoice.Chosen },
+            AllWindowsText.withWindow(names).takeIf { flags.allWindows.isWindowGiven },
+            AllWindowsText.withElement(names).takeIf { flags.element != null },
+            AllWindowsText.withMarks(names).takeIf { flags.isMarked },
+            AllWindowsText.withCompare(names).takeIf { compare is CompareChoice.Chosen },
         ).firstOrNull() ?: return ScreenshotMode.AllWindows
     return ScreenshotMode.Invalid(problem)
 }
@@ -75,14 +91,14 @@ private fun windowMode(
     }
 
 private fun elementMode(
-    flags: ScreenshotModeFlags,
+    asked: ElementModeFlags,
     compare: CompareChoice,
-    element: TapDraftChoice,
+    names: ScreenshotModeNames,
 ): ScreenshotMode {
     if (compare is CompareChoice.Invalid) return ScreenshotMode.Invalid(compare.problem)
-    if (flags.isMarked) return ScreenshotMode.Invalid(ElementShotText.WITH_MARKS)
-    if (compare is CompareChoice.Chosen) return ScreenshotMode.Invalid(ElementShotText.WITH_COMPARE)
-    return when (element) {
+    if (asked.flags.isMarked) return ScreenshotMode.Invalid(ElementShotText.withMarks(names))
+    if (compare is CompareChoice.Chosen) return ScreenshotMode.Invalid(ElementShotText.withCompare(names))
+    return when (val element = asked.element) {
         is TapDraftChoice.Chosen -> ScreenshotMode.OneElement(element.target)
         is TapDraftChoice.Invalid -> ScreenshotMode.Invalid(element.problem)
     }

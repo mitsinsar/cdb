@@ -47,6 +47,7 @@ val describedParameters =
         "marks",
         "toMark",
         "via",
+        "allWindows",
         "inMark",
         "intoMark",
         "onMark",

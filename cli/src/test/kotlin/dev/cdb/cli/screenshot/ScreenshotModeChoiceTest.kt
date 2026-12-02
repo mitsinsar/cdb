@@ -23,17 +23,17 @@ class ScreenshotModeChoiceTest {
 
     @Test
     fun `chooses plain with no flag`() {
-        assertEquals(ScreenshotMode.Plain, chooseScreenshotMode(plainFlags))
+        assertEquals(ScreenshotMode.Plain, modeOf(plainFlags))
     }
 
     @Test
     fun `chooses marked`() {
-        assertEquals(ScreenshotMode.Marked, chooseScreenshotMode(plainFlags.copy(isMarked = true)))
+        assertEquals(ScreenshotMode.Marked, modeOf(plainFlags.copy(isMarked = true)))
     }
 
     @Test
     fun `chooses compared`() {
-        val mode = chooseScreenshotMode(plainFlags.copy(compare = noCompare.copy(baseline = baseline)))
+        val mode = modeOf(plainFlags.copy(compare = noCompare.copy(baseline = baseline)))
 
         val threshold = DEFAULT_COMPARE_THRESHOLD
         val settings = CompareSettings(baseline, null, threshold, DEFAULT_COMPARE_TOLERANCE, emptyList(), emptyList())
@@ -44,33 +44,33 @@ class ScreenshotModeChoiceTest {
     fun `refuses marks with compare`() {
         val flags = plainFlags.copy(isMarked = true, compare = noCompare.copy(baseline = baseline))
 
-        assertEquals(ScreenshotMode.Invalid(CompareRefusalText.MARKS_WITH_COMPARE), chooseScreenshotMode(flags))
+        assertEquals(ScreenshotMode.Invalid(CompareRefusalText.MARKS_WITH_COMPARE), modeOf(flags))
     }
 
     @Test
     fun `chooses one element`() {
-        val mode = chooseScreenshotMode(plainFlags.copy(element = save))
+        val mode = modeOf(plainFlags.copy(element = save))
 
         assertEquals(ScreenshotMode.OneElement(save.target), mode)
     }
 
     @Test
     fun `refuses an element with marks`() {
-        val mode = chooseScreenshotMode(plainFlags.copy(isMarked = true, element = save))
+        val mode = modeOf(plainFlags.copy(isMarked = true, element = save))
 
-        assertEquals(ScreenshotMode.Invalid(ElementShotText.WITH_MARKS), mode)
+        assertEquals(ScreenshotMode.Invalid(ElementShotText.withMarks(CLI_SCREENSHOT_NAMES)), mode)
     }
 
     @Test
     fun `refuses an element with compare`() {
-        val mode = chooseScreenshotMode(plainFlags.copy(compare = noCompare.copy(baseline = baseline), element = save))
+        val mode = modeOf(plainFlags.copy(compare = noCompare.copy(baseline = baseline), element = save))
 
-        assertEquals(ScreenshotMode.Invalid(ElementShotText.WITH_COMPARE), mode)
+        assertEquals(ScreenshotMode.Invalid(ElementShotText.withCompare(CLI_SCREENSHOT_NAMES)), mode)
     }
 
     @Test
     fun `chooses every window`() {
-        val mode = chooseScreenshotMode(plainFlags.copy(allWindows = AllWindowsFlags(isAsked = true)))
+        val mode = modeOf(plainFlags.copy(allWindows = AllWindowsFlags(isAsked = true)))
 
         assertEquals(ScreenshotMode.AllWindows, mode)
     }
@@ -78,8 +78,10 @@ class ScreenshotModeChoiceTest {
     @Test
     fun `refuses all windows with a window`() {
         val mode =
-            chooseScreenshotMode(plainFlags.copy(allWindows = AllWindowsFlags(isAsked = true, isWindowGiven = true)))
+            modeOf(plainFlags.copy(allWindows = AllWindowsFlags(isAsked = true, isWindowGiven = true)))
 
-        assertEquals(ScreenshotMode.Invalid(AllWindowsText.WITH_WINDOW), mode)
+        assertEquals(ScreenshotMode.Invalid(AllWindowsText.withWindow(CLI_SCREENSHOT_NAMES)), mode)
     }
+
+    private fun modeOf(flags: ScreenshotModeFlags): ScreenshotMode = chooseScreenshotMode(flags, CLI_SCREENSHOT_NAMES)
 }

@@ -14,7 +14,7 @@ import dev.cdb.cli.marks.MarkResolution
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.marks.markWindowConflict
-import dev.cdb.cli.screenshot.ShotRequest
+import dev.cdb.cli.screenshot.ShotWindow
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.MarkedElement
@@ -26,7 +26,7 @@ import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.tree.UiNode
 
 internal data class ElementShotRequest(
-    val shot: ShotRequest,
+    val where: ShotWindow,
     val target: TargetDraft,
     val names: FlagNames,
 )
@@ -57,9 +57,9 @@ private fun captureFound(
     target: TargetDraft.Given,
     runner: CommandRunner,
 ): ElementCapture {
-    val find = Command.Find(target.target, request.shot.window)
+    val find = Command.Find(target.target, request.where.window)
     val found =
-        when (val matches = typedOutcomeOf<CommandResult.Matches>(runner.runIfSupported(request.shot.app, find))) {
+        when (val matches = typedOutcomeOf<CommandResult.Matches>(runner.runIfSupported(request.where.app, find))) {
             is TypedOutcome.Failed -> return ElementCapture.Failed(matches.failure)
             is TypedOutcome.Answered -> matches.answer
         }
@@ -92,7 +92,7 @@ private fun captureNumbered(
     numbered: NumberedRunner,
 ): ElementCapture {
     val draft = CommandDraft { appMarks -> numberedCapture(appMarks.resolveNumber(number), request) }
-    val run = numbered.runner.run(request.shot.app, draft)
+    val run = numbered.runner.run(request.where.app, draft)
     val captured =
         when (val outcome = typedOutcomeOf<CommandResult.ScreenshotResult>(run)) {
             is TypedOutcome.Failed -> return ElementCapture.Failed(outcome.failure)
@@ -114,7 +114,7 @@ private fun numberedCapture(
             is MarkResolution.Refused -> return DraftOutcome.Refused(resolution.failure)
             is MarkResolution.Found -> resolution.mark
         }
-    markWindowConflict(mark, request.shot.window, request.names.window)?.let { conflict ->
+    markWindowConflict(mark, request.where.window, request.names.window)?.let { conflict ->
         return DraftOutcome.Refused(conflict)
     }
     return DraftOutcome.Ready(Command.Screenshot(WindowSelector.ByIndex(mark.element.windowIndex), withTree = true))

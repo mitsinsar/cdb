@@ -40,4 +40,23 @@ class ScreenshotToolTest {
 
         assertEquals(listOf(ScreenshotRequest(marks = true)), tools.requests)
     }
+
+    @Test
+    fun `passes an element selector to screenshot`() {
+        val tools = FakeCdbTools()
+
+        tools.call("screenshot", """{"text":"Save","contains":true,"role":"push button","index":1,"regex":false}""")
+
+        val expected = ScreenshotRequest(text = "Save", contains = true, role = "push button", index = 1)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `reads a tag, a mark and all windows`() {
+        val tools = FakeCdbTools()
+
+        tools.call("screenshot", """{"tag":"card","mark":3,"allWindows":true}""")
+
+        assertEquals(listOf(ScreenshotRequest(tag = "card", mark = 3, allWindows = true)), tools.requests)
+    }
 }

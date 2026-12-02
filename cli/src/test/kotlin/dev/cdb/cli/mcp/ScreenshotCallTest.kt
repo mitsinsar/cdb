@@ -15,6 +15,8 @@ import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonNumber
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.request.COMMAND_FIND
+import dev.cdb.protocol.request.COMMAND_WINDOWS
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
@@ -25,7 +27,10 @@ import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.window.WindowInfo
+import dev.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -110,16 +115,67 @@ class ScreenshotCallTest {
         assertEquals(emptyList<Command>(), sent)
     }
 
+    @Test
+    fun `answers an element's crop as the image`() {
+        val answer = tools().screenshot(ScreenshotRequest(text = "Save")) as ToolAnswer.Succeeded
+
+        assertEquals("Captured push button \"Save\": 80x40 pixels at scale 2.", answer.text)
+        assertEquals(1, answer.images.size)
+        val json = answer.json as JsonObject
+        assertEquals(listOf(JsonNumber(80.0), JsonNumber(0.0)), listOf(json.fields["width"], json.fields["window"]))
+        assertFalse(json.fields.containsKey("path"), "JSON: $json")
+    }
+
+    @Test
+    fun `answers one image per window`() {
+        val dialog = WindowInfo(1, "Dialog", WindowKind.DIALOG, Bounds(0.0, 0.0, 100.0, 50.0), 2.0, emptyList(), 0)
+        val main = dialog.copy(index = 0, title = "Main", kind = WindowKind.FRAME, ownerIndex = null)
+
+        val answer = tools(windows = listOf(main, dialog)).screenshot(ScreenshotRequest(allWindows = true))
+
+        val succeeded = answer as ToolAnswer.Succeeded
+        val expectedText =
+            "Window 0 \"Main\": 200x100 pixels at scale 2.\nWindow 1 \"Dialog\": 200x100 pixels at scale 2."
+        assertEquals(expectedText, succeeded.text)
+        assertEquals(2, succeeded.images.size)
+        assertEquals(2, ((succeeded.json as JsonObject).fields["windows"] as JsonArray).items.size)
+    }
+
+    @Test
+    fun `refuses marks with an element`() {
+        val answer = tools().screenshot(ScreenshotRequest(text = "Save", marks = true))
+
+        val expected =
+            "A screenshot of one element takes no \"marks\"; \"marks\" numbers the elements of a whole window."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    @Test
+    fun `refuses all windows with a window`() {
+        val answer = tools().screenshot(ScreenshotRequest(window = "1", allWindows = true))
+
+        val expected = "\"allWindows\" captures every window, so it takes no \"window\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
     private fun tools(
         answer: CommandResult.ScreenshotResult = screenshot,
         features: List<String> = MARK_FEATURES,
+        windows: List<WindowInfo> = emptyList(),
     ): CliCdbTools {
         writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
-        val info = CommandResult.InfoResult("0.7.0", windowCount = 1, SLICE_ONE_COMMANDS, features = features)
+        val commands = SLICE_ONE_COMMANDS + COMMAND_FIND + COMMAND_WINDOWS
+        val info = CommandResult.InfoResult("0.7.0", windowCount = 1, commands, features = features)
         return cliToolsAnswering(home) { command ->
             if (command == Command.Info) return@cliToolsAnswering answered(info)
             sent.add(command)
-            if (command is Command.Screenshot) answered(answer) else answered(CommandResult.Tapped(null))
+            when (command) {
+                is Command.Screenshot -> answered(answer)
+                is Command.Find -> answered(CommandResult.Matches(listOf(sampleElement("Save", SAVE_BOUNDS))))
+                Command.ListWindows -> answered(CommandResult.WindowList(windows))
+                else -> answered(CommandResult.Tapped(null))
+            }
         }
     }
 

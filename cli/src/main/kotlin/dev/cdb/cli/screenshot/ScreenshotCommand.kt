@@ -85,7 +85,7 @@ internal class ScreenshotCommand(
     override fun run() {
         val request = ShotRequest(options.app, window, output)
         val report =
-            when (val mode = chooseScreenshotMode(modeFlags())) {
+            when (val mode = chooseScreenshotMode(modeFlags(), CLI_SCREENSHOT_NAMES)) {
                 is ScreenshotMode.Invalid -> throw UsageError(mode.problem).apply { context = currentContext }
                 ScreenshotMode.Plain -> plainReport(takePlainShot(request, runner))
                 ScreenshotMode.Marked -> markedReport(takeMarkedShot(request, runner, marks))
@@ -105,7 +105,10 @@ internal class ScreenshotCommand(
     private fun elementShot(
         request: ShotRequest,
         mode: ScreenshotMode.OneElement,
-    ): ElementShotOutcome = takeElementShot(ElementShotRequest(request, mode.target, CLI_FLAG_NAMES), runner, marks)
+    ): ElementShotOutcome {
+        val where = ShotWindow(request.app, request.window)
+        return takeElementShot(ElementShotRequest(where, mode.target, CLI_FLAG_NAMES), runner, marks)
+    }
 
     private fun print(report: ShotReport) {
         when (report) {

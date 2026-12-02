@@ -20,3 +20,8 @@ internal fun chooseElementDraft(
     numberedSelectorProblem(selector, names)?.let { problem -> return TapDraftChoice.Invalid(problem) }
     return TapDraftChoice.Chosen(TargetDraft.Numbered(mark))
 }
+
+internal fun isElementGiven(
+    selector: ElementSelector,
+    mark: Int?,
+): Boolean = !selector.isEmpty() || mark != null

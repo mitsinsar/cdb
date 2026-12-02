@@ -9,7 +9,7 @@ import dev.cdb.cli.marks.MarkSet
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.screenshot.PixelBox
-import dev.cdb.cli.screenshot.ShotRequest
+import dev.cdb.cli.screenshot.ShotWindow
 import dev.cdb.cli.screenshot.pngBytesOf
 import dev.cdb.cli.screenshot.readPng
 import dev.cdb.client.allAliveAppDirectory
@@ -119,8 +119,7 @@ class ElementShotTest {
         window: WindowTree,
     ): ElementShotOutcome {
         writePortFile(home, app)
-        val shot = ShotRequest(app = null, window = null, Path.of("crop.png"))
-        val request = ElementShotRequest(shot, target, CLI_FLAG_NAMES)
+        val request = ElementShotRequest(ShotWindow(app = null, window = null), target, CLI_FLAG_NAMES)
         return takeElementShot(request, runnerAnswering(matches, window), marks)
     }
 

@@ -10,6 +10,7 @@ import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.input.InputTargetNames
 import dev.cdb.cli.kill.KillNames
 import dev.cdb.cli.launch.LaunchTargetNames
+import dev.cdb.cli.screenshot.ScreenshotModeNames
 import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.cli.text.quoted
 import dev.cdb.cli.wait.ConditionNames
@@ -46,6 +47,14 @@ internal val MCP_CHECK_PARAMETERS =
 internal val ASSERT_PARAMETERS = AssertCheckNames(MCP_CHECK_PARAMETERS, ELEMENT_PARAMETERS.index)
 
 internal val TAP_PARAMETERS = TapTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.AT), quoted(ParameterName.MARK))
+
+internal val MCP_SCREENSHOT_NAMES =
+    ScreenshotModeNames(
+        window = quoted(ParameterName.WINDOW),
+        marks = quoted(ParameterName.MARKS),
+        compare = quoted(ParameterName.COMPARE),
+        allWindows = quoted(ParameterName.ALL_WINDOWS),
+    )
 
 internal val ELEMENT_MARK_PARAMETERS = InputTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.MARK))
 

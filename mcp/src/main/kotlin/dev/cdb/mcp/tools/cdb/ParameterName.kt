@@ -30,6 +30,8 @@ object ParameterName {
     const val INDEX = "index"
     const val MARK = "mark"
     const val MARKS = "marks"
+    const val ALL_WINDOWS = "allWindows"
+    const val COMPARE = "compare"
     const val TO_MARK = "toMark"
     const val IN_MARK = "inMark"
     const val INTO_MARK = "intoMark"

@@ -10,7 +10,9 @@ import java.nio.file.Path
 
 internal object McpToolText {
     const val MILLISECONDS = "in milliseconds"
-    const val SCREENSHOT_HELP = "Take ${ScreenshotText.SCREENSHOT_SUBJECT}"
+    const val SCREENSHOT_HELP =
+        "Take ${ScreenshotText.SCREENSHOT_SUBJECT} Give text, tag, role or mark to capture one element, " +
+            "or allWindows for one image per window."
     const val TYPED_TEXT_HELP =
         "Text to type. ${InputText.TYPED_TEXT_RULE} Empty, with ${ParameterName.CLEAR} true, to only clear the field."
     const val CLIPBOARD_TEXT_HELP = "Text to put on the clipboard."
@@ -24,6 +26,9 @@ internal object McpToolText {
     val MAX_DEPTH_HELP =
         CliText.MAX_DEPTH_RULE.replaceFirstChar(Char::uppercaseChar) +
             " Only the text is cut; structuredContent keeps every node the filter keeps."
+
+    const val NO_COMPARE = "This tool does not compare screenshots."
+    const val ALL_WINDOWS_HELP = "Capture every showing window, one image each. Not with window, marks or an element."
 
     fun pointHelp(meaning: String): String = "$meaning, as an object with x and y."
 

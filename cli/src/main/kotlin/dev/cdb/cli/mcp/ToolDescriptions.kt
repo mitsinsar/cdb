@@ -167,4 +167,12 @@ private fun screenshotParameters(): Map<String, String> =
         ParameterName.APP to CliText.APP_OPTION_HELP,
         ParameterName.WINDOW to ScreenshotText.WINDOW_OPTION_HELP,
         ParameterName.MARKS to McpMarkText.MARKS_HELP,
+        ParameterName.TEXT to ScreenshotText.textHelp(ParameterName.CONTAINS),
+        ParameterName.TAG to ScreenshotText.TAG_HELP,
+        ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
+        ParameterName.INDEX to ScreenshotText.INDEX_HELP,
+        ParameterName.ROLE to SelectorText.ROLE_OPTION_HELP,
+        ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
+        ParameterName.MARK to McpMarkText.markParameterHelp(ScreenshotText.ELEMENT_VERB),
+        ParameterName.ALL_WINDOWS to McpToolText.ALL_WINDOWS_HELP,
     )

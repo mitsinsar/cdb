@@ -6,7 +6,15 @@
     "properties": {
       "app": { "type": "string", "description": "screenshot app." },
       "window": { "type": ["string", "integer"], "description": "screenshot window." },
-      "marks": { "type": "boolean", "description": "screenshot marks." }
+      "marks": { "type": "boolean", "description": "screenshot marks." },
+      "text": { "type": "string", "description": "screenshot text." },
+      "tag": { "type": "string", "description": "screenshot tag." },
+      "contains": { "type": "boolean", "description": "screenshot contains." },
+      "index": { "type": "integer", "minimum": 0, "description": "screenshot index." },
+      "role": { "type": "string", "description": "screenshot role." },
+      "regex": { "type": "boolean", "description": "screenshot regex." },
+      "mark": { "type": "integer", "minimum": 1, "description": "screenshot mark." },
+      "allWindows": { "type": "boolean", "description": "screenshot allWindows." }
     },
     "additionalProperties": false
   }
