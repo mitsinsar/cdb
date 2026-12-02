@@ -5,4 +5,5 @@ export const page = {
   isCapturing: false,
   windowIndex: null,
   liveIntervalMs: 0,
+  liveInterval: "",
 };

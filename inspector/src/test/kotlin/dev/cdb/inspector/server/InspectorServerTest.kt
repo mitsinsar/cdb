@@ -56,7 +56,7 @@ class InspectorServerTest {
         val response = get(port, "/api/session")
 
         assertEquals(200, response.statusCode())
-        assertEquals("""{"app":"Sample","liveIntervalMs":1000}""", response.body())
+        assertEquals("""{"app":"Sample","liveIntervalMs":1000,"liveInterval":"second"}""", response.body())
         assertEquals("application/json; charset=utf-8", response.headers().firstValue("Content-Type").orElse(""))
     }
 

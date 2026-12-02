@@ -27,7 +27,7 @@ function sayLiveState() {
     say("status-live-paused", {});
     return;
   }
-  say("status-live", {});
+  say("status-live", { interval: page.liveInterval });
 }
 
 export function setLive(isOn) {

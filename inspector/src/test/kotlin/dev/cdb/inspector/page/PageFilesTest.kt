@@ -70,6 +70,11 @@ private val IMPORTED_SCRIPT = Regex("""\bfrom\s+"([^"]+)"""")
 private val TOKEN_BLOCK = Regex(""":root\s*\{[^}]*}""")
 private val COLOUR_LITERAL = Regex("""#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(""")
 
+private const val LIVE_STATUS_TEMPLATE =
+    """<template id="status-live">Live: a new capture every {interval}</template>"""
+private const val SESSION_INTERVAL_READ = "page.liveInterval = session.liveInterval;"
+private const val LIVE_STATUS_FILL = """say("status-live", { interval: page.liveInterval })"""
+
 class PageFilesTest {
     private val html = pageFile("index.html")
     private val stylesheets = STYLESHEET_FILES.associateWith(::pageFile)
@@ -172,6 +177,16 @@ class PageFilesTest {
             outsideTokens.flatMap { (name, text) -> COLOUR_LITERAL.findAll(text).map { "$name: ${it.value}" } }
 
         assertEquals(emptyList<String>(), literals)
+    }
+
+    @Test
+    fun `fills the live status from the session's interval`() {
+        val sessionReads = scripts.values.count { script -> SESSION_INTERVAL_READ in script }
+        val liveStatusFills = scripts.values.count { script -> LIVE_STATUS_FILL in script }
+
+        assertTrue(LIVE_STATUS_TEMPLATE in html, "The live status template does not take {interval}")
+        assertEquals(1, sessionReads)
+        assertEquals(1, liveStatusFills)
     }
 
     private fun allFiles(): Map<String, String> = mapOf("index.html" to html) + stylesheets + scripts

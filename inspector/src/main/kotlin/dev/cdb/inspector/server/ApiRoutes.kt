@@ -49,6 +49,7 @@ internal class ApiRoutes(
             mapOf(
                 "app" to JsonString(setup.session.appName),
                 "liveIntervalMs" to JsonNumber(LIVE_REFRESH_INTERVAL_MS.toDouble()),
+                "liveInterval" to JsonString(ServerText.liveInterval(LIVE_REFRESH_INTERVAL_MS)),
             ),
         )
 }

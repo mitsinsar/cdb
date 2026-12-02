@@ -51,6 +51,7 @@ async function start() {
   try {
     const session = await fetchJson(SESSION_PATH);
     page.liveIntervalMs = session.liveIntervalMs;
+    page.liveInterval = session.liveInterval;
     byId("app-label").textContent = session.app;
     showState("state-loading", { app: session.app });
     await capture();
