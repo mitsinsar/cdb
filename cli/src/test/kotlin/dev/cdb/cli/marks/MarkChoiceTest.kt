@@ -2,9 +2,16 @@ package dev.cdb.cli.marks
 
 import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
 import dev.cdb.protocol.tree.NodeState
+import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+
+private const val GRID_COLUMNS = 12
+private const val GRID_STEP = 15.0
+private const val GRID_CELL_SIZE = 10.0
 
 class MarkChoiceTest {
     @Test
@@ -116,6 +123,49 @@ class MarkChoiceTest {
     }
 
     @Test
+    fun `numbers the topmost layer first`() {
+        val increment = markButton("Increment")
+        val rename = inPopup(markButton("Rename", Bounds(300.0, 0.0, 80.0, 30.0)), index = 1)
+        val confirm = inPopup(markButton("Confirm", Bounds(300.0, 100.0, 80.0, 30.0)), index = 2)
+
+        val choice = chooseMarks(markWindow(increment, rename, confirm))
+
+        assertEquals(listOf("Confirm", "Rename", "Increment"), choice.nodes.map { numbered -> numbered.node.name })
+    }
+
+    @Test
+    fun `keeps tree order within a layer`() {
+        val rename = inPopup(markButton("Rename", Bounds(300.0, 0.0, 80.0, 30.0)), index = 1)
+        val archive = inPopup(markButton("Archive", Bounds(300.0, 40.0, 80.0, 30.0)), index = 1)
+
+        val choice = chooseMarks(markWindow(markButton("Increment"), rename, archive))
+
+        assertEquals(listOf("Rename", "Archive", "Increment"), choice.nodes.map { numbered -> numbered.node.name })
+    }
+
+    @Test
+    fun `keeps an open menu's items under the cap`() {
+        val content = (0..MARKS_MAX).map { index -> markButton("Button $index", gridCell(index)) }
+        val rename = inPopup(markButton("Rename", Bounds(300.0, 0.0, 80.0, 30.0)), index = 1)
+        val archive = inPopup(markButton("Archive", Bounds(300.0, 40.0, 80.0, 30.0)), index = 1)
+
+        val choice = chooseMarks(markWindow(*content.toTypedArray(), rename, archive))
+
+        val firstTwo = choice.nodes.take(2).map { numbered -> numbered.number to numbered.node.name }
+        assertEquals(listOf(1 to "Rename", 2 to "Archive"), firstTwo)
+    }
+
+    @Test
+    fun `numbers a window without layers as before`() {
+        val save = markButton("Save")
+        val cancel = markButton("Cancel", Bounds(0.0, 40.0, 80.0, 30.0))
+
+        val choice = chooseMarks(markWindow(save, cancel))
+
+        assertEquals(listOf("Save", "Cancel"), choice.nodes.map { numbered -> numbered.node.name })
+    }
+
+    @Test
     fun `keeps the full bounds in the marked element`() {
         val partly = markNode("label", name = "Line 5", bounds = Bounds(0.0, 90.0, 100.0, 20.0))
         val list = markNode("scroll pane", bounds = Bounds(0.0, 0.0, 100.0, 100.0)).copy(children = listOf(partly))
@@ -127,4 +177,17 @@ class MarkChoiceTest {
             marks.marks.last(),
         )
     }
+
+    private fun inPopup(
+        node: UiNode,
+        index: Int,
+    ): UiNode = node.copy(layer = NodeLayer(index, LayerKind.POPUP))
+
+    private fun gridCell(index: Int): Bounds =
+        Bounds(
+            x = (index % GRID_COLUMNS) * GRID_STEP,
+            y = (index / GRID_COLUMNS) * GRID_STEP,
+            width = GRID_CELL_SIZE,
+            height = GRID_CELL_SIZE,
+        )
 }

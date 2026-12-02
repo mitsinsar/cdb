@@ -9,6 +9,7 @@ import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.clipInside
 import dev.cdb.protocol.tree.isActionableRole
 import dev.cdb.protocol.tree.isWindowLevelRole
+import dev.cdb.protocol.tree.layerIndexOf
 import dev.cdb.protocol.tree.shownPart
 
 internal const val MARKS_MAX = 150
@@ -26,7 +27,9 @@ internal fun chooseMarks(
     window: WindowTree,
     limit: Int = MARKS_MAX,
 ): MarkChoice {
-    val candidates = candidatesUnder(window.root, WalkContext(clip = window.root.bounds, numberedAncestor = null))
+    val candidates =
+        candidatesUnder(window.root, WalkContext(clip = window.root.bounds, numberedAncestor = null))
+            .sortedByDescending { candidate -> layerIndexOf(candidate.node) }
     val numbered =
         candidates.take(limit).mapIndexed { index, candidate ->
             NumberedNode(FIRST_MARK_NUMBER + index, candidate.node.copy(children = emptyList()), candidate.visibleBox)
