@@ -1,5 +1,8 @@
+@file:OptIn(InternalCdbApi::class)
+
 package dev.cdb.integration
 
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.client.discovery.isProcessAlive
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString

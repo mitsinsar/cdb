@@ -37,12 +37,6 @@ dependencies {
     pluginJar(project(":gradle-plugin"))
 }
 
-kotlin {
-    compilerOptions {
-        optIn.add("dev.cdb.client.InternalCdbApi")
-    }
-}
-
 fun composeVersionOf(sampleName: String): String {
     val properties = Properties()
     sampleAppsDirectory

@@ -1,6 +1,9 @@
+@file:OptIn(InternalCdbApi::class)
+
 package dev.cdb.integration
 
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.client.discovery.isProcessAlive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

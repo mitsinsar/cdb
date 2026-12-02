@@ -1,5 +1,8 @@
+@file:OptIn(InternalCdbApi::class)
+
 package dev.cdb.integration
 
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
