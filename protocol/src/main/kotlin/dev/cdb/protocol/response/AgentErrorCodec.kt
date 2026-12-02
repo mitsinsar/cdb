@@ -40,6 +40,7 @@ internal fun FieldReader.readAgentError(): AgentError =
         ErrorCode.CHECK_FAILED -> AgentError.CheckFailed(readCheck(CHECK_FIELD), child("node").readUiNode())
         ErrorCode.TIMEOUT -> readTimeout()
         ErrorCode.INTERNAL -> AgentError.Internal(string("message"))
+        ErrorCode.BUSY -> AgentError.Busy
         else -> AgentError.Internal(code).also { reject("code", "has unknown error code \"$code\"") }
     }
 

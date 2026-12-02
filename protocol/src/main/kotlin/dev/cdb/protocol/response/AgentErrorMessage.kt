@@ -12,6 +12,7 @@ fun AgentError.describe(): String =
         is AgentError.CheckFailed -> "The check failed on the ${node.role} element"
         is AgentError.Timeout -> message
         is AgentError.Internal -> message
+        AgentError.Busy -> "The agent holds as many connections as it can and did not read the request"
     }
 
 private fun describeNotFound(error: AgentError.NotFound): String {

@@ -1,6 +1,9 @@
 package dev.cdb.cli
 
 internal object AgentErrorText {
+    fun busy(appLabel: String): String =
+        "$appLabel's agent is answering as many connections as it can hold. Send fewer commands at once, or retry."
+
     fun tokenRefused(appLabel: String): String =
         "$appLabel refused the token from its port file. Restart the app so it writes a new one."
 

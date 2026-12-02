@@ -43,7 +43,7 @@ Newline-delimited JSON over a TCP socket on `127.0.0.1`: one request and one res
 ```
 
 - **Checks, in order:** the envelope (`id`, `token`, `protocolVersion`), then the token (compared in constant time, never logged; a wrong one closes the connection), then the version, then the command. Requests are validated before any work runs.
-- **Error codes:** `unauthorized`, `unsupported_version`, `bad_request`, `not_found`, `ambiguous`, `timeout`, `check_failed`, `internal`. The CLI maps them to [exit codes](concepts.md#exit-codes).
+- **Error codes:** `unauthorized`, `unsupported_version`, `bad_request`, `not_found`, `ambiguous`, `timeout`, `check_failed`, `internal`, and `busy` (the agent holds as many connections as it can and did not read the request; it answers with id 0 and closes). The CLI maps them to [exit codes](concepts.md#exit-codes).
 - **Versioning.** The protocol is at version 1, and every change since the first release has been additive: new commands, new optional fields. Responses tolerate values a later agent adds; requests are strict. The agent's `info` answer lists its `commands` and `features`, and the CLI refuses a request an older agent cannot serve, rather than letting it be misread.
 - **Golden tests** pin the exact wire text of every message, so a rename fails the build. Names that are stored or sent (protocol fields, port-file fields, `--json` fields, CLI flags, MCP tool names) are never renamed.
 - **No serialization library.** The agent cannot bring one without risking a clash with the app's own, so `protocol` has a small hand-written JSON reader and writer, shared by every module.

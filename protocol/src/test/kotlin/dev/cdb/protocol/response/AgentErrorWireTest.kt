@@ -132,6 +132,15 @@ class AgentErrorWireTest {
         )
     }
 
+    @Test
+    fun `round trips busy`() {
+        val busy = Response(3L, Response.Outcome.Failure(AgentError.Busy))
+
+        val decoded = ResponseCodec.decode(ResponseCodec.encode(busy))
+
+        assertEquals(DecodeResult.Decoded(busy), decoded)
+    }
+
     private fun sampleWindow(
         index: Int,
         title: String,

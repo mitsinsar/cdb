@@ -13,6 +13,7 @@ object ErrorCode {
     const val AMBIGUOUS = "ambiguous"
     const val TIMEOUT = "timeout"
     const val INTERNAL = "internal"
+    const val BUSY = "busy"
 }
 
 sealed interface AgentError {
@@ -70,6 +71,11 @@ sealed interface AgentError {
         val message: String,
     ) : AgentError {
         override val code: String = ErrorCode.INTERNAL
+    }
+
+    /** The agent holds as many connections as it can and did not read the request, so sending it again is safe. */
+    data object Busy : AgentError {
+        override val code: String = ErrorCode.BUSY
     }
 }
 

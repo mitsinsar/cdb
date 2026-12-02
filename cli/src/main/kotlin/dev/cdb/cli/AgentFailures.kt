@@ -38,6 +38,7 @@ private fun describe(
         is AgentError.CheckFailed -> describeCheckFailed(labelOf(app), error)
         is AgentError.Timeout -> describeTimeout(app, command, error)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
+        AgentError.Busy -> AgentErrorText.busy(labelOf(app))
     }
 }
 

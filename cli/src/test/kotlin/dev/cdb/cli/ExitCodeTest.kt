@@ -14,6 +14,7 @@ class ExitCodeTest {
         assertEquals(ExitCode.CHECK_FAILED, exitCodeFor(AgentError.Ambiguous(matches = emptyList())))
         assertEquals(ExitCode.CHECK_FAILED, exitCodeFor(AgentError.Timeout("no window")))
         assertEquals(ExitCode.AGENT_ERROR, exitCodeFor(AgentError.Internal("boom")))
+        assertEquals(ExitCode.NO_APP, exitCodeFor(AgentError.Busy))
     }
 
     @Test
