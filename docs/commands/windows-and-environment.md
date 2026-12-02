@@ -158,11 +158,11 @@ Exit 2:
 
 | Case | Message |
 | --- | --- |
-| Malformed position | `Give the position as x,y in screen points, such as 100,80, not "100".` |
-| Malformed size | `Give the size as widthxheight in screen points, such as 1280x800, not "1280".` |
-| Size out of range | `The size must be from 1x1 to 16384x16384, not 0x600.` |
-| Position out of range | `The position must be within 100000 points of 0,0, not 200000,0.` |
-| `--timeout` too long | `--timeout needs a duration of at most 1m, not 2m.` |
+| Malformed position | `Error: invalid value for <x,y>: Give the position as x,y in screen points, such as 100,80, not "100".` |
+| Malformed size | `Error: invalid value for <widthxheight>: Give the size as widthxheight in screen points, such as 1280x800, not "1280".` |
+| Size out of range | `Error: invalid value for <widthxheight>: The size must be from 1x1 to 16384x16384, not 0x600.` |
+| Position out of range | `Error: invalid value for <x,y>: The position must be within 100000 points of 0,0, not 200000,0.` |
+| `--timeout` too long | `Error: invalid value for --timeout: --timeout needs a duration of at most 1m, not 2m.` |
 
 **Exit codes:** 0 done; 1 no such window, several windows, the change did not happen as asked, or still open after `--timeout`; 2 bad usage or a refused change; 3 no app, not reachable, or agent too old; 4 agent error.
 
