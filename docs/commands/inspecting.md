@@ -168,6 +168,8 @@ window 0 "cdb sample"
 Every control has a label. 2 elements have no name, which is fine if they are only decorative.
 ```
 
+(Shortened: on the sample app the main window lists seven unnamed elements, eight on Compose 1.12.2, and the summary counts them all.)
+
 ```
 $ cdb accessibility -w Dialog
 window 1 "Dialog"
