@@ -16,8 +16,11 @@ private const val GIF_FORMAT = "gif"
 internal class GifSink(
     private val target: Path,
 ) : FrameSink {
+    private val openingLock = Any()
+
     @Volatile
     private var recording: GifRecording? = null
+    private var isAbandoned = false
     private var canvas: CanvasSize? = null
 
     override val path: Path get() = absolutePathOf(target)
@@ -45,9 +48,13 @@ internal class GifSink(
         return absolutePathOf(target)
     }
 
+    // The shutdown hook abandons while a frame may be opening the temporary file on another thread.
     override fun abandon() {
-        val opened = recording ?: return
-        Files.deleteIfExists(opened.temporary)
+        synchronized(openingLock) {
+            isAbandoned = true
+            val opened = recording ?: return
+            Files.deleteIfExists(opened.temporary)
+        }
     }
 
     private fun writeFrame(frame: KeptFrame) {
@@ -58,7 +65,13 @@ internal class GifSink(
         canvas = CanvasSize(image.width, image.height)
     }
 
-    private fun open(): GifRecording {
+    private fun open(): GifRecording =
+        synchronized(openingLock) {
+            if (isAbandoned) throw IOException(RecordText.ABANDONED)
+            openTemporary()
+        }
+
+    private fun openTemporary(): GifRecording {
         val writer = ImageIO.getImageWritersByFormatName(GIF_FORMAT).next()
         val temporary = Files.createFile(temporarySiblingOf(absolutePathOf(target)))
         val output = ImageIO.createImageOutputStream(temporary.toFile())

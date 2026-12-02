@@ -20,6 +20,7 @@ internal object RecordText {
         "Window to record, by title or by index. A number is an index. The first showing window by default."
     const val FRAME_NOT_PNG = "the app sent a frame that is not a PNG image"
     const val NO_FRAMES = "no frame was recorded"
+    const val ABANDONED = "the recording was stopped by shutdown"
 
     fun fpsHelp(
         default: Int,

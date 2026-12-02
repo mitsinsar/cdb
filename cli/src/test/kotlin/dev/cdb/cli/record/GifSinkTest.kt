@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import javax.imageio.ImageIO
@@ -61,6 +63,16 @@ class GifSinkTest {
         sink.finish()
         assertEquals(1, temporary.size)
         assertTrue(Regex("""\.cdb-[0-9a-f-]+\.tmp""").matches(temporary.single()), "Temporary: $temporary")
+    }
+
+    @Test
+    fun `creates no temporary file for a frame written after it was abandoned`() {
+        val sink = GifSink(folder.resolve("demo.gif"))
+        sink.abandon()
+
+        assertThrows<IOException> { sink.write(KeptFrame(solidPng(20, 10, 0xFFFF0000.toInt()), 2.0, 100)) }
+
+        assertEquals(0L, Files.list(folder).use { paths -> paths.count() })
     }
 
     private fun gifReaderOf(path: Path): ImageReader {
