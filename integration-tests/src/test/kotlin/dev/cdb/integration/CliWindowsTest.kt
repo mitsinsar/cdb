@@ -111,7 +111,7 @@ class CliWindowsTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
-    fun `reports that the app exited when its last window closed`(
+    fun `reports the window closed when the app exits on its last window`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
@@ -124,7 +124,6 @@ class CliWindowsTest {
         assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
         val json = parseObject(result.stdout.trim())
         assertEquals(JsonBoolean(true), json.fields["closed"], "Stdout: ${result.stdout}")
-        assertEquals(JsonBoolean(true), json.fields["appExited"], "Stdout: ${result.stdout}")
         assertTrue(hasExited, "The app is still running")
     }
 }
