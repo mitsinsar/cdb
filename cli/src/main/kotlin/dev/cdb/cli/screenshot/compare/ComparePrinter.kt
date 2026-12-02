@@ -2,6 +2,7 @@ package dev.cdb.cli.screenshot.compare
 
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.output.jsonNumber
+import dev.cdb.cli.output.jsonNumberOrNull
 import dev.cdb.cli.output.jsonObjectOf
 import dev.cdb.cli.screenshot.ShotReport
 import dev.cdb.cli.screenshot.absolutePathOf
@@ -72,13 +73,11 @@ private fun baselineSizeJson(compared: ComparedScreenshot): Map<String, JsonValu
 
 private fun countsJson(comparison: PixelComparison.Compared?): Map<String, JsonValue> =
     mapOf(
-        "comparedPixels" to countJson(comparison?.comparedPixels),
-        "maskedPixels" to countJson(comparison?.maskedPixels),
-        "differentPixels" to countJson(comparison?.differentPixels),
+        "comparedPixels" to jsonNumberOrNull(comparison?.comparedPixels?.toLong()),
+        "maskedPixels" to jsonNumberOrNull(comparison?.maskedPixels?.toLong()),
+        "differentPixels" to jsonNumberOrNull(comparison?.differentPixels?.toLong()),
         "differentRatio" to (comparison?.let { compared -> JsonNumber(compared.differentRatio) } ?: JsonNull),
     )
-
-private fun countJson(count: Int?): JsonValue = count?.let { value -> jsonNumber(value.toLong()) } ?: JsonNull
 
 private fun comparisonOf(outcome: CompareOutcome.Finished): PixelComparison.Compared? =
     when (outcome) {

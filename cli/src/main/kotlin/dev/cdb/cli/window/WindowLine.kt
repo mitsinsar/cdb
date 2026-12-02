@@ -1,6 +1,7 @@
 package dev.cdb.cli.window
 
 import dev.cdb.cli.output.jsonNumber
+import dev.cdb.cli.output.jsonNumberOrNull
 import dev.cdb.cli.output.jsonObjectOf
 import dev.cdb.cli.text.alignedLines
 import dev.cdb.cli.text.boundsText
@@ -8,11 +9,9 @@ import dev.cdb.cli.text.numberText
 import dev.cdb.cli.text.quoted
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonArray
-import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonNumber
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
-import dev.cdb.protocol.json.JsonValue
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.window.WindowInfo
 import dev.cdb.protocol.window.WindowState
@@ -32,7 +31,7 @@ internal fun windowJson(info: WindowInfo): JsonObject =
         "bounds" to boundsJson(info.bounds),
         "scale" to JsonNumber(info.scale),
         "states" to JsonArray(orderedStates(info.states).map { state -> JsonString(state.wireName()) }),
-        "owner" to ownerJson(info.ownerIndex),
+        "owner" to jsonNumberOrNull(info.ownerIndex?.toLong()),
     )
 
 private fun windowRow(info: WindowInfo): List<String> =
@@ -54,8 +53,3 @@ private fun boundsJson(bounds: Bounds): JsonObject =
         "width" to JsonNumber(bounds.width),
         "height" to JsonNumber(bounds.height),
     )
-
-private fun ownerJson(ownerIndex: Int?): JsonValue {
-    if (ownerIndex == null) return JsonNull
-    return jsonNumber(ownerIndex.toLong())
-}

@@ -4,11 +4,10 @@ import dev.cdb.cli.CliText
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.cli.output.jsonTextOrNull
 import dev.cdb.protocol.discovery.PortFile
-import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
-import dev.cdb.protocol.json.JsonValue
 import java.nio.file.Path
 
 private const val INSTRUMENT_MODULE = "java.instrument"
@@ -36,7 +35,7 @@ internal object LaunchPrinter {
             "name" to JsonString(app.portFile.name),
             "pid" to jsonNumber(app.portFile.pid),
             "launchId" to JsonString(app.launchId),
-            "logFile" to logFileJson(app.logFile),
+            "logFile" to jsonTextOrNull(app.logFile?.toString()),
             "agentVersion" to JsonString(app.portFile.agentVersion),
         )
 
@@ -70,11 +69,6 @@ internal fun targetLabel(target: LaunchTarget): String =
         is LaunchTarget.MainClass -> target.main
         is LaunchTarget.Command -> target.words.first()
     }
-
-private fun logFileJson(logFile: Path?): JsonValue {
-    if (logFile == null) return JsonNull
-    return JsonString(logFile.toString())
-}
 
 private fun cleanupTextOf(cleanup: Cleanup): String? =
     when (cleanup) {

@@ -2,12 +2,11 @@ package dev.cdb.cli.logcat
 
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.cli.output.jsonTextOrNull
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonBoolean
-import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
-import dev.cdb.protocol.json.JsonValue
 import dev.cdb.protocol.response.LogLevel
 import java.time.Instant
 import java.time.ZoneId
@@ -29,13 +28,13 @@ internal object LogPrinter {
     fun json(line: LogLine): JsonObject =
         jsonObjectOf(
             "seq" to jsonNumber(line.seq),
-            "time" to nullableJson(line.time?.toString()),
+            "time" to jsonTextOrNull(line.time?.toString()),
             "level" to JsonString(line.level.wireName()),
             "source" to JsonString(line.source.wireName()),
-            "thread" to nullableJson(line.thread),
-            "logger" to nullableJson(line.logger),
+            "thread" to jsonTextOrNull(line.thread),
+            "logger" to jsonTextOrNull(line.logger),
             "message" to JsonString(line.message),
-            "stackTrace" to nullableJson(line.stackTrace),
+            "stackTrace" to jsonTextOrNull(line.stackTrace),
             "uncaught" to JsonBoolean(line.isUncaught),
         )
 }
@@ -58,9 +57,4 @@ private fun letterOf(level: LogLevel): String =
 private fun messageText(line: LogLine): String {
     val logger = line.logger ?: return line.message
     return "$logger: ${line.message}"
-}
-
-private fun nullableJson(text: String?): JsonValue {
-    if (text == null) return JsonNull
-    return JsonString(text)
 }

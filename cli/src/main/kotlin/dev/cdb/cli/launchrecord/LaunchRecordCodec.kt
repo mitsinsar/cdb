@@ -3,9 +3,9 @@ package dev.cdb.cli.launchrecord
 import dev.cdb.cli.json.JsonFieldReader
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.cli.output.jsonTextOrNull
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.json.JsonArray
-import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonParseResult
 import dev.cdb.protocol.json.JsonString
@@ -91,33 +91,31 @@ private fun LaunchRecord.toJsonObject(): JsonObject =
             "pid" to jsonNumber(pid),
             "startedAt" to JsonString(startedAt),
             "workingDirectory" to JsonString(workingDirectory),
-            "logFile" to logFile.toJsonValue(),
+            "logFile" to jsonTextOrNull(logFile),
         ).fields + launch.toFields(),
     )
 
 private fun RecordedArguments.toFields(): Map<String, JsonValue> =
     mapOf(
-        "jar" to jar.toJsonValue(),
-        "classpath" to classpath.toJsonValue(),
-        "main" to main.toJsonValue(),
+        "jar" to jsonTextOrNull(jar),
+        "classpath" to jsonTextOrNull(classpath),
+        "main" to jsonTextOrNull(main),
         "args" to args.toJsonValue(),
-        "java" to java.toJsonValue(),
+        "java" to jsonTextOrNull(java),
         "command" to command.toJsonValue(),
         "jvmArgs" to jvmArgs.toJsonValue(),
         "envKeys" to envKeys.toJsonValue(),
         "unsetEnv" to unsetEnv.toJsonValue(),
-        "cwd" to cwd.toJsonValue(),
-        "givenName" to givenName.toJsonValue(),
-        "dataDir" to dataDir.toJsonValue(),
-        "agent" to agent.toJsonValue(),
-        "inject" to inject.toJsonValue(),
+        "cwd" to jsonTextOrNull(cwd),
+        "givenName" to jsonTextOrNull(givenName),
+        "dataDir" to jsonTextOrNull(dataDir),
+        "agent" to jsonTextOrNull(agent),
+        "inject" to jsonTextOrNull(inject),
         "until" to JsonString(until),
-        "log" to log.toJsonValue(),
-        LOCALE_FIELD to locale.toJsonValue(),
-        TIME_ZONE_FIELD to timeZone.toJsonValue(),
-        SCALE_FIELD to scale.toJsonValue(),
+        "log" to jsonTextOrNull(log),
+        LOCALE_FIELD to jsonTextOrNull(locale),
+        TIME_ZONE_FIELD to jsonTextOrNull(timeZone),
+        SCALE_FIELD to jsonTextOrNull(scale),
     )
-
-private fun String?.toJsonValue(): JsonValue = if (this == null) JsonNull else JsonString(this)
 
 private fun List<String>.toJsonValue(): JsonValue = JsonArray(map { text -> JsonString(text) })
