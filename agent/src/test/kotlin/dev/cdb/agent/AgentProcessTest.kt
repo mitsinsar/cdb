@@ -25,6 +25,7 @@ import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.COMMAND_WINDOW
 import dev.cdb.protocol.request.COMMAND_WINDOWS
 import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
+import dev.cdb.protocol.request.FEATURE_DRAG_VIA
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
@@ -87,6 +88,7 @@ class AgentProcessTest {
                     FEATURE_SELECTOR_MARK,
                     FEATURE_SCREENSHOT_TREE,
                     FEATURE_CLEAR_FIELD,
+                    FEATURE_DRAG_VIA,
                 ),
         )
 

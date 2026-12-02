@@ -4,6 +4,7 @@ import dev.cdb.agent.edt.EdtRun
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
 import java.awt.Window
 import java.awt.Point as AwtPoint
@@ -18,6 +19,7 @@ internal data class PointerPairRequest(
     val ends: PointerEnds,
     val window: WindowSelector?,
     val gesture: PointerGesture,
+    val via: List<Point>,
 )
 
 internal sealed interface TargetPoint {
@@ -42,6 +44,7 @@ internal sealed interface TargetPair {
         val to: UiNode?,
         val pressed: PointerTarget,
         val endLocation: AwtPoint,
+        val viaLocations: List<AwtPoint>,
     ) : TargetPair
 
     data class Refused(
@@ -74,7 +77,7 @@ internal class TargetPointer(
     ): TargetPair =
         when (val plan = planner.planPair(request.ends, request.window, run.deadlineNanos)) {
             is PointerPairPlan.Refused -> TargetPair.Refused(plan.error)
-            is PointerPairPlan.Points -> pointBoth(plan, request.gesture, run)
+            is PointerPairPlan.Points -> pointBoth(plan, request, run)
             PointerPairPlan.FocusBeingAnnounced -> TargetPair.FocusBeingAnnounced
         }
 
@@ -104,7 +107,7 @@ internal class TargetPointer(
 
     private fun pointBoth(
         plan: PointerPairPlan.Points,
-        gesture: PointerGesture,
+        request: PointerPairRequest,
         run: EdtRun,
     ): TargetPair {
         val pressed =
@@ -113,8 +116,13 @@ internal class TargetPointer(
         val endLocation =
             events.locateFor(pressed, plan.window, plan.to.point)
                 ?: return TargetPair.Refused(AgentError.BadRequest(plan.to.outsideWindowMessage))
+        val viaLocations =
+            when (val via = events.locateVia(pressed, plan.window, request.via)) {
+                is ViaLocations.Located -> via.points
+                is ViaLocations.Outside -> return TargetPair.Refused(AgentError.BadRequest(via.message))
+            }
         if (!run.tryCommit()) return TargetPair.Abandoned
-        gesture.start(pressed, events)
-        return TargetPair.Pointed(plan.from.node, plan.to.node, pressed, endLocation)
+        request.gesture.start(pressed, events)
+        return TargetPair.Pointed(plan.from.node, plan.to.node, pressed, endLocation, viaLocations)
     }
 }

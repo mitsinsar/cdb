@@ -8,9 +8,12 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
+import dev.cdb.protocol.request.DRAG_MAX_STEPS
+import dev.cdb.protocol.request.DRAG_MAX_VIA_POINTS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.Response.Outcome
+import dev.cdb.protocol.tree.Point
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
@@ -51,8 +54,31 @@ class DragCommandTest {
         assertFalse(hasReadTree)
     }
 
+    @Test
+    fun `refuses too many via points`() {
+        val via = List(DRAG_MAX_VIA_POINTS + 1) { index -> Point(index.toDouble(), 1.0) }
+
+        val outcome = command.handle(dragOf(DRAG_MAX_STEPS, DRAG_DEFAULT_DURATION_MS, via), ClientLink { false })
+
+        val expected = AgentError.BadRequest("Dragging through 21 via points is more than 20")
+        assertEquals(Outcome.Failure(expected), outcome)
+        assertFalse(hasReadTree)
+    }
+
+    @Test
+    fun `refuses fewer steps than segments`() {
+        val via = listOf(Point(1.0, 5.0), Point(5.0, 5.0), Point(5.0, 1.0))
+
+        val outcome = command.handle(dragOf(steps = 3, DRAG_DEFAULT_DURATION_MS, via), ClientLink { false })
+
+        val expected = AgentError.BadRequest("Dragging in 3 steps is fewer than the 4 segments of the path")
+        assertEquals(Outcome.Failure(expected), outcome)
+        assertFalse(hasReadTree)
+    }
+
     private fun dragOf(
         steps: Int,
         durationMs: Long,
-    ) = Command.Drag(TapTarget.At(1.0, 1.0), TapTarget.At(2.0, 2.0), window = null, steps, durationMs)
+        via: List<Point> = emptyList(),
+    ) = Command.Drag(TapTarget.At(1.0, 1.0), TapTarget.At(2.0, 2.0), window = null, steps, durationMs, via)
 }

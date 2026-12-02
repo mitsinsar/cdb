@@ -26,7 +26,7 @@ class DragStepsTest {
     private val events = PointerEvents({ queue }, { FIXED_TIME_MILLIS })
     private val pointer = PointerTarget(object : Component() {}, AwtPoint(0, 0))
     private val path = listOf(AwtPoint(10, 0), AwtPoint(20, 0), AwtPoint(30, 0))
-    private val motion = DragMotion(path.last(), path.size, DURATION_MS)
+    private val motion = DragMotion(listOf(path.last()), path.size, DURATION_MS)
     private val stayingClient = ClientLink { false }
 
     @Test
@@ -69,6 +69,25 @@ class DragStepsTest {
         }
 
         assertEquals(listOf(released(pointer.location)), postedMoves())
+    }
+
+    @Test
+    fun `moves through the via points in order`() {
+        val throughCorner = DragMotion(listOf(AwtPoint(10, 0), AwtPoint(10, 10)), steps = 2, DURATION_MS)
+
+        DragSteps(events, recordingSleep(mutableListOf())).dragThenRelease(pointer, throughCorner, stayingClient)
+
+        val moves = postedMoves().filter { (id, _) -> id == MouseEvent.MOUSE_DRAGGED }.map { (_, point) -> point }
+        assertEquals(listOf(AwtPoint(10, 0), AwtPoint(10, 10)), moves)
+    }
+
+    @Test
+    fun `releases after a path`() {
+        val throughCorner = DragMotion(listOf(AwtPoint(10, 0), AwtPoint(10, 10)), steps = 2, DURATION_MS)
+
+        DragSteps(events, recordingSleep(mutableListOf())).dragThenRelease(pointer, throughCorner, stayingClient)
+
+        assertEquals(released(AwtPoint(10, 10)), postedMoves().last())
     }
 
     private fun recordingSleep(slept: MutableList<Long>): (Long) -> Unit = { millis -> slept.add(millis) }

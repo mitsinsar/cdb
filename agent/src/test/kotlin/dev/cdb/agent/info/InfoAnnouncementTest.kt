@@ -1,6 +1,7 @@
 package dev.cdb.agent.info
 
 import dev.cdb.protocol.request.FEATURE_CLEAR_FIELD
+import dev.cdb.protocol.request.FEATURE_DRAG_VIA
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -10,5 +11,12 @@ class InfoAnnouncementTest {
         val announcement = InfoAnnouncement(agentVersion = "1.0", commands = emptyList())
 
         assertTrue(FEATURE_CLEAR_FIELD in announcement.features, "Features: ${announcement.features}")
+    }
+
+    @Test
+    fun `lists drag via among its features`() {
+        val announcement = InfoAnnouncement(agentVersion = "1.0", commands = emptyList())
+
+        assertTrue(FEATURE_DRAG_VIA in announcement.features, "Features: ${announcement.features}")
     }
 }

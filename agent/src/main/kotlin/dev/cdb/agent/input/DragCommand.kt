@@ -7,6 +7,7 @@ import dev.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MAX_STEPS
+import dev.cdb.protocol.request.DRAG_MAX_VIA_POINTS
 import dev.cdb.protocol.request.DRAG_MIN_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MIN_STEPS
 import dev.cdb.protocol.response.AgentError
@@ -31,7 +32,8 @@ internal class DragCommand(
         if (drag.durationMs !in DRAG_MIN_DURATION_MS..DRAG_MAX_DURATION_MS) {
             return Outcome.Failure(AgentError.BadRequest(durationOutOfRangeMessage(drag.durationMs)))
         }
-        val request = PointerPairRequest(PointerEnds(drag.from, drag.to), drag.window, PRESS_GESTURE)
+        pathRefusal(drag)?.let { message -> return Outcome.Failure(AgentError.BadRequest(message)) }
+        val request = PointerPairRequest(PointerEnds(drag.from, drag.to), drag.window, PRESS_GESTURE, drag.via)
         return edtTargetPointer.pointPair(request).toOutcome(edtTargetPointer.timeoutMessage) { pair ->
             answerForPair(pair, drag, client)
         }
@@ -54,11 +56,20 @@ internal class DragCommand(
         drag: Command.Drag,
         client: ClientLink,
     ): Outcome {
-        val motion = DragMotion(pair.endLocation, drag.steps, drag.durationMs)
+        val motion = DragMotion(pair.viaLocations + pair.endLocation, drag.steps, drag.durationMs)
         return when (dragSteps.dragThenRelease(pair.pressed, motion, client)) {
             DragResult.Dropped -> Outcome.Success(CommandResult.Dragged(pair.from, pair.to))
             DragResult.ClientLeft -> Outcome.Failure(AgentError.Timeout(DRAG_CANCELLED_MESSAGE))
         }
+    }
+
+    private fun pathRefusal(drag: Command.Drag): String? {
+        if (drag.via.size > DRAG_MAX_VIA_POINTS) {
+            return "Dragging through ${drag.via.size} via points is more than $DRAG_MAX_VIA_POINTS"
+        }
+        val segments = drag.via.size + 1
+        if (drag.steps >= segments) return null
+        return "Dragging in ${drag.steps} steps is fewer than the $segments segments of the path"
     }
 
     private fun stepsOutOfRangeMessage(steps: Int): String =

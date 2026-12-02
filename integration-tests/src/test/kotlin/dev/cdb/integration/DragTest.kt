@@ -10,6 +10,7 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.Point
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
@@ -62,6 +63,27 @@ class DragTest {
 
         val message = (errorOf(result) as? AgentError.BadRequest)?.message.orEmpty()
         assertTrue(message.contains(OUTSIDE_WINDOW_MESSAGE_PART), "Result: $result")
+        assertEquals(boundsBefore, boundsAfter, "The card moved after a refused drag")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `refuses a via point outside the window and presses nothing`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val outside = Point(OUTSIDE_COORDINATE, OUTSIDE_COORDINATE)
+
+        val (result, boundsBefore, boundsAfter) =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, DROP_ZONE_TEXT)
+                val before = cardBounds(app)
+                val drag = dragCard(byText(DROP_ZONE_TEXT), DRAG_DURATION_MS).copy(via = listOf(outside))
+                Triple(app.client.send(drag), before, cardBounds(app))
+            }
+
+        val message = (errorOf(result) as? AgentError.BadRequest)?.message.orEmpty()
+        assertTrue(message.startsWith("The via point 5000,5000 $OUTSIDE_WINDOW_MESSAGE_PART"), "Result: $result")
         assertEquals(boundsBefore, boundsAfter, "The card moved after a refused drag")
     }
 
