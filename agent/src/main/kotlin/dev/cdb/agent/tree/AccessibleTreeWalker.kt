@@ -1,6 +1,7 @@
 package dev.cdb.agent.tree
 
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.NodeLayer
 import dev.cdb.protocol.tree.UiNode
 import java.awt.Point
 import javax.accessibility.Accessible
@@ -17,34 +18,42 @@ internal data class WalkTarget(
     val windowOrigin: Point,
 )
 
+private data class WalkPosition(
+    val target: WalkTarget,
+    val depth: Int,
+    val layer: NodeLayer?,
+)
+
 internal class AccessibleTreeWalker(
     private val semanticsReader: SemanticsReader,
     private val budget: WalkBudget,
 ) {
     private var isCutShort = false
+    private var layerCount = 0
     private var hasSeenFocusAnnouncement = false
 
     val isComplete: Boolean get() = !isCutShort
 
     val isFocusBeingAnnounced: Boolean get() = hasSeenFocusAnnouncement
 
-    fun walk(target: WalkTarget): UiNode? = readNodeOrSkip(target.root, target, depth = 0)
+    fun walk(target: WalkTarget): UiNode? {
+        layerCount = 0
+        return readNodeOrSkip(target.root, WalkPosition(target, depth = 0, layer = null))?.let(::inDrawingOrder)
+    }
 
     private fun readNodeOrSkip(
         accessible: Accessible,
-        target: WalkTarget,
-        depth: Int,
+        position: WalkPosition,
     ): UiNode? =
         try {
-            readNode(accessible, target, depth)
+            readNode(accessible, position)
         } catch (ignoredUnreadableNode: RuntimeException) {
             null
         }
 
     private fun readNode(
         accessible: Accessible,
-        target: WalkTarget,
-        depth: Int,
+        position: WalkPosition,
     ): UiNode? {
         val context = accessible.accessibleContext ?: return null
         if (budget.isSpent()) {
@@ -56,6 +65,8 @@ internal class AccessibleTreeWalker(
         if (isAnnouncingFocus(accessible, context)) hasSeenFocusAnnouncement = true
         val role = context.accessibleRole
         val semantics = semanticsReader.read(accessible)
+        val layer = enterLayer(semantics, position.layer)
+        val target = position.target
         return UiNode(
             role = roleNameOf(role),
             name = nameOf(semantics, context.accessibleName, role),
@@ -65,23 +76,32 @@ internal class AccessibleTreeWalker(
             bounds = readBounds(context, target.windowOrigin),
             testTag = (semantics as? NodeSemantics.Read)?.testTag,
             windowIndex = target.windowIndex,
-            children = readChildren(context, target, depth + 1),
+            children = readChildren(context, WalkPosition(target, position.depth + 1, layer)),
+            layer = layer,
         )
+    }
+
+    private fun enterLayer(
+        semantics: NodeSemantics,
+        outer: NodeLayer?,
+    ): NodeLayer? {
+        val kind = (semantics as? NodeSemantics.Read)?.layerKind ?: return outer
+        layerCount += 1
+        return NodeLayer(layerCount, kind)
     }
 
     private fun readChildren(
         context: AccessibleContext,
-        target: WalkTarget,
-        depth: Int,
+        position: WalkPosition,
     ): List<UiNode> {
-        if (depth > MAX_TREE_DEPTH) return emptyList()
+        if (position.depth > MAX_TREE_DEPTH) return emptyList()
         val childCount = context.accessibleChildrenCount
         val childReads =
             (0 until childCount)
                 .asSequence()
                 .takeWhile { !budget.isSpent() }
                 .map { index -> context.getAccessibleChild(index) }
-                .map { child -> child?.let { present -> readNodeOrSkip(present, target, depth) } }
+                .map { child -> child?.let { present -> readNodeOrSkip(present, position) } }
                 .toList()
         if (childReads.size < childCount) isCutShort = true
         return childReads.filterNotNull()

@@ -26,6 +26,16 @@ internal class ConfigAccess(
 
 internal class SemanticsKeys(
     val testTag: Any,
+    val names: NameKeys,
+    val layers: LayerKeys,
+)
+
+internal class NameKeys(
     val contentDescription: Any,
     val text: Any,
+)
+
+internal class LayerKeys(
+    val isPopup: Any,
+    val isDialog: Any,
 )

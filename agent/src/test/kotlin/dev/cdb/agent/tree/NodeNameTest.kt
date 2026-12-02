@@ -8,7 +8,13 @@ import javax.accessibility.AccessibleRole
 class NodeNameTest {
     @Test
     fun `names a compose node by its content descriptions when it has them`() {
-        val semantics = NodeSemantics.Read(listOf("Settings", "Gear"), listOf("Label"), testTag = null)
+        val semantics =
+            NodeSemantics.Read(
+                listOf("Settings", "Gear"),
+                listOf("Label"),
+                testTag = null,
+                layerKind = null,
+            )
 
         val name = nameOf(semantics, "Label", AccessibleRole.PUSH_BUTTON)
 
@@ -17,7 +23,13 @@ class NodeNameTest {
 
     @Test
     fun `names a compose node by its texts when it has no content description`() {
-        val semantics = NodeSemantics.Read(contentDescriptions = null, listOf("Increment", "now"), testTag = null)
+        val semantics =
+            NodeSemantics.Read(
+                contentDescriptions = null,
+                listOf("Increment", "now"),
+                testTag = null,
+                layerKind = null,
+            )
 
         val name = nameOf(semantics, "Increment", AccessibleRole.PUSH_BUTTON)
 
@@ -26,7 +38,7 @@ class NodeNameTest {
 
     @Test
     fun `names a compose node with an empty string when its content description list is empty`() {
-        val semantics = NodeSemantics.Read(emptyList(), listOf("Label"), testTag = null)
+        val semantics = NodeSemantics.Read(emptyList(), listOf("Label"), testTag = null, layerKind = null)
 
         val name = nameOf(semantics, "Label", AccessibleRole.PUSH_BUTTON)
 
@@ -35,7 +47,7 @@ class NodeNameTest {
 
     @Test
     fun `gives a compose node no name when it has no content description or text`() {
-        val semantics = NodeSemantics.Read(contentDescriptions = null, texts = null, testTag = null)
+        val semantics = NodeSemantics.Read(contentDescriptions = null, texts = null, testTag = null, layerKind = null)
 
         val name = nameOf(semantics, "typed text", AccessibleRole.TEXT)
 

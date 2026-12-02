@@ -1,5 +1,6 @@
 package dev.cdb.agent.tree
 
+import dev.cdb.protocol.tree.LayerKind
 import javax.accessibility.Accessible
 
 internal interface SemanticsReader {
@@ -17,5 +18,6 @@ internal sealed interface NodeSemantics {
         val contentDescriptions: List<String>?,
         val texts: List<String>?,
         val testTag: String?,
+        val layerKind: LayerKind?,
     ) : NodeSemantics
 }
