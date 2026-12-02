@@ -193,7 +193,7 @@ The prompt goes to stderr, and only when stdin and stdout are a terminal, so pip
 | `exit`, or end of input (Ctrl-D) | The shell ends with exit 0 |
 | `help` | cdb's help, then the shell's own words |
 | `help <command>` | The command's `--help` |
-| `history` | Every line run so far, numbered from 1, on stdout, with typed text hidden: `  3  type (text hidden)` |
+| `history` | Every line entered, numbered from 1, on stdout, with typed text hidden: `  3  type (text hidden)` |
 | `!<n>` | Runs history line `n` again, after printing it on stderr |
 | `run …`, `shell …`, `mcp …` | `shell cannot run inside the shell.` |
 | A line with an unclosed quote | `The quote opened at column 12 is never closed.` |
@@ -204,7 +204,7 @@ Text with spaces is quoted as in a script: `type "Ada Lovelace" --into Name`. A 
 
 `launch --attach` works in the shell: the app shares the terminal until it exits, as after `cdb launch --attach`.
 
-History is kept in memory only. Nothing is written to disk, and it ends with the shell. Lines that did not split, and the shell's own words, are not added.
+History is kept in memory only. Nothing is written to disk, and it ends with the shell. Every line entered is added, including a line the shell refused, such as `run …`; lines that did not split, and the shell's own words, are not.
 
 **What is missing without a line-editing library:** arrow keys (they print `^[[A`), recalling a line except with `!<n>`, moving the cursor within a line, completion and reverse search. What the terminal itself gives still works: backspace, Ctrl-U to erase the line, Ctrl-W to erase a word. Ctrl-C ends the shell, as it ends any cdb command.
 
