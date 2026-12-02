@@ -96,7 +96,8 @@ private fun send(
     val body = answer.body.toByteArray(Charsets.UTF_8)
     val headers = SECURITY_HEADERS + (CONTENT_TYPE_HEADER to answer.contentType) + answer.headers
     headers.forEach { (name, value) -> exchange.responseHeaders.set(name, value) }
-    exchange.sendResponseHeaders(answer.status, if (body.isEmpty()) NO_BODY else body.size.toLong())
+    val contentLength = if (body.isEmpty()) NO_BODY else body.size.toLong()
+    exchange.sendResponseHeaders(answer.status, contentLength)
     if (body.isNotEmpty()) exchange.responseBody.write(body)
 }
 
