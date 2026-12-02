@@ -7,10 +7,12 @@ import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -68,6 +70,21 @@ class FindTest {
 
         assertTrue(values.none { value -> value?.contains(PREFILLED_PASSWORD) == true }, "Values found: $values")
         assertEquals(1, values.size)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `finds no line its column does not show`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, REMEMBER_TEXT)
+                app.client.send(Command.Find(TapTarget.ByText(LAST_LINE_TEXT, TextMatch.EXACT, null), window = null))
+            }
+
+        assertInstanceOf(AgentError.NotFound::class.java, errorOf(result), "Result: $result")
     }
 
     private fun found(

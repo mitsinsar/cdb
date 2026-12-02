@@ -10,6 +10,7 @@ import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -76,7 +77,7 @@ class ScrollTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
-    fun `keeps only rows the list places after scrolling down then up`(
+    fun `keeps showing only rows the list places after scrolling down then up`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
@@ -91,8 +92,24 @@ class ScrollTest {
             }
 
         val container = nodes.first { node -> node.testTag == ROWS_TAG }
-        val unplaced = rowsOf(nodes).filterNot { row -> overlaps(row.bounds, container.bounds) }
-        assertEquals(emptyList<UiNode>(), unplaced, "Rows outside ${container.bounds}")
+        val showingUnplaced =
+            rowsOf(nodes).filter { row -> isShowing(row) && !overlaps(row.bounds, container.bounds) }
+        assertEquals(emptyList<UiNode>(), showingUnplaced, "Showing rows outside ${container.bounds}")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `lists a line its column does not show as not showing`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val lastLine =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitNamedNode(app, FIRST_LINE_TEXT)
+                dumpNodes(app).firstOrNull { node -> node.name == LAST_LINE_TEXT }
+            }
+
+        assertEquals(false, lastLine?.let(::isShowing), "Line: $lastLine")
     }
 
     private data class ScrolledList(
@@ -139,6 +156,8 @@ class ScrollTest {
                 }
             ScrollObservation(answer, hasShownLaterItems)
         }
+
+    private fun isShowing(node: UiNode): Boolean = NodeState.SHOWING in node.states
 
     private fun rowsOf(nodes: List<UiNode>): List<UiNode> =
         nodes.filter { node -> itemNumberOf(node.name, ROW_PREFIX) != null }

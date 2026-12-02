@@ -80,6 +80,17 @@ class AssertTest {
         assertEquals(LOCKED_TEXT, closest?.first(), "Result: $result")
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `counts a line its column does not show as gone`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result = assertOnReadyApp(sample, cdbHome, assertCommand(byText(LAST_LINE_TEXT), ElementCheck.Gone))
+
+        assertInstanceOf(CommandResult.Asserted::class.java, successOf(result), "Result: $result")
+    }
+
     private val isDisabled = ElementCheck.HasState(NodeState.ENABLED, isExpected = false)
 
     private fun assertOnReadyApp(

@@ -33,6 +33,15 @@ class ScrollPaneClipTest {
     }
 
     @Test
+    fun `clips the children of a node scrolled out to nothing`() {
+        val scrolledOut = sampleNode(role = "label").copy(bounds = Bounds(0.0, 200.0, 50.0, 17.0))
+
+        val clip = clipInside(scrolledOut, outerPane)
+
+        assertTrue(isScrolledOut(Bounds(0.0, 0.0, 0.0, 0.0), clip))
+    }
+
+    @Test
     fun `keeps the clip of a node that does not scroll`() {
         val clip = clipInside(sampleNode(role = "panel"), outerPane)
 

@@ -11,70 +11,80 @@ private val viewport = Bounds(x = 440.0, y = 48.0, width = 120.0, height = 155.0
 
 class ScrollPaneViewportTest {
     @Test
-    fun `drops a row placed wholly below its scroll pane`() {
+    fun `keeps a row placed wholly below its scroll pane as not showing`() {
         val shown = row("Row 35", y = 186.0)
         val below = row("Row 36", y = 203.0)
 
-        val kept = withoutRowsOutsideScrollPanes(pane(shown, below))
+        val marked = withRowsOutsideScrollPanesNotShowing(pane(shown, below))
 
-        assertEquals(listOf(shown), kept.children)
+        assertEquals(listOf(shown, notShowing(below)), marked.children)
     }
 
     @Test
-    fun `keeps a row the scroll pane shows in part`() {
+    fun `keeps a row the scroll pane shows in part as showing`() {
         val partly = row("Row 41", y = 38.0)
 
-        val kept = withoutRowsOutsideScrollPanes(pane(partly))
+        val marked = withRowsOutsideScrollPanesNotShowing(pane(partly))
 
-        assertEquals(listOf(partly), kept.children)
+        assertEquals(listOf(partly), marked.children)
     }
 
     @Test
-    fun `keeps a child without a size`() {
+    fun `keeps a child without a size as showing`() {
         val scrollBar = row("scroll bar", y = 0.0).copy(bounds = Bounds(0.0, 0.0, 0.0, 0.0))
 
-        val kept = withoutRowsOutsideScrollPanes(pane(scrollBar))
+        val marked = withRowsOutsideScrollPanesNotShowing(pane(scrollBar))
 
-        assertEquals(listOf(scrollBar), kept.children)
+        assertEquals(listOf(scrollBar), marked.children)
     }
 
     @Test
-    fun `drops a row outside a scroll pane nested deeper in the tree`() {
+    fun `marks everything under a row outside its scroll pane as not showing`() {
+        val sizeless = row("badge", y = 0.0).copy(bounds = Bounds(0.0, 0.0, 0.0, 0.0))
+        val below = row("Row 36", y = 203.0).copy(children = listOf(sizeless))
+
+        val marked = withRowsOutsideScrollPanesNotShowing(pane(below))
+
+        assertEquals(notShowing(below).copy(children = listOf(notShowing(sizeless))), marked.children.single())
+    }
+
+    @Test
+    fun `marks a row outside a scroll pane nested deeper in the tree as not showing`() {
         val above = row("Row 1", y = 10.0)
         val tree = namedNode(name = null, children = listOf(pane(above)), role = "panel")
 
-        val kept = withoutRowsOutsideScrollPanes(tree)
+        val marked = withRowsOutsideScrollPanesNotShowing(tree)
 
-        assertEquals(emptyList<UiNode>(), kept.children.single().children)
+        assertEquals(listOf(notShowing(above)), marked.children.single().children)
     }
 
     @Test
-    fun `drops a row its inner scroll pane shows but the outer one does not`() {
+    fun `marks a row its inner scroll pane shows but the outer one does not as not showing`() {
         val hiddenByOuter = row("Row 9", y = 250.0)
         val inner = pane(hiddenByOuter).copy(bounds = Bounds(x = 440.0, y = 150.0, width = 120.0, height = 155.0))
 
-        val kept = withoutRowsOutsideScrollPanes(pane(inner))
+        val marked = withRowsOutsideScrollPanesNotShowing(pane(inner))
 
-        assertEquals(emptyList<UiNode>(), kept.children.single().children)
+        assertEquals(listOf(notShowing(hiddenByOuter)), marked.children.single().children)
     }
 
     @Test
-    fun `keeps the rows of a scroll pane whose bounds could not be read`() {
+    fun `keeps the rows of a scroll pane whose bounds could not be read as they are`() {
         val unread = pane(row("Row 1", y = 10.0)).copy(bounds = Bounds(0.0, 0.0, 0.0, 0.0))
 
-        val kept = withoutRowsOutsideScrollPanes(unread)
+        val marked = withRowsOutsideScrollPanesNotShowing(unread)
 
-        assertEquals(unread, kept)
+        assertEquals(unread, marked)
     }
 
     @Test
-    fun `keeps nodes outside any scroll pane`() {
+    fun `keeps nodes outside any scroll pane as they are`() {
         val elsewhere = row("Save", y = 900.0)
         val tree = namedNode(name = null, children = listOf(elsewhere), role = "panel")
 
-        val kept = withoutRowsOutsideScrollPanes(tree)
+        val marked = withRowsOutsideScrollPanesNotShowing(tree)
 
-        assertEquals(tree, kept)
+        assertEquals(tree, marked)
     }
 
     private fun pane(vararg rows: UiNode): UiNode =
