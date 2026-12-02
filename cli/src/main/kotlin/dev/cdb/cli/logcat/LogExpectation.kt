@@ -29,10 +29,12 @@ internal fun judge(
     return ExpectationVerdict.Missed(matchedLineCount)
 }
 
-internal fun missedText(
-    missed: ExpectationVerdict.Missed,
-    subject: ExpectationSubject,
-): String {
-    if (missed.matchedLineCount == 0) return LogcatText.noLineMatches(subject.appLabel, subject.filters)
-    return LogcatText.linesMatch(missed.matchedLineCount, subject.appLabel, subject.filters)
-}
+internal data class ExpectationCheck(
+    val expectation: LogExpectation,
+    val subject: ExpectationSubject,
+)
+
+internal fun isDecided(
+    expectation: LogExpectation,
+    matchedLineCount: Int,
+): Boolean = expectation != LogExpectation.NONE && matchedLineCount > 0

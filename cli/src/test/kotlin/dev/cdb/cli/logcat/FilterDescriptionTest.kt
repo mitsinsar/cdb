@@ -48,6 +48,6 @@ class FilterDescriptionTest {
     fun `describes no filter`() {
         val description = describeFilters(everything, LOGCAT_FLAGS)
 
-        assertEquals(LogcatText.NO_FILTER, description)
+        assertEquals(LogExpectationText.NO_FILTER, description)
     }
 }

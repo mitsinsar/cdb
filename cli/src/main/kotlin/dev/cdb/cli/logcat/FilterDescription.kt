@@ -16,7 +16,7 @@ internal fun describeFilters(
             names.regex.takeIf { query.isRegex },
             names.uncaught.takeIf { query.isUncaughtOnly },
         )
-    if (filters.isEmpty()) return LogcatText.NO_FILTER
+    if (filters.isEmpty()) return LogExpectationText.NO_FILTER
     return filters.joinToString(FILTER_SEPARATOR)
 }
 

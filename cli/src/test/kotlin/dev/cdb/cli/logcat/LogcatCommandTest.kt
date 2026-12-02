@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 import java.time.ZoneId
 
 private const val LAUNCH_ID = "launch-1"
@@ -39,6 +40,9 @@ class LogcatCommandTest {
     lateinit var home: Path
 
     private var isAppAlive = true
+    private var nowMs = 0L
+    private var pauseCount = 0
+    private var onPause: (Int) -> Unit = {}
     private val launched = samplePortFile(pid = 4812L, name = "SampleAppKt").copy(launchId = LAUNCH_ID)
 
     @Test
@@ -151,7 +155,8 @@ class LogcatCommandTest {
         val result = run(listOf("logcat", "--tail", "0", "--expect"))
 
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
-        assertEquals("No line of the log of SampleAppKt (pid 4812) matches ${LogcatText.NO_FILTER}.\n", result.stderr)
+        val expected = "No line of the log of SampleAppKt (pid 4812) matches ${LogExpectationText.NO_FILTER}.\n"
+        assertEquals(expected, result.stderr)
     }
 
     @Test
@@ -212,6 +217,122 @@ class LogcatCommandTest {
         assertEquals("", result.stdout + result.stderr)
     }
 
+    @Test
+    fun `stops following at the first expected line and exits zero`() {
+        writeLaunchedApp("ready\n")
+        onPause = { count -> if (count == 2) appendToLog("Saved draft\nSaved again\n") }
+
+        val result = run(listOf("logcat", "--grep", "Saved", "--follow", "--expect"))
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, result.stderr)
+        assertEquals("I Saved draft\nI Saved again\n", result.stdout)
+        assertEquals(2, pauseCount)
+    }
+
+    @Test
+    fun `exits one when no expected line comes within the timeout`() {
+        writeLaunchedApp("ready\n")
+
+        val result = run(listOf("logcat", "--grep", "Saved", "--follow", "--timeout", "5s", "--expect"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(
+            "No line of the log of SampleAppKt (pid 4812) matched --grep \"Saved\" within 5s.\n",
+            result.stderr,
+        )
+    }
+
+    @Test
+    fun `exits one when the app exits before an expected line`() {
+        writeLaunchedApp("ready\n")
+        onPause = { isAppAlive = false }
+
+        val result = run(listOf("logcat", "--grep", "Saved", "--follow", "--expect"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(
+            "SampleAppKt (pid 4812) exited.\n" +
+                "SampleAppKt (pid 4812) exited before a line matching --grep \"Saved\" was logged.\n",
+            result.stderr,
+        )
+    }
+
+    @Test
+    fun `stops following at the first line that was not expected and exits one`() {
+        writeLaunchedApp("ready\n")
+        onPause = { count -> if (count == 3) appendToLog("$UNCAUGHT_HEADER\n") }
+
+        val result = run(listOf("logcat", "--uncaught", "--follow", "--expect-none"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(3, pauseCount)
+        assertEquals("A line of the log of SampleAppKt (pid 4812) matches --uncaught.\n", result.stderr)
+    }
+
+    @Test
+    fun `exits zero when no unexpected line comes within the timeout`() {
+        writeLaunchedApp("ready\n")
+
+        val result = run(listOf("logcat", "--uncaught", "--follow", "--timeout", "2s", "--expect-none"))
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, result.stderr)
+        assertEquals(2_000L, nowMs)
+    }
+
+    @Test
+    fun `exits zero when the app exits without an unexpected line`() {
+        writeLaunchedApp("ready\n")
+        onPause = { isAppAlive = false }
+
+        val result = run(listOf("logcat", "--uncaught", "--follow", "--expect-none"))
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, result.stderr)
+        assertEquals("SampleAppKt (pid 4812) exited.\n", result.stderr)
+    }
+
+    @Test
+    fun `does not follow when the first batch already has the expected line`() {
+        writeLaunchedApp("Saved draft\n")
+
+        val result = run(listOf("logcat", "--grep", "Saved", "--follow", "--expect"))
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, result.stderr)
+        assertEquals(0, pauseCount)
+    }
+
+    @Test
+    fun `does not follow when the first batch already has a line that was not expected`() {
+        writeLaunchedApp("$UNCAUGHT_HEADER\n")
+
+        val result = run(listOf("logcat", "--uncaught", "--follow", "--expect-none"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(0, pauseCount)
+        assertEquals("1 line of the log of SampleAppKt (pid 4812) matches --uncaught.\n", result.stderr)
+    }
+
+    @Test
+    fun `still follows until the timeout without the flags`() {
+        writeLaunchedApp("ready\n")
+        onPause = { count -> if (count == 1) appendToLog("Saved draft\n") }
+
+        val result = run(listOf("logcat", "--follow", "--timeout", "1s"))
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, result.stderr)
+        assertEquals("I ready\nI Saved draft\n", result.stdout)
+        assertEquals(1_000L, nowMs)
+    }
+
+    private fun pause(millis: Long) {
+        nowMs += millis
+        pauseCount += 1
+        onPause(pauseCount)
+    }
+
+    private fun appendToLog(text: String) {
+        Files.writeString(defaultLogFile(home, LAUNCH_ID), text, StandardOpenOption.APPEND)
+    }
+
     private fun writeLaunchedApp(logText: String) {
         writePortFile(home, launched)
         val log = defaultLogFile(home, LAUNCH_ID)
@@ -231,8 +352,8 @@ class LogcatCommandTest {
                 records = LaunchRecordStore(home, ignoreWarning),
                 isAlive = { isAppAlive },
                 awaitExit = { _, _ -> !isAppAlive },
-                clock = { 0L },
-                pause = {},
+                clock = { nowMs },
+                pause = ::pause,
                 zone = ZoneId.of("UTC"),
             )
         val command = CdbCommand().subcommands(LogcatCommand(directory, setup))

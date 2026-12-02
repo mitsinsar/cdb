@@ -7,7 +7,6 @@ import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.ExitCode
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.client.discovery.AppDirectory
 import java.time.ZoneId
@@ -27,6 +26,11 @@ private data class OpenedLog(
     val appLabel: String,
 )
 
+private fun subjectOf(
+    chosen: LogcatChoice.Chosen,
+    log: OpenedLog,
+): ExpectationSubject = ExpectationSubject(log.appLabel, describeFilters(chosen.query, LOGCAT_FLAGS))
+
 internal class LogcatCommand(
     private val directory: AppDirectory,
     private val setup: LogcatSetup,
@@ -42,15 +46,25 @@ internal class LogcatCommand(
         val chosen = chosenOrUsageError()
         val source = logSourceFor(directory, setup.records, options.app)
         val log = openedLogFor(source, timeLeftOf(setup.clock, startMs, chosen.follow?.timeoutMs))
-        val sinks = LogcatSinks(printLines = { lines -> echo(lines) }, printNote = ::warn)
-        val printer = LogBatchPrinter(LogFilter(chosen.query), LineFormat(options.json, setup.zone), sinks)
+        val check = ExpectationCheck(chosen.expectation, subjectOf(chosen, log))
+        val printer = printerFor(chosen)
         val firstRead = log.reader.readNew()
         val firstLineCount = printedOrExit(printer.print(firstBatchOrExit(firstRead), chosen.tail))
         val plan = chosen.follow
-        if (plan == null) return judgeOrExit(chosen, firstLineCount, log.appLabel)
-        if (firstRead is LogRead.Ended) return
+        if (plan == null || isDecided(check.expectation, firstLineCount)) {
+            return exitIfFailed(firstBatchFailure(check, firstLineCount))
+        }
+        if (firstRead is LogRead.Ended) return exitIfFailed(followFailure(check, FollowEnd.AppExited(emptyList())))
         val follower = LogFollower(log.reader, setup.clock, setup.pause)
-        finish(follower.follow(plan) { read -> printedOrExit(printer.print(read, tail = null)) })
+        val emit = { read: LogRead.Lines -> printedOrExit(printer.print(read, tail = null)) }
+        val end = follower.follow(plan, emit) { lineCount -> isDecided(check.expectation, lineCount) }
+        if (end is FollowEnd.AppExited) end.notes.forEach(::warn)
+        exitIfFailed(followFailure(check, end))
+    }
+
+    private fun printerFor(chosen: LogcatChoice.Chosen): LogBatchPrinter {
+        val sinks = LogcatSinks(printLines = { lines -> echo(lines) }, printNote = ::warn)
+        return LogBatchPrinter(LogFilter(chosen.query), LineFormat(options.json, setup.zone), sinks)
     }
 
     private fun chosenOrUsageError(): LogcatChoice.Chosen =
@@ -92,23 +106,8 @@ internal class LogcatCommand(
             is PrintOutcome.Failed -> exitWith(outcome.failure)
         }
 
-    private fun judgeOrExit(
-        chosen: LogcatChoice.Chosen,
-        matchedLineCount: Int,
-        appLabel: String,
-    ) {
-        val verdict = judge(chosen.expectation, matchedLineCount)
-        if (verdict !is ExpectationVerdict.Missed) return
-        val subject = ExpectationSubject(appLabel, describeFilters(chosen.query, LOGCAT_FLAGS))
-        exitWith(CommandFailure(ExitCode.CHECK_FAILED, missedText(verdict, subject)))
-    }
-
-    private fun finish(end: FollowEnd) {
-        when (end) {
-            FollowEnd.TimedOut -> Unit
-            is FollowEnd.AppExited -> end.notes.forEach(::warn)
-            is FollowEnd.Failed -> exitWith(end.failure)
-        }
+    private fun exitIfFailed(failure: CommandFailure?) {
+        if (failure != null) exitWith(failure)
     }
 
     private fun warn(message: String) {
