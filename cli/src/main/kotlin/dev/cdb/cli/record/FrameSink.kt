@@ -16,3 +16,9 @@ internal interface FrameSink {
     val frameWidth: Int
     val frameHeight: Int
 }
+
+internal fun sinkFor(output: RecordOutput): FrameSink =
+    when (output) {
+        is RecordOutput.Gif -> GifSink(output.path)
+        is RecordOutput.Frames -> FrameFolderSink(output.folder)
+    }

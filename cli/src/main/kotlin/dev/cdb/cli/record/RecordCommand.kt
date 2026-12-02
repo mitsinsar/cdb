@@ -102,12 +102,6 @@ internal class RecordCommand(
     }
 }
 
-private fun sinkFor(output: RecordOutput): FrameSink =
-    when (output) {
-        is RecordOutput.Gif -> GifSink(output.path)
-        is RecordOutput.Frames -> FrameFolderSink(output.folder)
-    }
-
 internal fun systemRecordSetup(
     runner: CommandRunner,
     isTerminal: Boolean,

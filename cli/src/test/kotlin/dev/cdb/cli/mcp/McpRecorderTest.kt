@@ -1,0 +1,179 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.CLI_FLAG_NAMES
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.record.RecordOutput
+import dev.cdb.cli.record.RecordSettings
+import dev.cdb.cli.record.solidPng
+import dev.cdb.client.allAliveAppDirectory
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.CaptureMethod
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Base64
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
+import javax.imageio.ImageIO
+
+private const val REQUEST_MS = 10L
+private const val FPS = 10
+private const val LONG_TIMEOUT_MS = 600_000L
+
+class McpRecorderTest {
+    @TempDir
+    lateinit var home: Path
+
+    @TempDir
+    lateinit var outputFolder: Path
+
+    private val colours = listOf(0xFFFF0000.toInt(), 0xFF00FF00.toInt(), 0xFF0000FF.toInt())
+    private val nowMs = AtomicLong()
+    private val requestCount = AtomicInteger()
+    private val released = CountDownLatch(1)
+    private val threads = mutableListOf<Thread>()
+    private val gif by lazy { outputFolder.resolve("flow.gif") }
+    private val settings by lazy { RecordSettings(RecordOutput.Gif(gif), window = null, FPS, LONG_TIMEOUT_MS) }
+
+    @AfterEach
+    fun releaseTheRecording() {
+        released.countDown()
+        threads.forEach(Thread::join)
+    }
+
+    @Test
+    fun `starts and answers after the first frame`() {
+        val start = recording(::changingFrame) { recorder -> recorder.start(null, settings) }
+
+        assertEquals(RecordingStart.Started("Notes (pid 101)", settings), start)
+        assertEquals(listOf("cdb-mcp-record"), threads.map(Thread::getName))
+    }
+
+    @Test
+    fun `refuses a second start`() {
+        val second =
+            recording(::changingFrame) { recorder ->
+                recorder.start(null, settings)
+                recorder.start(null, settings)
+            }
+
+        assertEquals(RecordingStart.AlreadyRecording(gif), second)
+    }
+
+    @Test
+    fun `stops and answers the summary`() {
+        val stop =
+            recording(::changingFrame) { recorder ->
+                recorder.start(null, settings)
+                released.countDown()
+                recorder.stop()
+            }
+
+        val finished = stop as RecordingStop.Finished
+        assertEquals(gif, finished.recorded.path)
+        assertTrue(Files.isRegularFile(gif), "No file at $gif")
+    }
+
+    @Test
+    fun `answers a recording that stopped by itself`() {
+        released.countDown()
+        val stop =
+            recording(::changingFrame) { recorder ->
+                recorder.start(null, settings.copy(timeoutMs = 1_000L))
+                threads.forEach(Thread::join)
+                recorder.stop()
+            }
+
+        assertEquals(
+            "timeout",
+            (stop as RecordingStop.Finished)
+                .recorded.summary.stoppedBy.wireName,
+        )
+    }
+
+    @Test
+    fun `says nothing is recorded`() {
+        val stop = recording(::changingFrame) { recorder -> recorder.stop() }
+
+        assertEquals(RecordingStop.NothingRecorded, stop)
+    }
+
+    @Test
+    fun `finishes the file when closed`() {
+        val recorder = recorder(::changingFrame)
+        recorder.start(null, settings)
+        released.countDown()
+
+        recorder.close()
+
+        assertFalse(threads.single().isAlive, "The recording thread still runs")
+        val reader = ImageIO.getImageReadersByFormatName("gif").next()
+        reader.input = ImageIO.createImageInputStream(gif.toFile())
+        assertTrue(reader.getNumImages(true) >= 1)
+    }
+
+    @Test
+    fun `answers failed and keeps nothing running when the first frame fails`() {
+        val start = recording(::windowMiss) { recorder -> recorder.start(null, settings) }
+
+        assertTrue(start is RecordingStart.Refused, "Start: $start")
+        assertFalse(threads.single().isAlive, "The recording thread still runs")
+        assertFalse(Files.exists(gif))
+    }
+
+    private fun <T> recording(
+        answer: () -> ClientResult,
+        use: (McpRecorder) -> T,
+    ): T {
+        val recorder = recorder(answer)
+        try {
+            return use(recorder)
+        } finally {
+            released.countDown()
+            recorder.close()
+        }
+    }
+
+    private fun recorder(answer: () -> ClientResult): McpRecorder {
+        writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
+        val runner =
+            CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, _, _ ->
+                requestCount.incrementAndGet()
+                nowMs.addAndGet(REQUEST_MS)
+                answer()
+            }
+        val newThread = { name: String, task: Runnable -> Thread(task, name).also(threads::add) }
+        return McpRecorder(McpRecorderSetup(runner, nowMs::get, ::pause, newThread))
+    }
+
+    private fun pause(pauseMs: Long) {
+        nowMs.addAndGet(pauseMs)
+        released.await()
+    }
+
+    private fun changingFrame(): ClientResult {
+        val png = solidPng(20, 10, colours[requestCount.get() % colours.size])
+        val method = CaptureMethod.SKIKO_SNAPSHOT
+        val screenshot = CommandResult.ScreenshotResult(Base64.getEncoder().encodeToString(png), 20, 10, 2.0, method)
+        return ClientResult.Answered(Response.Outcome.Success(screenshot))
+    }
+
+    private fun windowMiss(): ClientResult =
+        ClientResult.Answered(
+            Response.Outcome.Failure(AgentError.NotFound(emptyList(), subject = MissingSubject.WINDOW)),
+        )
+}

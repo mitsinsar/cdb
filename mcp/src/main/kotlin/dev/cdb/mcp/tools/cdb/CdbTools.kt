@@ -16,7 +16,8 @@ interface CdbTools :
     CheckTools,
     ClipboardTools,
     LifecycleTools,
-    WindowTools {
+    WindowTools,
+    RecordTools {
     fun devices(): ToolAnswer
 
     fun launch(request: LaunchRequest): ToolAnswer

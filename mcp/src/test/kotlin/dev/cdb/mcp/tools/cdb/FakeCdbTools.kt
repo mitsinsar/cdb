@@ -55,6 +55,8 @@ val describedParameters =
         "tolerance",
         "masks",
         "maskTags",
+        "frames",
+        "fps",
         "inMark",
         "intoMark",
         "onMark",
@@ -129,59 +131,61 @@ class FakeCdbTools(
 
     override fun devices(): ToolAnswer = answer.also { requests += Unit }
 
-    override fun launch(request: LaunchRequest): ToolAnswer = record(request)
+    override fun launch(request: LaunchRequest): ToolAnswer = remember(request)
 
-    override fun attach(request: AttachRequest): ToolAnswer = record(request)
+    override fun attach(request: AttachRequest): ToolAnswer = remember(request)
 
-    override fun kill(request: KillRequest): ToolAnswer = record(request)
+    override fun kill(request: KillRequest): ToolAnswer = remember(request)
 
-    override fun logs(request: LogsRequest): ToolAnswer = record(request)
+    override fun logs(request: LogsRequest): ToolAnswer = remember(request)
 
-    override fun quit(request: QuitRequest): ToolAnswer = record(request)
+    override fun quit(request: QuitRequest): ToolAnswer = remember(request)
 
-    override fun restart(request: RestartRequest): ToolAnswer = record(request)
+    override fun restart(request: RestartRequest): ToolAnswer = remember(request)
 
-    override fun dump(request: DumpRequest): ToolAnswer = record(request)
+    override fun dump(request: DumpRequest): ToolAnswer = remember(request)
 
-    override fun tap(request: TapRequest): ToolAnswer = record(request)
+    override fun tap(request: TapRequest): ToolAnswer = remember(request)
 
-    override fun doubleTap(request: PointerGestureRequest): ToolAnswer = record(request)
+    override fun doubleTap(request: PointerGestureRequest): ToolAnswer = remember(request)
 
-    override fun rightClick(request: PointerGestureRequest): ToolAnswer = record(request)
+    override fun rightClick(request: PointerGestureRequest): ToolAnswer = remember(request)
 
-    override fun hover(request: PointerGestureRequest): ToolAnswer = record(request)
+    override fun hover(request: PointerGestureRequest): ToolAnswer = remember(request)
 
-    override fun longPress(request: LongPressRequest): ToolAnswer = record(request)
+    override fun longPress(request: LongPressRequest): ToolAnswer = remember(request)
 
-    override fun scroll(request: ScrollRequest): ToolAnswer = record(request)
+    override fun scroll(request: ScrollRequest): ToolAnswer = remember(request)
 
-    override fun drag(request: DragRequest): ToolAnswer = record(request)
+    override fun drag(request: DragRequest): ToolAnswer = remember(request)
 
-    override fun type(request: TypeRequest): ToolAnswer = record(request)
+    override fun type(request: TypeRequest): ToolAnswer = remember(request)
 
-    override fun key(request: KeyRequest): ToolAnswer = record(request)
+    override fun key(request: KeyRequest): ToolAnswer = remember(request)
 
-    override fun wait(request: WaitRequest): ToolAnswer = record(request)
+    override fun wait(request: WaitRequest): ToolAnswer = remember(request)
 
-    override fun find(request: FindRequest): ToolAnswer = record(request)
+    override fun find(request: FindRequest): ToolAnswer = remember(request)
 
-    override fun assert(request: AssertRequest): ToolAnswer = record(request)
+    override fun assert(request: AssertRequest): ToolAnswer = remember(request)
 
-    override fun accessibility(request: AccessibilityRequest): ToolAnswer = record(request)
+    override fun accessibility(request: AccessibilityRequest): ToolAnswer = remember(request)
 
-    override fun screenshot(request: ScreenshotRequest): ToolAnswer = record(request)
+    override fun screenshot(request: ScreenshotRequest): ToolAnswer = remember(request)
 
-    override fun clipboardGet(request: ClipboardGetRequest): ToolAnswer = record(request)
+    override fun record(request: RecordRequest): ToolAnswer = remember(request)
 
-    override fun clipboardSet(request: ClipboardSetRequest): ToolAnswer = record(request)
+    override fun clipboardGet(request: ClipboardGetRequest): ToolAnswer = remember(request)
 
-    override fun paste(request: PasteRequest): ToolAnswer = record(request)
+    override fun clipboardSet(request: ClipboardSetRequest): ToolAnswer = remember(request)
 
-    override fun windows(request: WindowsRequest): ToolAnswer = record(request)
+    override fun paste(request: PasteRequest): ToolAnswer = remember(request)
 
-    override fun window(request: WindowRequest): ToolAnswer = record(request)
+    override fun windows(request: WindowsRequest): ToolAnswer = remember(request)
 
-    private fun record(request: Any): ToolAnswer {
+    override fun window(request: WindowRequest): ToolAnswer = remember(request)
+
+    private fun remember(request: Any): ToolAnswer {
         requests += request
         return answer
     }

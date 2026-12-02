@@ -10,6 +10,7 @@ import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.input.InputTargetNames
 import dev.cdb.cli.kill.KillNames
 import dev.cdb.cli.launch.LaunchTargetNames
+import dev.cdb.cli.record.RecordNames
 import dev.cdb.cli.screenshot.ScreenshotModeNames
 import dev.cdb.cli.screenshot.compare.CompareOptionNames
 import dev.cdb.cli.selector.SelectorNames
@@ -63,6 +64,14 @@ internal val MCP_SCREENSHOT_NAMES =
                 mask = quoted(ParameterName.MASKS),
                 maskTag = quoted(ParameterName.MASK_TAGS),
             ),
+    )
+
+internal val MCP_RECORD_NAMES =
+    RecordNames(
+        output = quoted(ParameterName.OUTPUT),
+        frames = quoted(ParameterName.FRAMES),
+        fps = quoted(ParameterName.FPS),
+        timeout = quoted(ParameterName.TIMEOUT_MS),
     )
 
 internal val ELEMENT_MARK_PARAMETERS = InputTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.MARK))

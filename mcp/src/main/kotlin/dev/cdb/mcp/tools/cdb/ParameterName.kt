@@ -38,6 +38,8 @@ object ParameterName {
     const val TOLERANCE = "tolerance"
     const val MASKS = "masks"
     const val MASK_TAGS = "maskTags"
+    const val FRAMES = "frames"
+    const val FPS = "fps"
     const val TO_MARK = "toMark"
     const val IN_MARK = "inMark"
     const val INTO_MARK = "intoMark"

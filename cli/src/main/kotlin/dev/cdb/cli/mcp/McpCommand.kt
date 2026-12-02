@@ -4,16 +4,18 @@ import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.Context
 import dev.cdb.cli.CliText
 import dev.cdb.cli.cliVersion
+import dev.cdb.cli.onShutdown
 import dev.cdb.mcp.McpServer
 import dev.cdb.mcp.McpSession
 import dev.cdb.mcp.McpStreams
-import dev.cdb.mcp.tools.cdb.CdbTools
 import dev.cdb.mcp.tools.cdb.cdbToolRegistry
 import java.io.OutputStreamWriter
 import java.io.PrintStream
 
+private const val MCP_HOOK_THREAD = "cdb-mcp-finish"
+
 internal class McpCommand(
-    private val tools: () -> CdbTools,
+    private val session: () -> McpToolsSession,
 ) : CliktCommand(name = "mcp") {
     override fun help(context: Context): String = CliText.MCP_HELP
 
@@ -27,7 +29,15 @@ internal class McpCommand(
                 OutputStreamWriter(protocolOutput, Charsets.UTF_8),
                 System.err,
             )
-        McpServer(McpSession(cdbToolRegistry(tools()), cliVersion()), streams).run()
+        val started = session()
+        val server = McpServer(McpSession(cdbToolRegistry(started.tools), cliVersion()), streams)
+        onShutdown(MCP_HOOK_THREAD) { started.recorder.close() }.use {
+            try {
+                server.run()
+            } finally {
+                started.recorder.close()
+            }
+        }
     }
 }
 

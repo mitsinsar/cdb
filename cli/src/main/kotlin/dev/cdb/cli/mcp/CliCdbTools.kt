@@ -23,6 +23,7 @@ import dev.cdb.mcp.tools.cdb.KeyRequest
 import dev.cdb.mcp.tools.cdb.KillRequest
 import dev.cdb.mcp.tools.cdb.LaunchRequest
 import dev.cdb.mcp.tools.cdb.LifecycleTools
+import dev.cdb.mcp.tools.cdb.RecordTools
 import dev.cdb.mcp.tools.cdb.ScreenshotRequest
 import dev.cdb.mcp.tools.cdb.TapRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
@@ -49,14 +50,16 @@ internal data class CliToolsSetup(
 internal class CliCdbTools private constructor(
     private val setup: CliToolsSetup,
     storage: LaunchStorage,
+    recorder: McpRecorder,
 ) : CdbTools,
     ToolVocabulary by CliToolVocabulary,
     GestureTools by CliGestureTools(setup.runner),
     CheckTools by CliCheckTools(setup.runner),
     ClipboardTools by CliClipboardTools(setup.runner),
     LifecycleTools by cliLifecycleToolsOf(setup, storage),
-    WindowTools by cliWindowToolsOf(setup) {
-    constructor(setup: CliToolsSetup) : this(setup, launchStorageOf(setup))
+    WindowTools by cliWindowToolsOf(setup),
+    RecordTools by CliRecordTools(recorder) {
+    constructor(setup: CliToolsSetup, recorder: McpRecorder) : this(setup, launchStorageOf(setup), recorder)
 
     private val lister = DeviceLister(setup.directory, setup.probe)
     private val killer = AppKiller(setup.directory, setup.killTools)

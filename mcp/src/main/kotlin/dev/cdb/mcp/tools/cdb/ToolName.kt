@@ -23,6 +23,7 @@ object ToolName {
     const val ASSERT = "assert"
     const val ACCESSIBILITY = "accessibility"
     const val SCREENSHOT = "screenshot"
+    const val RECORD = "record"
     const val CLIPBOARD_GET = "clipboard-get"
     const val CLIPBOARD_SET = "clipboard-set"
     const val PASTE = "paste"

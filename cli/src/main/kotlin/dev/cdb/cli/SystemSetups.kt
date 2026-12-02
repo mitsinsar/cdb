@@ -14,10 +14,15 @@ import dev.cdb.cli.launch.ownCliJar
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.logcat.LogcatSetup
 import dev.cdb.cli.marks.MarkStore
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.marks.systemMarkStore
+import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.CliToolsSetup
 import dev.cdb.cli.mcp.LifecycleSetup
 import dev.cdb.cli.mcp.MCP_PARAMETER_NAMES
+import dev.cdb.cli.mcp.McpRecorder
+import dev.cdb.cli.mcp.McpRecorderSetup
+import dev.cdb.cli.mcp.McpToolsSession
 import dev.cdb.cli.quit.awaitProcessExit
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.client.connection.ClientResult
@@ -52,6 +57,17 @@ internal fun cliToolsSetup(
         lifecycle = LifecycleSetup(::isProcessAlive, ::awaitProcessExit, ZoneId.systemDefault()),
         marks = marks,
     )
+
+internal fun mcpToolsSession(directory: AppDirectory): McpToolsSession {
+    val setup = cliToolsSetup(directory, MemoryMarkStore())
+    val recorder = McpRecorder(McpRecorderSetup(setup.runner, ::monotonicMillis, Thread::sleep, ::recordingThread))
+    return McpToolsSession(CliCdbTools(setup, recorder), recorder)
+}
+
+private fun recordingThread(
+    name: String,
+    task: Runnable,
+): Thread = Thread(task, name)
 
 internal fun logcatSetup(directory: AppDirectory): LogcatSetup =
     LogcatSetup(

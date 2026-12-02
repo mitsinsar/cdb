@@ -32,6 +32,7 @@ fun cdbToolRegistry(tools: CdbTools): ToolRegistry =
             assertTool(tools).toDefinition(tools),
             accessibilityTool(tools).toDefinition(tools),
             screenshotTool(tools).toDefinition(tools),
+            recordTool(tools).toDefinition(tools),
             clipboardGetTool(tools).toDefinition(tools),
             clipboardSetTool(tools).toDefinition(tools),
             pasteTool(tools).toDefinition(tools),

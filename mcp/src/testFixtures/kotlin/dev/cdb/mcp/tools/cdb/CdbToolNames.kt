@@ -24,6 +24,7 @@ val CDB_TOOL_NAMES: List<String> =
         "assert",
         "accessibility",
         "screenshot",
+        "record",
         "clipboard-get",
         "clipboard-set",
         "paste",

@@ -37,7 +37,7 @@ internal data class Recorded(
     val height: Int,
 )
 
-private fun formatNameOf(output: RecordOutput): String =
+internal fun formatNameOf(output: RecordOutput): String =
     when (output) {
         is RecordOutput.Gif -> GIF_FORMAT_NAME
         is RecordOutput.Frames -> FRAMES_FORMAT_NAME

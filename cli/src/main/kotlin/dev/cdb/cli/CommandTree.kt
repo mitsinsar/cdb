@@ -29,9 +29,7 @@ import dev.cdb.cli.inspect.InspectCommand
 import dev.cdb.cli.kill.KillCommand
 import dev.cdb.cli.launch.LaunchCommand
 import dev.cdb.cli.logcat.LogcatCommand
-import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.marks.systemMarkStore
-import dev.cdb.cli.mcp.CliCdbTools
 import dev.cdb.cli.mcp.McpCommand
 import dev.cdb.cli.quit.QuitCommand
 import dev.cdb.cli.quit.QuitSetup
@@ -89,7 +87,7 @@ private fun commandTree(
         KillCommand(directory, killTools(directory)),
         QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, terminals.isStderrTerminal)),
         RestartCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal), killTools(directory)),
-        McpCommand { CliCdbTools(cliToolsSetup(directory, MemoryMarkStore())) },
+        McpCommand { mcpToolsSession(directory) },
         RunCommand(RunSetup(stepTree = { stepCommand(directory) }, clock = ::monotonicMillis)),
         ShellCommand(
             directory,

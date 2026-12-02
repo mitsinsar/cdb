@@ -1,0 +1,81 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.CommandFailure
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.record.RecordSettings
+import dev.cdb.cli.record.Recorded
+import dev.cdb.cli.record.RecordingRequest
+import dev.cdb.cli.record.RecordingTools
+import dev.cdb.cli.record.sinkFor
+import java.nio.file.Path
+
+internal data class McpRecorderSetup(
+    val runner: CommandRunner,
+    val clock: () -> Long,
+    val pause: (Long) -> Unit,
+    val newThread: (String, Runnable) -> Thread,
+)
+
+internal sealed interface RecordingStart {
+    data class Started(
+        val appLabel: String,
+        val settings: RecordSettings,
+    ) : RecordingStart
+
+    data class AlreadyRecording(
+        val path: Path,
+    ) : RecordingStart
+
+    data class Refused(
+        val failure: CommandFailure,
+    ) : RecordingStart
+}
+
+internal sealed interface RecordingStop {
+    data class Finished(
+        val recorded: Recorded,
+        val notes: List<String>,
+    ) : RecordingStop
+
+    data class Failed(
+        val failure: CommandFailure,
+    ) : RecordingStop
+
+    data object NothingRecorded : RecordingStop
+}
+
+internal class McpRecorder(
+    private val setup: McpRecorderSetup,
+) : AutoCloseable {
+    private var active: ActiveRecording? = null
+
+    @Synchronized
+    fun start(
+        app: String?,
+        settings: RecordSettings,
+    ): RecordingStart {
+        val running = active
+        if (running != null && running.isRunning) return RecordingStart.AlreadyRecording(running.sink.path)
+        val recording = ActiveRecording(settings, sinkFor(settings.output))
+        recording.begin(RecordingRequest(toolsOf(setup), app, settings, recording.sink), setup.newThread)
+        val start = recording.awaitFirstFrame()
+        active = recording.takeIf { start is RecordingStart.Started }
+        return start
+    }
+
+    @Synchronized
+    fun stop(): RecordingStop {
+        val recording = active ?: return RecordingStop.NothingRecorded
+        active = null
+        return recording.stopAndAwait()
+    }
+
+    @Synchronized
+    override fun close() {
+        val recording = active ?: return
+        active = null
+        recording.stopAndAwait()
+    }
+}
+
+private fun toolsOf(setup: McpRecorderSetup): RecordingTools = RecordingTools(setup.runner, setup.clock, setup.pause)
