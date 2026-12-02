@@ -93,12 +93,14 @@ With `--json`, each step runs with `--json`. Its stdout is captured, its stderr 
 ```json
 {"file":"login.cdb","stepCount":9,"exitCode":1,"durationMs":19340,"steps":[
  {"line":2,"step":"launch --jar build/libs/demo.jar --name Demo","exitCode":0,"durationMs":2104,"output":[{"name":"Demo","pid":4812,"launchId":"…","logFile":"…","agentVersion":"0.1.0-SNAPSHOT"}],"stderr":[]},
+ …,
  {"line":4,"step":"type (text hidden)","exitCode":0,"durationMs":96,"output":[{…}],"stderr":[]},
+ …,
  {"line":7,"step":"wait \"Welcome, Ada\" --timeout 15s","exitCode":1,"durationMs":15012,"output":[],"stderr":["Gave up after 15s waiting for \"Welcome, Ada\" in Demo (pid 4812). Closest: \"Welcome\""]}
 ]}
 ```
 
-(Printed on one line; wrapped here.) The fields are a contract: added, never renamed.
+(Printed on one line; wrapped here, with the steps on lines 3, 5 and 6 left out as `…`.) The fields are a contract: added, never renamed.
 
 | Field | Meaning |
 | --- | --- |
