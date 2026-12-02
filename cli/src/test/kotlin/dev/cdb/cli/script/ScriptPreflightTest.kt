@@ -47,6 +47,14 @@ class ScriptPreflightTest {
     }
 
     @Test
+    fun `refuses inspect with its line`() {
+        val result = preflight("tap Save", "inspect -a Demo")
+
+        val expected = CommandFailure(ExitCode.BAD_USAGE, "login.cdb:2: inspect cannot run as a step of a script.")
+        assertEquals(expected, refusalOf(result))
+    }
+
+    @Test
     fun `refuses a launch that stays attached with its line`() {
         val result = preflight("launch --jar demo.jar --attach")
 

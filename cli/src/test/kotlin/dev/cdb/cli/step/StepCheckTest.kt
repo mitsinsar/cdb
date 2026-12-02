@@ -83,6 +83,13 @@ class StepCheckTest {
     }
 
     @Test
+    fun `refuses inspect as a step`() {
+        val result = check("inspect", "--no-open")
+
+        assertEquals(StepCheckResult.NotAStep("inspect"), result)
+    }
+
+    @Test
     fun `tells a launch that stays attached apart from a valid step`() {
         val results = listOf(check("launch", "--jar", "demo.jar", "--attach"), check("launch", "--jar", "demo.jar"))
 

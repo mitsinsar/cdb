@@ -9,7 +9,7 @@ import dev.cdb.cli.adoptCommandContext
 import dev.cdb.cli.isUsageError
 import dev.cdb.cli.launch.ATTACH_FLAG
 
-internal val NOT_A_STEP = setOf("run", "shell", "mcp")
+internal val NOT_A_STEP = setOf("run", "shell", "mcp", "inspect")
 
 internal sealed interface StepCheckResult {
     data class Valid(

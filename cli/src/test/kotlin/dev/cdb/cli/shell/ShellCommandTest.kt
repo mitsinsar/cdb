@@ -37,6 +37,12 @@ private class NestedShellCommand : CliktCommand(name = "shell") {
     }
 }
 
+private class NeverInspectCommand : CliktCommand(name = "inspect") {
+    override fun run() {
+        fail<Unit>("inspect ran inside the shell")
+    }
+}
+
 class ShellCommandTest {
     @TempDir
     lateinit var home: Path
@@ -129,6 +135,16 @@ class ShellCommandTest {
         val result = shell(listOf("shell", "tap Save"), isTerminal = true)
 
         assertTrue(result.stderr.contains("shell cannot run inside the shell.\ncdb Notes (exit 2)> "), result.stderr)
+        assertEquals(listOf("Notes"), sentTo)
+    }
+
+    @Test
+    fun `refuses inspect and keeps going`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("inspect", "tap Save"), isTerminal = true)
+
+        assertTrue(result.stderr.contains("inspect cannot run inside the shell.\ncdb Notes (exit 2)> "), result.stderr)
         assertEquals(listOf("Notes"), sentTo)
     }
 
@@ -272,6 +288,7 @@ class ShellCommandTest {
             PointerGestureCommand(agent.runner(), TAP_KIND),
             TypeCommand(agent.runner()),
             NestedShellCommand(),
+            NeverInspectCommand(),
             BrokenValidatorCommand(),
         )
 
