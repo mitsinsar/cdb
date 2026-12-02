@@ -62,7 +62,7 @@ class CliAccessibilityTest {
         assertEquals(listOf(dialogIconButton), reportedFindingsOf(parseObject(result.stdout.trim())))
     }
 
-    // Compose 1.5.12 gives the red square, a box with only a background, no node of its own.
+    // On Compose 1.5.12 the red square (a box with only a background) has no node of its own.
     private fun expectedUnnamedElements(sample: SampleAppBuild): List<ReportedFinding> =
         if (sample.composeVersion == FLOOR_COMPOSE_VERSION) sharedUnnamedElements else sharedUnnamedElements + redSquare
 
