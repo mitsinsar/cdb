@@ -11,6 +11,8 @@ import dev.cdb.protocol.codec.toJson
 import dev.cdb.protocol.codec.toJsonArray
 import dev.cdb.protocol.codec.wireName
 import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.request.WINDOW_FIELD
+import dev.cdb.protocol.window.WINDOWS_FIELD
 import dev.cdb.protocol.window.WindowInfo
 import dev.cdb.protocol.window.readWindowInfo
 import dev.cdb.protocol.window.toJsonObject
@@ -20,8 +22,6 @@ private const val KIND_WINDOW_CHANGED = "windowChanged"
 private const val KIND_WINDOW_CLOSED = "windowClosed"
 private const val KIND_WINDOW_REFUSED = "windowRefused"
 
-private const val WINDOWS_FIELD = "windows"
-private const val WINDOW_FIELD = "window"
 private const val IS_CLOSED_FIELD = "isClosed"
 private const val REASON_FIELD = "reason"
 

@@ -9,12 +9,12 @@ import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonValue
 import dev.cdb.protocol.tree.readUiNode
 import dev.cdb.protocol.tree.toJsonObject
+import dev.cdb.protocol.window.WINDOWS_FIELD
 import dev.cdb.protocol.window.WindowInfo
 import dev.cdb.protocol.window.readWindowInfo
 import dev.cdb.protocol.window.toJsonObject
 
 private const val MATCHES_FIELD = "matches"
-private const val WINDOWS_FIELD = "windows"
 
 internal fun AgentError.Ambiguous.ambiguousDetails(): JsonObject =
     jsonObject(

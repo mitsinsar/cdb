@@ -18,18 +18,26 @@ import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.readBounds
 import dev.cdb.protocol.tree.toJsonObject
 
+internal const val WINDOWS_FIELD = "windows"
+
 private const val INDEX_FIELD = "index"
-private const val OWNER_FIELD = "owner"
+private const val TITLE_FIELD = "title"
+private const val WINDOW_KIND_FIELD = "kind"
 private const val BOUNDS_FIELD = "bounds"
+private const val SCALE_FIELD = "scale"
+private const val STATES_FIELD = "states"
+private const val OWNER_FIELD = "owner"
+private const val WIDTH_FIELD = "width"
+private const val HEIGHT_FIELD = "height"
 
 internal fun WindowInfo.toJsonObject(): JsonObject =
     jsonObject(
         INDEX_FIELD to index.toJson(),
-        "title" to title.toJson(),
-        "kind" to kind.wireName().toJson(),
+        TITLE_FIELD to title.toJson(),
+        WINDOW_KIND_FIELD to kind.wireName().toJson(),
         BOUNDS_FIELD to bounds.toJsonObject(),
-        "scale" to scale.toJson(),
-        "states" to states.map { state -> state.wireName().toJson() }.toJsonArray(),
+        SCALE_FIELD to scale.toJson(),
+        STATES_FIELD to states.map { state -> state.wireName().toJson() }.toJsonArray(),
         OWNER_FIELD to ownerIndex?.toJson(),
     )
 
@@ -37,10 +45,10 @@ internal fun FieldReader.readWindowInfo(): WindowInfo {
     val info =
         WindowInfo(
             index = int(INDEX_FIELD),
-            title = string("title"),
-            kind = enumChoiceOr("kind", WindowKind.UNKNOWN),
+            title = string(TITLE_FIELD),
+            kind = enumChoiceOr(WINDOW_KIND_FIELD, WindowKind.UNKNOWN),
             bounds = child(BOUNDS_FIELD).readBounds(),
-            scale = double("scale"),
+            scale = double(SCALE_FIELD),
             states = readWindowStates(),
             ownerIndex = optionalInt(OWNER_FIELD),
         )
@@ -50,7 +58,7 @@ internal fun FieldReader.readWindowInfo(): WindowInfo {
 
 private fun FieldReader.readWindowStates(): List<WindowState> {
     val options = wireNameOptions<WindowState>()
-    return stringList("states").map { text -> options[text] ?: WindowState.UNKNOWN }
+    return stringList(STATES_FIELD).map { text -> options[text] ?: WindowState.UNKNOWN }
 }
 
 private fun FieldReader.rejectNegativeParts(info: WindowInfo) {
@@ -60,6 +68,6 @@ private fun FieldReader.rejectNegativeParts(info: WindowInfo) {
 }
 
 private fun FieldReader.rejectNegativeSize(bounds: Bounds) {
-    if (bounds.width < 0) child(BOUNDS_FIELD).reject("width", "must not be negative")
-    if (bounds.height < 0) child(BOUNDS_FIELD).reject("height", "must not be negative")
+    if (bounds.width < 0) child(BOUNDS_FIELD).reject(WIDTH_FIELD, "must not be negative")
+    if (bounds.height < 0) child(BOUNDS_FIELD).reject(HEIGHT_FIELD, "must not be negative")
 }
