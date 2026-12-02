@@ -1,5 +1,6 @@
 package dev.cdb.cli.shell
 
+import dev.cdb.cli.step.LineWords
 import dev.cdb.cli.step.SplitProblem
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -50,6 +51,8 @@ class ShellInputTest {
 
     @Test
     fun `reports an unclosed quote with its column`() {
-        assertEquals(ShellAction.Unsplittable(5, SplitProblem.UNCLOSED_DOUBLE_QUOTE), classifyLine("tap \"Sign in"))
+        val unsplittable = LineWords.Unsplittable(5, SplitProblem.UNCLOSED_DOUBLE_QUOTE, "\"")
+
+        assertEquals(ShellAction.Unsplittable(unsplittable), classifyLine("tap \"Sign in"))
     }
 }

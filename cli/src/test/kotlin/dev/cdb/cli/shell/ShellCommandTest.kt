@@ -149,6 +149,16 @@ class ShellCommandTest {
     }
 
     @Test
+    fun `reports a bad variable name with its column`() {
+        writePortFile(home, notes)
+
+        val result = shell(listOf("tap \${1x}"))
+
+        val refusal = "Column 5: \${1x} is not a variable name: use letters, digits and _ , not starting with a digit."
+        assertEquals(START + refusal + "\n", result.stderr)
+    }
+
+    @Test
     fun `reports an unclosed quote and keeps going`() {
         writePortFile(home, notes)
 

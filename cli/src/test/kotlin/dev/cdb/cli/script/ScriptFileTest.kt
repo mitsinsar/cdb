@@ -1,5 +1,6 @@
 package dev.cdb.cli.script
 
+import dev.cdb.cli.step.LineWords
 import dev.cdb.cli.step.SplitProblem
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -33,7 +34,8 @@ class ScriptFileTest {
     fun `reports an unclosed quote with its line and column`() {
         val read = splitScript(listOf("tap Save", "", "", "wait \"Welcome"))
 
-        assertEquals(ScriptRead.Unsplittable(4, 6, SplitProblem.UNCLOSED_DOUBLE_QUOTE), read)
+        val unsplittable = LineWords.Unsplittable(6, SplitProblem.UNCLOSED_DOUBLE_QUOTE, "\"")
+        assertEquals(ScriptRead.Unsplittable(4, unsplittable), read)
     }
 
     @Test

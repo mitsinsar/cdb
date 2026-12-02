@@ -1,7 +1,6 @@
 package dev.cdb.cli.shell
 
 import dev.cdb.cli.step.LineWords
-import dev.cdb.cli.step.SplitProblem
 import dev.cdb.cli.step.splitWords
 
 internal const val EXIT_WORD = "exit"
@@ -31,14 +30,13 @@ internal sealed interface ShellAction : ShellInput {
     ) : ShellAction
 
     data class Unsplittable(
-        val column: Int,
-        val problem: SplitProblem,
+        val split: LineWords.Unsplittable,
     ) : ShellAction
 }
 
 internal fun classifyLine(line: String): ShellInput =
     when (val split = splitWords(line)) {
-        is LineWords.Unsplittable -> ShellAction.Unsplittable(split.column, split.problem)
+        is LineWords.Unsplittable -> ShellAction.Unsplittable(split)
         is LineWords.Split -> classifyWords(split.words)
     }
 

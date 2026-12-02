@@ -131,6 +131,16 @@ class RunCommandTest {
     }
 
     @Test
+    fun `exits two naming the line and column of an unclosed variable`() {
+        val script = script("login.cdb", "tap Save", "", "", "type \${EMAIL --into Email")
+
+        val result = run(script)
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals("$script:4:6: \${ is not closed; write \\\${ for a literal \${.\n", result.stderr)
+    }
+
+    @Test
     fun `hides the typed text in the step's place`() {
         writePortFile(home, notes)
         val script = script("login.cdb", "type $SECRET --into Password")

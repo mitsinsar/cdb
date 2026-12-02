@@ -1,7 +1,7 @@
 package dev.cdb.cli.shell
 
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.step.SplitProblem
+import dev.cdb.cli.step.LineWords
 import dev.cdb.cli.step.StepText
 import dev.cdb.cli.text.alignedLines
 import dev.cdb.cli.text.quoted
@@ -45,10 +45,11 @@ internal object ShellText {
 
     fun notInShell(commandName: String): String = "$commandName cannot run inside the shell."
 
-    fun unsplittable(
-        problem: SplitProblem,
-        column: Int,
-    ): String = sentenceStart(StepText.unsplittable(problem, column)) + "."
+    fun unsplittable(split: LineWords.Unsplittable): String {
+        val problem = StepText.unsplittable(split)
+        if (StepText.isPlacedByColumn(split.problem)) return "Column ${split.column}: $problem."
+        return sentenceStart(problem) + "."
+    }
 
     fun checkBroke(stackTrace: String): String = "cdb hit an internal error while checking this line: $stackTrace"
 }

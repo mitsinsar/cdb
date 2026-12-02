@@ -16,8 +16,10 @@ internal object ScriptRefusalText {
         fileName: String,
         unsplittable: ScriptRead.Unsplittable,
     ): String {
-        val problem = StepText.unsplittable(unsplittable.problem, unsplittable.column)
-        return "${RunText.place(fileName, unsplittable.line)}: $problem."
+        val split = unsplittable.split
+        val place = RunText.place(fileName, unsplittable.line)
+        if (StepText.isPlacedByColumn(split.problem)) return "$place:${split.column}: ${StepText.unsplittable(split)}."
+        return "$place: ${StepText.unsplittable(split)}."
     }
 
     fun noSteps(fileName: String): String = "$fileName has no steps: every line is blank or a comment."

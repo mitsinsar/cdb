@@ -1,7 +1,6 @@
 package dev.cdb.cli.script
 
 import dev.cdb.cli.step.LineWords
-import dev.cdb.cli.step.SplitProblem
 import dev.cdb.cli.step.splitWords
 import dev.cdb.cli.step.stepLabel
 import java.io.IOException
@@ -26,8 +25,7 @@ internal sealed interface ScriptRead {
 
     data class Unsplittable(
         val line: Int,
-        val column: Int,
-        val problem: SplitProblem,
+        val split: LineWords.Unsplittable,
     ) : ScriptRead
 
     data object Empty : ScriptRead
@@ -46,7 +44,7 @@ internal fun splitScript(lines: List<String>): ScriptRead {
     val steps = mutableListOf<ScriptStep>()
     lines.forEachIndexed { index, text ->
         when (val split = splitWords(text)) {
-            is LineWords.Unsplittable -> return ScriptRead.Unsplittable(index + 1, split.column, split.problem)
+            is LineWords.Unsplittable -> return ScriptRead.Unsplittable(index + 1, split)
             is LineWords.Split -> if (split.words.isNotEmpty()) steps += stepOf(index + 1, split.words)
         }
     }

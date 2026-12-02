@@ -69,7 +69,7 @@ internal class ShellSession(
 
             is ShellAction.Unsplittable -> {
                 refuse(
-                    ShellText.unsplittable(action.problem, action.column),
+                    ShellText.unsplittable(action.split),
                     ExitCode.BAD_USAGE,
                 )
             }

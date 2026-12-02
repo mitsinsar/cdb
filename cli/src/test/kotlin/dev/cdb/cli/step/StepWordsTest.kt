@@ -86,15 +86,22 @@ class StepWordsTest {
         val doubleQuoted = splitWords("wait \"Sign in")
         val singleQuoted = splitWords("type 'secret")
 
-        assertEquals(LineWords.Unsplittable(6, SplitProblem.UNCLOSED_DOUBLE_QUOTE), doubleQuoted)
-        assertEquals(LineWords.Unsplittable(6, SplitProblem.UNCLOSED_SINGLE_QUOTE), singleQuoted)
+        assertEquals(LineWords.Unsplittable(6, SplitProblem.UNCLOSED_DOUBLE_QUOTE, "\""), doubleQuoted)
+        assertEquals(LineWords.Unsplittable(6, SplitProblem.UNCLOSED_SINGLE_QUOTE, "'"), singleQuoted)
     }
 
     @Test
     fun `reports a trailing backslash`() {
         val words = splitWords("tap Save\\")
 
-        assertEquals(LineWords.Unsplittable(9, SplitProblem.TRAILING_BACKSLASH), words)
+        assertEquals(LineWords.Unsplittable(9, SplitProblem.TRAILING_BACKSLASH, "\\"), words)
+    }
+
+    @Test
+    fun `gives the shell a variable as written`() {
+        val words = splitWords("type \"\${NAME}\" --into \${FIELD}")
+
+        assertEquals(LineWords.Split(listOf("type", "\${NAME}", "--into", "\${FIELD}")), words)
     }
 
     @Test
@@ -106,14 +113,14 @@ class StepWordsTest {
 
     @Test
     fun `describes an unclosed quote by its column`() {
-        val text = StepText.unsplittable(SplitProblem.UNCLOSED_DOUBLE_QUOTE, 12)
+        val text = StepText.unsplittable(LineWords.Unsplittable(12, SplitProblem.UNCLOSED_DOUBLE_QUOTE, "\""))
 
         assertEquals("the quote opened at column 12 is never closed", text)
     }
 
     @Test
     fun `describes a trailing backslash`() {
-        val text = StepText.unsplittable(SplitProblem.TRAILING_BACKSLASH, 9)
+        val text = StepText.unsplittable(LineWords.Unsplittable(9, SplitProblem.TRAILING_BACKSLASH, "\\"))
 
         assertEquals("the line ends with a \\ that escapes nothing. Write \\\\ for a backslash", text)
     }
