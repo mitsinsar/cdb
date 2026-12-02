@@ -71,4 +71,19 @@ class WindowInfoCodecTest {
 
         assertTrue((decode(text) as DecodeResult.Rejected).reason.contains("width"))
     }
+
+    @Test
+    fun `rejects a negative height`() {
+        val bounds = """{"x":0,"y":0,"width":300,"height":-1}"""
+        val text = """{"index":0,"title":"","kind":"frame","bounds":$bounds,"scale":1,"states":[]}"""
+
+        assertTrue((decode(text) as DecodeResult.Rejected).reason.contains("height"))
+    }
+
+    @Test
+    fun `rejects a negative owner`() {
+        val text = """{"index":1,"title":"","kind":"dialog","bounds":$BOUNDS,"scale":1,"states":[],"owner":-1}"""
+
+        assertTrue((decode(text) as DecodeResult.Rejected).reason.contains("owner"))
+    }
 }

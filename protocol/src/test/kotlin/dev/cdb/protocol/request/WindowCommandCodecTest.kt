@@ -79,6 +79,20 @@ class WindowCommandCodecTest {
     }
 
     @Test
+    fun `rejects a position below the minimum`() {
+        val reason = rejectionOf("""{"kind":"move","x":0,"y":${-WINDOW_MAX_COORDINATE - 1}}""")
+
+        assertTrue("change.y" in reason, reason)
+    }
+
+    @Test
+    fun `rejects a negative close timeout`() {
+        val reason = rejectionOf("""{"kind":"close","timeoutMs":-1}""")
+
+        assertTrue("change.timeoutMs" in reason, reason)
+    }
+
+    @Test
     fun `rejects an unknown change kind`() {
         val reason = rejectionOf("""{"kind":"shake"}""")
 
