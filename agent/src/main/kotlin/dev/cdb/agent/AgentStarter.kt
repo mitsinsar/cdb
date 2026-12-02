@@ -108,7 +108,7 @@ internal object AgentStarter {
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
         val recomposition = RecompositionSources(edtRunner)
         val contentHandlers = contentCommandHandlers(gate, edtRunner, recomposition)
-        val windowHandlers = windowCommandHandlers(gate, windowCommandSetup(edtRunner, recomposition))
+        val windowHandlers = windowCommandHandlers(gate, lazy { windowCommandSetup(edtRunner, recomposition) })
         val appHandlers = appCommandHandlers(gate, edtRunner)
         val commands = listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + appHandlers.keys
         val announcement = InfoAnnouncement(config.agentVersion, commands)

@@ -11,7 +11,6 @@ import dev.cdb.agent.startup.UiStartGate
 import dev.cdb.agent.startup.quitBeforeUiStart
 import dev.cdb.protocol.request.COMMAND_LOGS
 import dev.cdb.protocol.request.COMMAND_QUIT
-import java.awt.Toolkit
 
 internal fun appCommandHandlers(
     gate: UiStartGate,
@@ -25,7 +24,7 @@ internal fun appCommandHandlers(
                 QuitCommand(
                     edtRunner,
                     ::showingWindowClosingEvents,
-                    Toolkit.getDefaultToolkit().systemEventQueue::postEvent,
+                    ::postToEventQueue,
                 )
             },
     )
