@@ -2,6 +2,7 @@ package dev.cdb.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.subcommands
+import dev.cdb.cli.accessibility.AccessibilityCommand
 import dev.cdb.cli.attach.AttachCommand
 import dev.cdb.cli.attach.AttachCommandSetup
 import dev.cdb.cli.attach.systemAttachTools
@@ -70,6 +71,7 @@ private fun commandTree(
         ScrollCommand(cliRunner(directory)),
         DragCommand(cliRunner(directory)),
         FindCommand(cliRunner(directory)),
+        AccessibilityCommand(cliRunner(directory)),
         AssertCommand(cliRunner(directory)),
         TypeCommand(cliRunner(directory)),
         KeyCommand(cliRunner(directory)),

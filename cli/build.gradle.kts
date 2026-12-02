@@ -12,6 +12,7 @@ val agentJar =
 dependencies {
     implementation(project(":protocol"))
     implementation(project(":client"))
+    implementation(project(":inspector"))
     implementation(project(":mcp"))
     implementation(libs.clikt)
     testImplementation(testFixtures(project(":client")))

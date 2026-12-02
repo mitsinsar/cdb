@@ -1,0 +1,112 @@
+package dev.cdb.cli.accessibility
+
+import com.github.ajalt.clikt.core.subcommands
+import com.github.ajalt.clikt.testing.test
+import dev.cdb.cli.CLI_FLAG_NAMES
+import dev.cdb.cli.CdbCommand
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.marks.MemoryMarkStore
+import dev.cdb.cli.parseWithExitCodes
+import dev.cdb.client.allAliveAppDirectory
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
+import dev.cdb.protocol.json.toJsonText
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.WindowSelector
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+
+class AccessibilityCommandTest {
+    @TempDir
+    lateinit var home: Path
+
+    private val notes = samplePortFile(pid = 101, name = "Notes")
+
+    @Test
+    fun `exits one when a control has no label`() {
+        writePortFile(home, notes)
+        val tree = auditedTree(auditedWindow(0, "Main", unlabelledButton))
+
+        val result = run(listOf("accessibility")) { answered(tree) }
+
+        assertEquals(1, result.statusCode)
+        assertEquals(textOf(tree) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `exits zero when only unnamed elements are found`() {
+        writePortFile(home, notes)
+        val tree = auditedTree(auditedWindow(0, "Main", unnamedLogo))
+
+        val result = run(listOf("accessibility")) { answered(tree) }
+
+        assertEquals(0, result.statusCode)
+        assertEquals(textOf(tree) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `prints json when asked`() {
+        writePortFile(home, notes)
+        val tree = auditedTree(auditedWindow(0, "Main", unnamedLogo))
+
+        val result = run(listOf("accessibility", "--json")) { answered(tree) }
+
+        val expected = AccessibilityPrinter.json(accessibilityReportOf(tree)).toJsonText()
+        assertEquals(expected + "\n", result.stdout)
+    }
+
+    @Test
+    fun `sends a numeric window as an index`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(listOf("accessibility", "-w", "1")) { command ->
+            sent.add(command)
+            answered(auditedTree(auditedWindow(1, "Dialog")))
+        }
+
+        assertEquals(listOf(Command.Dump(WindowSelector.ByIndex(1))), sent)
+    }
+
+    @Test
+    fun `warns on stderr when the tree is partial`() {
+        writePortFile(home, notes)
+        val partial = auditedTree(auditedWindow(0, "Main", namedButton)).copy(isComplete = false)
+
+        val result = run(listOf("accessibility")) { answered(partial) }
+
+        assertEquals(AccessibilityText.PARTIAL_TREE + "\n", result.stderr)
+    }
+
+    @Test
+    fun `exits three when no app is running`() {
+        val result = run(listOf("accessibility")) { answered(auditedTree()) }
+
+        assertEquals(3, result.statusCode)
+    }
+
+    private fun textOf(tree: CommandResult.TreeResult): String =
+        AccessibilityPrinter.text(accessibilityReportOf(tree), "Notes (pid 101)")
+
+    private fun run(
+        arguments: List<String>,
+        send: (Command) -> ClientResult,
+    ) = CdbCommand()
+        .subcommands(
+            AccessibilityCommand(
+                CommandRunner(
+                    RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
+                ) { _, command, _ -> send(command) },
+            ),
+        ).let { command ->
+            command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
+        }
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+}
