@@ -5,6 +5,7 @@ import dev.cdb.cli.CommandFailure
 internal sealed interface FollowEnd {
     data class Stopped(
         val lineCount: Int,
+        val exitNotes: List<String>,
     ) : FollowEnd
 
     data class TimedOut(
@@ -43,8 +44,20 @@ internal class LogFollower(
                 is LogRead.Ended -> lineCount += emit(LogRead.Lines(read.lines, emptyList()))
                 is LogRead.Failed -> return FollowEnd.Failed(read.failure)
             }
-            if (shouldStop(lineCount)) return FollowEnd.Stopped(lineCount)
+            if (shouldStop(lineCount)) return FollowEnd.Stopped(lineCount, exitNotesIn(read))
             if (read is LogRead.Ended) return FollowEnd.AppExited(read.notes)
         }
     }
+}
+
+internal fun exitNotesOf(end: FollowEnd): List<String> =
+    when (end) {
+        is FollowEnd.Stopped -> end.exitNotes
+        is FollowEnd.AppExited -> end.notes
+        is FollowEnd.TimedOut, is FollowEnd.Failed -> emptyList()
+    }
+
+private fun exitNotesIn(read: LogRead): List<String> {
+    if (read is LogRead.Ended) return read.notes
+    return emptyList()
 }

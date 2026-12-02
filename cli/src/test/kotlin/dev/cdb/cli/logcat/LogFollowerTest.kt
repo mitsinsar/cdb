@@ -83,7 +83,7 @@ class LogFollowerTest {
 
         val end = follower(reader).follow(FollowPlan(null), ::emit) { lineCount -> lineCount > 0 }
 
-        assertEquals(FollowEnd.Stopped(2), end)
+        assertEquals(FollowEnd.Stopped(2, emptyList()), end)
         assertEquals(2, reader.readCount)
     }
 
@@ -94,7 +94,7 @@ class LogFollowerTest {
 
         val end = follower(reader).follow(FollowPlan(null), ::emit) { lineCount -> lineCount > 0 }
 
-        assertEquals(FollowEnd.Stopped(1), end)
+        assertEquals(FollowEnd.Stopped(1, listOf("SampleAppKt exited.")), end)
     }
 
     @Test

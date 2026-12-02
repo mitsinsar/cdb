@@ -282,6 +282,23 @@ class LogcatCommandTest {
     }
 
     @Test
+    fun `says the app exited when its last line was not expected`() {
+        writeLaunchedApp("ready\n")
+        onPause = { count ->
+            if (count == 1) appendToLog("$UNCAUGHT_HEADER\n")
+            isAppAlive = count < 1
+        }
+
+        val result = run(listOf("logcat", "--uncaught", "--follow", "--expect-none"))
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(
+            "SampleAppKt (pid 4812) exited.\nA line of the log of SampleAppKt (pid 4812) matches --uncaught.\n",
+            result.stderr,
+        )
+    }
+
+    @Test
     fun `exits zero when no unexpected line comes within the timeout`() {
         writeLaunchedApp("ready\n")
 
