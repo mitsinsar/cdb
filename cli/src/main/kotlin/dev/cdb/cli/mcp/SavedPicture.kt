@@ -2,6 +2,7 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.screenshot.PngSave
 import dev.cdb.cli.screenshot.savePng
+import dev.cdb.cli.text.LINE_BREAK
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString

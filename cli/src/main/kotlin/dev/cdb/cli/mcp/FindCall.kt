@@ -14,6 +14,7 @@ import dev.cdb.cli.draftWith
 import dev.cdb.cli.gesture.TapTargetInput
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.ElementSelector
+import dev.cdb.cli.text.LINE_BREAK
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.mcp.tools.cdb.FindRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer

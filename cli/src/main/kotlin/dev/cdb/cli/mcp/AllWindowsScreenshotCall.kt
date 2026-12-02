@@ -10,6 +10,7 @@ import dev.cdb.cli.screenshot.windows.allWindowsJson
 import dev.cdb.cli.screenshot.windows.captureAllWindows
 import dev.cdb.cli.screenshot.windows.takeAllWindowShots
 import dev.cdb.cli.screenshot.windows.windowShotJson
+import dev.cdb.cli.text.LINE_BREAK
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import java.nio.file.Path
 

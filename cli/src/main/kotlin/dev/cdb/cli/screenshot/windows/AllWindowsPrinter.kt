@@ -4,12 +4,11 @@ import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.screenshot.ShotReport
 import dev.cdb.cli.screenshot.screenCaptureNotes
 import dev.cdb.cli.screenshot.screenshotJson
+import dev.cdb.cli.text.LINE_BREAK
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
 import java.nio.file.Path
-
-private const val LINE_BREAK = "\n"
 
 internal fun allWindowsReport(outcome: AllWindowsOutcome): ShotReport =
     when (outcome) {

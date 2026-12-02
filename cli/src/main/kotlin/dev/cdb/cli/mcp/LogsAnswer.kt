@@ -4,6 +4,7 @@ import dev.cdb.cli.logcat.LogLine
 import dev.cdb.cli.logcat.LogPrinter
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.cli.text.LINE_BREAK
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonString

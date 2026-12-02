@@ -11,6 +11,7 @@ import dev.cdb.cli.kill.StopPlanChoice
 import dev.cdb.cli.kill.chooseStopPlan
 import dev.cdb.cli.kill.exitCode
 import dev.cdb.cli.stop.StopPlan
+import dev.cdb.cli.text.LINE_BREAK
 import dev.cdb.mcp.tools.cdb.KillRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 

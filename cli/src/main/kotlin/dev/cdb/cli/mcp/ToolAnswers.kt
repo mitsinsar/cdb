@@ -3,13 +3,12 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.AppAnswer
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.TypedOutcome
+import dev.cdb.cli.text.LINE_BREAK
 import dev.cdb.cli.window.parseWindowSelector
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.json.JsonValue
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CommandResult
-
-internal const val LINE_BREAK = "\n"
 
 internal fun failedWith(failure: CommandFailure): ToolAnswer = ToolAnswer.Failed(failure.message)
 
