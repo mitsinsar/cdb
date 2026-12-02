@@ -1,6 +1,7 @@
 package dev.cdb.inspector.page
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -15,6 +16,9 @@ private const val LIVE_HALT_CHECK = "!page.isHalted"
 private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
+private const val CAPTURE_SCRIPT = "capture.js"
+private const val DROPPED_CAPTURE = "if (page.isCapturing)"
+private const val QUEUED_CAPTURE = "captures.running.then("
 private val POLITE_PAGE_STATE = Regex("""<section id="page-state"[^>]*\baria-live="polite"""")
 private const val STATE_SHOWN = "container.hidden = false;"
 private const val STATE_FILLED = "container.replaceChildren("
@@ -71,6 +75,14 @@ class PageBehaviourTest {
     @Test
     fun `says when live is turned off`() {
         assertTrue(LIVE_OFF_SAID in page.script(LIVE_SCRIPT), "live.js says nothing when live is turned off")
+    }
+
+    @Test
+    fun `runs a capture asked for while one is running once it ends`() {
+        val capture = page.script(CAPTURE_SCRIPT)
+
+        assertFalse(DROPPED_CAPTURE in capture, "capture.js drops a capture asked for while one runs")
+        assertTrue(QUEUED_CAPTURE in capture, "capture.js does not queue a capture after the running one")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =

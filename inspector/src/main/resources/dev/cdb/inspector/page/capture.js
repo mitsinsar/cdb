@@ -9,8 +9,9 @@ import { say } from "./templates.js";
 import { renderTree } from "./tree.js";
 import { markCurrentWindow } from "./windows.js";
 
+const captures = { running: null, next: null };
+
 function setCapturing(isCapturing) {
-  page.isCapturing = isCapturing;
   byId("panes").classList.toggle("is-capturing", isCapturing);
   byId("panes").setAttribute("aria-busy", String(isCapturing));
 }
@@ -22,10 +23,23 @@ function snapshotPath() {
   return SNAPSHOT_PATH + "?window=" + page.windowIndex;
 }
 
-export async function capture() {
-  if (page.isCapturing) {
-    return null;
+export function capture() {
+  if (captures.running === null) {
+    captures.running = captureOnce();
+    return captures.running;
   }
+  if (captures.next === null) {
+    captures.next = captures.running.then(captureAfterRunning);
+  }
+  return captures.next;
+}
+
+function captureAfterRunning() {
+  captures.next = null;
+  return capture();
+}
+
+async function captureOnce() {
   setCapturing(true);
   try {
     return render(await fetchJson(snapshotPath()));
@@ -34,6 +48,7 @@ export async function capture() {
     return null;
   } finally {
     setCapturing(false);
+    captures.running = null;
   }
 }
 
