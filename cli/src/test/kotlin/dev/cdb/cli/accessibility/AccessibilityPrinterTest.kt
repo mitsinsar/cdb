@@ -86,6 +86,18 @@ class AccessibilityPrinterTest {
     }
 
     @Test
+    fun `writes is complete false when the tree is partial`() {
+        val report = accessibilityReportOf(auditedTree(auditedWindow(0, "Main")).copy(isComplete = false))
+
+        val json = AccessibilityPrinter.json(report).toJsonText()
+
+        val expected =
+            """{"windows":[{"index":0,"title":"Main","findings":[]}],""" +
+                """"unlabelledControls":0,"unnamedElements":0,"isComplete":false}"""
+        assertEquals(expected, json)
+    }
+
+    @Test
     fun `writes each finding's node as find does`() {
         val report = reportOf(auditedWindow(0, "Main", unnamedLogo))
 
