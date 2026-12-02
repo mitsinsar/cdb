@@ -1,8 +1,7 @@
 package dev.cdb.cli.script
 
 import dev.cdb.cli.step.StepEcho
-
-private const val LINE_END = '\n'
+import dev.cdb.cli.text.LINE_BREAK
 
 // A step may write one line in several pieces, so a secret can be split across writes. Each line is held until it
 // ends (or the step does), then redacted whole, so output still streams line by line.
@@ -23,7 +22,7 @@ internal class RedactingEcho(
     ) {
         val unfinished = unfinishedOf(isError)
         unfinished.append(message)
-        val finishedLength = unfinished.lastIndexOf(LINE_END) + 1
+        val finishedLength = unfinished.lastIndexOf(LINE_BREAK) + 1
         if (finishedLength == 0) return
         passOn(unfinished.substring(0, finishedLength), isError)
         unfinished.delete(0, finishedLength)

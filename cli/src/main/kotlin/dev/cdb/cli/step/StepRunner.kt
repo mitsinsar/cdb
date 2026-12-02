@@ -8,8 +8,7 @@ import dev.cdb.cli.APP_FLAG
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.JSON_FLAG
 import dev.cdb.cli.parseWithExitCodes
-
-private const val LINE_END = "\n"
+import dev.cdb.cli.text.LINE_BREAK
 
 internal data class StepRequest(
     val words: List<String>,
@@ -45,7 +44,7 @@ private fun echoedText(
     trailingNewline: Boolean,
 ): String {
     if (!trailingNewline) return message.toString()
-    return "$message$LINE_END"
+    return "$message$LINE_BREAK"
 }
 
 private fun argumentsOf(request: StepRequest): List<String> =

@@ -1,6 +1,7 @@
 package dev.cdb.cli.shell
 
 import dev.cdb.cli.step.StepEcho
+import dev.cdb.cli.text.LINE_BREAK
 
 internal class ShellPrompt(
     private val app: String,
@@ -12,6 +13,6 @@ internal class ShellPrompt(
     }
 
     fun endLine() {
-        if (isTerminal) echo.echo(LINE_END, isError = true)
+        if (isTerminal) echo.echo(LINE_BREAK, isError = true)
     }
 }

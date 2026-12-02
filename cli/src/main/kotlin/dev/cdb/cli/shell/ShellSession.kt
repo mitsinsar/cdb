@@ -7,9 +7,9 @@ import dev.cdb.cli.step.StepCheckResult
 import dev.cdb.cli.step.StepEcho
 import dev.cdb.cli.step.StepRequest
 import dev.cdb.cli.step.StepRunner
+import dev.cdb.cli.text.LINE_BREAK
 
 private const val HELP_FLAG = "--help"
-internal const val LINE_END = "\n"
 
 internal data class ShellSessionSetup(
     val app: String,
@@ -77,20 +77,20 @@ internal class ShellSession(
 
     private fun showHelp(topic: List<String>): Int {
         val exitCode = runner.run(StepRequest(topic + HELP_FLAG, app = null, isJson = false), setup.echo).exitCode
-        if (topic.isEmpty()) setup.echo.echo(ShellText.OWN_WORDS + LINE_END, isError = false)
+        if (topic.isEmpty()) setup.echo.echo(ShellText.OWN_WORDS + LINE_BREAK, isError = false)
         return exitCode
     }
 
     private fun showHistory(): Int {
         if (history.size == 0) return refuse(ShellText.NO_HISTORY_YET, ExitCode.DONE)
-        history.lines().forEach { line -> setup.echo.echo(line + LINE_END, isError = false) }
+        history.lines().forEach { line -> setup.echo.echo(line + LINE_BREAK, isError = false) }
         return ExitCode.DONE.value
     }
 
     private fun rerun(lineNumber: String): Int {
         val entry =
             history.entry(lineNumber) ?: return refuse(ShellText.noEntry(lineNumber, history.size), ExitCode.BAD_USAGE)
-        setup.echo.echo(entry.label + LINE_END, isError = true)
+        setup.echo.echo(entry.label + LINE_BREAK, isError = true)
         return runRemembered(entry.words)
     }
 
@@ -129,7 +129,7 @@ internal class ShellSession(
         message: String,
         exitCode: ExitCode,
     ): Int {
-        setup.echo.echo(message + LINE_END, isError = true)
+        setup.echo.echo(message + LINE_BREAK, isError = true)
         return exitCode.value
     }
 }
