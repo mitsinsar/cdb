@@ -1,10 +1,8 @@
 package dev.cdb.cli.input
 
-import dev.cdb.cli.InputText
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorNames
-import dev.cdb.cli.selector.SelectorText
 
 internal data class InputTargetInput(
     val selector: ElementSelector,
@@ -31,14 +29,7 @@ internal fun chooseInputDraft(
     names: InputTargetNames,
 ): InputDraftChoice {
     val mark = input.mark ?: return draftChoiceOf(chooseInputTarget(input.selector, names.selector))
-    if (input.selector.index != null) {
-        return InputDraftChoice.Invalid(SelectorText.indexWithMark(names.selector.index, names.mark))
-    }
-    if (!input.selector.isEmpty()) {
-        return InputDraftChoice.Invalid(
-            InputText.oneTargetOrMark(names.selector, names.mark),
-        )
-    }
+    numberedSelectorProblem(input.selector, names)?.let { problem -> return InputDraftChoice.Invalid(problem) }
     return InputDraftChoice.Chosen(TargetDraft.Numbered(mark))
 }
 
