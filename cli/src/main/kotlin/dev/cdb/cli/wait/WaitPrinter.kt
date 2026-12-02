@@ -23,16 +23,14 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.response.WaitOutcome
 import dev.cdb.protocol.tree.Point
-import java.util.Locale
 
 private const val ELAPSED_MS_FIELD = "elapsedMs"
-private const val ELAPSED_FORMAT = "%.1fs"
 
 internal fun waitedText(
     outcome: WaitOutcome,
     elapsedMs: Long,
 ): String {
-    val elapsedText = String.format(Locale.ROOT, ELAPSED_FORMAT, elapsedMs.toDouble() / MILLIS_PER_SECOND)
+    val elapsedText = DurationText.elapsed(elapsedMs)
     return when (outcome) {
         is WaitOutcome.Found -> WaitText.found(roleAndName(outcome.node), elapsedText)
         is WaitOutcome.Changed -> WaitText.changed(roleAndName(outcome.node), elapsedText)
