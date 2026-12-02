@@ -3,6 +3,8 @@ package dev.cdb.inspector.view
 import dev.cdb.inspector.sampleNode
 import dev.cdb.inspector.sampleWindow
 import dev.cdb.inspector.sampleWording
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -21,6 +23,14 @@ class HitOrderTest {
         val tree = sampleWindow(sampleNode("label"), sampleNode("label"))
 
         assertEquals(listOf(2, 1, 0), hitOrderOf(tree, nodeRowsOf(tree, context)))
+    }
+
+    @Test
+    fun `picks a popup element before a deeper element under it`() {
+        val popupItem = sampleNode("label").copy(layer = NodeLayer(1, LayerKind.POPUP))
+        val tree = sampleWindow(sampleNode("panel", children = listOf(sampleNode("label"))), popupItem)
+
+        assertEquals(listOf(3, 2, 1, 0), hitOrderOf(tree, nodeRowsOf(tree, context)))
     }
 
     @Test

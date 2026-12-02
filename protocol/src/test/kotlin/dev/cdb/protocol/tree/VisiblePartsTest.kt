@@ -85,6 +85,29 @@ class VisiblePartsTest {
         assertEquals(listOf(listOf(0, 0), listOf(1), listOf(0), emptyList()), paths)
     }
 
+    @Test
+    fun `puts a higher layer first whatever its depth`() {
+        val content = nodeAt("label", someBounds, listOf(nodeAt("text", someBounds)))
+        val popupItem = nodeAt("label", someBounds).copy(layer = NodeLayer(1, LayerKind.POPUP))
+        val root = nodeAt("panel", someBounds, listOf(content, popupItem))
+
+        val paths = topmostFirst(placedNodesOf(treeOf(root))).map { placed -> placed.path }
+
+        assertEquals(listOf(listOf(1), listOf(0, 0), listOf(0), emptyList()), paths)
+    }
+
+    @Test
+    fun `keeps the depth order within a layer`() {
+        val popupLayer = NodeLayer(1, LayerKind.POPUP)
+        val item = nodeAt("label", someBounds).copy(layer = popupLayer)
+        val popup = nodeAt("panel", someBounds, listOf(item)).copy(layer = popupLayer)
+        val root = nodeAt("panel", someBounds, listOf(nodeAt("label", someBounds), popup))
+
+        val paths = topmostFirst(placedNodesOf(treeOf(root))).map { placed -> placed.path }
+
+        assertEquals(listOf(listOf(1, 0), listOf(1), listOf(0), emptyList()), paths)
+    }
+
     private fun nodeAt(
         role: String,
         bounds: Bounds,

@@ -2,6 +2,8 @@ package dev.cdb.cli.check
 
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.SCROLL_PANE_ROLE
@@ -84,6 +86,17 @@ class PointHitsTest {
         val hits = nodesAt(windowWith(panelWith(button)), Point(50.0, 40.0))
 
         assertEquals(emptyList<UiNode>(), hits.flatMap { node -> node.children })
+    }
+
+    @Test
+    fun `lists a popup element before the deeper content under it`() {
+        val label = nodeAt("label", "Save", buttonBounds)
+        val button = nodeAt("push button", "Save", buttonBounds).copy(children = listOf(label))
+        val rename = nodeAt("push button", "Rename", buttonBounds).copy(layer = NodeLayer(1, LayerKind.POPUP))
+
+        val hits = nodesAt(windowWith(panelWith(button, rename)), Point(50.0, 40.0))
+
+        assertEquals("Rename", hits.first().name)
     }
 
     private fun nodeAt(

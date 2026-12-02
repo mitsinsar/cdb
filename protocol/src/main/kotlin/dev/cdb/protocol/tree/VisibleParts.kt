@@ -3,7 +3,11 @@ package dev.cdb.protocol.tree
 fun placedNodesOf(tree: WindowTree): List<PlacedNode> = placedUnder(tree.root, emptyList(), clip = null)
 
 fun topmostFirst(placed: List<PlacedNode>): List<PlacedNode> =
-    placed.sortedWith(compareByDescending<PlacedNode> { node -> node.path.size }.then(laterInTreeFirst))
+    placed.sortedWith(
+        compareByDescending<PlacedNode> { node -> layerIndexOf(node.node) }
+            .thenByDescending { node -> node.path.size }
+            .then(laterInTreeFirst),
+    )
 
 private val laterInTreeFirst = Comparator<PlacedNode> { first, second -> comparePaths(second.path, first.path) }
 
