@@ -14,6 +14,8 @@ pluginManagement {
 }
 ```
 
+This needs Gradle 9.3 or newer in the app's build: `includeBuild` makes the app's Gradle configure cdb's whole build, and cdb's build uses the Shadow plugin 9.6.1, which fails to configure on Gradle 9.0 and older (9.1 and 9.2 were not tried). The plugin itself works from Gradle 8.9 once it is published (see [Compatibility](#compatibility)).
+
 Then apply the plugin in the app's `build.gradle.kts`:
 
 ```kotlin
@@ -78,6 +80,12 @@ To drive a release build, run its jar with [`cdb launch --jar`](commands/apps-an
 
 ## Compatibility
 
-The plugin uses only Gradle API available since Gradle 7.3. It is tested with Gradle 9.9.3 only, through Gradle TestKit. Applying it with `includeBuild` from an app build, and Compose's own `run` task, are not covered by the tests yet; the tests use a plain `run` task that stands in for Compose's.
+The plugin uses only Gradle API available since Gradle 7.3. Its automated tests use Gradle 9.9.3 only, through Gradle TestKit, with a plain `run` task that stands in for Compose's.
+
+Checked by hand:
+
+- **Through `includeBuild`** (the only way to apply it until it is published): Gradle 9.3.1 to 9.9.3 work. Gradle 8.9 to 9.0 fail while configuring cdb's own build, because of the Shadow plugin cdb's build uses.
+- **The plugin jar on its own**, as a published plugin will be used: Gradle 8.9 to 9.0 work, with Compose 1.5.12 and 1.12.2 apps.
+- Compose's own `run` task from `compose.desktop.application` works, with and without the configuration cache.
 
 Next: [Troubleshooting](troubleshooting.md)
