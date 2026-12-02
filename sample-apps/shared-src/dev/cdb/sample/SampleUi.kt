@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
@@ -62,9 +63,12 @@ fun runSampleUi() {
         ) {
             SampleContent(onOpenDialog = { isDialogOpen = true })
             SampleEnvironment()
-            // Compose shows the window from a task it posts to the event queue after composition.
-            // Posting the line behind it means a window that should be visible is showing once the line appears.
-            LaunchedEffect(Unit) { EventQueue.invokeLater { println(READY_LINE) } }
+            // The first frame is drawn on the event queue right after this frame callback; posting the line
+            // behind it means the window is showing and drawn once the line appears. A hidden window draws no frame.
+            LaunchedEffect(Unit) {
+                if (!isHidden) withFrameNanos { }
+                EventQueue.invokeLater { println(READY_LINE) }
+            }
         }
         if (isDialogOpen) SampleDialog(onClose = { isDialogOpen = false })
     }
