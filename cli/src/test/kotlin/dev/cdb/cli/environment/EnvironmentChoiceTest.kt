@@ -1,5 +1,6 @@
 package dev.cdb.cli.environment
 
+import dev.cdb.cli.mcp.MCP_ENVIRONMENT_NAMES
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -82,6 +83,16 @@ class EnvironmentChoiceTest {
         val choice = choose(nothingGiven.copy(scale = "1.5"), osName = MAC_OS)
 
         val expected = "macOS draws windows only at whole scales, so --scale 1.5 would be ignored. Use 1, 2, 3 or 4."
+        assertEquals(refused(expected), choice)
+    }
+
+    @Test
+    fun `writes a fractional scale as an mcp parameter value`() {
+        val given = GivenEnvironment(locale = null, timeZone = null, scale = "1.5", names = MCP_ENVIRONMENT_NAMES)
+
+        val choice = choose(given, osName = MAC_OS)
+
+        val expected = "macOS draws windows only at whole scales, so \"scale\": 1.5 would be ignored. Use 1, 2, 3 or 4."
         assertEquals(refused(expected), choice)
     }
 

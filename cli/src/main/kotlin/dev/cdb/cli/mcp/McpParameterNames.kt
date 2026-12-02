@@ -16,6 +16,7 @@ import dev.cdb.mcp.tools.cdb.ParameterName
 
 private const val CHECKS_MCP_NAME = "the value and state parameters"
 private const val RETAKE_MARKS_MCP_HINT = "call screenshot with ${ParameterName.MARKS}: true"
+private const val MCP_VALUE_SEPARATOR = ": "
 
 internal val ELEMENT_PARAMETERS =
     SelectorNames(
@@ -147,6 +148,7 @@ internal val MCP_ENVIRONMENT_NAMES =
         timeZone = quoted(ParameterName.TIME_ZONE),
         scale = quoted(ParameterName.SCALE),
         jvmArg = "a ${quoted(ParameterName.JVM_ARGS)} entry",
+        valueSeparator = MCP_VALUE_SEPARATOR,
     )
 
 internal val MCP_PARAMETER_NAMES =

@@ -17,8 +17,10 @@ internal class EnvironmentText(
 
     fun notAScale(text: String): String = "${names.scale} needs a number from 1 to 4, such as 2, not ${quoted(text)}."
 
-    fun fractionalScaleOnMac(text: String): String =
-        "macOS draws windows only at whole scales, so ${names.scale} $text would be ignored. Use 1, 2, 3 or 4."
+    fun fractionalScaleOnMac(text: String): String {
+        val givenScale = "${names.scale}${names.valueSeparator}$text"
+        return "macOS draws windows only at whole scales, so $givenScale would be ignored. Use 1, 2, 3 or 4."
+    }
 
     fun givenTwice(setting: EnvironmentSetting): String =
         "Give ${setting.label} once: ${setting.nameIn(names)}, or ${names.jvmArg} " +
