@@ -171,6 +171,21 @@ internal class AttacherTest {
     }
 
     @Test
+    fun `starts the timeout once the target is found`() {
+        val slowListing =
+            object : JvmAttach by FakeJvmAttach(onLoad = { writeAndLoaded(notes) }) {
+                override fun listJvms(): List<AttachableJvm> {
+                    clock.pause(TIMEOUT_MS)
+                    return listOf(notesJvm)
+                }
+            }
+
+        val result = attacher(toolsOf(slowListing)).attach(spec)
+
+        assertEquals(AttachResult.Attached(notes), result)
+    }
+
+    @Test
     fun `times out when the agent never answers`() {
         val jvmAttach = FakeJvmAttach(listOf(notesJvm)) { writeAndLoaded(notes) }
         val silent = { _: PortFile, _: Long -> ClientResult.Unreachable("no answer") }

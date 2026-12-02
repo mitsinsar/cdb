@@ -16,21 +16,20 @@ internal class Attacher(
     private val tools: AttachTools,
     private val reportTarget: (String) -> Unit,
 ) {
-    fun attach(spec: AttachSpec): AttachResult {
-        val deadlineMs = deadlineAfter(tools.environment.clock(), spec.timeoutMs)
-        return when (val running = readRunningApps(directory)) {
-            is RunningApps.Listed -> attachToFound(TargetFinder(tools).find(spec.query, running.apps), spec, deadlineMs)
+    fun attach(spec: AttachSpec): AttachResult =
+        when (val running = readRunningApps(directory)) {
+            is RunningApps.Listed -> attachToFound(TargetFinder(tools).find(spec.query, running.apps), spec)
             is RunningApps.Unreadable -> AttachResult.Failed(appsUnreadable(running))
         }
-    }
 
+    // Listing the JVMs reads every JVM's performance data and takes seconds on a busy machine; --timeout covers
+    // only the attach and the agent's answer, so the deadline starts once the target is found.
     private fun attachToFound(
         search: TargetSearch,
         spec: AttachSpec,
-        deadlineMs: Long,
     ): AttachResult =
         when (search) {
-            is TargetSearch.Found -> attachTo(AttachRun(search.target, spec, deadlineMs))
+            is TargetSearch.Found -> attachTo(AttachRun(search.target, spec, deadlineFor(spec)))
             is TargetSearch.Missing -> AttachResult.Failed(search.failure)
         }
 
@@ -75,6 +74,8 @@ internal class Attacher(
         if (processUser == null || ownUser.isEmpty() || processUser == ownUser) return null
         return failedWith(ExitCode.NO_APP, AttachTargetText.anotherUser(target.label, processUser, ownUser))
     }
+
+    private fun deadlineFor(spec: AttachSpec): Long = deadlineAfter(tools.environment.clock(), spec.timeoutMs)
 
     private fun probeTimeoutMs(deadlineMs: Long): Long =
         minOf(deadlineMs - tools.environment.clock(), REQUEST_TIMEOUT_MS).coerceAtLeast(1)
