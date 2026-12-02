@@ -26,8 +26,6 @@ internal fun unexpectedResult(
 ): CdbException.UnexpectedResult =
     CdbException.UnexpectedResult(result, ClientText.unexpectedResult(labelOf(app), command.wireName, result))
 
-internal fun labelOf(app: PortFile): String = ClientText.appLabel(app.name, app.pid)
-
 private fun resultOf(
     app: PortFile,
     command: Command,
