@@ -39,6 +39,9 @@ private val linesHeight = 80.dp
 private val dragAreaSize = 240.dp
 private val dropZoneOffset = 140.dp
 private val dropZoneSize = 80.dp
+private const val DROP_ZONE_TEXT = "Drop zone"
+private const val DROPPED_TEXT = "Dropped"
+private const val CROSSED_TEXT = "Crossed"
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -103,13 +106,14 @@ private fun HoverTarget() {
 private fun DragAndDrop() {
     val density = LocalDensity.current
     var cardOffset by remember { mutableStateOf(IntOffset.Zero) }
-    var isDropped by remember { mutableStateOf(false) }
+    var zoneText by remember { mutableStateOf(DROP_ZONE_TEXT) }
+    var hasCrossedZone by remember { mutableStateOf(false) }
     val cardSizePx = with(density) { targetSize.toPx() }
     val zoneStartPx = with(density) { dropZoneOffset.toPx() }
     val zoneEndPx = zoneStartPx + with(density) { dropZoneSize.toPx() }
     Box(Modifier.size(dragAreaSize, dropZoneSize)) {
         Box(Modifier.offset(dropZoneOffset, 0.dp).size(dropZoneSize).background(Color.Yellow)) {
-            Text(if (isDropped) "Dropped" else "Drop zone")
+            Text(zoneText)
         }
         Box(
             Modifier
@@ -119,13 +123,21 @@ private fun DragAndDrop() {
                 .background(Color.Magenta)
                 .pointerInput(Unit) {
                     detectDragGestures(
+                        onDragStart = { hasCrossedZone = false },
                         onDragEnd = {
                             val centre = cardOffset.x + cardSizePx / 2
-                            isDropped = centre in zoneStartPx..zoneEndPx
+                            zoneText =
+                                when {
+                                    centre in zoneStartPx..zoneEndPx -> DROPPED_TEXT
+                                    hasCrossedZone -> CROSSED_TEXT
+                                    else -> DROP_ZONE_TEXT
+                                }
                         },
                     ) { change, dragAmount ->
                         change.consume()
                         cardOffset += IntOffset(dragAmount.x.roundToInt(), dragAmount.y.roundToInt())
+                        val cardEnd = cardOffset.x + cardSizePx
+                        if (cardEnd > zoneStartPx && cardOffset.x < zoneEndPx) hasCrossedZone = true
                     }
                 },
         )
