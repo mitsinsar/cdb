@@ -41,7 +41,7 @@ Exit 1. A text matches the element's whole name, exactly and with case, by defau
 - Run `cdb dump --compact` or `cdb find --contains <part>` to see what the app exposes.
 - An element with no name shows up as `unknown`. Give it a `contentDescription` or `Modifier.testTag("…")` in your app, and select it with `--tag`.
 - The element may not exist yet. Use `cdb wait "<text>"` before acting on it.
-- In a lazy list, rows outside the viewport do not exist in the tree. Use `cdb scroll --until "<text>"`.
+- A row scrolled out of its list is not showing, and commands skip it; in a lazy list, rows far from the viewport do not exist in the tree at all. Use `cdb scroll --until "<text>"`.
 
 When several elements match, cdb lists them with indexes. Add `--index <n>`, or narrow with `--role`.
 
