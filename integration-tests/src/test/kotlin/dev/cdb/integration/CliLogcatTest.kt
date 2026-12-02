@@ -12,6 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.TimeUnit
 
 private const val READY_LINE = "cdb-sample: ready"
 private const val CHATTER_ON = "-Dcdb.sample.chatter=true"
@@ -20,10 +21,14 @@ private const val FOLLOW_TIMEOUT = "4s"
 private const val PASSWORD_FIELD_NAME = "Password"
 private const val TYPED_PASSWORD = "distinctive-secret-4417"
 private const val CAPTURE_NOTE = "Recording"
+private const val EXPECTED_LINE_DEADLINE_MS = 5_000L
+private val EXPECT_TICK_ARGUMENTS =
+    listOf("--grep", "tick", "--follow", "--tail", "0", "--timeout", "10s", "--expect")
 
 private data class FollowedChatter(
     val arming: CliktCommandTestResult,
     val following: CliktCommandTestResult,
+    val followedMs: Long,
 )
 
 class CliLogcatTest {
@@ -121,6 +126,20 @@ class CliLogcatTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `stops following at the first expected line`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val followed = followChatterWith(sample, cdbHome, EXPECT_TICK_ARGUMENTS)
+
+        val result = followed.following
+        assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
+        assertEquals(1, result.stdout.lines().count { line -> line.contains("cdb-sample: tick") }, result.stdout)
+        assertTrue(followed.followedMs < EXPECTED_LINE_DEADLINE_MS, "Followed for ${followed.followedMs} ms")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `keeps typed passwords out of the log`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
@@ -142,6 +161,12 @@ class CliLogcatTest {
         sample: SampleAppBuild,
         cdbHome: Path,
         flags: List<String>,
+    ): FollowedChatter = followChatterWith(sample, cdbHome, listOf("--follow", "--timeout", FOLLOW_TIMEOUT) + flags)
+
+    private fun followChatterWith(
+        sample: SampleAppBuild,
+        cdbHome: Path,
+        followArguments: List<String>,
     ): FollowedChatter {
         val startFile = cdbHome.resolve(CHATTER_START_FILE_NAME)
         val chatter = listOf(CHATTER_ON, "-Dcdb.sample.chatterStartFile=$startFile")
@@ -152,8 +177,10 @@ class CliLogcatTest {
             check(attached.statusCode == 0) { "attach failed: ${attached.stderr}" }
             val arming = runCli(cdbHome, listOf("logcat"))
             Files.createFile(startFile)
-            val following = runCli(cdbHome, listOf("logcat", "--follow", "--timeout", FOLLOW_TIMEOUT) + flags)
-            return FollowedChatter(arming, following)
+            val startedAt = System.nanoTime()
+            val following = runCli(cdbHome, listOf("logcat") + followArguments)
+            val followedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt)
+            return FollowedChatter(arming, following, followedMs)
         }
     }
 
