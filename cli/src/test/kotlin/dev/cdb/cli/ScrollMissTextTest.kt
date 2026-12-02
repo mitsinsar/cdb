@@ -1,7 +1,9 @@
 package dev.cdb.cli
 
+import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
+import dev.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -26,5 +28,18 @@ class ScrollMissTextTest {
         val message = ScrollMissText.endOfScroll(ScrollMiss(target, container = null, steps = 1), "Notes", emptyList())
 
         assertEquals("Scrolled to the end of the window in 1 step without finding tag \"save\" in Notes.", message)
+    }
+
+    @Test
+    fun `words the end of a scroll in a numbered element by its number`() {
+        val target = TapTarget.ByTag("save", index = null)
+        val rows = MarkedElement("list", "Rows", null, 0, Bounds(0.0, 0.0, 100.0, 200.0))
+        val miss = ScrollMiss(target, TapTarget.ByMark(9, rows), steps = 3)
+
+        val message = ScrollMissText.endOfScroll(miss, "Notes", emptyList())
+
+        val expected =
+            "Scrolled to the end of element 9 (list \"Rows\") in 3 steps without finding tag \"save\" in Notes."
+        assertEquals(expected, message)
     }
 }

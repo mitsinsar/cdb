@@ -1,6 +1,8 @@
 package dev.cdb.cli
 
+import dev.cdb.cli.text.markText
 import dev.cdb.cli.text.targetText
+import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError
 
 internal object ScrollMissText {
@@ -21,7 +23,12 @@ internal object ScrollMissText {
 }
 
 private fun scrolledText(miss: ScrollMiss): String {
-    val containerText = miss.container?.let { container -> "the element with ${targetText(container)}" } ?: "the window"
+    val containerText = miss.container?.let(::containerText) ?: "the window"
     val steps = miss.steps ?: return containerText
     return "$containerText in ${GestureText.steps(steps)}"
+}
+
+private fun containerText(container: TapTarget): String {
+    if (container is TapTarget.ByMark) return markText(container)
+    return "the element with ${targetText(container)}"
 }
