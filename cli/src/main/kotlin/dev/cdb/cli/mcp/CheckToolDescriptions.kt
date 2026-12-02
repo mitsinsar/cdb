@@ -1,7 +1,9 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.AssertText
+import dev.cdb.cli.CliText
 import dev.cdb.cli.FindText
+import dev.cdb.cli.accessibility.AccessibilityText
 import dev.cdb.mcp.tools.cdb.ParameterName
 
 internal val checkParameters: Map<String, String> =
@@ -34,3 +36,9 @@ internal fun assertParameters(): Map<String, String> =
             ParameterName.INDEX to AssertText.INDEX_OPTION_HELP,
             ParameterName.GONE to AssertText.GONE_OPTION_HELP,
         )
+
+internal fun accessibilityParameters(): Map<String, String> =
+    mapOf(
+        ParameterName.APP to CliText.APP_OPTION_HELP,
+        ParameterName.WINDOW to AccessibilityText.WINDOW_OPTION_HELP,
+    )

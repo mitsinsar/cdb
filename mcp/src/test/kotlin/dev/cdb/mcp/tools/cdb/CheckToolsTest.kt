@@ -40,6 +40,13 @@ class CheckToolsTest {
     }
 
     @Test
+    fun `passes app and window to the accessibility tool`() {
+        tools.call("accessibility", """{"app":"Notes","window":1}""")
+
+        assertEquals(listOf(AccessibilityRequest(app = "Notes", window = "1")), tools.requests)
+    }
+
+    @Test
     fun `passes the check parameters to wait`() {
         tools.call("wait", """{"text":"Volume","value":"50","disabled":true,"timeoutMs":500}""")
 

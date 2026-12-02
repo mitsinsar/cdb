@@ -11,4 +11,7 @@ interface CheckTools {
     fun find(request: FindRequest): ToolAnswer
 
     fun assert(request: AssertRequest): ToolAnswer
+
+    /** Answers [ToolAnswer.Succeeded] with the report also when controls have no label. */
+    fun accessibility(request: AccessibilityRequest): ToolAnswer
 }

@@ -55,6 +55,7 @@ class ToolSchemasGoldenTest {
                 "wait",
                 "find",
                 "assert",
+                "accessibility",
                 "screenshot",
                 "clipboard-get",
                 "clipboard-set",

@@ -13,6 +13,7 @@ import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.ScrollText
 import dev.cdb.cli.TapText
 import dev.cdb.cli.WaitText
+import dev.cdb.cli.accessibility.AccessibilityText
 import dev.cdb.cli.attach.AttachText
 import dev.cdb.cli.attach.DEFAULT_ATTACH_TIMEOUT_MS
 import dev.cdb.cli.gesture.DOUBLE_TAP_KIND
@@ -64,6 +65,7 @@ private val descriptions: Map<String, ToolTexts> =
         ToolName.WAIT to ToolTexts(WaitText.HELP, waitParameters()),
         ToolName.FIND to ToolTexts(FindText.HELP, findParameters()),
         ToolName.ASSERT to ToolTexts(AssertText.HELP, assertParameters()),
+        ToolName.ACCESSIBILITY to ToolTexts(AccessibilityText.HELP, accessibilityParameters()),
         ToolName.SCREENSHOT to ToolTexts(McpToolText.SCREENSHOT_HELP, screenshotParameters()),
         ToolName.CLIPBOARD_GET to ToolTexts(ClipboardText.GET_HELP, clipboardGetParameters()),
         ToolName.CLIPBOARD_SET to ToolTexts(ClipboardText.SET_HELP, clipboardSetParameters()),

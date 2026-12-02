@@ -158,6 +158,8 @@ class FakeCdbTools(
 
     override fun assert(request: AssertRequest): ToolAnswer = record(request)
 
+    override fun accessibility(request: AccessibilityRequest): ToolAnswer = record(request)
+
     override fun screenshot(request: ScreenshotRequest): ToolAnswer = record(request)
 
     override fun clipboardGet(request: ClipboardGetRequest): ToolAnswer = record(request)

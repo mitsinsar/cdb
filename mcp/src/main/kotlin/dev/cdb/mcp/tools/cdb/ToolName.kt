@@ -21,6 +21,7 @@ object ToolName {
     const val WAIT = "wait"
     const val FIND = "find"
     const val ASSERT = "assert"
+    const val ACCESSIBILITY = "accessibility"
     const val SCREENSHOT = "screenshot"
     const val CLIPBOARD_GET = "clipboard-get"
     const val CLIPBOARD_SET = "clipboard-set"

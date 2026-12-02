@@ -1,5 +1,12 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.accessibility.AccessibilityPrinter
+import dev.cdb.cli.accessibility.AccessibilityText
+import dev.cdb.cli.accessibility.accessibilityReportOf
+import dev.cdb.cli.accessibility.auditedTree
+import dev.cdb.cli.accessibility.auditedWindow
+import dev.cdb.cli.accessibility.unlabelledButton
+import dev.cdb.cli.accessibility.unnamedLogo
 import dev.cdb.cli.dump.CompactOptions
 import dev.cdb.cli.dump.printCompactTree
 import dev.cdb.cli.dump.sampleNode
@@ -8,6 +15,7 @@ import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.discovery.DiscoveryText
 import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
+import dev.cdb.mcp.tools.cdb.AccessibilityRequest
 import dev.cdb.mcp.tools.cdb.DumpRequest
 import dev.cdb.mcp.tools.cdb.LaunchRequest
 import dev.cdb.mcp.tools.cdb.TapRequest
@@ -17,6 +25,7 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -69,7 +78,36 @@ class CliCdbToolsTest {
         assertEquals(TOOL_COUNT, registry.definitions.size)
     }
 
+    @Test
+    fun `answers the accessibility report as text and structured content`() {
+        writePortFile(home, notes)
+        val audited = auditedTree(auditedWindow(0, "Main", unnamedLogo)).copy(isComplete = false)
+
+        val answer = cliToolsAnswering(home) { answered(audited) }.accessibility(AccessibilityRequest())
+
+        val report = accessibilityReportOf(audited)
+        val text = AccessibilityPrinter.text(report, "Notes (pid 101)") + "\n" + AccessibilityText.PARTIAL_TREE
+        assertEquals(ToolAnswer.Succeeded(text, AccessibilityPrinter.json(report)), answer)
+    }
+
+    @Test
+    fun `answers succeeded when a control has no label`() {
+        writePortFile(home, notes)
+        val audited = auditedTree(auditedWindow(0, "Main", unlabelledButton))
+
+        val answer = cliToolsAnswering(home) { answered(audited) }.accessibility(AccessibilityRequest())
+
+        assertTrue(answer is ToolAnswer.Succeeded, "Answer: $answer")
+    }
+
+    @Test
+    fun `answers failed when no app is running`() {
+        val answer = cliToolsAnswering(home) { answered(tree) }.accessibility(AccessibilityRequest())
+
+        assertEquals(ToolAnswer.Failed(DiscoveryText.noAppRunning(home)), answer)
+    }
+
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 }
 
-private const val TOOL_COUNT = 26
+private const val TOOL_COUNT = 27

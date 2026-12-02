@@ -1,0 +1,12 @@
+{
+  "name": "accessibility",
+  "description": "Describes accessibility.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "accessibility app." },
+      "window": { "type": ["string", "integer"], "description": "accessibility window." }
+    },
+    "additionalProperties": false
+  }
+}
