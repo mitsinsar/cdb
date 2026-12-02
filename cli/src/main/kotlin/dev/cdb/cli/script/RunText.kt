@@ -3,12 +3,13 @@ package dev.cdb.cli.script
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.ExitCodeText
 import dev.cdb.cli.GestureText
+import dev.cdb.cli.step.StepText
 
 internal object RunText {
     const val HELP = "Run a file of cdb commands, one per line, and stop at the first that fails."
     const val EXAMPLE =
         "Example: cdb run login.cdb -a Demo\n\n" +
-            "Quote text that holds spaces, as in a shell: type \"Ada Lovelace\" --into Name"
+            StepText.QUOTE_TEXT_HINT
     const val FILE_HELP = "The script: one cdb command per line; blank lines and lines starting with # are skipped."
 
     fun stepPlace(

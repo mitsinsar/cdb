@@ -2,6 +2,7 @@ package dev.cdb.cli.step
 
 internal object StepText {
     const val HIDDEN_TEXT = "(text hidden)"
+    const val QUOTE_TEXT_HINT = "Quote text that holds spaces, as in a shell: type \"Ada Lovelace\" --into Name"
 
     fun hiddenText(command: String): String = "$command $HIDDEN_TEXT"
 

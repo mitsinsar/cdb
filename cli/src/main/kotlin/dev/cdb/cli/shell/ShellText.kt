@@ -20,7 +20,7 @@ internal object ShellText {
     const val HELP = "Type cdb commands at a prompt, run against one app."
     const val EXAMPLE =
         "Example: cdb shell -a Demo\n\n" +
-            "Quote text that holds spaces, as in a shell: type \"Ada Lovelace\" --into Name"
+            StepText.QUOTE_TEXT_HINT
     const val NO_HISTORY_YET = "No line has run yet."
     const val UNUSABLE_LINE_LABEL = "unusable line ${StepText.HIDDEN_TEXT}"
     val OWN_WORDS: String =
