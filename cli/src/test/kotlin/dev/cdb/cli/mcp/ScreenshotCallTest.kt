@@ -194,6 +194,7 @@ class ScreenshotCallTest {
 
         val expected = "\"allWindows\" captures every window, so it takes no \"window\"."
         assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+        assertEquals(emptyList<Command>(), sent)
     }
 
     private fun tools(
