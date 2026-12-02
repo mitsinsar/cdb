@@ -7,20 +7,14 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
 import dev.cdb.cli.AppCommand
-import dev.cdb.cli.CliText
-import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.ExitCode
-import dev.cdb.cli.MILLIS_PER_SECOND
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.monotonicMillis
 import dev.cdb.cli.onShutdown
 import dev.cdb.cli.window.windowOption
+import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.toJsonText
-import dev.cdb.protocol.response.CaptureMethod
-import java.io.IOException
-import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -87,66 +81,32 @@ internal class RecordCommand(
         stop: StopSignal,
         sink: FrameSink,
     ) {
-        val screenshots = ScreenshotFrameSource(setup.runner, options.app, settings.window)
-        val started = FrameNotice(screenshots, { true }) { noteStart(settings, screenshots) }
-        val source = FrameNotice(started, ::isScreenCapture) { echo(ScreenshotText.SCREEN_CAPTURED, err = true) }
-        val loop = RecordLoop(source, sink, LoopControl(setup.clock, setup.pause, stop))
-        val summary =
-            when (val outcome = loop.record(LoopSettings(MILLIS_PER_SECOND / settings.fps, settings.timeoutMs))) {
-                is LoopOutcome.Failed -> exitWith(outcome.failure)
-                is LoopOutcome.Recorded -> outcome.summary
+        val tools = RecordingTools(setup.runner, setup.clock, setup.pause)
+        val notices =
+            RecordingNotices({ app -> noteStart(settings, app) }, { echo(ScreenshotText.SCREEN_CAPTURED, err = true) })
+        val (recorded, notes) =
+            when (val result = runRecording(RecordingRequest(tools, options.app, settings, sink), stop, notices)) {
+                is RecordingResult.Failed -> exitWith(result.failure)
+                is RecordingResult.Recorded -> result
             }
-        val recorded = Recorded(finishedOrExit(sink), settings.output, summary, sink.frameWidth, sink.frameHeight)
         echo(if (options.json) recordedJson(recorded).toJsonText() else recordedText(recorded))
-        stopNoteOf(settings, screenshots, summary)?.let { note -> echo(note, err = true) }
-        reportFailedFrames(recorded)
+        notes.forEach { note -> echo(note, err = true) }
+        everyLaterFrameFailure(recorded)?.let { failure -> exitWith(failure) }
     }
 
     private fun noteStart(
         settings: RecordSettings,
-        screenshots: ScreenshotFrameSource,
+        app: PortFile,
     ) {
-        val app = screenshots.recordedApp ?: return
         if (setup.isTerminal) echo(RecordText.started(settings, app.name), err = true)
     }
-
-    private fun reportFailedFrames(recorded: Recorded) {
-        val failures = recorded.summary.failures
-        if (failures.count == 0) return
-        if (recorded.summary.isEveryLaterFrameFailed) {
-            exitWith(CommandFailure(ExitCode.CHECK_FAILED, RecordText.everyLaterFrameFailed(recorded.path, failures)))
-        }
-        echo(RecordText.framesFailed(failures), err = true)
-    }
-
-    private fun finishedOrExit(sink: FrameSink): Path =
-        try {
-            sink.finish()
-        } catch (error: IOException) {
-            exitWith(unwritableRecording(sink.path, error))
-        }
 }
-
-private fun isScreenCapture(frame: FrameRead.Frame): Boolean = frame.method == CaptureMethod.SCREEN_CAPTURE
 
 private fun sinkFor(output: RecordOutput): FrameSink =
     when (output) {
         is RecordOutput.Gif -> GifSink(output.path)
         is RecordOutput.Frames -> FrameFolderSink(output.folder)
     }
-
-private fun stopNoteOf(
-    settings: RecordSettings,
-    screenshots: ScreenshotFrameSource,
-    summary: RecordSummary,
-): String? {
-    val app = screenshots.recordedApp ?: return null
-    return when (summary.stoppedBy) {
-        StopReason.WINDOW_GONE -> RecordText.windowClosed(settings.window, app.name, summary.durationMs)
-        StopReason.APP_GONE -> RecordText.appStopped(CliText.appLabel(app.name, app.pid), summary.durationMs)
-        StopReason.TIMEOUT, StopReason.SIGNAL -> null
-    }
-}
 
 internal fun systemRecordSetup(
     runner: CommandRunner,
