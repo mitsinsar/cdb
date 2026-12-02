@@ -1,13 +1,16 @@
 package dev.cdb.inspector.page
 
+import dev.cdb.inspector.server.HTML_FILE
+import dev.cdb.inspector.server.PageLoad
+import dev.cdb.inspector.server.PageResources
 import dev.cdb.inspector.server.SCRIPT_FILES
 import dev.cdb.inspector.server.STYLESHEET_FILES
+import dev.cdb.inspector.server.pageRouteOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-private const val PAGE_FOLDER = "dev/cdb/inspector/page/"
 private const val TOKENS_FILE = "tokens.css"
 
 private val PAGE_STATE_TEMPLATES =
@@ -80,7 +83,8 @@ private val HALTING_STATES = Regex("""const HALTING_STATES = new Set\(\[([^\]]*)
 private const val LIVE_HALT_CHECK = "!page.isHalted"
 
 class PageFilesTest {
-    private val html = pageFile("index.html")
+    private val loaded = (PageResources.load(javaClass.classLoader) as PageLoad.Loaded).files
+    private val html = pageFile(HTML_FILE)
     private val stylesheets = STYLESHEET_FILES.associateWith(::pageFile)
     private val scripts = SCRIPT_FILES.associateWith(::pageFile)
 
@@ -204,11 +208,7 @@ class PageFilesTest {
     private fun quotedNamesIn(list: String): Set<String> =
         Regex(""""([^"]+)"""").findAll(list).map { match -> match.groupValues[1] }.toSet()
 
-    private fun allFiles(): Map<String, String> = mapOf("index.html" to html) + stylesheets + scripts
+    private fun allFiles(): Map<String, String> = mapOf(HTML_FILE to html) + stylesheets + scripts
 
-    private fun pageFile(name: String): String {
-        val stream =
-            checkNotNull(javaClass.classLoader.getResourceAsStream(PAGE_FOLDER + name)) { "No page file $name" }
-        return stream.use { input -> input.readBytes().toString(Charsets.UTF_8) }
-    }
+    private fun pageFile(name: String): String = loaded.byRoute.getValue(pageRouteOf(name)).text
 }
