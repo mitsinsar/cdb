@@ -65,7 +65,7 @@ class WindowCloseCommandTest {
         assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
         val expected =
             "Window 1 \"Dialog\" of SampleAppKt (pid 4812) is still open 5s after it was asked to close. " +
-                "It may be asking something, such as whether to save: run cdb dump -a 4812 -w 1 to see.\n"
+                "It may be asking something, such as whether to save: run cdb windows -a 4812 to see what it shows.\n"
         assertEquals(expected, run.result.stderr)
     }
 

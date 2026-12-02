@@ -126,7 +126,7 @@ The message goes to stderr and the command exits 1. With `--json`, the window's 
 | Not minimised | `Window 0 "cdb sample" of SampleAppKt (pid 4812) is not minimised: the system did not minimise it.` |
 | Still minimised or maximised after `restore` | `Window 0 "cdb sample" of SampleAppKt (pid 4812) is still minimised: the system did not restore it.` |
 | Not focused | `Window 0 "cdb sample" of SampleAppKt (pid 4812) did not get keyboard focus: the system did not let SampleAppKt bring it to the front. Click the window once, then try again.` |
-| Still open after `--timeout` | `Window 1 "Dialog" of SampleAppKt (pid 4812) is still open 5s after it was asked to close. It may be asking something, such as whether to save: run cdb dump -a 4812 -w 1 to see.` |
+| Still open after `--timeout` | `Window 1 "Dialog" of SampleAppKt (pid 4812) is still open 5s after it was asked to close. It may be asking something, such as whether to save: run cdb windows -a 4812 to see what it shows.` |
 
 With `--json`, a window still open after `close` prints `{"…","window":{…},"closed":false,"appExited":false}` and exits 1.
 
