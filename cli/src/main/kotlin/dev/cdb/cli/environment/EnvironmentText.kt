@@ -20,6 +20,9 @@ internal class EnvironmentText(
         "Give ${setting.label} once: ${setting.nameIn(names)}, or ${names.jvmArg} " +
             "${systemPropertyPrefix(setting.property)}…, not both."
 
+    fun relaunchToChange(jvmArg: String): String =
+        "The app was launched with ${names.jvmArg} $jvmArg; relaunch it with cdb launch to change it."
+
     companion object {
         private const val SYSTEM_MEANING = "system means the machine's own setting."
         const val LOCALE_MEANING =

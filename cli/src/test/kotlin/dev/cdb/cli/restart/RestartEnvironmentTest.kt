@@ -50,7 +50,7 @@ class RestartEnvironmentTest {
     }
 
     @Test
-    fun `refuses a setting the recorded jvm arguments also set`() {
+    fun `says to relaunch when the recorded jvm arguments also set the setting`() {
         val withTimeZoneArg =
             recorded.copy(
                 jvmArgs = listOf("-Duser.timezone=UTC"),
@@ -59,7 +59,9 @@ class RestartEnvironmentTest {
 
         val choice = restartEnvironment(withTimeZoneArg, nothingGiven.copy(timeZone = "Europe/Berlin"), MAC_OS)
 
-        val expected = "Give the time zone once: --time-zone, or --jvm-arg -Duser.timezone=…, not both."
-        assertEquals(EnvironmentChoice.Refused(expected), choice)
+        val expected =
+            "Give the time zone once: --time-zone, or --jvm-arg -Duser.timezone=…, not both. " +
+                "The app was launched with --jvm-arg -Duser.timezone=UTC; relaunch it with cdb launch to change it."
+        assertEquals(expected, (choice as EnvironmentChoice.Refused).message)
     }
 }

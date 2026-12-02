@@ -215,6 +215,6 @@ Each is checked before anything starts (exit 2):
 | Not a time zone ID | `--time-zone needs a time zone ID such as Europe/Berlin or UTC, not "CET+1".` Offsets such as `+02:00` are refused too, because the JDK silently falls back to GMT for some of them; use an ID such as `Etc/GMT-2` |
 | Scale out of range | `--scale needs a number from 1 to 4, such as 2, not "0.5".` |
 | Fraction on macOS | `macOS draws windows only at whole scales, so --scale 1.5 would be ignored. Use 1, 2, 3 or 4.` |
-| Also given with `--jvm-arg` | `Give the time zone once: --time-zone, or --jvm-arg -Duser.timezone=…, not both.` (and the same for the locale and the scale). `restart` checks the recorded `--jvm-arg` values too |
+| Also given with `--jvm-arg` | `Give the time zone once: --time-zone, or --jvm-arg -Duser.timezone=…, not both.` (and the same for the locale and the scale). `restart` checks the recorded `--jvm-arg` values too, and adds `The app was launched with --jvm-arg -Duser.timezone=UTC; relaunch it with cdb launch to change it.` |
 
 Next: [Reading the screen](reading.md)

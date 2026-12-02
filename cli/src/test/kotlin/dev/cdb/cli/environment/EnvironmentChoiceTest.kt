@@ -91,21 +91,24 @@ class EnvironmentChoiceTest {
     fun `refuses a locale also given as a jvm argument`() {
         val choice = choose(nothingGiven.copy(locale = "de-DE"), jvmArgs = listOf("-Duser.language=fr"))
 
-        assertEquals(refused("Give the locale once: --locale, or --jvm-arg -Duser.language=…, not both."), choice)
+        val expected = "Give the locale once: --locale, or --jvm-arg -Duser.language=…, not both."
+        assertEquals(givenTwice(expected, "-Duser.language=fr"), choice)
     }
 
     @Test
     fun `refuses a time zone also given as a jvm argument`() {
         val choice = choose(nothingGiven.copy(timeZone = "UTC"), jvmArgs = listOf("-Duser.timezone=Asia/Tokyo"))
 
-        assertEquals(refused("Give the time zone once: --time-zone, or --jvm-arg -Duser.timezone=…, not both."), choice)
+        val expected = "Give the time zone once: --time-zone, or --jvm-arg -Duser.timezone=…, not both."
+        assertEquals(givenTwice(expected, "-Duser.timezone=Asia/Tokyo"), choice)
     }
 
     @Test
     fun `refuses a scale also given as a jvm argument`() {
         val choice = choose(nothingGiven.copy(scale = "2"), jvmArgs = listOf("-Dsun.java2d.uiScale=1"))
 
-        assertEquals(refused("Give the scale once: --scale, or --jvm-arg -Dsun.java2d.uiScale=…, not both."), choice)
+        val expected = "Give the scale once: --scale, or --jvm-arg -Dsun.java2d.uiScale=…, not both."
+        assertEquals(givenTwice(expected, "-Dsun.java2d.uiScale=1"), choice)
     }
 
     private fun choose(
@@ -116,5 +119,10 @@ class EnvironmentChoiceTest {
 
     private fun chosen(settings: EnvironmentSettings): EnvironmentChoice = EnvironmentChoice.Chosen(settings)
 
-    private fun refused(message: String): EnvironmentChoice = EnvironmentChoice.Refused(message)
+    private fun refused(message: String): EnvironmentChoice = EnvironmentChoice.Invalid(message)
+
+    private fun givenTwice(
+        message: String,
+        jvmArg: String,
+    ): EnvironmentChoice = EnvironmentChoice.GivenTwice(message, jvmArg)
 }

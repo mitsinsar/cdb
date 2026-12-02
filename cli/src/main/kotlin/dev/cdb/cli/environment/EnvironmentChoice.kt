@@ -27,9 +27,18 @@ internal sealed interface EnvironmentChoice {
         val settings: EnvironmentSettings,
     ) : EnvironmentChoice
 
-    data class Refused(
-        val message: String,
-    ) : EnvironmentChoice
+    sealed interface Refused : EnvironmentChoice {
+        val message: String
+    }
+
+    data class Invalid(
+        override val message: String,
+    ) : Refused
+
+    data class GivenTwice(
+        override val message: String,
+        val jvmArg: String,
+    ) : Refused
 }
 
 internal fun chooseEnvironment(
@@ -46,9 +55,8 @@ internal fun chooseEnvironment(
         locale?.let { tag -> localeProblem(tag, text) }
             ?: timeZone?.let { zone -> timeZoneProblem(zone, text) }
             ?: scale?.let { number -> scaleProblem(number, osName, text) }
-            ?: givenTwiceProblem(settings, jvmArgs, text)
-    if (problem != null) return EnvironmentChoice.Refused(problem)
-    return EnvironmentChoice.Chosen(settings)
+    if (problem != null) return EnvironmentChoice.Invalid(problem)
+    return givenTwiceRefusal(settings, jvmArgs, text) ?: EnvironmentChoice.Chosen(settings)
 }
 
 private fun String?.unlessSystem(): String? = this?.takeUnless { text -> text == SYSTEM_SETTING }
@@ -84,17 +92,22 @@ private fun scaleProblem(
 
 private fun isMacOs(osName: String): Boolean = osName.lowercase().startsWith(MAC_OS_PREFIX)
 
-private fun givenTwiceProblem(
+private fun givenTwiceRefusal(
     settings: EnvironmentSettings,
     jvmArgs: List<String>,
     text: EnvironmentText,
-): String? {
-    val twice = givenSettings(settings).firstOrNull { setting -> isAlsoAJvmArg(setting, jvmArgs) } ?: return null
-    return text.givenTwice(twice)
+): EnvironmentChoice.GivenTwice? {
+    for (setting in givenSettings(settings)) {
+        val jvmArg = jvmArgSetting(setting, jvmArgs) ?: continue
+        return EnvironmentChoice.GivenTwice(text.givenTwice(setting), jvmArg)
+    }
+    return null
 }
 
-private fun isAlsoAJvmArg(
+private fun jvmArgSetting(
     setting: EnvironmentSetting,
     jvmArgs: List<String>,
-): Boolean =
-    setting.properties.any { property -> jvmArgs.any { jvmArg -> jvmArg.startsWith(systemPropertyPrefix(property)) } }
+): String? =
+    jvmArgs.firstOrNull { jvmArg ->
+        setting.properties.any { property -> jvmArg.startsWith(systemPropertyPrefix(property)) }
+    }
