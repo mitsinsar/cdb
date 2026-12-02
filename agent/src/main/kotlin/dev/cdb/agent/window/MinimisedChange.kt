@@ -14,29 +14,38 @@ internal class MinimisedChange(
         window: WindowHandle,
         change: WindowChange,
         describe: () -> Outcome,
+    ): Outcome {
+        val request = MinimisedRequest(window, change, describe)
+        return edtRunner.run { window.watchMinimised() }.toOutcome(edtRunner.timeoutMessage) { watch ->
+            applyWhileWatching(request, watch)
+        }
+    }
+
+    private fun applyWhileWatching(
+        request: MinimisedRequest,
+        watch: MinimisedWatch,
     ): Outcome =
-        setup.settle
-            .awaitAfter { edtRunner.run { watchAndApply(window, change) } }
-            .toOutcome(edtRunner.timeoutMessage) { watch ->
-                awaitReport(watch, isMinimisedAfter = change == WindowChange.Minimise, describe)
-            }
+        try {
+            setup.settle
+                .awaitAfter { edtRunner.run { applyEffect(request.window, request.change) } }
+                .toOutcome(edtRunner.timeoutMessage) { awaitReport(request, watch) }
+        } finally {
+            watch.stop()
+        }
 
     private fun awaitReport(
+        request: MinimisedRequest,
         watch: MinimisedWatch,
-        isMinimisedAfter: Boolean,
-        describe: () -> Outcome,
     ): Outcome {
-        val report = windowWait.awaitUntil(WINDOW_STATE_WAIT_MS) { watch.hasReached(isMinimisedAfter) }
-        watch.stop()
-        return report.toOutcome(edtRunner.timeoutMessage) { describe() }
+        val isMinimisedAfter = request.change == WindowChange.Minimise
+        return windowWait
+            .awaitUntil(WINDOW_STATE_WAIT_MS) { watch.hasReached(isMinimisedAfter) }
+            .toOutcome(edtRunner.timeoutMessage) { request.describe() }
     }
 }
 
-private fun watchAndApply(
-    window: WindowHandle,
-    change: WindowChange,
-): MinimisedWatch {
-    val watch = window.watchMinimised()
-    runCatching { applyEffect(window, change) }.onFailure { watch.stop() }.getOrThrow()
-    return watch
-}
+private data class MinimisedRequest(
+    val window: WindowHandle,
+    val change: WindowChange,
+    val describe: () -> Outcome,
+)

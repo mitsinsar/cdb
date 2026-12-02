@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test
 import java.awt.Frame
 
 private const val CLOSE_TIMEOUT_MS = 500L
+private val minimise = Command.ChangeWindow(null, WindowChange.Minimise)
 
 class ChangeWindowCommandTest {
     private val connectedClient = ClientLink { false }
@@ -120,6 +121,23 @@ class ChangeWindowCommandTest {
         val main = FakeWindowHandle()
 
         changeWindow(listOf(main), WindowChange.Minimise)
+
+        assertEquals(listOf(true), main.minimisedWatches.map { watch -> watch.isStopped })
+    }
+
+    @Test
+    fun `stops watching the frame when settling after the change fails`() {
+        val main = FakeWindowHandle()
+        val failingSettle =
+            object : WindowSettle {
+                override fun <T> awaitAfter(change: () -> T): T {
+                    change()
+                    error("The fake settle failed.")
+                }
+            }
+        val command = ChangeWindowCommand(setup.copy(settle = failingSettle)) { listOf(main) }
+
+        runCatching { command.handle(minimise, connectedClient) }
 
         assertEquals(listOf(true), main.minimisedWatches.map { watch -> watch.isStopped })
     }
