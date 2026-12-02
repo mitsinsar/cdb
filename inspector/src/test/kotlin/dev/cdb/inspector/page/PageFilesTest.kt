@@ -74,6 +74,10 @@ private const val LIVE_STATUS_TEMPLATE =
     """<template id="status-live">Live: a new capture every {interval}</template>"""
 private const val SESSION_INTERVAL_READ = "page.liveInterval = session.liveInterval;"
 private const val LIVE_STATUS_FILL = """say("status-live", { interval: page.liveInterval })"""
+private const val PAGE_STATE_SCRIPT = "page-state.js"
+private const val LIVE_SCRIPT = "live.js"
+private val HALTING_STATES = Regex("""const HALTING_STATES = new Set\(\[([^\]]*)]\)""")
+private const val LIVE_HALT_CHECK = "!page.isHalted"
 
 class PageFilesTest {
     private val html = pageFile("index.html")
@@ -188,6 +192,17 @@ class PageFilesTest {
         assertEquals(1, sessionReads)
         assertEquals(1, liveStatusFills)
     }
+
+    @Test
+    fun `stops live while the page shows the stopped or no token state`() {
+        val haltingStates = HALTING_STATES.find(scripts.getValue(PAGE_STATE_SCRIPT))?.groupValues?.get(1)
+
+        assertEquals(setOf("state-stopped", "state-no-token"), quotedNamesIn(haltingStates.orEmpty()))
+        assertTrue(LIVE_HALT_CHECK in scripts.getValue(LIVE_SCRIPT), "live.js schedules captures while halted")
+    }
+
+    private fun quotedNamesIn(list: String): Set<String> =
+        Regex(""""([^"]+)"""").findAll(list).map { match -> match.groupValues[1] }.toSet()
 
     private fun allFiles(): Map<String, String> = mapOf("index.html" to html) + stylesheets + scripts
 

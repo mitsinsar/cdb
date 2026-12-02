@@ -8,10 +8,14 @@ function isPageHidden() {
   return document.visibilityState === "hidden";
 }
 
+function isPolling() {
+  return live.isOn && !page.isHalted;
+}
+
 export function restartLive() {
   clearTimeout(live.timer);
   live.timer = null;
-  if (live.isOn && !isPageHidden()) {
+  if (isPolling() && !isPageHidden()) {
     live.timer = setTimeout(captureLive, page.liveIntervalMs);
   }
 }
@@ -33,14 +37,14 @@ function sayLiveState() {
 export function setLive(isOn) {
   live.isOn = isOn;
   restartLive();
-  if (isOn) {
+  if (isPolling()) {
     sayLiveState();
   }
 }
 
 export function followVisibility() {
   restartLive();
-  if (live.isOn) {
+  if (isPolling()) {
     sayLiveState();
   }
 }
