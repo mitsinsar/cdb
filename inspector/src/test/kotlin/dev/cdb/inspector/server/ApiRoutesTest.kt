@@ -88,6 +88,15 @@ class ApiRoutesTest {
     }
 
     @Test
+    fun `answers bad request for a window with a broken escape`() {
+        val port = fixture.start(source)
+
+        val answer = rawRequest(RawRequest("GET", port, "/api/snapshot?window=%zz", "127.0.0.1:$port", TEST_TOKEN))
+
+        assertEquals(400, statusOf(answer))
+    }
+
+    @Test
     fun `answers failed when the capture has no tree`() {
         source.nextCapture = sampleCapture.copy(screenshot = sampleScreenshot(tree = null))
         val port = fixture.start(source)
