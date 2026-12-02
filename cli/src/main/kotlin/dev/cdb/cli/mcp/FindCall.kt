@@ -1,11 +1,13 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.AppAnswer
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.TypedOutcome
 import dev.cdb.cli.check.FindRequestChoice
 import dev.cdb.cli.check.chooseFindRequest
 import dev.cdb.cli.check.findLines
 import dev.cdb.cli.check.matchesAt
+import dev.cdb.cli.check.partialTreeNoteOf
 import dev.cdb.cli.check.valueLines
 import dev.cdb.cli.draftWith
 import dev.cdb.cli.gesture.TapTargetInput
@@ -34,13 +36,18 @@ internal fun findElements(
     }
 }
 
+private data class FoundMatches(
+    val outcome: TypedOutcome<CommandResult.Matches>,
+    val warnings: List<String> = emptyList(),
+)
+
 private fun matchesFor(
     request: FindRequest,
     choice: FindChoice,
     runner: CommandRunner,
-): TypedOutcome<CommandResult.Matches> =
+): FoundMatches =
     when (choice) {
-        is FindChoice.Element -> matchesOf(request, choice.target, runner)
+        is FindChoice.Element -> FoundMatches(matchesOf(request, choice.target, runner))
         is FindChoice.AtPoint -> matchesAtPoint(request, choice.point, runner)
     }
 
@@ -57,19 +64,27 @@ private fun matchesAtPoint(
     request: FindRequest,
     point: TapTarget.At,
     runner: CommandRunner,
-): TypedOutcome<CommandResult.Matches> {
+): FoundMatches {
     val dump = Command.Dump(windowOf(request.window))
     return when (val tree = typedOutcomeOf<CommandResult.TreeResult>(runner.run(request.app, dump))) {
-        is TypedOutcome.Answered -> matchesAt(tree.answer, Point(point.x, point.y), MCP_PARAMETER_NAMES.window)
-        is TypedOutcome.Failed -> tree
+        is TypedOutcome.Answered -> matchesInTree(tree.answer, point)
+        is TypedOutcome.Failed -> FoundMatches(tree)
     }
+}
+
+private fun matchesInTree(
+    tree: AppAnswer<CommandResult.TreeResult>,
+    point: TapTarget.At,
+): FoundMatches {
+    val outcome = matchesAt(tree, Point(point.x, point.y), MCP_PARAMETER_NAMES.window)
+    return FoundMatches(outcome, listOfNotNull(partialTreeNoteOf(tree.result)))
 }
 
 private fun answerOf(
     request: FindRequest,
-    outcome: TypedOutcome<CommandResult.Matches>,
+    found: FoundMatches,
 ): ToolAnswer =
-    outcome.toAnswer { answer ->
+    found.outcome.toAnswer { answer ->
         val lines = if (request.valuesOnly) valueLines(answer.result.nodes) else findLines(answer.result.nodes)
-        succeeded(lines.joinToString(LINE_BREAK), CommandResultCodec.encodeObject(answer.result))
+        succeeded(lines.joinToString(LINE_BREAK), CommandResultCodec.encodeObject(answer.result), found.warnings)
     }

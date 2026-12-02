@@ -1,5 +1,6 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.CliText
 import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.gesture.SAVE_ELEMENT
@@ -222,6 +223,17 @@ class CheckCallsTest {
         assertEquals(listOf<Command>(Command.Dump(window = null)), sent)
         val text = (answer as ToolAnswer.Succeeded).text
         assertEquals("window 0 push button \"Volume\" value=\"50\" 10,20 100.5x40 enabled showing", text)
+    }
+
+    @Test
+    fun `notes a partial tree when finding at a point`() {
+        val frame =
+            sampleNode(name = "cdb sample", children = listOf(volume)).copy(role = "frame", bounds = windowBounds)
+        val tree = CommandResult.TreeResult(listOf(WindowTree(0, "cdb sample", frame)), true, isComplete = false)
+
+        val answer = tools(tree).find(FindRequest(at = somePoint))
+
+        assertTrue((answer as ToolAnswer.Succeeded).text.endsWith(CliText.PARTIAL_TREE), "Answer: $answer")
     }
 
     @Test

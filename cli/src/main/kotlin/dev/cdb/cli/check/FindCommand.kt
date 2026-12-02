@@ -10,7 +10,6 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import dev.cdb.cli.AppAnswer
 import dev.cdb.cli.AppCommand
-import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.FindText
 import dev.cdb.cli.draftWith
@@ -57,7 +56,7 @@ internal class FindCommand(
 
     private fun findAt(point: TapTarget.At): AppAnswer<CommandResult.Matches> {
         val tree = answerOrExit<CommandResult.TreeResult>(runner.run(options.app, Command.Dump(window)))
-        if (!tree.result.isComplete) echo(CliText.PARTIAL_TREE, err = true)
+        partialTreeNoteOf(tree.result)?.let { note -> echo(note, err = true) }
         return answerOrExit(matchesAt(tree, Point(point.x, point.y), WINDOW_FLAG))
     }
 

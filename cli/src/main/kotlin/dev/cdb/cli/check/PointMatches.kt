@@ -1,6 +1,7 @@
 package dev.cdb.cli.check
 
 import dev.cdb.cli.AppAnswer
+import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.FindText
@@ -24,6 +25,9 @@ internal fun matchesAt(
     if (nodes.isEmpty()) return failed(ExitCode.CHECK_FAILED, FindText.nothingAt(search, window))
     return TypedOutcome.Answered(AppAnswer(answer.app, CommandResult.Matches(nodes)))
 }
+
+internal fun partialTreeNoteOf(tree: CommandResult.TreeResult): String? =
+    CliText.PARTIAL_TREE.takeUnless { tree.isComplete }
 
 private fun failed(
     exitCode: ExitCode,
