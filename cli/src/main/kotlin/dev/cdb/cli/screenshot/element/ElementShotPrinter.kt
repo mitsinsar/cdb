@@ -20,19 +20,8 @@ internal fun elementShotJson(
     path: Path?,
 ): JsonObject {
     val pathField = path?.let { saved -> mapOf("path" to JsonString(saved.toString())) }.orEmpty()
-    val cropSize =
-        mapOf(
-            "width" to
-                jsonNumber(
-                    cropped.picture.crop.width
-                        .toLong(),
-                ),
-            "height" to
-                jsonNumber(
-                    cropped.picture.crop.height
-                        .toLong(),
-                ),
-        )
+    val crop = cropped.picture.crop
+    val cropSize = mapOf("width" to jsonNumber(crop.width.toLong()), "height" to jsonNumber(crop.height.toLong()))
     val elementFields =
         mapOf(
             "window" to jsonNumber(cropped.element.windowIndex.toLong()),
