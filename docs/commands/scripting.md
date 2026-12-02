@@ -27,6 +27,7 @@ quit
 - A leading `cdb` is dropped, so `cdb tap Save` and `tap Save` are the same step.
 - A step is any cdb command except `run`, `shell` and `mcp`. Root options work as on the command line: `-a Demo tap Save` and `tap Save -a Demo`.
 - `launch --attach` cannot be a step: it hands the terminal to the app. Use `launch`, then `wait` for what the script needs.
+- `kill --all` is refused under `run -a` and in the shell, because both pass `-a` to every step: `--all stops every app, so it cannot be combined with -a.` Kill the app by name there, or run `cdb kill --all` outside.
 - The file is read as UTF-8. Relative paths in steps are read from the folder you started `cdb run` in, as in a shell script, not from the script's folder.
 
 ## `cdb run`
