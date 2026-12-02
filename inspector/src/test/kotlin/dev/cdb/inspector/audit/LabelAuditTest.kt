@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
 private val belowThePane = Bounds(x = 10.0, y = 200.0, width = 40.0, height = 30.0)
+private val scrolledOut = setOf(NodeState.ENABLED, NodeState.SCROLLED_OUT)
 
 class LabelAuditTest {
     @Test
@@ -81,12 +82,23 @@ class LabelAuditTest {
 
     @Test
     fun `reports a control its scroll pane has scrolled out of view`() {
-        val below = sampleNode("push button").copy(states = setOf(NodeState.ENABLED), bounds = belowThePane)
+        val below = sampleNode("push button").copy(states = scrolledOut, bounds = belowThePane)
         val pane = sampleNode("scroll pane", children = listOf(below))
 
         val findings = auditLabels(sampleWindow(pane))
 
         assertEquals(listOf(LabelFinding(LabelProblem.UNLABELLED_CONTROL, below, listOf(0, 0))), findings)
+    }
+
+    @Test
+    fun `skips a hidden control inside a row its scroll pane has scrolled out of view`() {
+        val hidden = sampleNode("push button").copy(states = setOf(NodeState.ENABLED), bounds = belowThePane)
+        val row = sampleNode("panel", name = "Row 36", children = listOf(hidden))
+        val pane = sampleNode("scroll pane", children = listOf(row.copy(states = scrolledOut, bounds = belowThePane)))
+
+        val findings = auditLabels(sampleWindow(pane))
+
+        assertEquals(emptyList<LabelFinding>(), findings)
     }
 
     @Test
