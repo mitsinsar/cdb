@@ -135,7 +135,7 @@ Notes such as "not running" or "lines were not kept" go to stderr in both modes.
 | Flag | Without `--follow` | With `--follow` |
 | --- | --- | --- |
 | `--expect` | Exit 1 when no printed line passes the filters (after `--tail`) | Stops after printing the first matching line, exit 0; exit 1 at the timeout, or when the app exits first |
-| `--expect-none` | Exit 1 when a line passes the filters (all are printed first) | Stops after printing the first matching line, with its stack trace, exit 1; exit 0 at the timeout, or when the app exits |
+| `--expect-none` | Exit 1 when a line passes the filters (all are printed first) | Stops after printing the first matching line, with the stack-trace lines read with it, exit 1; exit 0 at the timeout, or when the app exits |
 
 When the first lines already decide it (with `--tail`, or a log that already has a match), `logcat` does not start following. The message goes to stderr after the lines, also with `--json`. It names the filters as they were given, or `anything` with no filter:
 
