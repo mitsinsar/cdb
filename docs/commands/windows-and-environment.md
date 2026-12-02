@@ -85,7 +85,7 @@ cdb window close -w "Save changes?"
 - **A negative position** must come after `--`, and everything after `--` is read as the position, so `-w` goes before it: `cdb window move -w Dialog -- -19000,-19500`.
 - **Read back.** Every change is read back once the app has settled, and the command reports the window as it is afterwards. When the window did not end up as asked, the command says what it is now and exits 1.
 - **Focus** is the only command that raises a window or activates the app. `move`, `resize`, `minimise`, `restore` and `close` never do.
-- **Close** posts the same event as the window's close button, so a Compose `onCloseRequest` runs and the app can save, ask or refuse. cdb never disposes a window.
+- **Close** posts the same event as the window's close button, so a Compose `onCloseRequest` runs and the app can save, ask or refuse. cdb never disposes a window. While it waits, cdb prints `Waiting for window "Dialog" of SampleAppKt (pid 4812) to close…` on stderr when stderr is a terminal.
 - **Minimise and restore** apply to frames only. A dialog or popup is refused.
 
 ### Output

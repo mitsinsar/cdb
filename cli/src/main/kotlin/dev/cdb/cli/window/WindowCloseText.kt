@@ -17,6 +17,11 @@ internal object WindowCloseText {
         "$WINDOW_CLOSE_TIMEOUT_FLAG needs a duration of at most " +
             "${DurationText.inLargestUnit(WINDOW_CLOSE_MAX_TIMEOUT_MS)}, not ${DurationText.inLargestUnit(millis)}."
 
+    fun waiting(
+        window: String,
+        appLabel: String,
+    ): String = "Waiting for $window of $appLabel to close…"
+
     fun closed(subject: String): String = "Closed $subject."
 
     fun closedAppExited(

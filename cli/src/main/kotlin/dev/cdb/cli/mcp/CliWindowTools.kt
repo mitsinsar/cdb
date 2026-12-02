@@ -24,6 +24,12 @@ internal class CliWindowTools(
 internal fun cliWindowToolsOf(setup: CliToolsSetup): WindowTools {
     val directory = setup.directory
     val closeTools =
-        WindowCloseTools(setup.runner, setup.lifecycle.awaitExit, directory::hasPortFile, directory::removeStale)
+        WindowCloseTools(
+            runner = setup.runner,
+            awaitExit = setup.lifecycle.awaitExit,
+            isPortFilePresent = directory::hasPortFile,
+            removeStale = directory::removeStale,
+            reportWaiting = {},
+        )
     return CliWindowTools(setup.runner, WindowCloser(closeTools))
 }

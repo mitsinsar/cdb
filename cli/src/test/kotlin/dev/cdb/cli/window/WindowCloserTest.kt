@@ -27,6 +27,7 @@ class WindowCloserTest {
     private val byTitle = WindowSelector.ByTitle("Dialog")
     private val waits = mutableListOf<Pair<Long, Long>>()
     private val removed = mutableListOf<PortFile>()
+    private val events = mutableListOf<String>()
     private var closeAnswer: ClientResult = answered(CommandResult.WindowClosed(dialog, isClosed = true))
     private var hasExited = true
     private var isPortFileLeft = false
@@ -37,6 +38,13 @@ class WindowCloserTest {
 
         assertEquals(WindowCloseOutcome.Closed(SAMPLE_APP, dialog, hasAppExited = false), outcome)
         assertEquals(emptyList<Pair<Long, Long>>(), waits)
+    }
+
+    @Test
+    fun `reports waiting for the app before the close is sent`() {
+        closer().close(null, byTitle, TIMEOUT_MS)
+
+        assertEquals(listOf("waiting for ${SAMPLE_APP.pid}", "sent close"), events)
     }
 
     @Test
@@ -89,12 +97,16 @@ class WindowCloserTest {
         writePortFile(home, SAMPLE_APP)
         val runner =
             CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
-                if (command == Command.Info) answered(WINDOW_INFO) else closeAnswer
+                if (command == Command.Info) return@CommandRunner answered(WINDOW_INFO)
+                events.add("sent close")
+                closeAnswer
             }
         val awaitExit = { pid: Long, timeoutMs: Long ->
             waits.add(pid to timeoutMs)
             hasExited
         }
-        return WindowCloser(WindowCloseTools(runner, awaitExit, { isPortFileLeft }, { app -> removed.add(app) }))
+        val reportWaiting = { app: PortFile -> events += "waiting for ${app.pid}" }
+        val tools = WindowCloseTools(runner, awaitExit, { isPortFileLeft }, { app -> removed.add(app) }, reportWaiting)
+        return WindowCloser(tools)
     }
 }

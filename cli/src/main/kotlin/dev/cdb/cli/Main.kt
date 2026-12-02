@@ -95,7 +95,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         KeyCommand(cliRunner(directory)),
         PasteCommand(cliRunner(directory)),
         clipboardCommand(directory),
-        windowCommand(directory, WindowCommandSetup(cliRunner(directory), ::awaitProcessExit)),
+        windowCommand(directory, WindowCommandSetup(cliRunner(directory), ::awaitProcessExit, isConsoleTerminal())),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
         RecordCommand(systemRecordSetup(cliRunner(directory))),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),

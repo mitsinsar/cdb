@@ -3,6 +3,7 @@ package dev.cdb.cli.window
 import com.github.ajalt.clikt.core.subcommands
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowChange
@@ -21,6 +22,7 @@ class WindowCloseCommandTest {
     private val harness by lazy { WindowCommandHarness(home, ::windowGroup) }
     private val dialog = SAVE_DIALOG.copy(title = "Dialog")
     private val lostAnswer = ClientResult.Unreachable("the agent closed the connection")
+    private var isStderrTerminal = false
 
     @Test
     fun `prints the closed window`() {
@@ -30,6 +32,22 @@ class WindowCloseCommandTest {
         assertEquals("Closed window 1 \"Dialog\" of SampleAppKt (pid 4812).\n", run.result.stdout)
         val expected = Command.ChangeWindow(WindowSelector.ByTitle("Dialog"), WindowChange.Close(5_000L))
         assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `reports waiting on stderr when stderr is a terminal`() {
+        isStderrTerminal = true
+
+        val run = harness.run(listOf("window", "close", "-w", "Dialog")) { answered(closed(isClosed = true)) }
+
+        assertEquals("Waiting for window \"Dialog\" of SampleAppKt (pid 4812) to close…\n", run.result.stderr)
+    }
+
+    @Test
+    fun `stays quiet on stderr when stderr is not a terminal`() {
+        val run = harness.run(listOf("window", "close", "-w", "Dialog")) { answered(closed(isClosed = true)) }
+
+        assertEquals("", run.result.stderr)
     }
 
     @Test
@@ -73,6 +91,11 @@ class WindowCloseCommandTest {
 
     private fun windowGroup(runner: CommandRunner) =
         listOf(
-            WindowCommand().subcommands(WindowCloseCommand(WindowCloseTools(runner, { _, _ -> true }, { false }, {}))),
+            WindowCommand().subcommands(
+                WindowCloseCommand(
+                    allAliveAppDirectory(home),
+                    WindowCommandSetup(runner, { _, _ -> true }, isStderrTerminal),
+                ),
+            ),
         )
 }

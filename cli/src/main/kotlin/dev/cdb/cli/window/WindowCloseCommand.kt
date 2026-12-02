@@ -3,7 +3,10 @@ package dev.cdb.cli.window
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.options.validate
 import dev.cdb.cli.AppCommand
+import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.duration.durationOption
+import dev.cdb.cli.labelOf
+import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.WINDOW_CLOSE_MAX_TIMEOUT_MS
 
@@ -11,9 +14,20 @@ internal const val DEFAULT_WINDOW_CLOSE_TIMEOUT_MS = 5_000L
 internal const val WINDOW_CLOSE_TIMEOUT_FLAG = "--timeout"
 
 internal class WindowCloseCommand(
-    tools: WindowCloseTools,
+    directory: AppDirectory,
+    setup: WindowCommandSetup,
 ) : AppCommand(name = "close") {
-    private val closer = WindowCloser(tools)
+    private val isStderrTerminal = setup.isStderrTerminal
+    private val closer =
+        WindowCloser(
+            WindowCloseTools(
+                setup.runner,
+                setup.awaitExit,
+                directory::hasPortFile,
+                directory::removeStale,
+                ::reportWaiting,
+            ),
+        )
     private val window by windowOption(WindowChangeText.WINDOW_OPTION_HELP)
     private val timeoutMs by durationOption(
         WINDOW_CLOSE_TIMEOUT_FLAG,
@@ -36,6 +50,10 @@ internal class WindowCloseCommand(
     private fun render(closed: WindowCloseOutcome.Closed): String {
         if (options.json) return WindowChangePrinter.closedJson(closed).toJsonText()
         return closedText(closed, window)
+    }
+
+    private fun reportWaiting(app: PortFile) {
+        if (isStderrTerminal) echo(WindowCloseText.waiting(windowNameOf(window), labelOf(app)), err = true)
     }
 
     private fun reportStillOpen(open: WindowCloseOutcome.StillOpen) {

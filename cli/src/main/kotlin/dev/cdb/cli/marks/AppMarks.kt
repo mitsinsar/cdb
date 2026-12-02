@@ -8,7 +8,7 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.TapTarget
 
 internal class AppMarks(
-    private val app: PortFile,
+    val app: PortFile,
     private val load: () -> StoredMarks,
     private val names: FlagNames,
 ) {

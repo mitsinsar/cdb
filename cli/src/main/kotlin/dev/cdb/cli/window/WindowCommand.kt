@@ -21,15 +21,13 @@ internal class WindowCommand : CliktCommand(name = "window") {
 internal data class WindowCommandSetup(
     val runner: CommandRunner,
     val awaitExit: (Long, Long) -> Boolean,
+    val isStderrTerminal: Boolean,
 )
 
 internal fun windowCommand(
     directory: AppDirectory,
     setup: WindowCommandSetup,
-): CliktCommand {
-    val closeTools = WindowCloseTools(setup.runner, setup.awaitExit, directory::hasPortFile, directory::removeStale)
-    return WindowCommand().subcommands(windowChangeCommands(setup.runner) + WindowCloseCommand(closeTools))
-}
+): CliktCommand = WindowCommand().subcommands(windowChangeCommands(setup.runner) + WindowCloseCommand(directory, setup))
 
 internal fun windowChangeCommands(runner: CommandRunner): List<CliktCommand> =
     listOf(
