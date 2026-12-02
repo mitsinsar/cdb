@@ -6,21 +6,18 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.dump.windowHeader
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.screenshot.PixelBox
-import dev.cdb.cli.screenshot.PngSave
 import dev.cdb.cli.screenshot.decodePng
 import dev.cdb.cli.screenshot.invalidImage
 import dev.cdb.cli.screenshot.missingTree
 import dev.cdb.cli.screenshot.notPng
 import dev.cdb.cli.screenshot.pngBytesOf
 import dev.cdb.cli.screenshot.readPng
-import dev.cdb.cli.screenshot.savePng
 import dev.cdb.protocol.request.isMarkedElement
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.PlacedNode
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.placedNodesOf
-import java.nio.file.Path
 
 internal class ElementPicture(
     val png: ByteArray,
@@ -85,29 +82,3 @@ private fun cropPlaced(
 private fun checkFailed(message: String): CommandFailure = CommandFailure(ExitCode.CHECK_FAILED, message)
 
 private fun failed(failure: CommandFailure): ElementShotOutcome = ElementShotOutcome.Failed(failure)
-
-internal sealed interface ElementSave {
-    class Saved(
-        val path: Path,
-        val cropped: CroppedElement,
-    ) : ElementSave
-
-    data class Failed(
-        val failure: CommandFailure,
-    ) : ElementSave
-}
-
-internal fun saveElementShot(
-    outcome: ElementShotOutcome,
-    output: Path,
-): ElementSave {
-    val cropped =
-        when (outcome) {
-            is ElementShotOutcome.Failed -> return ElementSave.Failed(outcome.failure)
-            is ElementShotOutcome.Cropped -> outcome.cropped
-        }
-    return when (val saved = savePng(cropped.picture.png, output)) {
-        is PngSave.Saved -> ElementSave.Saved(saved.path, cropped)
-        is PngSave.Failed -> ElementSave.Failed(saved.failure)
-    }
-}
