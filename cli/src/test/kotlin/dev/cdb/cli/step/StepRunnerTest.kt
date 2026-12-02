@@ -44,23 +44,6 @@ private class InterruptedCommand : CliktCommand(name = "interrupted") {
     override fun run(): Unit = throw InterruptedException("cancelled")
 }
 
-private const val FLUSHED_LINE = "flushed"
-
-private class FlushRecordingEcho : StepEcho {
-    private var isFlushed = false
-
-    override val stdoutLines: List<String> get() = if (isFlushed) listOf(FLUSHED_LINE) else emptyList()
-
-    override fun echo(
-        message: String,
-        isError: Boolean,
-    ) = Unit
-
-    override fun flush() {
-        isFlushed = true
-    }
-}
-
 class StepRunnerTest {
     @TempDir
     lateinit var home: Path
