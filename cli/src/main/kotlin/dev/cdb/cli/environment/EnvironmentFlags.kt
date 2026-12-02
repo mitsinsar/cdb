@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.parameters.options.option
 internal const val LOCALE_FLAG = "--locale"
 internal const val TIME_ZONE_FLAG = "--time-zone"
 internal const val SCALE_FLAG = "--scale"
+internal const val JVM_ARG_FLAG = "--jvm-arg"
 
 internal class EnvironmentFlags : OptionGroup() {
     private val locale by option(LOCALE_FLAG, help = EnvironmentText.LOCALE_HELP, metavar = "<tag>")

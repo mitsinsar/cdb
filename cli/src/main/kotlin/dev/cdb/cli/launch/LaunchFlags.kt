@@ -13,6 +13,7 @@ import com.github.ajalt.clikt.parameters.types.path
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.environment.EnvironmentSettings
+import dev.cdb.cli.environment.JVM_ARG_FLAG
 
 internal const val DEFAULT_LAUNCH_TIMEOUT_MS = 30_000L
 internal const val ATTACH_FLAG = "--attach"
@@ -25,7 +26,7 @@ internal class LaunchFlags : OptionGroup() {
     val main by option(LAUNCH_FLAGS.main, help = LaunchText.MAIN_HELP)
     val args by option(LAUNCH_FLAGS.args, help = LaunchText.ARG_HELP).multiple()
     val java by option(JAVA_FLAG, help = LaunchText.JAVA_HELP)
-    val jvmArgs by option("--jvm-arg", help = LaunchText.JVM_ARG_HELP).multiple()
+    val jvmArgs by option(JVM_ARG_FLAG, help = LaunchText.JVM_ARG_HELP).multiple()
     val env by envOption(LaunchText.ENV_HELP)
     val unsetEnv by option("--unset-env", help = LaunchText.UNSET_ENV_HELP).multiple()
     val cwd by option("--cwd", help = LaunchText.CWD_HELP).path(mustExist = true, canBeFile = false)

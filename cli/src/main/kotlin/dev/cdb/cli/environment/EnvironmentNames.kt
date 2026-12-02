@@ -8,4 +8,4 @@ internal data class EnvironmentNames(
 )
 
 internal val CLI_ENVIRONMENT_NAMES =
-    EnvironmentNames(locale = LOCALE_FLAG, timeZone = TIME_ZONE_FLAG, scale = SCALE_FLAG, jvmArg = "--jvm-arg")
+    EnvironmentNames(locale = LOCALE_FLAG, timeZone = TIME_ZONE_FLAG, scale = SCALE_FLAG, jvmArg = JVM_ARG_FLAG)
