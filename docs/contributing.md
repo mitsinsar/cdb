@@ -24,7 +24,7 @@ Run one Gradle build at a time. Integration tests start real sample apps, and tw
 
 This runs ktlint, detekt, the unit tests of every module, and the integration tests. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both.
 
-The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `gradle-plugin` and `integration-tests` (see [Architecture](architecture.md#modules)). While working on one, run only its checks, and the full `./gradlew check` before you finish:
+The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `gradle-plugin` and `integration-tests` (see [Architecture](architecture.md#modules)); `protocol` and `client` are the two shared ones. While working on one, run only its checks, and the full `./gradlew check` before you finish:
 
 ```bash
 ./gradlew :client:test :client:ktlintCheck :client:detekt

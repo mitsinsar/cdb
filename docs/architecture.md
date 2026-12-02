@@ -15,7 +15,7 @@ How cdb is put together: the modules, what goes over the socket, how the agent s
 | `inspector` | The label audit behind `cdb accessibility`, and the inspector behind `cdb inspect`: its view of a capture, its web server on `127.0.0.1` (the JDK's `com.sun.net.httpserver`) and its page (plain HTML, CSS and JavaScript modules, served from the jar) | `protocol` | Kotlin, Java 17 |
 | `mcp` | The MCP server: JSON-RPC over stdio, tool schemas, and the `CdbTools` interface it calls | `protocol` | Kotlin, Java 17 |
 | `gradle-plugin` | The Gradle plugin `dev.cdb` | `protocol` at compile time only | Java, Java 11 |
-| `integration-tests` | End-to-end tests against real sample apps | `cli`, `client`, `protocol` | Kotlin, with one Java test |
+| `integration-tests` | End-to-end tests against real sample apps | `cli`, `client`, `protocol`, and the test fixtures of `client` and `mcp` | Kotlin, with one Java test |
 | `sample-apps/floor`, `sample-apps/newest` | One test window (`sample-apps/shared-src`) built on Compose 1.5.12 and 1.12.2. Separate Gradle builds, never shipped | Compose Desktop | Kotlin |
 
 ```
