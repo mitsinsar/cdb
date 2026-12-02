@@ -5,10 +5,13 @@ import dev.cdb.cli.marks.MarkSet
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.marks.TargetDraft
+import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.connection.ConnectionText
 import dev.cdb.client.connection.REQUEST_TIMEOUT_MS
+import dev.cdb.client.discovery.DiscoveryText
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.COMMAND_INFO

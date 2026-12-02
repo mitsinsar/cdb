@@ -5,8 +5,8 @@ import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.launchrecord.LaunchRecordStore
+import dev.cdb.client.discovery.AppDirectory
 import java.time.ZoneId
 
 internal data class LogcatSetup(

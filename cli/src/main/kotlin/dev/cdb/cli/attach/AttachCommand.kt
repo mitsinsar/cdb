@@ -7,7 +7,7 @@ import com.github.ajalt.clikt.parameters.arguments.optional
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.HELP_LINE_BREAK
-import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.protocol.json.toJsonText
 import java.nio.file.Path
 

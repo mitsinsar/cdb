@@ -8,9 +8,9 @@ import dev.cdb.cli.gesture.answered
 import dev.cdb.cli.gesture.failed
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.text.summarize
-import dev.cdb.cli.writePortFile
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.mcp.tools.ToolOutcome
 import dev.cdb.mcp.tools.cdb.DragRequest
 import dev.cdb.mcp.tools.cdb.LongPressRequest

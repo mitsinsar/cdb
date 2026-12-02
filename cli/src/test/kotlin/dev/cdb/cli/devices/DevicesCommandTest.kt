@@ -3,12 +3,12 @@ package dev.cdb.cli.devices
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
 import dev.cdb.cli.CdbCommand
-import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.discovery.AppInfo
 import dev.cdb.cli.discovery.LiveApp
-import dev.cdb.cli.portFilePath
-import dev.cdb.cli.writePortFile
+import dev.cdb.client.allAliveAppDirectory
+import dev.cdb.client.portFilePath
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals

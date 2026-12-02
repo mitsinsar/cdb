@@ -1,6 +1,6 @@
 package dev.cdb.integration
 
-import dev.cdb.cli.discovery.isProcessAlive
+import dev.cdb.client.discovery.isProcessAlive
 import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

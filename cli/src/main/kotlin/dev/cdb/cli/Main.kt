@@ -13,9 +13,6 @@ import dev.cdb.cli.clipboard.ClipboardGetCommand
 import dev.cdb.cli.clipboard.ClipboardSetCommand
 import dev.cdb.cli.devices.DevicesCommand
 import dev.cdb.cli.devices.probeApp
-import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.CdbHome
-import dev.cdb.cli.discovery.isProcessAlive
 import dev.cdb.cli.dump.DumpCommand
 import dev.cdb.cli.gesture.DOUBLE_TAP_KIND
 import dev.cdb.cli.gesture.DragCommand
@@ -62,6 +59,9 @@ import dev.cdb.cli.window.WindowsCommand
 import dev.cdb.cli.window.windowCommand
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.connection.sendOnce
+import dev.cdb.client.discovery.AppDirectory
+import dev.cdb.client.discovery.CdbHome
+import dev.cdb.client.discovery.isProcessAlive
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import java.time.ZoneId

@@ -2,9 +2,9 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.dump.sampleNode
-import dev.cdb.cli.writePortFile
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.mcp.tools.cdb.AssertRequest
 import dev.cdb.mcp.tools.cdb.CheckArguments
 import dev.cdb.mcp.tools.cdb.FindRequest

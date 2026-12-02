@@ -8,9 +8,9 @@ import dev.cdb.cli.launchrecord.LaunchSearch
 import dev.cdb.cli.launchrecord.findRecord
 import dev.cdb.cli.launchrecord.launchRecordPath
 import dev.cdb.cli.launchrecord.noAppOrLaunchMatches
-import dev.cdb.cli.selection.AppSelection
-import dev.cdb.cli.selection.selectApp
 import dev.cdb.cli.selection.selectionFailure
+import dev.cdb.client.selection.AppSelection
+import dev.cdb.client.selection.selectApp
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Path
 

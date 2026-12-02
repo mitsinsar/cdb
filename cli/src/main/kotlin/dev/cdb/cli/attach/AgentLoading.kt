@@ -3,10 +3,10 @@ package dev.cdb.cli.attach
 import dev.cdb.cli.AgentErrorText
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.client.discovery.AppDirectory
+import dev.cdb.client.discovery.RunningApps
+import dev.cdb.client.discovery.readRunningApps
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileLocation
 import dev.cdb.protocol.response.AgentError

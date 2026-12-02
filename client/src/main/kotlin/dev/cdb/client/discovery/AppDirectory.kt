@@ -1,6 +1,6 @@
-package dev.cdb.cli.discovery
+package dev.cdb.client.discovery
 
-import dev.cdb.cli.DiscoveryText
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileCodec
@@ -9,11 +9,13 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /** Thrown by [AppDirectory.readLiveApps] when the apps folder exists but cannot be listed. */
+@InternalCdbApi
 class AppDirectoryException(
     override val message: String,
     cause: Throwable,
 ) : RuntimeException(message, cause)
 
+@InternalCdbApi
 class AppDirectory(
     val home: Path,
     private val isAlive: (Long) -> Boolean,

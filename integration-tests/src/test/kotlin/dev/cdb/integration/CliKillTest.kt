@@ -1,6 +1,6 @@
 package dev.cdb.integration
 
-import dev.cdb.cli.discovery.isProcessAlive
+import dev.cdb.client.discovery.isProcessAlive
 import dev.cdb.protocol.ProtocolVersion
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileCodec

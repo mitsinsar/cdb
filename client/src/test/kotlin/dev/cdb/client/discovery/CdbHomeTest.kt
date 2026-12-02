@@ -1,4 +1,4 @@
-package dev.cdb.cli.discovery
+package dev.cdb.client.discovery
 
 import dev.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals

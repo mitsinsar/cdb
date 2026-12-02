@@ -1,9 +1,11 @@
-package dev.cdb.cli
+package dev.cdb.client.discovery
 
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Path
 
-internal object DiscoveryText {
+@InternalCdbApi
+object DiscoveryText {
     fun noAppRunning(cdbHome: Path): String =
         "No app with the cdb agent is running. Looked in ${PortFileLocation.appsDirectory(cdbHome)}. " +
             "Start the app with the cdb agent loaded, or set CDB_HOME if the agent uses another folder."

@@ -5,7 +5,6 @@ import dev.cdb.cli.attach.AttachTools
 import dev.cdb.cli.attach.Attacher
 import dev.cdb.cli.devices.DeviceLister
 import dev.cdb.cli.devices.ProbeResult
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.kill.AppKiller
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchStorage
@@ -13,6 +12,7 @@ import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.launcherFor
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.marks.MarkStore
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.mcp.tools.cdb.AttachRequest
 import dev.cdb.mcp.tools.cdb.CdbTools
 import dev.cdb.mcp.tools.cdb.CheckTools

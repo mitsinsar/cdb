@@ -1,6 +1,5 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.logcat.AgentLogReader
 import dev.cdb.cli.logcat.AgentLogSender
 import dev.cdb.cli.logcat.FilterOutcome
@@ -20,6 +19,7 @@ import dev.cdb.cli.logcat.LogcatText
 import dev.cdb.cli.logcat.chooseLogcat
 import dev.cdb.cli.logcat.lastLines
 import dev.cdb.cli.logcat.logSourceFor
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.mcp.tools.cdb.LogsRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.response.LogLevel

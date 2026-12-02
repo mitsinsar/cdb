@@ -9,9 +9,9 @@ import dev.cdb.cli.AppCommand
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.KillText
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.duration.optionalDurationOption
 import dev.cdb.cli.stop.StopPlan
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.protocol.json.toJsonText
 
 internal class KillCommand(

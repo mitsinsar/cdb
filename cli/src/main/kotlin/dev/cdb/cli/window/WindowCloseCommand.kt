@@ -3,9 +3,9 @@ package dev.cdb.cli.window
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.options.validate
 import dev.cdb.cli.AppCommand
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.labelOf
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.WINDOW_CLOSE_MAX_TIMEOUT_MS

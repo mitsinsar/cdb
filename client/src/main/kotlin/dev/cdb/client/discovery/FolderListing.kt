@@ -1,11 +1,14 @@
-package dev.cdb.cli.discovery
+package dev.cdb.client.discovery
 
+import dev.cdb.client.InternalCdbApi
 import java.io.IOException
 import java.io.UncheckedIOException
 import java.nio.file.Path
+import java.util.stream.Collectors
 import java.util.stream.Stream
 
-internal sealed interface FolderListing {
+@InternalCdbApi
+sealed interface FolderListing {
     data class Listed(
         val paths: List<Path>,
     ) : FolderListing
@@ -16,12 +19,13 @@ internal sealed interface FolderListing {
     ) : FolderListing
 }
 
-internal fun listFolder(
+@InternalCdbApi
+fun listFolder(
     folder: Path,
     openListing: (Path) -> Stream<Path>,
 ): FolderListing =
     try {
-        FolderListing.Listed(openListing(folder).use { stream -> stream.toList() })
+        FolderListing.Listed(openListing(folder).use { stream -> stream.collect(Collectors.toList()) })
     } catch (error: IOException) {
         FolderListing.Unreadable(reasonOf(error), error)
     } catch (error: UncheckedIOException) {

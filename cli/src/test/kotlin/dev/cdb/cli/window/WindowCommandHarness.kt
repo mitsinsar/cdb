@@ -8,12 +8,12 @@ import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.RunnerSetup
-import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
-import dev.cdb.cli.writePortFile
+import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.protocol.request.COMMAND_WINDOW
 import dev.cdb.protocol.request.COMMAND_WINDOWS
 import dev.cdb.protocol.request.Command

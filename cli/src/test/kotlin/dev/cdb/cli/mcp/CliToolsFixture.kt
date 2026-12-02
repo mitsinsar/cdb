@@ -2,20 +2,20 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.RunnerSetup
-import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.attach.FakeClock
 import dev.cdb.cli.attach.FakeJvmAttach
 import dev.cdb.cli.attach.attachToolsOf
 import dev.cdb.cli.devices.ProbeResult
 import dev.cdb.cli.environment.MAC_OS
-import dev.cdb.cli.ignoreWarning
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchEnvironment
 import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.stop.AppStopper
+import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.ignoreWarning
 import dev.cdb.protocol.request.Command
 import java.nio.file.Path
 import java.time.ZoneId

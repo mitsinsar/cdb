@@ -1,7 +1,9 @@
-package dev.cdb.cli.selection
+package dev.cdb.client.selection
 
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.discovery.PortFile
 
+@InternalCdbApi
 sealed interface AppSelection {
     data class Selected(
         val app: PortFile,
@@ -21,6 +23,7 @@ sealed interface AppSelection {
     ) : NotSelected
 }
 
+@InternalCdbApi
 fun selectApp(
     running: List<PortFile>,
     query: String?,

@@ -3,8 +3,8 @@ package dev.cdb.cli.attach
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.selection.AppSelection
-import dev.cdb.cli.selection.selectApp
+import dev.cdb.client.selection.AppSelection
+import dev.cdb.client.selection.selectApp
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.appNameOf
 

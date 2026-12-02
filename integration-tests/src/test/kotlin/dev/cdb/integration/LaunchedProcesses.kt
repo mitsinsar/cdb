@@ -1,7 +1,7 @@
 package dev.cdb.integration
 
-import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.isProcessAlive
+import dev.cdb.client.discovery.AppDirectory
+import dev.cdb.client.discovery.isProcessAlive
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit

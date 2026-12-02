@@ -8,14 +8,14 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunnerSetup
 import dev.cdb.cli.SELECTOR_FEATURES
-import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.selector.SelectorText
-import dev.cdb.cli.writePortFile
+import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch

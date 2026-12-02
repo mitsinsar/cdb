@@ -1,4 +1,4 @@
-package dev.cdb.cli
+package dev.cdb.client
 
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.discovery.PortFileCodec
@@ -6,12 +6,12 @@ import dev.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Files
 import java.nio.file.Path
 
-internal fun portFilePath(
+fun portFilePath(
     cdbHome: Path,
     portFile: PortFile,
 ): Path = PortFileLocation.pathFor(cdbHome, portFile.pid)
 
-internal fun writePortFile(
+fun writePortFile(
     cdbHome: Path,
     portFile: PortFile,
 ) {

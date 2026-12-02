@@ -3,9 +3,9 @@ package dev.cdb.cli.devices
 import com.github.ajalt.clikt.core.Context
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CliText
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.LiveApp
 import dev.cdb.cli.selection.noAppRunning
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.toJsonText
 

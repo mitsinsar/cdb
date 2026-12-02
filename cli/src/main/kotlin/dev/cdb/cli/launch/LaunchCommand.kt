@@ -9,11 +9,11 @@ import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.environment.EnvironmentChoice
 import dev.cdb.cli.environment.EnvironmentFlags
 import dev.cdb.cli.environment.EnvironmentSettings
 import dev.cdb.cli.environment.chooseEnvironment
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.protocol.json.toJsonText
 
 internal class LaunchCommand(

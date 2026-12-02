@@ -1,8 +1,10 @@
-package dev.cdb.cli.discovery
+package dev.cdb.client.discovery
 
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.discovery.PortFile
 
-internal sealed interface RunningApps {
+@InternalCdbApi
+sealed interface RunningApps {
     data class Listed(
         val apps: List<PortFile>,
     ) : RunningApps
@@ -12,7 +14,8 @@ internal sealed interface RunningApps {
     ) : RunningApps
 }
 
-internal fun readRunningApps(directory: AppDirectory): RunningApps =
+@InternalCdbApi
+fun readRunningApps(directory: AppDirectory): RunningApps =
     try {
         RunningApps.Listed(directory.readLiveApps())
     } catch (error: AppDirectoryException) {

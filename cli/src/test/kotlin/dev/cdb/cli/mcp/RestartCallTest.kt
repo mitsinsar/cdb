@@ -1,6 +1,5 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.environment.MAC_OS
 import dev.cdb.cli.kill.CheckedApp
 import dev.cdb.cli.launch.LaunchContext
@@ -21,9 +20,10 @@ import dev.cdb.cli.stop.StopPlan
 import dev.cdb.cli.stop.StopResult
 import dev.cdb.cli.stop.StoppedApp
 import dev.cdb.cli.stop.VerifiedApp
-import dev.cdb.cli.writePortFile
+import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.mcp.tools.cdb.RestartRequest
 import dev.cdb.mcp.tools.cdb.ScaleSetting
 import dev.cdb.mcp.tools.cdb.ToolAnswer

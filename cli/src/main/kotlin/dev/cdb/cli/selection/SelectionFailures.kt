@@ -2,9 +2,10 @@ package dev.cdb.cli.selection
 
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
-import dev.cdb.cli.DiscoveryText
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.discovery.RunningApps
+import dev.cdb.client.discovery.DiscoveryText
+import dev.cdb.client.discovery.RunningApps
+import dev.cdb.client.selection.AppSelection
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Path
 

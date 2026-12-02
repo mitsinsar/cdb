@@ -4,7 +4,7 @@ import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.subcommands
 import dev.cdb.cli.CommandRunner
-import dev.cdb.cli.discovery.AppDirectory
+import dev.cdb.client.discovery.AppDirectory
 
 private const val MINIMISE_ALIAS = "minimize"
 

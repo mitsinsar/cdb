@@ -1,6 +1,5 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.attach.AttachPrinter
 import dev.cdb.cli.attach.AttachRefusal
 import dev.cdb.cli.attach.AttachRefusalText
@@ -10,8 +9,9 @@ import dev.cdb.cli.attach.FakeClock
 import dev.cdb.cli.attach.FakeJvmAttach
 import dev.cdb.cli.attach.LoadOutcome
 import dev.cdb.cli.attach.attachToolsOf
-import dev.cdb.cli.writePortFile
+import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.mcp.tools.cdb.AttachRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import org.junit.jupiter.api.Assertions.assertEquals

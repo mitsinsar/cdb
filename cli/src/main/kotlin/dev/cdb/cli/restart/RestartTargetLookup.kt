@@ -1,11 +1,11 @@
 package dev.cdb.cli.restart
 
-import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.launchrecord.LaunchSearch
 import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.client.discovery.AppDirectory
+import dev.cdb.client.discovery.RunningApps
+import dev.cdb.client.discovery.readRunningApps
 
 internal fun restartTargetFor(
     directory: AppDirectory,

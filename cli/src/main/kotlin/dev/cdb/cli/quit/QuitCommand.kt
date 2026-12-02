@@ -4,9 +4,9 @@ import com.github.ajalt.clikt.core.Context
 import dev.cdb.cli.AppCommand
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.DurationText
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.labelOf
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.json.toJsonText
 

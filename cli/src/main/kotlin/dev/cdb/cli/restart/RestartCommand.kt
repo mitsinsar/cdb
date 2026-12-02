@@ -3,7 +3,6 @@ package dev.cdb.cli.restart
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import dev.cdb.cli.AppCommand
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.environment.EnvironmentFlags
 import dev.cdb.cli.kill.IdentityCheck
 import dev.cdb.cli.kill.KillTools
@@ -12,6 +11,7 @@ import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LauncherSetup
 import dev.cdb.cli.launch.stageReportingLauncherFor
 import dev.cdb.cli.launchrecord.LaunchRecord
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.protocol.json.toJsonText
 
 internal class RestartCommand(

@@ -1,6 +1,5 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launchrecord.LaunchRecordStore
@@ -11,6 +10,7 @@ import dev.cdb.cli.restart.RestartTarget
 import dev.cdb.cli.restart.RestartTools
 import dev.cdb.cli.restart.Restarter
 import dev.cdb.cli.restart.restartTargetFor
+import dev.cdb.client.discovery.AppDirectory
 import dev.cdb.mcp.tools.cdb.RestartRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 

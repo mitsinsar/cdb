@@ -2,11 +2,11 @@ package dev.cdb.cli.devices
 
 import dev.cdb.cli.CliText
 import dev.cdb.cli.CommandFailure
-import dev.cdb.cli.discovery.AppDirectory
 import dev.cdb.cli.discovery.LiveApp
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.client.discovery.AppDirectory
+import dev.cdb.client.discovery.RunningApps
+import dev.cdb.client.discovery.readRunningApps
 import dev.cdb.protocol.discovery.PortFile
 
 internal sealed interface DeviceListing {

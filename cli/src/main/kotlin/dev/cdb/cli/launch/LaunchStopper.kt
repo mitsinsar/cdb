@@ -1,12 +1,12 @@
 package dev.cdb.cli.launch
 
-import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.AppDirectoryException
 import dev.cdb.cli.stop.AppStopper
 import dev.cdb.cli.stop.StartedProcesses
 import dev.cdb.cli.stop.StopMode
 import dev.cdb.cli.stop.StopPlan
 import dev.cdb.cli.stop.StopResult
+import dev.cdb.client.discovery.AppDirectory
+import dev.cdb.client.discovery.AppDirectoryException
 import dev.cdb.protocol.discovery.PortFile
 
 internal const val STOP_GRACE_MS = 5_000L

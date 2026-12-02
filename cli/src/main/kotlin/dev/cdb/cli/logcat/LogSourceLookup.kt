@@ -1,10 +1,10 @@
 package dev.cdb.cli.logcat
 
-import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.selection.appsUnreadable
+import dev.cdb.client.discovery.AppDirectory
+import dev.cdb.client.discovery.RunningApps
+import dev.cdb.client.discovery.readRunningApps
 import java.nio.file.Files
 
 internal fun logSourceFor(

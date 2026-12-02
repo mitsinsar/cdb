@@ -1,17 +1,17 @@
 package dev.cdb.cli
 
-import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.discovery.RunningApps
-import dev.cdb.cli.discovery.readRunningApps
 import dev.cdb.cli.marks.AppMarks
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.marks.markWindowChecked
-import dev.cdb.cli.selection.AppSelection
 import dev.cdb.cli.selection.appsUnreadable
-import dev.cdb.cli.selection.selectApp
 import dev.cdb.cli.selection.selectionFailure
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.connection.readTimeoutOf
+import dev.cdb.client.discovery.AppDirectory
+import dev.cdb.client.discovery.RunningApps
+import dev.cdb.client.discovery.readRunningApps
+import dev.cdb.client.selection.AppSelection
+import dev.cdb.client.selection.selectApp
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.wireName

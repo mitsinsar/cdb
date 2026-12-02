@@ -1,9 +1,11 @@
-package dev.cdb.cli.discovery
+package dev.cdb.client.discovery
 
+import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.discovery.CDB_HOME_VARIABLE
 import dev.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Path
 
+@InternalCdbApi
 object CdbHome {
     fun resolve(
         environment: Map<String, String> = System.getenv(),

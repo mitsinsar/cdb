@@ -1,8 +1,8 @@
 package dev.cdb.cli.launchrecord
 
-import dev.cdb.cli.discovery.FolderListing
 import dev.cdb.cli.discovery.createOwnerOnlyFile
-import dev.cdb.cli.discovery.listFolder
+import dev.cdb.client.discovery.FolderListing
+import dev.cdb.client.discovery.listFolder
 import dev.cdb.protocol.DecodeResult
 import java.io.IOException
 import java.nio.file.Files

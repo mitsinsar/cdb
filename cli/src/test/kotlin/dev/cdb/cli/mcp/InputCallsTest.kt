@@ -4,9 +4,9 @@ import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.marks.sampleMarkSet
-import dev.cdb.cli.writePortFile
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
 import dev.cdb.mcp.tools.cdb.KeyRequest
 import dev.cdb.mcp.tools.cdb.RequestedKey
 import dev.cdb.mcp.tools.cdb.ToolAnswer

@@ -3,7 +3,7 @@ package dev.cdb.cli.window
 import com.github.ajalt.clikt.core.subcommands
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
-import dev.cdb.cli.allAliveAppDirectory
+import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowChange

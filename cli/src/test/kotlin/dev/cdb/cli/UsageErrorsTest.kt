@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import com.github.ajalt.clikt.testing.test
+import dev.cdb.client.allAliveAppDirectory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

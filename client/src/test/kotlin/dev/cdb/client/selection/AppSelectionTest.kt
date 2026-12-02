@@ -1,4 +1,4 @@
-package dev.cdb.cli.selection
+package dev.cdb.client.selection
 
 import dev.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
