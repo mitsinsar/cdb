@@ -47,9 +47,14 @@ internal class InspectorServer(
         try {
             httpServer.bind(InetSocketAddress(InetAddress.getLoopbackAddress(), ANY_FREE_PORT), DEFAULT_BACKLOG)
         } catch (error: IOException) {
-            stop()
+            releaseAfterFailedBind(error)
             throw error
         }
+    }
+
+    private fun releaseAfterFailedBind(error: IOException) {
+        worker.shutdownNow()
+        runCatching { httpServer.stop(STOP_AT_ONCE) }.exceptionOrNull()?.let(error::addSuppressed)
     }
 
     private fun handle(exchange: HttpExchange) {
