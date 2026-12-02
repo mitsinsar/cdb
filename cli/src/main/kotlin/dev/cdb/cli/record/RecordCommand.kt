@@ -50,7 +50,7 @@ internal class RecordCommand(
 
     override fun run() {
         val settings =
-            when (val choice = chooseRecord(RecordFlagValues(gif, frames, window, fps, timeoutMs))) {
+            when (val choice = chooseRecord(RecordFlagValues(gif, frames, window, fps, timeoutMs), CLI_RECORD_NAMES)) {
                 is RecordChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
                 is RecordChoice.Chosen -> choice.settings
             }

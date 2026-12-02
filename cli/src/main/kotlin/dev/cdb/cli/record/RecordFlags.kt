@@ -20,6 +20,13 @@ private const val RECORD_MIN_FPS = 1
 private val fpsRange = RECORD_MIN_FPS..RECORD_MAX_FPS
 private const val GIF_EXTENSION = ".gif"
 
+internal data class RecordNames(
+    val output: String,
+    val frames: String,
+    val fps: String,
+    val timeout: String,
+)
+
 internal object RecordFlagNames {
     const val OUTPUT = "-o"
     const val OUTPUT_LONG = "--output"
@@ -27,6 +34,9 @@ internal object RecordFlagNames {
     const val FPS = "--fps"
     const val TIMEOUT = "--timeout"
 }
+
+internal val CLI_RECORD_NAMES =
+    RecordNames(RecordFlagNames.OUTPUT, RecordFlagNames.FRAMES, RecordFlagNames.FPS, RecordFlagNames.TIMEOUT)
 
 internal sealed interface RecordOutput {
     data class Gif(
@@ -63,10 +73,14 @@ internal sealed interface RecordChoice {
     ) : RecordChoice
 }
 
-internal fun chooseRecord(flags: RecordFlagValues): RecordChoice {
-    val problem = rateProblemOf(flags) ?: outputProblemOf(flags)
+internal fun chooseRecord(
+    flags: RecordFlagValues,
+    names: RecordNames,
+): RecordChoice {
+    val refusals = RecordRefusalText(names)
+    val problem = rateProblemOf(flags, refusals) ?: outputProblemOf(flags, refusals)
     if (problem != null) return RecordChoice.Invalid(problem)
-    val output = outputOf(flags) ?: return RecordChoice.Invalid(RecordRefusalText.ONE_OUTPUT)
+    val output = outputOf(flags) ?: return RecordChoice.Invalid(refusals.oneOutput)
     return RecordChoice.Chosen(RecordSettings(output, flags.window, flags.fps, flags.timeoutMs))
 }
 
@@ -76,39 +90,54 @@ private fun outputOf(flags: RecordFlagValues): RecordOutput? {
     return flags.frames?.let(RecordOutput::Frames)
 }
 
-private fun rateProblemOf(flags: RecordFlagValues): String? {
-    if (flags.fps !in fpsRange) return RecordRefusalText.fpsOutOfRange(flags.fps, fpsRange)
-    if (flags.timeoutMs !in 1..RECORD_MAX_TIMEOUT_MS) return RecordRefusalText.timeoutOutOfRange(RECORD_MAX_TIMEOUT_MS)
+private fun rateProblemOf(
+    flags: RecordFlagValues,
+    refusals: RecordRefusalText,
+): String? {
+    if (flags.fps !in fpsRange) return refusals.fpsOutOfRange(flags.fps, fpsRange)
+    if (flags.timeoutMs !in 1..RECORD_MAX_TIMEOUT_MS) return refusals.timeoutOutOfRange(RECORD_MAX_TIMEOUT_MS)
     return null
 }
 
-private fun outputProblemOf(flags: RecordFlagValues): String? {
+private fun outputProblemOf(
+    flags: RecordFlagValues,
+    refusals: RecordRefusalText,
+): String? {
     val gif = flags.gif
     val frames = flags.frames
-    if ((gif == null) == (frames == null)) return RecordRefusalText.ONE_OUTPUT
-    if (gif != null) return gifProblemOf(gif)
-    return frames?.let(::framesProblemOf)
+    if ((gif == null) == (frames == null)) return refusals.oneOutput
+    if (gif != null) return gifProblemOf(gif, refusals)
+    return frames?.let { folder -> framesProblemOf(folder, refusals) }
 }
 
-private fun gifProblemOf(gif: Path): String? {
-    if (isFolder(gif)) return RecordRefusalText.outputIsFolder(absolutePathOf(gif))
-    if (!gif.fileName.toString().endsWith(GIF_EXTENSION, ignoreCase = true)) return RecordRefusalText.NOT_A_GIF
+private fun gifProblemOf(
+    gif: Path,
+    refusals: RecordRefusalText,
+): String? {
+    if (isFolder(gif)) return refusals.outputIsFolder(absolutePathOf(gif))
+    if (!gif.fileName.toString().endsWith(GIF_EXTENSION, ignoreCase = true)) return refusals.notAGif
     if (!isInExistingFolder(gif)) return ScreenshotText.missingFolder(folderOf(gif) ?: gif)
     return null
 }
 
-private fun framesProblemOf(frames: Path): String? {
+private fun framesProblemOf(
+    frames: Path,
+    refusals: RecordRefusalText,
+): String? {
     if (!Files.exists(frames)) return null
-    if (!Files.isDirectory(frames)) return RecordRefusalText.framesIsFile(frames)
+    if (!Files.isDirectory(frames)) return refusals.framesIsFile(frames)
     return try {
-        folderContentProblemOf(frames)
+        folderContentProblemOf(frames, refusals)
     } catch (error: IOException) {
-        RecordRefusalText.unreadableFrames(frames, reasonOf(error))
+        refusals.unreadableFrames(frames, reasonOf(error))
     }
 }
 
-private fun folderContentProblemOf(frames: Path): String? {
+private fun folderContentProblemOf(
+    frames: Path,
+    refusals: RecordRefusalText,
+): String? {
     val isEmpty = Files.list(frames).use { entries -> entries.findAny().isEmpty }
     if (isEmpty) return null
-    return RecordRefusalText.framesNotEmpty(frames)
+    return refusals.framesNotEmpty(frames)
 }

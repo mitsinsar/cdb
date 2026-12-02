@@ -3,31 +3,33 @@ package dev.cdb.cli.record
 import dev.cdb.cli.DurationText
 import java.nio.file.Path
 
-internal object RecordRefusalText {
-    const val ONE_OUTPUT = "Give exactly one of ${RecordFlagNames.OUTPUT} and ${RecordFlagNames.FRAMES}."
-    const val NOT_A_GIF =
-        "cdb record writes GIF files, so ${RecordFlagNames.OUTPUT} needs a name ending in .gif, such as demo.gif. " +
-            "For other formats, record PNG frames with ${RecordFlagNames.FRAMES}."
+internal class RecordRefusalText(
+    private val names: RecordNames,
+) {
+    val oneOutput: String get() = "Give exactly one of ${names.output} and ${names.frames}."
+    val notAGif: String
+        get() =
+            "cdb record writes GIF files, so ${names.output} needs a name ending in .gif, such as demo.gif. " +
+                "For other formats, record PNG frames with ${names.frames}."
 
     fun fpsOutOfRange(
         fps: Int,
         range: IntRange,
-    ): String = "${RecordFlagNames.FPS} needs a frame rate from ${range.first} to ${range.last}, not $fps."
+    ): String = "${names.fps} needs a frame rate from ${range.first} to ${range.last}, not $fps."
 
     fun timeoutOutOfRange(maxMs: Long): String =
-        "${RecordFlagNames.TIMEOUT} needs a duration above 0 and at most ${DurationText.inLargestUnit(maxMs)}."
+        "${names.timeout} needs a duration above 0 and at most ${DurationText.inLargestUnit(maxMs)}."
 
     fun outputIsFolder(path: Path): String =
-        "$path is a folder. Give a GIF file with ${RecordFlagNames.OUTPUT}, " +
-            "for example ${RecordFlagNames.OUTPUT} demo.gif."
+        "$path is a folder. Give a GIF file with ${names.output}, for example ${names.output} demo.gif."
 
     fun framesIsFile(frames: Path): String =
-        "$frames is a file, not a folder. Give a new or empty folder with ${RecordFlagNames.FRAMES}."
+        "$frames is a file, not a folder. Give a new or empty folder with ${names.frames}."
 
     fun unreadableFrames(
         frames: Path,
         reason: String,
-    ): String = "Could not read the folder $frames: $reason. Give a folder cdb can read with ${RecordFlagNames.FRAMES}."
+    ): String = "Could not read the folder $frames: $reason. Give a folder cdb can read with ${names.frames}."
 
     fun framesNotEmpty(folder: Path): String =
         "The folder $folder is not empty. Give a new or empty folder, so the frames of two recordings do not mix."
