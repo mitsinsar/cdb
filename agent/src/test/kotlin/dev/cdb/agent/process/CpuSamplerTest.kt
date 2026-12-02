@@ -67,4 +67,13 @@ class CpuSamplerTest {
 
         assertEquals(18_200L, sample.totalMs)
     }
+
+    @Test
+    fun `keeps the wall time at least one nanosecond when the clock does not move`() {
+        val clock = FakeClock(listOf(0L, 0L), listOf(7L, 7L))
+
+        val sample = clock.sampler().sample()
+
+        assertEquals(1L, sample.sampleWallNs)
+    }
 }
