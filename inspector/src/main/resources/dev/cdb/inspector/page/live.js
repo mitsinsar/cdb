@@ -37,6 +37,10 @@ function sayLiveState() {
 export function setLive(isOn) {
   live.isOn = isOn;
   restartLive();
+  if (!isOn) {
+    say("status-live-off", {});
+    return;
+  }
   if (isPolling()) {
     sayLiveState();
   }

@@ -12,6 +12,7 @@ private const val PAGE_STATE_SCRIPT = "page-state.js"
 private const val LIVE_SCRIPT = "live.js"
 private val HALTING_STATES = Regex("""const HALTING_STATES = new Set\(\[([^\]]*)]\)""")
 private const val LIVE_HALT_CHECK = "!page.isHalted"
+private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
 private val POLITE_PAGE_STATE = Regex("""<section id="page-state"[^>]*\baria-live="polite"""")
@@ -65,6 +66,11 @@ class PageBehaviourTest {
         assertTrue(POLITE_PAGE_STATE.containsMatchIn(page.html), "#page-state is not a polite live region")
         assertTrue(pageState.indexOf(STATE_SHOWN) in 0 until pageState.indexOf(STATE_FILLED), pageState)
         assertTrue(REPEATED_STATE_CHECK in pageState, "page-state.js replaces a state that did not change")
+    }
+
+    @Test
+    fun `says when live is turned off`() {
+        assertTrue(LIVE_OFF_SAID in page.script(LIVE_SCRIPT), "live.js says nothing when live is turned off")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =

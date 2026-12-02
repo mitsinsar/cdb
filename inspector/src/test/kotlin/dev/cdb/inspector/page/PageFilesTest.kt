@@ -23,6 +23,7 @@ private val PAGE_STATE_TEMPLATES =
         "status-gone",
         "status-live",
         "status-live-paused",
+        "status-live-off",
         "status-window",
         "status-windows-unavailable",
         "failure-unreadable",
