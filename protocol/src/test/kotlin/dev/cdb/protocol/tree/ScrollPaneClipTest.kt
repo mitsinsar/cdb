@@ -1,7 +1,9 @@
 package dev.cdb.protocol.tree
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 private val outerPane = Bounds(0.0, 0.0, 100.0, 100.0)
@@ -51,6 +53,34 @@ class ScrollPaneClipTest {
         val shown = shownPart(bounds, clip = null)
 
         assertEquals(bounds, shown)
+    }
+
+    @Test
+    fun `counts bounds wholly outside the clip as scrolled out`() {
+        val isOut = isScrolledOut(Bounds(0.0, 100.0, 50.0, 17.0), outerPane)
+
+        assertTrue(isOut)
+    }
+
+    @Test
+    fun `does not count bounds the clip shows in part as scrolled out`() {
+        val isOut = isScrolledOut(Bounds(0.0, 90.0, 50.0, 17.0), outerPane)
+
+        assertFalse(isOut)
+    }
+
+    @Test
+    fun `does not count bounds without a size as scrolled out`() {
+        val isOut = isScrolledOut(Bounds(0.0, 300.0, 0.0, 0.0), outerPane)
+
+        assertFalse(isOut)
+    }
+
+    @Test
+    fun `does not count anything as scrolled out without a clip`() {
+        val isOut = isScrolledOut(Bounds(0.0, 300.0, 50.0, 17.0), clip = null)
+
+        assertFalse(isOut)
     }
 
     private fun pane(bounds: Bounds): UiNode = sampleNode(role = SCROLL_PANE_ROLE).copy(bounds = bounds)

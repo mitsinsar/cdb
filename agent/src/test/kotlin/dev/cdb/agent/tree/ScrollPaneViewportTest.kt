@@ -49,6 +49,16 @@ class ScrollPaneViewportTest {
     }
 
     @Test
+    fun `drops a row its inner scroll pane shows but the outer one does not`() {
+        val hiddenByOuter = row("Row 9", y = 250.0)
+        val inner = pane(hiddenByOuter).copy(bounds = Bounds(x = 440.0, y = 150.0, width = 120.0, height = 155.0))
+
+        val kept = withoutRowsOutsideScrollPanes(pane(inner))
+
+        assertEquals(emptyList<UiNode>(), kept.children.single().children)
+    }
+
+    @Test
     fun `keeps nodes outside any scroll pane`() {
         val elsewhere = row("Save", y = 900.0)
         val tree = namedNode(name = null, children = listOf(elsewhere), role = "panel")
