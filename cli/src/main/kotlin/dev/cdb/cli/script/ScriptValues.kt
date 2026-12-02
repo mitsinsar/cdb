@@ -43,12 +43,21 @@ internal sealed interface ValuesChoice {
 }
 
 internal fun chooseScriptValues(sources: ValueSources): ValuesChoice {
-    val badName = sources.secretNames.firstOrNull { name -> !VARIABLE_NAME.matches(name) }
-    if (badName != null) return ValuesChoice.Refused(VariableText.notAName(SECRET_FLAG, badName))
-    val givenTwice = sources.secretNames.firstOrNull { name -> name in sources.vars }
-    if (givenTwice != null) return ValuesChoice.Refused(VariableText.varAndSecret(givenTwice))
+    val refusal = secretNamesRefusal(sources)
+    if (refusal != null) return ValuesChoice.Refused(refusal)
     val unset = sources.secretNames.firstOrNull { name -> sources.environment(name) == null }
     if (unset != null) return ValuesChoice.Refused(VariableText.secretNotSet(unset))
     val secrets = sources.secretNames.associateWith { name -> sources.environment(name).orEmpty() }
     return ValuesChoice.Chosen(ScriptValues(sources.vars, secrets, sources.environment))
+}
+
+private fun secretNamesRefusal(sources: ValueSources): String? {
+    val names = sources.secretNames
+    val badName = names.firstOrNull { name -> !VARIABLE_NAME.matches(name) }
+    if (badName != null) return VariableText.notAName(SECRET_FLAG, badName)
+    val repeated = names.firstOrNull { name -> names.count { other -> other == name } > 1 }
+    if (repeated != null) return VariableText.givenTwice(SECRET_FLAG, repeated)
+    val alsoVar = names.firstOrNull { name -> name in sources.vars }
+    if (alsoVar != null) return VariableText.varAndSecret(alsoVar)
+    return null
 }

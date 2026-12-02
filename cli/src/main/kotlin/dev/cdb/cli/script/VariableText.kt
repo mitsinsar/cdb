@@ -17,7 +17,10 @@ internal object VariableText {
         name: String,
     ): String = "$flag ${quoted(name)} is not a variable name: ${StepText.VARIABLE_NAME_RULE}."
 
-    fun varTwice(name: String): String = "$VAR_FLAG $name is given twice; give each name once."
+    fun givenTwice(
+        flag: String,
+        name: String,
+    ): String = "$flag $name is given twice; give each name once."
 
     fun varAndSecret(name: String): String =
         "$name is given as both $VAR_FLAG and $SECRET_FLAG. A secret comes only from the environment, " +

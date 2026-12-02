@@ -60,6 +60,13 @@ class ScriptValuesTest {
         assertEquals(ValuesChoice.Refused(refusal), choice)
     }
 
+    @Test
+    fun `refuses the same secret twice`() {
+        val choice = chooseScriptValues(ValueSources(emptyMap(), listOf("PASSWORD", "PASSWORD"), environment::get))
+
+        assertEquals(ValuesChoice.Refused("--secret PASSWORD is given twice; give each name once."), choice)
+    }
+
     private fun chosen(sources: ValueSources): ScriptValues =
         assertInstanceOf(ValuesChoice.Chosen::class.java, chooseScriptValues(sources)).values
 }

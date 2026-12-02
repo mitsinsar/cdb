@@ -37,7 +37,7 @@ internal fun readVars(given: List<String>): VarsRead {
         if (separator < 0) return VarsRead.Refused(VariableText.varWithoutValue(nameAndValue))
         val name = nameAndValue.substring(0, separator)
         if (!VARIABLE_NAME.matches(name)) return VarsRead.Refused(VariableText.notAName(VAR_FLAG, name))
-        if (name in values) return VarsRead.Refused(VariableText.varTwice(name))
+        if (name in values) return VarsRead.Refused(VariableText.givenTwice(VAR_FLAG, name))
         values[name] = nameAndValue.substring(separator + 1)
     }
     return VarsRead.Read(values.toMap())
