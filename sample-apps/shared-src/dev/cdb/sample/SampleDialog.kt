@@ -2,8 +2,12 @@ package dev.cdb.sample
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.Button
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
@@ -17,6 +21,9 @@ internal fun SampleDialog(onClose: () -> Unit) {
             Text("In dialog")
             Button(onClick = onClose) {
                 Text("Close")
+            }
+            IconButton(onClick = {}) {
+                Icon(ColorPainter(Color.DarkGray), contentDescription = null)
             }
         }
     }
