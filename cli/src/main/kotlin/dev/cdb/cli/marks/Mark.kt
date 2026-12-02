@@ -1,6 +1,7 @@
 package dev.cdb.cli.marks
 
 import dev.cdb.protocol.request.MarkedElement
+import dev.cdb.protocol.request.markedElementOf
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.UiNode
 
@@ -10,7 +11,7 @@ internal data class NumberedNode(
     val visibleBox: Bounds,
 ) {
     val element: MarkedElement
-        get() = MarkedElement(node.role, node.name, node.testTag, node.windowIndex, node.bounds)
+        get() = markedElementOf(node)
 }
 
 internal data class Mark(

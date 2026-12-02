@@ -1,6 +1,7 @@
 package dev.cdb.agent.tree
 
 import dev.cdb.protocol.request.TapTarget
+import dev.cdb.protocol.request.isMarkedElement
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
