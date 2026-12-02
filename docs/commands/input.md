@@ -210,7 +210,7 @@ Scrolled to the end of the element with tag "rows" in 4 steps without finding te
 
 `scroll --until` that does not find the element, at the end of the list or at `--max-steps` or `--timeout`, exits 1 with the closest matches seen along the way.
 
-`--until` looks only at rows the scroll pane shows. Rows it does not show, including those Compose 1.12.2 keeps laid out just past the visible end, are in the tree without `showing`, and cdb skips them, as every command does.
+`--until` looks only at rows the scroll pane shows. Rows it does not show, including those Compose 1.12.2 keeps laid out just past the visible end, are in the tree as `scrolled_out` rather than `showing`, and cdb skips them, as every command does.
 
 ---
 

@@ -1,3 +1,3 @@
 package dev.cdb.protocol.tree
 
-enum class NodeState { ENABLED, FOCUSED, SELECTED, CHECKED, SHOWING }
+enum class NodeState { ENABLED, FOCUSED, SELECTED, CHECKED, SHOWING, SCROLLED_OUT }

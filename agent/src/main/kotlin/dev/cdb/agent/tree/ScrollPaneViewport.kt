@@ -7,7 +7,8 @@ import dev.cdb.protocol.tree.clipInside
 import dev.cdb.protocol.tree.isScrolledOut
 
 // Compose marks lazy-list rows it laid out past the visible end showing, and a scrolling column marks every row
-// showing; a row its scroll pane does not show cannot be seen or tapped, but the accessibility audit still reads it.
+// showing; a row its scroll pane does not show cannot be seen or tapped, but the accessibility audit still reads it,
+// so it is marked scrolled out. An element that was not showing anyway is hidden for another reason and keeps that.
 internal fun withRowsOutsideScrollPanesNotShowing(node: UiNode): UiNode = markedWithin(node, clip = null)
 
 private fun markedWithin(
@@ -25,6 +26,6 @@ private fun statesWithin(
     node: UiNode,
     clip: Bounds?,
 ): Set<NodeState> {
-    if (!isScrolledOut(node.bounds, clip)) return node.states
-    return node.states - NodeState.SHOWING
+    if (!isScrolledOut(node.bounds, clip) || NodeState.SHOWING !in node.states) return node.states
+    return node.states - NodeState.SHOWING + NodeState.SCROLLED_OUT
 }
