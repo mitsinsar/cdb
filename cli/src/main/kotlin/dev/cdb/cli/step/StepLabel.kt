@@ -9,7 +9,7 @@ private val APP_FLAGS = setOf(APP_FLAG, APP_LONG_FLAG)
 private val TEXT_HIDING_COMMANDS = listOf(listOf("type"), listOf("paste"), listOf("clipboard", "set"))
 private val CHARACTERS_NEEDING_QUOTES = WORD_SEPARATORS + setOf(DOUBLE_QUOTE, SINGLE_QUOTE, BACKSLASH)
 
-internal fun stepLabel(words: List<String>): String {
+fun stepLabel(words: List<String>): String {
     val hidingCommand = textHidingCommandOf(words)
     if (hidingCommand != null) return StepText.hiddenText(hidingCommand.joinToString(WORD_JOINER))
     return words.joinToString(WORD_JOINER, transform = ::quotedIfNeeded)
