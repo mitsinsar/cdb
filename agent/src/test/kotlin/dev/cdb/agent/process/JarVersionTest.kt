@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test
 import java.net.URL
 
 private const val COMPOSE = "ui-desktop"
+private const val LIB_DIRECTORY_URL = "jar:file:/Users/me/lib/"
+private const val COMPOSE_WINDOW_ENTRY = "!/androidx/compose/ui/awt/ComposeWindow.class"
 
 class JarVersionTest {
     @Test
@@ -42,8 +44,31 @@ class JarVersionTest {
     }
 
     @Test
+    fun `decodes an escape in the jar's own file name`() {
+        val resource = composeWindowIn("ui-desktop-1.2.3-my%20build.jar")
+
+        assertEquals("ui-desktop-1.2.3-my build.jar", jarFileNameOf(resource))
+    }
+
+    @Test
+    fun `decodes a character written as several escaped bytes`() {
+        val resource = composeWindowIn("ui-desktop-1.2.3-caf%C3%A9.jar")
+
+        assertEquals("ui-desktop-1.2.3-caf\u00e9.jar", jarFileNameOf(resource))
+    }
+
+    @Test
+    fun `keeps a percent sign that starts no escape`() {
+        val resource = composeWindowIn("ui-desktop-1.2.3-100%.jar")
+
+        assertEquals("ui-desktop-1.2.3-100%.jar", jarFileNameOf(resource))
+    }
+
+    @Test
     fun `takes no name from a directory or jrt url`() {
         assertNull(jarFileNameOf(URL("file:/Users/me/app/classes/androidx/compose/ui/awt/ComposeWindow.class")))
         assertNull(jarFileNameOf(URL("jrt:/java.desktop/java/awt/Window.class")))
     }
 }
+
+private fun composeWindowIn(jarName: String): URL = URL("$LIB_DIRECTORY_URL$jarName$COMPOSE_WINDOW_ENTRY")

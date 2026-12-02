@@ -12,7 +12,7 @@ internal fun jarFileNameOf(resource: URL): String? {
     if (resource.protocol != JAR_PROTOCOL) return null
     val jarUrl = resource.path.substringBefore(JAR_ENTRY_SEPARATOR)
     if (!jarUrl.startsWith(FILE_URL_PREFIX)) return null
-    return jarUrl.substringAfterLast(PATH_SEPARATOR)
+    return percentDecoded(jarUrl.substringAfterLast(PATH_SEPARATOR))
 }
 
 internal fun versionInJarName(
