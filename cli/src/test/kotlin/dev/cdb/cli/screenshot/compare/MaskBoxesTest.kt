@@ -1,5 +1,6 @@
 package dev.cdb.cli.screenshot.compare
 
+import dev.cdb.cli.screenshot.CLI_COMPARE_OPTION_NAMES
 import dev.cdb.cli.screenshot.PixelBox
 import dev.cdb.cli.screenshot.sampleElement
 import dev.cdb.cli.screenshot.sampleWindow
@@ -50,5 +51,6 @@ class MaskBoxesTest {
             tolerance = DEFAULT_COMPARE_TOLERANCE,
             masks = masks,
             maskTags = tags,
+            names = CLI_COMPARE_OPTION_NAMES,
         )
 }

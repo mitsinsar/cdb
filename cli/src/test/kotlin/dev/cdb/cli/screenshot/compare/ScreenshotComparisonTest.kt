@@ -1,6 +1,7 @@
 package dev.cdb.cli.screenshot.compare
 
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.screenshot.CLI_COMPARE_OPTION_NAMES
 import dev.cdb.cli.screenshot.PixelImage
 import dev.cdb.cli.screenshot.imageOf
 import dev.cdb.cli.screenshot.pixelImageOf
@@ -113,5 +114,13 @@ class ScreenshotComparisonTest {
     private fun shotPath(): Path = folder.resolve("shot.png")
 
     private fun settingsFor(baseline: Path): CompareSettings =
-        CompareSettings(baseline, null, DEFAULT_COMPARE_THRESHOLD, DEFAULT_COMPARE_TOLERANCE, emptyList(), emptyList())
+        CompareSettings(
+            baseline,
+            null,
+            DEFAULT_COMPARE_THRESHOLD,
+            DEFAULT_COMPARE_TOLERANCE,
+            emptyList(),
+            emptyList(),
+            CLI_COMPARE_OPTION_NAMES,
+        )
 }

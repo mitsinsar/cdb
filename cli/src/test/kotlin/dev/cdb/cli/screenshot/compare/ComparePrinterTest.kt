@@ -1,5 +1,6 @@
 package dev.cdb.cli.screenshot.compare
 
+import dev.cdb.cli.screenshot.CLI_COMPARE_OPTION_NAMES
 import dev.cdb.protocol.json.JsonBoolean
 import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonNumber
@@ -19,7 +20,7 @@ class ComparePrinterTest {
     private val baseline = Path.of("/abs/baseline.png")
     private val diff = Path.of("/abs/cdb-screenshot-diff.png")
     private val result = CommandResult.ScreenshotResult("", 1800, 800, 2.0, CaptureMethod.SKIKO_SNAPSHOT)
-    private val settings = CompareSettings(baseline, null, 8, 0.0, emptyList(), emptyList())
+    private val settings = CompareSettings(baseline, null, 8, 0.0, emptyList(), emptyList(), CLI_COMPARE_OPTION_NAMES)
     private val comparison = PixelComparison.Compared(1_438_000, 2_000, 3_822, BitSet(), BitSet())
 
     @Test

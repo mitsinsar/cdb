@@ -36,7 +36,16 @@ class ScreenshotModeChoiceTest {
         val mode = modeOf(plainFlags.copy(compare = noCompare.copy(baseline = baseline)))
 
         val threshold = DEFAULT_COMPARE_THRESHOLD
-        val settings = CompareSettings(baseline, null, threshold, DEFAULT_COMPARE_TOLERANCE, emptyList(), emptyList())
+        val settings =
+            CompareSettings(
+                baseline,
+                null,
+                threshold,
+                DEFAULT_COMPARE_TOLERANCE,
+                emptyList(),
+                emptyList(),
+                CLI_COMPARE_OPTION_NAMES,
+            )
         assertEquals(ScreenshotMode.Compared(settings), mode)
     }
 

@@ -42,6 +42,7 @@ internal fun chooseCompare(
             tolerance = flags.tolerance ?: DEFAULT_COMPARE_TOLERANCE,
             masks = flags.masks,
             maskTags = flags.maskTags,
+            names = names.compareOptions,
         )
     return CompareChoice.Chosen(settings)
 }

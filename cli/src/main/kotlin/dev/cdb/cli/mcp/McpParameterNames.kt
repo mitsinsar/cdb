@@ -14,6 +14,7 @@ import dev.cdb.cli.record.RecordNames
 import dev.cdb.cli.screenshot.ScreenshotModeNames
 import dev.cdb.cli.screenshot.compare.CompareOptionNames
 import dev.cdb.cli.selector.SelectorNames
+import dev.cdb.cli.text.ValueExample
 import dev.cdb.cli.text.quoted
 import dev.cdb.cli.wait.ConditionNames
 import dev.cdb.mcp.tools.cdb.ParameterName
@@ -50,6 +51,8 @@ internal val ASSERT_PARAMETERS = AssertCheckNames(MCP_CHECK_PARAMETERS, ELEMENT_
 
 internal val TAP_PARAMETERS = TapTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.AT), quoted(ParameterName.MARK))
 
+internal val PARAMETER_EXAMPLE = ValueExample { name, value -> "$name: ${quoted(value)}" }
+
 internal val MCP_SCREENSHOT_NAMES =
     ScreenshotModeNames(
         window = quoted(ParameterName.WINDOW),
@@ -58,6 +61,9 @@ internal val MCP_SCREENSHOT_NAMES =
         allWindows = quoted(ParameterName.ALL_WINDOWS),
         compareOptions =
             CompareOptionNames(
+                output = quoted(ParameterName.OUTPUT),
+                saveBaseline = McpCompareText.SAVE_BASELINE,
+                example = PARAMETER_EXAMPLE,
                 diff = quoted(ParameterName.DIFF),
                 threshold = quoted(ParameterName.THRESHOLD),
                 tolerance = quoted(ParameterName.TOLERANCE),

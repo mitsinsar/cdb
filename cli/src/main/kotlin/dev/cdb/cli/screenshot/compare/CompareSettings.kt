@@ -14,4 +14,5 @@ internal data class CompareSettings(
     val tolerance: Double,
     val masks: List<Bounds>,
     val maskTags: List<String>,
+    val names: CompareOptionNames,
 )

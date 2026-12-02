@@ -78,7 +78,7 @@ internal fun checkedBaseline(
     sameFileProblemOf(settings, output)?.let { failure -> return BaselineCheck.Refused(failure) }
     return when (val read = readBaseline(settings.baseline)) {
         is BaselineRead.Read -> BaselineCheck.Ready(PreparedCompare(settings, read.image))
-        is BaselineRead.Refused -> BaselineCheck.Refused(baselineFailure(settings.baseline, read))
+        is BaselineRead.Refused -> BaselineCheck.Refused(baselineFailure(settings, read))
     }
 }
 
@@ -96,13 +96,13 @@ internal fun compareScreenshot(
 }
 
 private fun baselineFailure(
-    baseline: Path,
+    settings: CompareSettings,
     read: BaselineRead.Refused,
 ): CommandFailure {
     val message =
         when (read) {
-            is BaselineRead.Unreadable -> CompareRefusalText.unreadableBaseline(baseline, read.reason)
-            BaselineRead.Missing -> CompareRefusalText.missingBaseline(baseline)
+            is BaselineRead.Unreadable -> CompareRefusalText.unreadableBaseline(settings.baseline, read.reason)
+            BaselineRead.Missing -> CompareRefusalText.missingBaseline(settings.baseline, settings.names)
         }
     return CommandFailure(ExitCode.BAD_USAGE, message)
 }

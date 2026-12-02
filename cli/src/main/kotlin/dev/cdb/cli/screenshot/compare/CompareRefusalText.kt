@@ -3,6 +3,9 @@ package dev.cdb.cli.screenshot.compare
 import dev.cdb.cli.screenshot.ScreenshotFlagNames
 import java.nio.file.Path
 
+private const val CURRENT_EXAMPLE = "current.png"
+private const val DIFF_EXAMPLE = "diff.png"
+
 internal object CompareRefusalText {
     const val NOT_AN_IMAGE = "the file is not an image"
 
@@ -14,22 +17,32 @@ internal object CompareRefusalText {
         text: String,
     ): String = "$mask needs x,y,width,height in window coordinates, such as 10,20,200,30, not \"$text\"."
 
-    fun missingBaseline(baseline: Path): String =
-        "The baseline $baseline does not exist. Save one first with cdb screenshot -o $baseline."
+    fun missingBaseline(
+        baseline: Path,
+        names: CompareOptionNames,
+    ): String = "The baseline $baseline does not exist. Save one first with ${names.saveBaseline} $baseline."
 
-    fun outputIsBaseline(baseline: Path): String =
+    fun outputIsBaseline(
+        baseline: Path,
+        names: CompareOptionNames,
+    ): String =
         "The screenshot would be written over the baseline $baseline, so it would always match. " +
-            "Write it to another file with ${ScreenshotFlagNames.OUTPUT}, " +
-            "such as ${ScreenshotFlagNames.OUTPUT} current.png."
+            "Write it to another file with ${names.output}, such as ${names.example.of(names.output, CURRENT_EXAMPLE)}."
 
-    fun diffIsBaseline(baseline: Path): String =
+    fun diffIsBaseline(
+        baseline: Path,
+        names: CompareOptionNames,
+    ): String =
         "The difference image would be written over the baseline $baseline. " +
-            "Give another file with ${ScreenshotFlagNames.DIFF}, such as ${ScreenshotFlagNames.DIFF} diff.png."
+            "Give another file with ${names.diff}, such as ${names.example.of(names.diff, DIFF_EXAMPLE)}."
 
-    fun diffIsOutput(output: Path): String =
+    fun diffIsOutput(
+        output: Path,
+        names: CompareOptionNames,
+    ): String =
         "The difference image would be written over the screenshot $output, so the screenshot would be lost. " +
-            "Give another file with ${ScreenshotFlagNames.DIFF} or ${ScreenshotFlagNames.OUTPUT}, " +
-            "such as ${ScreenshotFlagNames.DIFF} diff.png."
+            "Give another file with ${names.diff} or ${names.output}, " +
+            "such as ${names.example.of(names.diff, DIFF_EXAMPLE)}."
 
     fun unreadableBaseline(
         baseline: Path,

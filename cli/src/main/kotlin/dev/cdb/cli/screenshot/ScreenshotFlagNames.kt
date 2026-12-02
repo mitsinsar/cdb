@@ -1,6 +1,7 @@
 package dev.cdb.cli.screenshot
 
 import dev.cdb.cli.screenshot.compare.CompareOptionNames
+import dev.cdb.cli.text.FLAG_EXAMPLE
 import dev.cdb.cli.window.WINDOW_FLAG
 
 internal object ScreenshotFlagNames {
@@ -13,10 +14,14 @@ internal object ScreenshotFlagNames {
     const val MASK = "--mask"
     const val MASK_TAG = "--mask-tag"
     const val ALL_WINDOWS = "--all-windows"
+    const val SAVE_BASELINE = "cdb screenshot $OUTPUT"
 }
 
 internal val CLI_COMPARE_OPTION_NAMES =
     CompareOptionNames(
+        output = ScreenshotFlagNames.OUTPUT,
+        saveBaseline = ScreenshotFlagNames.SAVE_BASELINE,
+        example = FLAG_EXAMPLE,
         diff = ScreenshotFlagNames.DIFF,
         threshold = ScreenshotFlagNames.THRESHOLD,
         tolerance = ScreenshotFlagNames.TOLERANCE,

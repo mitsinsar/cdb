@@ -8,6 +8,7 @@ internal object McpCompareText {
     const val NEEDS_OUTPUT =
         "${ParameterName.COMPARE} needs ${ParameterName.OUTPUT}: " +
             "the file to save this screenshot to, as cdb screenshot -o does."
+    val SAVE_BASELINE = "a screenshot whose ${quoted(ParameterName.OUTPUT)} is"
     const val COMPARE_HELP =
         "Baseline PNG to compare with. The answer succeeds when the comparison ran; compare.matches says " +
             "whether they match, and a second image shows the difference."

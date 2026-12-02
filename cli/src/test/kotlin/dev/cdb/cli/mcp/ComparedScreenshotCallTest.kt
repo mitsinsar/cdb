@@ -1,6 +1,5 @@
 package dev.cdb.cli.mcp
 
-import dev.cdb.cli.screenshot.compare.CompareRefusalText
 import dev.cdb.cli.screenshot.markedScreenshotOf
 import dev.cdb.cli.screenshot.pngBytesOf
 import dev.cdb.cli.screenshot.sampleWindow
@@ -85,7 +84,34 @@ class ComparedScreenshotCallTest {
     fun `answers failed when the baseline is missing`() {
         val answer = tools().screenshot(comparedRequest())
 
-        assertEquals(ToolAnswer.Failed(CompareRefusalText.missingBaseline(baseline)), answer)
+        val expected =
+            "The baseline $baseline does not exist. Save one first with a screenshot whose \"output\" is $baseline."
+        assertEquals(ToolAnswer.Failed(expected), answer)
+    }
+
+    @Test
+    fun `names the mcp parameters when the output is the baseline`() {
+        val request = comparedRequest().copy(output = baseline.toString())
+
+        val answer = tools().screenshot(request)
+
+        val expected =
+            "The screenshot would be written over the baseline $baseline, so it would always match. " +
+                "Write it to another file with \"output\", such as \"output\": \"current.png\"."
+        assertEquals(ToolAnswer.Failed(expected), answer)
+    }
+
+    @Test
+    fun `names the mcp parameters when the difference image is the output`() {
+        val request = comparedRequest()
+        val sameAsOutput = request.copy(compare = request.compare.copy(diff = output.toString()))
+
+        val answer = tools().screenshot(sameAsOutput)
+
+        val expected =
+            "The difference image would be written over the screenshot $output, so the screenshot would be lost. " +
+                "Give another file with \"diff\" or \"output\", such as \"diff\": \"diff.png\"."
+        assertEquals(ToolAnswer.Failed(expected), answer)
     }
 
     @Test
