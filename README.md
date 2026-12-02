@@ -49,14 +49,14 @@ Other ways to load the agent: the Gradle plugin `dev.cdb` for `./gradlew run`, `
 | --- | --- |
 | Apps | `devices`, `launch`, `attach`, `quit`, `kill`, `restart`; launch in another locale, time zone or scale |
 | Windows | `windows`, `window focus`, `move`, `resize`, `minimise`, `restore`, `close` |
-| Reading | `dump` (full or compact tree, filtered), `find`, `screenshot` (also with numbered elements, or compared with a baseline for CI), `record` (GIF or PNG frames) |
-| Input | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll` (also until an element shows), `drag`, `type` (also clearing a field), `key`, `paste`, `clipboard` |
+| Reading | `dump` (full or compact tree, filtered), `find` (also what is under a point), `screenshot` (also with numbered elements, of one element or of every window, or compared with a baseline for CI), `record` (GIF or PNG frames) |
+| Input | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll` (also until an element shows), `drag` (also along a path), `type` (also clearing a field), `key`, `paste`, `clipboard` |
 | Checking | `wait` (appears, gone, changes, a value or state, idle), `assert` |
 | Logs | `logcat`: output, `java.util.logging` and uncaught exceptions, filtered and followed; `--expect` and `--expect-none` to check the log |
-| Scripting | `run`: a file of cdb commands, checked up front and stopped at the first failure, with a JSON report for CI; `shell`: a prompt against one app |
+| Scripting | `run`: a file of cdb commands, checked up front and stopped at the first failure, with a JSON report for CI, and `${NAME}` variables from `--var` or the environment, with `--secret` values never printed; `shell`: a prompt against one app |
 | Inspecting | `inspect`: a live inspector in your browser, the UI tree beside a picture of the window, with picking, live refresh and an accessibility panel; `accessibility`: the controls and elements a screen reader cannot name, with an exit code for CI |
 | Tests | A Kotlin client library (`Cdb.connect("MyApp").tap(...)`), usable from Java, to drive an app from a test in another JVM |
-| AI agents | `cdb mcp`: 27 tools matching the commands; numbered screenshots let a model say "tap 12" |
+| AI agents | `cdb mcp`: 28 tools matching the commands, including comparing a screenshot and recording; numbered screenshots let a model say "tap 12" |
 
 Every command has `--help` with an example, `--json` for scripts, and the same [exit codes](docs/concepts.md#exit-codes). Elements are found by text, test tag, role or regex, or by their number in a numbered screenshot, and a miss names the closest matches.
 

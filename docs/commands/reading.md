@@ -107,10 +107,12 @@ window 0 "cdb sample"
 
 ## `cdb find`
 
-List the elements that match a text, a test tag or a role.
+List the elements that match a text, a test tag or a role, or that are under a point.
 
 ```
 cdb find [<text>] [--contains | --regex] [--tag <tag>] [--role <role>] [--index <n>] [--value] [-w <window>] [-a <app>] [--json]
+cdb find --mark <n> [--value] [-a <app>] [--json]
+cdb find --at <x,y> [--value] [-w <window>] [-a <app>] [--json]
 ```
 
 ```bash
@@ -118,6 +120,8 @@ cdb find --role "check box"
 cdb find "Volume" --value
 cdb find "Item" --contains --role text
 cdb find --json --tag increment
+cdb find --mark 12
+cdb find --at 56,24
 ```
 
 | Flag | Meaning |
@@ -128,10 +132,38 @@ cdb find --json --tag increment
 | `--tag <tag>` | Test tag of the elements to find |
 | `--role <role>` | Role as `dump` prints it, for example `"push button"`. With a text or tag it narrows that match |
 | `--index <n>` | Print only this match, counting from 0 |
+| `--mark <n>` | The element numbered `n` on the last [numbered screenshot](#numbered-screenshots) |
+| `--at <x,y>` | Window point to list the showing elements under, topmost first, in the coordinates `dump` prints |
 | `--value` | Print only each match's value, one per line, empty when it has none. Not with `--json` |
 | `-w`, `--window` | Window to search. All windows by default |
 
-`find` returns every match in tree order, across the selected windows, and never complains that several match. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)).
+`find` returns every match in tree order, across the selected windows, and never complains that several match. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)). Give one of a text or `--tag`, `--mark` or `--at`.
+
+### What is at a point: `--at`
+
+`find --at x,y` lists every showing element whose visible part holds the point, topmost first: the element drawn on top is the first line, and the lines after it are what it sits in. The window itself (frame, root pane and the like) is left out. Edges count, so a point on an element's border finds it. An element scrolled out of its pane, or clipped by its pane's edge where the point is, is not listed.
+
+```
+$ cdb find --at 56,24
+window 0 push button "Increment" [tag=increment] 0,6 112x36 enabled showing
+window 0 groupbox 0,0 900x400 enabled showing
+window 0 unknown 0,0 900x400 enabled showing
+…
+```
+
+The lines after the first differ between Compose versions. `--value` and `--json` work as for any `find` (`.nodes[0]` is the topmost element). cdb reads the window's tree with `dump` and finds the point itself, so this works with any agent version; a tree too large to read in time gives the [partial-tree warning](#notes-on-stderr) on stderr.
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| Nothing but the window under the point, or the point is outside it | `Nothing at 5000,5 in window 0 "cdb sample" of Demo (pid 4812); the window is 900x400.` | 1 |
+| Several windows showing and no `-w` | `Several windows are showing in Demo (pid 4812): 0 "cdb sample", 1 "Dialog". Pick one with -w to find at 56,24.` | 2 |
+| No window showing | `No window of Demo (pid 4812) is showing.` | 1 |
+| With a text or `--tag` | `Give exactly one of a text, --tag, --at or --mark.` | 2 |
+| With `--index` | `--index picks among matching elements, so it does not go with --at.` | 2 |
+
+### A numbered element: `--mark`
+
+`find --mark 12` prints the element numbered 12 on the last numbered screenshot, if it is still there, as one dump line. The number keeps its meaning: the same role, name, test tag and window, within one logical pixel of the same place ([the validity rule](#numbered-screenshots)). If the element moved or changed, `find` exits 1 naming what is there now, and never prints another element. `-w` naming another window is refused with exit 2.
 
 ### Output
 
@@ -159,19 +191,25 @@ No match exits 1 with the closest matches on stderr, as `grep` does: `No element
 
 ## `cdb screenshot`
 
-Save a screenshot of the app's window as a PNG.
+Save a screenshot of the app's window as a PNG. Give a text, `--tag`, `--role` or `--mark` to save only one element.
 
 ```
 cdb screenshot [-o <file>] [-w <window>] [-a <app>] [--json]
                [--marks]
                [--compare <baseline> [--diff <file>] [--threshold <0-255>] [--tolerance <percent>]
                 [--mask <x,y,width,height>]... [--mask-tag <tag>]...]
+cdb screenshot [<text>] [--contains | --regex] [--tag <tag>] [--role <role>] [--index <n>] [--mark <n>]
+               [-o <file>] [-w <window>] [-a <app>] [--json]
+cdb screenshot --all-windows [-o <file>] [-a <app>] [--json]
 ```
 
 ```bash
 cdb screenshot -o shot.png
 cdb screenshot --marks -o shot.png
 cdb screenshot --compare baseline.png --mask-tag clock
+cdb screenshot --tag card -o card.png
+cdb screenshot --mark 12 -o save-button.png
+cdb screenshot --all-windows -o shots/app.png
 ```
 
 | Flag | Meaning | Default |
@@ -185,6 +223,9 @@ cdb screenshot --compare baseline.png --mask-tag clock
 | `--tolerance <p>` | Share of compared pixels that may differ, as a percentage such as `0.5%` | `0%` |
 | `--mask <x,y,width,height>` | Leave this rectangle out, in window coordinates. Repeatable | none |
 | `--mask-tag <tag>` | Leave out every element with this test tag. Repeatable | none |
+| `<text>`, `--contains`, `--regex`, `--tag`, `--role`, `--index` | The one element to capture, as `find` and `tap` read them | the whole window |
+| `--mark <n>` | The element numbered `n` on the last numbered screenshot, to capture alone | |
+| `--all-windows` | Save one PNG per showing window, named from `-o` with the window's index before the extension | off |
 
 `--marks` and `--compare` do not go together. With `--marks` the file written is the numbered picture; with `--compare` it is the plain screenshot.
 
@@ -204,6 +245,56 @@ $ cdb screenshot -o shot.png
 ```json
 {"path":"/Users/me/shot.png","width":1800,"height":800,"scale":2,"method":"skiko_snapshot"}
 ```
+
+### One element
+
+With a text, `--tag`, `--role` or `--mark`, `screenshot` saves only that element. cdb finds the element (as `find` does, or from the mark file for `--mark`), captures its window with the window's tree, finds the element again in that tree by the [mark rule](#numbered-screenshots) (same role, name, test tag and place), and crops the picture to the element's visible part: the part its scroll panes show, times the scale, rounded outwards and clipped to the image.
+
+```
+$ cdb screenshot --tag card -o card.png
+/Users/me/card.png
+```
+
+`--json` adds the element and its window to the screenshot fields; `width` and `height` are the crop's, in pixels:
+
+```json
+{"path":"/Users/me/card.png","width":80,"height":80,"scale":2,"method":"skiko_snapshot","window":0,"element":{"role":"unknown","states":["enabled","showing"],"bounds":{"x":620,"y":233,"width":40,"height":40},"testTag":"card","windowIndex":0,"children":[]}}
+```
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| Several elements match | the list `tap` prints: `10 elements match in Demo (pid 4812); use --index to pick one:` and one line per match | 1 |
+| No element matches | `No element "Crad" in Demo (pid 4812). Closest: "Card"` | 1 |
+| The element moved or changed between finding it and the capture | `The element unknown moved or changed between finding it and taking the picture. Run the command again.` | 1 |
+| The element is showing but none of it is visible | `label "Row 30" is not visible in window 0 "cdb sample" (scrolled out of view or covered by its container's edge).` | 1 |
+| A number that moved, or from another window than `-w` | as for [`--mark`](#numbered-screenshots) on any command | 1, 2 |
+| With `--marks` | `A screenshot of one element takes no --marks; --marks numbers the elements of a whole window.` | 2 |
+| With `--compare` | `A screenshot of one element takes no --compare; compare a whole window instead.` | 2 |
+
+A popup drawn in its own layer is not in the picture (see below), so the crop of a popup's element shows what is under it.
+
+### Every window: `--all-windows`
+
+`--all-windows` saves one PNG per showing window of the app. The files are named from `-o` with the window's index before the extension: `-o shots/app.png` writes `shots/app-0.png`, `shots/app-1.png`, …; a name with no extension gets `.png`. The windows are not stitched into one picture: their places on the screen and their order are not known well enough.
+
+```
+$ cdb screenshot --all-windows -o shots/app.png
+/Users/me/shots/app-0.png
+/Users/me/shots/app-1.png
+```
+
+```json
+{"windows":[{"window":0,"title":"cdb sample","path":"/Users/me/shots/app-0.png","width":1800,"height":800,"scale":2,"method":"skiko_snapshot"},{"window":1,"title":"Dialog","path":"/Users/me/shots/app-1.png","width":600,"height":400,"scale":2,"method":"skiko_snapshot"}]}
+```
+
+A minimised window is skipped, and so is a window that closes before its picture is taken, each with a note on stderr: `Skipped window 1 "Dialog": it is minimised.` or `Skipped window 1 "Dialog": it closed before its picture was taken.` When no window could be captured: `No window of Demo (pid 4812) could be captured.`, exit 1.
+
+| With | Message | Exit |
+| --- | --- | --- |
+| `-w` | `--all-windows captures every window, so it takes no -w.` | 2 |
+| An element (text, `--tag`, `--role`, `--mark`) | `--all-windows captures whole windows, so it takes no element to capture.` | 2 |
+| `--marks` | `--all-windows takes no --marks; number one window at a time.` | 2 |
+| `--compare` | `--all-windows takes no --compare; compare one window at a time.` | 2 |
 
 ### How it captures
 

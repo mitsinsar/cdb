@@ -32,7 +32,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 - **Transport:** stdio, one JSON-RPC 2.0 message per line, UTF-8. stdout carries only MCP messages; anything else goes to stderr. The server exits when stdin closes.
 - **Protocol:** MCP `2025-06-18`. It handles `initialize`, `notifications/initialized`, `ping`, `tools/list` and `tools/call`. It offers tools only, no resources or prompts.
-- **One call at a time.** Long calls such as `wait` and `launch` block until they finish.
+- **One call at a time.** Long calls such as `wait` and `launch` block until they finish. The one exception is `record`, which records in the background between its `start` and `stop` calls (see [Recording](#recording)).
 - **Same behaviour as the CLI.** Each tool runs the same code as the CLI command of the same name, with the same defaults, limits and messages. Parameters are the CLI flags in camelCase. Durations are in milliseconds (`timeoutMs`).
 - **Results.** A tool's text is what the CLI prints on stdout, plus any warning that matters to the caller (a partial tree, the screen-capture fallback). Most tools also return `structuredContent`, which is the CLI's `--json` output. `devices` wraps its list as `{"apps": [...]}` and `kill` as `{"results": [...]}`, since MCP needs an object.
 - **Failures.** Anything the CLI would report with exit codes 1 to 4 comes back as a tool result with `isError: true` and the CLI's message, so the model can read it and act:
@@ -49,7 +49,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 ## Tools
 
-27 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
+28 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
 
 Every tool that acts on an app takes an optional `app` (name or pid), like `-a`; it can be left out when one app is running. Tools that act on elements take an optional `window` (title as a string, or index as an integer).
 
@@ -65,8 +65,8 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | `tag` | string | Test tag of the element |
 | `role` | string | Role as `dump` prints it. With a text or tag it narrows that match |
 | `index` | integer ≥ 0 | Which match when several match |
-| `at` | `{x, y}` | Window coordinates (pointer tools only) |
-| `mark` | integer ≥ 1 | Number of the element in the last `screenshot` with `marks` (pointer tools only). Not with any other of these |
+| `at` | `{x, y}` | Window coordinates (pointer tools, and `find`, which lists every showing element under the point, topmost first) |
+| `mark` | integer ≥ 1 | Number of the element in the last `screenshot` with `marks` (pointer tools, `find`, `assert`, `wait` and `screenshot`). Not with any other of these |
 
 A selector matches only elements that are showing, so a row scrolled out of its list is not found ([Concepts](concepts.md#elements-and-the-tree)).
 
@@ -101,13 +101,19 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 | Tool | Parameters | Like |
 | --- | --- | --- |
 | `dump` | `app`, `window`, `filter`, `maxDepth` (≥ 1) | [`cdb dump --compact`](commands/reading.md#cdb-dump) |
-| `find` | selector (no `at` or `mark`), `valuesOnly` | [`cdb find`](commands/reading.md#cdb-find) |
-| `screenshot` | `app`, `window`, `marks` | [`cdb screenshot`](commands/reading.md#cdb-screenshot) |
+| `find` | selector (`at` lists what is under a point, as `find --at`), `valuesOnly` | [`cdb find`](commands/reading.md#cdb-find) |
+| `screenshot` | `app`, `window`, `marks`; for one element `text`, `tag`, `contains`, `regex`, `role`, `index`, `mark`; `allWindows`; `output`; to compare `compare`, `diff`, `threshold` (0 to 255), `tolerance` (percent, 0 to 100), `masks` (array of `"x,y,width,height"`), `maskTags` (array) | [`cdb screenshot`](commands/reading.md#cdb-screenshot) |
+| `record` | `action` (required: `start` or `stop`); with `start`: `app`, `window`, `output` (GIF file) or `frames` (folder of PNG frames), `fps` (1 to 30, default 10), `timeoutMs` (1 to 600000, default 30000) | [`cdb record`](commands/reading.md#cdb-record) |
 | `accessibility` | `app`, `window` | [`cdb accessibility`](commands/inspecting.md#cdb-accessibility) |
 
 - `dump` answers the compact text tree, which fits a model's context, and the full tree (after `filter`) as `structuredContent`. `maxDepth` shortens only the text.
 - `accessibility` answers the CLI's text report and, as `structuredContent`, its `--json`. It answers as a success also when a control has no label: the report is the answer, not an error. Failing to reach the app or the window is an error, as for `dump`. With no window showing, its text is the note `No window of … is showing.`
-- `screenshot` answers an `image` item (`image/png`, base64) and a text line such as `Captured 1800x800 pixels at scale 2.` It writes no file. With `marks: true` the image is the numbered picture and the text lists the numbers; see [Numbered screenshots](#numbered-screenshots).
+- `screenshot` answers an `image` item (`image/png`, base64) and a text line such as `Captured 1800x800 pixels at scale 2.` It writes no file unless `output` is given; then the text adds `Saved to /…/shot.png.` and the JSON a `path`. With `marks: true` the image is the numbered picture and the text lists the numbers; see [Numbered screenshots](#numbered-screenshots).
+- **One element:** with a selector, the image is the element's crop, the text reads `Captured push button "Increment": 224x72 pixels at scale 2.`, and the JSON is the CLI's element JSON. The rules and failures are those of [`cdb screenshot` of one element](commands/reading.md#one-element).
+- **Every window:** with `allWindows: true`, the answer has one `image` item per showing window, one text line per window (`Window 0 "cdb sample": 1800x800 pixels at scale 2.`), and the CLI's JSON (`{"windows":[…]}`, each with a `path` only when `output` was given; the files are then named as by [`--all-windows`](commands/reading.md#every-window---all-windows)).
+- **Comparing:** `compare` takes a baseline PNG and needs `output`, the file to save the new picture to (`compare needs output: the file to save this screenshot to, as cdb screenshot -o does.`); the CLI's comparison, its same-file checks and its difference image are used unchanged. The answer is a success whenever the comparison ran, matched or not: read `compare.matches` in `structuredContent`. When they differ, a second `image` item is the difference image. A missing or unreadable baseline, a mask tag that matches nothing, or no app is an error with the CLI's message. Out-of-range values name the parameter: `"threshold" needs a number from 0 to 255, not 300.`, `"tolerance" needs a number of percent from 0 to 100, such as 0.5 for 0.5%.`
+- `marks`, a selector and `allWindows` exclude each other, and `compare` goes with none of them; the refusals are invalid-arguments errors naming the parameters, as the CLI's name its flags.
+- How a client shows several images in one answer is up to the client, and has not been checked.
 
 ### Input
 
@@ -116,7 +122,7 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 | `tap`, `double-tap`, `right-click`, `hover` | selector | [`cdb tap`](commands/input.md#cdb-tap) and [friends](commands/input.md#cdb-double-tap-cdb-right-click-cdb-hover) |
 | `long-press` | selector, `holdMs` (600 to 30000) | [`cdb long-press`](commands/input.md#cdb-long-press) |
 | `scroll` | `app`, `window`, `direction` (`up`, `down`, `left`, `right`), `in`, `inContains`, `inRegex`, `inTag`, `inRole`, `inIndex`, `inMark`, `steps` (1 to 100), `until`, `untilTag`, `contains`, `regex`, `role`, `maxSteps` (1 to 500), `timeoutMs` | [`cdb scroll`](commands/input.md#cdb-scroll) |
-| `drag` | selector for the start; `to`, `toContains`, `toRegex`, `toTag`, `toRole`, `toIndex`, `toAt`, `toMark` for the end; `steps` (1 to 200), `durationMs` (0 to 30000) | [`cdb drag`](commands/input.md#cdb-drag) |
+| `drag` | selector for the start; `to`, `toContains`, `toRegex`, `toTag`, `toRole`, `toIndex`, `toAt`, `toMark` for the end; `via` (array of up to 20 `{x, y}` window points to pass through); `steps` (1 to 200), `durationMs` (0 to 30000) | [`cdb drag`](commands/input.md#cdb-drag) |
 | `type` | `app`, `window`, `text` (required; empty with `clear: true` only clears the field), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `clear` | [`cdb type`](commands/input.md#cdb-type) |
 | `key` | `app`, `window`, `keys` (required, array of key specs such as `"cmd+a"`), `on`, `onTag`, `onMark`, `contains`, `regex`, `role`, `index` | [`cdb key`](commands/input.md#cdb-key) |
 | `paste` | `app`, `window`, `text` (required), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `noRestore` | [`cdb paste`](commands/input.md#cdb-paste) |
@@ -127,10 +133,10 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 
 | Tool | Parameters | Like |
 | --- | --- | --- |
-| `wait` | selector (no `at` or `mark`); one of `gone`, `changes`, `idle`, `value`, `valueContains`, `valueRegex`, `enabled`, `disabled`, `focused`, `checked`, `unchecked`, `selected`; `timeoutMs`, `pollMs` (≥ 1), `quietForMs` | [`cdb wait`](commands/checking.md#cdb-wait) |
-| `assert` | selector (no `at` or `mark`); one of `gone`, `value`, `valueContains`, `valueRegex`, `enabled`, `disabled`, `focused`, `checked`, `unchecked`, `selected` | [`cdb assert`](commands/checking.md#cdb-assert) |
+| `wait` | selector (no `at`); one of `gone`, `changes`, `idle`, `value`, `valueContains`, `valueRegex`, `enabled`, `disabled`, `focused`, `checked`, `unchecked`, `selected`; `timeoutMs`, `pollMs` (≥ 1), `quietForMs` | [`cdb wait`](commands/checking.md#cdb-wait) |
+| `assert` | selector (no `at`); one of `gone`, `value`, `valueContains`, `valueRegex`, `enabled`, `disabled`, `focused`, `checked`, `unchecked`, `selected` | [`cdb assert`](commands/checking.md#cdb-assert) |
 
-A failed `assert`, a `wait` that times out, and a `find` with no match are tool results with `isError: true`.
+A failed `assert`, a `wait` that times out, and a `find` with no match are tool results with `isError: true`. A `mark` on `find`, `assert` and `wait` keeps its meaning as in the CLI: "this role, name and test tag, at this place" ([Waiting and checking](commands/checking.md#a-number-in-a-check---mark)).
 
 ### Logs
 
@@ -158,7 +164,7 @@ Captured 1800x800 pixels at scale 2. Numbered 47 elements; pass a number as mark
 
 The notes the CLI prints on stderr (nothing to number, more than 150, a partial tree) are added to the text.
 
-Then pass a number to an input tool: `mark` for `tap`, `double-tap`, `right-click`, `hover`, `long-press` and the start of `drag`; `toMark` for the end of `drag`; `inMark` for `scroll`; `intoMark` for `type` and `paste`; `onMark` for `key`. A mark replaces the rest of that selector.
+Then pass a number to an input tool: `mark` for `tap`, `double-tap`, `right-click`, `hover`, `long-press` and the start of `drag`; `toMark` for the end of `drag`; `inMark` for `scroll`; `intoMark` for `type` and `paste`; `onMark` for `key`. `find`, `assert`, `wait` and `screenshot` take `mark` too. A mark replaces the rest of that selector.
 
 ```json
 {"name":"tap","arguments":{"mark":1}}
@@ -175,6 +181,21 @@ Element 2 (label "Count: 8") is no longer where the numbered screenshot showed i
 A mark with another parameter of the same selector is an invalid-arguments error: `Give exactly one of "text", "tag", "at" or "mark".`
 
 A `window` index other than the window the number came from is refused the same way as a number from no screenshot: `Element 2 (label "Count: 8") is in window 0 of the numbered screenshot, but "window" names window 1. Leave out "window": the number already names its window.`
+
+## Recording
+
+`record` records a window while the model uses the other tools. The server answers one call at a time, so the recording runs on a thread the session owns, between two calls:
+
+```json
+{"name":"record","arguments":{"action":"start","output":"/tmp/flow.gif"}}
+{"name":"tap","arguments":{"text":"Increment"}}
+{"name":"record","arguments":{"action":"stop"}}
+```
+
+- **`start`** checks the parameters as `cdb record` checks its flags (exactly one of `output` and `frames`), waits for the first frame, and answers `Recording MyApp (pid 4812) to /tmp/flow.gif at 10 frames a second, for at most 30s. Call record with action stop to finish.` with `{"state":"recording","path":"/tmp/flow.gif","format":"gif","fps":10,"timeoutMs":30000}`. A first frame that fails (no app, no window, an agent too old) is an error with the CLI's message, and nothing keeps running.
+- **`stop`** ends the recording, waits for the file to be finished, and answers the CLI's summary and `--json`, with its notes (the window closed, the app stopped, frames that failed). A recording that reached `timeoutMs` stopped by itself; `stop` still answers its summary.
+- **One recording at a time.** A second `start` while one runs is an error: `Already recording to /tmp/flow.gif. Stop it first: record with action stop.` A `stop` with nothing recording: `Nothing is being recorded. Start with record action start.` `app`, `window`, `output`, `frames`, `fps` and `timeoutMs` go with `start` only.
+- **When the session ends** (stdin closes, or `cdb mcp` gets SIGTERM), a running recording is stopped and its file finished before the server exits. If the file cannot be finished within the wait after a stop, what was written is removed and the answer says so.
 
 ## Polling logs
 

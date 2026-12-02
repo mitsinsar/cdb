@@ -48,5 +48,7 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 - **What do the exit codes mean?** [Exit codes](concepts.md#exit-codes).
 - **Where are cdb's files?** [The cdb home](concepts.md#the-cdb-home).
 - **How do I run a flow of steps?** [Write a script and `cdb run` it](commands/scripting.md).
+- **How do I find what is at a point?** [`cdb find --at x,y`](commands/reading.md#what-is-at-a-point---at).
+- **How do I pass a password to a script?** [`cdb run --secret`](commands/scripting.md#variables), from an environment variable; it is never printed.
 - **How do I see the tree beside the window?** [`cdb inspect`](commands/inspecting.md#cdb-inspect).
 - **Can Claude drive my app?** [MCP server](mcp.md).

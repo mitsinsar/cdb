@@ -160,6 +160,8 @@ cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>
 cdb scroll [direction] --until <text> | --until-tag <tag> [--max-steps <n>] [--timeout <duration>] [container flags]
 ```
 
+The container flags include `--in-mark <n>`, also with `--until`: `cdb scroll --until "Row 40" --in-mark 7` scrolls inside the element numbered 7 until `Row 40` shows. The element to scroll to takes no number: scrolling moves it, so after one step it would no longer be where the picture showed it.
+
 ```bash
 cdb scroll down --in-tag results --steps 5
 cdb scroll --until "Item 80" --in-tag results
@@ -216,12 +218,13 @@ Scrolled to the end of the element with tag "rows" in 4 steps without finding te
 
 ## `cdb drag`
 
-Drag from an element or window coordinates to another, with the mouse button held down.
+Drag from an element or window coordinates to another, with the mouse button held down, optionally through points on the way.
 
 ```bash
 cdb drag "Card A" --to "Done column"
 cdb drag "Card A" --to-role list --to-index 1
 cdb drag --at 120,300 --to-at 480,300 --steps 20 --duration 500ms
+cdb drag --tag card --via 300,80 --to-at 40,80
 ```
 
 The start takes the shared selector (`<text>`, `--contains`, `--regex`, `--tag`, `--role`, `--index`, `--at`, `--mark`). The end has its own:
@@ -235,10 +238,22 @@ The start takes the shared selector (`<text>`, `--contains`, `--regex`, `--tag`,
 | `--to-index <n>` | Which end element when several match | |
 | `--to-at <x>,<y>` | Window coordinates to drag to | |
 | `--to-mark <n>` | Number of the element to drag to, from the last numbered screenshot | |
+| `--via <x>,<y>` | Window point the pointer passes through on its way to the end. Repeat it for a path of up to 20 points | none |
 | `--steps <n>` | Pointer moves the drag takes, 1 to 200 | `10` |
 | `--duration <duration>` | How long the drag takes, at most `30s` | `300ms` |
 
 cdb presses at the start, moves in a straight line in `--steps` even steps over `--duration`, and releases at the end. Both ends are found in one read of the tree. An end element that moves during the drag is not followed. The release is always sent.
+
+**A path: `--via`.** With `--via`, the pointer goes from the start through each via point in order, then to the end, in straight segments. `--steps` is the total over the whole path: each segment gets a share by its length, and at least one step. The path may turn back on itself (a drag through a drop zone and back to the start works on Compose 1.5.12 and 1.12.2). Via points are window coordinates, as `dump` prints them; the start and end keep every selector and number they take.
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| Fewer steps than segments | `--steps 2 is fewer than the 3 segments of the path; give at least 3.` | 2 |
+| More than 20 via points | `--via gives 21 points; a path takes at most 20.` | 2 |
+| A via point outside the window | `Demo (pid 4812) rejected the request: The via point 9000,253 is outside the window "cdb sample"`. Nothing is pressed | 2 |
+| An agent older than the path | `The agent in Demo (pid 4812) is older and doesn't support --via; relaunch it with cdb launch` | 3 |
+
+A drag without `--via` is sent exactly as before, so it works with older agents.
 
 ```
 $ cdb drag --tag card --to "Drop zone"

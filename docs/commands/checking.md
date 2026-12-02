@@ -23,6 +23,21 @@ Both take the shared selector from [Concepts: Selectors](../concepts.md#selector
 
 Checks see only elements that are showing ([Concepts](../concepts.md#elements-and-the-tree)): scroll a row into view with `scroll --until` before checking it. Give at most one check. `--contains` and `--regex` apply to the selector, never to the value: the value has its own flags. A value or state check needs exactly one element, so with several matches give `--index`.
 
+### A number in a check: `--mark`
+
+Instead of a selector, both take `--mark <n>`: the element numbered `n` on the last [numbered screenshot](reading.md#numbered-screenshots). A number means "this role, name and test tag, in this window, at this place" in checks too, as on input commands:
+
+```bash
+cdb screenshot --marks -o shot.png
+cdb assert --mark 1 --enabled
+cdb wait --mark 4 --gone
+```
+
+- `assert --mark 1` passes only if that element is still where the picture showed it. If it moved or changed, the check fails (exit 1) with the "no longer where the numbered screenshot showed it" message, naming what is there now.
+- `wait --mark 2` waits for the element to be there: the same role, name and tag at the same place. `wait --mark 2 --gone` passes when it is not, for example when its name changed. The give-up line names the element by its number: `Gave up after 1s waiting for element 2 (label "Count: 0") in Demo (pid 4812). Closest: "Count: 1", "groupbox", "unknown"`.
+- `--changes --mark` cannot see a change of name or place, since that element no longer matches the number; it sees a change of value or states.
+- A number from another window than `-w` names is refused with exit 2. `--mark` takes no text, `--tag` or `--index`.
+
 ---
 
 ## `cdb wait`
@@ -30,7 +45,7 @@ Checks see only elements that are showing ([Concepts](../concepts.md#elements-an
 Wait until an element appears, disappears, changes or has a value or state, or until the app is idle.
 
 ```
-cdb wait [selector] [check | --changes | --idle] [--timeout <duration>] [--poll <duration>] [--quiet-for <duration>] [--quiet] [-w <window>]
+cdb wait [selector | --mark <n>] [check | --changes | --idle] [--timeout <duration>] [--poll <duration>] [--quiet-for <duration>] [--quiet] [-w <window>]
 ```
 
 ```bash
@@ -46,6 +61,7 @@ cdb wait --idle
 | Flag | Meaning | Default |
 | --- | --- | --- |
 | Selector | `<text>`, `--contains`, `--regex`, `--tag`, `--role`, `--index` | |
+| `--mark <n>` | The numbered element, instead of a selector | |
 | Checks | As in the table above | appears |
 | `--changes` | Wait until the matched element's name, value or states change | |
 | `--idle` | Wait until the app has nothing left to recompose or animate | |
@@ -113,7 +129,7 @@ An `--idle` timeout says what was still busy instead. An agent serves at most tw
 Check that an element exists, is gone, or has a value or a state.
 
 ```
-cdb assert [selector] [check] [-w <window>]
+cdb assert [selector | --mark <n>] [check] [-w <window>]
 ```
 
 ```bash

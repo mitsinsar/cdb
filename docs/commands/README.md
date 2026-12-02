@@ -40,8 +40,8 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | Command | What it does |
 | --- | --- |
 | [`dump`](reading.md#cdb-dump) | Print the UI tree of the app's windows |
-| [`find`](reading.md#cdb-find) | List the elements that match a text, a test tag or a role |
-| [`screenshot`](reading.md#cdb-screenshot) | Save a window as a PNG, with numbered boxes around its elements, or compared with a baseline |
+| [`find`](reading.md#cdb-find) | List the elements that match a text, a test tag or a role, or that are under a point |
+| [`screenshot`](reading.md#cdb-screenshot) | Save a window, one element or every window as a PNG, with numbered boxes around its elements, or compared with a baseline |
 | [`record`](reading.md#cdb-record) | Record a window as an animated GIF or as PNG frames |
 
 ## Input
@@ -56,7 +56,7 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | [`hover`](input.md#cdb-double-tap-cdb-right-click-cdb-hover) | Move the pointer over an element, for tooltips |
 | [`long-press`](input.md#cdb-long-press) | Press and hold an element |
 | [`scroll`](input.md#cdb-scroll) | Scroll by wheel steps, or until an element shows |
-| [`drag`](input.md#cdb-drag) | Drag from one element or point to another |
+| [`drag`](input.md#cdb-drag) | Drag from one element or point to another, optionally along a path |
 | [`type`](input.md#cdb-type) | Type text into the focused element, or into one you name |
 | [`key`](input.md#cdb-key) | Press keys and shortcuts |
 | [`paste`](input.md#cdb-paste) | Paste text through the clipboard, then put the clipboard back |
@@ -85,7 +85,7 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 
 | Command | What it does |
 | --- | --- |
-| [`run`](scripting.md#cdb-run) | Run a file of cdb commands, one per line, and stop at the first that fails |
+| [`run`](scripting.md#cdb-run) | Run a file of cdb commands, one per line, with variables, and stop at the first that fails |
 | [`shell`](scripting.md#cdb-shell) | Type cdb commands at a prompt, run against one app |
 
 ## Inspecting

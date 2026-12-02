@@ -169,6 +169,7 @@ Exit 2. Name the field: `cdb type "text" --into "Search"`. If the element is fou
   ```
 
   The CLI draws the numbers itself, headless, and needs one font. A minimal Linux (a container, a CI image) often has none: install `fontconfig` and a font package such as `fonts-dejavu`. Not seen on macOS.
+- **An element screenshot says the element moved** (`The element unknown moved or changed between finding it and taking the picture. Run the command again.`, exit 1): cdb found the element, then captured its window and could not find it again, with the same role, name, test tag and place, in the capture's tree. It was animating, scrolling or changing. Wait for it to settle (`cdb wait --idle`) and run the command again. An element that never stops moving cannot be captured alone; capture its window instead.
 - **A comparison fails on another machine:** baselines are per display scale (the message says so when the sizes differ), and another GPU or font rendering can move edges by a shade. Raise `--threshold` a little, allow a `--tolerance` such as `0.1%`, or mask what changes with `--mask` or `--mask-tag` (a clock, a blinking caret in a focused field).
 
 ## A numbered element is refused
@@ -180,6 +181,29 @@ Element 2 (label "Count: 0") is no longer where the numbered screenshot showed i
 Exit 1.
 
 A number belongs to the last numbered screenshot of that app, and it is accepted only while its element is still there: same role, name, test tag and window, within one logical pixel of the same place ([the validity rule](commands/reading.md#numbered-screenshots)). The screen changed since the picture: take a new one with `cdb screenshot --marks` and use its numbers. cdb never acts on another element in its place.
+
+## A script variable has no value
+
+```
+login.cdb:4: ${EMAIL} has no value. Pass --var EMAIL=… or set the environment variable EMAIL.
+```
+
+Exit 2, before any step runs. Every `${NAME}` in the script needs a value from `--var NAME=…`, `--secret NAME` (read from the environment) or an environment variable of that name. Check the spelling, which is case-sensitive on macOS and Linux. For a literal `${`, write `\${` outside quotes or `'${'` ([Variables](commands/scripting.md#variables)).
+
+A `--secret` whose environment variable is not set is refused the same way: `--secret PASSWORD needs the environment variable PASSWORD, which is not set.` Export it in the shell or the CI job before `cdb run`.
+
+## The Gradle plugin refuses a task
+
+```
+cdb { taskNames } names runRelease, a release or packaging task. cdb never adds its agent to those; run the release jar with cdb launch --jar, or cdb attach to it.
+```
+
+The build fails at configuration. `taskNames` may list only `JavaExec` tasks that exist and are not release or packaging tasks ([Which tasks](gradle-plugin.md#which-tasks-tasknames)):
+
+- **A release or packaging task:** remove it from the list. Start the release jar with `cdb launch --jar`, or `cdb attach` to it.
+- **`… but project :app has no task by that name.`** Check the spelling, and that the task is created in that project in this configuration.
+- **`… which is not a JavaExec task …`** cdb can only add `-javaagent` to a `JavaExec` task. For Compose Hot Reload's `runHot`, start it as usual and `cdb attach` to the app (not tried).
+- **`The value for extension 'cdb' property 'taskNames' is final and cannot be changed any further.`** A listed task was created before the `cdb { }` block set the list. Move the block above the task, or create the task with `tasks.register`.
 
 ## `cdb quit` does not quit
 

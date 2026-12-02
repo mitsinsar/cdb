@@ -22,7 +22,7 @@ quit
 ```
 
 - One step per line. Blank lines and lines whose first word starts with `#` are skipped. A `#` that starts a later word, outside quotes, ends the line: `tap Save  # the toolbar one`.
-- Words are split as a shell splits them, without expansion. Spaces and tabs separate words. `"…"` keeps spaces, and inside it `\"` and `\\` are the only escapes. `'…'` keeps everything as written. Outside quotes, `\` makes the next character literal. `""` and `''` are empty words (`type "" --clear`). Nothing else is special: no `$` variables, globs, `~`, pipes or redirection.
+- Words are split as a shell splits them. Spaces and tabs separate words. `"…"` keeps spaces, and inside it `\"`, `\\` and `\$` are the only escapes. `'…'` keeps everything as written. Outside quotes, `\` makes the next character literal. `""` and `''` are empty words (`type "" --clear`). `${NAME}` is a [variable](#variables), replaced in plain words and inside `"…"`. Nothing else is special: a `$` not followed by `{` is an ordinary character (`pa$$word` stays as written), and there are no globs, `~`, pipes or redirection.
 - **Quote text that holds spaces:** `tap "Sign in"`, not `tap Sign in`. Unquoted, `Sign` and `in` are two words, and the step fails as `cdb tap Sign in` would.
 - A leading `cdb` is dropped, so `cdb tap Save` and `tap Save` are the same step.
 - A step is any cdb command except `run`, `shell`, `mcp` and `inspect`. Root options work as on the command line: `-a Demo tap Save` and `tap Save -a Demo`.
@@ -30,18 +30,50 @@ quit
 - `kill --all` is refused under `run -a` and in the shell, because both pass `-a` to every step: `--all stops every app, so it cannot be combined with -a.` Kill the app by name there, or run `cdb kill --all` outside.
 - The file is read as UTF-8. Relative paths in steps are read from the folder you started `cdb run` in, as in a shell script, not from the script's folder.
 
+## Variables
+
+A step can hold `${NAME}`, where `NAME` is letters, digits and `_`, not starting with a digit. `cdb run` replaces it with a value before anything runs:
+
+```
+launch --jar build/libs/demo.jar --name Demo
+type ${EMAIL} --into Email
+type "${PASSWORD}" --into Password
+tap "Sign in"
+wait "Welcome, ${USER_NAME}"
+```
+
+```bash
+PASSWORD=… cdb run login.cdb --var EMAIL=ada@example.com --var USER_NAME=Ada --secret PASSWORD
+```
+
+- **Where it is replaced:** in plain words and inside `"…"`. Inside `'…'` it stays as written: `'${EMAIL}'` is the text `${EMAIL}`.
+- **A literal `${`:** write `\${` outside quotes, `"\${"` inside double quotes, or `'${'`. A `$` not followed by `{` needs no escape.
+- **Where the value comes from**, in this order:
+  1. `--var NAME=VALUE` on the command line (repeatable; `--var NAME=` gives the empty string).
+  2. `--secret NAME`: the environment variable `NAME`, marked secret.
+  3. The environment variable `NAME`, as a plain value.
+- **Secrets come only from the environment**, so they never show in the process list or the shell history. A name given both as `--var` and `--secret` is refused.
+- **Secrets are never printed.** A step's place line, the JSON report's `step` field and the stop line show a secret as `${NAME}`. Everything a step prints (its stdout and stderr, and the captured lines in the JSON report) has every occurrence of a secret's value replaced by `${NAME}`, the longest value first. An empty secret is not replaced. A plain variable (from `--var` or the environment without `--secret`) shows its value.
+- A value is put in as it is: its spaces, quotes and `${` are not split or replaced again. `tap ${BUTTON}` with `--var BUTTON="Sign in"` taps `Sign in`.
+- **Every line is replaced when the file is read**, so the check before running sees the steps with their values, and a missing value fails before line 1 runs.
+
+On Linux and macOS, environment variable names are case-sensitive; on Windows they are not.
+
+`cdb shell` splits lines with the same rules (`\$` is an escape inside double quotes, and a broken `${` is refused) but replaces nothing: `${NAME}` reaches the command as written.
+
 ## `cdb run`
 
 Run a file of cdb commands, one per line, and stop at the first that fails.
 
 ```
-cdb run <file> [-a <app>] [--json]
+cdb run <file> [--var NAME=VALUE]... [--secret NAME]... [-a <app>] [--json]
 ```
 
 ```bash
 cdb run login.cdb
 cdb run login.cdb -a Demo
 cdb run login.cdb --json > report.json
+cdb run login.cdb --var EMAIL=ada@example.com --secret PASSWORD
 ```
 
 | Flag | Meaning | Default |
@@ -49,10 +81,12 @@ cdb run login.cdb --json > report.json
 | `<file>` | The script | |
 | `-a <app>` | App for every step, by name or pid, as `cdb -a <app> <step>`. It need not be running when the run starts: the script may launch it. A step's own `-a` wins | each step picks the only running app |
 | `--json` | Run every step with `--json` and print one report at the end | |
+| `--var NAME=VALUE` | The value of `${NAME}` in the script. Repeatable, once per name | |
+| `--secret NAME` | `${NAME}` takes the value of the environment variable `NAME`, and that value is never printed. Repeatable | |
 
 ### What happens, in order
 
-1. The file is read and every line is split.
+1. The file is read, every line is split, and its variables are replaced.
 2. Every step is checked without running anything: the command name, its flags, and their values. A typo on line 30 fails at once, naming the line, before line 1 runs.
 3. The steps run in order, in cdb's own process. The first step that does not exit 0 stops the run.
 
@@ -110,7 +144,7 @@ With `--json`, each step runs with `--json`. Its stdout is captured, its stderr 
 | `durationMs` | From the first step's start to the last step's end |
 | `steps` | The steps that ran, in order. Steps after a failure are not listed |
 | `steps[].line` | Line number, from 1 |
-| `steps[].step` | The step as written, with typed text hidden |
+| `steps[].step` | The step with its variables replaced, typed text hidden, and secrets shown as `${NAME}` |
 | `steps[].exitCode`, `steps[].durationMs` | The step's own |
 | `steps[].output` | Each line the step printed on stdout, parsed as JSON; a line that is not JSON is kept as a string. Most commands print one value; `logcat --json` prints one per log line |
 | `steps[].stderr` | Each line the step wrote to stderr: warnings, notes, its error message |
@@ -126,6 +160,13 @@ These print to stderr only, with nothing on stdout (also with `--json`), and exi
 | The file cannot be read | `Could not read the script login.cdb: no such file.` (or `permission denied`, `it is not UTF-8 text`) |
 | An unclosed quote | `login.cdb:4: the quote opened at column 12 is never closed.` |
 | A trailing backslash | `login.cdb:4: the line ends with a \ that escapes nothing. Write \\ for a backslash.` |
+| A `${` that is never closed | `login.cdb:4:12: ${ is not closed; write \${ for a literal ${.` |
+| A variable name that does not fit the rule | `login.cdb:4:12: ${1x} is not a variable name: use letters, digits and _ , not starting with a digit.` |
+| A variable with no value | `login.cdb:4: ${EMAIL} has no value. Pass --var EMAIL=… or set the environment variable EMAIL.` |
+| `--var` without `=` | `--var needs NAME=VALUE, not "EMAIL". Write --var EMAIL= for an empty value.` |
+| The same `--var` twice | `--var EMAIL is given twice; give each name once.` |
+| A `--secret` that is not set | `--secret PASSWORD needs the environment variable PASSWORD, which is not set.` |
+| A name given as `--var` and `--secret` | `PASSWORD is given as both --var and --secret. A secret comes only from the environment, so it never shows in the process list or the shell history.` |
 | No steps | `login.cdb has no steps: every line is blank or a comment.` |
 | `run`, `shell`, `mcp` or `inspect` as a step | `login.cdb:4: shell cannot run as a step of a script.` |
 | `launch --attach` as a step | `login.cdb:4: launch --attach hands the terminal to the app, so it cannot run as a step of a script. Use launch, then wait for what the script needs.` |
@@ -139,7 +180,7 @@ If checking a step itself breaks (a bug in cdb), the message is `login.cdb:4: cd
 | --- | --- |
 | 0 | Every step exited 0 |
 | 1, 2, 3, 4 | The failing step's code: 1 a check or wait failed, 2 bad usage or the app rejected the request, 3 no app or not reachable, 4 an internal error in the agent or in cdb |
-| 2 | The file cannot be read, or a line fails the check before anything runs |
+| 2 | The file cannot be read, a value is missing or refused, or a line fails the check before anything runs |
 
 A step that waits until Ctrl-C (`logcat --follow` or `record` without `--timeout`) waits the same way inside a script. Ctrl-C ends the whole run.
 
@@ -199,6 +240,7 @@ The prompt goes to stderr, and only when stdin and stdout are a terminal, so pip
 | `!<n>` | Runs history line `n` again, after printing it on stderr |
 | `run …`, `shell …`, `mcp …`, `inspect …` | `shell cannot run inside the shell.` |
 | A line with an unclosed quote | `The quote opened at column 12 is never closed.` |
+| A line with a broken `${` | `Column 12: ${ is not closed; write \${ for a literal ${.` (or `Column 12: ${1x} is not a variable name: …`) |
 | `!<n>` with no such line | `No line 9 in the history; it has 4.` |
 | Anything else | Runs as `cdb -a <app> [--json] <line>`, with its output passed through |
 
@@ -214,6 +256,7 @@ History is kept in memory only. Nothing is written to disk, and it ends with the
 
 ## Not verified yet
 
+- Variables and secrets are checked on macOS only. On Windows the JDK reads environment variable names without regard to case, which has not been tried.
 - Ctrl-C inside `run` and the shell has not been tried by hand.
 - Terminal behaviour (the prompt check, Ctrl-D as end of input, line editing) is checked on macOS only. On Windows, end of input is normally Ctrl-Z then Enter, which has not been tried.
 
