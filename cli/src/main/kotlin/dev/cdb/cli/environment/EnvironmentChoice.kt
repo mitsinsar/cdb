@@ -71,7 +71,8 @@ private fun localeProblem(
     val locale = Locale.forLanguageTag(tag)
     val hasLanguage = locale.language.length in SHORTEST_LANGUAGE..LONGEST_LANGUAGE
     val isWholeTag = locale.toLanguageTag().equals(tag, ignoreCase = true)
-    return text.notALocale(given).takeUnless { hasLanguage && isWholeTag }
+    if (!hasLanguage || !isWholeTag) return text.notALocale(given)
+    return text.localeExtension(given).takeIf { locale.extensionKeys.isNotEmpty() }
 }
 
 private fun timeZoneProblem(

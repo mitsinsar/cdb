@@ -8,6 +8,10 @@ internal class EnvironmentText(
     fun notALocale(text: String): String =
         "${names.locale} needs a language tag such as de-DE or pt-BR, not ${quoted(text)}."
 
+    fun localeExtension(text: String): String =
+        "${names.locale} takes a language with an optional script and country, such as de-DE or zh-Hant-TW, " +
+            "not ${quoted(text)}: extensions and private-use parts cannot be set at launch."
+
     fun notATimeZone(text: String): String =
         "${names.timeZone} needs a time zone ID such as Europe/Berlin or UTC, not ${quoted(text)}."
 

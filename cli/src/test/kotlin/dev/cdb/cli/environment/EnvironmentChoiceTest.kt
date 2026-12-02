@@ -31,6 +31,26 @@ class EnvironmentChoiceTest {
     }
 
     @Test
+    fun `refuses a locale with an extension`() {
+        val choice = choose(nothingGiven.copy(locale = "ja-JP-u-ca-japanese"))
+
+        val expected =
+            "--locale takes a language with an optional script and country, such as de-DE or zh-Hant-TW, " +
+                "not \"ja-JP-u-ca-japanese\": extensions and private-use parts cannot be set at launch."
+        assertEquals(refused(expected), choice)
+    }
+
+    @Test
+    fun `refuses a locale with a private-use part`() {
+        val choice = choose(nothingGiven.copy(locale = "de-DE-x-test"))
+
+        val expected =
+            "--locale takes a language with an optional script and country, such as de-DE or zh-Hant-TW, " +
+                "not \"de-DE-x-test\": extensions and private-use parts cannot be set at launch."
+        assertEquals(refused(expected), choice)
+    }
+
+    @Test
     fun `reads a time zone id`() {
         val choice = choose(nothingGiven.copy(timeZone = "Asia/Tokyo"))
 

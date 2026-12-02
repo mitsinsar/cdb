@@ -212,6 +212,7 @@ Each is checked before anything starts (exit 2):
 | Case | Message |
 | --- | --- |
 | Not a language tag | `--locale needs a language tag such as de-DE or pt-BR, not "german".` |
+| A tag with an extension or a private-use part | `--locale takes a language with an optional script and country, such as de-DE or zh-Hant-TW, not "ja-JP-u-ca-japanese": extensions and private-use parts cannot be set at launch.` |
 | Not a time zone ID | `--time-zone needs a time zone ID such as Europe/Berlin or UTC, not "CET+1".` Offsets such as `+02:00` are refused too, because the JDK silently falls back to GMT for some of them; use an ID such as `Etc/GMT-2` |
 | Scale out of range | `--scale needs a number from 1 to 4, such as 2, not "0.5".` |
 | Fraction on macOS | `macOS draws windows only at whole scales, so --scale 1.5 would be ignored. Use 1, 2, 3 or 4.` |
