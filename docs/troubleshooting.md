@@ -209,7 +209,7 @@ The agent records nothing until the first `cdb logcat`, and keeps nothing from b
   ```
 
   `cdb inspect` keeps running. Copy the address it printed on stdout into a browser. Over SSH, in a container, or on a machine without a desktop, pass `--no-open` and open the address where a browser can reach `127.0.0.1` on that machine.
-- **The page says the token is missing:** `This address is missing its token or has an old one. Open the address cdb inspect printed.` The address lost its `#token=…` part, or it is from an earlier run (the token changes every time). Open the exact address the running `cdb inspect` printed. If the browser was opened by cdb and still lands here, the browser command dropped the part after `#`; paste the address by hand.
+- **The page says the token is missing:** `This address is missing its token or has an old one. Open the address cdb inspect printed.` The address lost its `#token=…` part, or it is from an earlier run (the token changes every time). Open the exact address the running `cdb inspect` printed. If the browser was opened by cdb and still lands here, the browser command dropped the part after `#`; paste the address by hand, in the same tab or a new one.
 - **The page says the inspector has stopped:** `The inspector has stopped. Run cdb inspect again.` The `cdb inspect` process ended (Ctrl-C, a closed terminal). Run it again and open its new address; the old one will not work again.
 - **The page shows an app's failure instead of the window:** the app exited, restarted under another name, or another app with the same name started. The message is the one the same `cdb` command would print. Press Refresh or Retry once the app is back.
 

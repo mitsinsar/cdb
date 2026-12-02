@@ -68,15 +68,15 @@ A short walk-through:
 1. Hover a row in the tree: its element is outlined on the picture.
 2. Click a row, or move to it and press Enter: the outline stays, Properties lists its role, name, description, value, test tag, states, bounds, visible part and window, and the status says `Selected push button "Increment" 10,20 80x30 enabled showing`.
 3. Click the picture: the topmost element under the pointer is selected and its row scrolls into view. Where there is none, the status says `No element there.`
-4. Open the Accessibility tab: the same findings as [`cdb accessibility`](#cdb-accessibility) for this window. Click one to select its element.
+4. Open the Accessibility tab: the same summary and findings as [`cdb accessibility`](#cdb-accessibility) for this window. Click a finding to select its element.
 
 After each refresh, the element at the same place in the tree is selected again. If there is none, the selection clears and the status says `The selected element is gone.`
 
-**Refresh** captures the window again. The status says `Captured 14:02:31 in 118 ms`. While a capture runs, the last picture and tree stay, dimmed.
+**Refresh** captures the window again. The status says `Captured 14:02:31 in 118 ms`. While a capture runs, the last picture and tree stay, dimmed. A Refresh or a window chosen while a capture runs is captured once that one ends.
 
-**Live** captures again one second after each answer: `Live: a new capture every second`. There is never more than one capture at a time, and live pauses while the browser tab is hidden (`Live paused while this tab is hidden`). Refresh works in both modes. Live also stops while the page says the inspector has stopped or the token is missing, since asking again cannot fix either; it starts again once a Refresh shows the window.
+**Live** captures again one second after each answer: `Live: a new capture every second`. There is never more than one capture at a time, and live pauses while the browser tab is hidden (`Live paused while this tab is hidden`). Refresh works in both modes. The status keeps saying Live is on rather than announcing every capture; it says `Captured …` again when a live capture ends a failure. The hovered row keeps its outline and a focused row keeps its focus from one capture to the next. Turning Live off says `Live off`. Live also stops while the page says the inspector has stopped or the token is missing, since asking again cannot fix either; it starts again once a Refresh shows the window.
 
-**The window picker** lists the app's windows (`0 cdb sample`, `1 Dialog`) and shows the one being captured. It is hidden when the app has one window. Choosing a window captures it: `Showing window 1 "Dialog"`. An agent too old to list windows hides the picker, and the status says `Windows can't be listed: <message>`; capture still works.
+**The window picker** lists the app's windows (`0 cdb sample`, `1 Dialog`) and shows the one being captured. It is hidden when the app has one window. Choosing a window captures it, `Showing window 1 "Dialog"`, and clears the selection. When the window being shown closes (the one chosen here or with `-w`), the page lists the windows again, shows the first one and says `The chosen window is gone. Showing window 0 "cdb sample"`; while no window shows, the picker stays visible even for one window. A window that opens while Live is on reaches the picker on the next Refresh. An agent too old to list windows hides the picker, and the status says `Windows can't be listed: <message>` once, when the page opens; capture still works.
 
 A partial tree, or a picture taken from the screen because the window could not draw itself, shows its warning in a banner above the panes.
 
@@ -87,11 +87,12 @@ A partial tree, or a picture taken from the screen because the window could not 
 | `Capturing MyApp…` | The first capture is running |
 | The app's message, and Refresh | No window of the app is showing |
 | The app's message, and Retry | The capture failed: no app, several apps, the app unreachable, or the agent refused or hit an error. The message is the one the same `cdb` command prints |
+| `The inspector sent an answer that is not JSON (HTTP status <code>). Refresh to try again.`, and Retry | An answer the page cannot read |
 | `The inspector has stopped. Run cdb inspect again.` | The `cdb inspect` process is gone |
 | `This address is missing its token or has an old one. Open the address cdb inspect printed.` | The address has no token, or one from an earlier run |
 | `The window has no elements.` | The captured window's tree is empty |
 | `Select an element in the tree or on the picture.` | Properties, before anything is selected |
-| `Every control and element in this window has a name a screen reader can read.` | Accessibility, with no findings |
+| `Every control and element in this window has a name a screen reader can read.` | Accessibility, with no findings. With findings, the panel starts with the summary `cdb accessibility` prints |
 
 ### Security
 
@@ -116,7 +117,7 @@ Otherwise `cdb inspect` runs until Ctrl-C, and exits as any program stopped by C
 
 ### Not verified yet
 
-- The page's script has no automated test; it was checked by hand in one Chromium-based browser on macOS. Other browsers, and Linux and Windows, are untested, including whether `open` on macOS, `xdg-open` and `rundll32` keep the token after `#`. If a browser drops it, the page says the token is missing; paste the printed address instead.
+- The page's script has no automated test; it was checked by hand in one Chromium-based browser on macOS. Other browsers, and Linux and Windows, are untested, including whether `open` on macOS, `xdg-open` and `rundll32` keep the token after `#`. If a browser drops it, the page says the token is missing; paste the printed address, in the same tab or a new one.
 - Outlines line up with the picture for undecorated windows at scale 2. Decorated windows and scales other than 1 and 2 are untested.
 - Popups drawn in their own layer are in the tree but not on the picture.
 
