@@ -200,5 +200,7 @@ private class RecordingSink : FrameSink {
 
     override fun finish(): Path = path
 
+    override fun abandon() = Unit
+
     fun durations(): List<Long> = written.map(KeptFrame::durationMs)
 }

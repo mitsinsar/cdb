@@ -44,6 +44,7 @@ class RecordCommandTest {
     private var nowMs = 0L
     private var requestCount = 0
     private var hookAction: (() -> Unit)? = null
+    private var finishWaitMs = RECORD_FINISH_WAIT_MS
 
     @Test
     fun `records a gif until the timeout`() {
@@ -95,6 +96,21 @@ class RecordCommandTest {
         val reader = ImageIO.getImageReadersByFormatName("gif").next()
         reader.input = ImageIO.createImageInputStream(gif.toFile())
         assertEquals(2, reader.getNumImages(true))
+    }
+
+    @Test
+    fun `leaves no temporary file when the gif is not finished before shutdown`() {
+        writePortFile(home, notes)
+        val gif = outputFolder.resolve("demo.gif")
+        finishWaitMs = 0
+        var leftAtShutdown: List<Path>? = null
+
+        run(listOf("record", "-o", gif.toString())) {
+            if (requestCount == 3) leftAtShutdown = filesAfterShutdownHook()
+            changingFrame()
+        }
+
+        assertEquals(emptyList<Path>(), leftAtShutdown)
     }
 
     @Test
@@ -187,6 +203,13 @@ class RecordCommandTest {
         return thread
     }
 
+    private fun filesAfterShutdownHook(): List<Path> {
+        val thread = Thread(checkNotNull(hookAction))
+        thread.start()
+        thread.join()
+        return Files.list(outputFolder).use { paths -> paths.toList() }
+    }
+
     private fun changingFrame(method: CaptureMethod = CaptureMethod.SKIKO_SNAPSHOT): ClientResult {
         val png = solidPng(20, 10, colours[requestCount % colours.size])
         val screenshot = CommandResult.ScreenshotResult(Base64.getEncoder().encodeToString(png), 20, 10, 2.0, method)
@@ -215,6 +238,7 @@ class RecordCommandTest {
                 pause = { pauseMs -> nowMs += pauseMs },
                 isTerminal = false,
                 onShutdown = { action -> AutoCloseable { }.also { hookAction = action } },
+                finishWaitMs = finishWaitMs,
             )
         val command = CdbCommand().subcommands(RecordCommand(setup))
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }

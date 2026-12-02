@@ -9,6 +9,9 @@ internal interface FrameSink {
     /** Closes the recording and moves it into place; fails with an IOException when it cannot. */
     fun finish(): Path
 
+    /** Removes what an unfinished recording left behind. Called from the shutdown hook while a write may still run. */
+    fun abandon()
+
     val path: Path
     val frameWidth: Int
     val frameHeight: Int

@@ -16,6 +16,7 @@ private const val GIF_FORMAT = "gif"
 internal class GifSink(
     private val target: Path,
 ) : FrameSink {
+    @Volatile
     private var recording: GifRecording? = null
     private var canvas: CanvasSize? = null
 
@@ -42,6 +43,11 @@ internal class GifSink(
             Files.deleteIfExists(opened.temporary)
         }
         return absolutePathOf(target)
+    }
+
+    override fun abandon() {
+        val opened = recording ?: return
+        Files.deleteIfExists(opened.temporary)
     }
 
     private fun writeFrame(frame: KeptFrame) {

@@ -32,6 +32,8 @@ internal class FrameFolderSink(
     }
 
     override fun finish(): Path = absolutePathOf(folder)
+
+    override fun abandon() = Unit
 }
 
 private fun sizeOf(png: ByteArray): CanvasSize {

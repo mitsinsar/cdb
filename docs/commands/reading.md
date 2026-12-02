@@ -391,7 +391,7 @@ Give exactly one of `-o` and `--frames`.
 - Memory holds at most the frame being written and the one before, however long the recording.
 - When the window cannot draw itself and frames come from a capture of the screen, cdb warns once on stderr, as `screenshot` does.
 - A screenshot that fails during the recording (the app busy, or a capture error) is skipped: the frame before it is shown longer and the recording goes on. The summary on stderr says how many failed and why the first one did; `failedFrames` in `--json` counts them.
-- It stops at the timeout, on Ctrl-C or SIGTERM (the file is finished first, waiting at most 5 s), when the window closes, or when the app stops answering. The last two keep what was recorded and say so on stderr.
+- It stops at the timeout, on Ctrl-C or SIGTERM (the file is finished first, waiting at most 5 s; a GIF not finished by then is dropped, with no temporary file left behind), when the window closes, or when the app stops answering. The last two keep what was recorded and say so on stderr.
 
 When stderr is a terminal, cdb says what it records: `Recording the first showing window of SampleAppKt at 10 frames a second for 30s. Press Ctrl-C to stop.`
 

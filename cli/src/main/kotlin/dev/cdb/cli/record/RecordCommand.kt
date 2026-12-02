@@ -32,6 +32,7 @@ internal data class RecordSetup(
     val pause: (Long) -> Unit,
     val isTerminal: Boolean,
     val onShutdown: (() -> Unit) -> AutoCloseable,
+    val finishWaitMs: Long,
 )
 
 internal class RecordCommand(
@@ -61,24 +62,31 @@ internal class RecordCommand(
             }
         val stop = StopSignal()
         val finished = CountDownLatch(1)
-        val hook =
-            setup.onShutdown {
-                stop.request()
-                finished.await(RECORD_FINISH_WAIT_MS, TimeUnit.MILLISECONDS)
-            }
+        val sink = sinkFor(settings.output)
+        val hook = setup.onShutdown { stopAndAwaitFinish(stop, finished, sink) }
         try {
-            record(settings, stop)
+            record(settings, stop, sink)
         } finally {
             finished.countDown()
             hook.close()
         }
     }
 
+    private fun stopAndAwaitFinish(
+        stop: StopSignal,
+        finished: CountDownLatch,
+        sink: FrameSink,
+    ) {
+        stop.request()
+        val isFinished = finished.await(setup.finishWaitMs, TimeUnit.MILLISECONDS)
+        if (!isFinished) sink.abandon()
+    }
+
     private fun record(
         settings: RecordSettings,
         stop: StopSignal,
+        sink: FrameSink,
     ) {
-        val sink = sinkFor(settings.output)
         val screenshots = ScreenshotFrameSource(setup.runner, options.app, settings.window)
         val started = FrameNotice(screenshots, { true }) { noteStart(settings, screenshots) }
         val source = FrameNotice(started, ::isScreenCapture) { echo(ScreenshotText.SCREEN_CAPTURED, err = true) }
@@ -150,4 +158,5 @@ internal fun systemRecordSetup(
         pause = Thread::sleep,
         isTerminal = isTerminal,
         onShutdown = { action -> onShutdown(RECORD_HOOK_THREAD, action) },
+        finishWaitMs = RECORD_FINISH_WAIT_MS,
     )
