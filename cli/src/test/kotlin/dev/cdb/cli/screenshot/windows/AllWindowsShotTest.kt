@@ -47,6 +47,9 @@ class AllWindowsShotTest {
     private val main = windowAt(0, "Main")
     private val dialog = windowAt(1, "Dialog")
     private val output by lazy { outputFolder.resolve("all.png") }
+    private val capturedIndexes = mutableListOf<Int>()
+    private var closedIndex: Int? = null
+    private var brokenIndex: Int? = null
 
     @Test
     fun `saves one file per window in order`() {
@@ -69,7 +72,9 @@ class AllWindowsShotTest {
 
     @Test
     fun `skips a window that closed with a note`() {
-        val outcome = shoot(listOf(main, dialog), closedIndex = 1)
+        closedIndex = 1
+
+        val outcome = shoot(listOf(main, dialog))
 
         val saved = outcome as AllWindowsOutcome.Saved
         assertEquals(listOf(0), saved.shots.map { shot -> shot.window.index })
@@ -103,9 +108,18 @@ class AllWindowsShotTest {
         assertEquals(2, windows.items.size)
     }
 
+    @Test
+    fun `stops capturing at the first window the agent fails on`() {
+        brokenIndex = 0
+
+        val outcome = shoot(listOf(main, dialog))
+
+        assertEquals(ExitCode.AGENT_ERROR, (outcome as AllWindowsOutcome.Failed).failure.exitCode)
+        assertEquals(listOf(0), capturedIndexes)
+    }
+
     private fun shoot(
         windows: List<WindowInfo>,
-        closedIndex: Int? = null,
         commands: List<String> = SLICE_ONE_COMMANDS + COMMAND_WINDOWS,
     ): AllWindowsOutcome {
         writePortFile(home, app)
@@ -115,21 +129,17 @@ class AllWindowsShotTest {
                 when (command) {
                     Command.Info -> answered(info)
                     Command.ListWindows -> answered(CommandResult.WindowList(windows))
-                    else -> screenshotAnswer(command as Command.Screenshot, closedIndex)
+                    else -> screenshotAnswer(command as Command.Screenshot)
                 }
             }
         return takeAllWindowShots(null, output, runner)
     }
 
-    private fun screenshotAnswer(
-        command: Command.Screenshot,
-        closedIndex: Int?,
-    ): ClientResult {
-        if ((command.window as WindowSelector.ByIndex).index == closedIndex) {
-            return ClientResult.Answered(
-                Response.Outcome.Failure(AgentError.NotFound(emptyList(), MissingSubject.WINDOW)),
-            )
-        }
+    private fun screenshotAnswer(command: Command.Screenshot): ClientResult {
+        val index = (command.window as WindowSelector.ByIndex).index
+        capturedIndexes += index
+        if (index == closedIndex) return failed(AgentError.NotFound(emptyList(), MissingSubject.WINDOW))
+        if (index == brokenIndex) return failed(AgentError.Internal("the capture broke"))
         val png = Base64.getEncoder().encodeToString(pngBytesOf(BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB)))
         return answered(CommandResult.ScreenshotResult(png, 2, 2, 1.0, CaptureMethod.SKIKO_SNAPSHOT))
     }
@@ -140,4 +150,6 @@ class AllWindowsShotTest {
     ): WindowInfo = WindowInfo(index, title, WindowKind.FRAME, Bounds(0.0, 0.0, 2.0, 2.0), 1.0, emptyList(), null)
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+
+    private fun failed(error: AgentError) = ClientResult.Answered(Response.Outcome.Failure(error))
 }

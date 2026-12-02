@@ -64,12 +64,21 @@ private fun captureListed(
     runner: CommandRunner,
 ): AllWindowsCapture {
     val windows = listed.result.windows.sortedBy { window -> window.index }
-    val captures = windows.map { window -> captureOne(listed.app, window, runner) }
-    captures.filterIsInstance<WindowCapture.Failed>().firstOrNull()?.let { failed ->
-        return AllWindowsCapture.Failed(failed.failure)
+    val captures = mutableListOf<WindowCapture>()
+    for (window in windows) {
+        val capture = captureOne(listed.app, window, runner)
+        if (capture is WindowCapture.Failed) return AllWindowsCapture.Failed(capture.failure)
+        captures += capture
     }
+    return capturedOrNothing(listed.app, captures)
+}
+
+private fun capturedOrNothing(
+    app: PortFile,
+    captures: List<WindowCapture>,
+): AllWindowsCapture {
     val shots = captures.filterIsInstance<WindowCapture.Taken>().map { taken -> taken.shot }
-    if (shots.isEmpty()) return AllWindowsCapture.Failed(nothingCaptured(listed.app))
+    if (shots.isEmpty()) return AllWindowsCapture.Failed(nothingCaptured(app))
     val notes = captures.filterIsInstance<WindowCapture.Skipped>().map { skipped -> skipped.note }
     return AllWindowsCapture.Captured(shots, notes)
 }
