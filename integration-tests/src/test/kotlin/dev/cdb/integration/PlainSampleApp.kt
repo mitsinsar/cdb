@@ -2,8 +2,10 @@ package dev.cdb.integration
 
 import java.nio.file.Path
 
-// Below McpProcess's answer timeout, so an attach that runs out of time still answers the MCP call.
-const val ATTACH_TIMEOUT_MS = 45_000L
+// The JDK's JVM listing runs before the attach timeout starts and took about 7 s on a loaded machine. Leaving it
+// this much of McpProcess's answer timeout means an attach that runs out of time still answers the MCP call.
+private const val JVM_LISTING_ALLOWANCE_MS = 30_000L
+const val ATTACH_TIMEOUT_MS = MCP_ANSWER_TIMEOUT_MS - JVM_LISTING_ALLOWANCE_MS
 
 class PlainSampleApp private constructor(
     private val process: Process,

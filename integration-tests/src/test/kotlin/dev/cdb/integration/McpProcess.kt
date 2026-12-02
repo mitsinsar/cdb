@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 private const val CLI_PROPERTY = "cdb.cli"
-private const val ANSWER_TIMEOUT_MS = 60_000L
+const val MCP_ANSWER_TIMEOUT_MS = 60_000L
 private const val EXIT_TIMEOUT_MS = 30_000L
 private const val STDERR_FILE_NAME = "cdb-mcp.stderr"
 
@@ -83,10 +83,10 @@ class McpProcess private constructor(
     }
 
     private fun nextLine(): String? =
-        when (val event = events.poll(ANSWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
+        when (val event = events.poll(MCP_ANSWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
             is StdoutEvent.Line -> event.text
             StdoutEvent.End -> null.also { events.put(StdoutEvent.End) }
-            null -> error("cdb mcp wrote nothing within $ANSWER_TIMEOUT_MS ms")
+            null -> error("cdb mcp wrote nothing within $MCP_ANSWER_TIMEOUT_MS ms")
         }
 
     private fun readStdout() {
