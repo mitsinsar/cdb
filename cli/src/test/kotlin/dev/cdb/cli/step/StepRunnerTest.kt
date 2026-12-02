@@ -26,6 +26,7 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.response.MissingSubject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -37,6 +38,10 @@ private class ThrowingCommand : CliktCommand(name = "boom") {
     override fun run() {
         error("the command broke")
     }
+}
+
+private class InterruptedCommand : CliktCommand(name = "interrupted") {
+    override fun run(): Unit = throw InterruptedException("cancelled")
 }
 
 class StepRunnerTest {
@@ -96,6 +101,15 @@ class StepRunnerTest {
         assertEquals(ExitCode.AGENT_ERROR.value, outcome.exitCode)
         assertEquals("java.lang.IllegalStateException: the command broke", outcome.stderrLines.first())
         assertTrue(outcome.stderrLines[1].trimStart().startsWith("at "), "${outcome.stderrLines}")
+    }
+
+    @Test
+    fun `lets an interruption end the caller instead of becoming exit four`() {
+        val runner = StepRunner({ CdbCommand().subcommands(InterruptedCommand()) }, ::advanceClock)
+
+        assertThrows(InterruptedException::class.java) {
+            runner.run(StepRequest(listOf("interrupted"), app = null, isJson = false), CapturingEcho())
+        }
     }
 
     @Test

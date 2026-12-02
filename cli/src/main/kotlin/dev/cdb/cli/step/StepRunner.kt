@@ -64,7 +64,8 @@ private fun exitCodeOf(
         onFailure = { failure -> exitCodeOfFailure(tree, failure, echo) },
     )
 
-// A ProgramResult is a CliktError and a CliktError is an Exception, so the order of the branches matters.
+// A ProgramResult is a CliktError and a CliktError is an Exception, so the order of the branches matters. An
+// interruption is not the command failing: it is passed on so whoever cancelled the step can stop.
 private fun exitCodeOfFailure(
     tree: CliktCommand,
     failure: Throwable,
@@ -78,6 +79,10 @@ private fun exitCodeOfFailure(
         is CliktError -> {
             tree.echoFormattedHelp(failure)
             failure.statusCode
+        }
+
+        is InterruptedException -> {
+            throw failure
         }
 
         is Exception -> {
