@@ -1,6 +1,8 @@
 package dev.cdb.cli.dump
 
 import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
 import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -20,6 +22,15 @@ class CompactTreePrinterTest {
         )
         assertEquals(3, lines.size)
         assertEquals("    push button \"Save\" 10,20 100.5x40 enabled showing", lines[2])
+    }
+
+    @Test
+    fun `keeps the layer on a compact line`() {
+        val item = sampleNode("Rename").copy(layer = NodeLayer(1, LayerKind.POPUP))
+
+        val lines = printCompactTree(sampleTree(item), all).lines()
+
+        assertEquals("  push button \"Rename\" [popup layer 1] 10,20 100.5x40 enabled showing", lines[1])
     }
 
     @Test

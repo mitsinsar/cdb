@@ -5,6 +5,8 @@ import dev.cdb.protocol.json.JsonNumber
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -30,6 +32,14 @@ class MarkListPrinterTest {
         assertEquals(JsonString("Save"), fields["name"])
         assertEquals(JsonString("save"), fields["testTag"])
         assertEquals(JsonNumber(0.0), fields["windowIndex"])
+    }
+
+    @Test
+    fun `writes the layer in the json of a numbered element`() {
+        val json = MarkListPrinter.json(listOf(numbered(1, node("Rename").copy(layer = NodeLayer(1, LayerKind.POPUP)))))
+
+        val layer = (json.items.single() as JsonObject).fields["layer"]
+        assertEquals(JsonObject(mapOf("index" to JsonNumber(1.0), "kind" to JsonString("popup"))), layer)
     }
 
     @Test

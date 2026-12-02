@@ -2,6 +2,7 @@ package dev.cdb.cli.dump
 
 import dev.cdb.cli.text.boundsText
 import dev.cdb.cli.text.escaped
+import dev.cdb.cli.text.layerText
 import dev.cdb.cli.text.quoted
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
@@ -18,6 +19,7 @@ internal fun nodeLine(node: UiNode): String =
         distinctDescription(node)?.let { description -> "desc=${quoted(description)}" },
         nonEmpty(node.value)?.let { value -> "value=${quoted(value)}" },
         nonEmpty(node.testTag)?.let { tag -> "[tag=${escaped(tag)}]" },
+        node.layer?.let { layer -> "[${layerText(layer)}]" },
         boundsText(node.bounds),
         statesOf(node.states).ifEmpty { null },
     ).joinToString(" ")

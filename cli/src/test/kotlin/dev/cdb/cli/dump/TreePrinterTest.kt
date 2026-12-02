@@ -2,6 +2,8 @@ package dev.cdb.cli.dump
 
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
 import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -55,6 +57,41 @@ class TreePrinterTest {
         val text = printTree(sampleTree(field))
 
         assertEquals("  text \"Search\" value=\"cats\" [tag=search] 10,20 100.5x40 enabled showing", text.lines()[1])
+    }
+
+    @Test
+    fun `writes the popup layer after the tag`() {
+        val item = sampleNode(name = "Rename").copy(testTag = "rename", layer = NodeLayer(1, LayerKind.POPUP))
+
+        val text = printTree(sampleTree(item))
+
+        val expected = "  push button \"Rename\" [tag=rename] [popup layer 1] 10,20 100.5x40 enabled showing"
+        assertEquals(expected, text.lines()[1])
+    }
+
+    @Test
+    fun `writes the dialog layer of an element`() {
+        val button = sampleNode(name = "Remove").copy(layer = NodeLayer(2, LayerKind.DIALOG))
+
+        val text = printTree(sampleTree(button))
+
+        assertEquals("  push button \"Remove\" [dialog layer 2] 10,20 100.5x40 enabled showing", text.lines()[1])
+    }
+
+    @Test
+    fun `writes a layer of unknown kind without a kind word`() {
+        val button = sampleNode(name = "Copy").copy(layer = NodeLayer(3, LayerKind.UNKNOWN))
+
+        val text = printTree(sampleTree(button))
+
+        assertEquals("  push button \"Copy\" [layer 3] 10,20 100.5x40 enabled showing", text.lines()[1])
+    }
+
+    @Test
+    fun `writes no layer for an element outside any`() {
+        val text = printTree(sampleTree(sampleNode(name = "Increment")))
+
+        assertEquals("  push button \"Increment\" 10,20 100.5x40 enabled showing", text.lines()[1])
     }
 
     @Test
