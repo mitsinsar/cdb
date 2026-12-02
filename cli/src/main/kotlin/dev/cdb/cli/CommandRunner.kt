@@ -34,36 +34,35 @@ internal class CommandRunner(
     fun run(
         appQuery: String?,
         command: Command,
-    ): RunOutcome = runOnApp(appQuery) { app -> sendChecked(app, command) }
+    ): RunOutcome = runOnFound(findApp(appQuery)) { app -> sendChecked(app, command) }
 
     fun run(
         appQuery: String?,
         draft: CommandDraft,
-    ): RunOutcome = runOnApp(appQuery) { app -> sendDrafted(app, draft) { command -> sendChecked(app, command) } }
+    ): RunOutcome =
+        runOnFound(findApp(appQuery)) { app -> sendDrafted(app, draft) { command -> sendChecked(app, command) } }
 
     fun runIfSupported(
         appQuery: String?,
         command: Command,
         onAccepted: (PortFile) -> Unit = {},
-    ): RunOutcome = runOnApp(appQuery) { app -> sendAccepted(app, command, onAccepted) }
+    ): RunOutcome = runOnFound(findApp(appQuery)) { app -> sendAccepted(app, command, onAccepted) }
 
     fun runIfSupported(
         appQuery: String?,
         draft: CommandDraft,
-    ): RunOutcome = runOnApp(appQuery) { app -> sendDrafted(app, draft) { command -> sendAccepted(app, command) } }
+    ): RunOutcome =
+        runOnFound(findApp(appQuery)) { app -> sendDrafted(app, draft) { command -> sendAccepted(app, command) } }
 
     fun runIfSupportedOn(
         app: PortFile,
         command: Command,
     ): RunOutcome = sendAccepted(app, command)
 
-    private fun runOnApp(
-        appQuery: String?,
-        sendToApp: (PortFile) -> RunOutcome,
-    ): RunOutcome =
+    fun findApp(appQuery: String?): FoundApp =
         when (val running = readRunningApps(directory)) {
-            is RunningApps.Listed -> runOnSelected(selectApp(running.apps, appQuery), directory, sendToApp)
-            is RunningApps.Unreadable -> RunOutcome.Failed(appsUnreadable(running))
+            is RunningApps.Listed -> foundAppOf(selectApp(running.apps, appQuery), directory)
+            is RunningApps.Unreadable -> FoundApp.Failed(appsUnreadable(running))
         }
 
     private fun sendDrafted(
@@ -103,14 +102,22 @@ internal class CommandRunner(
     ): RunOutcome = outcomeOf(SentCommand(app, command), send(app, command, readTimeoutOf(command)), flagNames)
 }
 
-private fun runOnSelected(
-    selection: AppSelection,
-    directory: AppDirectory,
+private fun runOnFound(
+    found: FoundApp,
     sendToApp: (PortFile) -> RunOutcome,
 ): RunOutcome =
+    when (found) {
+        is FoundApp.Found -> sendToApp(found.app)
+        is FoundApp.Failed -> failed(found.failure)
+    }
+
+private fun foundAppOf(
+    selection: AppSelection,
+    directory: AppDirectory,
+): FoundApp =
     when (selection) {
-        is AppSelection.Selected -> sendToApp(selection.app)
-        is AppSelection.NotSelected -> RunOutcome.Failed(selectionFailure(selection, directory.home))
+        is AppSelection.Selected -> FoundApp.Found(selection.app)
+        is AppSelection.NotSelected -> FoundApp.Failed(selectionFailure(selection, directory.home))
     }
 
 private data class SentCommand(
