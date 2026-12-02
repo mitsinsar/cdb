@@ -68,6 +68,8 @@ private val descriptions: Map<String, ToolTexts> =
         ToolName.CLIPBOARD_GET to ToolTexts(ClipboardText.GET_HELP, clipboardGetParameters()),
         ToolName.CLIPBOARD_SET to ToolTexts(ClipboardText.SET_HELP, clipboardSetParameters()),
         ToolName.PASTE to ToolTexts(PasteText.HELP, pasteParameters()),
+        ToolName.WINDOWS to windowsTexts,
+        ToolName.WINDOW to windowTexts,
     )
 
 internal fun describeTool(tool: String): ToolTexts = descriptions[tool] ?: error("No description of the tool \"$tool\"")

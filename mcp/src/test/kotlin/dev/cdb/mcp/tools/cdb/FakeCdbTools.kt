@@ -90,6 +90,11 @@ val describedParameters =
         "checked",
         "unchecked",
         "selected",
+        "action",
+        "x",
+        "y",
+        "width",
+        "height",
     )
 
 val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("kind" to JsonString("done"))))
@@ -157,6 +162,10 @@ class FakeCdbTools(
     override fun clipboardSet(request: ClipboardSetRequest): ToolAnswer = record(request)
 
     override fun paste(request: PasteRequest): ToolAnswer = record(request)
+
+    override fun windows(request: WindowsRequest): ToolAnswer = record(request)
+
+    override fun window(request: WindowRequest): ToolAnswer = record(request)
 
     private fun record(request: Any): ToolAnswer {
         requests += request

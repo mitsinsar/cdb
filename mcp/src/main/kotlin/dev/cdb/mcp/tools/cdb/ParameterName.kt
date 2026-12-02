@@ -83,4 +83,7 @@ object ParameterName {
     const val LIMIT = "limit"
     const val AFTER = "after"
     const val STOP_TIMEOUT_MS = "stopTimeoutMs"
+    const val ACTION = "action"
+    const val WIDTH = "width"
+    const val HEIGHT = "height"
 }

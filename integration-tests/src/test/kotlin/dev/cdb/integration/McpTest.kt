@@ -16,7 +16,7 @@ import java.nio.file.Path
 import java.util.Base64
 import javax.imageio.ImageIO
 
-private const val TOOL_COUNT = 24
+private const val TOOL_COUNT = 26
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
 

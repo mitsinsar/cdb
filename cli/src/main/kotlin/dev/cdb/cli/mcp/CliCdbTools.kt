@@ -29,6 +29,7 @@ import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.mcp.tools.cdb.ToolVocabulary
 import dev.cdb.mcp.tools.cdb.TypeRequest
 import dev.cdb.mcp.tools.cdb.WaitRequest
+import dev.cdb.mcp.tools.cdb.WindowTools
 import dev.cdb.protocol.discovery.PortFile
 import java.nio.file.Path
 
@@ -53,7 +54,8 @@ internal class CliCdbTools private constructor(
     GestureTools by CliGestureTools(setup.runner),
     CheckTools by CliCheckTools(setup.runner),
     ClipboardTools by CliClipboardTools(setup.runner),
-    LifecycleTools by cliLifecycleToolsOf(setup, storage) {
+    LifecycleTools by cliLifecycleToolsOf(setup, storage),
+    WindowTools by cliWindowToolsOf(setup) {
     constructor(setup: CliToolsSetup) : this(setup, launchStorageOf(setup))
 
     private val lister = DeviceLister(setup.directory, setup.probe)

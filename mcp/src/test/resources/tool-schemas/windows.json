@@ -1,0 +1,11 @@
+{
+  "name": "windows",
+  "description": "Describes windows.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "windows app." }
+    },
+    "additionalProperties": false
+  }
+}

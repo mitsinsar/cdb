@@ -1,0 +1,23 @@
+{
+  "name": "window",
+  "description": "Describes window.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "window app." },
+      "window": { "type": ["string", "integer"], "description": "window window." },
+      "action": {
+        "type": "string",
+        "enum": ["focus", "move", "resize", "minimise", "restore", "close"],
+        "description": "window action."
+      },
+      "x": { "type": "integer", "minimum": -100000, "maximum": 100000, "description": "window x." },
+      "y": { "type": "integer", "minimum": -100000, "maximum": 100000, "description": "window y." },
+      "width": { "type": "integer", "minimum": 1, "maximum": 16384, "description": "window width." },
+      "height": { "type": "integer", "minimum": 1, "maximum": 16384, "description": "window height." },
+      "timeoutMs": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "window timeoutMs." }
+    },
+    "required": ["action"],
+    "additionalProperties": false
+  }
+}

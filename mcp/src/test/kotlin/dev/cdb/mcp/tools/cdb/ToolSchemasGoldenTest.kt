@@ -59,6 +59,8 @@ class ToolSchemasGoldenTest {
                 "clipboard-get",
                 "clipboard-set",
                 "paste",
+                "windows",
+                "window",
             )
 
         @JvmStatic

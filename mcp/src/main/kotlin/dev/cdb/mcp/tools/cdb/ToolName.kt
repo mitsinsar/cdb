@@ -25,4 +25,6 @@ object ToolName {
     const val CLIPBOARD_GET = "clipboard-get"
     const val CLIPBOARD_SET = "clipboard-set"
     const val PASTE = "paste"
+    const val WINDOWS = "windows"
+    const val WINDOW = "window"
 }

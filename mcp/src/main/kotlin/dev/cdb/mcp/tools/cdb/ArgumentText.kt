@@ -29,6 +29,16 @@ internal object ArgumentText {
 
     fun empty(name: String): String = "${quoted(name)} must not be empty."
 
+    fun onlyWith(
+        names: List<String>,
+        action: String,
+    ): String = "${quotedNames(names)} ${goesOrGo(names)} with ${actionText(action)} only."
+
+    fun needs(
+        action: String,
+        names: List<String>,
+    ): String = "${actionText(action)} needs ${quotedNames(names)}."
+
     fun invalidKey(
         position: Int,
         reason: String,
@@ -36,3 +46,12 @@ internal object ArgumentText {
 }
 
 private fun quoted(name: String): String = "\"$name\""
+
+private fun quotedNames(names: List<String>): String = names.joinToString(" and ", transform = ::quoted)
+
+private fun goesOrGo(names: List<String>): String {
+    if (names.size == 1) return "goes"
+    return "go"
+}
+
+private fun actionText(action: String): String = "${quoted(ParameterName.ACTION)}: ${quoted(action)}"
