@@ -27,6 +27,7 @@ class CliAccessibilityTest {
             ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "double-target", "620,0 40x40"),
             ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "long-target", "620,40 40x40"),
             ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "hover-target", "620,97 40x40"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "lines-end", "620,648 40x40"),
             ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "card", "620,233 40x40"),
         )
     private val redSquare = ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, null, "400,250 100x100")

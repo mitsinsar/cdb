@@ -2,11 +2,14 @@ package dev.cdb.inspector.audit
 
 import dev.cdb.inspector.sampleNode
 import dev.cdb.inspector.sampleWindow
+import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.NodeState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+
+private val belowThePane = Bounds(x = 10.0, y = 200.0, width = 40.0, height = 30.0)
 
 class LabelAuditTest {
     @Test
@@ -72,6 +75,26 @@ class LabelAuditTest {
         val hidden = sampleNode("push button").copy(states = setOf(NodeState.ENABLED))
 
         val findings = auditLabels(sampleWindow(hidden))
+
+        assertEquals(emptyList<LabelFinding>(), findings)
+    }
+
+    @Test
+    fun `reports a control its scroll pane has scrolled out of view`() {
+        val below = sampleNode("push button").copy(states = setOf(NodeState.ENABLED), bounds = belowThePane)
+        val pane = sampleNode("scroll pane", children = listOf(below))
+
+        val findings = auditLabels(sampleWindow(pane))
+
+        assertEquals(listOf(LabelFinding(LabelProblem.UNLABELLED_CONTROL, below, listOf(0, 0))), findings)
+    }
+
+    @Test
+    fun `skips a control that is not showing though its scroll pane shows it`() {
+        val hidden = sampleNode("push button").copy(states = setOf(NodeState.ENABLED))
+        val pane = sampleNode("scroll pane", children = listOf(hidden))
+
+        val findings = auditLabels(sampleWindow(pane))
 
         assertEquals(emptyList<LabelFinding>(), findings)
     }

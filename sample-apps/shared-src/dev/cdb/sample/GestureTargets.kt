@@ -53,6 +53,7 @@ internal fun GestureTargets(modifier: Modifier) {
         }
         Column(Modifier.testTag("lines").size(columnWidth, linesHeight).verticalScroll(rememberScrollState())) {
             repeat(LINE_COUNT) { index -> Text("Line ${index + 1}") }
+            Box(Modifier.testTag("lines-end").size(targetSize))
         }
         DragAndDrop()
     }
