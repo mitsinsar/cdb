@@ -91,7 +91,7 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 | `Select.text("Sign in")` | Elements whose text is exactly `Sign in` |
 | `Select.textContaining("Sign")` | Elements whose text contains `Sign` |
 | `Select.tag("submit")` | The element with the test tag `submit` |
-| `Select.role("button")` | Elements with the role `button` |
+| `Select.role("push button")` | Elements with the role `push button`, as `cdb dump` prints it |
 
 For an index, a regex or anything else the CLI's selector offers, build a `TapTarget` from `protocol` directly.
 
