@@ -50,8 +50,10 @@ internal class WindowCloser(
         val lost = outcome.lostAnswer?.takeIf { lostAnswer -> lostAnswer.command == command }
         if (lost == null) return WindowCloseOutcome.Refused(outcome.failure)
         val hasExited = tools.awaitExit(lost.app.pid, timeoutMs)
-        if (!hasExited) return WindowCloseOutcome.Refused(outcome.failure)
-        if (tools.isPortFilePresent(lost.app)) tools.removeStale(lost.app)
+        // The agent's shutdown hook removes the port file, so a process without one is already exiting.
+        val isPortFileLeft = tools.isPortFilePresent(lost.app)
+        if (!hasExited && isPortFileLeft) return WindowCloseOutcome.Refused(outcome.failure)
+        if (isPortFileLeft) tools.removeStale(lost.app)
         return WindowCloseOutcome.Closed(lost.app, window = null, hasAppExited = true)
     }
 }

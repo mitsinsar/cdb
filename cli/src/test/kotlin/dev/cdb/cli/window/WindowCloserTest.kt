@@ -90,9 +90,21 @@ class WindowCloserTest {
     }
 
     @Test
+    fun `reports the app exited without waiting when its shutdown removed the port file`() {
+        closeAnswer = ClientResult.Unreachable("the agent closed the connection")
+        hasExited = false
+
+        val outcome = closer().close(null, null, timeoutMs = 0)
+
+        assertEquals(WindowCloseOutcome.Closed(SAMPLE_APP, window = null, hasAppExited = true), outcome)
+        assertEquals(listOf(SAMPLE_APP.pid to 0L), waits)
+    }
+
+    @Test
     fun `fails as unreachable when the answer was lost and the process lives on`() {
         closeAnswer = ClientResult.Unreachable("the agent closed the connection")
         hasExited = false
+        isPortFileLeft = true
 
         val outcome = closer().close(null, null, TIMEOUT_MS) as WindowCloseOutcome.Refused
 

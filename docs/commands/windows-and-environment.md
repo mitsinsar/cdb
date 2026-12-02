@@ -113,7 +113,7 @@ An untitled window is named without quotes: `window 2`. `--json` is the window a
 
 `close` adds `"closed"` and `"appExited"`. Its `window` is the window as it was before closing, or `null` when the app exited before it answered.
 
-**Closing the last window.** An app that exits when its last window closes may drop the connection before it answers. cdb then waits up to `--timeout` for the process to exit, removes its port file if the agent left one, and says `Closed window 0 of SampleAppKt (pid 4812); the app exited.` (`"window":null,"closed":true,"appExited":true`). Without `-w` the window is named `the only window`. `"appExited":false` only means the agent answered before the app went away; it does not mean the app is still running.
+**Closing the last window.** An app that exits when its last window closes may drop the connection before it answers. cdb then waits up to `--timeout` for the process to exit, removes its port file if the agent left one, and says `Closed window 0 of SampleAppKt (pid 4812); the app exited.` (`"window":null,"closed":true,"appExited":true`). A process that has removed its own port file is already shutting down and counts as exited, so `--timeout 0` still reports the close. Without `-w` the window is named `the only window`. `"appExited":false` only means the agent answered before the app went away; it does not mean the app is still running.
 
 ### When the change did not happen as asked
 
