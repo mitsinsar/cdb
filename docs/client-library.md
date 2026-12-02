@@ -55,7 +55,7 @@ val app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30
 
 `connect` then asks the agent for its version once, so an app whose agent does not answer fails here. The `CdbApp` it returns has `name`, `pid` and `agentVersion`.
 
-`CdbApp` holds no connection: every command opens its own, as the CLI does, so a test can pause between steps for as long as it likes (the agent closes a connection idle for 30 seconds). It keeps no state, so it is safe to share between threads.
+`CdbApp` holds no connection: every command opens its own, as the CLI does, so a test can pause between steps for as long as it likes (the agent closes a connection idle for 30 seconds). It keeps no state of its own. The agent answers several connections at once, but driving one app's UI from several threads at once has not been tried.
 
 ## Commands
 
