@@ -8,7 +8,7 @@ import dev.cdb.cli.text.countText
 internal object RunText {
     const val HELP = "Run a file of cdb commands, one per line, and stop at the first that fails."
     const val EXAMPLE =
-        "Example: cdb run login.cdb -a Demo --var EMAIL=ada@example.com --secret PASSWORD\n\n" +
+        "Example: cdb run login.cdb --var EMAIL=ada@example.com --secret PASSWORD\n\n" +
             StepText.QUOTE_TEXT_HINT
     const val FILE_HELP = "The script: one cdb command per line; blank lines and lines starting with # are skipped."
 
