@@ -29,9 +29,8 @@ internal object WindowRefusalText {
         subject: String,
         change: WindowChange,
     ): String {
-        val refusal = "${sentenceStart(
-            subject,
-        )} is ${kindPhrase(window.kind)}, and only frames can be minimised or restored."
+        val subjectStart = sentenceStart(subject)
+        val refusal = "$subjectStart is ${kindPhrase(window.kind)}, and only frames can be minimised or restored."
         val owner = window.ownerIndex ?: return refusal
         return "$refusal ${verbFor(change)} window $owner, which owns it."
     }

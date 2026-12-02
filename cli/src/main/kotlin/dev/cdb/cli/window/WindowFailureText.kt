@@ -31,11 +31,11 @@ internal object WindowFailureText {
     fun notFocused(
         subject: String,
         appName: String,
-    ): String =
-        "${sentenceStart(
-            subject,
-        )} did not get keyboard focus: the system did not let $appName bring it to the front. " +
+    ): String {
+        val subjectStart = sentenceStart(subject)
+        return "$subjectStart did not get keyboard focus: the system did not let $appName bring it to the front. " +
             "Click the window once, then try again."
+    }
 
     fun stillOpen(
         open: WindowCloseOutcome.StillOpen,
