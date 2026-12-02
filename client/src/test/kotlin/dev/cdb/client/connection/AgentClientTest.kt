@@ -4,6 +4,7 @@ import dev.cdb.client.samplePortFile
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.RequestCodec
+import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.response.ResponseCodec
@@ -44,6 +45,16 @@ class AgentClientTest {
         val result = client.send(Command.Info)
 
         assertTrue(result is ClientResult.Unreachable)
+    }
+
+    @Test
+    fun `answers busy whatever the response id`() {
+        val busy = Response.Outcome.Failure(AgentError.Busy)
+        val client = clientReplying { ResponseCodec.encode(Response(0L, busy)) }
+
+        val result = client.send(Command.Info)
+
+        assertEquals(ClientResult.Answered(busy), result)
     }
 
     @Test

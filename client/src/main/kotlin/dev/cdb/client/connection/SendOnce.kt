@@ -9,4 +9,7 @@ fun sendOnce(
     app: PortFile,
     command: Command,
     readTimeoutMs: Long = REQUEST_TIMEOUT_MS,
-): ClientResult = AgentClient(app).use { client -> client.send(command, readTimeoutMs) }
+): ClientResult =
+    sendWhileBusy(readTimeoutMs, systemRetryClock) {
+        AgentClient(app).use { client -> client.send(command, readTimeoutMs) }
+    }

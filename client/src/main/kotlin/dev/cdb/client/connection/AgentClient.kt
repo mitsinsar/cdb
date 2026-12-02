@@ -73,7 +73,7 @@ class AgentClient internal constructor(
         response: Response,
         expectedId: Long,
     ): ClientResult {
-        if (response.id != expectedId) {
+        if (response.id != expectedId && !isBusy(response.outcome)) {
             return ClientResult.Unreachable(ConnectionText.unexpectedResponseId(expectedId, response.id))
         }
         return ClientResult.Answered(response.outcome)
