@@ -19,6 +19,8 @@ import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 
+private const val POINT_NAME = "The point"
+
 internal const val PARTIAL_TREE_MESSAGE =
     "The window's tree was too large or busy to read in time, so the element may not have been reached. " +
         "Select one window with -w, or retry"
@@ -108,7 +110,7 @@ internal class PointerPlanner(
     private fun planNode(node: UiNode): PointerPlan {
         val window = findShowingWindow(node.windowIndex) ?: return windowMissing(emptyList())
         val center = node.bounds.center
-        val outsideMessage = "The element's centre ${describe(center)} is outside its window"
+        val outsideMessage = "The element's centre ${pointText(center)} is outside its window"
         return PointerPlan.Aimed(window, center, node, outsideMessage)
     }
 
@@ -127,7 +129,7 @@ internal class PointerPlanner(
         point: Point,
     ): PointerPlan {
         val window = findShowingWindow(windowTree.index) ?: return windowMissing(emptyList())
-        val outsideMessage = "${describe(point)} is outside the window \"${windowTree.title}\""
+        val outsideMessage = outsideWindowMessage(POINT_NAME, point, windowTree.title)
         return PointerPlan.Aimed(window, point, node = null, outsideMessage)
     }
 
@@ -156,10 +158,8 @@ private fun severalWindowsMessage(
     point: Point,
 ): String {
     val titles = windows.joinToString(", ") { window -> "\"${window.title}\"" }
-    return "Pointing at ${describe(point)} needs one window; ${windows.size} are showing: $titles. Select one."
+    return "Pointing at ${pointText(point)} needs one window; ${windows.size} are showing: $titles. Select one."
 }
-
-private fun describe(point: Point): String = "${point.x},${point.y}"
 
 private fun windowMissing(closestTitles: List<String>): PointerPlan =
     PointerPlan.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))

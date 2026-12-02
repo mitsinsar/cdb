@@ -5,6 +5,8 @@ import dev.cdb.protocol.tree.Point
 import java.awt.Window
 import java.awt.Point as AwtPoint
 
+private const val VIA_POINT_NAME = "The via point"
+
 internal sealed interface ViaLocations {
     data class Located(
         val points: List<AwtPoint>,
@@ -22,19 +24,10 @@ internal fun PointerEvents.locateVia(
 ): ViaLocations {
     val located = via.map { point -> locateFor(pressed, window, point) }
     val outsideIndex = located.indexOf(null)
-    if (outsideIndex >= 0) return ViaLocations.Outside(viaOutsideMessage(via[outsideIndex], window))
+    if (outsideIndex >=
+        0
+    ) {
+        return ViaLocations.Outside(outsideWindowMessage(VIA_POINT_NAME, via[outsideIndex], titleOf(window)))
+    }
     return ViaLocations.Located(located.filterNotNull())
-}
-
-private fun viaOutsideMessage(
-    point: Point,
-    window: Window,
-): String {
-    val pointText = "${coordinateText(point.x)},${coordinateText(point.y)}"
-    return "The via point $pointText is outside the window \"${titleOf(window)}\""
-}
-
-private fun coordinateText(coordinate: Double): String {
-    val whole = coordinate.toLong()
-    return if (whole.toDouble() == coordinate) whole.toString() else coordinate.toString()
 }

@@ -71,7 +71,7 @@ class PointerPlannerTest {
         val plan = planner.plan(TapTarget.At(1.0, 2.0), window = null, ANSWER_DEADLINE_NANOS)
 
         val message = ((plan as PointerPlan.Refused).error as AgentError.BadRequest).message
-        assertTrue(message.startsWith("Pointing at 1.0,2.0"), message)
+        assertTrue(message.startsWith("Pointing at 1,2 needs"), message)
     }
 
     @Test
