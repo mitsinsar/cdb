@@ -262,6 +262,37 @@ class InspectorServerTest {
         assertEquals(200, status)
     }
 
+    @Test
+    fun `serves the page as html`() {
+        val started = startInspector(setupWith(source, InspectorSession("Sample", null))) as InspectorStart.Started
+
+        val response = started.inspector.use { inspector -> plainGet(inspector.port, "/") }
+
+        assertEquals(200, response.statusCode())
+        assertEquals("text/html; charset=utf-8", response.headers().firstValue("Content-Type").orElse(""))
+        assertTrue(response.body().startsWith("<!doctype html>"), response.body())
+        assertTrue(response.headers().firstValue("Content-Security-Policy").isPresent)
+    }
+
+    @Test
+    fun `serves the stylesheet and the script with their types`() {
+        val started = startInspector(setupWith(source, InspectorSession("Sample", null))) as InspectorStart.Started
+
+        val types =
+            started.inspector.use { inspector ->
+                listOf("/inspector.css", "/inspector.js").map { path ->
+                    plainGet(inspector.port, path).headers().firstValue("Content-Type").orElse("")
+                }
+            }
+
+        assertEquals(listOf("text/css; charset=utf-8", "text/javascript; charset=utf-8"), types)
+    }
+
+    private fun plainGet(
+        port: Int,
+        path: String,
+    ): HttpResponse<String> = client.send(requestFor(port, path).build(), HttpResponse.BodyHandlers.ofString())
+
     private fun startedServer(
         session: InspectorSession = InspectorSession("Sample", null),
         source: FakeSnapshotSource = this.source,

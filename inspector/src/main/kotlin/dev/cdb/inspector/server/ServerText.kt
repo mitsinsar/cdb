@@ -13,6 +13,8 @@ internal object ServerText {
 
     fun badWindow(value: String): String = "window needs a window index such as 0, not \"$value\"."
 
+    fun missingPage(file: String): String = "its page file $file is missing from cdb's installation"
+
     fun internalFailure(error: Throwable): String {
         val cause = listOfNotNull(error.javaClass.name, error.message).joinToString(": ")
         return "The inspector hit an internal error ($cause). Refresh to try again."

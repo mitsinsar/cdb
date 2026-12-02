@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cdb inspector</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="inspector.css">
+  <script src="inspector.js" defer></script>
+</head>
+<body>
+  <header class="toolbar">
+    <h1 class="toolbar-title">cdb inspector</h1>
+    <span id="app-label" class="app-label"></span>
+    <button id="refresh-button" class="button" type="button">Refresh</button>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </header>
+
+  <p id="banner" class="banner" hidden></p>
+
+  <section id="page-state" class="page-state" hidden></section>
+
+  <main id="panes" class="panes" hidden>
+    <section id="picture-pane" class="pane" aria-labelledby="picture-heading">
+      <h2 id="picture-heading" class="pane-heading">Window</h2>
+      <div class="picture-frame">
+        <img id="picture" class="picture" alt="">
+        <div id="outline-hover" class="outline outline-hover" hidden></div>
+        <div id="outline-selected" class="outline outline-selected" hidden></div>
+      </div>
+    </section>
+
+    <section id="tree-pane" class="pane" aria-labelledby="tree-heading">
+      <h2 id="tree-heading" class="pane-heading">Tree</h2>
+      <div id="tree" class="tree" role="tree" aria-labelledby="tree-heading"></div>
+    </section>
+
+    <section id="side-pane" class="pane" aria-label="Details">
+      <div class="tabs" role="tablist">
+        <button id="properties-tab" class="tab" type="button" role="tab" aria-selected="true" aria-controls="properties-panel">Properties</button>
+      </div>
+      <div id="properties-panel" class="tab-panel" role="tabpanel" aria-labelledby="properties-tab">
+        <p id="properties-empty" class="empty">Select an element in the tree or on the picture.</p>
+        <dl id="properties" class="properties" hidden></dl>
+        <p id="properties-finding" class="finding" hidden></p>
+      </div>
+    </section>
+  </main>
+
+  <template id="state-loading"><p class="state-message" data-fill>Capturing {app}…</p></template>
+  <template id="state-no-window"><p class="state-message" data-fill>{message}</p><button class="button" type="button" data-action="refresh">Refresh</button></template>
+  <template id="state-failed"><p class="state-message" data-fill>{message}</p><button class="button" type="button" data-action="refresh">Retry</button></template>
+  <template id="state-stopped"><p class="state-message">The inspector has stopped. Run cdb inspect again.</p></template>
+  <template id="state-no-token"><p class="state-message">This address is missing its token or has an old one. Open the address cdb inspect printed.</p></template>
+  <template id="tree-empty"><p class="empty">The window has no elements.</p></template>
+  <template id="status-captured">Captured {time} in {ms} ms</template>
+  <template id="status-selected">Selected {element}</template>
+  <template id="status-no-element">No element there.</template>
+  <template id="status-gone">The selected element is gone.</template>
+  <template id="picture-alt">Picture of the window {window}</template>
+</body>
+</html>
