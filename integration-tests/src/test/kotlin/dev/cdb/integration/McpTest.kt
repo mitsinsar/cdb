@@ -19,6 +19,7 @@ import javax.imageio.ImageIO
 private const val TOOL_COUNT = 27
 private const val TYPED_TEXT = "hello"
 private const val SHORT_WAIT_MS = 3_000
+private const val UNNAMED_ELEMENTS_FIELD = "unnamedElements"
 
 class McpTest {
     @ParameterizedTest
@@ -118,6 +119,25 @@ class McpTest {
 
         assertEquals(5, lines.size, "Stdout: $lines")
         lines.forEach { line -> assertEquals(JsonString("2.0"), parseObject(line).fields["jsonrpc"], line) }
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers the accessibility report`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (cliReport, answer) =
+            withSearchField(sample, cdbHome) {
+                val printed = runCli(cdbHome, listOf("accessibility", "--json", "-w", "0")).stdout.trim()
+                McpProcess.start(cdbHome).use { mcp ->
+                    mcp.request("initialize", INITIALIZE_PARAMS)
+                    parseObject(printed) to succeeded(mcp.callTool("accessibility", """{"window":"0"}"""))
+                }
+            }
+
+        val structured = answer.fields["structuredContent"] as JsonObject
+        assertEquals(numberOf(cliReport, UNNAMED_ELEMENTS_FIELD), numberOf(structured, UNNAMED_ELEMENTS_FIELD))
     }
 
     private fun launchArguments(sample: SampleAppBuild): String =
