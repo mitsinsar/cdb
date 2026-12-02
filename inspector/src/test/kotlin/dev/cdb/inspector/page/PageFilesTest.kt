@@ -65,6 +65,8 @@ private val ALLOWED_ATTRIBUTE = Regex(""""(?:role|aria-[a-z]+)"""")
 private val ADDRESS_ASSIGNMENT = Regex("""\.(?:src|href)\s*=(?!=)[^;]*""")
 private const val PICTURE_ADDRESS = ".src = PICTURE_PREFIX + view.image.pngBase64"
 
+private val EXTERNAL_ADDRESS = Regex("""\bhttps?:|//[A-Za-z0-9]""")
+
 private val ID_LOOKUP = Regex("""\b(?:byId|showState|say|fillText|cloneTemplate|failureOf)\("([a-z][a-z0-9-]*)"""")
 private val HTML_ID = Regex("""\bid="([^"]+)"""")
 private val LINKED_STYLESHEET = Regex("""<link rel="stylesheet" href="([^"]+)">""")
@@ -148,11 +150,7 @@ class PageFilesTest {
 
     @Test
     fun `loads nothing from another host`() {
-        val external =
-            allFiles().filter { (_, text) ->
-                "http:" in text || "https:" in text ||
-                    "=\"//" in text
-            }
+        val external = allFiles().filter { (_, text) -> EXTERNAL_ADDRESS.containsMatchIn(text) }
 
         assertEquals(emptyList<String>(), external.keys.toList())
     }
