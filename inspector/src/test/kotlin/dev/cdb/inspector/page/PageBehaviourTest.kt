@@ -16,6 +16,9 @@ private const val LIVE_HALT_CHECK = "!page.isHalted"
 private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
+private const val TREE_STYLESHEET = "tree.css"
+private val TREE_BLOCK = Regex("""(?m)^\.tree \{[^}]*}""")
+private const val ROWS_AS_WIDE_AS_THE_LONGEST = "grid-template-columns: minmax(100%, max-content);"
 private const val ANNOUNCE_SCRIPT = "announce.js"
 private const val CAPTURED_SAID = """say("status-captured"""
 private val LIVE_SAYS_ONLY_A_CHANGE = Regex("""if \(wasShowingState\) \{\s*sayShown\(shown\);""")
@@ -146,6 +149,14 @@ class PageBehaviourTest {
 
         assertEquals(setOf(ANNOUNCE_SCRIPT), sayers)
         assertTrue(LIVE_SAYS_ONLY_A_CHANGE.containsMatchIn(page.script(LIVE_SCRIPT)), "live announces every capture")
+    }
+
+    @Test
+    fun `scrolls the tree sideways for a row longer than the pane`() {
+        val tree = TREE_BLOCK.find(page.stylesheet(TREE_STYLESHEET))?.value.orEmpty()
+
+        assertTrue(ROWS_AS_WIDE_AS_THE_LONGEST in tree, tree)
+        assertTrue("overflow: auto;" in tree, tree)
     }
 
     private fun quotedNamesIn(list: String): Set<String> =
