@@ -9,6 +9,7 @@ import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import dev.cdb.cli.environment.EnvironmentText
+import dev.cdb.cli.environment.MAC_OS
 import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.LaunchRecordStore
 import dev.cdb.cli.parseWithExitCodes
@@ -247,7 +248,7 @@ class LaunchCommandTest {
                 pause = { _ -> },
                 newLaunchId = { "launch-1" },
                 isStderrTerminal = false,
-                osName = "Mac OS X",
+                osName = MAC_OS,
             )
         val setup =
             LaunchCommandSetup({ _, _ -> ClientResult.Refused("unused") }, environment, records)

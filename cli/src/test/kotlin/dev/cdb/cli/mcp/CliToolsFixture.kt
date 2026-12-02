@@ -8,6 +8,7 @@ import dev.cdb.cli.attach.FakeJvmAttach
 import dev.cdb.cli.attach.attachToolsOf
 import dev.cdb.cli.client.ClientResult
 import dev.cdb.cli.devices.ProbeResult
+import dev.cdb.cli.environment.MAC_OS
 import dev.cdb.cli.ignoreWarning
 import dev.cdb.cli.kill.KillTools
 import dev.cdb.cli.launch.LaunchEnvironment
@@ -45,7 +46,7 @@ private fun cliToolsOf(
 ): CliCdbTools {
     val directory = allAliveAppDirectory(home)
     val stopper = AppStopper({ 0L }, directory::removeStale)
-    val environment = LaunchEnvironment(emptyMap(), null, { 0L }, { _ -> }, { "launch-1" }, false, "Mac OS X")
+    val environment = LaunchEnvironment(emptyMap(), null, { 0L }, { _ -> }, { "launch-1" }, false, MAC_OS)
     return CliCdbTools(
         CliToolsSetup(
             directory = directory,

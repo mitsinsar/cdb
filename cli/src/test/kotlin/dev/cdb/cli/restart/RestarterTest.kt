@@ -6,6 +6,7 @@ import dev.cdb.cli.KillText
 import dev.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import dev.cdb.cli.environment.EnvironmentText
 import dev.cdb.cli.environment.GivenEnvironment
+import dev.cdb.cli.environment.MAC_OS
 import dev.cdb.cli.kill.CheckedApp
 import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchResult
@@ -244,7 +245,7 @@ class RestarterTest {
                         NEW_LAUNCH,
                         home,
                         home,
-                        "Mac OS X",
+                        MAC_OS,
                     )
                 },
                 warn = { warning -> warnings += warning },

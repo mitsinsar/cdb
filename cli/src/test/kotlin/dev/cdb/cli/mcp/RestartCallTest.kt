@@ -2,6 +2,7 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.environment.MAC_OS
 import dev.cdb.cli.kill.CheckedApp
 import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchResult
@@ -132,7 +133,7 @@ class RestartCallTest {
                     NEW_LAUNCH,
                     home,
                     home,
-                    "Mac OS X",
+                    MAC_OS,
                 )
             },
             warn = warn,

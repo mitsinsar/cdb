@@ -3,13 +3,12 @@ package dev.cdb.cli.restart
 import dev.cdb.cli.environment.EnvironmentChoice
 import dev.cdb.cli.environment.EnvironmentSettings
 import dev.cdb.cli.environment.GivenEnvironment
+import dev.cdb.cli.environment.MAC_OS
 import dev.cdb.cli.launch.RequestedLaunch
 import dev.cdb.cli.launch.TargetFlags
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
-
-private const val MAC_OS = "Mac OS X"
 
 class RestartEnvironmentTest {
     private val recordedEnvironment = EnvironmentSettings(locale = "de-DE", timeZone = "Asia/Tokyo", scale = "3")

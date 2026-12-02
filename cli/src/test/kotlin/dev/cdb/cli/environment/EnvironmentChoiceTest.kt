@@ -3,7 +3,6 @@ package dev.cdb.cli.environment
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-private const val MAC_OS = "Mac OS X"
 private const val LINUX = "Linux"
 
 class EnvironmentChoiceTest {
