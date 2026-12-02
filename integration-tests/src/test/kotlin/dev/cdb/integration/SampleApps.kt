@@ -12,6 +12,8 @@ private const val START_SCRIPT_NAME = "sample-app"
 private const val START_SCRIPT_FOLDER = "bin"
 
 const val SAMPLE_APPS_SOURCE = "dev.cdb.integration.SampleAppsKt#availableSampleApps"
+const val LAYER_TYPE_SAMPLE_APPS_SOURCE = "dev.cdb.integration.SampleAppsKt#layerTypeSampleApps"
+private const val NO_LAYER_TYPES_PREFIX = "1.5."
 
 data class SampleAppBuild(
     val composeVersion: String,
@@ -35,6 +37,9 @@ fun availableSampleApps(): List<SampleAppBuild> {
         checkNotNull(System.getProperty(SAMPLE_APPS_PROPERTY)) { "System property $SAMPLE_APPS_PROPERTY is not set" }
     return entries.split(ENTRY_SEPARATOR).map(::parseSampleApp)
 }
+
+fun layerTypeSampleApps(): List<SampleAppBuild> =
+    availableSampleApps().filterNot { sample -> sample.composeVersion.startsWith(NO_LAYER_TYPES_PREFIX) }
 
 private fun parseSampleApp(entry: String): SampleAppBuild {
     val composeVersion = entry.substringBefore(VERSION_SEPARATOR)
