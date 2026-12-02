@@ -20,6 +20,7 @@ internal data class FakeWindowState(
     val closesWhenAsked: Boolean = true,
     val reportsMinimisedChange: Boolean = true,
     val checksBeforeMinimisedReport: Int = 0,
+    val failsToMinimise: Boolean = false,
 )
 
 internal class FakeWindowHandle(
@@ -62,6 +63,7 @@ internal class FakeWindowHandle(
 
     override fun minimise() {
         calls += "minimise"
+        check(!state.failsToMinimise) { "The fake frame failed to minimise." }
         state = state.copy(extendedState = minimisedState(state.extendedState))
     }
 

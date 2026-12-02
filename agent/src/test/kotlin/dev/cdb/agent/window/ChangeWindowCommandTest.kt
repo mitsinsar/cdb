@@ -126,6 +126,24 @@ class ChangeWindowCommandTest {
     }
 
     @Test
+    fun `stops watching the frame when the system does not report in time`() {
+        val main = FakeWindowHandle(FakeWindowState(reportsMinimisedChange = false))
+
+        changeWindow(listOf(main), WindowChange.Minimise)
+
+        assertEquals(listOf(true), main.minimisedWatches.map { watch -> watch.isStopped })
+    }
+
+    @Test
+    fun `stops watching the frame when minimising it fails`() {
+        val main = FakeWindowHandle(FakeWindowState(failsToMinimise = true))
+
+        changeWindow(listOf(main), WindowChange.Minimise)
+
+        assertEquals(listOf(true), main.minimisedWatches.map { watch -> watch.isStopped })
+    }
+
+    @Test
     fun `stops watching the frame when settling after the change fails`() {
         val main = FakeWindowHandle()
         val failingSettle =
