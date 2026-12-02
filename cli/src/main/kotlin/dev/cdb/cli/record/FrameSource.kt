@@ -6,16 +6,15 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.TypedOutcome
+import dev.cdb.cli.isMissingWindow
 import dev.cdb.cli.screenshot.decodePng
 import dev.cdb.cli.screenshot.invalidImage
 import dev.cdb.cli.typedOutcomeOfSuccess
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.MissingSubject
 
 internal sealed interface FrameRead {
     class Frame(
@@ -76,12 +75,7 @@ private fun decodedFrame(answer: AppAnswer<CommandResult.ScreenshotResult>): Fra
 }
 
 private fun missOf(outcome: RunOutcome.Failed): FrameRead {
-    val error = outcome.refusal?.error
-    if (error is AgentError.NotFound &&
-        error.subject == MissingSubject.WINDOW
-    ) {
-        return FrameRead.WindowGone(outcome.failure)
-    }
+    if (isMissingWindow(outcome)) return FrameRead.WindowGone(outcome.failure)
     if (outcome.failure.exitCode == ExitCode.NO_APP) return FrameRead.AppGone(outcome.failure)
     return FrameRead.Failed(outcome.failure)
 }

@@ -6,6 +6,7 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.TypedOutcome
+import dev.cdb.cli.isMissingWindow
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.cli.typedOutcomeOfSuccess
 import dev.cdb.inspector.Capture
@@ -13,10 +14,8 @@ import dev.cdb.inspector.SnapshotSource
 import dev.cdb.inspector.WindowListing
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.MissingSubject
 
 internal class RunnerSnapshotSource(
     private val runner: CommandRunner,
@@ -36,12 +35,9 @@ internal class RunnerSnapshotSource(
 }
 
 private fun failedCapture(outcome: RunOutcome.Failed): Capture {
-    if (isMissingWindow(outcome.refusal?.error)) return Capture.NoWindow(outcome.failure.message)
+    if (isMissingWindow(outcome)) return Capture.NoWindow(outcome.failure.message)
     return Capture.Failed(outcome.failure.message)
 }
-
-private fun isMissingWindow(error: AgentError?): Boolean =
-    error is AgentError.NotFound && error.subject == MissingSubject.WINDOW
 
 private fun takenCapture(outcome: TypedOutcome<CommandResult.ScreenshotResult>): Capture =
     when (outcome) {

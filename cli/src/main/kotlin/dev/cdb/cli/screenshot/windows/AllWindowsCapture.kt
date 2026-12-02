@@ -6,6 +6,7 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.TypedOutcome
+import dev.cdb.cli.isMissingWindow
 import dev.cdb.cli.labelOf
 import dev.cdb.cli.screenshot.decodePng
 import dev.cdb.cli.screenshot.invalidImage
@@ -14,9 +15,7 @@ import dev.cdb.cli.typedOutcomeOfSuccess
 import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.window.WindowInfo
 import dev.cdb.protocol.window.WindowState
 
@@ -91,10 +90,7 @@ private fun failedCapture(
     outcome: RunOutcome.Failed,
     window: WindowInfo,
 ): WindowCapture {
-    val error = outcome.refusal?.error
-    if (error is AgentError.NotFound && error.subject == MissingSubject.WINDOW) {
-        return WindowCapture.Skipped(AllWindowsText.closed(window))
-    }
+    if (isMissingWindow(outcome)) return WindowCapture.Skipped(AllWindowsText.closed(window))
     return WindowCapture.Failed(outcome.failure)
 }
 
