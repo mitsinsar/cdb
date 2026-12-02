@@ -53,7 +53,8 @@ class CliAccessibilityTest {
         val result =
             withSearchField(sample, cdbHome) {
                 openDialog(cdbHome)
-                runCli(cdbHome, listOf("wait", "-w", DIALOG_TITLE, DIALOG_CLOSE_BUTTON))
+                val waited = runCli(cdbHome, listOf("wait", "-w", DIALOG_TITLE, DIALOG_CLOSE_BUTTON))
+                assertEquals(0, waited.statusCode, "Stderr: ${waited.stderr}")
                 runCli(cdbHome, listOf("accessibility", "--json", "-w", DIALOG_TITLE))
             }
 
