@@ -45,17 +45,19 @@ internal fun savePicture(
 internal fun pictureAnswer(
     picture: McpPicture,
     output: Path?,
-): ToolAnswer =
-    when (val saved = savePicture(picture.png, output)) {
-        is PictureSave.Failed -> saved.answer
-        else -> savedPictureAnswer(picture, saved)
-    }
+): ToolAnswer = savedPictureAnswer(picture, savePicture(picture.png, output))
 
 internal fun savedPictureAnswer(
     picture: McpPicture,
     saved: PictureSave,
-): ToolAnswer {
-    val shown = if (saved is PictureSave.Saved) withPath(picture, saved.path) else picture
+): ToolAnswer =
+    when (saved) {
+        is PictureSave.Failed -> saved.answer
+        is PictureSave.Saved -> shownPictureAnswer(withPath(picture, saved.path))
+        PictureSave.NotAsked -> shownPictureAnswer(picture)
+    }
+
+private fun shownPictureAnswer(shown: McpPicture): ToolAnswer {
     val text = withWarnings(shown.text.lines.joinToString(LINE_BREAK), shown.text.warnings)
     return ToolAnswer.Succeeded(text, shown.json, images = listOf(base64Of(shown.png)))
 }
