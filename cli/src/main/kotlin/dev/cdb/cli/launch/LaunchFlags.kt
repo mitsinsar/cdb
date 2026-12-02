@@ -15,6 +15,7 @@ import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.environment.EnvironmentSettings
 
 internal const val DEFAULT_LAUNCH_TIMEOUT_MS = 30_000L
+internal const val ATTACH_FLAG = "--attach"
 private const val ENV_SEPARATOR = '='
 private const val ENV_METAVAR = "KEY=VALUE"
 
@@ -41,7 +42,7 @@ internal class LaunchFlags : OptionGroup() {
         LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, DurationText.CLI_FORMAT),
         DEFAULT_LAUNCH_TIMEOUT_MS,
     )
-    val isAttached by option("--attach", help = LaunchText.ATTACH_HELP).flag()
+    val isAttached by option(ATTACH_FLAG, help = LaunchText.ATTACH_HELP).flag()
     val log by option("--log", help = LaunchText.LOG_HELP).path()
     val isKeptOnFailure by option("--keep-on-failure", help = LaunchText.KEEP_ON_FAILURE_HELP).flag()
 

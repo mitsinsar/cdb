@@ -92,6 +92,13 @@ class StepCheckTest {
     }
 
     @Test
+    fun `tells a launch that stays attached apart from a valid step`() {
+        val results = listOf(check("launch", "--jar", "demo.jar", "--attach"), check("launch", "--jar", "demo.jar"))
+
+        assertEquals(listOf(StepCheckResult.Attaching("launch"), StepCheckResult.Valid("launch")), results)
+    }
+
+    @Test
     fun `reports an unknown command`() {
         val result = check("tapp")
 

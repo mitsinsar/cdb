@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.parsers.CommandInvocation
 import com.github.ajalt.clikt.parsers.CommandLineParser
 import dev.cdb.cli.adoptCommandContext
 import dev.cdb.cli.isUsageError
+import dev.cdb.cli.launch.ATTACH_FLAG
 
 internal val NOT_A_STEP = setOf("run", "shell", "mcp")
 
@@ -16,6 +17,10 @@ internal sealed interface StepCheckResult {
     ) : StepCheckResult
 
     data class NotAStep(
+        val commandName: String,
+    ) : StepCheckResult
+
+    data class Attaching(
         val commandName: String,
     ) : StepCheckResult
 
@@ -47,7 +52,7 @@ internal class StepCheck(
         if (commandName in NOT_A_STEP) return StepCheckResult.NotAStep(commandName)
         return try {
             chain.forEach(::finalize)
-            StepCheckResult.Valid(commandName)
+            validOrAttaching(chain, commandName)
         } catch (error: CliktError) {
             finalizeFailure(error, tree, commandName)
         }
@@ -62,6 +67,17 @@ private fun finalize(invocation: CommandInvocation<CoreCliktCommand>) {
     CommandLineParser.finalizeEagerOptions(invocation)
     CommandLineParser.finalizeCommand(invocation)
 }
+
+private fun validOrAttaching(
+    chain: List<CommandInvocation<CoreCliktCommand>>,
+    commandName: String,
+): StepCheckResult {
+    if (chain.any(::isAttaching)) return StepCheckResult.Attaching(commandName)
+    return StepCheckResult.Valid(commandName)
+}
+
+private fun isAttaching(invocation: CommandInvocation<CoreCliktCommand>): Boolean =
+    invocation.optionInvocations.any { (option, given) -> ATTACH_FLAG in option.names && given.isNotEmpty() }
 
 // A converter or validator may throw anything; the script or shell checking the step must not end with it.
 private fun failureResult(
