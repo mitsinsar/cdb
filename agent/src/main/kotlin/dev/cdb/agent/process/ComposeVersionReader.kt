@@ -1,5 +1,6 @@
 package dev.cdb.agent.process
 
+import dev.cdb.agent.liveThreads
 import dev.cdb.protocol.process.ComposeVersions
 
 private const val COMPOSE_RESOURCE = "androidx/compose/ui/awt/ComposeWindow.class"
@@ -19,8 +20,10 @@ internal class ComposeVersionReader(
     }
 }
 
-internal fun systemClassLoaders(): List<ClassLoader> {
-    val contextLoaders = Thread.getAllStackTraces().keys.mapNotNull { thread -> thread.contextClassLoader }
+internal fun systemClassLoaders(): List<ClassLoader> = classLoadersOf(liveThreads())
+
+internal fun classLoadersOf(threads: Collection<Thread>): List<ClassLoader> {
+    val contextLoaders = threads.mapNotNull { thread -> thread.contextClassLoader }
     return (listOf(ClassLoader.getSystemClassLoader()) + contextLoaders).distinct()
 }
 
