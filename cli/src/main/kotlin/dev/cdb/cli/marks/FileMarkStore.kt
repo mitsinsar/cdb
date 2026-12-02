@@ -8,6 +8,7 @@ import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
@@ -15,6 +16,8 @@ private const val MARKS_FOLDER = "marks"
 private const val MARK_FILE_EXTENSION = ".json"
 private const val TEMPORARY_PREFIX = ".marks-"
 private const val TEMPORARY_SUFFIX = ".tmp"
+private const val TEMPORARY_GLOB = "$TEMPORARY_PREFIX*$TEMPORARY_SUFFIX"
+private val staleTemporaryAge = Duration.ofMinutes(1)
 
 internal fun systemMarkStore(cdbHome: Path): MarkStore = FileMarkStore(cdbHome, Instant::now)
 
@@ -28,6 +31,7 @@ internal class FileMarkStore(
     ) {
         val path = pathOf(app)
         Files.createDirectories(path.parent)
+        removeStaleTemporaries(path.parent, clock())
         replaceAtomically(path, MarkSetCodec.encode(app, marks, clock()))
     }
 
@@ -67,6 +71,27 @@ private fun replaceAtomically(
     } finally {
         Files.deleteIfExists(temporary)
     }
+}
+
+private fun removeStaleTemporaries(
+    folder: Path,
+    now: Instant,
+) {
+    val temporaries = Files.newDirectoryStream(folder, TEMPORARY_GLOB).use { paths -> paths.toList() }
+    temporaries.filter { temporary -> isStale(temporary, now) }.forEach(Files::deleteIfExists)
+}
+
+private fun isStale(
+    temporary: Path,
+    now: Instant,
+): Boolean {
+    val modified =
+        try {
+            Files.getLastModifiedTime(temporary).toInstant()
+        } catch (_: NoSuchFileException) {
+            return false
+        }
+    return modified.plus(staleTemporaryAge).isBefore(now)
 }
 
 private fun marksOfSameProcess(

@@ -2,6 +2,7 @@ package dev.cdb.cli.marks
 
 import dev.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.FileTime
 import java.nio.file.attribute.PosixFilePermissions
 import java.time.Instant
 
@@ -77,6 +79,24 @@ class FileMarkStoreTest {
     }
 
     @Test
+    fun `removes a temporary file a killed save left behind`() {
+        val stray = temporaryFileModifiedAt("2026-12-01T09:00:00Z")
+
+        store().save(app, sampleMarkSet())
+
+        assertFalse(Files.exists(stray))
+    }
+
+    @Test
+    fun `keeps a temporary file another save may still be writing`() {
+        val recent = temporaryFileModifiedAt("2026-12-01T09:59:50Z")
+
+        store().save(app, sampleMarkSet())
+
+        assertTrue(Files.exists(recent))
+    }
+
+    @Test
     fun `replaces the previous numbers`() {
         store().save(app, sampleMarkSet(name = "Save"))
 
@@ -99,5 +119,13 @@ class FileMarkStoreTest {
         store().forget(app)
 
         assertEquals(StoredMarks.None, store().load(app))
+    }
+
+    private fun temporaryFileModifiedAt(time: String): Path {
+        val temporary = home.resolve("marks").resolve(".marks-stray.tmp")
+        Files.createDirectories(temporary.parent)
+        Files.writeString(temporary, "{")
+        Files.setLastModifiedTime(temporary, FileTime.from(Instant.parse(time)))
+        return temporary
     }
 }
