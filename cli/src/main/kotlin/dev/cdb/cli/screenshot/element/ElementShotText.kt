@@ -6,6 +6,8 @@ import dev.cdb.cli.text.roleAndName
 import dev.cdb.protocol.request.MarkedElement
 
 internal object ElementShotText {
+    const val NEEDS_A_TREE = "a screenshot of one element"
+
     fun withMarks(names: ScreenshotModeNames): String =
         "A screenshot of one element takes no ${names.marks}; ${names.marks} numbers the elements of a whole window."
 

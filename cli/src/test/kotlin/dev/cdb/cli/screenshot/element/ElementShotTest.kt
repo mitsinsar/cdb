@@ -55,6 +55,7 @@ class ElementShotTest {
     private val save = buttonAt(Bounds(1.0, 1.0, 2.0, 2.0))
     private val byText = TargetDraft.Given(TapTarget.ByText("Save", TextMatch.EXACT, index = null))
     private var duringScreenshot: () -> Unit = {}
+    private var features = listOf(FEATURE_SCREENSHOT_TREE, FEATURE_SELECTOR_MARK)
 
     @Test
     fun `crops the found element from its window`() {
@@ -126,6 +127,20 @@ class ElementShotTest {
         assertEquals(PixelBox(1, 1, 2, 2), (outcome as ElementShotOutcome.Cropped).cropped.picture.crop)
     }
 
+    @Test
+    fun `names a screenshot of one element when the agent is too old for it`() {
+        features = emptyList()
+
+        val outcome = shoot(byText, listOf(save), windowOf(save))
+
+        val failure = (outcome as ElementShotOutcome.Failed).failure
+        val refusal =
+            "The agent in Notes (pid 101) is older and doesn't support a screenshot of one element; " +
+                "relaunch it with cdb launch"
+        assertEquals(ExitCode.NO_APP, failure.exitCode)
+        assertEquals(refusal, failure.message)
+    }
+
     private fun shoot(
         target: TargetDraft,
         matches: List<UiNode>,
@@ -145,7 +160,7 @@ class ElementShotTest {
                 "0.11.0",
                 windowCount = 2,
                 commands = SLICE_ONE_COMMANDS + COMMAND_FIND,
-                features = listOf(FEATURE_SCREENSHOT_TREE, FEATURE_SELECTOR_MARK),
+                features = features,
             )
         return CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, marks)) { _, command, _ ->
             if (command != Command.Info) sent.add(command)

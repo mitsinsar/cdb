@@ -57,7 +57,8 @@ internal class CommandRunner(
     fun runIfSupportedOn(
         app: PortFile,
         command: Command,
-    ): RunOutcome = sendAccepted(app, command)
+        names: FlagNames = flagNames,
+    ): RunOutcome = CommandRunner(setup.copy(flagNames = names), send).sendAccepted(app, command)
 
     fun findApp(appQuery: String?): FoundApp =
         when (val running = readRunningApps(directory)) {

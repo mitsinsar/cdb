@@ -71,7 +71,8 @@ private fun captureFound(
         found.result.nodes.singleOrNull()
             ?: return ElementCapture.Failed(notOneMatch(found, find, request.names))
     val capture = Command.Screenshot(WindowSelector.ByIndex(node.windowIndex), withTree = true)
-    return capturedFrom(typedOutcomeOf(runner.runIfSupportedOn(found.app, capture)), markedElementOf(node))
+    val outcome = runner.runIfSupportedOn(found.app, capture, capturingNames(request))
+    return capturedFrom(typedOutcomeOf(outcome), markedElementOf(node))
 }
 
 private fun notOneMatch(
@@ -104,8 +105,12 @@ private fun captureNumbered(
         return ElementCapture.Failed(conflict)
     }
     val capture = Command.Screenshot(WindowSelector.ByIndex(mark.element.windowIndex), withTree = true)
-    return capturedFrom(typedOutcomeOf(numbered.runner.runIfSupportedOn(app, capture)), mark.element)
+    val outcome = numbered.runner.runIfSupportedOn(app, capture, capturingNames(request))
+    return capturedFrom(typedOutcomeOf(outcome), mark.element)
 }
+
+private fun capturingNames(request: ElementShotRequest): FlagNames =
+    request.names.copy(screenshotTree = ElementShotText.NEEDS_A_TREE)
 
 private fun capturedFrom(
     outcome: TypedOutcome<CommandResult.ScreenshotResult>,
