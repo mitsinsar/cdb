@@ -1,5 +1,6 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.text.countText
 import dev.cdb.mcp.tools.cdb.ParameterName
 
 private const val MCP_MARK_SOURCE = "from the last screenshot taken with ${ParameterName.MARKS}"
@@ -16,5 +17,5 @@ internal object McpMarkText {
 
     fun markParameterHelp(action: String): String = "Number of the element to $action, $MCP_MARK_SOURCE."
 
-    private fun elementsText(count: Int): String = if (count == 1) "1 element" else "$count elements"
+    private fun elementsText(count: Int): String = countText(count, "element", "elements")
 }

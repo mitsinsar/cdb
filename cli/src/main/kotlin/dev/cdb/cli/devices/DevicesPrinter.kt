@@ -5,6 +5,7 @@ import dev.cdb.cli.discovery.LiveApp
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
 import dev.cdb.cli.text.alignedLines
+import dev.cdb.cli.text.countText
 import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonString
@@ -26,7 +27,7 @@ internal object DevicesPrinter {
             AppInfo.Unknown -> "$UNKNOWN_WINDOW_COUNT windows"
         }
 
-    private fun windowsLabelFor(count: Int): String = if (count == 1) "1 window" else "$count windows"
+    private fun windowsLabelFor(count: Int): String = countText(count, "window", "windows")
 
     private fun jsonOf(app: LiveApp): JsonValue =
         jsonObjectOf(

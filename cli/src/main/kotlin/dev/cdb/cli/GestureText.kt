@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.cli.selector.SelectorText
+import dev.cdb.cli.text.countText
 
 internal object GestureText {
     const val DOUBLE_TAP_HELP = "Double-tap an element by its text, its test tag or window coordinates."
@@ -41,7 +42,7 @@ internal object GestureText {
         longestMillis: Long,
     ): String = "--hold must be within ${rangeText(shortestMillis, longestMillis)}."
 
-    fun steps(count: Int): String = if (count == 1) "1 step" else "$count steps"
+    fun steps(count: Int): String = countText(count, "step", "steps")
 
     private fun rangeText(
         shortestMillis: Long,

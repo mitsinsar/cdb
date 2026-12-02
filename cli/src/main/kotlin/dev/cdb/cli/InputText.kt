@@ -2,6 +2,7 @@ package dev.cdb.cli
 
 import dev.cdb.cli.selector.SelectorNames
 import dev.cdb.cli.selector.SelectorText
+import dev.cdb.cli.text.countText
 
 internal object InputText {
     const val TYPE_HELP = "Type text into the element that has keyboard focus, or into one you name."
@@ -44,7 +45,7 @@ internal object InputText {
     fun indexNeedsTarget(names: SelectorNames): String =
         "${names.index} picks among elements that match ${names.text} or ${names.tag}, so it needs one of them."
 
-    fun characters(count: Int): String = if (count == 1) "1 character" else "$count characters"
+    fun characters(count: Int): String = countText(count, "character", "characters")
 
     fun typed(characterText: String): String = "Typed $characterText"
 

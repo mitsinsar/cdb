@@ -2,6 +2,7 @@ package dev.cdb.cli.record
 
 import dev.cdb.cli.DurationText
 import dev.cdb.cli.MILLIS_PER_SECOND
+import dev.cdb.cli.text.countText
 import dev.cdb.protocol.request.WindowSelector
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -72,7 +73,7 @@ internal object RecordText {
         path: Path,
         summary: RecordSummary,
     ): String {
-        val frames = if (summary.frames == 1) "1 frame" else "${summary.frames} frames"
+        val frames = countText(summary.frames, "frame", "frames")
         val rate = summary.frames * MILLIS_PER_SECOND.toDouble() / summary.durationMs.coerceAtLeast(1)
         return "$path: $frames over ${secondsText(summary.durationMs)} (${decimalText(rate)} a second)."
     }
@@ -85,7 +86,7 @@ private fun windowText(window: WindowSelector?): String =
         is WindowSelector.ByTitle -> "window \"${window.title}\""
     }
 
-private fun screenshotsText(count: Int): String = if (count == 1) "1 screenshot" else "$count screenshots"
+private fun screenshotsText(count: Int): String = countText(count, "screenshot", "screenshots")
 
 private fun firstFailureText(failures: FailedFrames): String = "First failure: ${failures.first?.message.orEmpty()}"
 

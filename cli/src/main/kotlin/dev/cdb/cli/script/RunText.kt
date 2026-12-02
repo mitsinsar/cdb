@@ -3,6 +3,7 @@ package dev.cdb.cli.script
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.ExitCodeText
 import dev.cdb.cli.step.StepText
+import dev.cdb.cli.text.countText
 
 internal object RunText {
     const val HELP = "Run a file of cdb commands, one per line, and stop at the first that fails."
@@ -20,7 +21,7 @@ internal object RunText {
         stepCount: Int,
         fileName: String,
         elapsed: String,
-    ): String = "Ran ${steps(stepCount)} from $fileName in $elapsed."
+    ): String = "Ran ${countText(stepCount, "step", "steps")} from $fileName in $elapsed."
 
     fun stopped(
         fileName: String,
@@ -35,8 +36,6 @@ internal object RunText {
         fileName: String,
         line: Int,
     ): String = "$fileName:$line"
-
-    private fun steps(count: Int): String = if (count == 1) "1 step" else "$count steps"
 
     private fun exitMeaning(exitCode: Int): String {
         val known = ExitCode.entries.firstOrNull { code -> code.value == exitCode } ?: return exitCode.toString()
