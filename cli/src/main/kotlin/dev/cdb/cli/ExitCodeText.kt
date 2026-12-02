@@ -14,6 +14,6 @@ internal object ExitCodeText {
             ExitCode.CHECK_FAILED -> "the check failed: no match, several matches, or a timeout"
             ExitCode.BAD_USAGE -> "bad usage, or the app rejected the request"
             ExitCode.NO_APP -> "no app found, or the app could not be reached"
-            ExitCode.AGENT_ERROR -> "the cdb agent in the app hit an internal error"
+            ExitCode.AGENT_ERROR -> "the cdb agent in the app, or cdb inside run or shell, hit an internal error"
         }
 }

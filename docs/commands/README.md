@@ -102,6 +102,6 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | 1 | The check failed: no match, several matches, or a timeout |
 | 2 | Bad usage, or the app rejected the request |
 | 3 | No app found, or the app could not be reached |
-| 4 | The cdb agent in the app hit an internal error, or cdb itself did inside `run` or `shell` |
+| 4 | The cdb agent in the app, or cdb inside `run` or `shell`, hit an internal error |
 
 Next: [Apps and lifecycle](apps-and-lifecycle.md)

@@ -89,6 +89,19 @@ class RunCommandTest {
     }
 
     @Test
+    fun `names cdb's own error in the stopped line when a step crashes cdb`() {
+        val script = script("login.cdb", "crash")
+
+        val result = run(script)
+
+        assertEquals(ExitCode.AGENT_ERROR.value, result.statusCode)
+        val stopped =
+            "Stopped at $script:1, step 1 of 1: exit 4, " +
+                "the cdb agent in the app, or cdb inside run or shell, hit an internal error.\n"
+        assertEquals(stopped, result.stderr.lines().last { line -> line.isNotEmpty() } + "\n")
+    }
+
+    @Test
     fun `exits two before running anything when a later line is unusable`() {
         writePortFile(home, notes)
         val script = script("login.cdb", "tap Save", "tap Save", "tap --att 1,2")
@@ -220,7 +233,11 @@ class RunCommandTest {
     }
 
     private fun stepTree(): CliktCommand =
-        CdbCommand().subcommands(PointerGestureCommand(fakeRunner(), TAP_KIND), TypeCommand(fakeRunner()))
+        CdbCommand().subcommands(
+            PointerGestureCommand(fakeRunner(), TAP_KIND),
+            TypeCommand(fakeRunner()),
+            CrashingCommand(),
+        )
 
     private fun advanceClock(): Long {
         val current = nowMs
@@ -246,4 +263,8 @@ class RunCommandTest {
         if (text == MISSPELLED) return failed(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT))
         return answered(CommandResult.Tapped(save))
     }
+}
+
+private class CrashingCommand : CliktCommand(name = "crash") {
+    override fun run(): Unit = error("cdb crashed in this step")
 }
