@@ -10,7 +10,7 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.UiNode
 
 /**
- * Taps the element whose text is exactly [text].
+ * Taps the element whose text is exactly [text] and returns it.
  * @throws CdbException.Refused with `NotFound`, or `Ambiguous` when several match.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
@@ -18,7 +18,7 @@ import dev.cdb.protocol.tree.UiNode
 fun CdbApp.tap(text: String): UiNode? = tap(Select.text(text))
 
 /**
- * Taps the element matching [target].
+ * Taps the element matching [target] and returns it, or null when [target] is a point in the window.
  * @throws CdbException.Refused with `NotFound`, or `Ambiguous` when several match.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.

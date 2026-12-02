@@ -64,7 +64,7 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 | Function | Java class | Returns |
 | --- | --- | --- |
 | `tap(text: String)` | `CdbAppActions` | The tapped element. Taps the element whose text is exactly `text` |
-| `tap(target, window = null)` | `CdbAppActions` | The tapped element |
+| `tap(target, window = null)` | `CdbAppActions` | The tapped element, or `null` when `target` is a point in the window (`TapTarget.At`) |
 | `type(text, into = null, window = null)` | `CdbAppActions` | Characters typed. Types into `into`, or into the focused element |
 | `clear(field = null, window = null)` | `CdbAppActions` | Nothing. Empties `field`, or the focused element, without typing |
 | `key(vararg keys: KeyPress)` | `CdbAppActions` | Nothing. Presses the keys in order on the focused element |
