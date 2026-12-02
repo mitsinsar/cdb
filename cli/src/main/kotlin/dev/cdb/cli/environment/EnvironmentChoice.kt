@@ -1,5 +1,6 @@
 package dev.cdb.cli.environment
 
+import dev.cdb.cli.isMacOs
 import java.time.ZoneId
 import java.util.Locale
 
@@ -7,7 +8,6 @@ internal const val MIN_SCALE = 1.0
 internal const val MAX_SCALE = 4.0
 internal const val SYSTEM_SETTING = "system"
 
-private const val MAC_OS_PREFIX = "mac"
 private const val SHORTEST_LANGUAGE = 2
 private const val LONGEST_LANGUAGE = 3
 
@@ -90,8 +90,6 @@ private fun scaleProblem(
     if (isMacOs(osName) && scale != Math.rint(scale)) return text.fractionalScaleOnMac(given)
     return null
 }
-
-private fun isMacOs(osName: String): Boolean = osName.lowercase().startsWith(MAC_OS_PREFIX)
 
 private fun givenTwiceRefusal(
     settings: EnvironmentSettings,
