@@ -44,9 +44,10 @@ internal sealed interface CompareOutcome {
         val comparison: PixelComparison.Compared,
     ) : Finished
 
-    data class Differed(
+    class Differed(
         val comparison: PixelComparison.Compared,
         val diffPath: Path,
+        val diffPng: ByteArray,
     ) : Finished
 
     data class SizeMismatch(
@@ -132,7 +133,7 @@ private fun judged(
     if (comparison.matches(settings.tolerance)) return matchedWithoutStaleDiff(comparison, diffPath)
     val png = pngBytesOf(imageOf(diffImage(captured.image, comparison)))
     return when (val write = writePng(png, diffPath)) {
-        is PngWrite.Written -> CompareOutcome.Differed(comparison, write.path)
+        is PngWrite.Written -> CompareOutcome.Differed(comparison, write.path, png)
         is PngWrite.Failed -> CompareOutcome.Failed(unwritableDiff(diffPath, write.reason))
     }
 }

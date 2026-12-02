@@ -12,7 +12,8 @@ internal object McpToolText {
     const val MILLISECONDS = "in milliseconds"
     const val SCREENSHOT_HELP =
         "Take ${ScreenshotText.SCREENSHOT_SUBJECT} Give text, tag, role or mark to capture one element, " +
-            "or allWindows for one image per window."
+            "or allWindows for one image per window. " +
+            "Give output to save it, and compare to check it against a baseline."
     const val TYPED_TEXT_HELP =
         "Text to type. ${InputText.TYPED_TEXT_RULE} Empty, with ${ParameterName.CLEAR} true, to only clear the field."
     const val CLIPBOARD_TEXT_HELP = "Text to put on the clipboard."
@@ -27,8 +28,10 @@ internal object McpToolText {
         CliText.MAX_DEPTH_RULE.replaceFirstChar(Char::uppercaseChar) +
             " Only the text is cut; structuredContent keeps every node the filter keeps."
 
-    const val NO_COMPARE = "This tool does not compare screenshots."
+    const val OUTPUT_HELP = "${ScreenshotText.OUTPUT_OPTION_HELP} Needed with ${ParameterName.COMPARE}."
     const val ALL_WINDOWS_HELP = "Capture every showing window, one image each. Not with window, marks or an element."
+
+    fun savedTo(path: Path): String = "Saved to $path."
 
     fun pointHelp(meaning: String): String = "$meaning, as an object with x and y."
 

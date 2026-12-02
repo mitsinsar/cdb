@@ -14,7 +14,14 @@
       "role": { "type": "string", "description": "screenshot role." },
       "regex": { "type": "boolean", "description": "screenshot regex." },
       "mark": { "type": "integer", "minimum": 1, "description": "screenshot mark." },
-      "allWindows": { "type": "boolean", "description": "screenshot allWindows." }
+      "allWindows": { "type": "boolean", "description": "screenshot allWindows." },
+      "output": { "type": "string", "description": "screenshot output." },
+      "compare": { "type": "string", "description": "screenshot compare." },
+      "diff": { "type": "string", "description": "screenshot diff." },
+      "threshold": { "type": "integer", "minimum": 0, "description": "screenshot threshold." },
+      "tolerance": { "type": "number", "minimum": 0, "description": "screenshot tolerance." },
+      "masks": { "type": "array", "items": { "type": "string" }, "description": "screenshot masks." },
+      "maskTags": { "type": "array", "items": { "type": "string" }, "description": "screenshot maskTags." }
     },
     "additionalProperties": false
   }

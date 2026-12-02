@@ -175,4 +175,4 @@ private fun screenshotParameters(): Map<String, String> =
         ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
         ParameterName.MARK to McpMarkText.markParameterHelp(ScreenshotText.ELEMENT_VERB),
         ParameterName.ALL_WINDOWS to McpToolText.ALL_WINDOWS_HELP,
-    )
+    ) + compareParameters()

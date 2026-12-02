@@ -59,4 +59,24 @@ class ScreenshotToolTest {
 
         assertEquals(listOf(ScreenshotRequest(tag = "card", mark = 3, allWindows = true)), tools.requests)
     }
+
+    @Test
+    fun `reads output and the compare parameters`() {
+        val tools = FakeCdbTools()
+
+        val arguments =
+            """{"output":"now.png","compare":"base.png","diff":"d.png","threshold":3,"tolerance":0.5,""" +
+                """"masks":["0,0,10,10"],"maskTags":["clock"]}"""
+        tools.call("screenshot", arguments)
+
+        val compare = CompareArguments("base.png", "d.png", 3, 0.5, listOf("0,0,10,10"), listOf("clock"))
+        assertEquals(listOf(ScreenshotRequest(output = "now.png", compare = compare)), tools.requests)
+    }
+
+    @Test
+    fun `refuses a negative tolerance`() {
+        val outcome = FakeCdbTools().call("screenshot", """{"tolerance":-1}""")
+
+        assertEquals("\"tolerance\" must be a number of at least 0.", invalidMessageOf(outcome))
+    }
 }

@@ -9,8 +9,10 @@ internal object CompareRefusalText {
     fun badTolerance(text: String): String =
         "${ScreenshotFlagNames.TOLERANCE} needs a percentage from 0% to 100%, such as 0.5%, not \"$text\"."
 
-    fun badMask(text: String): String =
-        "${ScreenshotFlagNames.MASK} needs x,y,width,height in window coordinates, such as 10,20,200,30, not \"$text\"."
+    fun badMask(
+        mask: String,
+        text: String,
+    ): String = "$mask needs x,y,width,height in window coordinates, such as 10,20,200,30, not \"$text\"."
 
     fun missingBaseline(baseline: Path): String =
         "The baseline $baseline does not exist. Save one first with cdb screenshot -o $baseline."

@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 
 private val MARK_FEATURES = listOf(FEATURE_SCREENSHOT_TREE, FEATURE_SELECTOR_MARK)
@@ -139,6 +140,42 @@ class ScreenshotCallTest {
         assertEquals(expectedText, succeeded.text)
         assertEquals(2, succeeded.images.size)
         assertEquals(2, ((succeeded.json as JsonObject).fields["windows"] as JsonArray).items.size)
+    }
+
+    @Test
+    fun `saves the picture to output`() {
+        val output = home.resolve("shot.png")
+
+        val answer = tools().screenshot(ScreenshotRequest(output = output.toString())) as ToolAnswer.Succeeded
+
+        assertTrue(Files.isRegularFile(output), "No file at $output")
+        assertEquals(JsonString(output.toString()), (answer.json as JsonObject).fields["path"])
+        assertTrue(answer.text.endsWith("Saved to $output."), answer.text)
+    }
+
+    @Test
+    fun `saves the element's crop to output`() {
+        val output = home.resolve("save.png")
+
+        val answer = tools().screenshot(ScreenshotRequest(text = "Save", output = output.toString()))
+
+        val json = (answer as ToolAnswer.Succeeded).json as JsonObject
+        assertEquals(
+            listOf(JsonString(output.toString()), JsonNumber(80.0)),
+            listOf(json.fields["path"], json.fields["width"]),
+        )
+        assertTrue(Files.isRegularFile(output), "No file at $output")
+    }
+
+    @Test
+    fun `saves each window to its own file`() {
+        val dialog = WindowInfo(1, "Dialog", WindowKind.DIALOG, Bounds(0.0, 0.0, 100.0, 50.0), 2.0, emptyList(), 0)
+        val main = dialog.copy(index = 0, title = "Main", kind = WindowKind.FRAME, ownerIndex = null)
+        val request = ScreenshotRequest(allWindows = true, output = home.resolve("shot.png").toString())
+
+        tools(windows = listOf(main, dialog)).screenshot(request)
+
+        assertTrue(Files.isRegularFile(home.resolve("shot-1.png")), "No file for window 1")
     }
 
     @Test

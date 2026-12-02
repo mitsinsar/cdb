@@ -1,0 +1,132 @@
+package dev.cdb.cli.mcp
+
+import dev.cdb.cli.screenshot.compare.CompareRefusalText
+import dev.cdb.cli.screenshot.markedScreenshotOf
+import dev.cdb.cli.screenshot.pngBytesOf
+import dev.cdb.cli.screenshot.sampleWindow
+import dev.cdb.client.connection.ClientResult
+import dev.cdb.client.samplePortFile
+import dev.cdb.client.writePortFile
+import dev.cdb.mcp.tools.cdb.CompareArguments
+import dev.cdb.mcp.tools.cdb.ScreenshotRequest
+import dev.cdb.mcp.tools.cdb.ToolAnswer
+import dev.cdb.protocol.json.JsonBoolean
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.awt.image.BufferedImage
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Base64
+
+private const val RED = 0xFFFF0000.toInt()
+
+class ComparedScreenshotCallTest {
+    @TempDir
+    lateinit var home: Path
+
+    @TempDir
+    lateinit var folder: Path
+
+    private val screenshot = markedScreenshotOf(sampleWindow(emptyList()))
+    private val baseline by lazy { folder.resolve("baseline.png") }
+    private val output by lazy { folder.resolve("now.png") }
+
+    @Test
+    fun `answers matched when the picture equals the baseline`() {
+        Files.write(baseline, Base64.getDecoder().decode(screenshot.pngBase64))
+
+        val answer = tools().screenshot(comparedRequest()) as ToolAnswer.Succeeded
+
+        assertEquals(JsonBoolean(true), compareFieldsOf(answer)["matches"])
+        assertEquals(listOf(screenshot.pngBase64), answer.images)
+    }
+
+    @Test
+    fun `answers succeeded with the difference image when they differ`() {
+        val other = BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB)
+        other.setRGB(0, 0, RED)
+        Files.write(baseline, pngBytesOf(other))
+
+        val answer = tools().screenshot(comparedRequest()) as ToolAnswer.Succeeded
+
+        assertEquals(JsonBoolean(false), compareFieldsOf(answer)["matches"])
+        val diff = Base64.getEncoder().encodeToString(Files.readAllBytes(folder.resolve("now-diff.png")))
+        assertEquals(listOf(screenshot.pngBase64, diff), answer.images)
+    }
+
+    @Test
+    fun `refuses compare without output`() {
+        val request = ScreenshotRequest(compare = CompareArguments(compare = baseline.toString()))
+
+        val answer = tools().screenshot(request)
+
+        val expected = "compare needs output: the file to save this screenshot to, as cdb screenshot -o does."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `refuses compare with marks`() {
+        val answer = tools().screenshot(comparedRequest().copy(marks = true))
+
+        val expected =
+            "\"marks\" draws boxes on the screenshot, so it cannot be compared with a baseline. Leave out one of them."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `answers failed when the baseline is missing`() {
+        val answer = tools().screenshot(comparedRequest())
+
+        assertEquals(ToolAnswer.Failed(CompareRefusalText.missingBaseline(baseline)), answer)
+    }
+
+    @Test
+    fun `refuses a malformed mask`() {
+        val request = comparedRequest()
+        val masked = request.copy(compare = request.compare.copy(masks = listOf("1,2")))
+
+        val answer = tools().screenshot(masked)
+
+        val expected = "\"masks\" needs x,y,width,height in window coordinates, such as 10,20,200,30, not \"1,2\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `refuses a tolerance above a hundred percent`() {
+        val request = comparedRequest()
+        val tolerant = request.copy(compare = request.compare.copy(tolerance = 101.0))
+
+        val answer = tools().screenshot(tolerant)
+
+        val message = (answer as ToolAnswer.InvalidArguments).message
+        assertTrue(message.startsWith("\"tolerance\""), message)
+    }
+
+    private fun comparedRequest(): ScreenshotRequest =
+        ScreenshotRequest(output = output.toString(), compare = CompareArguments(compare = baseline.toString()))
+
+    private fun compareFieldsOf(answer: ToolAnswer.Succeeded): Map<String, Any> =
+        ((answer.json as JsonObject).fields["compare"] as JsonObject).fields
+
+    private fun tools(): CliCdbTools {
+        writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
+        val features = listOf(FEATURE_SCREENSHOT_TREE)
+        val info = CommandResult.InfoResult("0.11.0", windowCount = 1, SLICE_ONE_COMMANDS, features = features)
+        return cliToolsAnswering(home) { command ->
+            when (command) {
+                Command.Info -> answered(info)
+                else -> answered(screenshot)
+            }
+        }
+    }
+
+    private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
+}

@@ -24,7 +24,7 @@ class ComparePrinterTest {
 
     @Test
     fun `says how many pixels differ`() {
-        val text = comparedText(comparedWith(CompareOutcome.Differed(comparison, diff)))
+        val text = comparedText(comparedWith(CompareOutcome.Differed(comparison, diff, ByteArray(0))))
 
         val expected =
             "/abs/cdb-screenshot.png differs from /abs/baseline.png: 3822 of 1438000 pixels differ (0.27%), " +
@@ -36,7 +36,12 @@ class ComparePrinterTest {
     fun `shows enough digits to tell the share from the tolerance`() {
         val justOver = PixelComparison.Compared(10_000_000, 0, 50_004, BitSet(), BitSet())
         val compared =
-            ComparedScreenshot(shot, result, settings.copy(tolerance = 0.005), CompareOutcome.Differed(justOver, diff))
+            ComparedScreenshot(
+                shot,
+                result,
+                settings.copy(tolerance = 0.005),
+                CompareOutcome.Differed(justOver, diff, ByteArray(0)),
+            )
 
         val text = comparedText(compared)
 
@@ -56,7 +61,7 @@ class ComparePrinterTest {
 
     @Test
     fun `writes the compare object`() {
-        val json = comparedScreenshotJson(comparedWith(CompareOutcome.Differed(comparison, diff)))
+        val json = comparedScreenshotJson(comparedWith(CompareOutcome.Differed(comparison, diff, ByteArray(0))))
 
         val expected =
             JsonObject(

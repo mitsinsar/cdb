@@ -14,8 +14,11 @@ private val maskPartPattern = Regex("""\d+(?:\.\d+)?""")
 
 internal fun parseTolerance(text: String): Double? {
     val match = percentagePattern.matchEntire(text) ?: return null
-    val percent = match.groupValues[1].toDouble()
-    if (percent > PERCENT) return null
+    return toleranceOfPercent(match.groupValues[1].toDouble())
+}
+
+internal fun toleranceOfPercent(percent: Double): Double? {
+    if (percent !in 0.0..PERCENT) return null
     return percent / PERCENT
 }
 

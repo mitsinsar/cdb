@@ -5,7 +5,9 @@ private val screenshotSchema =
         ToolName.SCREENSHOT,
         listOf(appProperty, windowProperty, booleanProperty(ParameterName.MARKS)) +
             (elementProperties - listOf(appProperty, windowProperty)) +
-            listOf(markProperty(ParameterName.MARK), booleanProperty(ParameterName.ALL_WINDOWS)),
+            listOf(markProperty(ParameterName.MARK), booleanProperty(ParameterName.ALL_WINDOWS)) +
+            stringProperty(ParameterName.OUTPUT) +
+            compareProperties,
     )
 
 internal fun screenshotTool(tools: CdbTools): CdbTool<ScreenshotRequest> =
@@ -25,6 +27,8 @@ private fun readScreenshotRequest(arguments: ToolArguments): ArgumentRead<Screen
             regex = arguments.regex(),
             mark = arguments.mark(ParameterName.MARK),
             allWindows = arguments.flag(ParameterName.ALL_WINDOWS),
+            output = arguments.string(ParameterName.OUTPUT),
+            compare = arguments.compareArguments(),
         )
     return arguments.requestOf(request)
 }

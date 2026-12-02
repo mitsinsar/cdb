@@ -73,7 +73,7 @@ internal class ScreenshotCommand(
         help = ScreenshotText.toleranceHelp(CompareText.percentText(DEFAULT_COMPARE_TOLERANCE)),
     ).convert { text -> parseTolerance(text) ?: fail(CompareRefusalText.badTolerance(text)) }
     private val masks by option(ScreenshotFlagNames.MASK, help = ScreenshotText.MASK_OPTION_HELP)
-        .convert { text -> parseMask(text) ?: fail(CompareRefusalText.badMask(text)) }
+        .convert { text -> parseMask(text) ?: fail(CompareRefusalText.badMask(ScreenshotFlagNames.MASK, text)) }
         .multiple()
     private val isAllWindows by option(ScreenshotFlagNames.ALL_WINDOWS, help = AllWindowsText.OPTION_HELP).flag()
     private val maskTags by option(ScreenshotFlagNames.MASK_TAG, help = ScreenshotText.MASK_TAG_OPTION_HELP).multiple()

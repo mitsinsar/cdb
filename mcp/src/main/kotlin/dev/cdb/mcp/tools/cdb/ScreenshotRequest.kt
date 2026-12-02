@@ -12,4 +12,6 @@ data class ScreenshotRequest(
     val regex: Boolean = false,
     val mark: Int? = null,
     val allWindows: Boolean = false,
+    val output: String? = null,
+    val compare: CompareArguments = CompareArguments(),
 )
