@@ -6,9 +6,10 @@ import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
+import dev.cdb.protocol.tree.clipInside
 import dev.cdb.protocol.tree.isActionableRole
-import dev.cdb.protocol.tree.isScrollPaneRole
 import dev.cdb.protocol.tree.isWindowLevelRole
+import dev.cdb.protocol.tree.shownPart
 
 internal const val MARKS_MAX = 150
 internal const val MARK_MIN_VISIBLE_SIZE = 4.0
@@ -34,7 +35,7 @@ internal fun chooseMarks(
 }
 
 private data class WalkContext(
-    val clip: Bounds,
+    val clip: Bounds?,
     val numberedAncestor: UiNode?,
 )
 
@@ -50,7 +51,7 @@ private fun candidatesUnder(
     val own = candidateOf(node, context)
     val childContext =
         WalkContext(
-            clip = if (isScrollPaneRole(node.role)) context.clip.intersection(node.bounds) else context.clip,
+            clip = clipInside(node, context.clip),
             numberedAncestor = own?.node ?: context.numberedAncestor,
         )
     return listOfNotNull(own) + node.children.flatMap { child -> candidatesUnder(child, childContext) }
@@ -61,7 +62,7 @@ private fun candidateOf(
     context: WalkContext,
 ): Candidate? {
     if (!isWorthNumbering(node)) return null
-    val visibleBox = node.bounds.intersection(context.clip)
+    val visibleBox = shownPart(node.bounds, context.clip)
     if (!isLargeEnough(visibleBox)) return null
     if (isPartOf(node, context.numberedAncestor)) return null
     return Candidate(node, visibleBox)
