@@ -53,6 +53,14 @@ SampleAppKt (pid 59267) did not finish in time: <reason>
 
 Exit 1. The agent reads the tree on the app's UI thread in short steps, and gives up rather than freeze the app. The UI thread was busy for seconds, or the tree was very large. Retry, or narrow the read with `-w <window>`. A `dump` that could only read part of the tree still prints it, with a warning, and exits 0.
 
+## The agent was busy
+
+```
+Could not reach SampleAppKt (pid 59267): the agent stayed busy with other connections until the timeout
+```
+
+Exit 3. The agent runs up to 4 commands at once and holds up to 16 more connections waiting, so a guest in the app never takes more than that. A connection past the limit gets a busy answer, and the CLI and the client library send the command again with a growing pause until its timeout. This message means the agent stayed that busy for the whole timeout: send fewer commands at once, for example from fewer parallel scripts or threads.
+
 ## `cdb attach` is refused
 
 Each refusal names its cause and exits 3. The most common ones:

@@ -55,7 +55,7 @@ val app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30
 
 `connect` then asks the agent for its version once, so an app whose agent does not answer fails here. The `CdbApp` it returns has `name`, `pid` and `agentVersion`.
 
-`CdbApp` holds no connection: every command opens its own, as the CLI does, so a test can pause between steps for as long as it likes (the agent closes a connection idle for 30 seconds). It keeps no state of its own. The agent answers several connections at once, but driving one app's UI from several threads at once has not been tried.
+`CdbApp` holds no connection: every command opens its own, as the CLI does, so a test can pause between steps for as long as it likes (the agent closes a connection idle for 30 seconds). It keeps no state of its own. The agent runs up to 4 commands at once and holds up to 16 more connections waiting. Past that it answers that it is busy, without reading the command, and the library sends the command again with a growing pause until the command's timeout runs out; then it throws `CdbException.Unreachable`. So one `CdbApp` can be shared by many threads, though the order their commands reach the UI in is not defined.
 
 ## Commands
 
