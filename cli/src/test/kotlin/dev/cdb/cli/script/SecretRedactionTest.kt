@@ -23,6 +23,15 @@ class SecretRedactionTest {
     }
 
     @Test
+    fun `replaces both of two overlapping secrets`() {
+        val redaction = SecretRedaction(mapOf("FIRST" to "abc", "SECOND" to "cde"))
+
+        val text = redaction.redact("typed abcde")
+
+        assertEquals("typed \${FIRST}\${SECOND}", text)
+    }
+
+    @Test
     fun `replaces a secret's text and json escaped forms`() {
         val redaction = SecretRedaction(mapOf("PASSWORD" to "pa\"ss\\word"))
         val escapedForms = listOf("pa\\\"ss\\\\word", "pa\\\\\\\"ss\\\\\\\\word")
