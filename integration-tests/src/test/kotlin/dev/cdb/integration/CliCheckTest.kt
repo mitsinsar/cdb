@@ -8,6 +8,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
+private const val INCREMENT_BUTTON_NAME = "Increment"
 private const val FIRST_ROWS_PATTERN = "^Row [1-3]$"
 private const val FIRST_ROWS_COUNT = 3
 private const val BAD_USAGE_EXIT_CODE = 2
@@ -63,8 +64,26 @@ class CliCheckTest {
         assertTrue(result.stderr.contains("to be checked"), "Stderr: ${result.stderr}")
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `finds increment at its centre`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val result =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                awaitRows(app, cdbHome)
+                val centre = awaitNamedNode(app, INCREMENT_BUTTON_NAME).bounds.center
+                runCli(cdbHome, listOf("find", "--at", "${centre.x},${centre.y}"))
+            }
+
+        assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
+        val firstLine = result.stdout.lines().first()
+        assertTrue(firstLine.startsWith("window 0 push button \"$INCREMENT_BUTTON_NAME\""), result.stdout)
+    }
+
     @Test
-    fun `exits two when find is given at`(
+    fun `exits two when find is given a text and at`(
         @TempDir cdbHome: Path,
     ) {
         val result = runCli(cdbHome, listOf("find", "Row 1", "--at", "1,2"))

@@ -119,15 +119,6 @@ class CliMarksTest {
         assertEquals("$TYPED_TEXT\n", value.stdout)
     }
 
-    private fun numberedScreenshot(
-        cdbHome: Path,
-        output: Path,
-    ): JsonObject {
-        val result = runCli(cdbHome, listOf("screenshot", "--marks", "--json", "-o", output.toString()))
-        check(result.statusCode == 0) { "screenshot --marks failed: ${result.stderr}" }
-        return parseObject(result.stdout.trim())
-    }
-
     private fun scaleOf(json: JsonObject): Double = (json.fields["scale"] as JsonNumber).value
 
     private fun leftEdgeMiddleOf(

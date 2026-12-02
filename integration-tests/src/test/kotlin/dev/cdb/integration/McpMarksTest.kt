@@ -31,4 +31,23 @@ class McpMarksTest {
             }
         }
     }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `asserts on a numbered element`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        withSearchField(sample, cdbHome) {
+            McpProcess.start(cdbHome).use { mcp ->
+                mcp.request("initialize", INITIALIZE_PARAMS)
+
+                val screenshot = succeeded(mcp.callTool("screenshot", """{"marks":true}"""))
+                val number = markNumberOf(screenshot.fields["structuredContent"] as JsonObject, INCREMENT_BUTTON_NAME)
+                val asserted = succeeded(mcp.callTool("assert", """{"mark":$number,"enabled":true}"""))
+
+                assertTrue(textOf(asserted).contains("is enabled"), textOf(asserted))
+            }
+        }
+    }
 }
