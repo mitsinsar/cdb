@@ -1,5 +1,6 @@
 package dev.cdb.integration
 
+import dev.cdb.protocol.tree.Point
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
@@ -11,6 +12,7 @@ private const val MISSPELLED_TEXT = "Right-clik me"
 private const val CHECK_FAILED_EXIT_CODE = 1
 private const val LATER_ROW_TEXT = "Row 40"
 private const val MISSING_ROW_TEXT = "Row 99"
+private const val DRAG_PATH_STEPS = "20"
 
 class CliGestureTest {
     @ParameterizedTest
@@ -119,6 +121,25 @@ class CliGestureTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `passes through the drop zone on a drag path`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (dragged, waited) =
+            SampleAppProcess.start(sample, cdbHome).use { app ->
+                val zone = awaitNamedNode(app, DROP_ZONE_TEXT).bounds.center
+                val start = dumpNodes(app).first { node -> node.testTag == CARD_TAG }.bounds.center
+                val path = listOf("--via", pointArgument(zone), "--to-at", pointArgument(start))
+                val result = runCli(cdbHome, listOf("drag", "--tag", CARD_TAG, "--steps", DRAG_PATH_STEPS) + path)
+                result to runCli(cdbHome, listOf("wait", CROSSED_TEXT))
+            }
+
+        assertEquals(0, dragged.statusCode, "Stderr: ${dragged.stderr}")
+        assertEquals(0, waited.statusCode, "Stderr: ${waited.stderr}")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `long-presses from the command line`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
@@ -134,4 +155,6 @@ class CliGestureTest {
         assertTrue(result.stdout.startsWith("Long-pressed "), "Stdout: ${result.stdout}")
         assertTrue(hasCount, "No \"$LONG_PRESSES_ONE\" within $COUNTER_TIMEOUT_MS ms of long-pressing")
     }
+
+    private fun pointArgument(point: Point): String = "${point.x},${point.y}"
 }
