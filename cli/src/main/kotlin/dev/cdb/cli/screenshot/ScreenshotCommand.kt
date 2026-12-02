@@ -3,6 +3,9 @@ package dev.cdb.cli.screenshot
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.UsageError
+import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.arguments.optional
+import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import com.github.ajalt.clikt.parameters.options.convert
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
@@ -13,9 +16,13 @@ import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
 import com.github.ajalt.clikt.parameters.types.restrictTo
 import dev.cdb.cli.AppCommand
+import dev.cdb.cli.CLI_FLAG_NAMES
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.GestureText
 import dev.cdb.cli.ScreenshotText
+import dev.cdb.cli.check.ElementTargetOptions
+import dev.cdb.cli.gesture.TAP_FLAGS
 import dev.cdb.cli.marks.MarkStore
 import dev.cdb.cli.screenshot.compare.CHANNEL_MAX
 import dev.cdb.cli.screenshot.compare.CompareFlagValues
@@ -27,6 +34,11 @@ import dev.cdb.cli.screenshot.compare.comparedReport
 import dev.cdb.cli.screenshot.compare.parseMask
 import dev.cdb.cli.screenshot.compare.parseTolerance
 import dev.cdb.cli.screenshot.compare.takeComparedShot
+import dev.cdb.cli.screenshot.element.ElementShotOutcome
+import dev.cdb.cli.screenshot.element.ElementShotRequest
+import dev.cdb.cli.screenshot.element.elementReport
+import dev.cdb.cli.screenshot.element.saveElementShot
+import dev.cdb.cli.screenshot.element.takeElementShot
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.json.toJsonText
 import java.nio.file.Path
@@ -35,6 +47,12 @@ internal class ScreenshotCommand(
     private val runner: CommandRunner,
     private val marks: MarkStore,
 ) : AppCommand(name = "screenshot") {
+    private val text by argument(help = ScreenshotText.textHelp(TAP_FLAGS.selector.contains)).optional()
+    private val targetOptions by ElementTargetOptions(
+        ScreenshotText.TAG_HELP,
+        ScreenshotText.INDEX_HELP,
+        GestureText.markHelp(ScreenshotText.ELEMENT_VERB),
+    )
     private val output by option(ScreenshotFlagNames.OUTPUT, "--output", help = ScreenshotText.OUTPUT_OPTION_HELP)
         .path()
         .default(Path.of(ScreenshotText.DEFAULT_OUTPUT_FILE))
@@ -68,12 +86,21 @@ internal class ScreenshotCommand(
                 ScreenshotMode.Plain -> plainReport(takePlainShot(request, runner))
                 ScreenshotMode.Marked -> markedReport(takeMarkedShot(request, runner, marks))
                 is ScreenshotMode.Compared -> comparedReport(takeComparedShot(request, mode.settings, runner))
+                is ScreenshotMode.OneElement -> elementReport(saveElementShot(elementShot(request, mode), output))
             }
         print(report)
     }
 
-    private fun modeFlags(): ScreenshotModeFlags =
-        ScreenshotModeFlags(isMarked, CompareFlagValues(baseline, diff, threshold, tolerance, masks, maskTags))
+    private fun modeFlags(): ScreenshotModeFlags {
+        val compare = CompareFlagValues(baseline, diff, threshold, tolerance, masks, maskTags)
+        val element = targetOptions.draftChoice(text).takeIf { targetOptions.isGiven(text) }
+        return ScreenshotModeFlags(isMarked, compare, element)
+    }
+
+    private fun elementShot(
+        request: ShotRequest,
+        mode: ScreenshotMode.OneElement,
+    ): ElementShotOutcome = takeElementShot(ElementShotRequest(request, mode.target, CLI_FLAG_NAMES), runner, marks)
 
     private fun print(report: ShotReport) {
         when (report) {

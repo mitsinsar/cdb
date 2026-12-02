@@ -28,6 +28,8 @@ internal class ElementTargetOptions(
 
     val isIndexGiven: Boolean get() = index != null
 
+    fun isGiven(text: String?): Boolean = !selector(text).isEmpty() || mark != null
+
     fun draftChoice(text: String?): TapDraftChoice = chooseElementDraft(selector(text), mark, ELEMENT_FLAGS)
 
     fun input(

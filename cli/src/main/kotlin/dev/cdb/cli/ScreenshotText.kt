@@ -5,8 +5,11 @@ import java.nio.file.Path
 
 internal object ScreenshotText {
     const val SCREENSHOT_SUBJECT = "a screenshot of the app's window as a PNG."
-    const val HELP = "Save $SCREENSHOT_SUBJECT"
-    const val EXAMPLE = "Example: cdb screenshot -o shot.png"
+    const val HELP = "Save $SCREENSHOT_SUBJECT Give a text, --tag, --role or --mark to save only one element."
+    const val EXAMPLE = "Example: cdb screenshot -o shot.png\n\nExample: cdb screenshot --tag card -o card.png"
+    const val ELEMENT_VERB = "capture"
+    const val TAG_HELP = "Test tag of the element to capture alone."
+    const val INDEX_HELP = "Which match to capture when several match, counting from 0."
     const val OUTPUT_OPTION_HELP = "File to write the PNG to. An existing file is overwritten."
     const val WINDOW_OPTION_HELP =
         "Window to capture, by title or by index. A number is an index. The first showing window by default."
@@ -22,6 +25,9 @@ internal object ScreenshotText {
     const val SCREEN_CAPTURED =
         "Warning: the window could not draw itself to an image, so this is a capture of the screen. " +
             "It shows whatever covers the window, and on macOS needs Screen Recording permission."
+
+    fun textHelp(containsName: String): String =
+        "Text of the element to capture alone: an exact match on its name, unless $containsName is given."
 
     fun captured(
         width: Int,

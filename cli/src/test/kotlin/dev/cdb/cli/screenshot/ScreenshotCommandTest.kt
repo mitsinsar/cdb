@@ -25,8 +25,10 @@ import dev.cdb.protocol.json.JsonParseResult
 import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.json.parseJson
 import dev.cdb.protocol.json.toJsonText
+import dev.cdb.protocol.request.COMMAND_FIND
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
+import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
@@ -460,6 +462,30 @@ class ScreenshotCommandTest {
                 "or the app too busy to read it all in time, so it may be there. " +
                 "Try again, or mask its area with --mask x,y,width,height.\n"
         assertEquals(expected, run.result.stderr)
+    }
+
+    @Test
+    fun `prints the element's json`() {
+        writePortFile(home, notes)
+        val output = outputFolder.resolve("save.png")
+        val save = sampleElement("Save")
+        val commands = SLICE_ONE_COMMANDS + COMMAND_FIND
+        val info = CommandResult.InfoResult("0.11.0", 1, commands, features = listOf(FEATURE_SCREENSHOT_TREE))
+
+        val result =
+            run(listOf("screenshot", "--tag", "save", "-o", output.toString(), "--json")) { command ->
+                when (command) {
+                    Command.Info -> answered(info)
+                    is Command.Find -> answered(CommandResult.Matches(listOf(save)))
+                    else -> answered(markedScreenshotOf(sampleWindow(listOf(save))))
+                }
+            }
+
+        val json = (parseJson(result.stdout.trim()) as JsonParseResult.Parsed).value as JsonObject
+        assertEquals(JsonNumber(0.0), json.fields["window"], result.output)
+        assertEquals(JsonString("Save"), (json.fields["element"] as JsonObject).fields["name"])
+        assertEquals(listOf(JsonNumber(80.0), JsonNumber(40.0)), listOf(json.fields["width"], json.fields["height"]))
+        assertTrue(Files.exists(output))
     }
 
     private fun redImage(): BufferedImage {
