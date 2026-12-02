@@ -18,13 +18,22 @@ internal fun markWindowChecked(
     return DraftOutcome.Refused(conflict)
 }
 
+internal fun markWindowConflict(
+    mark: TapTarget.ByMark,
+    window: WindowSelector?,
+    windowName: String,
+): CommandFailure? {
+    val index = (window as? WindowSelector.ByIndex)?.index ?: return null
+    if (mark.element.windowIndex == index) return null
+    return CommandFailure(ExitCode.BAD_USAGE, MarkText.otherWindow(mark, index, windowName))
+}
+
 private fun markWindowConflictOf(
     command: Command,
     windowName: String,
 ): CommandFailure? {
-    val window = command.windowSelector() as? WindowSelector.ByIndex ?: return null
-    val mark = markTargetsOf(command).firstOrNull { mark -> mark.element.windowIndex != window.index } ?: return null
-    return CommandFailure(ExitCode.BAD_USAGE, MarkText.otherWindow(mark, window.index, windowName))
+    val window = command.windowSelector()
+    return markTargetsOf(command).firstNotNullOfOrNull { mark -> markWindowConflict(mark, window, windowName) }
 }
 
 private fun markTargetsOf(command: Command): List<TapTarget.ByMark> =

@@ -22,3 +22,13 @@ internal sealed interface TargetResolution {
         val failure: CommandFailure,
     ) : TargetResolution
 }
+
+internal sealed interface MarkResolution {
+    data class Found(
+        val mark: TapTarget.ByMark,
+    ) : MarkResolution
+
+    data class Refused(
+        val failure: CommandFailure,
+    ) : MarkResolution
+}
