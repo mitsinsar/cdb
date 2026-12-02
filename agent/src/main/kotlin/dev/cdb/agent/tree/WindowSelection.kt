@@ -26,7 +26,7 @@ internal fun selectWindows(
     selector: WindowSelector?,
 ): WindowSelection {
     if (selector == null) return WindowSelection.Selected(windows)
-    val matches = windows.filter { window -> isSelectedBy(window, selector) }
+    val matches = windows.filter { window -> isWindowSelectedBy(selector, window.index, titleOf(window.value)) }
     if (matches.isEmpty()) return WindowSelection.NoMatch(windows.map { window -> titleOf(window.value) })
     return WindowSelection.Selected(matches)
 }
@@ -36,13 +36,4 @@ internal fun titleOf(window: Window): String =
         is Frame -> window.title.orEmpty()
         is Dialog -> window.title.orEmpty()
         else -> ""
-    }
-
-private fun isSelectedBy(
-    window: IndexedValue<Window>,
-    selector: WindowSelector,
-): Boolean =
-    when (selector) {
-        is WindowSelector.ByTitle -> titleOf(window.value) == selector.title
-        is WindowSelector.ByIndex -> window.index == selector.index
     }

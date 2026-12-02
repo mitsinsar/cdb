@@ -1,5 +1,6 @@
 package dev.cdb.agent.window
 
+import dev.cdb.agent.tree.isWindowSelectedBy
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.MissingSubject
@@ -42,9 +43,7 @@ internal fun WindowChoice.Miss.toAgentError(): AgentError =
 private fun isSelectedBy(
     window: WindowInfo,
     selector: WindowSelector?,
-): Boolean =
-    when (selector) {
-        null -> true
-        is WindowSelector.ByTitle -> window.title == selector.title
-        is WindowSelector.ByIndex -> window.index == selector.index
-    }
+): Boolean {
+    if (selector == null) return true
+    return isWindowSelectedBy(selector, window.index, window.title)
+}
