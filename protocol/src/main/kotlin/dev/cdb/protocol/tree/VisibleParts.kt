@@ -20,7 +20,7 @@ private fun placedUnder(
     path: List<Int>,
     clip: Bounds?,
 ): List<PlacedNode> {
-    val own = PlacedNode(node, path, clip?.intersection(node.bounds) ?: node.bounds)
-    val childClip = if (isScrollPaneRole(node.role)) own.visiblePart else clip
+    val own = PlacedNode(node, path, shownPart(node.bounds, clip))
+    val childClip = clipInside(node, clip)
     return listOf(own) + node.children.flatMapIndexed { index, child -> placedUnder(child, path + index, childClip) }
 }

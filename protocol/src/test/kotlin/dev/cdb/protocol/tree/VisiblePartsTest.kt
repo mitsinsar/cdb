@@ -45,6 +45,16 @@ class VisiblePartsTest {
     }
 
     @Test
+    fun `keeps the children of a scroll pane whose bounds have no size`() {
+        val line = nodeAt("label", Bounds(0.0, 80.0, 100.0, 40.0))
+        val pane = nodeAt(SCROLL_PANE_ROLE, Bounds(0.0, 0.0, 0.0, 0.0), listOf(line))
+
+        val placed = placedNodesOf(treeOf(pane))
+
+        assertEquals(Bounds(0.0, 80.0, 100.0, 40.0), placed.last().visiblePart)
+    }
+
+    @Test
     fun `numbers paths by child index`() {
         val first = nodeAt("label", someBounds, listOf(nodeAt("text", someBounds)))
         val root = nodeAt("panel", someBounds, listOf(first, nodeAt("label", someBounds)))
