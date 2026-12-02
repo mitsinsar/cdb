@@ -6,13 +6,13 @@ import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOfSuccess
 import dev.cdb.cli.wait.ConditionChoice
 import dev.cdb.cli.wait.ConditionFlags
-import dev.cdb.cli.wait.DEFAULT_WAIT_POLL_MS
-import dev.cdb.cli.wait.DEFAULT_WAIT_QUIET_FOR_MS
-import dev.cdb.cli.wait.DEFAULT_WAIT_TIMEOUT_MS
 import dev.cdb.cli.wait.chooseCondition
 import dev.cdb.cli.wait.waitFailureOf
 import dev.cdb.cli.wait.waitedJson
 import dev.cdb.cli.wait.waitedText
+import dev.cdb.client.wait.DEFAULT_WAIT_POLL_MS
+import dev.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
+import dev.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.mcp.tools.cdb.WaitRequest
 import dev.cdb.protocol.request.Command

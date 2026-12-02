@@ -23,10 +23,10 @@ import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launch.LaunchText
 import dev.cdb.cli.selector.SelectorText
-import dev.cdb.cli.wait.DEFAULT_WAIT_POLL_MS
-import dev.cdb.cli.wait.DEFAULT_WAIT_QUIET_FOR_MS
-import dev.cdb.cli.wait.DEFAULT_WAIT_TIMEOUT_MS
 import dev.cdb.cli.wait.waitIndexHelp
+import dev.cdb.client.wait.DEFAULT_WAIT_POLL_MS
+import dev.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
+import dev.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import dev.cdb.mcp.tools.cdb.ParameterName
 import dev.cdb.mcp.tools.cdb.ToolName
 import dev.cdb.mcp.tools.cdb.ToolTexts

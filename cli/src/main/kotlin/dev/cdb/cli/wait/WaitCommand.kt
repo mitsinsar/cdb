@@ -23,15 +23,14 @@ import dev.cdb.cli.selector.SelectorText
 import dev.cdb.cli.selector.regexOption
 import dev.cdb.cli.selector.roleOption
 import dev.cdb.cli.window.windowOption
+import dev.cdb.client.wait.DEFAULT_WAIT_POLL_MS
+import dev.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
+import dev.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SHORTEST_WAIT_POLL_MS
 import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.response.CommandResult
-
-internal const val DEFAULT_WAIT_TIMEOUT_MS = 10_000L
-internal const val DEFAULT_WAIT_POLL_MS = 100L
-internal const val DEFAULT_WAIT_QUIET_FOR_MS = 300L
 
 internal data class WaitEnvironment(
     val clock: () -> Long,
