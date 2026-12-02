@@ -1,5 +1,7 @@
 package dev.cdb.cli.script
 
+import dev.cdb.cli.step.VARIABLE_NAME
+
 internal sealed interface ScriptValue {
     val text: String
 
@@ -41,6 +43,8 @@ internal sealed interface ValuesChoice {
 }
 
 internal fun chooseScriptValues(sources: ValueSources): ValuesChoice {
+    val badName = sources.secretNames.firstOrNull { name -> !VARIABLE_NAME.matches(name) }
+    if (badName != null) return ValuesChoice.Refused(VariableText.notAName(SECRET_FLAG, badName))
     val givenTwice = sources.secretNames.firstOrNull { name -> name in sources.vars }
     if (givenTwice != null) return ValuesChoice.Refused(VariableText.varAndSecret(givenTwice))
     val unset = sources.secretNames.firstOrNull { name -> sources.environment(name) == null }

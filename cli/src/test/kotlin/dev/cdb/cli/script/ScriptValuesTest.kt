@@ -52,6 +52,14 @@ class ScriptValuesTest {
         assertEquals(ValuesChoice.Refused(refusal), choice)
     }
 
+    @Test
+    fun `refuses a secret whose name is not a variable name`() {
+        val choice = chooseScriptValues(ValueSources(emptyMap(), listOf("A B"), environment::get))
+
+        val refusal = "--secret \"A B\" is not a variable name: use letters, digits and _ , not starting with a digit."
+        assertEquals(ValuesChoice.Refused(refusal), choice)
+    }
+
     private fun chosen(sources: ValueSources): ScriptValues =
         assertInstanceOf(ValuesChoice.Chosen::class.java, chooseScriptValues(sources)).values
 }

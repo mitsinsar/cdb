@@ -1,5 +1,7 @@
 package dev.cdb.cli.script
 
+import dev.cdb.cli.step.VARIABLE_NAME
+
 internal const val VAR_FLAG = "--var"
 internal const val SECRET_FLAG = "--secret"
 private const val NAME_VALUE_SEPARATOR = '='
@@ -34,6 +36,7 @@ internal fun readVars(given: List<String>): VarsRead {
         val separator = nameAndValue.indexOf(NAME_VALUE_SEPARATOR)
         if (separator < 0) return VarsRead.Refused(VariableText.varWithoutValue(nameAndValue))
         val name = nameAndValue.substring(0, separator)
+        if (!VARIABLE_NAME.matches(name)) return VarsRead.Refused(VariableText.notAName(VAR_FLAG, name))
         if (name in values) return VarsRead.Refused(VariableText.varTwice(name))
         values[name] = nameAndValue.substring(separator + 1)
     }

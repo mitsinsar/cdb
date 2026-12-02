@@ -32,4 +32,20 @@ class VariableFlagsTest {
 
         assertEquals(VarsRead.Refused("--var EMAIL is given twice; give each name once."), read)
     }
+
+    @Test
+    fun `refuses a var whose name is not a variable name`() {
+        val read = readVars(listOf("1x=y"))
+
+        val refusal = "--var \"1x\" is not a variable name: use letters, digits and _ , not starting with a digit."
+        assertEquals(VarsRead.Refused(refusal), read)
+    }
+
+    @Test
+    fun `refuses a var with an empty name`() {
+        val read = readVars(listOf("=x"))
+
+        val refusal = "--var \"\" is not a variable name: use letters, digits and _ , not starting with a digit."
+        assertEquals(VarsRead.Refused(refusal), read)
+    }
 }

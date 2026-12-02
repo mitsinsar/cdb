@@ -1,5 +1,6 @@
 package dev.cdb.cli.script
 
+import dev.cdb.cli.step.StepText
 import dev.cdb.cli.step.variableText
 import dev.cdb.cli.text.quoted
 
@@ -10,6 +11,11 @@ internal object VariableText {
 
     fun varWithoutValue(given: String): String =
         "$VAR_FLAG needs NAME=VALUE, not ${quoted(given)}. Write $VAR_FLAG $given= for an empty value."
+
+    fun notAName(
+        flag: String,
+        name: String,
+    ): String = "$flag ${quoted(name)} is not a variable name: ${StepText.VARIABLE_NAME_RULE}."
 
     fun varTwice(name: String): String = "$VAR_FLAG $name is given twice; give each name once."
 
