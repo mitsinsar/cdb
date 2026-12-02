@@ -26,6 +26,7 @@ internal class ShellSession(
 ) {
     private val runner = StepRunner(setup.stepTree, setup.clock)
     private val stepCheck = StepCheck(setup.stepTree)
+    private val prompt = ShellPrompt(setup.app, setup.isTerminal, setup.echo)
     private var lastExitCode = ExitCode.DONE.value
     private var history = ShellHistory()
 
@@ -40,7 +41,7 @@ internal class ShellSession(
     }
 
     private fun nextLine(): String? {
-        if (setup.isTerminal) setup.echo.echo(ShellText.prompt(setup.app, lastExitCode), isError = true)
+        prompt.show(lastExitCode)
         return setup.lines.readLine()
     }
 
