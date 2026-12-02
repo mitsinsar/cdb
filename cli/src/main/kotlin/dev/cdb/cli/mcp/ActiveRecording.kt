@@ -74,6 +74,7 @@ internal class ActiveRecording(
         try {
             result.set(runRecording(request, stop, notices))
         } finally {
+            if (result.get() == null) sink.abandon()
             finished.countDown()
             firstFrame.countDown()
         }

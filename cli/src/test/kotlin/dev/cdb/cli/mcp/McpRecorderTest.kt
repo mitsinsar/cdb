@@ -36,6 +36,7 @@ import javax.imageio.ImageIO
 private const val REQUEST_MS = 10L
 private const val FPS = 10
 private const val LONG_TIMEOUT_MS = 600_000L
+private const val BREAKING_REQUEST = 2
 
 class McpRecorderTest {
     @TempDir
@@ -171,6 +172,23 @@ class McpRecorderTest {
         assertTrue(threads.single().isDaemon, "The recording thread is not a daemon")
     }
 
+    @Test
+    fun `removes what it wrote when the recording breaks`() {
+        released.countDown()
+        val stop =
+            recording(::frameThenBreak) { recorder ->
+                recorder.start(null, settings)
+                threads.forEach(Thread::join)
+                recorder.stop()
+            }
+
+        assertEquals(
+            RecordingStop.Failed(CommandFailure(ExitCode.CHECK_FAILED, McpRecordText.STOPPED_UNEXPECTEDLY)),
+            stop,
+        )
+        assertEquals(emptyList<Path>(), Files.list(outputFolder).use { files -> files.toList() })
+    }
+
     private fun unfinishedFailure(waitMs: Long): CommandFailure =
         CommandFailure(ExitCode.CHECK_FAILED, McpRecordText.unfinished(gif, waitMs))
 
@@ -212,6 +230,11 @@ class McpRecorderTest {
         val method = CaptureMethod.SKIKO_SNAPSHOT
         val screenshot = CommandResult.ScreenshotResult(Base64.getEncoder().encodeToString(png), 20, 10, 2.0, method)
         return ClientResult.Answered(Response.Outcome.Success(screenshot))
+    }
+
+    private fun frameThenBreak(): ClientResult {
+        if (requestCount.get() > BREAKING_REQUEST) error("the recording broke")
+        return changingFrame()
     }
 
     private fun windowMiss(): ClientResult =
