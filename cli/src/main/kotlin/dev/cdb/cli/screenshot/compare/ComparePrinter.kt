@@ -1,9 +1,12 @@
 package dev.cdb.cli.screenshot.compare
 
+import dev.cdb.cli.ExitCode
 import dev.cdb.cli.output.jsonNumber
 import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.cli.screenshot.ShotReport
 import dev.cdb.cli.screenshot.absolutePathOf
 import dev.cdb.cli.screenshot.savedScreenshotJson
+import dev.cdb.cli.screenshot.screenCaptureNotes
 import dev.cdb.protocol.json.JsonBoolean
 import dev.cdb.protocol.json.JsonNull
 import dev.cdb.protocol.json.JsonNumber
@@ -20,6 +23,18 @@ internal fun comparedText(compared: ComparedScreenshot): String {
         is CompareOutcome.Differed -> CompareText.differed(paths, outcome, compared.settings.tolerance)
         is CompareOutcome.SizeMismatch -> CompareText.sizeMismatch(paths, compared.result, outcome.mismatch)
     }
+}
+
+internal fun comparedReport(shot: ComparedSave): ShotReport =
+    when (shot) {
+        is ComparedSave.Failed -> ShotReport.Failed(shot.failure, shot.notes)
+        is ComparedSave.Finished -> finishedReport(shot.compared)
+    }
+
+private fun finishedReport(compared: ComparedScreenshot): ShotReport {
+    val exitCode = if (compared.outcome is CompareOutcome.Matched) ExitCode.DONE else ExitCode.CHECK_FAILED
+    val notes = screenCaptureNotes(compared.result)
+    return ShotReport.Printed(comparedText(compared), comparedScreenshotJson(compared), notes, exitCode)
 }
 
 internal data class ComparedScreenshot(

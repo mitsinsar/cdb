@@ -11,7 +11,6 @@ internal data class CompareFlagValues(
     val tolerance: Double?,
     val masks: List<Bounds>,
     val maskTags: List<String>,
-    val isMarked: Boolean,
 )
 
 internal sealed interface CompareChoice {
@@ -29,7 +28,6 @@ internal sealed interface CompareChoice {
 internal fun chooseCompare(flags: CompareFlagValues): CompareChoice {
     val baseline = flags.baseline
     if (baseline == null) return orphanFlagOf(flags)?.let(::needsCompare) ?: CompareChoice.NotAsked
-    if (flags.isMarked) return CompareChoice.Invalid(CompareRefusalText.MARKS_WITH_COMPARE)
     val settings =
         CompareSettings(
             baseline = baseline,

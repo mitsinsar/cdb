@@ -11,12 +11,12 @@ import dev.cdb.cli.screenshot.invalidImage
 import dev.cdb.cli.screenshot.markScreenshot
 import dev.cdb.cli.screenshot.numberedScreenshotJson
 import dev.cdb.cli.screenshot.saveMarks
+import dev.cdb.cli.screenshot.screenCaptureNotes
 import dev.cdb.cli.screenshot.screenshotJson
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.mcp.tools.cdb.ScreenshotRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.request.Command
-import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import java.util.Base64
 
@@ -34,7 +34,7 @@ internal fun takeScreenshot(
 private fun screenshotAnswer(answer: AppAnswer<CommandResult.ScreenshotResult>): ToolAnswer {
     val result = answer.result
     if (decodePng(result.pngBase64) == null) return failedWith(invalidImage(answer.app))
-    val text = withWarnings(capturedText(result), screenCaptureWarnings(result))
+    val text = withWarnings(capturedText(result), screenCaptureNotes(result))
     return ToolAnswer.Succeeded(text, screenshotJson(result), images = listOf(result.pngBase64))
 }
 
@@ -50,7 +50,7 @@ private fun numberedScreenshotAnswer(
     val saveNote = saveMarks(answer.app, shot.numbered, marks)
     val nodes = shot.numbered.choice.nodes
     val lead = "${capturedText(answer.result)} ${McpMarkText.numberedLead(nodes.size)}"
-    val warnings = screenCaptureWarnings(answer.result) + shot.notes + listOfNotNull(saveNote)
+    val warnings = screenCaptureNotes(answer.result) + shot.notes + listOfNotNull(saveNote)
     val text = withWarnings((listOf(lead) + MarkListPrinter.lines(nodes)).joinToString(LINE_BREAK), warnings)
     val json = numberedScreenshotJson(answer.result, shot.numbered)
     return ToolAnswer.Succeeded(text, json, images = listOf(Base64.getEncoder().encodeToString(shot.png)))
@@ -58,6 +58,3 @@ private fun numberedScreenshotAnswer(
 
 private fun capturedText(result: CommandResult.ScreenshotResult): String =
     ScreenshotText.captured(result.width, result.height, result.scale)
-
-private fun screenCaptureWarnings(result: CommandResult.ScreenshotResult): List<String> =
-    listOfNotNull(ScreenshotText.SCREEN_CAPTURED.takeIf { result.method == CaptureMethod.SCREEN_CAPTURE })

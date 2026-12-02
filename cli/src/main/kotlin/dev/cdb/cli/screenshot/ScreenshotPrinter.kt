@@ -10,6 +10,32 @@ import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.response.CommandResult
 import java.nio.file.Path
 
+internal fun plainReport(shot: PlainSave): ShotReport =
+    when (shot) {
+        is PlainSave.Failed -> ShotReport.Failed(shot.failure)
+        is PlainSave.Saved -> savedReport(shot)
+    }
+
+internal fun markedReport(shot: MarkedSave): ShotReport =
+    when (shot) {
+        is MarkedSave.Failed -> ShotReport.Failed(shot.failure)
+        is MarkedSave.Saved -> markedSavedReport(shot)
+    }
+
+private fun savedReport(shot: PlainSave.Saved): ShotReport =
+    ShotReport.Printed(
+        shot.path.toString(),
+        savedScreenshotJson(shot.path, shot.result),
+        screenCaptureNotes(shot.result),
+    )
+
+private fun markedSavedReport(shot: MarkedSave.Saved): ShotReport =
+    ShotReport.Printed(
+        markedScreenshotText(shot.output),
+        markedScreenshotJson(shot.output),
+        screenCaptureNotes(shot.output.result) + shot.notes,
+    )
+
 internal fun savedScreenshotJson(
     path: Path,
     result: CommandResult.ScreenshotResult,

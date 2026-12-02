@@ -12,37 +12,23 @@ import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
 import com.github.ajalt.clikt.parameters.types.restrictTo
-import dev.cdb.cli.AppAnswer
 import dev.cdb.cli.AppCommand
-import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.marks.MarkStore
-import dev.cdb.cli.screenshot.compare.BaselineCheck
 import dev.cdb.cli.screenshot.compare.CHANNEL_MAX
-import dev.cdb.cli.screenshot.compare.CapturedImage
-import dev.cdb.cli.screenshot.compare.CompareChoice
 import dev.cdb.cli.screenshot.compare.CompareFlagValues
-import dev.cdb.cli.screenshot.compare.CompareOutcome
 import dev.cdb.cli.screenshot.compare.CompareRefusalText
 import dev.cdb.cli.screenshot.compare.CompareText
-import dev.cdb.cli.screenshot.compare.ComparedScreenshot
 import dev.cdb.cli.screenshot.compare.DEFAULT_COMPARE_THRESHOLD
 import dev.cdb.cli.screenshot.compare.DEFAULT_COMPARE_TOLERANCE
-import dev.cdb.cli.screenshot.compare.PreparedCompare
-import dev.cdb.cli.screenshot.compare.checkedBaseline
-import dev.cdb.cli.screenshot.compare.chooseCompare
-import dev.cdb.cli.screenshot.compare.compareScreenshot
-import dev.cdb.cli.screenshot.compare.comparedScreenshotJson
-import dev.cdb.cli.screenshot.compare.comparedText
+import dev.cdb.cli.screenshot.compare.comparedReport
 import dev.cdb.cli.screenshot.compare.parseMask
 import dev.cdb.cli.screenshot.compare.parseTolerance
+import dev.cdb.cli.screenshot.compare.takeComparedShot
 import dev.cdb.cli.window.windowOption
 import dev.cdb.protocol.json.toJsonText
-import dev.cdb.protocol.request.Command
-import dev.cdb.protocol.response.CaptureMethod
-import dev.cdb.protocol.response.CommandResult
 import java.nio.file.Path
 
 internal class ScreenshotCommand(
@@ -75,99 +61,43 @@ internal class ScreenshotCommand(
     override fun helpEpilog(context: Context): String = ScreenshotText.EXAMPLE
 
     override fun run() {
-        val compare = requestedCompare()
-        val withTree =
-            isMarked ||
-                compare
-                    ?.settings
-                    ?.maskTags
-                    .orEmpty()
-                    .isNotEmpty()
-        val command = Command.Screenshot(window, withTree = withTree)
-        val answer = answerOrExit<CommandResult.ScreenshotResult>(runner.run(options.app, command))
+        val request = ShotRequest(options.app, window, output)
+        val report =
+            when (val mode = chooseScreenshotMode(modeFlags())) {
+                is ScreenshotMode.Invalid -> throw UsageError(mode.problem).apply { context = currentContext }
+                ScreenshotMode.Plain -> plainReport(takePlainShot(request, runner))
+                ScreenshotMode.Marked -> markedReport(takeMarkedShot(request, runner, marks))
+                is ScreenshotMode.Compared -> comparedReport(takeComparedShot(request, mode.settings, runner))
+            }
+        print(report)
+    }
+
+    private fun modeFlags(): ScreenshotModeFlags =
+        ScreenshotModeFlags(isMarked, CompareFlagValues(baseline, diff, threshold, tolerance, masks, maskTags))
+
+    private fun print(report: ShotReport) {
+        when (report) {
+            is ShotReport.Failed -> {
+                report.notes.forEach { note -> echo(note, err = true) }
+                exitWith(report.failure)
+            }
+
+            is ShotReport.Printed -> {
+                printPrinted(report)
+            }
+        }
+    }
+
+    private fun printPrinted(report: ShotReport.Printed) {
+        report.notes.forEach { note -> echo(note, err = true) }
+        val isDone = report.exitCode == ExitCode.DONE
         when {
-            isMarked -> saveMarked(answer)
-            compare != null -> saveCompared(answer, compare)
-            else -> savePlain(answer)
+            options.json -> echo(report.json.toJsonText())
+            isDone -> echo(report.text)
+            else -> echo(report.text, err = true)
         }
+        if (!isDone) throw ProgramResult(report.exitCode.value)
     }
-
-    private fun requestedCompare(): PreparedCompare? {
-        val flags = CompareFlagValues(baseline, diff, threshold, tolerance, masks, maskTags, isMarked)
-        val settings =
-            when (val choice = chooseCompare(flags)) {
-                is CompareChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
-                is CompareChoice.Chosen -> choice.settings
-                CompareChoice.NotAsked -> return null
-            }
-        return when (val check = checkedBaseline(settings, output)) {
-            is BaselineCheck.Ready -> check.prepared
-            is BaselineCheck.Refused -> exitWith(check.failure)
-        }
-    }
-
-    private fun savePlain(answer: AppAnswer<CommandResult.ScreenshotResult>) {
-        val png = decodePng(answer.result.pngBase64) ?: exitWith(invalidImage(answer.app))
-        val savedPath = savedPathOrExit(png)
-        warnOfScreenCapture(answer.result)
-        val json = savedScreenshotJson(savedPath, answer.result)
-        echo(if (options.json) json.toJsonText() else savedPath.toString())
-    }
-
-    private fun saveMarked(answer: AppAnswer<CommandResult.ScreenshotResult>) {
-        val shot =
-            when (val marked = markScreenshot(answer.app, answer.result)) {
-                is MarkedShot.Failed -> exitWith(marked.failure)
-                is MarkedShot.Drawn -> marked
-            }
-        val savedPath = savedPathOrExit(shot.png)
-        val saveNote = saveMarks(answer.app, shot.numbered, marks)
-        warnOfScreenCapture(answer.result)
-        (shot.notes + listOfNotNull(saveNote)).forEach { note -> echo(note, err = true) }
-        val output = MarkedScreenshotOutput(savedPath, answer.result, shot.numbered)
-        echo(if (options.json) markedScreenshotJson(output).toJsonText() else markedScreenshotText(output))
-    }
-
-    private fun saveCompared(
-        answer: AppAnswer<CommandResult.ScreenshotResult>,
-        prepared: PreparedCompare,
-    ) {
-        val png = decodePng(answer.result.pngBase64) ?: exitWith(invalidImage(answer.app))
-        val image = readPng(png) ?: exitWith(notPng(answer.app))
-        val savedPath = savedPathOrExit(png)
-        warnOfScreenCapture(answer.result)
-        when (val outcome = compareScreenshot(answer, CapturedImage(pixelImageOf(image), savedPath), prepared)) {
-            is CompareOutcome.Failed -> {
-                exitWith(outcome.failure)
-            }
-
-            is CompareOutcome.Finished -> {
-                printCompared(
-                    ComparedScreenshot(savedPath, answer.result, prepared.settings, outcome),
-                )
-            }
-        }
-    }
-
-    private fun printCompared(compared: ComparedScreenshot) {
-        val isMatched = compared.outcome is CompareOutcome.Matched
-        when {
-            options.json -> echo(comparedScreenshotJson(compared).toJsonText())
-            isMatched -> echo(comparedText(compared))
-            else -> echo(comparedText(compared), err = true)
-        }
-        if (!isMatched) throw ProgramResult(ExitCode.CHECK_FAILED.value)
-    }
-
-    private fun warnOfScreenCapture(result: CommandResult.ScreenshotResult) {
-        if (result.method == CaptureMethod.SCREEN_CAPTURE) echo(ScreenshotText.SCREEN_CAPTURED, err = true)
-    }
-
-    private fun savedPathOrExit(png: ByteArray): Path =
-        when (val write = writePng(png, output)) {
-            is PngWrite.Written -> write.path
-            is PngWrite.Failed -> exitWith(unwritable(output, write.reason))
-        }
 }
 
 private fun outputProblemOf(path: Path): String? {
@@ -175,8 +105,3 @@ private fun outputProblemOf(path: Path): String? {
     if (!isInExistingFolder(path)) return ScreenshotText.missingFolder(folderOf(path) ?: path)
     return null
 }
-
-private fun unwritable(
-    output: Path,
-    reason: String,
-): CommandFailure = CommandFailure(ExitCode.BAD_USAGE, ScreenshotText.unwritable(absolutePathOf(output), reason))
