@@ -10,21 +10,23 @@ How cdb is put together: the modules, what goes over the socket, how the agent s
 | --- | --- | --- | --- |
 | `protocol` | What the agent and the CLI send each other: requests, results, errors, the port file, the agent's attach arguments, and a small JSON codec | nothing | Kotlin, Java 11 |
 | `agent` | The Java agent that runs inside the app | `protocol`, shaded in | Kotlin, Java 11 |
-| `cli` | The `cdb` command, and the implementation of the MCP tools | `protocol`, `mcp`, Clikt | Kotlin, Java 17 |
+| `client` | The client side of the agent's socket: connection, finding apps, choosing one; and the [client library](client-library.md) (`Cdb.connect`) | `protocol` | Kotlin, Java 11 |
+| `cli` | The `cdb` command, and the implementation of the MCP tools | `protocol`, `client`, `mcp`, Clikt | Kotlin, Java 17 |
 | `mcp` | The MCP server: JSON-RPC over stdio, tool schemas, and the `CdbTools` interface it calls | `protocol` | Kotlin, Java 17 |
 | `gradle-plugin` | The Gradle plugin `dev.cdb` | `protocol` at compile time only | Java, Java 11 |
-| `integration-tests` | End-to-end tests against real sample apps | `cli`, `protocol` | Kotlin |
+| `integration-tests` | End-to-end tests against real sample apps | `cli`, `client`, `protocol` | Kotlin, with one Java test |
 | `sample-apps/floor`, `sample-apps/newest` | One test window (`sample-apps/shared-src`) built on Compose 1.5.12 and 1.12.2. Separate Gradle builds, never shipped | Compose Desktop | Kotlin |
 
 ```
-           protocol
-          ↗   ↑    ↖
-     agent   mcp    gradle-plugin (compile only)
-              ↑
-             cli
+             protocol
+          ↗   ↑    ↑    ↖
+     agent   mcp  client  gradle-plugin (compile only)
+              ↖    ↗
+               cli
 ```
 
 - `cli` never imports from `agent`. The CLI's distribution bundles the agent jar (`agent/cdb-agent.jar`), but that is packaging, not a code dependency. The Gradle plugin bundles the same jar as a resource.
+- `client` is the second shared module, after `protocol`. The CLI's connection to agents (`AgentClient`, `sendOnce`, read timeouts), app discovery (`AppDirectory`, `CdbHome`, `RunningApps`) and app selection (`selectApp`) moved into it from `cli` in slice 9, with their texts unchanged, so the CLI and the library share one implementation. What `cli` and `integration-tests` need from it but test authors should not rely on is public behind `@InternalCdbApi`, an opt-in annotation at error level; those two modules opt in through their compiler options. The library's own API (`Cdb`, `ConnectOptions`, `CdbApp` and its extension functions, `Select`, `CdbException`) needs no opt-in.
 - `mcp` declares the `CdbTools` interface and never sees sockets or processes. `cli` implements it with the code its commands already use, so a tool and its command cannot drift apart.
 - Inside each module, packages are named after the concept they serve: `tree/`, `input/`, `wait/`, `logs/`, `screenshot/`, `attach/`, `launch/`.
 

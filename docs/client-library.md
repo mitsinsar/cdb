@@ -1,0 +1,184 @@
+[Docs](README.md) › Client library
+
+# Client library
+
+`client` is a small Kotlin library for driving a Compose Desktop app from a test that runs in another JVM, without spawning the `cdb` command for each step. It talks to the same agent, over the same socket, as the CLI; the CLI itself uses it for its connection.
+
+```kotlin
+val app = Cdb.connect("Demo", ConnectOptions(timeout = Duration.ofSeconds(30)))
+app.tap(Select.text("Sign in"))
+app.waitFor(Select.text("Welcome, Ada"))
+```
+
+**It is not published yet.** There is no Maven artifact; use it from a checkout of cdb, as below. The API may still change before the first release.
+
+## Adding it
+
+Inside the cdb build, depend on the module:
+
+```kotlin
+dependencies {
+    testImplementation(project(":client"))
+}
+```
+
+From another Gradle build, include a cdb checkout as a composite build and substitute the module (not tried yet; a published release will replace this with a normal dependency):
+
+```kotlin
+// settings.gradle.kts
+includeBuild("../cdb") {
+    dependencySubstitution {
+        substitute(module("dev.cdb:client")).using(project(":client"))
+    }
+}
+
+// build.gradle.kts
+dependencies {
+    testImplementation("dev.cdb:client")
+}
+```
+
+The library compiles to Java 11 bytecode and depends only on cdb's `protocol` module, whose types (`TapTarget`, `UiNode`, `WindowInfo`, `Command`, `AgentError`) are part of its API. It was built with Kotlin 2.4; a Kotlin compiler older than 2.3 may not read its metadata.
+
+## Connecting
+
+The library does not start apps. Start yours first, with `cdb launch`, the Gradle plugin, or `-javaagent` (see [Getting started](getting-started.md)), then connect:
+
+```kotlin
+val app = Cdb.connect("Demo", ConnectOptions(timeout = Duration.ofSeconds(30)))
+```
+
+- `app` is a name or a pid, as `-a` takes. Leave it out (`Cdb.connect()`) to use the only running app.
+- `timeout` is how long to wait for the app to appear: the library reads the apps folder every 100 ms until one matches. The default is zero: look once.
+- `home` is the cdb folder the agents write their port files to. The default is the CLI's: `CDB_HOME` when it is set, else `~/.cdb`.
+
+`connect` then asks the agent for its version once, so an app whose agent does not answer fails here. The `CdbApp` it returns has `name`, `pid` and `agentVersion`.
+
+`CdbApp` holds no connection: every command opens its own, as the CLI does, so a test can pause between steps for as long as it likes (the agent closes a connection idle for 30 seconds). It keeps no state, so it is safe to share between threads.
+
+## Commands
+
+The typed commands are Kotlin extension functions on `CdbApp`, so they need an import each (`import dev.cdb.client.tap`). From Java they are static methods in three classes, with the app as the first argument: `CdbAppActions.tap(app, Select.text("Save"))`.
+
+| Function | Java class | Returns |
+| --- | --- | --- |
+| `tap(text: String)` | `CdbAppActions` | The tapped element. Taps the element whose text is exactly `text` |
+| `tap(target, window = null)` | `CdbAppActions` | The tapped element |
+| `type(text, into = null, window = null)` | `CdbAppActions` | Characters typed. Types into `into`, or into the focused element |
+| `clear(field = null, window = null)` | `CdbAppActions` | Nothing. Empties `field`, or the focused element, without typing |
+| `key(vararg keys: KeyPress)` | `CdbAppActions` | Nothing. Presses the keys in order on the focused element |
+| `quit()` | `CdbAppActions` | How many windows were asked to close. It does not wait for the app to exit |
+| `dump(window = null)` | `CdbAppReading` | The UI tree of `window`, or of every window |
+| `find(target, window = null)` | `CdbAppReading` | The matching elements; an empty list when none match |
+| `assertElement(target, check = ElementCheck.Exists, window = null)` | `CdbAppReading` | The element, when it passes `check` |
+| `screenshot(window = null)` | `CdbAppReading` | PNG bytes of `window`, or of the only window |
+| `windows()` | `CdbAppReading` | The app's open windows |
+| `waitFor(target, timeout = 10s, window = null)` | `CdbAppWaits` | The element, once one matches |
+| `waitUntilGone(target, timeout = 10s, window = null)` | `CdbAppWaits` | Nothing, once none matches |
+| `waitUntilIdle(timeout = 10s)` | `CdbAppWaits` | Nothing, once the UI stops changing |
+
+`send(command: Command): CommandResult` is a member of `CdbApp`: it sends any protocol command as it is and returns the agent's result, for what the typed functions do not cover. Waits poll every 100 ms and count the UI as idle after 300 ms without a change, as `cdb wait` does. Every function with defaults has Java overloads, and durations are `java.time.Duration`.
+
+`key` takes `KeyPress` values, not the CLI's `"cmd+s"` spelling: `app.key(KeyPress(KeyName.S, setOf(KeyModifier.META)))`. The library does not check the agent's version before sending; an agent too old for a command refuses it with `BadRequest`.
+
+## Selecting elements
+
+`Select` builds the targets:
+
+| Function | Matches |
+| --- | --- |
+| `Select.text("Sign in")` | Elements whose text is exactly `Sign in` |
+| `Select.textContaining("Sign")` | Elements whose text contains `Sign` |
+| `Select.tag("submit")` | The element with the test tag `submit` |
+| `Select.role("button")` | Elements with the role `button` |
+
+For an index, a regex or anything else the CLI's selector offers, build a `TapTarget` from `protocol` directly.
+
+## Failures
+
+A failure throws a `CdbException`, a sealed class, so a failed step fails the test with a message that names the app:
+
+| Exception | When | Message, for example |
+| --- | --- | --- |
+| `CdbException.NoApp` | `connect`: no app matched by the timeout, or several did | `No running app matches "Demo". Running: Notes (pid 101).` |
+| `CdbException.Unreachable` | The agent could not be reached or did not answer in time | `Could not reach Demo (pid 4812): could not talk to the agent: Connection refused` |
+| `CdbException.Refused` | The agent refused the command. `error` is the agent's `AgentError`, for example `AgentError.NotFound` with its `closest` matches | `Demo (pid 4812) refused tap: No element matches. Closest: "Settings"` |
+| `CdbException.UnexpectedResult` | The agent answered with another kind of result. `result` holds it | `Demo (pid 4812) answered tap with an unexpected result: …` |
+
+With none running, `NoApp` says `No app with the cdb agent is running. Looked in <apps folder>. …`, as the CLI does; with several and no name, `Several apps are running: Notes (pid 101), Notes (pid 102). Pass a name or pid to Cdb.connect.`
+
+Questions return values: `find`, `windows` and `dump` return empty lists rather than throwing.
+
+```kotlin
+val refusal = assertThrows<CdbException.Refused> { app.tap("Incremnt") }
+val notFound = refusal.error as AgentError.NotFound
+assertTrue("Increment" in notFound.closest)
+```
+
+## A JUnit 5 test in Kotlin
+
+```kotlin
+import dev.cdb.client.Cdb
+import dev.cdb.client.CdbApp
+import dev.cdb.client.ConnectOptions
+import dev.cdb.client.Select
+import dev.cdb.client.tap
+import dev.cdb.client.type
+import dev.cdb.client.waitFor
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.time.Duration
+
+class SignInTest {
+    private lateinit var app: CdbApp
+
+    @BeforeEach
+    fun startApp() {
+        cdb("launch", "--jar", "build/libs/demo.jar", "--name", "Demo")
+        app = Cdb.connect("Demo", ConnectOptions(timeout = Duration.ofSeconds(30)))
+    }
+
+    @AfterEach
+    fun stopApp() {
+        cdb("kill", "-a", "Demo", "--force")
+    }
+
+    @Test
+    fun `greets the user after signing in`() {
+        app.type("ada@example.com", into = Select.text("Email"))
+        app.tap("Sign in")
+
+        val greeting = app.waitFor(Select.textContaining("Welcome"), timeout = Duration.ofSeconds(15))
+
+        assertEquals("Welcome, Ada", greeting.name)
+    }
+
+    private fun cdb(vararg arguments: String) {
+        ProcessBuilder(listOf("cdb") + arguments).inheritIO().start().waitFor()
+    }
+}
+```
+
+## The same in Java
+
+```java
+import dev.cdb.client.Cdb;
+import dev.cdb.client.CdbApp;
+import dev.cdb.client.CdbAppActions;
+import dev.cdb.client.CdbAppWaits;
+import dev.cdb.client.ConnectOptions;
+import dev.cdb.client.Select;
+import dev.cdb.protocol.tree.UiNode;
+import java.time.Duration;
+
+ConnectOptions defaults = new ConnectOptions();
+CdbApp app = Cdb.connect("Demo", new ConnectOptions(defaults.getHome(), Duration.ofSeconds(30)));
+CdbAppActions.tap(app, Select.text("Increment"));
+UiNode count = CdbAppWaits.waitFor(app, Select.text("Count: 1"));
+```
+
+`ConnectOptions` takes the home before the timeout, so a Java caller that wants only a timeout passes the default home along, as above. The library's own integration tests include a Java test that does exactly this against both sample apps.
+
+Next: [MCP server](mcp.md)

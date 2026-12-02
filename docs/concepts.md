@@ -175,6 +175,8 @@ The same five codes for every command:
 | 3 | No app found, or the app could not be reached |
 | 4 | The cdb agent in the app hit an internal error |
 
+Inside [`cdb run` and `cdb shell`](commands/scripting.md), exit code 4 also covers cdb's own internal error: a step that crashes cdb is reported with its stack trace and exit 4, instead of ending the run or the shell without a word.
+
 A usage error prints the command's usage line and the reason:
 
 ```

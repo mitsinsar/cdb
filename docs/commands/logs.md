@@ -7,7 +7,7 @@
 Print the app's output, logging records and uncaught exceptions.
 
 ```
-cdb logcat [-a <app>] [--level <level>] [--grep <text> [--regex]] [--uncaught] [--tail <n>] [--follow [--timeout <duration>]] [--json]
+cdb logcat [-a <app>] [--level <level>] [--grep <text> [--regex]] [--uncaught] [--tail <n>] [--follow [--timeout <duration>]] [--expect | --expect-none] [--json]
 ```
 
 ```bash
@@ -18,6 +18,8 @@ cdb logcat --uncaught
 cdb logcat --grep "cache miss"
 cdb logcat --grep "^ERROR .*timeout" --regex
 cdb logcat --follow --tail 0 --timeout 30s
+cdb logcat --uncaught --expect-none
+cdb logcat --grep Saved --follow --tail 0 --timeout 5s --expect
 ```
 
 | Flag | Meaning | Default |
@@ -30,6 +32,8 @@ cdb logcat --follow --tail 0 --timeout 30s
 | `--tail <n>` | Start with only the last `n` matching lines. `0` with `--follow` shows only new ones | all kept lines |
 | `--follow` | Keep printing new lines until interrupted, until the timeout, or until the app exits | |
 | `--timeout <duration>` | Stop following after this long. Needs `--follow` | until interrupted |
+| `--expect` | Exit 1 unless a line passes the filters. With `--follow`, stop at the first line that does | |
+| `--expect-none` | Exit 1 when a line passes the filters. With `--follow`, stop at the first line that does | |
 | `--json` | One JSON object per line | |
 
 Without `--follow`, `logcat` prints what is kept and exits.
@@ -121,7 +125,39 @@ Notes such as "not running" or "lines were not kept" go to stderr in both modes.
 
 - at `--timeout`, with exit 0;
 - on Ctrl-C;
-- when the app exits, after printing what is left, with `SampleAppKt (pid 4812) exited.` on stderr and exit 0.
+- when the app exits, after printing what is left, with `SampleAppKt (pid 4812) exited.` on stderr and exit 0;
+- with `--expect` or `--expect-none`, at the first matching line (see [Checking the log](#checking-the-log)).
+
+### Checking the log
+
+`--expect` and `--expect-none` turn `logcat` into a check, for scripts and CI. The filters are `--level`, `--grep` (with `--regex`) and `--uncaught`; every other flag works with them as usual, and the lines are printed as without them.
+
+| Flag | Without `--follow` | With `--follow` |
+| --- | --- | --- |
+| `--expect` | Exit 1 when no printed line passes the filters (after `--tail`) | Stops after printing the first matching line, exit 0; exit 1 at the timeout, or when the app exits first |
+| `--expect-none` | Exit 1 when a line passes the filters (all are printed first) | Stops after printing the first matching line, with its stack trace, exit 1; exit 0 at the timeout, or when the app exits |
+
+When the first lines already decide it (with `--tail`, or a log that already has a match), `logcat` does not start following. The message goes to stderr after the lines, also with `--json`. It names the filters as they were given, or `anything` with no filter:
+
+| Case | Message | Exit |
+| --- | --- | --- |
+| `--expect`, nothing matched | `No line of the log of Demo (pid 4812) matches --grep "Saved".` | 1 |
+| `--expect --follow`, timed out | `No line of the log of Demo (pid 4812) matched --grep "Saved" within 5s.` | 1 |
+| `--expect --follow`, the app exited | `Demo (pid 4812) exited before a line matching --grep "Saved" was logged.` | 1 |
+| `--expect-none`, lines matched | `2 lines of the log of Demo (pid 4812) match --uncaught.` (or `1 line … matches`) | 1 |
+| `--expect-none --follow`, a line matched | `A line of the log of Demo (pid 4812) matches --uncaught.` | 1 |
+| Both flags | `--expect and --expect-none ask opposite things; pass one.` | 2 |
+
+The line count of `--expect-none` counts every printed line, so one uncaught exception with one stack frame is 2 lines.
+
+Two recipes:
+
+```bash
+cdb logcat --uncaught --expect-none                                # no crash so far
+cdb logcat --grep Saved --follow --tail 0 --timeout 5s --expect    # wait for a new log line
+```
+
+In a [script](scripting.md), the first is a good last step before `quit`.
 
 ### Errors
 
@@ -134,10 +170,10 @@ Notes such as "not running" or "lines were not kept" go to stderr in both modes.
 | Nothing matches | `No running app and no launch matches "Nope". Launched before: SampleAppKt (d38aa749-…).` | 3 |
 | Launch log unreadable | `Could not read the launch log <file> of SampleAppKt: <reason>.` | 3 |
 
-**Exit codes:** 0 printed, or following ended; 2 bad usage; 3 no app or launch matches, the agent cannot be reached or is too old, or the launch log cannot be read; 4 agent error. `logcat` never exits 1: it checks nothing.
+**Exit codes:** 0 printed, or following ended; 1 only with `--expect` or `--expect-none`, when the check fails; 2 bad usage; 3 no app or launch matches, the agent cannot be reached or is too old, or the launch log cannot be read; 4 agent error. Without those two flags, `logcat` never exits 1: it checks nothing.
 
 ### Privacy
 
 The agent records only what the app itself writes. cdb never logs what it types or pastes, so a password typed with `cdb type` appears in no log entry.
 
-Next: [MCP server](../mcp.md)
+Next: [Scripting](scripting.md)

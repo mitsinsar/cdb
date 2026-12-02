@@ -79,6 +79,15 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | --- | --- |
 | [`logcat`](logs.md#cdb-logcat) | Print the app's output, logging records and uncaught exceptions |
 
+## Scripting
+
+[scripting.md](scripting.md)
+
+| Command | What it does |
+| --- | --- |
+| [`run`](scripting.md#cdb-run) | Run a file of cdb commands, one per line, and stop at the first that fails |
+| [`shell`](scripting.md#cdb-shell) | Type cdb commands at a prompt, run against one app |
+
 ## For AI agents
 
 | Command | What it does |
@@ -93,6 +102,6 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | 1 | The check failed: no match, several matches, or a timeout |
 | 2 | Bad usage, or the app rejected the request |
 | 3 | No app found, or the app could not be reached |
-| 4 | The cdb agent in the app hit an internal error |
+| 4 | The cdb agent in the app hit an internal error, or cdb itself did inside `run` or `shell` |
 
 Next: [Apps and lifecycle](apps-and-lifecycle.md)

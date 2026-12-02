@@ -24,6 +24,16 @@ Run one Gradle build at a time. Integration tests start real sample apps, and tw
 
 This runs ktlint, detekt, the unit tests of every module, and the integration tests. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both.
 
+The modules are `protocol`, `agent`, `client`, `cli`, `mcp`, `gradle-plugin` and `integration-tests` (see [Architecture](architecture.md#modules)). While working on one, run only its checks, and the full `./gradlew check` before you finish:
+
+```bash
+./gradlew :client:test :client:ktlintCheck :client:detekt
+./gradlew :cli:test :cli:ktlintCheck :cli:detekt
+./gradlew :integration-tests:test --tests 'dev.cdb.integration.CliRunTest'   # one integration test class
+```
+
+A change to `client` or `protocol` touches every module that uses them, so run those modules' checks too.
+
 To fix formatting, run `./gradlew ktlintFormat`. The Gradle plugin is Java, which ktlint and detekt do not check; it compiles with `-Xlint:all -Werror`.
 
 ## Tests stay invisible
@@ -84,7 +94,7 @@ fix(agent): release the button when a drag is cancelled
 docs: explain the launch log
 ```
 
-- Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `style`. Scopes: `agent`, `protocol`, `cli`, `mcp`, `gradle-plugin`, `inspector`, `build`.
+- Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `style`. Scopes: `agent`, `protocol`, `client`, `cli`, `mcp`, `gradle-plugin`, `inspector`, `integration`, `build`.
 - The description is lower case, imperative, with no full stop. The body says why, when that is not obvious.
 - Checks pass before every commit. Do not mix a refactor with a behaviour change.
 - A refactor never renames anything stored or sent: protocol fields, `--json` fields, port-file fields, CLI flags, MCP tool names.

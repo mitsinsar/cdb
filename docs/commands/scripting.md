@@ -1,0 +1,217 @@
+[Docs](../README.md) › [Commands](README.md) › Scripting
+
+# Scripting
+
+Run a flow of cdb commands as one thing with `cdb run`, or try commands against one app at a prompt with `cdb shell`. Both run each line exactly as the same `cdb` command would: same flags, same output, same exit codes. For tests written in Kotlin or Java, see the [client library](../client-library.md).
+
+## The script format
+
+A script is a plain text file with one cdb command per line. The extension `.cdb` is a good habit; any name works.
+
+```
+# Sign in and check the greeting
+launch --jar build/libs/demo.jar --name Demo
+wait "Sign in"
+type "ada@example.com" --into Email
+type 'pa$$word' --into Password
+tap "Sign in"
+wait "Welcome, Ada" --timeout 15s
+screenshot -o build/shots/welcome.png
+logcat --uncaught --expect-none
+quit
+```
+
+- One step per line. Blank lines and lines whose first word starts with `#` are skipped. A `#` that starts a later word, outside quotes, ends the line: `tap Save  # the toolbar one`.
+- Words are split as a shell splits them, without expansion. Spaces and tabs separate words. `"…"` keeps spaces, and inside it `\"` and `\\` are the only escapes. `'…'` keeps everything as written. Outside quotes, `\` makes the next character literal. `""` and `''` are empty words (`type "" --clear`). Nothing else is special: no `$` variables, globs, `~`, pipes or redirection.
+- **Quote text that holds spaces:** `tap "Sign in"`, not `tap Sign in`. Unquoted, `Sign` and `in` are two words, and the step fails as `cdb tap Sign in` would.
+- A leading `cdb` is dropped, so `cdb tap Save` and `tap Save` are the same step.
+- A step is any cdb command except `run`, `shell` and `mcp`. Root options work as on the command line: `-a Demo tap Save` and `tap Save -a Demo`.
+- `launch --attach` cannot be a step: it hands the terminal to the app. Use `launch`, then `wait` for what the script needs.
+- The file is read as UTF-8. Relative paths in steps are read from the folder you started `cdb run` in, as in a shell script, not from the script's folder.
+
+## `cdb run`
+
+Run a file of cdb commands, one per line, and stop at the first that fails.
+
+```
+cdb run <file> [-a <app>] [--json]
+```
+
+```bash
+cdb run login.cdb
+cdb run login.cdb -a Demo
+cdb run login.cdb --json > report.json
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `<file>` | The script | |
+| `-a <app>` | App for every step, by name or pid, as `cdb -a <app> <step>`. It need not be running when the run starts: the script may launch it. A step's own `-a` wins | each step picks the only running app |
+| `--json` | Run every step with `--json` and print one report at the end | |
+
+### What happens, in order
+
+1. The file is read and every line is split.
+2. Every step is checked without running anything: the command name, its flags, and their values. A typo on line 30 fails at once, naming the line, before line 1 runs.
+3. The steps run in order, in cdb's own process. The first step that does not exit 0 stops the run.
+
+The check in step 2 catches what the command line parser sees: an unknown command, an unknown flag, a value that does not convert (`--timeout abc`), a missing argument. A rule a command checks only when it runs, such as `tap` with no target ("Give exactly one of a text, --tag, --at or --mark."), shows up only when that step runs, with that step's exit code.
+
+`run` never cleans up on its own. A failed run leaves its app running; add `cdb kill` after it (see [In CI](#in-ci)).
+
+### Text output
+
+Before each step, its place and the step go to stderr. The step's own output passes through unchanged. After the last step, a summary goes to stdout:
+
+```
+$ cdb run login.cdb
+login.cdb:2  launch --jar build/libs/demo.jar --name Demo
+Launched Demo (pid 4812). Log: /Users/ada/.cdb/logs/…
+login.cdb:3  wait "Sign in"
+Found push button "Sign in" after 0.3s
+login.cdb:4  type (text hidden)
+Typed 15 characters into text "Email"
+…
+Ran 9 steps from login.cdb in 6.4s.
+```
+
+The text of `type`, `paste` and `clipboard set` is never shown: their steps read `type (text hidden)`, here and in the JSON report.
+
+A failing step's own message is on stderr; `run` adds one line after it and exits with that step's code:
+
+```
+login.cdb:7  wait "Welcome, Ada" --timeout 15s
+Gave up after 15s waiting for "Welcome, Ada" in Demo (pid 4812). Closest: "Welcome"
+Stopped at login.cdb:7, step 6 of 9: exit 1, the check failed: no match, several matches, or a timeout.
+```
+
+### JSON output
+
+With `--json`, each step runs with `--json`. Its stdout is captured, its stderr is passed through and captured, and one report goes to stdout at the end, with no step lines on stderr:
+
+```json
+{"file":"login.cdb","stepCount":9,"exitCode":1,"durationMs":19340,"steps":[
+ {"line":2,"step":"launch --jar build/libs/demo.jar --name Demo","exitCode":0,"durationMs":2104,"output":[{"name":"Demo","pid":4812,"launchId":"…","logFile":"…","agentVersion":"0.1.0-SNAPSHOT"}],"stderr":[]},
+ {"line":4,"step":"type (text hidden)","exitCode":0,"durationMs":96,"output":[{…}],"stderr":[]},
+ {"line":7,"step":"wait \"Welcome, Ada\" --timeout 15s","exitCode":1,"durationMs":15012,"output":[],"stderr":["Gave up after 15s waiting for \"Welcome, Ada\" in Demo (pid 4812). Closest: \"Welcome\""]}
+]}
+```
+
+(Printed on one line; wrapped here.) The fields are a contract: added, never renamed.
+
+| Field | Meaning |
+| --- | --- |
+| `file` | The file as given |
+| `stepCount` | Steps in the file: lines that are not blank or comments |
+| `exitCode` | `run`'s exit code |
+| `durationMs` | From the first step's start to the last step's end |
+| `steps` | The steps that ran, in order. Steps after a failure are not listed |
+| `steps[].line` | Line number, from 1 |
+| `steps[].step` | The step as written, with typed text hidden |
+| `steps[].exitCode`, `steps[].durationMs` | The step's own |
+| `steps[].output` | Each line the step printed on stdout, parsed as JSON; a line that is not JSON is kept as a string. Most commands print one value; `logcat --json` prints one per log line |
+| `steps[].stderr` | Each line the step wrote to stderr: warnings, notes, its error message |
+
+A few warnings cdb writes straight to stderr (a port file it skipped, a launch record it could not write) are not in `steps[].stderr`; they still show on the real stderr. `wait` shows no progress line inside a step.
+
+### Failures before any step runs
+
+These print to stderr only, with nothing on stdout (also with `--json`), and exit 2:
+
+| Case | Message |
+| --- | --- |
+| The file cannot be read | `Could not read the script login.cdb: no such file.` (or `permission denied`, `it is not UTF-8 text`) |
+| An unclosed quote | `login.cdb:4: the quote opened at column 12 is never closed.` |
+| A trailing backslash | `login.cdb:4: the line ends with a \ that escapes nothing. Write \\ for a backslash.` |
+| No steps | `login.cdb has no steps: every line is blank or a comment.` |
+| `run`, `shell` or `mcp` as a step | `login.cdb:4: shell cannot run as a step of a script.` |
+| `launch --attach` as a step | `login.cdb:4: launch --attach hands the terminal to the app, so it cannot run as a step of a script. Use launch, then wait for what the script needs.` |
+| A step's command, flag or value is wrong | `login.cdb:4: ` followed by cdb's own usage and error for that step, exactly as `cdb <step>` prints it, for example `Error: no such option --att. (Possible options: --at, --tag, -a, --app)` |
+
+If checking a step itself breaks (a bug in cdb), the message is `login.cdb:4: cdb hit an internal error while checking this step:` with the stack trace, and the exit code is 4.
+
+### Exit codes
+
+| Code | When |
+| --- | --- |
+| 0 | Every step exited 0 |
+| 1, 2, 3, 4 | The failing step's code: 1 a check or wait failed, 2 bad usage or the app rejected the request, 3 no app or not reachable, 4 an internal error in the agent or in cdb |
+| 2 | The file cannot be read, or a line fails the check before anything runs |
+
+A step that waits until Ctrl-C (`logcat --follow` or `record` without `--timeout`) waits the same way inside a script. Ctrl-C ends the whole run.
+
+### In CI
+
+```bash
+cdb run e2e/login.cdb --json > build/cdb-report.json
+status=$?
+cdb kill -a Demo --force || true
+exit $status
+```
+
+`run` exits with the failing step's code, so the job fails on the right step, and the report names it. `kill` afterwards stops the app whether the run passed or failed. To start the app in the script, put `launch` on its first line; to start it yourself, pass `-a`.
+
+## `cdb shell`
+
+Type cdb commands at a prompt, run against one app.
+
+```
+cdb shell [-a <app>] [--json]
+```
+
+```bash
+cdb shell
+cdb shell -a Demo
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `-a <app>` | App for every line, by name or pid, used as given. It need not be running yet: a `launch --name Demo` line can start it | the name of the only running app |
+| `--json` | Run every line with `--json`. `help` and `history` stay text | |
+
+**Choosing the app.** With `-a`, the shell uses it as given. If no app matches yet, it says so and starts anyway: `No app matches "Demo" yet; each line runs as cdb -a Demo <line>.` Without `-a`, exactly one app must be running, and the shell uses its name, so a `restart` (which changes the pid) keeps working. With none or several running, it prints the same message as any app command and exits 3 without a prompt.
+
+```
+$ cdb shell
+cdb shell for Demo. Type help for commands, exit to leave.
+cdb Demo> tap Increment
+Tapped push button "Increment" at 56,24
+cdb Demo> tap Incremnt
+No element "Incremnt" in Demo (pid 4812). Closest: "Increment"
+cdb Demo (exit 1)> history
+  1  tap Increment
+  2  tap Incremnt
+cdb Demo> exit
+```
+
+The prompt goes to stderr, and only when stdin and stdout are a terminal, so piped input stays clean. After a line that exited non-zero, the prompt shows its code until the next line.
+
+| Line | What happens |
+| --- | --- |
+| Empty, or a comment | Nothing |
+| `exit`, or end of input (Ctrl-D) | The shell ends with exit 0 |
+| `help` | cdb's help, then the shell's own words |
+| `help <command>` | The command's `--help` |
+| `history` | Every line run so far, numbered from 1, on stdout, with typed text hidden: `  3  type (text hidden)` |
+| `!<n>` | Runs history line `n` again, after printing it on stderr |
+| `run …`, `shell …`, `mcp …` | `shell cannot run inside the shell.` |
+| A line with an unclosed quote | `The quote opened at column 12 is never closed.` |
+| `!<n>` with no such line | `No line 9 in the history; it has 4.` |
+| Anything else | Runs as `cdb -a <app> [--json] <line>`, with its output passed through |
+
+Text with spaces is quoted as in a script: `type "Ada Lovelace" --into Name`. A failing or broken line never ends the shell: its message is printed, and the next prompt shows its exit code. A line with a wrong flag prints cdb's own usage error, as `cdb` would.
+
+`launch --attach` works in the shell: the app shares the terminal until it exits, as after `cdb launch --attach`.
+
+History is kept in memory only. Nothing is written to disk, and it ends with the shell. Lines that did not split, and the shell's own words, are not added.
+
+**What is missing without a line-editing library:** arrow keys (they print `^[[A`), recalling a line except with `!<n>`, moving the cursor within a line, completion and reverse search. What the terminal itself gives still works: backspace, Ctrl-U to erase the line, Ctrl-W to erase a word. Ctrl-C ends the shell, as it ends any cdb command.
+
+**Exit codes:** 0 when the shell ends by `exit` or end of input, whatever the lines did; 2 bad usage of `shell` itself; 3 no app could be chosen at the start.
+
+## Not verified yet
+
+- Ctrl-C inside `run` and the shell has not been tried by hand.
+- Terminal behaviour (the prompt check, Ctrl-D as end of input, line editing) is checked on macOS only. On Windows, end of input is normally Ctrl-Z then Enter, which has not been tried.
+
+Next: [MCP server](../mcp.md)
