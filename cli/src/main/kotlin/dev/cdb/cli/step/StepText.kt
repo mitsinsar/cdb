@@ -1,6 +1,10 @@
 package dev.cdb.cli.step
 
 internal object StepText {
+    const val HIDDEN_TEXT = "(text hidden)"
+
+    fun hiddenText(command: String): String = "$command $HIDDEN_TEXT"
+
     fun unsplittable(
         problem: SplitProblem,
         column: Int,
