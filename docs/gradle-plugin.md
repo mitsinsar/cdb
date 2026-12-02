@@ -49,7 +49,7 @@ cdb {
 | `appName` | `Property<String>` | The name the app shows in `cdb devices` (sets `cdb.name`) | Not set: the agent uses the main class's simple name |
 | `taskNames` | `SetProperty<String>` | The `JavaExec` tasks that get the agent | `["run"]` |
 
-`enabled = false` written as an assignment needs Gradle 8.2 or newer. On older Gradle write `enabled.set(false)`. In the Groovy DSL, `taskNames = ['run', 'runDemo']` works too.
+`enabled = false` and `taskNames = setOf(…)` written as assignments need Gradle 8.2 or newer. On older Gradle write `enabled.set(false)` and `taskNames.set(setOf(…))`. In the Groovy DSL, `taskNames = ['run', 'runDemo']` works too.
 
 ### Which tasks: `taskNames`
 
@@ -63,9 +63,9 @@ Every `JavaExec` task whose name is in `taskNames` gets the agent, exactly as `r
 
 The release check comes first, so a release name is refused even when the project has no such task. The check runs whether or not `enabled` is true, so a typo fails at once.
 
-Set `taskNames` before you create a listed task. A task is matched against the list when it is created, so the plugin fixes the list the first time it is read; a task created eagerly above the `cdb { }` block (Groovy's `tasks.create('runDemo', JavaExec)`, or anything that realizes tasks early) fixes the list at the default, and the later `taskNames = …` then fails the build with Gradle's `The value for extension 'cdb' property 'taskNames' is final and cannot be changed any further.` Move the `cdb { }` block up, or create the task with `tasks.register`.
+Set `taskNames` before you create a listed task. A `JavaExec` task is matched against the list when it is created or realized, so the plugin fixes the list the first time it is read; any `JavaExec` task created or realized before the `cdb { }` block, listed or not (Groovy's `tasks.create('runDemo', JavaExec)`, or a `tasks.withType(JavaExec) { … }` that realizes `run`), fixes the list at the default, and the later `taskNames = …` then fails the build with Gradle's `The value for extension 'cdb' property 'taskNames' is final and cannot be changed any further.` Move the `cdb { }` block up, or create the task with `tasks.register`.
 
-**Compose Hot Reload.** Compose 1.12.2 registers a `runHot` task itself. It is a `ComposeHotRun` task, not a `JavaExec`, so `taskNames` cannot name it: listing it fails with the "not a JavaExec task" message above. To drive an app started by Hot Reload, start it as usual and [`cdb attach`](commands/apps-and-lifecycle.md#cdb-attach) to it. That has not been tried.
+**Compose Hot Reload.** Compose 1.12.2 registers a `runHot` task itself. It is a `ComposeHotRun` task, not a `JavaExec`, so `taskNames` cannot name it: listing it fails with the "not a JavaExec task" message above. To drive an app started by Hot Reload, start it as usual and [`cdb attach`](commands/apps-and-lifecycle.md#cdb-attach) to it. That has not been tried: Hot Reload's runtime was not in the offline Gradle cache when it was checked, only its Gradle plugin.
 
 To turn the agent off for one run without editing the build:
 

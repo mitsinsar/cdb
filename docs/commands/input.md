@@ -204,6 +204,8 @@ $ cdb scroll --until "Row 999" --in-tag rows
 Scrolled to the end of the element with tag "rows" in 4 steps without finding text "Row 999" in SampleAppKt (pid 59267). Closest: "Row 39", "Row 49", "Row 37"
 ```
 
+A numbered container is named by its number: `Scrolled to the end of element 9 (list "Rows") in 3 steps without finding tag "save" in …`.
+
 `--json` result kinds: `scrolled` (`container` node when one was given, `steps`) and `scrolledTo` (`node`, `steps`):
 
 ```json
@@ -251,6 +253,7 @@ cdb presses at the start, moves in a straight line in `--steps` even steps over 
 | Fewer steps than segments | `--steps 2 is fewer than the 3 segments of the path; give at least 3.` | 2 |
 | More than 20 via points | `--via gives 21 points; a path takes at most 20.` | 2 |
 | A via point outside the window | `Demo (pid 4812) rejected the request: The via point 9000,253 is outside the window "cdb sample"`. Nothing is pressed | 2 |
+| An end outside the window | `Demo (pid 4812) rejected the request: The point 9000,253 is outside the window "cdb sample"`. Nothing is pressed | 2 |
 | An agent older than the path | `The agent in Demo (pid 4812) is older and doesn't support --via; relaunch it with cdb launch` | 3 |
 
 A drag without `--via` is sent exactly as before, so it works with older agents.

@@ -137,7 +137,7 @@ cdb find --at 56,24
 | `--value` | Print only each match's value, one per line, empty when it has none. Not with `--json` |
 | `-w`, `--window` | Window to search. All windows by default |
 
-`find` returns every match in tree order, across the selected windows, and never complains that several match. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)). Give one of a text or `--tag`, `--mark` or `--at`.
+`find` returns every match in tree order, across the selected windows, and never complains that several match. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)). Give one of a text, `--tag`, `--role`, `--mark` or `--at`.
 
 ### What is at a point: `--at`
 
@@ -270,6 +270,7 @@ $ cdb screenshot --tag card -o card.png
 | A number that moved, or from another window than `-w` | as for [`--mark`](#numbered-screenshots) on any command | 1, 2 |
 | With `--marks` | `A screenshot of one element takes no --marks; --marks numbers the elements of a whole window.` | 2 |
 | With `--compare` | `A screenshot of one element takes no --compare; compare a whole window instead.` | 2 |
+| An agent too old to send a window's tree | `The agent in Demo (pid 4812) is older and doesn't support a screenshot of one element; relaunch it with cdb launch` | 3 |
 
 A popup drawn in its own layer is not in the picture (see below), so the crop of a popup's element shows what is under it.
 
@@ -287,7 +288,7 @@ $ cdb screenshot --all-windows -o shots/app.png
 {"windows":[{"window":0,"title":"cdb sample","path":"/Users/me/shots/app-0.png","width":1800,"height":800,"scale":2,"method":"skiko_snapshot"},{"window":1,"title":"Dialog","path":"/Users/me/shots/app-1.png","width":600,"height":400,"scale":2,"method":"skiko_snapshot"}]}
 ```
 
-A minimised window is skipped, and so is a window that closes before its picture is taken, each with a note on stderr: `Skipped window 1 "Dialog": it is minimised.` or `Skipped window 1 "Dialog": it closed before its picture was taken.` When no window could be captured: `No window of Demo (pid 4812) could be captured.`, exit 1.
+A minimised window is skipped, and so is a window that closes before its picture is taken, each with a note on stderr: `Skipped window 1 "Dialog": it is minimised.` or `Skipped window 1 "Dialog": it closed before its picture was taken.` When no window could be captured: `No window of Demo (pid 4812) could be captured.`, exit 1. Any other failure stops at that window, without asking for the rest. If a later file cannot be written, the error names the files already written on its last line: `Already written: /Users/me/shots/app-0.png.`
 
 | With | Message | Exit |
 | --- | --- | --- |
@@ -449,7 +450,7 @@ Failures of `--compare`:
 | Every method came back blank | `The cdb agent in <app> failed: screenshot blank; on macOS grant Screen Recording to the app's process` | 4 |
 | A plain AWT window (no Swing or Compose content) that the screen capture cannot see | `<app> rejected the request: The window is a plain AWT window, which cannot draw itself into an image, and capturing the screen where it sits came back blank. …` | 2 |
 
-**Exit codes:** 0 saved, or saved and matched; 1 window not found or app busy, or the comparison differs or the sizes do not match; 2 bad usage, a plain AWT window that cannot be captured, a write failure, a bad compare flag, a missing or unreadable baseline, a mask tag that matches nothing, or no font to draw numbers; 3 no app, or the agent is too old for `--marks` or `--mask-tag`; 4 agent error.
+**Exit codes:** 0 saved, or saved and matched; 1 window not found or app busy, or the comparison differs or the sizes do not match; 2 bad usage, a plain AWT window that cannot be captured, a write failure, a bad compare flag, a missing or unreadable baseline, a mask tag that matches nothing, or no font to draw numbers; 3 no app, or the agent is too old for `--marks`, `--mask-tag` or a screenshot of one element; 4 agent error.
 
 ---
 

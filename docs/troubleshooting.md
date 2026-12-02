@@ -202,8 +202,8 @@ The build fails at configuration. `taskNames` may list only `JavaExec` tasks tha
 
 - **A release or packaging task:** remove it from the list. Start the release jar with `cdb launch --jar`, or `cdb attach` to it.
 - **`… but project :app has no task by that name.`** Check the spelling, and that the task is created in that project in this configuration.
-- **`… which is not a JavaExec task …`** cdb can only add `-javaagent` to a `JavaExec` task. For Compose Hot Reload's `runHot`, start it as usual and `cdb attach` to the app (not tried).
-- **`The value for extension 'cdb' property 'taskNames' is final and cannot be changed any further.`** A listed task was created before the `cdb { }` block set the list. Move the block above the task, or create the task with `tasks.register`.
+- **`… which is not a JavaExec task …`** cdb can only add `-javaagent` to a `JavaExec` task. For Compose Hot Reload's `runHot`, start it as usual and `cdb attach` to the app (not tried: Hot Reload's runtime was not available offline when this was written).
+- **`The value for extension 'cdb' property 'taskNames' is final and cannot be changed any further.`** Any `JavaExec` task created or realized before the `cdb { }` block set the list fixes it, listed or not (an eager `tasks.create(…, JavaExec)`, or a Groovy `tasks.withType(JavaExec) { … }` that realizes `run`). Move the block above it, or create the task with `tasks.register`.
 
 ## `cdb quit` does not quit
 

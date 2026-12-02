@@ -52,8 +52,9 @@ PASSWORD=… cdb run login.cdb --var EMAIL=ada@example.com --var USER_NAME=Ada -
   1. `--var NAME=VALUE` on the command line (repeatable; `--var NAME=` gives the empty string).
   2. `--secret NAME`: the environment variable `NAME`, marked secret.
   3. The environment variable `NAME`, as a plain value.
-- **Secrets come only from the environment**, so they never show in the process list or the shell history. A name given both as `--var` and `--secret` is refused.
-- **Secrets are never printed.** A step's place line, the JSON report's `step` field and the stop line show a secret as `${NAME}`. Everything a step prints (its stdout and stderr, and the captured lines in the JSON report) has every occurrence of a secret's value replaced by `${NAME}`, the longest value first. An empty secret is not replaced. A plain variable (from `--var` or the environment without `--secret`) shows its value.
+- **Secrets come only from the environment**, so they never show in cdb's own entry in the process list or in the shell history. A name given both as `--var` and `--secret` is refused, and so is a `--secret` given twice. A `--var` or `--secret` name that does not fit the name rule is refused, since no `${NAME}` could use it.
+- **A secret passed to a program `launch` starts is that program's argument.** `launch -- java -Dpass=${PASSWORD} …` or `launch --env TOKEN=${TOKEN}` puts the value on the started process's command line or into its environment, where the system can show it; cdb does not hide it there.
+- **Secrets are never printed.** A step's place line, the JSON report's `step` field and the stop line show a secret as `${NAME}`. Everything a step prints (its stdout and stderr, and the captured lines in the JSON report) has every occurrence of a secret's value replaced by `${NAME}`: the value as it is, as cdb quotes it for people (`\"` for `"`, `\\` for `\`, `\t`, `\n`), and as JSON escapes it. Where two secrets overlap, both names are shown. A step's output is held line by line until the line ends, so a value written in two pieces is still replaced and `logcat --follow` still streams. An empty secret is not replaced. A plain variable (from `--var` or the environment without `--secret`) shows its value.
 - A value is put in as it is: its spaces, quotes and `${` are not split or replaced again. `tap ${BUTTON}` with `--var BUTTON="Sign in"` taps `Sign in`.
 - **Every line is replaced when the file is read**, so the check before running sees the steps with their values, and a missing value fails before line 1 runs.
 
@@ -164,7 +165,8 @@ These print to stderr only, with nothing on stdout (also with `--json`), and exi
 | A variable name that does not fit the rule | `login.cdb:4:12: ${1x} is not a variable name: use letters, digits and _ , not starting with a digit.` |
 | A variable with no value | `login.cdb:4: ${EMAIL} has no value. Pass --var EMAIL=… or set the environment variable EMAIL.` |
 | `--var` without `=` | `--var needs NAME=VALUE, not "EMAIL". Write --var EMAIL= for an empty value.` |
-| The same `--var` twice | `--var EMAIL is given twice; give each name once.` |
+| The same `--var` or `--secret` twice | `--var EMAIL is given twice; give each name once.` (or `--secret PASSWORD …`) |
+| A `--var` or `--secret` name that does not fit the rule | `--var "1x" is not a variable name: use letters, digits and _ , not starting with a digit.` |
 | A `--secret` that is not set | `--secret PASSWORD needs the environment variable PASSWORD, which is not set.` |
 | A name given as `--var` and `--secret` | `PASSWORD is given as both --var and --secret. A secret comes only from the environment, so it never shows in the process list or the shell history.` |
 | No steps | `login.cdb has no steps: every line is blank or a comment.` |
