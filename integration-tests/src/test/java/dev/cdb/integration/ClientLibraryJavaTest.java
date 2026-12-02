@@ -26,7 +26,7 @@ class ClientLibraryJavaTest {
         try (SampleAppProcess process = SampleAppProcess.Companion.start(sample, cdbHome, new SampleAppOptions())) {
             process.awaitReady();
             String pid = String.valueOf(process.getPortFile().getPid());
-            CdbApp app = Cdb.connect(pid, new ConnectOptions(cdbHome, CONNECT_TIMEOUT));
+            CdbApp app = Cdb.connect(pid, new ConnectOptions().withHome(cdbHome).withTimeout(CONNECT_TIMEOUT));
 
             CdbAppActions.tap(app, Select.text("Increment"));
             UiNode node = CdbAppWaits.waitFor(app, Select.text("Count: 1"));

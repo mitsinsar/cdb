@@ -5,7 +5,7 @@
 `client` is a small Kotlin library for driving a Compose Desktop app from a test that runs in another JVM, without spawning the `cdb` command for each step. It talks to the same agent, over the same socket, as the CLI; the CLI itself uses it for its connection.
 
 ```kotlin
-val app = Cdb.connect("Demo", ConnectOptions(timeout = Duration.ofSeconds(30)))
+val app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30)))
 app.tap(Select.text("Sign in"))
 app.waitFor(Select.text("Welcome, Ada"))
 ```
@@ -45,12 +45,13 @@ The library compiles to Java 11 bytecode and depends only on cdb's `protocol` mo
 The library does not start apps. Start yours first, with `cdb launch`, the Gradle plugin, or `-javaagent` (see [Getting started](getting-started.md)), then connect:
 
 ```kotlin
-val app = Cdb.connect("Demo", ConnectOptions(timeout = Duration.ofSeconds(30)))
+val app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30)))
 ```
 
 - `app` is a name or a pid, as `-a` takes. Leave it out (`Cdb.connect()`) to use the only running app.
-- `timeout` is how long to wait for the app to appear: the library reads the apps folder every 100 ms until one matches. The default is zero: look once.
-- `home` is the cdb folder the agents write their port files to. The default is the CLI's: `CDB_HOME` when it is set, else `~/.cdb`.
+- `withTimeout` sets how long to wait for the app to appear: the library reads the apps folder every 100 ms until one matches. The default is zero: look once.
+- `withHome` sets the cdb folder the agents write their port files to. The default is the CLI's: `CDB_HOME` when it is set, else `~/.cdb`.
+- Each returns a new `ConnectOptions` with that one value changed, so they chain: `ConnectOptions().withHome(home).withTimeout(timeout)`.
 
 `connect` then asks the agent for its version once, so an app whose agent does not answer fails here. The `CdbApp` it returns has `name`, `pid` and `agentVersion`.
 
@@ -137,7 +138,7 @@ class SignInTest {
     @BeforeEach
     fun startApp() {
         cdb("launch", "--jar", "build/libs/demo.jar", "--name", "Demo")
-        app = Cdb.connect("Demo", ConnectOptions(timeout = Duration.ofSeconds(30)))
+        app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30)))
     }
 
     @AfterEach
@@ -173,12 +174,11 @@ import dev.cdb.client.Select;
 import dev.cdb.protocol.tree.UiNode;
 import java.time.Duration;
 
-ConnectOptions defaults = new ConnectOptions();
-CdbApp app = Cdb.connect("Demo", new ConnectOptions(defaults.getHome(), Duration.ofSeconds(30)));
+CdbApp app = Cdb.connect("Demo", new ConnectOptions().withTimeout(Duration.ofSeconds(30)));
 CdbAppActions.tap(app, Select.text("Increment"));
 UiNode count = CdbAppWaits.waitFor(app, Select.text("Count: 1"));
 ```
 
-`ConnectOptions` takes the home before the timeout, so a Java caller that wants only a timeout passes the default home along, as above. The library's own integration tests include a Java test that does exactly this against both sample apps.
+The library's own integration tests include a Java test that does this against both sample apps.
 
 Next: [MCP server](mcp.md)

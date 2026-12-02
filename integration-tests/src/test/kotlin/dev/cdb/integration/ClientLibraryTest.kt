@@ -81,7 +81,7 @@ class ClientLibraryTest {
     fun `throws no app for an app that is not running`(
         @TempDir cdbHome: Path,
     ) {
-        assertThrows<CdbException.NoApp> { Cdb.connect("Nope", ConnectOptions(home = cdbHome)) }
+        assertThrows<CdbException.NoApp> { Cdb.connect("Nope", ConnectOptions().withHome(cdbHome)) }
     }
 
     private fun <T> withConnectedSample(
@@ -91,7 +91,7 @@ class ClientLibraryTest {
     ): T =
         SampleAppProcess.start(sample, cdbHome).use { process ->
             process.awaitReady()
-            val options = ConnectOptions(home = cdbHome, timeout = CONNECT_TIMEOUT)
+            val options = ConnectOptions().withHome(cdbHome).withTimeout(CONNECT_TIMEOUT)
             use(Cdb.connect(process.portFile.pid.toString(), options))
         }
 }
