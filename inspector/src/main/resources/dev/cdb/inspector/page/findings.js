@@ -10,7 +10,7 @@ export function renderFindings(view) {
   }));
   refocus(list, focusedPath);
   list.hidden = view.findings.length === 0;
-  byId("findings-empty").hidden = view.findings.length !== 0;
+  byId("findings-summary").textContent = view.summary;
 }
 
 function findingItem(finding, row) {

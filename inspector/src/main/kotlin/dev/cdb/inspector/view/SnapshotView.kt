@@ -5,6 +5,7 @@ import dev.cdb.inspector.audit.AuditText
 import dev.cdb.inspector.audit.LabelFinding
 import dev.cdb.inspector.audit.LabelProblem
 import dev.cdb.inspector.audit.auditLabels
+import dev.cdb.inspector.audit.auditSummary
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.WindowTree
 
@@ -27,6 +28,7 @@ internal data class SnapshotView(
     val rows: List<NodeRow>,
     val hitOrder: List<Int>,
     val findings: List<FindingRow>,
+    val summary: String,
 )
 
 internal fun snapshotViewOf(
@@ -36,7 +38,14 @@ internal fun snapshotViewOf(
     val findings = auditLabels(captured.tree)
     val context = RowContext(imageSizeOf(captured.screenshot), wording, problemsByPath(findings))
     val rows = nodeRowsOf(captured.tree, context)
-    return SnapshotView(captured, rows, hitOrderOf(rows), findingRowsOf(findings, rows))
+    val findingRows = findingRowsOf(findings, rows)
+    return SnapshotView(captured, rows, hitOrderOf(rows), findingRows, summaryOf(findingRows))
+}
+
+private fun summaryOf(findings: List<FindingRow>): String {
+    if (findings.isEmpty()) return AuditText.EVERYTHING_NAMED_IN_WINDOW
+    val unlabelledControls = findings.count { finding -> finding.problem == LabelProblem.UNLABELLED_CONTROL }
+    return auditSummary(unlabelledControls, findings.size - unlabelledControls)
 }
 
 private fun problemsByPath(findings: List<LabelFinding>): Map<List<Int>, LabelProblem> =

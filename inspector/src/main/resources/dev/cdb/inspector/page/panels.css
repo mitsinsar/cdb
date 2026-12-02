@@ -50,6 +50,10 @@
   color: var(--color-finding);
 }
 
+.findings-summary {
+  margin: 0 0 var(--space-2);
+}
+
 .findings {
   display: flex;
   flex-direction: column;

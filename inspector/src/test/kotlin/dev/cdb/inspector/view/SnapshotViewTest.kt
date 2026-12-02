@@ -25,4 +25,19 @@ class SnapshotViewTest {
 
         assertEquals(listOf(FindingRow(2, LabelProblem.UNNAMED_ELEMENT, AuditText.UNNAMED_ELEMENT)), view.findings)
     }
+
+    @Test
+    fun `sums up the findings as the cli does`() {
+        val view = snapshotViewOf(sampleCaptured(tree), sampleWording)
+
+        val expected = "Every control has a label. 1 element has no name, which is fine if it is only decorative."
+        assertEquals(expected, view.summary)
+    }
+
+    @Test
+    fun `says every element is named when nothing is found`() {
+        val view = snapshotViewOf(sampleCaptured(sampleWindow(sampleNode("label", name = "Title"))), sampleWording)
+
+        assertEquals("Every control and element in this window has a name a screen reader can read.", view.summary)
+    }
 }

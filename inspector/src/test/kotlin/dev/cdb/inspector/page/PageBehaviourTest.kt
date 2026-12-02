@@ -16,6 +16,8 @@ private const val LIVE_HALT_CHECK = "!page.isHalted"
 private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
+private const val FINDINGS_SCRIPT = "findings.js"
+private const val SUMMARY_SHOWN = """byId("findings-summary").textContent = view.summary;"""
 private const val TREE_STYLESHEET = "tree.css"
 private val TREE_BLOCK = Regex("""(?m)^\.tree \{[^}]*}""")
 private const val ROWS_AS_WIDE_AS_THE_LONGEST = "grid-template-columns: minmax(100%, max-content);"
@@ -157,6 +159,14 @@ class PageBehaviourTest {
 
         assertTrue(ROWS_AS_WIDE_AS_THE_LONGEST in tree, tree)
         assertTrue("overflow: auto;" in tree, tree)
+    }
+
+    @Test
+    fun `shows the summary at the top of the accessibility panel`() {
+        val panel = page.html.substringAfter("id=\"accessibility-panel\"").substringBefore("</div>")
+
+        assertTrue(panel.indexOf("id=\"findings-summary\"") in 0 until panel.indexOf("id=\"findings\""), panel)
+        assertTrue(SUMMARY_SHOWN in page.script(FINDINGS_SCRIPT), "findings.js does not show the summary")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =

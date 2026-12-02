@@ -4,6 +4,8 @@ object AuditText {
     const val UNLABELLED_CONTROL = "Control with no label: a screen reader announces only its role."
     const val UNNAMED_ELEMENT = "Element with no name: fine if it is only decorative."
     const val EVERY_CONTROL_LABELLED = "Every control has a label."
+    const val EVERYTHING_NAMED_IN_WINDOW =
+        "Every control and element in this window has a name a screen reader can read."
 
     fun sentenceFor(problem: LabelProblem): String =
         when (problem) {

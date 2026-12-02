@@ -27,6 +27,7 @@ internal fun capturedJson(view: SnapshotView): JsonObject {
             "nodes" to JsonArray(view.rows.map(::rowJson)),
             "hitOrder" to JsonArray(view.hitOrder.map { id -> JsonNumber(id.toDouble()) }),
             "findings" to JsonArray(view.findings.map(::findingJson)),
+            "summary" to JsonString(view.summary),
         ),
     )
 }

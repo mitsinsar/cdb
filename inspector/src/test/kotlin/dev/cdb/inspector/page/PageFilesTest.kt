@@ -41,7 +41,7 @@ private val LIVE_WINDOW_AND_FINDING_IDS =
         "accessibility-tab",
         "accessibility-panel",
         "findings",
-        "findings-empty",
+        "findings-summary",
     )
 
 private val FORBIDDEN_CALLS =

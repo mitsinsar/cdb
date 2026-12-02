@@ -29,7 +29,9 @@ class SnapshotViewJsonTest {
                 """"problem":"unnamedElement",""" +
                 """"properties":[["Role","unknown"],["States","enabled showing"],$place]}],""" +
                 """"hitOrder":[1,0],"findings":[{"id":1,"problem":"unnamedElement",""" +
-                """"text":"Element with no name: fine if it is only decorative."}]}"""
+                """"text":"Element with no name: fine if it is only decorative."}],""" +
+                """"summary":"Every control has a label. """ +
+                """1 element has no name, which is fine if it is only decorative."}"""
         assertEquals(expected, json)
     }
 
