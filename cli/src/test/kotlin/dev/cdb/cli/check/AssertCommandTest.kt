@@ -201,6 +201,23 @@ class AssertCommandTest {
         assertEquals("Asserted push button \"Save\" is enabled\n", run.result.stdout)
     }
 
+    @Test
+    fun `names the numbered element when its assert fails`() {
+        val info = ASSERT_INFO.copy(features = ASSERT_INFO.features + FEATURE_SELECTOR_MARK)
+        val harness = GestureCommandHarness(home, { runner -> AssertCommand(runner) }, info)
+        harness.rememberMarks(TWELVE_MARKS)
+        val miss = AgentError.NotFound(listOf("Cancel"), MissingSubject.ELEMENT)
+
+        val run = harness.run(listOf("assert", "--mark", "12", "--enabled")) { failed(miss) }
+
+        val expected =
+            "Element 12 (push button \"Save\") is no longer where the numbered screenshot showed it " +
+                "in Notes (pid 101): the screen changed. Now there: \"Cancel\". " +
+                "Take a new numbered screenshot: cdb screenshot --marks\n"
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertEquals(expected, run.result.stderr)
+    }
+
     private fun asserted(node: UiNode) = CommandResult.Asserted(node)
 
     private fun assertCommand(
