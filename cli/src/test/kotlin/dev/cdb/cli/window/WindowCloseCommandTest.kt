@@ -70,6 +70,14 @@ class WindowCloseCommandTest {
     }
 
     @Test
+    fun `names a minute wait in minutes when the window is still open`() {
+        val run =
+            harness.run(listOf("window", "close", "-w", "1", "--timeout", "60s")) { answered(closed(isClosed = false)) }
+
+        assertTrue(run.result.stderr.contains(" is still open 1m after it was asked to close."), run.result.stderr)
+    }
+
+    @Test
     fun `exits 2 on a timeout over a minute`() {
         val run = harness.run(listOf("window", "close", "--timeout", "2m")) { answered(closed(isClosed = true)) }
 

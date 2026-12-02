@@ -40,8 +40,10 @@ internal object WindowFailureText {
     fun stillOpen(
         open: WindowCloseOutcome.StillOpen,
         subject: String,
-    ): String =
-        "${sentenceStart(subject)} is still open ${DurationText.of(open.timeoutMs)} after it was asked to close. " +
+    ): String {
+        val waited = DurationText.inLargestUnit(open.timeoutMs)
+        return "${sentenceStart(subject)} is still open $waited after it was asked to close. " +
             "It may be asking something, such as whether to save: " +
             "run cdb dump -a ${open.app.pid} -w ${open.window.index} to see."
+    }
 }

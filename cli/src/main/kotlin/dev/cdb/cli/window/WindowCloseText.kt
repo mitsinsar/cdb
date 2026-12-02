@@ -11,7 +11,7 @@ internal object WindowCloseText {
     fun timeoutHelp(defaultMillis: Long): String =
         "How long to wait for the window to go, ${DurationText.CLI_FORMAT}, " +
             "at most ${DurationText.inLargestUnit(WINDOW_CLOSE_MAX_TIMEOUT_MS)}. " +
-            "Default: ${DurationText.of(defaultMillis)}."
+            "Default: ${DurationText.inLargestUnit(defaultMillis)}."
 
     fun timeoutTooLong(millis: Long): String =
         "$WINDOW_CLOSE_TIMEOUT_FLAG needs a duration of at most " +
