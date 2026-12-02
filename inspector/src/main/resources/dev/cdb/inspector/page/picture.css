@@ -1,0 +1,28 @@
+.picture-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  border: var(--border-width) solid var(--color-border);
+}
+
+.picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+.outline {
+  position: absolute;
+  border: var(--outline-width) solid;
+  pointer-events: none;
+}
+
+.outline-hover {
+  border-color: var(--color-outline-hover);
+}
+
+.outline-selected {
+  border-color: var(--color-outline-selected);
+}

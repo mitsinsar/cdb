@@ -1,11 +1,14 @@
 package dev.cdb.inspector.page
 
+import dev.cdb.inspector.server.SCRIPT_FILES
+import dev.cdb.inspector.server.STYLESHEET_FILES
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 private const val PAGE_FOLDER = "dev/cdb/inspector/page/"
+private const val TOKENS_FILE = "tokens.css"
 
 private val PAGE_STATE_TEMPLATES =
     listOf(
@@ -26,17 +29,20 @@ private val FORBIDDEN_CALLS =
 
 private val ID_LOOKUP = Regex("""\b(?:byId|showState|say|fillText|cloneTemplate|failureOf)\("([a-z][a-z0-9-]*)"""")
 private val HTML_ID = Regex("""\bid="([^"]+)"""")
+private val LINKED_STYLESHEET = Regex("""<link rel="stylesheet" href="([^"]+)">""")
+private val LINKED_SCRIPT = Regex("""<script type="module" src="([^"]+)"></script>""")
+private val IMPORTED_SCRIPT = Regex("""\bfrom\s+"([^"]+)"""")
 private val TOKEN_BLOCK = Regex(""":root\s*\{[^}]*}""")
 private val COLOUR_LITERAL = Regex("""#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(""")
 
 class PageFilesTest {
     private val html = pageFile("index.html")
-    private val stylesheet = pageFile("inspector.css")
-    private val script = pageFile("inspector.js")
+    private val stylesheets = STYLESHEET_FILES.associateWith(::pageFile)
+    private val scripts = SCRIPT_FILES.associateWith(::pageFile)
 
     @Test
     fun `finds every id the script looks up in the page`() {
-        val lookedUp = ID_LOOKUP.findAll(script).map { match -> match.groupValues[1] }.toSet()
+        val lookedUp = scripts.values.flatMap { script -> ID_LOOKUP.findAll(script).map { it.groupValues[1] } }.toSet()
         val declared = HTML_ID.findAll(html).map { match -> match.groupValues[1] }.toSet()
 
         assertTrue(lookedUp.isNotEmpty())
@@ -51,8 +57,25 @@ class PageFilesTest {
     }
 
     @Test
+    fun `links every stylesheet the server serves in order`() {
+        val linked = LINKED_STYLESHEET.findAll(html).map { match -> match.groupValues[1] }.toList()
+
+        assertEquals(STYLESHEET_FILES, linked)
+    }
+
+    @Test
+    fun `reaches every script the server serves from the page`() {
+        val linked = LINKED_SCRIPT.findAll(html).map { match -> match.groupValues[1] }.toList()
+        val imported = scripts.values.flatMap { script -> IMPORTED_SCRIPT.findAll(script).map { it.groupValues[1] } }
+
+        assertEquals(listOf("inspector.js"), linked)
+        assertTrue(imported.all { path -> path.startsWith("./") }, imported.toString())
+        assertEquals(SCRIPT_FILES.toSet(), (linked + imported.map { path -> path.removePrefix("./") }).toSet())
+    }
+
+    @Test
     fun `never writes markup from the script`() {
-        val found = FORBIDDEN_CALLS.filter { call -> call in script }
+        val found = scripts.flatMap { (name, script) -> FORBIDDEN_CALLS.filter { it in script }.map { "$name: $it" } }
 
         assertEquals(emptyList<String>(), found)
     }
@@ -60,12 +83,12 @@ class PageFilesTest {
     @Test
     fun `loads nothing from another host`() {
         val external =
-            listOf(html, stylesheet, script).filter { text ->
+            allFiles().filter { (_, text) ->
                 "http:" in text || "https:" in text ||
                     "=\"//" in text
             }
 
-        assertEquals(emptyList<String>(), external)
+        assertEquals(emptyList<String>(), external.keys.toList())
     }
 
     @Test
@@ -80,20 +103,25 @@ class PageFilesTest {
     }
 
     @Test
-    fun `uses colours only through tokens`() {
-        val outsideTokens = stylesheet.replace(TOKEN_BLOCK, "")
+    fun `keeps the colour tokens in their own stylesheet`() {
+        val tokenBlocks = stylesheets.mapValues { (_, text) -> TOKEN_BLOCK.findAll(text).count() }
 
-        assertEquals(2, TOKEN_BLOCK.findAll(stylesheet).count())
-        assertTrue("prefers-color-scheme: dark" in stylesheet)
-        assertEquals(
-            emptyList<String>(),
-            COLOUR_LITERAL
-                .findAll(outsideTokens + script)
-                .map { match ->
-                    match.value
-                }.toList(),
-        )
+        assertEquals(2, tokenBlocks.getValue(TOKENS_FILE))
+        assertEquals(2, tokenBlocks.values.sum())
+        assertTrue("prefers-color-scheme: dark" in stylesheets.getValue(TOKENS_FILE))
     }
+
+    @Test
+    fun `uses colours only through tokens`() {
+        val outsideTokens = (stylesheets + scripts).mapValues { (_, text) -> text.replace(TOKEN_BLOCK, "") }
+
+        val literals =
+            outsideTokens.flatMap { (name, text) -> COLOUR_LITERAL.findAll(text).map { "$name: ${it.value}" } }
+
+        assertEquals(emptyList<String>(), literals)
+    }
+
+    private fun allFiles(): Map<String, String> = mapOf("index.html" to html) + stylesheets + scripts
 
     private fun pageFile(name: String): String {
         val stream =

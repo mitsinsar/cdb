@@ -1,0 +1,38 @@
+.tree {
+  max-height: var(--tree-height);
+  overflow: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-small);
+}
+
+.tree-row {
+  display: block;
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  padding-left: calc(var(--space-2) + var(--depth, 0) * var(--indent));
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tree-row:hover {
+  background: var(--color-row-hover);
+}
+
+.tree-row[aria-selected="true"] {
+  background: var(--color-row-selected);
+}
+
+.tree-row.is-not-showing {
+  opacity: var(--opacity-not-showing);
+}
+
+.tree-row.has-finding {
+  box-shadow: inset var(--marker-width) 0 0 var(--color-finding);
+}

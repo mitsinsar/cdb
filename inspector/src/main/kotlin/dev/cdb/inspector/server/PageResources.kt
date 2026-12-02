@@ -2,8 +2,22 @@ package dev.cdb.inspector.server
 
 private const val PAGE_FOLDER = "dev/cdb/inspector/page/"
 internal const val HTML_FILE = "index.html"
-internal val STYLESHEET_FILES = listOf("inspector.css")
-internal val SCRIPT_FILES = listOf("inspector.js")
+internal val STYLESHEET_FILES = listOf("tokens.css", "inspector.css", "picture.css", "tree.css", "panels.css")
+internal val SCRIPT_FILES =
+    listOf(
+        "inspector.js",
+        "api.js",
+        "capture.js",
+        "dom.js",
+        "outline.js",
+        "page-state.js",
+        "picture.js",
+        "properties.js",
+        "selection.js",
+        "state.js",
+        "templates.js",
+        "tree.js",
+    )
 
 internal sealed interface PageLoad {
     data class Loaded(
