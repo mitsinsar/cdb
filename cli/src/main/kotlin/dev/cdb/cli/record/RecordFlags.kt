@@ -6,6 +6,8 @@ import dev.cdb.cli.screenshot.folderOf
 import dev.cdb.cli.screenshot.isFolder
 import dev.cdb.cli.screenshot.isInExistingFolder
 import dev.cdb.cli.screenshot.reasonOf
+import dev.cdb.cli.text.FLAG_EXAMPLE
+import dev.cdb.cli.text.ValueExample
 import dev.cdb.protocol.request.WindowSelector
 import java.io.IOException
 import java.nio.file.Files
@@ -25,6 +27,7 @@ internal data class RecordNames(
     val frames: String,
     val fps: String,
     val timeout: String,
+    val example: ValueExample,
 )
 
 internal object RecordFlagNames {
@@ -36,7 +39,13 @@ internal object RecordFlagNames {
 }
 
 internal val CLI_RECORD_NAMES =
-    RecordNames(RecordFlagNames.OUTPUT, RecordFlagNames.FRAMES, RecordFlagNames.FPS, RecordFlagNames.TIMEOUT)
+    RecordNames(
+        RecordFlagNames.OUTPUT,
+        RecordFlagNames.FRAMES,
+        RecordFlagNames.FPS,
+        RecordFlagNames.TIMEOUT,
+        FLAG_EXAMPLE,
+    )
 
 internal sealed interface RecordOutput {
     data class Gif(

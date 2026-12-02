@@ -3,6 +3,8 @@ package dev.cdb.cli.record
 import dev.cdb.cli.DurationText
 import java.nio.file.Path
 
+private const val GIF_EXAMPLE = "demo.gif"
+
 internal class RecordRefusalText(
     private val names: RecordNames,
 ) {
@@ -21,7 +23,10 @@ internal class RecordRefusalText(
         "${names.timeout} needs a duration above 0 and at most ${DurationText.inLargestUnit(maxMs)}."
 
     fun outputIsFolder(path: Path): String =
-        "$path is a folder. Give a GIF file with ${names.output}, for example ${names.output} demo.gif."
+        "$path is a folder. Give a GIF file with ${names.output}, for example ${names.example.of(
+            names.output,
+            GIF_EXAMPLE,
+        )}."
 
     fun framesIsFile(frames: Path): String =
         "$frames is a file, not a folder. Give a new or empty folder with ${names.frames}."

@@ -18,6 +18,7 @@ import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
 
@@ -40,6 +41,16 @@ class RecordCallsTest {
         val answer = recordingTools().use { tools -> tools.record(request) }
 
         assertEquals(ToolAnswer.InvalidArguments("Give exactly one of \"output\" and \"frames\"."), answer)
+    }
+
+    @Test
+    fun `names the output parameter in its example when the output is a folder`() {
+        Files.createDirectory(gif)
+
+        val answer = recordingTools().use { tools -> tools.record(start) }
+
+        val expected = "$gif is a folder. Give a GIF file with \"output\", for example \"output\": \"demo.gif\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 
     @Test

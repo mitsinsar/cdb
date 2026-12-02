@@ -78,6 +78,7 @@ internal val MCP_RECORD_NAMES =
         frames = quoted(ParameterName.FRAMES),
         fps = quoted(ParameterName.FPS),
         timeout = quoted(ParameterName.TIMEOUT_MS),
+        example = PARAMETER_EXAMPLE,
     )
 
 internal val ELEMENT_MARK_PARAMETERS = InputTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.MARK))
