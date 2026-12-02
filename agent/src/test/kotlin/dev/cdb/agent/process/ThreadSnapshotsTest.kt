@@ -5,6 +5,7 @@ import dev.cdb.protocol.process.ThreadState
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -20,11 +21,15 @@ private const val SHORT_DEPTH = 2
 class ThreadSnapshotsTest {
     private val release = CountDownLatch(1)
     private val parked = Thread({ release.await() }, "parked-on-latch").apply { isDaemon = true }
+    private val monitor = Any()
+    private val isMonitorHeld = CountDownLatch(1)
+    private val holder = Thread(::holdMonitorUntilReleased, "holding-monitor").apply { isDaemon = true }
+    private val blocked = Thread({ synchronized(monitor) {} }, "blocked-on-monitor").apply { isDaemon = true }
 
     @AfterEach
-    fun releaseParkedThread() {
+    fun releaseThreads() {
         release.countDown()
-        parked.join()
+        listOf(parked, holder, blocked).forEach(Thread::join)
     }
 
     @ParameterizedTest
@@ -42,6 +47,21 @@ class ThreadSnapshotsTest {
 
         assertEquals(ThreadState.WAITING, snapshot.state)
         assertTrue(snapshot.lock.orEmpty().startsWith("java.util.concurrent.CountDownLatch"), "Lock: ${snapshot.lock}")
+    }
+
+    @Test
+    fun `names no lock owner when the lock has none`() {
+        val snapshot = threadSnapshotOf(parkedThreadInfo(), THREAD_STACK_DEPTH)
+
+        assertNull(snapshot.lockOwner)
+    }
+
+    @Test
+    fun `names the thread that owns the lock a blocked thread waits on`() {
+        val snapshot = threadSnapshotOf(blockedThreadInfo(), THREAD_STACK_DEPTH)
+
+        assertEquals(ThreadState.BLOCKED, snapshot.state)
+        assertEquals("holding-monitor", snapshot.lockOwner)
     }
 
     @Test
@@ -70,6 +90,23 @@ class ThreadSnapshotsTest {
         val isParked = awaitCondition { threads.getThreadInfo(parked.id)?.threadState == Thread.State.WAITING }
         check(isParked) { "The thread never parked" }
         return threads.getThreadInfo(longArrayOf(parked.id), false, false, FULL_DEPTH).single()
+    }
+
+    private fun blockedThreadInfo(): ThreadInfo {
+        holder.start()
+        isMonitorHeld.await()
+        blocked.start()
+        val threads = ManagementFactory.getThreadMXBean()
+        val isBlocked = awaitCondition { threads.getThreadInfo(blocked.id)?.threadState == Thread.State.BLOCKED }
+        check(isBlocked) { "The thread never blocked" }
+        return threads.getThreadInfo(longArrayOf(blocked.id), false, false, FULL_DEPTH).single()
+    }
+
+    private fun holdMonitorUntilReleased() {
+        synchronized(monitor) {
+            isMonitorHeld.countDown()
+            release.await()
+        }
     }
 
     companion object {
