@@ -31,6 +31,21 @@ class LaunchToolTest {
     }
 
     @Test
+    fun `reads locale time zone and scale for launch`() {
+        tools.call("launch", """{"jar":"app.jar","locale":"de-DE","timeZone":"Asia/Tokyo","scale":3}""")
+
+        val expected = LaunchRequest(jar = "app.jar", locale = "de-DE", timeZone = "Asia/Tokyo", scale = 3.0)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `rejects a scale that is not a number`() {
+        val outcome = tools.call("launch", """{"jar":"app.jar","scale":"2"}""")
+
+        assertEquals("\"scale\" must be a number.", invalidMessageOf(outcome))
+    }
+
+    @Test
     fun `passes a command launch through`() {
         tools.call("launch", """{"command":["./run.sh","--fast"]}""")
 

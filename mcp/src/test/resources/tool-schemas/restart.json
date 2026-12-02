@@ -11,7 +11,10 @@
         "description": "restart env."
       },
       "stopTimeoutMs": { "type": "integer", "minimum": 0, "description": "restart stopTimeoutMs." },
-      "timeoutMs": { "type": "integer", "minimum": 0, "description": "restart timeoutMs." }
+      "timeoutMs": { "type": "integer", "minimum": 0, "description": "restart timeoutMs." },
+      "locale": { "type": "string", "description": "restart locale." },
+      "timeZone": { "type": "string", "description": "restart timeZone." },
+      "scale": { "type": "number", "description": "restart scale." }
     },
     "additionalProperties": false
   }

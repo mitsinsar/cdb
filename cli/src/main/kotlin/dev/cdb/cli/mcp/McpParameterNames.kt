@@ -3,6 +3,7 @@ package dev.cdb.cli.mcp
 import dev.cdb.cli.FlagNames
 import dev.cdb.cli.check.AssertCheckNames
 import dev.cdb.cli.check.CheckNames
+import dev.cdb.cli.environment.EnvironmentNames
 import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.input.InputTargetNames
@@ -139,6 +140,14 @@ internal val DRAG_END_PARAMETERS =
 internal val SCROLL_CONTAINER_PARAMETERS = InputTargetNames(SCROLL_PARAMETERS.container, quoted(ParameterName.IN_MARK))
 
 internal val DRAG_END_ELEMENT_PARAMETERS = InputTargetNames(DRAG_END_PARAMETERS.selector, quoted(ParameterName.TO_MARK))
+
+internal val MCP_ENVIRONMENT_NAMES =
+    EnvironmentNames(
+        locale = quoted(ParameterName.LOCALE),
+        timeZone = quoted(ParameterName.TIME_ZONE),
+        scale = quoted(ParameterName.SCALE),
+        jvmArg = "a ${quoted(ParameterName.JVM_ARGS)} entry",
+    )
 
 internal val MCP_PARAMETER_NAMES =
     FlagNames(

@@ -15,9 +15,10 @@ internal data class GivenEnvironment(
     val locale: String?,
     val timeZone: String?,
     val scale: String?,
+    val names: EnvironmentNames,
 ) {
     companion object {
-        val NONE = GivenEnvironment(locale = null, timeZone = null, scale = null)
+        val NONE = GivenEnvironment(locale = null, timeZone = null, scale = null, names = CLI_ENVIRONMENT_NAMES)
     }
 }
 
@@ -40,11 +41,12 @@ internal fun chooseEnvironment(
     val timeZone = given.timeZone.unlessSystem()
     val scale = given.scale.unlessSystem()
     val settings = EnvironmentSettings(locale?.let(::normalisedTag), timeZone, scale)
+    val text = EnvironmentText(given.names)
     val problem =
-        locale?.let(::localeProblem)
-            ?: timeZone?.let(::timeZoneProblem)
-            ?: scale?.let { text -> scaleProblem(text, osName) }
-            ?: givenTwiceProblem(settings, jvmArgs)
+        locale?.let { tag -> localeProblem(tag, text) }
+            ?: timeZone?.let { zone -> timeZoneProblem(zone, text) }
+            ?: scale?.let { number -> scaleProblem(number, osName, text) }
+            ?: givenTwiceProblem(settings, jvmArgs, text)
     if (problem != null) return EnvironmentChoice.Refused(problem)
     return EnvironmentChoice.Chosen(settings)
 }
@@ -53,24 +55,30 @@ private fun String?.unlessSystem(): String? = this?.takeUnless { text -> text ==
 
 private fun normalisedTag(text: String): String = Locale.forLanguageTag(text.replace('_', '-')).toLanguageTag()
 
-private fun localeProblem(text: String): String? {
-    val tag = text.replace('_', '-')
+private fun localeProblem(
+    given: String,
+    text: EnvironmentText,
+): String? {
+    val tag = given.replace('_', '-')
     val locale = Locale.forLanguageTag(tag)
     val hasLanguage = locale.language.length in SHORTEST_LANGUAGE..LONGEST_LANGUAGE
     val isWholeTag = locale.toLanguageTag().equals(tag, ignoreCase = true)
-    return EnvironmentText.notALocale(text).takeUnless { hasLanguage && isWholeTag }
+    return text.notALocale(given).takeUnless { hasLanguage && isWholeTag }
 }
 
-private fun timeZoneProblem(text: String): String? =
-    EnvironmentText.notATimeZone(text).takeUnless { text in ZoneId.getAvailableZoneIds() }
+private fun timeZoneProblem(
+    given: String,
+    text: EnvironmentText,
+): String? = text.notATimeZone(given).takeUnless { given in ZoneId.getAvailableZoneIds() }
 
 private fun scaleProblem(
-    text: String,
+    given: String,
     osName: String,
+    text: EnvironmentText,
 ): String? {
-    val scale = text.toDoubleOrNull()
-    if (scale == null || scale !in MIN_SCALE..MAX_SCALE) return EnvironmentText.notAScale(text)
-    if (isMacOs(osName) && scale != Math.rint(scale)) return EnvironmentText.fractionalScaleOnMac(text)
+    val scale = given.toDoubleOrNull()
+    if (scale == null || scale !in MIN_SCALE..MAX_SCALE) return text.notAScale(given)
+    if (isMacOs(osName) && scale != Math.rint(scale)) return text.fractionalScaleOnMac(given)
     return null
 }
 
@@ -79,9 +87,10 @@ private fun isMacOs(osName: String): Boolean = osName.lowercase().startsWith(MAC
 private fun givenTwiceProblem(
     settings: EnvironmentSettings,
     jvmArgs: List<String>,
+    text: EnvironmentText,
 ): String? {
     val twice = givenSettings(settings).firstOrNull { setting -> isAlsoAJvmArg(setting, jvmArgs) } ?: return null
-    return EnvironmentText.givenTwice(twice)
+    return text.givenTwice(twice)
 }
 
 private fun isAlsoAJvmArg(

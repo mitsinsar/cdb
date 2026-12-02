@@ -1,6 +1,8 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.environment.EnvironmentChoice
 import dev.cdb.cli.environment.EnvironmentSettings
+import dev.cdb.cli.environment.chooseEnvironment
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launch.LaunchContext
 import dev.cdb.cli.launch.LaunchEnvironment
@@ -36,8 +38,21 @@ internal class LaunchCall(
         if (cwd != null && !Files.isDirectory(cwd)) {
             return ToolAnswer.InvalidArguments(McpToolText.noSuchFolder(quoted(ParameterName.CWD), cwd))
         }
+        val given = givenEnvironmentOf(request.locale, request.timeZone, request.scale)
+        val settings =
+            when (val choice = chooseEnvironment(given, request.jvmArgs, environment.osName)) {
+                is EnvironmentChoice.Chosen -> choice.settings
+                is EnvironmentChoice.Refused -> return ToolAnswer.InvalidArguments(choice.message)
+            }
+        return launchWith(request, CheckedArguments(cwd, settings))
+    }
+
+    private fun launchWith(
+        request: LaunchRequest,
+        checked: CheckedArguments,
+    ): ToolAnswer {
         val context = launchContextOf(environment, storage.cdbHome)
-        val requested = requestedLaunchOf(request, cwd)
+        val requested = requestedLaunchOf(request, checked)
         return when (val choice = chooseLaunchSpec(requested, context, LAUNCH_PARAMETERS)) {
             is SpecChoice.Built -> launchSpec(choice.spec, request, inputsOf(requested, context, request))
             is SpecChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
@@ -62,21 +77,26 @@ private fun inputsOf(
     request: LaunchRequest,
 ): LaunchInputs = LaunchInputs(requested, context.workingDirectory, untilOf(request.until), null)
 
+private data class CheckedArguments(
+    val cwd: Path?,
+    val environment: EnvironmentSettings,
+)
+
 private fun requestedLaunchOf(
     request: LaunchRequest,
-    cwd: Path?,
+    checked: CheckedArguments,
 ): RequestedLaunch =
     RequestedLaunch(
         target = targetFlagsOf(request),
         jvmArgs = request.jvmArgs,
         env = request.env,
         unsetEnv = emptyList(),
-        cwd = cwd,
+        cwd = checked.cwd,
         name = request.name,
         dataDir = request.dataDir?.let(Path::of),
         agent = null,
         inject = null,
-        environment = EnvironmentSettings.NONE,
+        environment = checked.environment,
     )
 
 private fun targetFlagsOf(request: LaunchRequest): TargetFlags =

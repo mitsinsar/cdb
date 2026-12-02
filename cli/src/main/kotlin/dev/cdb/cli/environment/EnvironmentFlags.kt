@@ -12,5 +12,5 @@ internal class EnvironmentFlags : OptionGroup() {
     private val timeZone by option(TIME_ZONE_FLAG, help = EnvironmentText.TIME_ZONE_HELP, metavar = "<id>")
     private val scale by option(SCALE_FLAG, help = EnvironmentText.SCALE_HELP, metavar = "<n>")
 
-    fun given(): GivenEnvironment = GivenEnvironment(locale, timeZone, scale)
+    fun given(): GivenEnvironment = GivenEnvironment(locale, timeZone, scale, CLI_ENVIRONMENT_NAMES)
 }

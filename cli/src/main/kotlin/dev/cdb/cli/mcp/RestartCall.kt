@@ -1,7 +1,6 @@
 package dev.cdb.cli.mcp
 
 import dev.cdb.cli.discovery.AppDirectory
-import dev.cdb.cli.environment.GivenEnvironment
 import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launchrecord.LaunchRecordStore
@@ -48,5 +47,5 @@ private fun settingsOf(request: RestartRequest): RestartSettings =
         stopTimeoutMs = request.stopTimeoutMs ?: DEFAULT_KILL_TIMEOUT_MS,
         timeoutMs = request.timeoutMs ?: DEFAULT_LAUNCH_TIMEOUT_MS,
         isKeptOnFailure = false,
-        environment = GivenEnvironment.NONE,
+        environment = givenEnvironmentOf(request.locale, request.timeZone, request.scale),
     )

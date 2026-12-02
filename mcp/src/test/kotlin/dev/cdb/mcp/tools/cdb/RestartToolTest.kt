@@ -13,4 +13,12 @@ class RestartToolTest {
         val expected = RestartRequest("Notes", mapOf("TOKEN" to "abc"), stopTimeoutMs = 1000, timeoutMs = 2000)
         assertEquals(listOf(expected), tools.requests)
     }
+
+    @Test
+    fun `reads locale time zone and scale for restart`() {
+        tools.call("restart", """{"locale":"fr-FR","timeZone":"system","scale":1.5}""")
+
+        val expected = RestartRequest(locale = "fr-FR", timeZone = "system", scale = 1.5)
+        assertEquals(listOf(expected), tools.requests)
+    }
 }

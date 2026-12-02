@@ -82,6 +82,8 @@ internal fun asWholeNumber(value: JsonValue): Long? {
     return if (isWhole) number.toLong() else null
 }
 
+internal fun asNumber(value: JsonValue): Double? = (value as? JsonNumber)?.value
+
 private fun asBoolean(value: JsonValue): Boolean? = (value as? JsonBoolean)?.value
 
 internal fun asStrings(value: JsonValue): List<String>? {

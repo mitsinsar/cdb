@@ -7,7 +7,7 @@ private const val MAC_OS = "Mac OS X"
 private const val LINUX = "Linux"
 
 class EnvironmentChoiceTest {
-    private val nothingGiven = GivenEnvironment(locale = null, timeZone = null, scale = null)
+    private val nothingGiven = GivenEnvironment.NONE
 
     @Test
     fun `reads a locale tag`() {
@@ -82,7 +82,7 @@ class EnvironmentChoiceTest {
 
     @Test
     fun `treats system as not set`() {
-        val choice = choose(GivenEnvironment(locale = "system", timeZone = "system", scale = "system"))
+        val choice = choose(GivenEnvironment("system", "system", "system", CLI_ENVIRONMENT_NAMES))
 
         assertEquals(chosen(EnvironmentSettings.NONE), choice)
     }

@@ -5,4 +5,7 @@ data class RestartRequest(
     val env: Map<String, String> = emptyMap(),
     val stopTimeoutMs: Long? = null,
     val timeoutMs: Long? = null,
+    val locale: String? = null,
+    val timeZone: String? = null,
+    val scale: Double? = null,
 )

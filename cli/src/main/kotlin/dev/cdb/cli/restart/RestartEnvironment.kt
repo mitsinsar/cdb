@@ -12,7 +12,7 @@ internal fun restartEnvironment(
 ): EnvironmentChoice {
     val environment = recorded.environment
     val merged =
-        GivenEnvironment(
+        given.copy(
             locale = given.locale ?: environment.locale,
             timeZone = given.timeZone ?: environment.timeZone,
             scale = given.scale ?: environment.scale,

@@ -86,4 +86,7 @@ object ParameterName {
     const val ACTION = "action"
     const val WIDTH = "width"
     const val HEIGHT = "height"
+    const val LOCALE = "locale"
+    const val TIME_ZONE = "timeZone"
+    const val SCALE = "scale"
 }

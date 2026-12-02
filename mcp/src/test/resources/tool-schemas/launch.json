@@ -25,7 +25,10 @@
       "dataDir": { "type": "string", "description": "launch dataDir." },
       "until": { "type": "string", "enum": ["agent", "window"], "description": "launch until." },
       "timeoutMs": { "type": "integer", "minimum": 0, "description": "launch timeoutMs." },
-      "keepOnFailure": { "type": "boolean", "description": "launch keepOnFailure." }
+      "keepOnFailure": { "type": "boolean", "description": "launch keepOnFailure." },
+      "locale": { "type": "string", "description": "launch locale." },
+      "timeZone": { "type": "string", "description": "launch timeZone." },
+      "scale": { "type": "number", "description": "launch scale." }
     },
     "additionalProperties": false
   }

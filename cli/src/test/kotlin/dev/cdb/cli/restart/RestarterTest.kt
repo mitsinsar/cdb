@@ -3,6 +3,7 @@ package dev.cdb.cli.restart
 import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.KillText
+import dev.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import dev.cdb.cli.environment.EnvironmentText
 import dev.cdb.cli.environment.GivenEnvironment
 import dev.cdb.cli.kill.CheckedApp
@@ -129,7 +130,7 @@ class RestarterTest {
                 settings.copy(environment = GivenEnvironment.NONE.copy(scale = "9")),
             )
 
-        val expected = CommandFailure(ExitCode.BAD_USAGE, EnvironmentText.notAScale("9"))
+        val expected = CommandFailure(ExitCode.BAD_USAGE, EnvironmentText(CLI_ENVIRONMENT_NAMES).notAScale("9"))
         assertEquals(RestartOutcome.Failed(expected), outcome)
         assertEquals(0, stopCalls.size)
     }

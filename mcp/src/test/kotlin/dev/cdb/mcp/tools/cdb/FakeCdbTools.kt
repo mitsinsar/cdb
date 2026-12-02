@@ -95,6 +95,9 @@ val describedParameters =
         "y",
         "width",
         "height",
+        "locale",
+        "timeZone",
+        "scale",
     )
 
 val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("kind" to JsonString("done"))))

@@ -60,6 +60,32 @@ class RestartCallTest {
     }
 
     @Test
+    fun `records the locale given to restart`() {
+        val store = LaunchRecordStore(home) {}
+        store.write(sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString()))
+        writePortFile(home, oldApp)
+        val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
+
+        call.restart(RestartRequest(locale = "fr-FR", scale = 3.0))
+
+        val recorded = store.list().single().launch
+        assertEquals(listOf("fr-FR", "3"), listOf(recorded.locale, recorded.scale))
+    }
+
+    @Test
+    fun `refuses a time zone with the parameter name`() {
+        val store = LaunchRecordStore(home) {}
+        store.write(sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString()))
+        writePortFile(home, oldApp)
+        val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
+
+        val answer = call.restart(RestartRequest(timeZone = "CET+1"))
+
+        val expected = "\"timeZone\" needs a time zone ID such as Europe/Berlin or UTC, not \"CET+1\"."
+        assertEquals(ToolAnswer.Failed(expected), answer)
+    }
+
+    @Test
     fun `fails for an attached app`() {
         writePortFile(home, samplePortFile(pid = 4812L, name = "SampleAppKt").copy(isAttached = true))
 

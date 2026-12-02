@@ -8,7 +8,7 @@ private val restartSchema =
             stringMapProperty(ParameterName.ENV),
             durationProperty(ParameterName.STOP_TIMEOUT_MS),
             durationProperty(ParameterName.TIMEOUT_MS),
-        ),
+        ) + environmentProperties,
     )
 
 internal fun restartTool(tools: CdbTools): CdbTool<RestartRequest> =
@@ -21,6 +21,9 @@ private fun readRestartRequest(arguments: ToolArguments): ArgumentRead<RestartRe
             env = arguments.stringMap(ParameterName.ENV).orEmpty(),
             stopTimeoutMs = arguments.duration(ParameterName.STOP_TIMEOUT_MS),
             timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
+            locale = arguments.string(ParameterName.LOCALE),
+            timeZone = arguments.string(ParameterName.TIME_ZONE),
+            scale = arguments.number(ParameterName.SCALE),
         )
     return arguments.requestOf(request)
 }

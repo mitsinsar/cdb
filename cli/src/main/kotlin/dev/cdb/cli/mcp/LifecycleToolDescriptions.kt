@@ -2,6 +2,7 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.CliText
 import dev.cdb.cli.DurationText
+import dev.cdb.cli.environment.EnvironmentText
 import dev.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
 import dev.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import dev.cdb.cli.launch.LaunchText
@@ -21,6 +22,13 @@ private const val LIMIT_HELP =
 private const val RESTART_ENV_HELP =
     "The value of a variable the app was launched with: one per key and value."
 private const val AFTER_HELP = "Only lines after this sequence number, as given by lastSeq of an earlier answer."
+
+internal val environmentParameters =
+    mapOf(
+        ParameterName.LOCALE to EnvironmentText.LOCALE_HELP,
+        ParameterName.TIME_ZONE to EnvironmentText.TIME_ZONE_HELP,
+        ParameterName.SCALE to EnvironmentText.SCALE_MEANING,
+    )
 
 internal val logsTexts =
     ToolTexts(
@@ -54,5 +62,5 @@ internal val restartTexts =
             ParameterName.STOP_TIMEOUT_MS to
                 RestartText.stopTimeoutHelp(DurationText.of(DEFAULT_KILL_TIMEOUT_MS), McpToolText.MILLISECONDS),
             ParameterName.TIMEOUT_MS to LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, McpToolText.MILLISECONDS),
-        ),
+        ) + environmentParameters,
     )

@@ -19,7 +19,7 @@ private val launchSchema =
             choiceProperty(ParameterName.UNTIL, untilNames),
             durationProperty(ParameterName.TIMEOUT_MS),
             booleanProperty(ParameterName.KEEP_ON_FAILURE),
-        ),
+        ) + environmentProperties,
     )
 
 internal fun launchTool(tools: CdbTools): CdbTool<LaunchRequest> =
@@ -41,6 +41,9 @@ private fun readLaunchRequest(arguments: ToolArguments): ArgumentRead<LaunchRequ
             until = readUntil(arguments),
             timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
             keepOnFailure = arguments.flag(ParameterName.KEEP_ON_FAILURE),
+            locale = arguments.string(ParameterName.LOCALE),
+            timeZone = arguments.string(ParameterName.TIME_ZONE),
+            scale = arguments.number(ParameterName.SCALE),
         )
     return arguments.requestOf(request)
 }

@@ -7,6 +7,7 @@ import dev.cdb.cli.CdbCommand
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import dev.cdb.cli.environment.EnvironmentText
 import dev.cdb.cli.launchrecord.LaunchRecord
 import dev.cdb.cli.launchrecord.LaunchRecordStore
@@ -85,7 +86,10 @@ class LaunchCommandTest {
         val result = run(listOf("launch", "--locale", "german", "--jar", "app.jar"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains(EnvironmentText.notALocale("german")), "Stderr: ${result.stderr}")
+        assertTrue(
+            result.stderr.contains(EnvironmentText(CLI_ENVIRONMENT_NAMES).notALocale("german")),
+            "Stderr: ${result.stderr}",
+        )
         assertEquals(emptyList<LaunchRecord>(), records.list())
     }
 

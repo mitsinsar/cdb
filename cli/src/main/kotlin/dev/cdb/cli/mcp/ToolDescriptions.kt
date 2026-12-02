@@ -89,7 +89,7 @@ private fun launchParameters(): Map<String, String> =
         ParameterName.UNTIL to LaunchText.UNTIL_HELP,
         ParameterName.TIMEOUT_MS to LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, McpToolText.MILLISECONDS),
         ParameterName.KEEP_ON_FAILURE to LaunchText.KEEP_ON_FAILURE_HELP,
-    )
+    ) + environmentParameters
 
 private fun attachParameters(): Map<String, String> =
     mapOf(

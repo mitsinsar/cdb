@@ -9,6 +9,7 @@ import dev.cdb.cli.dump.sampleTree
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.writePortFile
 import dev.cdb.mcp.tools.cdb.DumpRequest
+import dev.cdb.mcp.tools.cdb.LaunchRequest
 import dev.cdb.mcp.tools.cdb.TapRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.mcp.tools.cdb.cdbToolRegistry
@@ -49,6 +50,16 @@ class CliCdbToolsTest {
         val answer = cliToolsAnswering(home) { answered(tree) }.tap(TapRequest(text = "Settings", tag = "settings"))
 
         assertEquals(ToolAnswer.InvalidArguments("Give exactly one of \"text\", \"tag\", \"at\" or \"mark\"."), answer)
+    }
+
+    @Test
+    fun `refuses an invalid locale with the cli text`() {
+        val tools = cliToolsAnswering(home) { answered(tree) }
+
+        val answer = tools.launch(LaunchRequest(jar = "app.jar", locale = "german"))
+
+        val expected = "\"locale\" needs a language tag such as de-DE or pt-BR, not \"german\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 
     @Test

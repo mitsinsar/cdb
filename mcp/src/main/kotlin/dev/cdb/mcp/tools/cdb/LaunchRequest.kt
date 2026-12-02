@@ -21,4 +21,7 @@ data class LaunchRequest(
     val until: LaunchUntil? = null,
     val timeoutMs: Long? = null,
     val keepOnFailure: Boolean = false,
+    val locale: String? = null,
+    val timeZone: String? = null,
+    val scale: Double? = null,
 )

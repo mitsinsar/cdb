@@ -2,15 +2,21 @@ package dev.cdb.cli.environment
 
 internal enum class EnvironmentSetting(
     val label: String,
-    val flag: String,
     val properties: List<String>,
 ) {
-    LOCALE("the locale", LOCALE_FLAG, LOCALE_PROPERTIES),
-    TIME_ZONE("the time zone", TIME_ZONE_FLAG, listOf(TIME_ZONE_PROPERTY)),
-    SCALE("the scale", SCALE_FLAG, listOf(SCALE_PROPERTY)),
+    LOCALE("the locale", LOCALE_PROPERTIES),
+    TIME_ZONE("the time zone", listOf(TIME_ZONE_PROPERTY)),
+    SCALE("the scale", listOf(SCALE_PROPERTY)),
     ;
 
     val property: String get() = properties.first()
+
+    fun nameIn(names: EnvironmentNames): String =
+        when (this) {
+            LOCALE -> names.locale
+            TIME_ZONE -> names.timeZone
+            SCALE -> names.scale
+        }
 }
 
 internal fun givenSettings(settings: EnvironmentSettings): List<EnvironmentSetting> =
