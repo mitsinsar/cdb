@@ -88,7 +88,8 @@ class CheckCallsTest {
     fun `names the mcp parameters when a find has no selector`() {
         val answer = tools(CommandResult.Matches(emptyList())).find(FindRequest(contains = true))
 
-        assertEquals(ToolAnswer.InvalidArguments("Give exactly one of \"text\", \"tag\" or \"role\"."), answer)
+        val expected = "Give exactly one of \"text\", \"tag\", \"role\", \"at\" or \"mark\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
         assertEquals(emptyList<Command>(), sent)
     }
 

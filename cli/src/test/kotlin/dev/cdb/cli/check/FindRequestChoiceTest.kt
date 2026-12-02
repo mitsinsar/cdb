@@ -32,4 +32,11 @@ class FindRequestChoiceTest {
 
         assertTrue(choice is FindRequestChoice.Invalid, "Choice: $choice")
     }
+
+    @Test
+    fun `names every way to give a target when none is given`() {
+        val choice = chooseFindRequest(TapTargetInput(noSelector, point = null, mark = null), TAP_FLAGS)
+
+        assertEquals(FindRequestChoice.Invalid("Give exactly one of a text, --tag, --role, --at or --mark."), choice)
+    }
 }
