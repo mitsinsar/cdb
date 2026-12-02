@@ -86,6 +86,21 @@ class WindowMoveResizeCommandTest {
     }
 
     @Test
+    fun `exits 1 listing the windows that share the title`() {
+        val untitled = MAIN_WINDOW.copy(title = "Untitled")
+        val several = AgentError.Ambiguous(emptyList(), listOf(untitled, untitled.copy(index = 1)))
+
+        val run = harness.run(listOf("window", "move", "100,80", "-w", "Untitled")) { failed(several) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val expected =
+            "2 windows of SampleAppKt (pid 4812) are titled \"Untitled\"; name one by index with -w:\n" +
+                "  0  frame  \"Untitled\"\n" +
+                "  1  frame  \"Untitled\"\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    @Test
     fun `prints the subcommands for window alone`() {
         val run = harness.run(listOf("window")) { answered(changed(MAIN_WINDOW)) }
 
