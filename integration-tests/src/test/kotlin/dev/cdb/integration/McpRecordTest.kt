@@ -14,6 +14,9 @@ import javax.imageio.ImageIO
 
 private const val LEAST_FRAMES_WITH_A_TAP = 2.0
 
+// The recording takes a frame every 100 ms; a quiet second after the tap lets it capture the change before stop.
+private const val QUIET_AFTER_TAP_MS = 1_000
+
 class McpRecordTest {
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
@@ -31,6 +34,7 @@ class McpRecordTest {
                     succeeded(mcp.callTool("record", """{"action":"start","output":"$gif"}"""))
                     succeeded(mcp.callTool("tap", """{"text":"Increment"}"""))
                     succeeded(mcp.callTool("wait", """{"text":"Count: 1"}"""))
+                    succeeded(mcp.callTool("wait", """{"idle":true,"quietForMs":$QUIET_AFTER_TAP_MS}"""))
                     succeeded(mcp.callTool("record", """{"action":"stop"}"""))
                 }
             }
