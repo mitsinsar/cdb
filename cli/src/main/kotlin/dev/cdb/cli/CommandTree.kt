@@ -38,6 +38,8 @@ import dev.cdb.cli.record.RecordCommand
 import dev.cdb.cli.record.systemRecordSetup
 import dev.cdb.cli.restart.RestartCommand
 import dev.cdb.cli.screenshot.ScreenshotCommand
+import dev.cdb.cli.script.RunCommand
+import dev.cdb.cli.script.RunSetup
 import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment
 import dev.cdb.cli.window.WindowCommandSetup
@@ -46,6 +48,17 @@ import dev.cdb.cli.window.windowCommand
 import dev.cdb.client.discovery.AppDirectory
 
 fun cdbCommand(directory: AppDirectory): CliktCommand =
+    commandTree(directory, WaitEnvironment(::monotonicMillis, isConsoleTerminal()))
+
+// A step's stderr may be captured into run's JSON report, where wait's redrawn progress line would be noise.
+internal fun stepWaitEnvironment(): WaitEnvironment = WaitEnvironment(::monotonicMillis, isStderrTerminal = false)
+
+private fun stepCommand(directory: AppDirectory): CliktCommand = commandTree(directory, stepWaitEnvironment())
+
+private fun commandTree(
+    directory: AppDirectory,
+    waitEnvironment: WaitEnvironment,
+): CliktCommand =
     CdbCommand().subcommands(
         DevicesCommand(directory, ::probeApp),
         WindowsCommand(cliRunner(directory)),
@@ -66,7 +79,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         windowCommand(directory, WindowCommandSetup(cliRunner(directory), ::awaitProcessExit, isConsoleTerminal())),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
         RecordCommand(systemRecordSetup(cliRunner(directory))),
-        WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, isConsoleTerminal())),
+        WaitCommand(cliRunner(directory), waitEnvironment),
         LogcatCommand(directory, logcatSetup(directory)),
         LaunchCommand(directory, launchCommandSetup(directory)),
         AttachCommand(
@@ -78,6 +91,7 @@ fun cdbCommand(directory: AppDirectory): CliktCommand =
         QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, isConsoleTerminal())),
         RestartCommand(directory, launchCommandSetup(directory), killTools(directory)),
         McpCommand { CliCdbTools(cliToolsSetup(directory, MemoryMarkStore())) },
+        RunCommand(RunSetup(stepTree = { stepCommand(directory) }, clock = ::monotonicMillis)),
     )
 
 private fun clipboardCommand(directory: AppDirectory): CliktCommand =

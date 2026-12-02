@@ -8,7 +8,7 @@ internal object ExitCodeText {
 
     fun line(code: ExitCode): String = "${code.value} ${meaningOf(code)}"
 
-    private fun meaningOf(code: ExitCode): String =
+    fun meaningOf(code: ExitCode): String =
         when (code) {
             ExitCode.DONE -> "done"
             ExitCode.CHECK_FAILED -> "the check failed: no match, several matches, or a timeout"
