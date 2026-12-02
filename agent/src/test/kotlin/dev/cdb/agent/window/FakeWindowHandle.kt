@@ -18,6 +18,8 @@ internal data class FakeWindowState(
     val isShowing: Boolean = true,
     val takesFocusWhenAsked: Boolean = true,
     val closesWhenAsked: Boolean = true,
+    val reportsMinimisedChange: Boolean = true,
+    val checksBeforeMinimisedReport: Int = 0,
 )
 
 internal class FakeWindowHandle(
@@ -25,6 +27,7 @@ internal class FakeWindowHandle(
     override val owner: WindowHandle? = null,
 ) : WindowHandle {
     val calls = mutableListOf<String>()
+    val minimisedWatches = mutableListOf<FakeMinimisedWatch>()
 
     override val title: String get() = state.title
     override val kind: WindowKind get() = state.kind
@@ -54,6 +57,8 @@ internal class FakeWindowHandle(
         calls += "resizeTo"
         state = state.copy(bounds = state.bounds.copy(width = width.toDouble(), height = height.toDouble()))
     }
+
+    override fun watchMinimised(): MinimisedWatch = FakeMinimisedWatch(this).also { watch -> minimisedWatches += watch }
 
     override fun minimise() {
         calls += "minimise"

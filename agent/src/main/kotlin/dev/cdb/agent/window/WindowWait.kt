@@ -6,6 +6,7 @@ import java.util.concurrent.TimeUnit
 
 internal const val WINDOW_POLL_MS = 50L
 internal const val WINDOW_FOCUS_WAIT_MS = 1_000L
+internal const val WINDOW_STATE_WAIT_MS = 2_000L
 
 internal data class WindowWaitClock(
     val nanoTime: () -> Long,

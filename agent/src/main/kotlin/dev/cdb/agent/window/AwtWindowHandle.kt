@@ -30,8 +30,8 @@ internal class AwtWindowHandle(
         get() = Bounds(window.x.toDouble(), window.y.toDouble(), window.width.toDouble(), window.height.toDouble())
 
     override val scale: Double get() = scaleOf(window)
-    override val isMinimised: Boolean get() = hasFrameState(Frame.ICONIFIED)
-    override val isMaximised: Boolean get() = hasFrameState(Frame.MAXIMIZED_BOTH)
+    override val isMinimised: Boolean get() = window.hasFrameState(Frame.ICONIFIED)
+    override val isMaximised: Boolean get() = window.hasFrameState(Frame.MAXIMIZED_BOTH)
     override val isFocused: Boolean get() = window.isFocused
 
     override val isResizable: Boolean
@@ -58,6 +58,13 @@ internal class AwtWindowHandle(
         width: Int,
         height: Int,
     ) = window.setSize(width, height)
+
+    override fun watchMinimised(): MinimisedWatch {
+        val frame = window as? Frame
+        val watch = FrameMinimisedWatch(isMinimised) { listener -> frame?.removeWindowStateListener(listener) }
+        frame?.addWindowStateListener(watch)
+        return watch
+    }
 
     override fun minimise() {
         val frame = window as? Frame ?: return
@@ -86,11 +93,11 @@ internal class AwtWindowHandle(
         val frame = window as? Frame ?: return
         frame.extendedState = unminimisedState(frame.extendedState)
     }
+}
 
-    private fun hasFrameState(state: Int): Boolean {
-        val frame = window as? Frame ?: return false
-        return hasExtendedState(frame.extendedState, state)
-    }
+private fun Window.hasFrameState(state: Int): Boolean {
+    val frame = this as? Frame ?: return false
+    return hasExtendedState(frame.extendedState, state)
 }
 
 internal fun showingWindowHandles(post: (AWTEvent) -> Unit): List<WindowHandle> =

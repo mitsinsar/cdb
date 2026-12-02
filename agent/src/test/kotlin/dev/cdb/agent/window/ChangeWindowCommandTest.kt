@@ -89,6 +89,42 @@ class ChangeWindowCommandTest {
     }
 
     @Test
+    fun `waits until the system reports a frame minimised`() {
+        val main = FakeWindowHandle(FakeWindowState(checksBeforeMinimisedReport = 2))
+
+        changeWindow(listOf(main), WindowChange.Minimise)
+
+        assertEquals(listOf(WINDOW_POLL_MS, WINDOW_POLL_MS), clock.pauses)
+    }
+
+    @Test
+    fun `waits until the system reports a frame restored`() {
+        val main = FakeWindowHandle(FakeWindowState(extendedState = Frame.ICONIFIED, checksBeforeMinimisedReport = 1))
+
+        changeWindow(listOf(main), WindowChange.Restore)
+
+        assertEquals(listOf(WINDOW_POLL_MS), clock.pauses)
+    }
+
+    @Test
+    fun `stops waiting for the system report after the state wait`() {
+        val main = FakeWindowHandle(FakeWindowState(reportsMinimisedChange = false))
+
+        changeWindow(listOf(main), WindowChange.Minimise)
+
+        assertEquals(WINDOW_STATE_WAIT_MS, clock.pauses.sum())
+    }
+
+    @Test
+    fun `stops watching the frame once it is minimised`() {
+        val main = FakeWindowHandle()
+
+        changeWindow(listOf(main), WindowChange.Minimise)
+
+        assertEquals(listOf(true), main.minimisedWatches.map { watch -> watch.isStopped })
+    }
+
+    @Test
     fun `answers a refusal without changing the window`() {
         val dialog = FakeWindowHandle(FakeWindowState(kind = WindowKind.DIALOG))
 

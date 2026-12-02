@@ -14,6 +14,7 @@ internal class ChangeWindowCommand(
 ) : CommandHandler {
     private val edtRunner = setup.edtRunner
     private val windowWait = WindowWait(setup.edtRunner, setup.clock)
+    private val minimisedChange = MinimisedChange(setup, windowWait)
 
     override fun handle(
         command: Command,
@@ -39,8 +40,12 @@ internal class ChangeWindowCommand(
         change: WindowChange,
     ): Outcome =
         when (change) {
-            is WindowChange.Move, is WindowChange.Resize, WindowChange.Minimise, WindowChange.Restore -> {
+            is WindowChange.Move, is WindowChange.Resize -> {
                 changeAndSettle(window, change)
+            }
+
+            WindowChange.Minimise, WindowChange.Restore -> {
+                minimisedChange.applyAndDescribe(window.handle, change) { describeAfter(window) }
             }
 
             WindowChange.Focus -> {

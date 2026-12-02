@@ -28,6 +28,8 @@ internal interface WindowHandle {
         height: Int,
     )
 
+    fun watchMinimised(): MinimisedWatch
+
     fun minimise()
 
     fun restore()
