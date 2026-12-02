@@ -5,14 +5,22 @@ import dev.cdb.protocol.codec.FieldReader
 import dev.cdb.protocol.codec.STEPS_FIELD
 import dev.cdb.protocol.codec.TO_FIELD
 import dev.cdb.protocol.codec.child
+import dev.cdb.protocol.codec.double
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.long
+import dev.cdb.protocol.codec.optionalChildren
 import dev.cdb.protocol.codec.toJson
+import dev.cdb.protocol.codec.toJsonArray
 import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonValue
+import dev.cdb.protocol.tree.Point
 
 private const val HOLD_FIELD = "holdMs"
 private const val DURATION_FIELD = "durationMs"
+private const val VIA_FIELD = "via"
+private const val X_FIELD = "x"
+private const val Y_FIELD = "y"
 
 internal fun Command.LongPress.toLongPressJson(): JsonObject =
     jsonObject(
@@ -30,7 +38,15 @@ internal fun Command.Drag.toDragJson(): JsonObject =
         WINDOW_FIELD to window?.toJsonObject(),
         STEPS_FIELD to steps.toJson(),
         DURATION_FIELD to durationMs.toJson(),
+        VIA_FIELD to viaJson(via),
     )
+
+private fun viaJson(via: List<Point>): JsonValue? {
+    if (via.isEmpty()) return null
+    return via.map { point -> point.toPointJson() }.toJsonArray()
+}
+
+private fun Point.toPointJson(): JsonObject = jsonObject(X_FIELD to x.toJson(), Y_FIELD to y.toJson())
 
 internal fun FieldReader.readLongPress(): Command.LongPress =
     Command.LongPress(readPointerTarget(), readOptionalWindow(), long(HOLD_FIELD))
@@ -42,4 +58,7 @@ internal fun FieldReader.readDrag(): Command.Drag =
         window = readOptionalWindow(),
         steps = int(STEPS_FIELD),
         durationMs = long(DURATION_FIELD),
+        via = optionalChildren(VIA_FIELD).map { point -> point.readPoint() },
     )
+
+private fun FieldReader.readPoint(): Point = Point(double(X_FIELD), double(Y_FIELD))

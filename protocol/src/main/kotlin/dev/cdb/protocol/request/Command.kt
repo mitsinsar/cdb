@@ -1,5 +1,7 @@
 package dev.cdb.protocol.request
 
+import dev.cdb.protocol.tree.Point
+
 const val SHORTEST_WAIT_POLL_MS = 1L
 
 sealed interface Command {
@@ -114,6 +116,7 @@ sealed interface Command {
         override val window: WindowSelector?,
         val steps: Int,
         val durationMs: Long,
+        val via: List<Point> = emptyList(),
     ) : GestureCommand
 
     data object ListWindows : WindowCommand

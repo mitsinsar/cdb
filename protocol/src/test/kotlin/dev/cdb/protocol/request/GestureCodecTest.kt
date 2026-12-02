@@ -2,6 +2,7 @@ package dev.cdb.protocol.request
 
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.ProtocolVersion
+import dev.cdb.protocol.tree.Point
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -84,6 +85,44 @@ class GestureCodecTest {
         val expected =
             """$ENVELOPE"command":"drag","from":$POINT_TARGET,"to":$SAVE_TARGET,"steps":10,"durationMs":300}"""
         assertEquals(expected, RequestCodec.encode(request(drag)))
+    }
+
+    @Test
+    fun `encodes a drag without via as before`() {
+        val drag = Command.Drag(save, list, window = null, steps = 10, durationMs = 300L, via = emptyList())
+
+        val expected =
+            """$ENVELOPE"command":"drag","from":$SAVE_TARGET,"to":$LIST_TARGET,"steps":10,"durationMs":300}"""
+        assertEquals(expected, RequestCodec.encode(request(drag)))
+    }
+
+    @Test
+    fun `encodes via points in order`() {
+        val via = listOf(Point(5.0, 6.0), Point(7.5, 8.0))
+        val drag = Command.Drag(save, list, window = null, steps = 10, durationMs = 300L, via = via)
+
+        val expected =
+            """$ENVELOPE"command":"drag","from":$SAVE_TARGET,"to":$LIST_TARGET,"steps":10,"durationMs":300,""" +
+                """"via":[{"x":5,"y":6},{"x":7.5,"y":8}]}"""
+        assertEquals(expected, RequestCodec.encode(request(drag)))
+    }
+
+    @Test
+    fun `decodes a drag without via to an empty list`() {
+        val line = """$ENVELOPE"command":"drag","from":$SAVE_TARGET,"to":$LIST_TARGET,"steps":10,"durationMs":300}"""
+
+        val decoded = RequestCodec.decode(line)
+
+        assertEquals(DecodeResult.Decoded(request(Command.Drag(save, list, null, 10, 300L))), decoded)
+    }
+
+    @Test
+    fun `rejects a via point without y`() {
+        val line =
+            """$ENVELOPE"command":"drag","from":$SAVE_TARGET,"to":$LIST_TARGET,"steps":10,"durationMs":300,""" +
+                """"via":[{"x":5}]}"""
+
+        assertTrue(rejectionOf(line).contains("via[0].y"), rejectionOf(line))
     }
 
     @Test
