@@ -35,9 +35,9 @@ internal class LogFollower(
         val timeoutMs = plan.timeoutMs
         var lineCount = 0
         while (true) {
-            val remainingMs = timeoutMs?.let { limitMs -> limitMs - (clock() - startMs) }
-            if (timeoutMs != null && remainingMs != null && remainingMs <= 0) return FollowEnd.TimedOut(timeoutMs)
-            pause(minOf(LOGCAT_POLL_MS, remainingMs ?: LOGCAT_POLL_MS))
+            val elapsedMs = clock() - startMs
+            if (timeoutMs != null && elapsedMs >= timeoutMs) return FollowEnd.TimedOut(timeoutMs)
+            pause(pauseBeforeRead(timeoutMs, elapsedMs))
             val read = reader.readNew()
             when (read) {
                 is LogRead.Lines -> lineCount += emit(read)
@@ -48,6 +48,14 @@ internal class LogFollower(
             if (read is LogRead.Ended) return FollowEnd.AppExited(read.notes)
         }
     }
+}
+
+private fun pauseBeforeRead(
+    timeoutMs: Long?,
+    elapsedMs: Long,
+): Long {
+    if (timeoutMs == null) return LOGCAT_POLL_MS
+    return minOf(LOGCAT_POLL_MS, timeoutMs - elapsedMs)
 }
 
 internal fun exitNotesOf(end: FollowEnd): List<String> =
