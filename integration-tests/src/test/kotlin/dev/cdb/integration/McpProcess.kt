@@ -69,6 +69,11 @@ class McpProcess private constructor(
 
     fun linesUntilEnd(): List<String> = generateSequence { nextLine() }.toList()
 
+    fun terminate() {
+        process.descendants().forEach(ProcessHandle::destroy)
+        process.destroy()
+    }
+
     fun awaitExitCode(): Int? {
         if (!process.waitFor(EXIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return null
         return process.exitValue()

@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import javax.imageio.ImageIO
+import javax.imageio.stream.MemoryCacheImageInputStream
 
 private const val PNG_FORMAT = "png"
 
@@ -14,7 +15,10 @@ internal class PixelImage(
     val argb: IntArray,
 )
 
-internal fun readPng(png: ByteArray): BufferedImage? = decodedOrNull { ImageIO.read(ByteArrayInputStream(png)) }
+// ImageIO's default stream caches on disk and adds a shutdown hook on its first use, which throws while the JVM shuts
+// down. A recording finished by a shutdown hook can decode its first frame then, so the cache is kept in memory.
+internal fun readPng(png: ByteArray): BufferedImage? =
+    decodedOrNull { ImageIO.read(MemoryCacheImageInputStream(ByteArrayInputStream(png))) }
 
 // ImageIO readers can throw unchecked exceptions on a truncated or crafted file, not only IOException.
 internal fun decodedOrNull(decode: () -> BufferedImage?): BufferedImage? =

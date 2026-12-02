@@ -63,6 +63,27 @@ class McpRecordTest {
         assertNotNull(ImageIO.read(gif.toFile()), "$gif is not a readable GIF")
     }
 
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `finishes a recording when the session is terminated`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+        @TempDir outputFolder: Path,
+    ) {
+        val gif = outputFolder.resolve("flow.gif")
+
+        withSearchField(sample, cdbHome) {
+            McpProcess.start(cdbHome).use { mcp ->
+                mcp.request("initialize", INITIALIZE_PARAMS)
+                succeeded(mcp.callTool("record", """{"action":"start","output":"$gif"}"""))
+                mcp.terminate()
+                mcp.awaitExitCode()
+            }
+        }
+
+        assertNotNull(ImageIO.read(gif.toFile()), "$gif is not a readable GIF")
+    }
+
     // A frame is written only once the next one differs, so a file here shows the tap's change was captured.
     private fun hasAFrame(frames: Path): Boolean = Files.list(frames).use { files -> files.findAny().isPresent }
 }
