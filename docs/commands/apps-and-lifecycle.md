@@ -70,6 +70,7 @@ cdb launch --classpath "lib/*" --main com.example.MainKt --arg --demo
 cdb launch -- ./build/install/MyApp/bin/MyApp
 cdb launch -- java -Xmx2g -cp app.jar com.example.MainKt
 cdb launch --jar MyApp.jar --env API_URL=http://localhost:8080 --data-dir /tmp/fresh --name MyApp
+cdb launch --jar MyApp.jar --locale de-DE --time-zone Asia/Tokyo --scale 1
 ```
 
 | Flag | Meaning | Default |
@@ -93,6 +94,9 @@ cdb launch --jar MyApp.jar --env API_URL=http://localhost:8080 --data-dir /tmp/f
 | `--attach` | Stay attached: stream the app's output and exit with its exit code | detached |
 | `--log <path>` | File for the app's output | `<cdb home>/logs/<launch id>.log` when detached; none when attached |
 | `--keep-on-failure` | Leave the app running when it does not become ready in time | stop it |
+| `--locale <tag>` | Language and region for the app, as a language tag such as `de-DE`. `system` means the machine's own. See [Simulating the environment](windows-and-environment.md#simulating-the-environment) | the machine's own |
+| `--time-zone <id>` | Time zone for the app, such as `Asia/Tokyo` or `UTC` | the machine's own |
+| `--scale <n>` | Display scale the app draws at, from 1 to 4. Whole numbers only on macOS | the machine's own |
 | `--json` | Print the result as JSON | |
 
 ### How it works
@@ -101,7 +105,7 @@ cdb launch --jar MyApp.jar --env API_URL=http://localhost:8080 --data-dir /tmp/f
 - **Ready.** cdb waits for a port file carrying this launch's id. With `--until window` (the default), it also waits until the app's UI has started and a window shows.
 - **Detached by default.** The app keeps running after the terminal closes (through `nohup`), and everything it prints goes to the log file from the first byte. Log files are readable only by you.
 - **`--attach`** streams the app's output through cdb's stdout and stderr, passes Ctrl-C to the app, and exits with the app's exit code. It cannot be combined with `--json`.
-- **Launch records.** Once the app is ready, cdb saves how it was started in `<cdb home>/launches/<launch id>.json`: the arguments as given and the directory cdb ran in. Values given with `--env` are never stored, only the variable names. `cdb restart` and `cdb logcat` read these records.
+- **Launch records.** Once the app is ready, cdb saves how it was started in `<cdb home>/launches/<launch id>.json`: the arguments as given and the directory cdb ran in, and `locale`, `timeZone` and `scale` as given (`null` when not set; a record written before these fields existed reads them as `null`). Values given with `--env` are never stored, only the variable names. `cdb restart` and `cdb logcat` read these records.
 - **Packaged apps are refused.** A `.app` bundle, an `.exe` or `.msi`, or a recognisable jpackage launcher usually has no `java.instrument`, so the agent cannot load into it.
 
 ### Output
@@ -293,13 +297,14 @@ After forcing: `Forced SampleAppKt (pid 60071) to stop after 5s`. `--json` is a 
 Stop an app that `cdb launch` started and start it again the same way.
 
 ```
-cdb restart [-a <app>] [--env KEY=VALUE]... [--stop-timeout <duration>] [--timeout <duration>] [--keep-on-failure] [--json]
+cdb restart [-a <app>] [--env KEY=VALUE]... [--locale <tag>] [--time-zone <id>] [--scale <n>] [--stop-timeout <duration>] [--timeout <duration>] [--keep-on-failure] [--json]
 ```
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
 | `-a <app>` | A running app by name or pid; if none runs, a launch by name, pid or launch id | the only running app, else the newest launch |
 | `--env KEY=VALUE` | The value of a variable the app was launched with. Repeat it for each variable | none |
+| `--locale <tag>`, `--time-zone <id>`, `--scale <n>` | Replace the recorded value for this and later restarts; `system` drops it. See [Simulating the environment](windows-and-environment.md#simulating-the-environment) | the recorded value |
 | `--stop-timeout <duration>` | How long to wait for the app to quit before forcing it | `5s` |
 | `--timeout <duration>` | How long to wait for the new app to be ready | `30s` |
 | `--keep-on-failure` | Leave the new app running when it does not become ready in time | stop it |
@@ -310,7 +315,7 @@ cdb restart [-a <app>] [--env KEY=VALUE]... [--stop-timeout <duration>] [--timeo
 1. It finds the app. If none is running, it looks in the launch records, so an app that crashed can be started again.
 2. It checks that it can start the app again before stopping anything.
 3. It stops the app the way `kill` does (SIGTERM, force after `--stop-timeout`), together with any other JVM of the same launch.
-4. It starts it again from the launch record: the same arguments, resolved from the same working directory, with a new launch id, detached.
+4. It starts it again from the launch record: the same arguments, resolved from the same working directory, with a new launch id, detached. A `--locale`, `--time-zone` or `--scale` given replaces the recorded one, and the new record keeps it.
 5. Once the new app is ready, it forgets the old record. The old log file stays.
 
 `--env` values are never stored, so an app launched with `--env` needs them again: `cdb restart --env API_URL=…`. Only variables the launch had are accepted.
@@ -348,4 +353,4 @@ No running app and no launch matches "Nope". Launched before: SampleAppKt (d38aa
 
 **Exit codes:** 0 restarted; 1 the old app did not stop, or the new one was not ready in time; 2 bad usage, or the app cannot be restarted; 3 no app or launch matches, or the new app exited early; 4 agent error.
 
-Next: [Reading the screen](reading.md)
+Next: [Windows and environment](windows-and-environment.md)

@@ -17,6 +17,7 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 | --- | --- |
 | [Command reference](commands/README.md) | Every command, grouped, with links |
 | [Apps and lifecycle](commands/apps-and-lifecycle.md) | `devices`, `launch`, `attach`, `quit`, `kill`, `restart` |
+| [Windows and environment](commands/windows-and-environment.md) | `windows`, `window`, and launching in another locale, time zone or scale |
 | [Reading the screen](commands/reading.md) | `dump`, `find`, `screenshot`, `record` |
 | [Input](commands/input.md) | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll`, `drag`, `type`, `key`, `paste`, `clipboard` |
 | [Waiting and checking](commands/checking.md) | `wait`, `assert` |

@@ -39,6 +39,13 @@ Test runs must not get in the way of the person running them:
   ```
 
   Run them once, in the foreground, and never at the same time as another run.
+- **No window state changes by default.** Tests that minimise, restore or focus a window are marked `@ChangesWindowState` and run only when asked, because macOS can show a minimised window in the Dock and focusing takes keyboard focus from your own apps:
+
+  ```bash
+  ./gradlew :integration-tests:test -PwindowStateTests --tests '*CliWindowStateTest*'
+  ```
+
+  Run them when you can leave the machine alone for a minute. Window positions in tests stay off screen (`-19000,-19500`).
 - **Seeing the windows.** To watch the sample windows while debugging a test, keep them on screen:
 
   ```bash
@@ -47,7 +54,7 @@ Test runs must not get in the way of the person running them:
 
 Other test rules: no fixed ports (use a free-port helper), no fixed sleeps (wait on a condition with a deadline), no reliance on real time, network or test order. Test names state the behaviour, as `` `reports closest matches when no element has the text` ``.
 
-The sample app reads a few system properties that tests use: `cdb.sample.uiDelayMs` (start the UI late), `cdb.sample.chatter` and `cdb.sample.chatterStartFile` (print and log on a timer), `cdb.sample.slowExitMs` (exit slowly), `cdb.sample.ignoreClose` (ignore a close request).
+The sample app reads a few system properties that tests use: `cdb.sample.uiDelayMs` (start the UI late), `cdb.sample.chatter` and `cdb.sample.chatterStartFile` (print and log on a timer), `cdb.sample.slowExitMs` (exit slowly), `cdb.sample.ignoreClose` (ignore a close request), `cdb.sample.printEnvironment` (print `cdb-sample: environment locale=<tag> zone=<id>` once).
 
 ## Coding rules, in short
 

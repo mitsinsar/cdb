@@ -180,6 +180,22 @@ SampleAppKt (pid 4812) is still running 10s after its windows were asked to clos
 
 Exit 1. The app's close logic ran and did not exit: it may show a dialog, or hide its window on close. Look with `cdb dump`, answer the dialog with `cdb tap`, or stop the process with `cdb kill`.
 
+## A window does not take focus
+
+```
+Window 0 "cdb sample" of SampleAppKt (pid 4812) did not get keyboard focus: the system did not let SampleAppKt bring it to the front. Click the window once, then try again.
+```
+
+Exit 1. `cdb window focus` asks the window to come to the front and take keyboard focus, and macOS 14 and newer may refuse an app that is not active. Click the window once, then try again. Whether macOS lets it through has not been checked yet; the command always says when focus did not move. `focus` also refuses a popup that cannot take focus (exit 2).
+
+## A window is not the size I asked
+
+```
+Window 0 "cdb sample" of SampleAppKt (pid 4812) is 400x300, not 200x100: the app or the system kept it at that size, for example because of a minimum size.
+```
+
+Exit 1. cdb reads the window back after the change, and something kept it as it is: a minimum size the app set, the system keeping a title bar on screen (`is at 0,25, not -100,-100`), or an app that holds its window size in its own state. Ask for a size the window allows, or change the app's limits. `cdb windows` shows the window as it is.
+
 ## Logs are empty for an attached app
 
 The agent records nothing until the first `cdb logcat`, and keeps nothing from before. Run `cdb logcat` once to start recording, then again (or `--follow`). For output from start-up on, start the app with `cdb launch`, which writes everything to its launch log.

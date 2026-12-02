@@ -149,6 +149,8 @@ A window that does not exist is a miss like any other:
 No window "Foo" in SampleAppKt (pid 59267). Closest: "cdb sample"
 ```
 
+`cdb windows` lists the showing windows with their indexes, position, size, scale and state, and `cdb window` focuses, moves, resizes, minimises, restores or closes one ([Windows and environment](commands/windows-and-environment.md)). Indexes count showing windows only: a window the app hides drops out, and the windows after it move up. A window command without `-w` acts on the only showing window, and lists them (exit 1) when there are several.
+
 ## Durations
 
 Flags that take a time accept `500ms`, `30s` or `2m`. A bare number means seconds. Decimals such as `1.5s` are refused: write `1500ms`.

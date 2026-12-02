@@ -23,6 +23,16 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | [`kill`](apps-and-lifecycle.md#cdb-kill) | Stop the app: ask it to quit, then force it after a timeout |
 | [`restart`](apps-and-lifecycle.md#cdb-restart) | Stop an app that `cdb launch` started and start it again the same way |
 
+## Windows and environment
+
+[windows-and-environment.md](windows-and-environment.md)
+
+| Command | What it does |
+| --- | --- |
+| [`windows`](windows-and-environment.md#cdb-windows) | List the app's windows and dialogs, with their position, size, scale and state |
+| [`window focus`, `move`, `resize`, `minimise`, `restore`, `close`](windows-and-environment.md#cdb-window) | Change one window |
+| [`launch`/`restart` `--locale`, `--time-zone`, `--scale`](windows-and-environment.md#simulating-the-environment) | Start the app in another language, time zone or display scale |
+
 ## Reading the screen
 
 [reading.md](reading.md)

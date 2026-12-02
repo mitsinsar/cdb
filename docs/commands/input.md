@@ -264,6 +264,7 @@ cdb type "hello world" --into "Search"
 cdb type "secret" --into-tag password --clear
 cdb type "more"                                   # into whatever has focus
 cdb type -- "-starts with a dash"
+cdb type "" --clear --into "Search"                # only clear the field
 ```
 
 | Flag | Meaning |
@@ -275,7 +276,7 @@ cdb type -- "-starts with a dash"
 | `--role <role>` | Role of the element, or narrows `--into`/`--into-tag` |
 | `--index <n>` | Which match when several match |
 | `--into-mark <n>` | Number of the element to tap before typing, from the last numbered screenshot |
-| `--clear` | Select everything in the element and delete it before typing |
+| `--clear` | Select everything in the element and delete it before typing. With an empty text, only clear it |
 | `-w`, `--window` | Window to act on |
 
 `type` uses `--help` only, without `-h`, so `-h` stays usable as text after `--`.
@@ -290,13 +291,20 @@ Typed 5 characters into text "Search"
 
 $ cdb type abc
 Typed 3 characters
+
+$ cdb type "" --clear --into Search
+Cleared text "Search"
 ```
+
+Without `--into`, clearing says `Cleared the focused element`. `--json` is the same as for typing, with `characterCount` 0.
 
 `--json`: kind `typed`, with `node` (when `--into` was used) and `characterCount`.
 
 | Case | Message | Exit |
 | --- | --- | --- |
 | Nothing has focus | `SampleAppKt (pid 59267) rejected the request: No element has keyboard focus; name an element to type into` | 2 |
+| Empty text without `--clear` | `The text to type is empty. To only clear a field, add --clear.` | 2 |
+| Empty text, older agent | `The agent in SampleAppKt (pid 59267) is older and doesn't support --clear with an empty text; relaunch it with cdb launch` | 3 |
 | The element did not take focus | `SampleAppKt (pid 59267) rejected the request: The <role> "<name>" did not take keyboard focus` | 2 |
 
 `key` says the same, ending in "to press the keys on".

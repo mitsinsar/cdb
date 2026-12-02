@@ -49,7 +49,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 ## Tools
 
-24 tools. Every tool that acts on an app takes an optional `app` (name or pid), like `-a`; it can be left out when one app is running. Tools that act on elements take an optional `window` (title as a string, or index as an integer).
+26 tools. Every tool that acts on an app takes an optional `app` (name or pid), like `-a`; it can be left out when one app is running. Tools that act on elements take an optional `window` (title as a string, or index as an integer).
 
 ### Shared element parameters
 
@@ -71,13 +71,26 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | Tool | Parameters | Like |
 | --- | --- | --- |
 | `devices` | none | [`cdb devices`](commands/apps-and-lifecycle.md#cdb-devices) |
-| `launch` | `jar`, or `classpath` and `main`, or `command` (array of words); `args` (array), `jvmArgs` (array), `env` (object of strings), `cwd`, `name`, `dataDir`, `until` (`agent` or `window`), `timeoutMs`, `keepOnFailure` | [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) |
+| `launch` | `jar`, or `classpath` and `main`, or `command` (array of words); `args` (array), `jvmArgs` (array), `env` (object of strings), `cwd`, `name`, `dataDir`, `until` (`agent` or `window`), `timeoutMs`, `keepOnFailure`, `locale`, `timeZone`, `scale` (number) | [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) |
 | `attach` | `app` (required), `name`, `timeoutMs` | [`cdb attach`](commands/apps-and-lifecycle.md#cdb-attach) |
 | `quit` | `app`, `timeoutMs` | [`cdb quit`](commands/apps-and-lifecycle.md#cdb-quit) |
 | `kill` | `app`, `all`, `timeoutMs`, `force`, `noForce` | [`cdb kill`](commands/apps-and-lifecycle.md#cdb-kill) |
-| `restart` | `app`, `env` (object of strings), `stopTimeoutMs`, `timeoutMs` | [`cdb restart`](commands/apps-and-lifecycle.md#cdb-restart) |
+| `restart` | `app`, `env` (object of strings), `stopTimeoutMs`, `timeoutMs`, `locale`, `timeZone`, `scale` (number) | [`cdb restart`](commands/apps-and-lifecycle.md#cdb-restart) |
 
 `launch` always runs detached. Unlike the CLI, `attach` without an `app` does not list the JVMs on the machine; it is an invalid-arguments error.
+
+`locale`, `timeZone` and `scale` follow the rules of the [CLI flags](commands/windows-and-environment.md#simulating-the-environment), and their messages name the parameters: `"locale" needs a language tag such as de-DE or pt-BR, not "german".` A `locale` or `timeZone` of `"system"` on `restart` drops the recorded value. `scale` is a number, so a recorded scale cannot be dropped through MCP; use `cdb restart --scale system`.
+
+### Windows
+
+| Tool | Parameters | Like |
+| --- | --- | --- |
+| `windows` | `app` | [`cdb windows`](commands/windows-and-environment.md#cdb-windows) |
+| `window` | `app`, `window`, `action` (required: `focus`, `move`, `resize`, `minimise`, `restore`, `close`), `x` and `y` (both, `move` only), `width` and `height` (both, 1 to 16384, `resize` only), `timeoutMs` (0 to 60000, `close` only, default 5000) | [`cdb window`](commands/windows-and-environment.md#cdb-window) |
+
+- A parameter that does not go with the action, or one the action needs, is an invalid-arguments error: `"x" and "y" go with "action": "move" only.`, `"action": "resize" needs "width" and "height".`
+- A change that did not happen as asked, a refused change (such as minimising a dialog), several showing windows without `window`, and a window still open after `timeoutMs` are tool results with `isError: true` and the CLI's message. With several windows the message says `name one with "window"`.
+- `focus` is the only tool that takes keyboard focus from other apps.
 
 ### Reading
 
@@ -98,7 +111,7 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | `long-press` | selector, `holdMs` (600 to 30000) | [`cdb long-press`](commands/input.md#cdb-long-press) |
 | `scroll` | `app`, `window`, `direction` (`up`, `down`, `left`, `right`), `in`, `inContains`, `inRegex`, `inTag`, `inRole`, `inIndex`, `inMark`, `steps` (1 to 100), `until`, `untilTag`, `contains`, `regex`, `role`, `maxSteps` (1 to 500), `timeoutMs` | [`cdb scroll`](commands/input.md#cdb-scroll) |
 | `drag` | selector for the start; `to`, `toContains`, `toRegex`, `toTag`, `toRole`, `toIndex`, `toAt`, `toMark` for the end; `steps` (1 to 200), `durationMs` (0 to 30000) | [`cdb drag`](commands/input.md#cdb-drag) |
-| `type` | `app`, `window`, `text` (required), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `clear` | [`cdb type`](commands/input.md#cdb-type) |
+| `type` | `app`, `window`, `text` (required; empty with `clear: true` only clears the field), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `clear` | [`cdb type`](commands/input.md#cdb-type) |
 | `key` | `app`, `window`, `keys` (required, array of key specs such as `"cmd+a"`), `on`, `onTag`, `onMark`, `contains`, `regex`, `role`, `index` | [`cdb key`](commands/input.md#cdb-key) |
 | `paste` | `app`, `window`, `text` (required), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `noRestore` | [`cdb paste`](commands/input.md#cdb-paste) |
 | `clipboard-get` | `app` | [`cdb clipboard get`](commands/input.md#cdb-clipboard) |
