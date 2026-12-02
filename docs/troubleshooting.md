@@ -195,7 +195,7 @@ Exit 1. The app's close logic ran and did not exit: it may show a dialog, or hid
 Window 0 "cdb sample" of SampleAppKt (pid 4812) did not get keyboard focus: the system did not let SampleAppKt bring it to the front. Click the window once, then try again.
 ```
 
-Exit 1. `cdb window focus` asks the window to come to the front and take keyboard focus, and macOS 14 and newer may refuse an app that is not active. Click the window once, then try again. Whether macOS lets it through has not been checked yet; the command always says when focus did not move. `focus` also refuses a popup that cannot take focus (exit 2).
+Exit 1. `cdb window focus` asks the system to bring the app forward, then asks the window to come to the front and take keyboard focus. On macOS 26 this works for an app that is not active, also one without a Dock icon. Other systems, and other macOS versions, may still refuse; the command always says when focus did not move. Click the window once, then try again. `focus` also refuses a popup that cannot take focus (exit 2).
 
 When the app shows a modal dialog, the dialog keeps the focus, and the message names it instead:
 

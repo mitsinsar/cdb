@@ -83,8 +83,8 @@ cdb window close -w "Save changes?"
 
 - **Positions and sizes** are integers in screen points, written as `dump` writes bounds: `100,80` and `1280x800`. A position is within 100000 points of `0,0`; a size is from `1x1` to `16384x16384`.
 - **A negative position** must come after `--`, and everything after `--` is read as the position, so `-w` goes before it: `cdb window move -w Dialog -- -19000,-19500`.
-- **Read back.** Every change is read back once the app has settled, and the command reports the window as it is afterwards. When the window did not end up as asked, the command says what it is now and exits 1.
-- **Focus** is the only command that raises a window or activates the app. `move`, `resize`, `minimise`, `restore` and `close` never do.
+- **Read back.** Every change is read back once the app has settled, and the command reports the window as it is afterwards. `minimise` and `restore` also wait, up to 2 seconds, until the system reports the change: macOS minimises and restores at the end of its animation, so a `restore` sent right after `minimise` still works. When the window did not end up as asked, the command says what it is now and exits 1.
+- **Focus** is the only command that raises a window or activates the app. It asks the system to bring the app forward first, because macOS does not let a window of an inactive app take focus otherwise. `move`, `resize`, `minimise`, `restore` and `close` never do.
 - **Close** posts the same event as the window's close button, so a Compose `onCloseRequest` runs and the app can save, ask or refuse. cdb never disposes a window. While it waits, cdb prints `Waiting for window "Dialog" of SampleAppKt (pid 4812) to close…` on stderr when stderr is a terminal.
 - **Minimise and restore** apply to frames only. A dialog or popup is refused.
 
