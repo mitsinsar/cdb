@@ -3,12 +3,14 @@ import { page } from "./state.js";
 import { say } from "./templates.js";
 import { chooseWindow, loadWindows } from "./windows.js";
 
+const FIRST_WINDOW_INDEX = 0;
+
 export async function captureShownWindow() {
   const outcome = await capture();
   if (outcome.state !== "noWindow") {
     return { outcome: outcome, hasFallenBack: false };
   }
-  const fallback = fallbackWindowOf(await loadWindows());
+  const fallback = fallbackOf(await loadWindows());
   if (fallback === null) {
     return { outcome: outcome, hasFallenBack: false };
   }
@@ -24,13 +26,19 @@ async function captureFallback() {
   return outcome;
 }
 
-function fallbackWindowOf(listing) {
-  if (listing.state !== "listed" || listing.windows.length === 0) {
+function fallbackOf(listing) {
+  if (listing.state !== "listed") {
+    return choiceOtherThanCurrent(FIRST_WINDOW_INDEX);
+  }
+  if (listing.windows.length === 0) {
     return null;
   }
-  const first = listing.windows[0];
-  if (first.index === page.windowIndex) {
+  return choiceOtherThanCurrent(listing.windows[0].index);
+}
+
+function choiceOtherThanCurrent(index) {
+  if (index === page.windowIndex) {
     return null;
   }
-  return first;
+  return { index: index };
 }

@@ -33,8 +33,11 @@ private val KEPT_ACROSS_CAPTURE =
 private const val WINDOWS_SCRIPT = "windows.js"
 private const val FOLLOW_WINDOW_SCRIPT = "follow-window.js"
 private val FALLBACK_STEPS =
-    listOf("""outcome.state !== "noWindow"""", "fallbackWindowOf(await loadWindows())", "chooseWindow(fallback.index);")
+    listOf("""outcome.state !== "noWindow"""", "fallbackOf(await loadWindows())", "chooseWindow(fallback.index);")
 private const val CAPTURE_CALL = "await capture()"
+private val FALLBACK_WHEN_UNLISTED =
+    Regex("""if \(listing\.state !== "listed"\) \{\s*return choiceOtherThanCurrent\(FIRST_WINDOW_INDEX\);""")
+private const val FIRST_WINDOW_INDEX_IS_ZERO = "const FIRST_WINDOW_INDEX = 0;"
 private const val PICKER_FOR_NO_WINDOW = "page.shownState.id === NO_WINDOW_STATE"
 private const val WINDOWS_UNAVAILABLE_SAID = """say("status-windows-unavailable"""
 private val WINDOW_CHOICE_CLEARS_SELECTION =
@@ -132,6 +135,14 @@ class PageBehaviourTest {
         assertEquals(emptyList<String>(), FALLBACK_STEPS.filterNot { step -> step in followWindow })
         assertEquals(setOf(FOLLOW_WINDOW_SCRIPT), capturers)
         assertTrue(PICKER_FOR_NO_WINDOW in page.script(WINDOWS_SCRIPT), "the picker hides when no window shows")
+    }
+
+    @Test
+    fun `falls back to window 0 when windows cannot be listed`() {
+        val followWindow = page.script(FOLLOW_WINDOW_SCRIPT)
+
+        assertTrue(FALLBACK_WHEN_UNLISTED.containsMatchIn(followWindow), "no fallback when windows are not listed")
+        assertTrue(FIRST_WINDOW_INDEX_IS_ZERO in followWindow, followWindow)
     }
 
     @Test
