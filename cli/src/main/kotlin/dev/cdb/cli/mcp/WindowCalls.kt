@@ -77,7 +77,7 @@ private fun changeOf(request: WindowRequest): WindowChange =
         WindowAction.RESIZE -> resizeOf(request)
         WindowAction.MINIMISE -> WindowChange.Minimise
         WindowAction.RESTORE -> WindowChange.Restore
-        WindowAction.CLOSE -> WindowChange.Close(request.timeoutMs ?: DEFAULT_WINDOW_CLOSE_TIMEOUT_MS)
+        WindowAction.CLOSE -> error("A close reached the change path of the window tool")
     }
 
 private fun moveOf(request: WindowRequest): WindowChange.Move {

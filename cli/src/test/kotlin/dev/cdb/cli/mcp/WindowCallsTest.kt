@@ -1,6 +1,10 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.CommandRunner
+import dev.cdb.cli.RunnerSetup
+import dev.cdb.cli.allAliveAppDirectory
 import dev.cdb.cli.client.ClientResult
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.samplePortFile
 import dev.cdb.cli.window.MAIN_WINDOW
 import dev.cdb.cli.window.SAVE_DIALOG
@@ -22,6 +26,7 @@ import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.response.WindowRefusal
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
@@ -133,6 +138,16 @@ class WindowCallsTest {
             "Window 1 \"Save changes?\" of Notes (pid 101) is still open 2s after it was asked to close. " +
                 "It may be asking something, such as whether to save: run cdb windows -a 101 to see what it shows."
         assertEquals(ToolAnswer.Failed(expected), answer)
+    }
+
+    @Test
+    fun `fails loudly when a close reaches the change path`() {
+        val runner =
+            CommandRunner(RunnerSetup(allAliveAppDirectory(home), MCP_PARAMETER_NAMES, MemoryMarkStore())) { _, _, _ ->
+                infoAnswer
+            }
+
+        assertThrows<IllegalStateException> { changeWindow(WindowRequest(action = WindowAction.CLOSE), runner) }
     }
 
     private fun move(
