@@ -164,6 +164,13 @@ class McpRecorderTest {
         assertFalse(Files.exists(gif))
     }
 
+    @Test
+    fun `records on a thread that cannot keep cdb running after a stop times out`() {
+        recording(::changingFrame) { recorder -> recorder.start(null, settings) }
+
+        assertTrue(threads.single().isDaemon, "The recording thread is not a daemon")
+    }
+
     private fun unfinishedFailure(waitMs: Long): CommandFailure =
         CommandFailure(ExitCode.CHECK_FAILED, McpRecordText.unfinished(gif, waitMs))
 

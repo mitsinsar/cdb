@@ -42,6 +42,8 @@ internal class ActiveRecording(
     ) {
         val notices = RecordingNotices(::noteStarted) { isScreenCaptured.set(true) }
         val started = newThread(RECORD_THREAD_NAME) { record(request, notices) }
+        // A stop that times out leaves this thread behind with its file abandoned; it must not keep cdb mcp alive.
+        started.isDaemon = true
         thread = started
         started.start()
     }
