@@ -52,6 +52,11 @@ internal class CommandRunner(
         draft: CommandDraft,
     ): RunOutcome = runOnApp(appQuery) { app -> sendDrafted(app, draft) { command -> sendAccepted(app, command) } }
 
+    fun runIfSupportedOn(
+        app: PortFile,
+        command: Command,
+    ): RunOutcome = sendAccepted(app, command)
+
     private fun runOnApp(
         appQuery: String?,
         sendToApp: (PortFile) -> RunOutcome,

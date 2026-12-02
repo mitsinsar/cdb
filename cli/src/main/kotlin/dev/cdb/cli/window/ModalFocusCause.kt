@@ -24,7 +24,7 @@ internal fun showingWindowsOf(
     runner: CommandRunner,
     app: PortFile,
 ): List<WindowInfo> {
-    val outcome = runner.runIfSupported(app.pid.toString(), Command.ListWindows)
+    val outcome = runner.runIfSupportedOn(app, Command.ListWindows)
     val listed = (outcome as? RunOutcome.Succeeded)?.result as? CommandResult.WindowList
     return listed?.windows.orEmpty()
 }
