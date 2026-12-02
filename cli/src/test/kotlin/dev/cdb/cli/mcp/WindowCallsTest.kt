@@ -113,12 +113,9 @@ class WindowCallsTest {
 
     private fun tools(outcome: Response.Outcome): CliCdbTools {
         writePortFile(home, NOTES)
+        val infoAnswer = ClientResult.Answered(Response.Outcome.Success(WINDOW_INFO))
         return cliToolsAnswering(home) { command ->
-            if (command ==
-                Command.Info
-            ) {
-                return@cliToolsAnswering ClientResult.Answered(Response.Outcome.Success(WINDOW_INFO))
-            }
+            if (command == Command.Info) return@cliToolsAnswering infoAnswer
             sent.add(command)
             ClientResult.Answered(outcome)
         }
