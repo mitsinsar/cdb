@@ -30,16 +30,9 @@ internal class Attacher(
     ): AttachResult =
         when (search) {
             is TargetSearch.Found -> attachTo(AttachRun(search.target, spec, deadlineFor(spec)))
-            is TargetSearch.Unlisted -> refuseUnlisted(search)
+            is TargetSearch.Unlisted -> refusalOfUnlisted(search.target, search.attachableLabels, tools)
             is TargetSearch.Missing -> AttachResult.Failed(search.failure)
         }
-
-    // The JDK's attach signals the process with SIGQUIT, which ends most processes that are not JVMs.
-    private fun refuseUnlisted(search: TargetSearch.Unlisted): AttachResult.Failed {
-        val target = search.target
-        return processProblemOf(target, tools)
-            ?: failedWith(ExitCode.NO_APP, AttachTargetText.notJvm(target.pid, search.attachableLabels))
-    }
 
     private fun attachTo(run: AttachRun): AttachResult {
         existingAgentResult(run)?.let { result -> return result }
@@ -54,7 +47,7 @@ internal class Attacher(
         return when (val probe = probeResultOf(existing, answer)) {
             is ProbeResult.Alive -> AttachResult.AlreadyAttached(existing)
             is ProbeResult.Unresponsive -> silentAgent(run.target, probe.reason)
-            is ProbeResult.Stale -> removeStaleAgent(probe.portFile)
+            is ProbeResult.Stale -> removeStaleAgent(probe.portFile, run.target)
         }
     }
 
@@ -63,9 +56,13 @@ internal class Attacher(
         reason: String,
     ): AttachResult.Failed = failedWith(ExitCode.NO_APP, AttachOutcomeText.existingAgentSilent(target.label, reason))
 
-    private fun removeStaleAgent(portFile: PortFile): AttachResult? {
+    // A crashed app's pid may since belong to a process that is not a JVM.
+    private fun removeStaleAgent(
+        portFile: PortFile,
+        target: AttachTarget,
+    ): AttachResult? {
         directory.removeStale(portFile)
-        return null
+        return refusalUnlessListed(target, tools)
     }
 
     private fun deadlineFor(spec: AttachSpec): Long = deadlineAfter(tools.environment.clock(), spec.timeoutMs)

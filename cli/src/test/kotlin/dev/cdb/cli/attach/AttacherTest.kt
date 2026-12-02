@@ -76,6 +76,18 @@ internal class AttacherTest {
     }
 
     @Test
+    fun `refuses a stale port file's pid that is no longer a listed JVM`() {
+        writePortFile(home, notes)
+        val jvmAttach = FakeJvmAttach(listOf(mailJvm))
+
+        val result = attacher(toolsOf(jvmAttach).copy(askInfo = { _, _ -> refused })).attach(spec)
+
+        val labels = listOf(CliText.appLabel("Mail", MAIL_PID))
+        assertEquals(failed(ExitCode.NO_APP, AttachTargetText.notJvm(NOTES_PID, labels)), result)
+        assertTrue(jvmAttach.loads.isEmpty())
+    }
+
+    @Test
     fun `refuses to load next to an agent that does not answer`() {
         writePortFile(home, notes)
         val jvmAttach = FakeJvmAttach(listOf(notesJvm))
