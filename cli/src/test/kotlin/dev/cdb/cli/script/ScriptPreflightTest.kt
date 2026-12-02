@@ -20,14 +20,6 @@ import java.nio.file.Path
 
 private const val FILE_NAME = "login.cdb"
 
-private class UnreachableCommand(
-    name: String,
-) : CliktCommand(name = name) {
-    override fun run() {
-        fail<Unit>("$commandName ran during a preflight")
-    }
-}
-
 private class BrokenCheckCommand : CliktCommand(name = "broken") {
     private val count by option("--count").validate { value -> error("the validator broke on $value") }
 
@@ -90,8 +82,7 @@ class ScriptPreflightTest {
     private fun preflight(vararg lines: String): PreflightResult =
         ScriptPreflight(StepCheck(::stepTree)).check(FILE_NAME, stepsOf(*lines))
 
-    private fun stepTree(): CliktCommand =
-        cdbCommand(allAliveAppDirectory(home)).subcommands(UnreachableCommand("shell"))
+    private fun stepTree(): CliktCommand = cdbCommand(allAliveAppDirectory(home))
 
     private fun stepsOf(vararg lines: String): List<ScriptStep> =
         assertInstanceOf(ScriptRead.Read::class.java, splitScript(lines.toList())).steps

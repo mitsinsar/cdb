@@ -40,6 +40,9 @@ import dev.cdb.cli.restart.RestartCommand
 import dev.cdb.cli.screenshot.ScreenshotCommand
 import dev.cdb.cli.script.RunCommand
 import dev.cdb.cli.script.RunSetup
+import dev.cdb.cli.shell.ShellCommand
+import dev.cdb.cli.shell.ShellSetup
+import dev.cdb.cli.shell.systemLineSource
 import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment
 import dev.cdb.cli.window.WindowCommandSetup
@@ -92,6 +95,10 @@ private fun commandTree(
         RestartCommand(directory, launchCommandSetup(directory), killTools(directory)),
         McpCommand { CliCdbTools(cliToolsSetup(directory, MemoryMarkStore())) },
         RunCommand(RunSetup(stepTree = { stepCommand(directory) }, clock = ::monotonicMillis)),
+        ShellCommand(
+            directory,
+            ShellSetup({ stepCommand(directory) }, systemLineSource(), isConsoleTerminal(), ::monotonicMillis),
+        ),
     )
 
 private fun clipboardCommand(directory: AppDirectory): CliktCommand =

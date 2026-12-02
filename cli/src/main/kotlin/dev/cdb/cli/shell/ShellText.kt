@@ -1,0 +1,48 @@
+package dev.cdb.cli.shell
+
+import dev.cdb.cli.ExitCode
+import dev.cdb.cli.step.SplitProblem
+import dev.cdb.cli.step.StepText
+import dev.cdb.cli.text.alignedLines
+import dev.cdb.cli.text.quoted
+import dev.cdb.cli.text.sentenceStart
+
+private const val WORD_INDENT = "  "
+private val OWN_WORD_ROWS =
+    listOf(
+        listOf("$HELP_WORD [<command>]", "Show the help of cdb or of one command."),
+        listOf(HISTORY_WORD, "List the lines run so far, numbered from 1."),
+        listOf("$RERUN_START<n>", "Run line n of the history again."),
+        listOf(EXIT_WORD, "Leave the shell. End of input (Ctrl-D) leaves it too."),
+    )
+
+internal object ShellText {
+    const val HELP = "Type cdb commands at a prompt, run against one app."
+    const val EXAMPLE =
+        "Example: cdb shell -a Demo\n\n" +
+            "Quote text that holds spaces, as in a shell: type \"Ada Lovelace\" --into Name"
+    const val NO_HISTORY_YET = "No line has run yet."
+    val OWN_WORDS: String =
+        (listOf("Shell words:") + alignedLines(OWN_WORD_ROWS).map { line -> WORD_INDENT + line }).joinToString("\n")
+
+    fun start(app: String): String = "cdb shell for $app. Type $HELP_WORD for commands, $EXIT_WORD to leave."
+
+    fun notRunningYet(app: String): String = "No app matches ${quoted(app)} yet; each line runs as cdb -a $app <line>."
+
+    fun prompt(
+        app: String,
+        lastExitCode: Int,
+    ): String {
+        if (lastExitCode == ExitCode.DONE.value) return "cdb $app> "
+        return "cdb $app (exit $lastExitCode)> "
+    }
+
+    fun notInShell(commandName: String): String = "$commandName cannot run inside the shell."
+
+    fun unsplittable(
+        problem: SplitProblem,
+        column: Int,
+    ): String = sentenceStart(StepText.unsplittable(problem, column)) + "."
+
+    fun checkBroke(stackTrace: String): String = "cdb hit an internal error while checking this line: $stackTrace"
+}
