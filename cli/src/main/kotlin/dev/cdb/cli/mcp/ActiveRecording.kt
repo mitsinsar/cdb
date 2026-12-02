@@ -6,7 +6,6 @@ import dev.cdb.cli.ExitCode
 import dev.cdb.cli.MILLIS_PER_SECOND
 import dev.cdb.cli.ScreenshotText
 import dev.cdb.cli.record.FrameSink
-import dev.cdb.cli.record.RECORD_FINISH_WAIT_MS
 import dev.cdb.cli.record.RecordSettings
 import dev.cdb.cli.record.Recorded
 import dev.cdb.cli.record.RecordingNotices
@@ -55,9 +54,9 @@ internal class ActiveRecording(
         return RecordingStart.Refused(failureOf(result.get()))
     }
 
-    fun stopAndAwait(): RecordingStop {
+    fun stopAndAwait(finishWaitMs: Long): RecordingStop {
         stop.request()
-        val waitMs = RECORD_FINISH_WAIT_MS + MILLIS_PER_SECOND / settings.fps
+        val waitMs = finishWaitMs + MILLIS_PER_SECOND / settings.fps
         if (!finished.await(waitMs, TimeUnit.MILLISECONDS)) {
             sink.abandon()
             return RecordingStop.Failed(recordFailure(McpRecordText.unfinished(sink.path, waitMs)))
