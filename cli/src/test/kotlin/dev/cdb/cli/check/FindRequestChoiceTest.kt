@@ -1,5 +1,6 @@
 package dev.cdb.cli.check
 
+import dev.cdb.cli.gesture.TAP_FLAGS
 import dev.cdb.cli.gesture.TapTargetInput
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.protocol.request.TapTarget
@@ -13,21 +14,21 @@ class FindRequestChoiceTest {
 
     @Test
     fun `chooses a point alone`() {
-        val choice = chooseFindRequest(TapTargetInput(noSelector, point, mark = null), FIND_FLAGS)
+        val choice = chooseFindRequest(TapTargetInput(noSelector, point, mark = null), TAP_FLAGS)
 
         assertEquals(FindRequestChoice.Chosen(FindRequest.AtPoint(point)), choice)
     }
 
     @Test
     fun `refuses a point with a text`() {
-        val choice = chooseFindRequest(TapTargetInput(noSelector.copy(text = "Save"), point, mark = null), FIND_FLAGS)
+        val choice = chooseFindRequest(TapTargetInput(noSelector.copy(text = "Save"), point, mark = null), TAP_FLAGS)
 
         assertTrue(choice is FindRequestChoice.Invalid, "Choice: $choice")
     }
 
     @Test
     fun `refuses a point with an index`() {
-        val choice = chooseFindRequest(TapTargetInput(noSelector.copy(index = 1), point, mark = null), FIND_FLAGS)
+        val choice = chooseFindRequest(TapTargetInput(noSelector.copy(index = 1), point, mark = null), TAP_FLAGS)
 
         assertTrue(choice is FindRequestChoice.Invalid, "Choice: $choice")
     }

@@ -6,6 +6,8 @@ import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.gesture.GESTURE_INFO
 import dev.cdb.cli.gesture.GestureCommandHarness
 import dev.cdb.cli.gesture.GestureRun
+import dev.cdb.cli.gesture.SAVE_ELEMENT
+import dev.cdb.cli.gesture.TWELVE_MARKS
 import dev.cdb.cli.gesture.answered
 import dev.cdb.cli.gesture.failed
 import dev.cdb.client.connection.ClientResult
@@ -13,6 +15,7 @@ import dev.cdb.protocol.request.COMMAND_ASSERT
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.ElementCheck
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WindowSelector
@@ -183,6 +186,19 @@ class AssertCommandTest {
 
         assertEquals(ExitCode.NO_APP.value, run.result.statusCode)
         assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `asserts on a numbered element`() {
+        val info = ASSERT_INFO.copy(features = ASSERT_INFO.features + FEATURE_SELECTOR_MARK)
+        val harness = GestureCommandHarness(home, { runner -> AssertCommand(runner) }, info)
+        harness.rememberMarks(TWELVE_MARKS)
+
+        val run = harness.run(listOf("assert", "--mark", "12", "--enabled")) { answered(asserted(save)) }
+
+        val check = ElementCheck.HasState(NodeState.ENABLED, true)
+        assertEquals(listOf<Command>(Command.Assert(TapTarget.ByMark(12, SAVE_ELEMENT), check, null)), run.sent)
+        assertEquals("Asserted push button \"Save\" is enabled\n", run.result.stdout)
     }
 
     private fun asserted(node: UiNode) = CommandResult.Asserted(node)

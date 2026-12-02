@@ -1,15 +1,12 @@
 package dev.cdb.cli.check
 
-import dev.cdb.cli.gesture.TAP_FLAGS
 import dev.cdb.cli.gesture.TapDraftChoice
-import dev.cdb.cli.gesture.TapTargetChoice
 import dev.cdb.cli.gesture.TapTargetInput
 import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.gesture.chooseTapDraft
+import dev.cdb.cli.input.InputTargetNames
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.protocol.request.TapTarget
-
-internal val FIND_FLAGS = TapTargetNames(TAP_FLAGS.selector, TAP_FLAGS.at)
 
 internal sealed interface FindRequest {
     data class Element(
@@ -35,17 +32,12 @@ internal fun chooseFindRequest(
     input: TapTargetInput,
     names: TapTargetNames,
 ): FindRequestChoice {
-    if (input.point == null) return elementRequestOf(chooseElementTarget(input.selector, names.selector))
-    return pointRequestOf(chooseTapDraft(input, names))
+    if (input.point != null) return requestChoiceOf(chooseTapDraft(input, names))
+    val elementNames = InputTargetNames(names.selector, names.mark)
+    return requestChoiceOf(chooseElementDraft(input.selector, input.mark, elementNames))
 }
 
-private fun elementRequestOf(choice: TapTargetChoice): FindRequestChoice =
-    when (choice) {
-        is TapTargetChoice.Chosen -> FindRequestChoice.Chosen(FindRequest.Element(TargetDraft.Given(choice.target)))
-        is TapTargetChoice.Invalid -> FindRequestChoice.Invalid(choice.problem)
-    }
-
-private fun pointRequestOf(choice: TapDraftChoice): FindRequestChoice =
+private fun requestChoiceOf(choice: TapDraftChoice): FindRequestChoice =
     when (choice) {
         is TapDraftChoice.Chosen -> FindRequestChoice.Chosen(requestOf(choice.target))
         is TapDraftChoice.Invalid -> FindRequestChoice.Invalid(choice.problem)

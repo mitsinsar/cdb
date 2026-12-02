@@ -8,12 +8,15 @@ import dev.cdb.cli.dump.sampleNode
 import dev.cdb.cli.gesture.GESTURE_INFO
 import dev.cdb.cli.gesture.GestureCommandHarness
 import dev.cdb.cli.gesture.GestureRun
+import dev.cdb.cli.gesture.SAVE_ELEMENT
+import dev.cdb.cli.gesture.TWELVE_MARKS
 import dev.cdb.cli.gesture.answered
 import dev.cdb.cli.gesture.failed
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.COMMAND_FIND
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WindowSelector
@@ -225,6 +228,48 @@ class FindCommandTest {
 
         assertEquals(ExitCode.DONE.value, run.result.statusCode)
         assertTrue(run.result.stderr.contains(CliText.PARTIAL_TREE), "Stderr: ${run.result.stderr}")
+    }
+
+    @Test
+    fun `finds a numbered element`() {
+        val run = findNumbered(listOf("find", "--mark", "12")) { answered(CommandResult.Matches(listOf(first))) }
+
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+        assertEquals(listOf<Command>(Command.Find(TapTarget.ByMark(12, SAVE_ELEMENT), window = null)), run.sent)
+    }
+
+    @Test
+    fun `refuses a number from another window`() {
+        val run = findNumbered(listOf("find", "--mark", "12", "-w", "1")) { error("No request expected") }
+
+        val expected =
+            "Element 12 (push button \"Save\") is in window 0 of the numbered screenshot, but -w names window 1. " +
+                "Leave out -w: the number already names its window.\n"
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertEquals(expected, run.result.stderr)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `says a numbered element moved`() {
+        val run = findNumbered(listOf("find", "--mark", "12")) { failed(AgentError.NotFound(listOf("Saved"))) }
+
+        val expected =
+            "Element 12 (push button \"Save\") is no longer where the numbered screenshot showed it in " +
+                "Notes (pid 101): the screen changed. Now there: \"Saved\". " +
+                "Take a new numbered screenshot: cdb screenshot --marks\n"
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertEquals(expected, run.result.stderr)
+    }
+
+    private fun findNumbered(
+        arguments: List<String>,
+        answer: (Command) -> ClientResult,
+    ): GestureRun {
+        val info = FIND_INFO.copy(features = FIND_INFO.features + FEATURE_SELECTOR_MARK)
+        val harness = GestureCommandHarness(home, { runner -> FindCommand(runner) }, info)
+        harness.rememberMarks(TWELVE_MARKS)
+        return harness.run(arguments, answer)
     }
 
     private fun windowOf(

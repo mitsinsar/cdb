@@ -11,6 +11,8 @@ import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.WaitRefusalText
 import dev.cdb.cli.WaitText
 import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.gesture.SAVE_ELEMENT
+import dev.cdb.cli.gesture.TWELVE_MARKS
 import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.client.allAliveAppDirectory
@@ -19,6 +21,7 @@ import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
 import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.SHORTEST_WAIT_POLL_MS
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
@@ -47,6 +50,7 @@ class WaitCommandTest {
     private val sentWaits = mutableListOf<Command.Wait>()
     private var nowMs = 0L
     private var agentInfo = waitingInfo
+    private val marks = MemoryMarkStore()
 
     @Test
     fun `waits for a text that starts with an at sign`() {
@@ -230,6 +234,58 @@ class WaitCommandTest {
         assertEquals(emptyList<Command.Wait>(), sentWaits)
     }
 
+    @Test
+    fun `waits for a numbered element to go`() {
+        rememberTwelveMarks()
+
+        run(listOf("wait", "--mark", "12", "--gone")) { answered(waitedGone()) }
+
+        val gone = WaitCondition.Gone(TapTarget.ByMark(12, SAVE_ELEMENT))
+        assertEquals(listOf(Command.Wait(gone, window = null, 10_000, pollMs = 100, quietForMs = 300)), sentWaits)
+    }
+
+    @Test
+    fun `names a numbered element when it gives up`() {
+        rememberTwelveMarks()
+        val timeout = AgentError.Timeout("Timed out after 10.0s", isWaitExpired = true)
+
+        val result = run(listOf("wait", "--mark", "12", "--gone")) { failed(timeout) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        val expected =
+            "Gave up after 10s waiting for element 12 (push button \"Save\") to disappear from Notes (pid 101).\n"
+        assertEquals(expected, result.stderr)
+    }
+
+    @Test
+    fun `refuses a number with idle`() {
+        rememberTwelveMarks()
+
+        val result = run(listOf("wait", "--mark", "12", "--idle")) { answered(waitedGone()) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(WaitRefusalText.idleTakesNoSelector(WAIT_FLAGS)), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command.Wait>(), sentWaits)
+    }
+
+    @Test
+    fun `exits three when the agent has no numbers`() {
+        writePortFile(home, notes)
+        marks.save(notes, TWELVE_MARKS)
+
+        val result = run(listOf("wait", "--mark", "12")) { answered(waitedGone()) }
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        assertTrue(result.stderr.contains("--mark"), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<Command.Wait>(), sentWaits)
+    }
+
+    private fun rememberTwelveMarks() {
+        writePortFile(home, notes)
+        marks.save(notes, TWELVE_MARKS)
+        agentInfo = waitingInfo.copy(features = listOf(FEATURE_SELECTOR_MARK))
+    }
+
     private fun run(
         arguments: List<String>,
         answerWait: () -> ClientResult,
@@ -240,7 +296,7 @@ class WaitCommandTest {
         }
 
     private fun fakeRunner(answerWait: () -> ClientResult) =
-        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore())) { _, command, _ ->
+        CommandRunner(RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, marks)) { _, command, _ ->
             when (command) {
                 is Command.Wait -> {
                     sentWaits.add(command)

@@ -6,6 +6,7 @@ import dev.cdb.cli.check.assertedText
 import dev.cdb.cli.check.chooseAssertCheck
 import dev.cdb.cli.check.chooseElementTarget
 import dev.cdb.cli.gesture.TapTargetChoice
+import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOf
 import dev.cdb.mcp.tools.cdb.AssertRequest
@@ -47,7 +48,8 @@ private fun sendAssert(
 ): ToolAnswer {
     val outcome = runner.runIfSupported(request.app, assertion)
     return typedOutcomeOf<CommandResult.Asserted>(outcome).toAnswer { answer ->
-        succeeded(assertedText(assertion, answer.result), CommandResultCodec.encodeObject(answer.result))
+        val text = assertedText(TargetDraft.Given(assertion.target), assertion.check, answer.result)
+        succeeded(text, CommandResultCodec.encodeObject(answer.result))
     }
 }
 

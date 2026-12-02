@@ -20,6 +20,7 @@ import dev.cdb.cli.check.CheckOptions
 import dev.cdb.cli.duration.durationOption
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
+import dev.cdb.cli.selector.markOption
 import dev.cdb.cli.selector.regexOption
 import dev.cdb.cli.selector.roleOption
 import dev.cdb.cli.window.windowOption
@@ -29,7 +30,6 @@ import dev.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import dev.cdb.protocol.json.toJsonText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.SHORTEST_WAIT_POLL_MS
-import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.response.CommandResult
 
 internal data class WaitEnvironment(
@@ -59,6 +59,7 @@ internal class WaitCommand(
     private val isGone by option(WAIT_FLAGS.gone, help = WaitText.GONE_OPTION_HELP).flag()
     private val isChanges by option(WAIT_FLAGS.changes, help = WaitText.CHANGES_OPTION_HELP).flag()
     private val isIdle by option(WAIT_FLAGS.idle, help = WaitText.IDLE_OPTION_HELP).flag()
+    private val mark by markOption(WAIT_FLAGS.mark, GestureText.markHelp(WaitText.ELEMENT_VERB))
     private val window by windowOption()
     private val timeoutMs by durationOption(
         "--timeout",
@@ -82,9 +83,10 @@ internal class WaitCommand(
     override fun helpEpilog(context: Context): String = WaitText.EXAMPLE
 
     override fun run() {
-        val wait = Command.Wait(requestedCondition(), window, timeoutMs, pollMs, quietForMs)
+        val condition = requestedCondition()
+        val draft = waitDraftOf(condition) { awaited -> Command.Wait(awaited, window, timeoutMs, pollMs, quietForMs) }
         val startMs = environment.clock()
-        val outcome = whileShowingProgress(wait) { runner.runIfSupported(options.app, wait) }
+        val outcome = whileShowingProgress(condition) { runner.runIfSupported(options.app, draft) }
         val elapsedMs = environment.clock() - startMs
         when (outcome) {
             is RunOutcome.Failed -> exitWith(waitFailureOf(outcome))
@@ -93,11 +95,11 @@ internal class WaitCommand(
     }
 
     private fun whileShowingProgress(
-        wait: Command.Wait,
+        condition: ConditionDraft,
         work: () -> RunOutcome,
     ): RunOutcome {
         if (isQuiet || !environment.isStderrTerminal) return work()
-        val line = { elapsedMs: Long -> progressLine(wait, elapsedMs) }
+        val line = { elapsedMs: Long -> progressLine(condition, elapsedMs) }
         val progress = WaitProgress(line, ::writeProgress, SystemProgressHost(environment.clock))
         return progress.showWhile(work)
     }
@@ -114,14 +116,14 @@ internal class WaitCommand(
         return waitedText(result.outcome, elapsedMs)
     }
 
-    private fun requestedCondition(): WaitCondition =
+    private fun requestedCondition(): ConditionDraft =
         when (val choice = chooseCondition(conditionFlags(), WAIT_FLAGS)) {
             is ConditionChoice.Chosen -> choice.condition
             is ConditionChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
 
     private fun conditionFlags(): ConditionFlags =
-        ConditionFlags(selector(), isGone, isChanges, isIdle, checkOptions.values())
+        ConditionFlags(selector(), isGone, isChanges, isIdle, checkOptions.values(), mark)
 
     private fun selector(): ElementSelector = ElementSelector(text, isSubstringMatch, isRegex, tag, role, index)
 }

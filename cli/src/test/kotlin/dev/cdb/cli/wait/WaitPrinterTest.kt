@@ -1,6 +1,7 @@
 package dev.cdb.cli.wait
 
 import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -54,12 +55,19 @@ class WaitPrinterTest {
 
     @Test
     fun `shows what is waited for and the whole seconds in the progress line`() {
-        val lines = listOf(progressLine(waitFor(WaitCondition.Appears(savedText)), 4_900), progressLine(idle(), 0))
+        val appears = ConditionDraft.OnElement(TargetDraft.Given(savedText), ElementExpectation.Appears)
+
+        val lines = listOf(progressLine(appears, 4_900), progressLine(ConditionDraft.Idle, 0))
 
         assertEquals(listOf("waiting for \"Saved\"… 4s", "waiting for the app to go idle… 0s"), lines)
     }
 
-    private fun idle(): Command.Wait = waitFor(WaitCondition.Idle)
+    @Test
+    fun `names a numbered element by its number in the progress line`() {
+        val gone = ConditionDraft.OnElement(TargetDraft.Numbered(3), ElementExpectation.Gone)
+
+        assertEquals("waiting for element 3 to disappear… 1s", progressLine(gone, 1_000))
+    }
 
     private fun waitFor(
         condition: WaitCondition,

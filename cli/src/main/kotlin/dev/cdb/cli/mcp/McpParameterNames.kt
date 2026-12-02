@@ -78,6 +78,7 @@ internal val WAIT_PARAMETERS =
         quoted(ParameterName.CHANGES),
         quoted(ParameterName.IDLE),
         MCP_CHECK_PARAMETERS,
+        quoted(ParameterName.MARK),
     )
 
 internal val LAUNCH_PARAMETERS =

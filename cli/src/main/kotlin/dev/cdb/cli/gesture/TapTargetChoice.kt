@@ -15,7 +15,7 @@ internal const val MARK_FLAG = "--mark"
 internal data class TapTargetNames(
     val selector: SelectorNames,
     val at: String,
-    val mark: String? = null,
+    val mark: String,
 )
 
 internal val TAP_FLAGS =

@@ -7,6 +7,8 @@ import dev.cdb.cli.text.quoted
 import dev.cdb.cli.text.sizeText
 import dev.cdb.protocol.tree.WindowTree
 
+private const val FIND_VERB = "find"
+
 internal object FindText {
     const val HELP = "List the elements that match a text, a test tag or a role, or that are under a point."
     const val EXAMPLE =
@@ -15,6 +17,7 @@ internal object FindText {
     const val INDEX_OPTION_HELP = "Print only this match when several match, counting from 0."
     const val VALUE_WITH_JSON = "--value prints text, so it cannot be combined with --json."
     const val TAG_HELP = "Test tag of the elements to find."
+    val MARK_HELP = GestureText.markHelp(FIND_VERB)
     const val AT_OPTION_HELP =
         "List the showing elements under this window point, as x,y in the coordinates dump prints, topmost first."
 

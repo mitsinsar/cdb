@@ -13,7 +13,6 @@ import dev.cdb.cli.selector.markOption
 import dev.cdb.cli.selector.regexOption
 import dev.cdb.cli.selector.roleOption
 import dev.cdb.cli.selector.tagOption
-import dev.cdb.protocol.request.TapTarget
 
 internal class TapTargetOptions(
     verb: String,
@@ -36,10 +35,4 @@ internal fun CliktCommand.tapDraftOrUsageError(choice: TapDraftChoice): TargetDr
     when (choice) {
         is TapDraftChoice.Chosen -> choice.target
         is TapDraftChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
-    }
-
-internal fun CliktCommand.tapTargetOrUsageError(choice: TapTargetChoice): TapTarget =
-    when (choice) {
-        is TapTargetChoice.Chosen -> choice.target
-        is TapTargetChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
     }

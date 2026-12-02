@@ -11,6 +11,7 @@ internal object AssertText {
         "Example: cdb assert \"Locked\" --disabled\n\nExample: cdb assert \"Volume\" --value 50\n\n" +
             "Example: cdb assert --tag remember --checked"
     const val TAG_HELP = "Test tag of the element to check."
+    val MARK_HELP = GestureText.markHelp(CHECK_VERB)
     const val INDEX_OPTION_HELP = "Which match to check when several match, counting from 0."
     const val GONE_OPTION_HELP = "Pass when no element matches."
     const val VALUE_OPTION_HELP = "Pass when the element's value is exactly this text."

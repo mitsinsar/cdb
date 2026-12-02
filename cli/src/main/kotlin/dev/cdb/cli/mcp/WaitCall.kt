@@ -5,8 +5,10 @@ import dev.cdb.cli.RunOutcome
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.typedOutcomeOfSuccess
 import dev.cdb.cli.wait.ConditionChoice
+import dev.cdb.cli.wait.ConditionDraft
 import dev.cdb.cli.wait.ConditionFlags
 import dev.cdb.cli.wait.chooseCondition
+import dev.cdb.cli.wait.waitDraftOf
 import dev.cdb.cli.wait.waitFailureOf
 import dev.cdb.cli.wait.waitedJson
 import dev.cdb.cli.wait.waitedText
@@ -31,11 +33,11 @@ internal class WaitCall(
 
     private fun waitUntil(
         request: WaitRequest,
-        condition: WaitCondition,
+        condition: ConditionDraft,
     ): ToolAnswer {
-        val wait = waitCommandOf(request, condition)
+        val draft = waitDraftOf(condition) { awaited -> waitCommandOf(request, awaited) }
         val startMs = clock()
-        val outcome = runner.runIfSupported(request.app, wait)
+        val outcome = runner.runIfSupported(request.app, draft)
         val elapsedMs = clock() - startMs
         return when (outcome) {
             is RunOutcome.Failed -> failedWith(waitFailureOf(outcome))

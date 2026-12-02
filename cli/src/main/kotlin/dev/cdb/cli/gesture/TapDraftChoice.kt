@@ -26,9 +26,8 @@ internal fun chooseTapDraft(
     names: TapTargetNames,
 ): TapDraftChoice {
     val mark = input.mark ?: return tapDraftOf(chooseTapTarget(input.selector, input.point, names))
-    val markName = names.mark
-    if (input.selector.index != null && markName != null) {
-        return TapDraftChoice.Invalid(SelectorText.indexWithMark(names.selector.index, markName))
+    if (input.selector.index != null) {
+        return TapDraftChoice.Invalid(SelectorText.indexWithMark(names.selector.index, names.mark))
     }
     if (!input.selector.isEmpty() || input.point != null) {
         return TapDraftChoice.Invalid(TapTargetText.needsOneTarget(names))
@@ -36,7 +35,7 @@ internal fun chooseTapDraft(
     return TapDraftChoice.Chosen(TargetDraft.Numbered(mark))
 }
 
-private fun tapDraftOf(choice: TapTargetChoice): TapDraftChoice =
+internal fun tapDraftOf(choice: TapTargetChoice): TapDraftChoice =
     when (choice) {
         is TapTargetChoice.Chosen -> TapDraftChoice.Chosen(TargetDraft.Given(choice.target))
         is TapTargetChoice.Invalid -> TapDraftChoice.Invalid(choice.problem)

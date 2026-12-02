@@ -15,7 +15,6 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.FindText
 import dev.cdb.cli.draftWith
 import dev.cdb.cli.gesture.TAP_FLAGS
-import dev.cdb.cli.gesture.TapTargetInput
 import dev.cdb.cli.gesture.tapPointOption
 import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.window.WINDOW_FLAG
@@ -32,7 +31,7 @@ internal class FindCommand(
     private val runner: CommandRunner,
 ) : AppCommand(name = "find") {
     private val text by argument(help = FindText.textHelp(TAP_FLAGS.selector.contains)).optional()
-    private val targetOptions by ElementTargetOptions(FindText.TAG_HELP, FindText.INDEX_OPTION_HELP)
+    private val targetOptions by ElementTargetOptions(FindText.TAG_HELP, FindText.INDEX_OPTION_HELP, FindText.MARK_HELP)
     private val point by tapPointOption(TAP_FLAGS.at, FindText.AT_OPTION_HELP)
     private val isValueOnly by option(VALUE_FLAG, help = FindText.VALUE_OPTION_HELP).flag()
     private val window by windowOption()
@@ -72,7 +71,7 @@ internal class FindCommand(
     }
 
     private fun requestOrUsageError(): FindRequest =
-        when (val choice = chooseFindRequest(TapTargetInput(targetOptions.selector(text), point, null), FIND_FLAGS)) {
+        when (val choice = chooseFindRequest(targetOptions.input(text, point), TAP_FLAGS)) {
             is FindRequestChoice.Chosen -> choice.request
             is FindRequestChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }

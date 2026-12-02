@@ -2,12 +2,12 @@ package dev.cdb.cli.wait
 
 import dev.cdb.cli.WaitRefusalText
 import dev.cdb.cli.check.CheckFlagValues
+import dev.cdb.cli.marks.TargetDraft
 import dev.cdb.cli.selector.ElementSelector
 import dev.cdb.cli.selector.SelectorText
 import dev.cdb.protocol.request.ElementCheck
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
-import dev.cdb.protocol.request.WaitCondition
 import dev.cdb.protocol.tree.NodeState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -25,7 +25,7 @@ class ConditionChoiceTest {
             choose(ConditionFlags(selector, isGone = false, isChanges = true, isIdle = false))
 
         val target = TapTarget.ByText("Count", TextMatch.CONTAINS, index = 1)
-        assertEquals(ConditionChoice.Chosen(WaitCondition.Changes(target)), choice)
+        assertEquals(ConditionChoice.Chosen(onElement(target, ElementExpectation.Changes)), choice)
     }
 
     @Test
@@ -33,7 +33,7 @@ class ConditionChoiceTest {
         val choice =
             choose(ConditionFlags(noSelection, isGone = false, isChanges = false, isIdle = true))
 
-        assertEquals(ConditionChoice.Chosen(WaitCondition.Idle), choice)
+        assertEquals(ConditionChoice.Chosen(ConditionDraft.Idle), choice)
     }
 
     @Test
@@ -84,7 +84,7 @@ class ConditionChoiceTest {
         val choice = choose(ConditionFlags(selector, isGone = false, isChanges = false, isIdle = false, check))
 
         val target = TapTarget.ByText("Save", TextMatch.EXACT, index = null)
-        val holds = WaitCondition.Holds(target, ElementCheck.HasState(NodeState.ENABLED, false))
+        val holds = onElement(target, ElementExpectation.Holds(ElementCheck.HasState(NodeState.ENABLED, false)))
         assertEquals(ConditionChoice.Chosen(holds), choice)
     }
 
@@ -95,7 +95,8 @@ class ConditionChoiceTest {
 
         val choice = choose(ConditionFlags(selector, isGone = false, isChanges = false, isIdle = false, check))
 
-        val holds = WaitCondition.Holds(TapTarget.ByTag("volume", 1), ElementCheck.HasValue("5", TextMatch.CONTAINS))
+        val expectation = ElementExpectation.Holds(ElementCheck.HasValue("5", TextMatch.CONTAINS))
+        val holds = onElement(TapTarget.ByTag("volume", 1), expectation)
         assertEquals(ConditionChoice.Chosen(holds), choice)
     }
 
@@ -159,4 +160,9 @@ class ConditionChoiceTest {
     }
 
     private fun choose(flags: ConditionFlags): ConditionChoice = chooseCondition(flags, WAIT_FLAGS)
+
+    private fun onElement(
+        target: TapTarget,
+        expectation: ElementExpectation,
+    ): ConditionDraft = ConditionDraft.OnElement(TargetDraft.Given(target), expectation)
 }
