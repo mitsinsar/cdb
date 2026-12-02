@@ -22,6 +22,7 @@ import dev.cdb.cli.gesture.PointerGestureCommand
 import dev.cdb.cli.gesture.RIGHT_CLICK_KIND
 import dev.cdb.cli.gesture.ScrollCommand
 import dev.cdb.cli.gesture.TAP_KIND
+import dev.cdb.cli.info.InfoCommand
 import dev.cdb.cli.input.KeyCommand
 import dev.cdb.cli.input.PasteCommand
 import dev.cdb.cli.input.TypeCommand
@@ -60,6 +61,7 @@ private fun commandTree(
 ): CliktCommand =
     CdbCommand().subcommands(
         DevicesCommand(directory, ::probeApp),
+        InfoCommand(cliRunner(directory)),
         WindowsCommand(cliRunner(directory)),
         DumpCommand(cliRunner(directory)),
         PointerGestureCommand(cliRunner(directory), TAP_KIND),
