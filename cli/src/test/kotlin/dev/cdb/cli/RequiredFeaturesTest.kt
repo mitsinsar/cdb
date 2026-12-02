@@ -89,6 +89,11 @@ class RequiredFeaturesTest {
     }
 
     @Test
+    fun `asks for no feature for process info`() {
+        assertEquals(emptySet<String>(), requiredFeatures(Command.ProcessInfo(withThreads = true)))
+    }
+
+    @Test
     fun `requires the clear field feature for an empty text`() {
         val clear = Command.Type("", save, window = null, clear = true)
 

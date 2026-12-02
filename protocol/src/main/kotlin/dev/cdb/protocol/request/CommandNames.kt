@@ -23,6 +23,7 @@ const val COMMAND_LOGS = "logs"
 const val COMMAND_QUIT = "quit"
 const val COMMAND_WINDOWS = "windows"
 const val COMMAND_WINDOW = "window"
+const val COMMAND_PROCESS = "process"
 
 val SLICE_ONE_COMMANDS: List<String> = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT)
 
@@ -40,6 +41,7 @@ val Command.wireName: String
             is Command.Assert -> COMMAND_ASSERT
             is Command.Logs -> COMMAND_LOGS
             Command.Quit -> COMMAND_QUIT
+            is Command.ProcessInfo -> COMMAND_PROCESS
             Command.ClipboardGet -> COMMAND_CLIPBOARD_GET
             is Command.ClipboardSet -> COMMAND_CLIPBOARD_SET
             is Command.Paste -> COMMAND_PASTE

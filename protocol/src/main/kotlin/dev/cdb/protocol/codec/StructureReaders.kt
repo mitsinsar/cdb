@@ -22,8 +22,10 @@ internal fun FieldReader.children(name: String): List<FieldReader> {
     return objects.mapIndexed { index, json -> nested("$name[$index]", json) }
 }
 
-internal fun FieldReader.optionalChildren(name: String): List<FieldReader> {
-    val objects = optional(name, "an array of objects", ::asObjects) ?: return emptyList()
+internal fun FieldReader.optionalChildren(name: String): List<FieldReader> = childrenOrNull(name) ?: emptyList()
+
+internal fun FieldReader.childrenOrNull(name: String): List<FieldReader>? {
+    val objects = optional(name, "an array of objects", ::asObjects) ?: return null
     return objects.mapIndexed { index, json -> nested("$name[$index]", json) }
 }
 

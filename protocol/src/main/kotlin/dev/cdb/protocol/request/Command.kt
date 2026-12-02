@@ -60,6 +60,10 @@ sealed interface Command {
 
     data object Quit : HostCommand
 
+    data class ProcessInfo(
+        val withThreads: Boolean = false,
+    ) : HostCommand
+
     data object ClipboardGet : ClipboardCommand
 
     data class ClipboardSet(

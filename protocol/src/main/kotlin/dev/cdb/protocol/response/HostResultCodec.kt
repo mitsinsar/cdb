@@ -8,6 +8,7 @@ internal fun HostResult.toHostJson(): JsonObject =
         is ClipboardResult -> toClipboardJson()
         is CommandResult.LogBatch -> toLogBatchJson()
         is CommandResult.QuitRequested -> toQuitJson()
+        is CommandResult.ProcessReport -> toProcessJson()
     }
 
 internal fun FieldReader.readHostResult(kind: String): HostResult? =
@@ -17,5 +18,6 @@ private fun FieldReader.readLogsOrQuitResult(kind: String): HostResult? =
     when (kind) {
         KIND_LOGS -> readLogBatch()
         KIND_QUIT_REQUESTED -> readQuitRequested()
+        KIND_PROCESS -> readProcessReport()
         else -> null
     }

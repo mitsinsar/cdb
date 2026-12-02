@@ -12,6 +12,8 @@ internal fun FieldReader.long(name: String): Long = required(name, INTEGER_DESCR
 
 internal fun FieldReader.int(name: String): Int = required(name, INTEGER_DESCRIPTION, ::asInt) ?: 0
 
+internal fun FieldReader.optionalLong(name: String): Long? = optional(name, INTEGER_DESCRIPTION, ::asLong)
+
 internal fun FieldReader.optionalInt(name: String): Int? = optional(name, INTEGER_DESCRIPTION, ::asInt)
 
 private fun asLong(value: JsonValue): Long? {

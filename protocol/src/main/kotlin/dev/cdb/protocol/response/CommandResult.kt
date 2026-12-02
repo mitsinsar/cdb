@@ -1,5 +1,11 @@
 package dev.cdb.protocol.response
 
+import dev.cdb.protocol.process.ComposeVersions
+import dev.cdb.protocol.process.CpuSample
+import dev.cdb.protocol.process.MemoryFacts
+import dev.cdb.protocol.process.RuntimeFacts
+import dev.cdb.protocol.process.ThreadCounts
+import dev.cdb.protocol.process.ThreadSnapshot
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
@@ -92,6 +98,15 @@ sealed interface CommandResult {
 
     data class QuitRequested(
         val closedWindows: Int,
+    ) : HostResult
+
+    data class ProcessReport(
+        val runtime: RuntimeFacts,
+        val memory: MemoryFacts,
+        val threads: ThreadCounts,
+        val cpu: CpuSample,
+        val compose: ComposeVersions,
+        val threadDump: List<ThreadSnapshot>? = null,
     ) : HostResult
 
     data class Waited(
