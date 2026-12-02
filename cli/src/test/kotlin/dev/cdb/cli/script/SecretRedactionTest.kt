@@ -23,6 +23,25 @@ class SecretRedactionTest {
     }
 
     @Test
+    fun `replaces a secret's text and json escaped forms`() {
+        val redaction = SecretRedaction(mapOf("PASSWORD" to "pa\"ss\\word"))
+        val escapedForms = listOf("pa\\\"ss\\\\word", "pa\\\\\\\"ss\\\\\\\\word")
+
+        val text = redaction.redact(escapedForms.joinToString(" "))
+
+        assertEquals("\${PASSWORD} \${PASSWORD}", text)
+    }
+
+    @Test
+    fun `replaces the escaped forms of a secret holding a tab and a line break`() {
+        val redaction = SecretRedaction(mapOf("PASSWORD" to "pa\tss\nword"))
+
+        val text = redaction.redact("typed \"pa\\tss\\nword\"")
+
+        assertEquals("typed \"\${PASSWORD}\"", text)
+    }
+
+    @Test
     fun `ignores an empty secret`() {
         val redaction = SecretRedaction(mapOf("EMPTY" to ""))
 

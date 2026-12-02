@@ -1,5 +1,6 @@
 package dev.cdb.cli.script
 
+import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import dev.cdb.cli.ExitCode
 import dev.cdb.cli.step.NAMED_AFTER_TEXT_START
 import dev.cdb.cli.step.UNKNOWN_TEXT_START
@@ -14,6 +15,8 @@ import java.nio.file.Path
 private const val SECRET = "zebra-secret-42"
 private const val SHOWN_SECRET = "${NAMED_AFTER_TEXT_START}zebra-41"
 private const val UNKNOWN_SECRET = "${UNKNOWN_TEXT_START}zebra-43"
+private const val SECRET_MIDDLE = "pa\"ss\\word"
+private const val CONTROL_SECRET_MIDDLE = "pa\tss\nword"
 
 class RunVariablesTest {
     @TempDir
@@ -74,6 +77,50 @@ class RunVariablesTest {
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
         assertSecretsAbsent(result.stdout + result.stderr)
         assertTrue(result.stdout.contains("\"step\":\"tap \${UNKNOWN}\""), result.stdout)
+    }
+
+    @Test
+    fun `never prints a secret holding a quote or a backslash in text mode`() {
+        val result = runSecretSteps(SECRET_MIDDLE)
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEscapedSecretsAbsent(result.stdout + result.stderr)
+        assertTrue(result.stdout.contains("\${SHOWN}"), result.stdout)
+        assertTrue(result.stderr.contains("\${UNKNOWN}"), result.stderr)
+    }
+
+    @Test
+    fun `never prints a secret holding a tab or a line break in text mode`() {
+        val result = runSecretSteps(CONTROL_SECRET_MIDDLE)
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEscapedSecretsAbsent(result.stdout + result.stderr)
+    }
+
+    @Test
+    fun `never puts a secret holding a quote or a backslash in the json report`() {
+        val result = runSecretSteps(SECRET_MIDDLE, "--json")
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEscapedSecretsAbsent(result.stdout + result.stderr)
+        assertTrue(result.stdout.contains("\${SHOWN}"), result.stdout)
+        assertTrue(result.stderr.contains("\${UNKNOWN}"), result.stderr)
+    }
+
+    private fun runSecretSteps(
+        secretMiddle: String,
+        vararg options: String,
+    ): CliktCommandTestResult {
+        writePortFile(home, NOTES)
+        harness.environment =
+            mapOf("SHOWN" to "$NAMED_AFTER_TEXT_START$secretMiddle", "UNKNOWN" to "$UNKNOWN_TEXT_START$secretMiddle")
+        val script = harness.script("login.cdb", "tap \${SHOWN}", "tap \${UNKNOWN}")
+        return harness.run(script, "--secret", "SHOWN", "--secret", "UNKNOWN", *options)
+    }
+
+    private fun assertEscapedSecretsAbsent(output: String) {
+        assertFalse(output.contains("${NAMED_AFTER_TEXT_START}pa"), output)
+        assertFalse(output.contains("${UNKNOWN_TEXT_START}pa"), output)
     }
 
     private fun assertSecretsAbsent(output: String) {
