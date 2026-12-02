@@ -1,0 +1,85 @@
+package dev.cdb.protocol.tree
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class VisiblePartsTest {
+    @Test
+    fun `gives the root its own bounds`() {
+        val root = nodeAt("panel", Bounds(0.0, 0.0, 300.0, 200.0))
+
+        val placed = placedNodesOf(treeOf(root))
+
+        assertEquals(listOf(Bounds(0.0, 0.0, 300.0, 200.0)), placed.map { node -> node.visiblePart })
+    }
+
+    @Test
+    fun `clips children by a scroll pane`() {
+        val line = nodeAt("label", Bounds(0.0, 80.0, 100.0, 40.0))
+        val pane = nodeAt(SCROLL_PANE_ROLE, Bounds(0.0, 0.0, 100.0, 100.0), listOf(line))
+
+        val placed = placedNodesOf(treeOf(pane))
+
+        assertEquals(Bounds(0.0, 80.0, 100.0, 20.0), placed.last().visiblePart)
+    }
+
+    @Test
+    fun `clips by two nested scroll panes`() {
+        val line = nodeAt("label", Bounds(0.0, 0.0, 200.0, 200.0))
+        val inner = nodeAt(SCROLL_PANE_ROLE, Bounds(50.0, 50.0, 100.0, 100.0), listOf(line))
+        val outer = nodeAt(SCROLL_PANE_ROLE, Bounds(0.0, 0.0, 100.0, 100.0), listOf(inner))
+
+        val placed = placedNodesOf(treeOf(outer))
+
+        assertEquals(Bounds(50.0, 50.0, 50.0, 50.0), placed.last().visiblePart)
+    }
+
+    @Test
+    fun `gives a node outside its scroll pane an empty visible part`() {
+        val line = nodeAt("label", Bounds(0.0, 300.0, 100.0, 40.0))
+        val pane = nodeAt(SCROLL_PANE_ROLE, Bounds(0.0, 0.0, 100.0, 100.0), listOf(line))
+
+        val visiblePart = placedNodesOf(treeOf(pane)).last().visiblePart
+
+        assertEquals(0.0, visiblePart.width * visiblePart.height)
+    }
+
+    @Test
+    fun `numbers paths by child index`() {
+        val first = nodeAt("label", someBounds, listOf(nodeAt("text", someBounds)))
+        val root = nodeAt("panel", someBounds, listOf(first, nodeAt("label", someBounds)))
+
+        val paths = placedNodesOf(treeOf(root)).map { placed -> placed.path }
+
+        assertEquals(listOf(emptyList(), listOf(0), listOf(0, 0), listOf(1)), paths)
+    }
+
+    @Test
+    fun `puts deeper nodes first`() {
+        val root = nodeAt("panel", someBounds, listOf(nodeAt("label", someBounds, listOf(nodeAt("text", someBounds)))))
+
+        val paths = topmostFirst(placedNodesOf(treeOf(root))).map { placed -> placed.path }
+
+        assertEquals(listOf(listOf(0, 0), listOf(0), emptyList()), paths)
+    }
+
+    @Test
+    fun `puts a later sibling first at the same depth`() {
+        val first = nodeAt("label", someBounds, listOf(nodeAt("text", someBounds)))
+        val root = nodeAt("panel", someBounds, listOf(first, nodeAt("label", someBounds)))
+
+        val paths = topmostFirst(placedNodesOf(treeOf(root))).map { placed -> placed.path }
+
+        assertEquals(listOf(listOf(0, 0), listOf(1), listOf(0), emptyList()), paths)
+    }
+
+    private val someBounds = Bounds(0.0, 0.0, 10.0, 10.0)
+
+    private fun nodeAt(
+        role: String,
+        bounds: Bounds,
+        children: List<UiNode> = emptyList(),
+    ): UiNode = sampleNode(role = role, children = children).copy(bounds = bounds)
+
+    private fun treeOf(root: UiNode): WindowTree = WindowTree(index = 0, title = "cdb sample", root = root)
+}

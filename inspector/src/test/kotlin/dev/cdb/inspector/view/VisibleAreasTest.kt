@@ -4,6 +4,7 @@ import dev.cdb.inspector.sampleNode
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
+import dev.cdb.protocol.tree.placedNodesOf
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

@@ -3,7 +3,9 @@ package dev.cdb.inspector.view
 import dev.cdb.inspector.NodeWording
 import dev.cdb.inspector.audit.LabelProblem
 import dev.cdb.protocol.tree.NodeState
+import dev.cdb.protocol.tree.PlacedNode
 import dev.cdb.protocol.tree.WindowTree
+import dev.cdb.protocol.tree.placedNodesOf
 
 internal data class NodeRow(
     val id: Int,
@@ -42,3 +44,5 @@ private fun nodeRowOf(
         problem = context.problems[placed.path],
         properties = propertyRowsOf(placed.node, placed.visiblePart.takeIf(::hasArea), context.wording),
     )
+
+internal fun pathText(path: List<Int>): String = path.joinToString(".")
