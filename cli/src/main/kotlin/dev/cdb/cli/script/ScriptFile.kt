@@ -1,7 +1,9 @@
 package dev.cdb.cli.script
 
+import dev.cdb.cli.step.LineParts
 import dev.cdb.cli.step.LineWords
-import dev.cdb.cli.step.splitWords
+import dev.cdb.cli.step.WordPart
+import dev.cdb.cli.step.splitLineParts
 import dev.cdb.cli.step.stepLabel
 import java.io.IOException
 import java.nio.file.InvalidPathException
@@ -28,31 +30,72 @@ internal sealed interface ScriptRead {
         val split: LineWords.Unsplittable,
     ) : ScriptRead
 
+    data class Missing(
+        val line: Int,
+        val name: String,
+    ) : ScriptRead
+
     data object Empty : ScriptRead
 }
 
-internal fun readScript(fileName: String): ScriptRead =
+internal fun readScript(
+    fileName: String,
+    values: ScriptValues,
+): ScriptRead =
     try {
-        splitScript(Path.of(fileName).readLines(Charsets.UTF_8))
+        splitScript(Path.of(fileName).readLines(Charsets.UTF_8), values)
     } catch (error: IOException) {
         ScriptRead.Unreadable(unreadableReason(error))
     } catch (error: InvalidPathException) {
         ScriptRead.Unreadable(error.reason)
     }
 
-internal fun splitScript(lines: List<String>): ScriptRead {
+internal fun splitScript(
+    lines: List<String>,
+    values: ScriptValues,
+): ScriptRead {
     val steps = mutableListOf<ScriptStep>()
     lines.forEachIndexed { index, text ->
-        when (val split = splitWords(text)) {
-            is LineWords.Unsplittable -> return ScriptRead.Unsplittable(index + 1, split)
-            is LineWords.Split -> if (split.words.isNotEmpty()) steps += stepOf(index + 1, split.words)
+        when (val read = readLine(index + 1, text, values)) {
+            is LineRead.Step -> steps += read.step
+            is LineRead.Refused -> return read.refusal
+            LineRead.Blank -> Unit
         }
     }
     if (steps.isEmpty()) return ScriptRead.Empty
     return ScriptRead.Read(steps.toList())
 }
 
-private fun stepOf(
+private sealed interface LineRead {
+    data class Step(
+        val step: ScriptStep,
+    ) : LineRead
+
+    data class Refused(
+        val refusal: ScriptRead,
+    ) : LineRead
+
+    data object Blank : LineRead
+}
+
+private fun readLine(
     line: Int,
-    words: List<String>,
-): ScriptStep = ScriptStep(line, words, stepLabel(words))
+    text: String,
+    values: ScriptValues,
+): LineRead =
+    when (val split = splitLineParts(text)) {
+        is LineWords.Unsplittable -> LineRead.Refused(ScriptRead.Unsplittable(line, split))
+        is LineParts.Split -> expandedLine(line, split.words, values)
+    }
+
+private fun expandedLine(
+    line: Int,
+    parts: List<List<WordPart>>,
+    values: ScriptValues,
+): LineRead {
+    if (parts.isEmpty()) return LineRead.Blank
+    return when (val expansion = expandStep(parts, values)) {
+        is StepExpansion.Missing -> LineRead.Refused(ScriptRead.Missing(line, expansion.name))
+        is StepExpansion.Expanded -> LineRead.Step(ScriptStep(line, expansion.words, stepLabel(expansion.labelWords)))
+    }
+}

@@ -83,7 +83,7 @@ class ScriptPreflightTest {
     private fun stepTree(): CliktCommand = cdbCommand(allAliveAppDirectory(home))
 
     private fun stepsOf(vararg lines: String): List<ScriptStep> =
-        assertInstanceOf(ScriptRead.Read::class.java, splitScript(lines.toList())).steps
+        assertInstanceOf(ScriptRead.Read::class.java, splitScript(lines.toList(), NO_SCRIPT_VALUES)).steps
 
     private fun refusalOf(result: PreflightResult): CommandFailure =
         assertInstanceOf(PreflightResult.Refused::class.java, result).failure

@@ -88,7 +88,9 @@ private fun commandTree(
         QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, terminals.isStderrTerminal)),
         RestartCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal), killTools(directory)),
         McpCommand { mcpToolsSession(directory) },
-        RunCommand(RunSetup(stepTree = { stepCommand(directory) }, clock = ::monotonicMillis)),
+        RunCommand(
+            RunSetup(stepTree = { stepCommand(directory) }, clock = ::monotonicMillis, environment = System::getenv),
+        ),
         ShellCommand(
             directory,
             ShellSetup({ stepCommand(directory) }, systemLineSource(), terminals.isStderrTerminal, ::monotonicMillis),

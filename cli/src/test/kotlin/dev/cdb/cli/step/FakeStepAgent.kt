@@ -15,10 +15,12 @@ import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
-import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.MissingSubject.ELEMENT
 import java.nio.file.Path
 
 internal const val MISSPELLED_SAVE = "Sav"
+internal const val NAMED_AFTER_TEXT_START = "shown-"
+internal const val UNKNOWN_TEXT_START = "unknown-"
 internal const val TAPPED_SAVE = "Tapped push button \"Save\" at 60.25,40\n"
 private const val TYPED_CHARACTER_COUNT = 15
 private val TAP_AND_TYPE_INFO = GESTURE_INFO.copy(commands = GESTURE_INFO.commands + COMMAND_TYPE)
@@ -49,8 +51,10 @@ internal class FakeStepAgent(
         }
 
     private fun tapAnswer(command: Command.Tap): ClientResult {
-        val text = (command.target as? TapTarget.ByText)?.text
-        if (text == MISSPELLED_SAVE) return failed(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT))
+        val text = (command.target as? TapTarget.ByText)?.text.orEmpty()
+        if (text == MISSPELLED_SAVE) return failed(AgentError.NotFound(listOf("Save"), ELEMENT))
+        if (text.startsWith(UNKNOWN_TEXT_START)) return failed(AgentError.NotFound(listOf(text), ELEMENT))
+        if (text.startsWith(NAMED_AFTER_TEXT_START)) return answered(CommandResult.Tapped(sampleNode(name = text)))
         return answered(CommandResult.Tapped(sampleNode(name = "Save")))
     }
 }

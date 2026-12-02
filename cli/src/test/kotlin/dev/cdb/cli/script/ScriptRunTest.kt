@@ -72,7 +72,7 @@ class ScriptRunTest {
         vararg lines: String,
         app: String? = null,
     ): RunResult {
-        val steps = assertInstanceOf(ScriptRead.Read::class.java, splitScript(lines.toList())).steps
+        val steps = assertInstanceOf(ScriptRead.Read::class.java, splitScript(lines.toList(), NO_SCRIPT_VALUES)).steps
         val runner = StepRunner({ CdbCommand().subcommands(ExitingCommand(calls)) }, ::advanceClock)
         val mode = ScriptRunMode(app, isJson = false, newEcho = { CapturingEcho() }, beforeStep = ::place)
         return ScriptRun(runner, ::advanceClock).run(steps, mode)

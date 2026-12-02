@@ -1,0 +1,33 @@
+package dev.cdb.cli.script
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class SecretRedactionTest {
+    @Test
+    fun `replaces a secret with its name`() {
+        val redaction = SecretRedaction(mapOf("PASSWORD" to "s3cret"))
+
+        val text = redaction.redact("No element \"s3cret\"; typed s3cret.")
+
+        assertEquals("No element \"\${PASSWORD}\"; typed \${PASSWORD}.", text)
+    }
+
+    @Test
+    fun `replaces the longer secret first`() {
+        val redaction = SecretRedaction(mapOf("PIN" to "42", "TOKEN" to "abc42xyz"))
+
+        val text = redaction.redact("token abc42xyz, pin 42")
+
+        assertEquals("token \${TOKEN}, pin \${PIN}", text)
+    }
+
+    @Test
+    fun `ignores an empty secret`() {
+        val redaction = SecretRedaction(mapOf("EMPTY" to ""))
+
+        val text = redaction.redact("nothing to hide")
+
+        assertEquals("nothing to hide", text)
+    }
+}

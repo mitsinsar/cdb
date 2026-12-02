@@ -12,8 +12,10 @@ import dev.cdb.cli.input.TypeCommand
 import dev.cdb.cli.parseWithExitCodes
 import dev.cdb.cli.step.FakeStepAgent
 import dev.cdb.cli.step.MISSPELLED_SAVE
+import dev.cdb.cli.step.NAMED_AFTER_TEXT_START
 import dev.cdb.cli.step.SentCommand
 import dev.cdb.cli.step.TAPPED_SAVE
+import dev.cdb.cli.step.UNKNOWN_TEXT_START
 import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
 import dev.cdb.protocol.json.JsonArray
@@ -34,6 +36,8 @@ import java.nio.file.Path
 
 private const val STEP_DURATION_MS = 1_200L
 private const val SECRET = "zebra-secret-42"
+private const val SHOWN_SECRET = "${NAMED_AFTER_TEXT_START}zebra-41"
+private const val UNKNOWN_SECRET = "${UNKNOWN_TEXT_START}zebra-43"
 
 class RunCommandTest {
     @TempDir
@@ -46,6 +50,7 @@ class RunCommandTest {
     private val mail = samplePortFile(pid = 202, name = "Mail")
     private val agent by lazy { FakeStepAgent(home) }
     private var nowMs = 0L
+    private var environment = emptyMap<String, String>()
 
     @Test
     fun `prints each step's place on stderr and a summary on stdout`() {
@@ -202,6 +207,64 @@ class RunCommandTest {
         assertEquals(emptyList<SentCommand>(), agent.sent)
     }
 
+    @Test
+    fun `runs steps with variables`() {
+        writePortFile(home, notes)
+        environment = mapOf("OPTION" to "--contains")
+        val script = script("login.cdb", "tap \${BUTTON} \${OPTION}")
+
+        val result = run(script, "--var", "BUTTON=Save")
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals("$script:1  tap Save --contains\n", result.stderr)
+        assertEquals(1, agent.sent.size)
+    }
+
+    @Test
+    fun `exits two before any step when a value is missing`() {
+        writePortFile(home, notes)
+        val script = script("login.cdb", "tap Save", "", "", "type \${EMAIL} --into Email")
+
+        val result = run(script)
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        val refusal = "$script:4: \${EMAIL} has no value. Pass --var EMAIL=… or set the environment variable EMAIL.\n"
+        assertEquals(refusal, result.stderr)
+        assertEquals(emptyList<SentCommand>(), agent.sent)
+    }
+
+    @Test
+    fun `never prints a secret in text mode`() {
+        writePortFile(home, notes)
+        environment = mapOf("SHOWN" to SHOWN_SECRET, "UNKNOWN" to UNKNOWN_SECRET)
+        val script = script("login.cdb", "tap \${SHOWN}", "tap \${UNKNOWN}")
+
+        val result = run(script, "--secret", "SHOWN", "--secret", "UNKNOWN")
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertSecretsAbsent(result.stdout + result.stderr)
+        assertTrue(result.stdout.contains("\${SHOWN}"), result.stdout)
+        assertTrue(result.stderr.contains("\${UNKNOWN}"), result.stderr)
+    }
+
+    @Test
+    fun `never puts a secret in the json report`() {
+        writePortFile(home, notes)
+        environment = mapOf("SHOWN" to SHOWN_SECRET, "UNKNOWN" to UNKNOWN_SECRET)
+        val script = script("login.cdb", "tap \${SHOWN}", "tap \${UNKNOWN}")
+
+        val result = run(script, "--secret", "SHOWN", "--secret", "UNKNOWN", "--json")
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertSecretsAbsent(result.stdout + result.stderr)
+        assertTrue(result.stdout.contains("\"step\":\"tap \${UNKNOWN}\""), result.stdout)
+    }
+
+    private fun assertSecretsAbsent(output: String) {
+        assertFalse(output.contains(SHOWN_SECRET), output)
+        assertFalse(output.contains(UNKNOWN_SECRET), output)
+    }
+
     private fun stepLines(fields: Map<String, JsonValue>): List<Int> {
         val steps = assertInstanceOf(JsonArray::class.java, fields["steps"]).items
         return steps.map { step ->
@@ -223,7 +286,8 @@ class RunCommandTest {
         script: String,
         vararg options: String,
     ): CliktCommandTestResult {
-        val command = CdbCommand().subcommands(RunCommand(RunSetup(::stepTree, ::advanceClock)))
+        val setup = RunSetup(::stepTree, ::advanceClock) { name -> environment[name] }
+        val command = CdbCommand().subcommands(RunCommand(setup))
         return command.test(listOf("run", script) + options) { argv -> command.parseWithExitCodes(argv) }
     }
 

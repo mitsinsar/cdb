@@ -1,0 +1,28 @@
+package dev.cdb.cli.script
+
+import dev.cdb.cli.step.variableText
+import dev.cdb.cli.text.quoted
+
+internal object VariableText {
+    const val VAR_HELP = "Give the script's \${NAME} the value VALUE. Repeat for more names."
+    const val SECRET_HELP =
+        "Give the script's \${NAME} the value of the environment variable NAME, and never print it. Repeat for more."
+
+    fun varWithoutValue(given: String): String =
+        "$VAR_FLAG needs NAME=VALUE, not ${quoted(given)}. Write $VAR_FLAG $given= for an empty value."
+
+    fun varTwice(name: String): String = "$VAR_FLAG $name is given twice; give each name once."
+
+    fun varAndSecret(name: String): String =
+        "$name is given as both $VAR_FLAG and $SECRET_FLAG. A secret comes only from the environment, " +
+            "so it never shows in the process list or the shell history."
+
+    fun secretNotSet(name: String): String =
+        "$SECRET_FLAG $name needs the environment variable $name, which is not set."
+
+    fun missing(
+        place: String,
+        name: String,
+    ): String =
+        "$place: ${variableText(name)} has no value. Pass $VAR_FLAG $name=… or set the environment variable $name."
+}
