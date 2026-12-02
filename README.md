@@ -89,4 +89,4 @@ cdb is early and unreleased: nothing is published yet, so build it from source.
 
 ## License
 
-[MIT](LICENSE)
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for the copyright notice.
