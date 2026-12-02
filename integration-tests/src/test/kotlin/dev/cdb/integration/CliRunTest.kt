@@ -7,6 +7,7 @@ import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonNumber
 import dev.cdb.protocol.json.JsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -17,6 +18,8 @@ import java.nio.file.Path
 private const val CHECK_FAILED_EXIT_CODE = 1
 private const val SCREENSHOT_FILE_NAME = "shot.png"
 private const val QUIT_TIMEOUT_MS = 30_000L
+private const val SECRET_NAME = "SAMPLE_PASSWORD"
+private const val SECRET_VALUE = "zebra-pass-91"
 
 class CliRunTest {
     @ParameterizedTest
@@ -86,6 +89,34 @@ class CliRunTest {
             assertEquals(1, windowsOfSecondStep(report).items.size, "Report: $report")
         }
     }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `runs a script with a variable and a secret`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+        @TempDir scriptFolder: Path,
+    ) {
+        val steps = listOf("wait \${BUTTON}", "tap \${BUTTON}", "type \"\${$SECRET_NAME}\" --into Password", "quit")
+        val script = SampleScript(sample, "VariableFlow", steps).writeTo(scriptFolder)
+        val arguments = listOf("run", script.toString(), "--var", "BUTTON=Increment", "--secret", SECRET_NAME)
+
+        withAppKilled(cdbHome, "VariableFlow") {
+            val text = runWithSecret(cdbHome, arguments)
+            val json = runWithSecret(cdbHome, arguments + "--json")
+
+            assertEquals(0, text.exitCode, "Stderr: ${text.stderr}")
+            assertEquals(0, json.exitCode, "Stderr: ${json.stderr}")
+            val allOutput = listOf(text.stdout, text.stderr, json.stdout, json.stderr).joinToString("\n")
+            assertFalse(allOutput.contains(SECRET_VALUE), allOutput)
+            assertTrue(text.stderr.contains("$script:3  tap Increment"), "Stderr: ${text.stderr}")
+        }
+    }
+
+    private fun runWithSecret(
+        cdbHome: Path,
+        arguments: List<String>,
+    ): ShellOutcome = runCliProcess(CliProcessRequest(cdbHome, arguments, mapOf(SECRET_NAME to SECRET_VALUE)))
 
     private fun runScript(
         cdbHome: Path,

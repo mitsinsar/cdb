@@ -15,6 +15,7 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
 private const val INCREMENT_BUTTON_NAME = "Increment"
+private const val RUN_TASK_NAME = "run"
 private const val CDB_HOME_VARIABLE = "CDB_HOME"
 private const val BUILD_THREAD_NAME = "plugin-run-build"
 
@@ -27,8 +28,29 @@ class PluginRunTest {
         @TempDir cdbHome: Path,
     ) {
         PluginRunBuild.write(projectDirectory, sample)
+
+        runAndKillSample(projectDirectory, cdbHome, RUN_TASK_NAME)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `adds the agent to a listed task`(
+        sample: SampleAppBuild,
+        @TempDir projectDirectory: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        PluginRunBuild.writeWithListedDemoTask(projectDirectory, sample)
+
+        runAndKillSample(projectDirectory, cdbHome, DEMO_TASK_NAME)
+    }
+
+    private fun runAndKillSample(
+        projectDirectory: Path,
+        cdbHome: Path,
+        taskName: String,
+    ) {
         withLaunchCleanup(cdbHome) {
-            val build = startBuild(projectDirectory, cdbHome)
+            val build = startBuild(projectDirectory, cdbHome, taskName)
             try {
                 val app =
                     awaitValue(STARTUP_TIMEOUT_MS) { liveApps(cdbHome).singleOrNull() }
@@ -52,6 +74,7 @@ class PluginRunTest {
     private fun startBuild(
         projectDirectory: Path,
         cdbHome: Path,
+        taskName: String,
     ): RunningBuild {
         val runner =
             GradleRunner
@@ -59,7 +82,7 @@ class PluginRunTest {
                 .withProjectDir(projectDirectory.toFile())
                 .withPluginClasspath(listOf(File(System.getProperty("cdb.pluginJar"))))
                 .withEnvironment(System.getenv() + (CDB_HOME_VARIABLE to cdbHome.toString()))
-                .withArguments("run", "--offline")
+                .withArguments(taskName, "--offline")
         val output = AtomicReference("The Gradle build has not finished")
         val buildThread =
             thread(name = BUILD_THREAD_NAME, isDaemon = true) {
