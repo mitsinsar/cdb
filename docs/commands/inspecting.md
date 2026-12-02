@@ -237,6 +237,8 @@ The job fails when a control has no label, and the report names it. Audit each s
 | A check box or switch beside its text | Make the row toggleable, so the row is one control named by its text: `Row(Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onChecked)) { Checkbox(checked, onCheckedChange = null); Text("Remember me") }` |
 | A decorative image | Nothing: `contentDescription = null` is right. It stays listed as an unnamed element and does not fail |
 
+That `Modifier.clickable(role = Role.Button)` reads as `push button` is inferred from `IconButton`, which does; it has not been seen on a sample app.
+
 On Compose 1.5 to 1.10, when the agent cannot read an element's semantics, a text field has no name (the agent never reads typed text as a name), so the report lists it as an unlabelled control even when it has a label. This has not been seen on the sample apps.
 
 Next: [Client library](../client-library.md)
