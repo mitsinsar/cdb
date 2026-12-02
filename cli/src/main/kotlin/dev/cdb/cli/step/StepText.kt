@@ -4,6 +4,7 @@ private val VARIABLE_PROBLEMS = setOf(SplitProblem.UNCLOSED_VARIABLE, SplitProbl
 
 internal object StepText {
     const val HIDDEN_TEXT = "(text hidden)"
+    const val VARIABLE_NAME_RULE = "use letters, digits and _ , not starting with a digit"
     const val QUOTE_TEXT_HINT = "Quote text that holds spaces, as in a shell: type \"Ada Lovelace\" --into Name"
 
     fun hiddenText(command: String): String = "$command $HIDDEN_TEXT"
@@ -23,7 +24,7 @@ internal object StepText {
             }
 
             SplitProblem.BAD_VARIABLE_NAME -> {
-                "${split.written} is not a variable name: use letters, digits and _ , not starting with a digit"
+                "${split.written} is not a variable name: $VARIABLE_NAME_RULE"
             }
         }
 
