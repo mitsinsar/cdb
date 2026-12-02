@@ -2,6 +2,9 @@ package dev.cdb.protocol.response
 
 import dev.cdb.protocol.DecodeResult
 import dev.cdb.protocol.json.toJsonText
+import dev.cdb.protocol.tree.LayerKind
+import dev.cdb.protocol.tree.NodeLayer
+import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.sampleNode
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -104,5 +107,50 @@ class CommandResultCodecTest {
         val info = CommandResult.InfoResult("0.1.0", 1, features = listOf("selectorRole", "elementChecks"))
 
         assertEquals(DecodeResult.Decoded(info), CommandResultCodec.decode(CommandResultCodec.encode(info)))
+    }
+
+    @Test
+    fun `reads back a tree whose elements carry layers`() {
+        val menuItem = sampleNode(name = "Rename").copy(layer = NodeLayer(1, LayerKind.POPUP))
+        val window = WindowTree(0, "Main", sampleNode(children = listOf(menuItem)))
+        val tree = CommandResult.TreeResult(listOf(window), hasTestTags = false)
+
+        val decoded = CommandResultCodec.decode(CommandResultCodec.encode(tree))
+
+        assertEquals(DecodeResult.Decoded(tree), decoded)
+    }
+
+    @Test
+    fun `reads an element without a layer as outside any`() {
+        val decoded = CommandResultCodec.decode(treeLineWithLayer(layerJson = null))
+
+        assertEquals(null, decodedRoot(decoded).layer)
+    }
+
+    @Test
+    fun `reads an unknown layer kind as unknown`() {
+        val decoded = CommandResultCodec.decode(treeLineWithLayer("""{"index":2,"kind":"sheet"}"""))
+
+        assertEquals(NodeLayer(2, LayerKind.UNKNOWN), decodedRoot(decoded).layer)
+    }
+
+    @Test
+    fun `rejects a layer index below one`() {
+        val decoded = CommandResultCodec.decode(treeLineWithLayer("""{"index":0,"kind":"popup"}"""))
+
+        assertTrue(decoded is DecodeResult.Rejected)
+    }
+
+    private fun treeLineWithLayer(layerJson: String?): String {
+        val layerField = layerJson?.let { json -> ""","layer":$json""" } ?: ""
+        val node =
+            """{"role":"label","states":[],"bounds":{"x":0,"y":0,"width":0,"height":0},"windowIndex":0""" +
+                """$layerField,"children":[]}"""
+        return """{"kind":"tree","windows":[{"index":0,"title":"Main","root":$node}],"hasTestTags":false}"""
+    }
+
+    private fun decodedRoot(decoded: DecodeResult<CommandResult>): UiNode {
+        val tree = (decoded as DecodeResult.Decoded).value as CommandResult.TreeResult
+        return tree.windows.single().root
     }
 }

@@ -10,4 +10,5 @@ data class UiNode(
     val testTag: String?,
     val windowIndex: Int,
     val children: List<UiNode>,
+    val layer: NodeLayer? = null,
 )

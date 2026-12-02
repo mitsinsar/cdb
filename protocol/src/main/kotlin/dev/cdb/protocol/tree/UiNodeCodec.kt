@@ -1,12 +1,15 @@
 package dev.cdb.protocol.tree
 
 import dev.cdb.protocol.codec.FieldReader
+import dev.cdb.protocol.codec.KIND_FIELD
 import dev.cdb.protocol.codec.child
 import dev.cdb.protocol.codec.children
 import dev.cdb.protocol.codec.double
+import dev.cdb.protocol.codec.enumChoiceOr
 import dev.cdb.protocol.codec.int
 import dev.cdb.protocol.codec.jsonObject
 import dev.cdb.protocol.codec.knownEnumChoices
+import dev.cdb.protocol.codec.optionalChild
 import dev.cdb.protocol.codec.optionalString
 import dev.cdb.protocol.codec.string
 import dev.cdb.protocol.codec.toJson
@@ -24,6 +27,7 @@ internal fun UiNode.toJsonObject(): JsonObject =
         "bounds" to bounds.toJsonObject(),
         "testTag" to testTag?.toJson(),
         "windowIndex" to windowIndex.toJson(),
+        "layer" to layer?.toJsonObject(),
         "children" to children.map { node -> node.toJsonObject() }.toJsonArray(),
     )
 
@@ -44,7 +48,17 @@ internal fun FieldReader.readUiNode(): UiNode =
         testTag = optionalString("testTag"),
         windowIndex = int("windowIndex"),
         children = children("children").map { reader -> reader.readUiNode() },
+        layer = optionalChild("layer")?.readNodeLayer(),
     )
+
+private fun NodeLayer.toJsonObject(): JsonObject =
+    jsonObject("index" to index.toJson(), KIND_FIELD to kind.wireName().toJson())
+
+private fun FieldReader.readNodeLayer(): NodeLayer {
+    val index = int("index")
+    if (index < 1) reject("index", "must be 1 or more")
+    return NodeLayer(index, enumChoiceOr("kind", LayerKind.UNKNOWN))
+}
 
 internal fun Bounds.toJsonObject(): JsonObject =
     jsonObject("x" to x.toJson(), "y" to y.toJson(), "width" to width.toJson(), "height" to height.toJson())

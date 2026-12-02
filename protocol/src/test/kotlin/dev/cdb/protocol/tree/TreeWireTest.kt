@@ -2,6 +2,7 @@ package dev.cdb.protocol.tree
 
 import dev.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 class TreeWireTest {
@@ -35,5 +36,19 @@ class TreeWireTest {
         val window = WindowTree(index = 0, title = "Main", root = bareWireNode)
 
         assertEquals("""{"index":0,"title":"Main","root":$BARE_NODE_JSON}""", window.toJsonObject().toJsonText())
+    }
+
+    @Test
+    fun `writes the layer of an element with its contract names`() {
+        val node = bareWireNode.copy(layer = NodeLayer(1, LayerKind.POPUP))
+
+        val layerJson = """"layer":{"index":1,"kind":"popup"},"""
+        val expected = BARE_NODE_JSON.replace(""""windowIndex":1,""", """"windowIndex":1,$layerJson""")
+        assertEquals(expected, node.toJsonObject().toJsonText())
+    }
+
+    @Test
+    fun `writes no layer for an element outside any`() {
+        assertFalse("layer" in bareWireNode.toJsonObject().toJsonText())
     }
 }
