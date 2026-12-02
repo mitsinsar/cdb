@@ -24,15 +24,18 @@ Run one Gradle build at a time. Integration tests start real sample apps, and tw
 
 This runs ktlint, detekt, the unit tests of every module, and the integration tests. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both.
 
-The modules are `protocol`, `agent`, `client`, `cli`, `mcp`, `gradle-plugin` and `integration-tests` (see [Architecture](architecture.md#modules)). While working on one, run only its checks, and the full `./gradlew check` before you finish:
+The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `gradle-plugin` and `integration-tests` (see [Architecture](architecture.md#modules)). While working on one, run only its checks, and the full `./gradlew check` before you finish:
 
 ```bash
 ./gradlew :client:test :client:ktlintCheck :client:detekt
+./gradlew :inspector:test :inspector:ktlintCheck :inspector:detekt
 ./gradlew :cli:test :cli:ktlintCheck :cli:detekt
 ./gradlew :integration-tests:test --tests 'dev.cdb.integration.CliRunTest'   # one integration test class
 ```
 
-A change to `client` or `protocol` touches every module that uses them, so run those modules' checks too.
+A change to `client`, `inspector` or `protocol` touches every module that uses them, so run those modules' checks too.
+
+The inspector's page has no JavaScript test runner. Its files are checked as text by `PageFilesTest` (every id the script looks up exists, no markup is written from app text, nothing is loaded from another host, colours only through tokens); how it behaves in a browser is checked by hand. No test opens a browser: tests of `cdb inspect` pass `--no-open` or a fake opener.
 
 To fix formatting, run `./gradlew ktlintFormat`. The Gradle plugin is Java, which ktlint and detekt do not check; it compiles with `-Xlint:all -Werror`.
 

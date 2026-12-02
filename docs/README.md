@@ -23,6 +23,7 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 | [Waiting and checking](commands/checking.md) | `wait`, `assert` |
 | [Logs](commands/logs.md) | `logcat`, and checking the log with `--expect` and `--expect-none` |
 | [Scripting](commands/scripting.md) | `run` for a file of steps, `shell` for a prompt against one app |
+| [Inspecting](commands/inspecting.md) | `inspect` for a live inspector in the browser, `accessibility` for missing labels |
 | [Client library](client-library.md) | Driving an app from a Kotlin or Java test in another JVM |
 | [MCP server](mcp.md) | Setting up `cdb mcp` for Claude Code and other clients, and every tool |
 | [Gradle plugin](gradle-plugin.md) | Applying `dev.cdb`, the `cdb { }` block, and what it changes |
@@ -47,4 +48,5 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 - **What do the exit codes mean?** [Exit codes](concepts.md#exit-codes).
 - **Where are cdb's files?** [The cdb home](concepts.md#the-cdb-home).
 - **How do I run a flow of steps?** [Write a script and `cdb run` it](commands/scripting.md).
+- **How do I see the tree beside the window?** [`cdb inspect`](commands/inspecting.md#cdb-inspect).
 - **Can Claude drive my app?** [MCP server](mcp.md).

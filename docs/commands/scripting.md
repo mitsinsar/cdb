@@ -25,7 +25,7 @@ quit
 - Words are split as a shell splits them, without expansion. Spaces and tabs separate words. `"…"` keeps spaces, and inside it `\"` and `\\` are the only escapes. `'…'` keeps everything as written. Outside quotes, `\` makes the next character literal. `""` and `''` are empty words (`type "" --clear`). Nothing else is special: no `$` variables, globs, `~`, pipes or redirection.
 - **Quote text that holds spaces:** `tap "Sign in"`, not `tap Sign in`. Unquoted, `Sign` and `in` are two words, and the step fails as `cdb tap Sign in` would.
 - A leading `cdb` is dropped, so `cdb tap Save` and `tap Save` are the same step.
-- A step is any cdb command except `run`, `shell` and `mcp`. Root options work as on the command line: `-a Demo tap Save` and `tap Save -a Demo`.
+- A step is any cdb command except `run`, `shell`, `mcp` and `inspect`. Root options work as on the command line: `-a Demo tap Save` and `tap Save -a Demo`.
 - `launch --attach` cannot be a step: it hands the terminal to the app. Use `launch`, then `wait` for what the script needs.
 - `kill --all` is refused under `run -a` and in the shell, because both pass `-a` to every step: `--all stops every app, so it cannot be combined with -a.` Kill the app by name there, or run `cdb kill --all` outside.
 - The file is read as UTF-8. Relative paths in steps are read from the folder you started `cdb run` in, as in a shell script, not from the script's folder.
@@ -127,7 +127,7 @@ These print to stderr only, with nothing on stdout (also with `--json`), and exi
 | An unclosed quote | `login.cdb:4: the quote opened at column 12 is never closed.` |
 | A trailing backslash | `login.cdb:4: the line ends with a \ that escapes nothing. Write \\ for a backslash.` |
 | No steps | `login.cdb has no steps: every line is blank or a comment.` |
-| `run`, `shell` or `mcp` as a step | `login.cdb:4: shell cannot run as a step of a script.` |
+| `run`, `shell`, `mcp` or `inspect` as a step | `login.cdb:4: shell cannot run as a step of a script.` |
 | `launch --attach` as a step | `login.cdb:4: launch --attach hands the terminal to the app, so it cannot run as a step of a script. Use launch, then wait for what the script needs.` |
 | A step's command, flag or value is wrong | `login.cdb:4: ` followed by cdb's own usage and error for that step, exactly as `cdb <step>` prints it, for example `Error: no such option --att. (Possible options: --at, --tag, -a, --app)` |
 
@@ -197,7 +197,7 @@ The prompt goes to stderr, and only when stdin and stdout are a terminal, so pip
 | `help <command>` | The command's `--help` |
 | `history` | Every line entered, numbered from 1, on stdout, with typed text hidden: `  3  type (text hidden)`. A line cdb could not read (a mistyped command or flag) shows as `unusable line (text hidden)`, since which of its words are typed text cannot be told |
 | `!<n>` | Runs history line `n` again, after printing it on stderr |
-| `run …`, `shell …`, `mcp …` | `shell cannot run inside the shell.` |
+| `run …`, `shell …`, `mcp …`, `inspect …` | `shell cannot run inside the shell.` |
 | A line with an unclosed quote | `The quote opened at column 12 is never closed.` |
 | `!<n>` with no such line | `No line 9 in the history; it has 4.` |
 | Anything else | Runs as `cdb -a <app> [--json] <line>`, with its output passed through |
@@ -217,4 +217,4 @@ History is kept in memory only. Nothing is written to disk, and it ends with the
 - Ctrl-C inside `run` and the shell has not been tried by hand.
 - Terminal behaviour (the prompt check, Ctrl-D as end of input, line editing) is checked on macOS only. On Windows, end of input is normally Ctrl-Z then Enter, which has not been tried.
 
-Next: [Client library](../client-library.md)
+Next: [Inspecting](inspecting.md)

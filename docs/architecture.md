@@ -11,22 +11,24 @@ How cdb is put together: the modules, what goes over the socket, how the agent s
 | `protocol` | What the agent and the CLI send each other: requests, results, errors, the port file, the agent's attach arguments, and a small JSON codec | nothing | Kotlin, Java 11 |
 | `agent` | The Java agent that runs inside the app | `protocol`, shaded in | Kotlin, Java 11 |
 | `client` | The client side of the agent's socket: connection, finding apps, choosing one; and the [client library](client-library.md) (`Cdb.connect`) | `protocol` | Kotlin, Java 11 |
-| `cli` | The `cdb` command, and the implementation of the MCP tools | `protocol`, `client`, `mcp`, Clikt | Kotlin, Java 17 |
+| `cli` | The `cdb` command, and the implementation of the MCP tools | `protocol`, `client`, `inspector`, `mcp`, Clikt | Kotlin, Java 17 |
+| `inspector` | The label audit behind `cdb accessibility`, and the inspector behind `cdb inspect`: its view of a capture, its web server on `127.0.0.1` (the JDK's `com.sun.net.httpserver`) and its page (plain HTML, CSS and JavaScript modules, served from the jar) | `protocol` | Kotlin, Java 17 |
 | `mcp` | The MCP server: JSON-RPC over stdio, tool schemas, and the `CdbTools` interface it calls | `protocol` | Kotlin, Java 17 |
 | `gradle-plugin` | The Gradle plugin `dev.cdb` | `protocol` at compile time only | Java, Java 11 |
 | `integration-tests` | End-to-end tests against real sample apps | `cli`, `client`, `protocol` | Kotlin, with one Java test |
 | `sample-apps/floor`, `sample-apps/newest` | One test window (`sample-apps/shared-src`) built on Compose 1.5.12 and 1.12.2. Separate Gradle builds, never shipped | Compose Desktop | Kotlin |
 
 ```
-             protocol
-          ↗   ↑    ↑    ↖
-     agent   mcp  client  gradle-plugin (compile only)
-              ↖    ↗
-               cli
+                  protocol
+          ↗    ↑     ↑     ↑     ↖
+     agent    mcp  client inspector  gradle-plugin (compile only)
+               ↖     ↑     ↗
+                    cli
 ```
 
 - `cli` never imports from `agent`. The CLI's distribution bundles the agent jar (`agent/cdb-agent.jar`), but that is packaging, not a code dependency. The Gradle plugin bundles the same jar as a resource.
 - `client` is the second shared module, after `protocol`. The CLI's connection to agents (`AgentClient`, `sendOnce`, read timeouts), app discovery (`AppDirectory`, `CdbHome`, `RunningApps`) and app selection (`selectApp`) moved into it from `cli` in slice 9, with their texts unchanged, so the CLI and the library share one implementation. What `cli` and `integration-tests` need from it but test authors should not rely on is public behind `@InternalCdbApi`, an opt-in annotation at error level; `cli` opts in through its compiler options, and `integration-tests` file by file (`@file:OptIn`), so the library's own tests there compile against its public API only. The library's own API (`Cdb`, `ConnectOptions`, `CdbApp` and its extension functions, `Select`, `CdbException`) needs no opt-in.
+- `inspector` knows nothing about apps, sockets to agents or exit codes. The CLI hands it a source of captures (which reaches the app through the CLI's own runner) and the way a node is written as a `dump` line, so a tree row on the page reads exactly like `cdb dump`. The server computes every row, text, area and the order in which a click picks elements; the page's script only renders. Two pieces of tree knowledge moved from the CLI's numbered screenshots into `protocol/.../tree/` in slice 10 so both can use them: the element roles (`TreeRoles.kt`: window-level, actionable and scroll-pane roles) and `Bounds.intersection`.
 - `mcp` declares the `CdbTools` interface and never sees sockets or processes. `cli` implements it with the code its commands already use, so a tool and its command cannot drift apart.
 - Inside each module, packages are named after the concept they serve: `tree/`, `input/`, `wait/`, `logs/`, `screenshot/`, `attach/`, `launch/`.
 
@@ -68,6 +70,6 @@ The agent runs in an app someone else wrote. It must never be the reason that ap
 
 ## Not built yet
 
-A live inspector, process information (memory, threads, CPU), testing on Linux and Windows, and publishing (Maven Central, Homebrew).
+Process information (memory, threads, CPU), testing on Linux and Windows, and publishing (Maven Central, Homebrew).
 
 Next: [Contributing](contributing.md)

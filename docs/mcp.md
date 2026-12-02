@@ -49,7 +49,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 ## Tools
 
-26 tools, unchanged by scripting: there is no tool for `cdb run` or `cdb shell`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
+27 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
 
 Every tool that acts on an app takes an optional `app` (name or pid), like `-a`; it can be left out when one app is running. Tools that act on elements take an optional `window` (title as a string, or index as an integer).
 
@@ -101,8 +101,10 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | `dump` | `app`, `window`, `filter`, `maxDepth` (≥ 1) | [`cdb dump --compact`](commands/reading.md#cdb-dump) |
 | `find` | selector (no `at` or `mark`), `valuesOnly` | [`cdb find`](commands/reading.md#cdb-find) |
 | `screenshot` | `app`, `window`, `marks` | [`cdb screenshot`](commands/reading.md#cdb-screenshot) |
+| `accessibility` | `app`, `window` | [`cdb accessibility`](commands/inspecting.md#cdb-accessibility) |
 
 - `dump` answers the compact text tree, which fits a model's context, and the full tree (after `filter`) as `structuredContent`. `maxDepth` shortens only the text.
+- `accessibility` answers the CLI's text report and, as `structuredContent`, its `--json`. It answers as a success also when a control has no label: the report is the answer, not an error. Failing to reach the app or the window is an error, as for `dump`. With no window showing, its text is the note `No window of … is showing.`
 - `screenshot` answers an `image` item (`image/png`, base64) and a text line such as `Captured 1800x800 pixels at scale 2.` It writes no file. With `marks: true` the image is the numbered picture and the text lists the numbers; see [Numbered screenshots](#numbered-screenshots).
 
 ### Input

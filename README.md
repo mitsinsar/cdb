@@ -54,8 +54,9 @@ Other ways to load the agent: the Gradle plugin `dev.cdb` for `./gradlew run`, `
 | Checking | `wait` (appears, gone, changes, a value or state, idle), `assert` |
 | Logs | `logcat`: output, `java.util.logging` and uncaught exceptions, filtered and followed; `--expect` and `--expect-none` to check the log |
 | Scripting | `run`: a file of cdb commands, checked up front and stopped at the first failure, with a JSON report for CI; `shell`: a prompt against one app |
+| Inspecting | `inspect`: a live inspector in your browser, the UI tree beside a picture of the window, with picking, live refresh and an accessibility panel; `accessibility`: the controls and elements a screen reader cannot name, with an exit code for CI |
 | Tests | A Kotlin client library (`Cdb.connect("MyApp").tap(...)`), usable from Java, to drive an app from a test in another JVM |
-| AI agents | `cdb mcp`: 26 tools matching the commands; numbered screenshots let a model say "tap 12" |
+| AI agents | `cdb mcp`: 27 tools matching the commands; numbered screenshots let a model say "tap 12" |
 
 Every command has `--help` with an example, `--json` for scripts, and the same [exit codes](docs/concepts.md#exit-codes). Elements are found by text, test tag, role or regex, or by their number in a numbered screenshot, and a miss names the closest matches.
 
@@ -78,6 +79,7 @@ cdb is early and unreleased: nothing is published yet, so build it from source.
 | [Concepts](docs/concepts.md) | How apps are found, selectors, windows, output, exit codes |
 | [Command reference](docs/commands/README.md) | Every command, its flags, output and errors |
 | [Scripting](docs/commands/scripting.md) | `cdb run` scripts and `cdb shell` |
+| [Inspecting](docs/commands/inspecting.md) | `cdb inspect` in the browser and the `cdb accessibility` report |
 | [Client library](docs/client-library.md) | Drive an app from a Kotlin or Java test |
 | [MCP server](docs/mcp.md) | Set up `cdb mcp` and every tool |
 | [Gradle plugin](docs/gradle-plugin.md) | Apply `dev.cdb` and configure it |

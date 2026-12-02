@@ -88,6 +88,15 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | [`run`](scripting.md#cdb-run) | Run a file of cdb commands, one per line, and stop at the first that fails |
 | [`shell`](scripting.md#cdb-shell) | Type cdb commands at a prompt, run against one app |
 
+## Inspecting
+
+[inspecting.md](inspecting.md)
+
+| Command | What it does |
+| --- | --- |
+| [`inspect`](inspecting.md#cdb-inspect) | Open a live inspector in your browser: the UI tree beside a picture of the window |
+| [`accessibility`](inspecting.md#cdb-accessibility) | List the controls and elements a screen reader cannot name |
+
 ## For AI agents
 
 | Command | What it does |
