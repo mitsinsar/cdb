@@ -2,6 +2,7 @@ package dev.cdb.cli.marks
 
 import dev.cdb.protocol.request.MarkedElement
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.NodeLayer
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
@@ -45,3 +46,8 @@ internal fun markNode(
         windowIndex = 0,
         children = emptyList(),
     )
+
+internal fun inLayer(
+    node: UiNode,
+    layer: NodeLayer,
+): UiNode = node.copy(layer = layer)

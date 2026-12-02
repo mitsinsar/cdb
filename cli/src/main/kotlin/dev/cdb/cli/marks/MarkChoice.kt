@@ -27,8 +27,10 @@ internal fun chooseMarks(
     window: WindowTree,
     limit: Int = MARKS_MAX,
 ): MarkChoice {
+    val areas = layerAreasOf(window)
     val candidates =
         candidatesUnder(window.root, WalkContext(clip = window.root.bounds, numberedAncestor = null))
+            .filterNot { candidate -> isCovered(candidate.visibleBox, layerIndexOf(candidate.node), areas) }
             .sortedByDescending { candidate -> layerIndexOf(candidate.node) }
     val numbered =
         candidates.take(limit).mapIndexed { index, candidate ->

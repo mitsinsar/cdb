@@ -13,6 +13,11 @@ private const val GRID_COLUMNS = 12
 private const val GRID_STEP = 15.0
 private const val GRID_CELL_SIZE = 10.0
 
+private val firstPopup = NodeLayer(1, LayerKind.POPUP)
+private val secondPopup = NodeLayer(2, LayerKind.POPUP)
+private val renameItem = inLayer(markButton("Rename", Bounds(300.0, 0.0, 80.0, 30.0)), firstPopup)
+private val archiveItem = inLayer(markButton("Archive", Bounds(300.0, 40.0, 80.0, 30.0)), firstPopup)
+
 class MarkChoiceTest {
     @Test
     fun `numbers named tagged and actionable elements in tree order`() {
@@ -124,21 +129,16 @@ class MarkChoiceTest {
 
     @Test
     fun `numbers the topmost layer first`() {
-        val increment = markButton("Increment")
-        val rename = inPopup(markButton("Rename", Bounds(300.0, 0.0, 80.0, 30.0)), index = 1)
-        val confirm = inPopup(markButton("Confirm", Bounds(300.0, 100.0, 80.0, 30.0)), index = 2)
+        val confirm = inLayer(markButton("Confirm", Bounds(300.0, 100.0, 80.0, 30.0)), secondPopup)
 
-        val choice = chooseMarks(markWindow(increment, rename, confirm))
+        val choice = chooseMarks(markWindow(markButton("Increment"), renameItem, confirm))
 
         assertEquals(listOf("Confirm", "Rename", "Increment"), choice.nodes.map { numbered -> numbered.node.name })
     }
 
     @Test
     fun `keeps tree order within a layer`() {
-        val rename = inPopup(markButton("Rename", Bounds(300.0, 0.0, 80.0, 30.0)), index = 1)
-        val archive = inPopup(markButton("Archive", Bounds(300.0, 40.0, 80.0, 30.0)), index = 1)
-
-        val choice = chooseMarks(markWindow(markButton("Increment"), rename, archive))
+        val choice = chooseMarks(markWindow(markButton("Increment"), renameItem, archiveItem))
 
         assertEquals(listOf("Rename", "Archive", "Increment"), choice.nodes.map { numbered -> numbered.node.name })
     }
@@ -146,10 +146,8 @@ class MarkChoiceTest {
     @Test
     fun `keeps an open menu's items under the cap`() {
         val content = (0..MARKS_MAX).map { index -> markButton("Button $index", gridCell(index)) }
-        val rename = inPopup(markButton("Rename", Bounds(300.0, 0.0, 80.0, 30.0)), index = 1)
-        val archive = inPopup(markButton("Archive", Bounds(300.0, 40.0, 80.0, 30.0)), index = 1)
 
-        val choice = chooseMarks(markWindow(*content.toTypedArray(), rename, archive))
+        val choice = chooseMarks(markWindow(*content.toTypedArray(), renameItem, archiveItem))
 
         val firstTwo = choice.nodes.take(2).map { numbered -> numbered.number to numbered.node.name }
         assertEquals(listOf(1 to "Rename", 2 to "Archive"), firstTwo)
@@ -166,6 +164,35 @@ class MarkChoiceTest {
     }
 
     @Test
+    fun `leaves an element under an open menu unnumbered`() {
+        val beneath = markButton("Beneath", Bounds(310.0, 10.0, 40.0, 20.0))
+
+        val choice = chooseMarks(markWindow(markButton("Increment"), beneath, openMenu()))
+
+        assertEquals(listOf("Rename", "Archive", "Increment"), choice.nodes.map { numbered -> numbered.node.name })
+    }
+
+    @Test
+    fun `numbers an element partly under an open menu`() {
+        val partly = markButton("Partly", Bounds(250.0, 10.0, 100.0, 20.0))
+
+        val choice = chooseMarks(markWindow(partly, openMenu()))
+
+        assertEquals(listOf("Rename", "Archive", "Partly"), choice.nodes.map { numbered -> numbered.node.name })
+    }
+
+    @Test
+    fun `numbers only the dialog while one is open`() {
+        val dialogLayer = NodeLayer(1, LayerKind.DIALOG)
+        val remove = inLayer(markButton("Remove", Bounds(150.0, 120.0, 80.0, 30.0)), dialogLayer)
+        val dialog = inLayer(markNode("panel", bounds = Bounds(100.0, 100.0, 200.0, 100.0)), dialogLayer)
+
+        val choice = chooseMarks(markWindow(markButton("Increment"), dialog.copy(children = listOf(remove))))
+
+        assertEquals(listOf("Remove"), choice.nodes.map { numbered -> numbered.node.name })
+    }
+
+    @Test
     fun `keeps the full bounds in the marked element`() {
         val partly = markNode("label", name = "Line 5", bounds = Bounds(0.0, 90.0, 100.0, 20.0))
         val list = markNode("scroll pane", bounds = Bounds(0.0, 0.0, 100.0, 100.0)).copy(children = listOf(partly))
@@ -178,11 +205,6 @@ class MarkChoiceTest {
         )
     }
 
-    private fun inPopup(
-        node: UiNode,
-        index: Int,
-    ): UiNode = node.copy(layer = NodeLayer(index, LayerKind.POPUP))
-
     private fun gridCell(index: Int): Bounds =
         Bounds(
             x = (index % GRID_COLUMNS) * GRID_STEP,
@@ -190,4 +212,9 @@ class MarkChoiceTest {
             width = GRID_CELL_SIZE,
             height = GRID_CELL_SIZE,
         )
+
+    private fun openMenu(): UiNode {
+        val root = inLayer(markNode("panel", bounds = Bounds(0.0, 0.0, 400.0, 300.0)), firstPopup)
+        return root.copy(children = listOf(renameItem, archiveItem))
+    }
 }
