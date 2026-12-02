@@ -156,6 +156,7 @@ private fun waitParameters(): Map<String, String> =
             ParameterName.GONE to WaitText.GONE_OPTION_HELP,
             ParameterName.CHANGES to WaitText.CHANGES_OPTION_HELP,
             ParameterName.IDLE to WaitText.IDLE_OPTION_HELP,
+            ParameterName.MARK to McpMarkText.markParameterHelp(WaitText.ELEMENT_VERB),
             ParameterName.TIMEOUT_MS to WaitText.timeoutHelp(DEFAULT_WAIT_TIMEOUT_MS, McpToolText.MILLISECONDS),
             ParameterName.POLL_MS to WaitText.pollHelp(DEFAULT_WAIT_POLL_MS, McpToolText.MILLISECONDS),
             ParameterName.QUIET_FOR_MS to WaitText.quietForHelp(DEFAULT_WAIT_QUIET_FOR_MS, McpToolText.MILLISECONDS),

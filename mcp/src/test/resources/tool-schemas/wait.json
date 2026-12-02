@@ -40,6 +40,11 @@
         "type": "boolean",
         "description": "wait regex."
       },
+      "mark": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "wait mark."
+      },
       "gone": {
         "type": "boolean",
         "description": "wait gone."

@@ -46,6 +46,8 @@ internal val ASSERT_PARAMETERS = AssertCheckNames(MCP_CHECK_PARAMETERS, ELEMENT_
 
 internal val TAP_PARAMETERS = TapTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.AT), quoted(ParameterName.MARK))
 
+internal val ELEMENT_MARK_PARAMETERS = InputTargetNames(ELEMENT_PARAMETERS, quoted(ParameterName.MARK))
+
 internal val INTO_PARAMETERS =
     SelectorNames(
         quoted(ParameterName.INTO),

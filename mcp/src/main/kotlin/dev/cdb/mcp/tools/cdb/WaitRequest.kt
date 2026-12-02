@@ -16,4 +16,5 @@ data class WaitRequest(
     val timeoutMs: Long? = null,
     val pollMs: Long? = null,
     val quietForMs: Long? = null,
+    val mark: Int? = null,
 )

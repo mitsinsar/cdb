@@ -40,6 +40,11 @@
         "type": "boolean",
         "description": "assert regex."
       },
+      "mark": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "assert mark."
+      },
       "gone": {
         "type": "boolean",
         "description": "assert gone."

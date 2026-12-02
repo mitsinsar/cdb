@@ -7,6 +7,7 @@ private val waitSchema =
         ToolName.WAIT,
         elementProperties +
             listOf(
+                markProperty(ParameterName.MARK),
                 booleanProperty(ParameterName.GONE),
                 booleanProperty(ParameterName.CHANGES),
                 booleanProperty(ParameterName.IDLE),
@@ -36,6 +37,7 @@ private fun readWaitRequest(arguments: ToolArguments): ArgumentRead<WaitRequest>
             timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
             pollMs = arguments.long(ParameterName.POLL_MS, SHORTEST_WAIT_POLL_MS),
             quietForMs = arguments.duration(ParameterName.QUIET_FOR_MS),
+            mark = arguments.mark(ParameterName.MARK),
         )
     return arguments.requestOf(request)
 }

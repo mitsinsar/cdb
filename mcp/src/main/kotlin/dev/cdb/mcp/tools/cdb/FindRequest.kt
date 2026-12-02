@@ -1,5 +1,7 @@
 package dev.cdb.mcp.tools.cdb
 
+import dev.cdb.protocol.request.TapTarget
+
 data class FindRequest(
     val app: String? = null,
     val window: String? = null,
@@ -10,4 +12,6 @@ data class FindRequest(
     val role: String? = null,
     val regex: Boolean = false,
     val valuesOnly: Boolean = false,
+    val at: TapTarget.At? = null,
+    val mark: Int? = null,
 )

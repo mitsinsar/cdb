@@ -1,6 +1,15 @@
 package dev.cdb.mcp.tools.cdb
 
-private val findSchema = ToolSchema(ToolName.FIND, elementProperties + booleanProperty(ParameterName.VALUES_ONLY))
+private val findSchema =
+    ToolSchema(
+        ToolName.FIND,
+        elementProperties +
+            listOf(
+                pointProperty(ParameterName.AT),
+                markProperty(ParameterName.MARK),
+                booleanProperty(ParameterName.VALUES_ONLY),
+            ),
+    )
 
 internal fun findTool(tools: CdbTools): CdbTool<FindRequest> = CdbTool(findSchema, ::readFindRequest, tools::find)
 
@@ -16,6 +25,8 @@ private fun readFindRequest(arguments: ToolArguments): ArgumentRead<FindRequest>
             role = arguments.role(),
             regex = arguments.regex(),
             valuesOnly = arguments.flag(ParameterName.VALUES_ONLY),
+            at = arguments.point(ParameterName.AT),
+            mark = arguments.mark(ParameterName.MARK),
         )
     return arguments.requestOf(request)
 }

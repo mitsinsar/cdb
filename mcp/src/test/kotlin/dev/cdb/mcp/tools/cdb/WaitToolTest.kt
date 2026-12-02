@@ -22,6 +22,13 @@ class WaitToolTest {
     }
 
     @Test
+    fun `passes a number to wait`() {
+        tools.call("wait", """{"mark":3,"gone":true}""")
+
+        assertEquals(listOf(WaitRequest(mark = 3, gone = true)), tools.requests)
+    }
+
+    @Test
     fun `leaves durations unset when they are not given`() {
         tools.call("wait", """{"idle":true}""")
 

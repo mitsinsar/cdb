@@ -1,7 +1,10 @@
 package dev.cdb.mcp.tools.cdb
 
 private val assertSchema =
-    ToolSchema(ToolName.ASSERT, elementProperties + booleanProperty(ParameterName.GONE) + checkProperties)
+    ToolSchema(
+        ToolName.ASSERT,
+        elementProperties + markProperty(ParameterName.MARK) + booleanProperty(ParameterName.GONE) + checkProperties,
+    )
 
 internal fun assertTool(tools: CdbTools): CdbTool<AssertRequest> =
     CdbTool(assertSchema, ::readAssertRequest, tools::assert)
@@ -19,6 +22,7 @@ private fun readAssertRequest(arguments: ToolArguments): ArgumentRead<AssertRequ
             regex = arguments.regex(),
             isGone = arguments.flag(ParameterName.GONE),
             check = arguments.checks(),
+            mark = arguments.mark(ParameterName.MARK),
         )
     return arguments.requestOf(request)
 }

@@ -11,4 +11,5 @@ data class AssertRequest(
     val regex: Boolean = false,
     val isGone: Boolean = false,
     val check: CheckArguments = CheckArguments(),
+    val mark: Int? = null,
 )

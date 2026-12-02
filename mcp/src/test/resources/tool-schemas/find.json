@@ -40,6 +40,18 @@
         "type": "boolean",
         "description": "find regex."
       },
+      "at": {
+        "type": "object",
+        "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+        "required": ["x", "y"],
+        "additionalProperties": false,
+        "description": "find at."
+      },
+      "mark": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "find mark."
+      },
       "valuesOnly": {
         "type": "boolean",
         "description": "find valuesOnly."

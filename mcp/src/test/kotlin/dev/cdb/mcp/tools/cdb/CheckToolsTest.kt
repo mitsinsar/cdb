@@ -2,6 +2,7 @@ package dev.cdb.mcp.tools.cdb
 
 import dev.cdb.mcp.tools.ToolContent
 import dev.cdb.mcp.tools.ToolOutcome
+import dev.cdb.protocol.request.TapTarget
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -14,6 +15,22 @@ class CheckToolsTest {
 
         val expected = FindRequest(text = "Vol", contains = true, role = "slider", index = 1, valuesOnly = true)
         assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `passes a point to find`() {
+        tools.call("find", """{"at":{"x":56,"y":24}}""")
+
+        assertEquals(listOf(FindRequest(at = TapTarget.At(56.0, 24.0))), tools.requests)
+    }
+
+    @Test
+    fun `passes a number to find and assert`() {
+        tools.call("find", """{"mark":3}""")
+        tools.call("assert", """{"mark":3,"enabled":true}""")
+
+        val expected = listOf(FindRequest(mark = 3), AssertRequest(mark = 3, check = CheckArguments(isEnabled = true)))
+        assertEquals(expected, tools.requests)
     }
 
     @Test

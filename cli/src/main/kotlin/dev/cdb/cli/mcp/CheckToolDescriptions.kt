@@ -26,6 +26,8 @@ internal fun findParameters(): Map<String, String> =
             ParameterName.TAG to FindText.TAG_HELP,
             ParameterName.INDEX to FindText.INDEX_OPTION_HELP,
             ParameterName.VALUES_ONLY to FindText.VALUE_OPTION_HELP,
+            ParameterName.AT to McpToolText.pointHelp(FindText.AT_MEANING),
+            ParameterName.MARK to McpMarkText.markParameterHelp(FindText.VERB),
         )
 
 internal fun assertParameters(): Map<String, String> =
@@ -35,6 +37,7 @@ internal fun assertParameters(): Map<String, String> =
             ParameterName.TAG to AssertText.TAG_HELP,
             ParameterName.INDEX to AssertText.INDEX_OPTION_HELP,
             ParameterName.GONE to AssertText.GONE_OPTION_HELP,
+            ParameterName.MARK to McpMarkText.markParameterHelp(AssertText.VERB),
         )
 
 internal fun accessibilityParameters(): Map<String, String> =

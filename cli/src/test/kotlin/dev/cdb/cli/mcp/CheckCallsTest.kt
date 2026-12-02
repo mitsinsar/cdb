@@ -2,6 +2,9 @@ package dev.cdb.cli.mcp
 
 import dev.cdb.cli.SELECTOR_FEATURES
 import dev.cdb.cli.dump.sampleNode
+import dev.cdb.cli.gesture.SAVE_ELEMENT
+import dev.cdb.cli.gesture.TWELVE_MARKS
+import dev.cdb.cli.marks.MemoryMarkStore
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
 import dev.cdb.client.writePortFile
@@ -18,6 +21,7 @@ import dev.cdb.protocol.request.COMMAND_WAIT
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.ElementCheck
 import dev.cdb.protocol.request.FEATURE_ELEMENT_CHECKS
+import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.SLICE_ONE_COMMANDS
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
@@ -26,7 +30,9 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import dev.cdb.protocol.response.WaitOutcome
+import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.NodeState
+import dev.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -34,13 +40,15 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 private val CHECK_COMMANDS = SLICE_ONE_COMMANDS + listOf(COMMAND_FIND, COMMAND_ASSERT, COMMAND_WAIT)
-private val CHECK_FEATURES = SELECTOR_FEATURES + FEATURE_ELEMENT_CHECKS
+private val CHECK_FEATURES = SELECTOR_FEATURES + FEATURE_ELEMENT_CHECKS + FEATURE_SELECTOR_MARK
 
 class CheckCallsTest {
     @TempDir
     lateinit var home: Path
 
     private val sent = mutableListOf<Command>()
+    private val marks = MemoryMarkStore()
+    private val notes = samplePortFile(pid = 101, name = "Notes")
     private val volume = sampleNode(name = "Volume").copy(value = "50")
     private val volumeTarget = TapTarget.ByText("Volume", TextMatch.EXACT, index = null)
 
@@ -202,15 +210,59 @@ class CheckCallsTest {
         assertTrue(assertion.keys.containsAll(listOf(ParameterName.GONE, ParameterName.VALUE_REGEX)))
     }
 
+    @Test
+    fun `finds the elements at a point`() {
+        val frame =
+            sampleNode(name = "cdb sample", children = listOf(volume)).copy(role = "frame", bounds = windowBounds)
+        val tree = CommandResult.TreeResult(listOf(WindowTree(0, "cdb sample", frame)), hasTestTags = true)
+
+        val answer = tools(tree).find(FindRequest(at = TapTarget.At(50.0, 40.0)))
+
+        assertEquals(listOf<Command>(Command.Dump(window = null)), sent)
+        val text = (answer as ToolAnswer.Succeeded).text
+        assertEquals("window 0 push button \"Volume\" value=\"50\" 10,20 100.5x40 enabled showing", text)
+    }
+
+    @Test
+    fun `refuses a point with a text`() {
+        val answer = tools(CommandResult.Matches(listOf(volume))).find(FindRequest(text = "Volume", at = somePoint))
+
+        assertTrue(answer is ToolAnswer.InvalidArguments, "Answer: $answer")
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    @Test
+    fun `asserts on a numbered element from the last screenshot`() {
+        marks.save(notes, TWELVE_MARKS)
+
+        tools(CommandResult.Asserted(volume)).assert(AssertRequest(mark = 12, check = CheckArguments(isEnabled = true)))
+
+        val check = ElementCheck.HasState(NodeState.ENABLED, true)
+        assertEquals(listOf<Command>(Command.Assert(TapTarget.ByMark(12, SAVE_ELEMENT), check, window = null)), sent)
+    }
+
+    @Test
+    fun `waits for a numbered element`() {
+        marks.save(notes, TWELVE_MARKS)
+
+        tools(CommandResult.Waited(WaitOutcome.Gone)).wait(WaitRequest(mark = 12, gone = true))
+
+        val gone = WaitCondition.Gone(TapTarget.ByMark(12, SAVE_ELEMENT))
+        assertEquals(listOf<Command>(Command.Wait(gone, null, 10_000, pollMs = 100, quietForMs = 300)), sent)
+    }
+
+    private val windowBounds = Bounds(0.0, 0.0, 900.0, 400.0)
+    private val somePoint = TapTarget.At(50.0, 40.0)
+
     private fun tools(result: CommandResult): CliCdbTools = tools(Response.Outcome.Success(result))
 
     private fun tools(error: AgentError): CliCdbTools = tools(Response.Outcome.Failure(error))
 
     private fun tools(outcome: Response.Outcome): CliCdbTools {
-        writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
+        writePortFile(home, notes)
         val info = CommandResult.InfoResult("0.4.0", windowCount = 1, CHECK_COMMANDS, features = CHECK_FEATURES)
-        return cliToolsAnswering(home) { command ->
-            if (command == Command.Info) return@cliToolsAnswering answered(Response.Outcome.Success(info))
+        return cliToolsRemembering(home, marks) { command ->
+            if (command == Command.Info) return@cliToolsRemembering answered(Response.Outcome.Success(info))
             sent.add(command)
             answered(outcome)
         }
