@@ -52,6 +52,8 @@ class CheckCallsTest {
     private val notes = samplePortFile(pid = 101, name = "Notes")
     private val volume = sampleNode(name = "Volume").copy(value = "50")
     private val volumeTarget = TapTarget.ByText("Volume", TextMatch.EXACT, index = null)
+    private val windowBounds = Bounds(0.0, 0.0, 900.0, 400.0)
+    private val somePoint = TapTarget.At(50.0, 40.0)
 
     @Test
     fun `sends the role of the elements to find`() {
@@ -263,9 +265,6 @@ class CheckCallsTest {
         val gone = WaitCondition.Gone(TapTarget.ByMark(12, SAVE_ELEMENT))
         assertEquals(listOf<Command>(Command.Wait(gone, null, 10_000, pollMs = 100, quietForMs = 300)), sent)
     }
-
-    private val windowBounds = Bounds(0.0, 0.0, 900.0, 400.0)
-    private val somePoint = TapTarget.At(50.0, 40.0)
 
     private fun tools(result: CommandResult): CliCdbTools = tools(Response.Outcome.Success(result))
 
