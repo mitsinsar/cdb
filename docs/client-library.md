@@ -93,6 +93,8 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 | `Select.tag("submit")` | The element with the test tag `submit` |
 | `Select.role("push button")` | Elements with the role `push button`, as `cdb dump` prints it |
 
+A target matches only elements that are showing, as in the CLI ([Concepts](concepts.md#elements-and-the-tree)).
+
 For an index, a regex or anything else the CLI's selector offers, build a `TapTarget` from `protocol` directly.
 
 ## Failures

@@ -57,7 +57,7 @@ window 0 "cdb sample"
                   text "Search" 0,65 280x56 enabled showing
 ```
 
-An element inside a scroll pane that the pane does not show, such as a row scrolled out of a list, is left out; one the pane shows in part is kept.
+An element inside a scroll pane that the pane does not show, such as a row scrolled out of a list, is listed without `showing`, and commands that look for elements skip it ([Concepts](../concepts.md#elements-and-the-tree)). One the pane shows in part keeps `showing`.
 
 `--compact` skips nodes that have no name, tag or value and no named descendant, and folds the containers:
 
@@ -131,7 +131,7 @@ cdb find --json --tag increment
 | `--value` | Print only each match's value, one per line, empty when it has none. Not with `--json` |
 | `-w`, `--window` | Window to search. All windows by default |
 
-`find` returns every match in tree order, across the selected windows, and never complains that several match.
+`find` returns every match in tree order, across the selected windows, and never complains that several match. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)).
 
 ### Output
 

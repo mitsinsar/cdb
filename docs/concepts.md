@@ -102,6 +102,8 @@ The agent listens on `127.0.0.1` only, so nothing on the network can reach it. A
 - **bounds:** in logical points, relative to the window's top-left corner (on macOS that includes the title bar). `tap --at` takes the same coordinates, so numbers copied from `dump` work as they are.
 - **states:** any of `enabled`, `focused`, `selected`, `checked`, `showing`.
 
+**Commands see only what shows.** An element that is not showing stays in the tree without `showing`. That includes an element inside a scroll pane that the pane does not show at all, such as a row scrolled out of a list. Every command that looks for an element skips it: input commands, `find`, `assert`, `wait` (so `--gone` passes once a row is scrolled out), `scroll --until` and numbered screenshots. Bring a row into view with [`scroll --until`](commands/input.md#cdb-scroll) before acting on it. Only [`cdb accessibility`](commands/inspecting.md#cdb-accessibility) still checks elements scrolled out of view.
+
 ## Selectors
 
 Every command that acts on an element finds it with the same selector:

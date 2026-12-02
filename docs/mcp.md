@@ -68,6 +68,8 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | `at` | `{x, y}` | Window coordinates (pointer tools only) |
 | `mark` | integer ≥ 1 | Number of the element in the last `screenshot` with `marks` (pointer tools only). Not with any other of these |
 
+A selector matches only elements that are showing, so a row scrolled out of its list is not found ([Concepts](concepts.md#elements-and-the-tree)).
+
 ### Apps and lifecycle
 
 | Tool | Parameters | Like |

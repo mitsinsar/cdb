@@ -12,7 +12,7 @@ Both take the shared selector from [Concepts: Selectors](../concepts.md#selector
 | Check flag | Passes when |
 | --- | --- |
 | *(none)* | At least one element matches |
-| `--gone` | No element matches |
+| `--gone` | No showing element matches. A row scrolled out of its list counts as gone |
 | `--value <text>` | The element's value is exactly this text |
 | `--value-contains <text>` | The element's value contains this text |
 | `--value-regex <pattern>` | The pattern occurs anywhere in the element's value |
@@ -21,7 +21,7 @@ Both take the shared selector from [Concepts: Selectors](../concepts.md#selector
 | `--checked` / `--unchecked` | The element is checked / not checked |
 | `--selected` | The element is selected |
 
-Give at most one check. `--contains` and `--regex` apply to the selector, never to the value: the value has its own flags. A value or state check needs exactly one element, so with several matches give `--index`.
+Checks see only elements that are showing ([Concepts](../concepts.md#elements-and-the-tree)): scroll a row into view with `scroll --until` before checking it. Give at most one check. `--contains` and `--regex` apply to the selector, never to the value: the value has its own flags. A value or state check needs exactly one element, so with several matches give `--index`.
 
 ---
 

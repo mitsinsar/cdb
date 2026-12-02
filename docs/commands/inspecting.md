@@ -149,8 +149,8 @@ A screen reader reads an element's name first. The name is what `cdb dump` shows
 
 | Problem | An element is reported when |
 | --- | --- |
-| `unlabelled control` | It is showing, people act on it, and it has no name. People act on these roles: push button, toggle button, check box, radio button, text, password text, combo box, slider, spin box, menu item, page tab, hyperlink |
-| `unnamed element` | It is showing, has no children, takes up space, is not a window, is not a control, and has no name |
+| `unlabelled control` | It is showing (or only scrolled out of view), people act on it, and it has no name. People act on these roles: push button, toggle button, check box, radio button, text, password text, combo box, slider, spin box, menu item, page tab, hyperlink |
+| `unnamed element` | It is showing (or only scrolled out of view), has no children, takes up space, is not a window, is not a control, and has no name |
 
 Only an unlabelled control fails the report. An unnamed element is a prompt to look: Compose's own guidance is that a purely decorative image has no content description, so failing on it would fail correct code.
 
@@ -225,7 +225,7 @@ cdb kill -a MyApp --force || true
 exit $status
 ```
 
-The job fails when a control has no label, and the report names it. Audit each screen the job reaches, for example as steps of a [`cdb run` script](scripting.md) after the taps that open it.
+The job fails when a control has no label, and the report names it. The audit includes controls a scroll pane has scrolled out of view, so one pass covers a long scrolling column; a lazy list's rows that were never composed are not in the tree, so scroll to reach them. Audit each screen the job reaches, for example as steps of a [`cdb run` script](scripting.md) after the taps that open it.
 
 ### Fixing what it finds, in Compose
 
