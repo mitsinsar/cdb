@@ -112,15 +112,15 @@ private fun unknownMaskTag(
 ): CommandFailure {
     val tree = answer.result.tree ?: return missingTree(answer.app)
     val miss = MaskTagMiss(tree.index, answer.app.name, tag)
-    val message =
-        if (answer.result.isTreeComplete) {
-            MaskTagMissText.unknownTag(
-                miss,
-            )
-        } else {
-            MaskTagMissText.tagNotRead(miss)
-        }
-    return CommandFailure(ExitCode.BAD_USAGE, message)
+    return CommandFailure(ExitCode.BAD_USAGE, maskTagMissMessage(miss, answer.result))
+}
+
+private fun maskTagMissMessage(
+    miss: MaskTagMiss,
+    screenshot: CommandResult.ScreenshotResult,
+): String {
+    if (screenshot.isTreeComplete) return MaskTagMissText.unknownTag(miss)
+    return MaskTagMissText.tagNotRead(miss)
 }
 
 private fun judged(

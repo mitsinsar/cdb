@@ -14,11 +14,11 @@ internal object DragMarkMissText {
     fun oneEndMissing(
         miss: DragMarkMiss,
         retake: String,
-    ): String =
-        "An end of the drag matches no element in ${miss.appLabel}: ${endsText(
-            miss,
-        )}.${closestSentence(miss.closest)} " +
+    ): String {
+        val ends = endsText(miss)
+        return "An end of the drag matches no element in ${miss.appLabel}: $ends.${closestSentence(miss.closest)} " +
             "If the screen changed, take a new numbered screenshot: $retake"
+    }
 
     private fun endsText(miss: DragMarkMiss): String =
         "from ${targetText(miss.drag.from)}, to ${targetText(miss.drag.to)}"

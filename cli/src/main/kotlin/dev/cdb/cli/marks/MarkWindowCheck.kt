@@ -27,15 +27,10 @@ private fun markWindowConflictOf(
     return CommandFailure(ExitCode.BAD_USAGE, MarkText.otherWindow(mark, window.index, windowName))
 }
 
-private fun markTargetsOf(command: Command): List<TapTarget.ByMark> {
-    val targets =
-        if (command is Command.Drag) {
-            listOf(
-                command.from,
-                command.to,
-            )
-        } else {
-            listOfNotNull(command.elementTarget())
-        }
-    return targets.filterIsInstance<TapTarget.ByMark>()
+private fun markTargetsOf(command: Command): List<TapTarget.ByMark> =
+    targetsOf(command).filterIsInstance<TapTarget.ByMark>()
+
+private fun targetsOf(command: Command): List<TapTarget> {
+    if (command is Command.Drag) return listOf(command.from, command.to)
+    return listOfNotNull(command.elementTarget())
 }
