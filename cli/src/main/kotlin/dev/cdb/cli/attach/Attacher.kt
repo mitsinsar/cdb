@@ -35,7 +35,7 @@ internal class Attacher(
 
     private fun attachTo(run: AttachRun): AttachResult {
         existingAgentResult(run)?.let { result -> return result }
-        processProblem(run.target)?.let { problem -> return problem }
+        processProblemOf(run.target, tools)?.let { problem -> return problem }
         reportTarget(run.target.label)
         return AgentLoading(directory, tools).loadAndConfirm(run)
     }
@@ -58,21 +58,6 @@ internal class Attacher(
     private fun removeStaleAgent(portFile: PortFile): AttachResult? {
         directory.removeStale(portFile)
         return null
-    }
-
-    private fun processProblem(target: AttachTarget): AttachResult.Failed? =
-        when (val lookup = tools.lookUpProcess(target.pid)) {
-            ProcessLookup.NotRunning -> failedWith(ExitCode.NO_APP, AttachTargetText.noSuchPid(target.pid))
-            is ProcessLookup.Running -> otherUserProblem(target, lookup.user)
-        }
-
-    private fun otherUserProblem(
-        target: AttachTarget,
-        processUser: String?,
-    ): AttachResult.Failed? {
-        val ownUser = tools.environment.user
-        if (processUser == null || ownUser.isEmpty() || processUser == ownUser) return null
-        return failedWith(ExitCode.NO_APP, AttachTargetText.anotherUser(target.label, processUser, ownUser))
     }
 
     private fun deadlineFor(spec: AttachSpec): Long = deadlineAfter(tools.environment.clock(), spec.timeoutMs)
