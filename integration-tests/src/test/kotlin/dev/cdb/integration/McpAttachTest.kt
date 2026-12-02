@@ -24,8 +24,9 @@ class McpAttachTest {
                 app.awaitReady()
                 McpProcess.start(cdbHome).use { mcp ->
                     mcp.request("initialize", INITIALIZE_PARAMS)
+                    val arguments = """{"app":"${app.pid}","timeoutMs":$ATTACH_TIMEOUT_MS}"""
 
-                    val attached = succeeded(mcp.callTool("attach", """{"app":"${app.pid}"}"""))
+                    val attached = succeeded(mcp.callTool("attach", arguments))
 
                     assertTrue(textOf(attached).contains("Attached to $SAMPLE_APP_NAME (pid ${app.pid})"))
                     val structured = attached.fields["structuredContent"] as JsonObject

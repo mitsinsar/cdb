@@ -22,6 +22,7 @@ private const val DYNAMIC_LOADING_ON = "-XX:+EnableDynamicAgentLoading"
 
 class CliAttachTest {
     private val agentJar = System.getProperty("cdb.agentJar")
+    private val attachTimeout = "${ATTACH_TIMEOUT_MS}ms"
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
@@ -53,7 +54,7 @@ class CliAttachTest {
         withLaunchCleanup(cdbHome) {
             PlainSampleApp.start(sample, cdbHome).use { app ->
                 app.awaitReady()
-                attach(cdbHome, app.pid)
+                assertEquals(0, attach(cdbHome, app.pid).statusCode)
 
                 val result = attach(cdbHome, app.pid)
 
@@ -72,7 +73,7 @@ class CliAttachTest {
         withLaunchCleanup(cdbHome) {
             PlainSampleApp.start(sample, cdbHome).use { app ->
                 app.awaitReady()
-                attach(cdbHome, app.pid)
+                assertEquals(0, attach(cdbHome, app.pid).statusCode)
                 assertTrue(liveApps(cdbHome).single { portFile -> portFile.pid == app.pid }.isAttached)
 
                 val result = runCli(cdbHome, listOf("kill", "-a", app.pid.toString()))
@@ -94,7 +95,7 @@ class CliAttachTest {
             PlainSampleApp.start(sample, cdbHome, listOf(DYNAMIC_LOADING_OFF)).use { app ->
                 app.awaitReady()
 
-                val result = runCli(cdbHome, listOf("attach", app.pid.toString(), "--agent", agentJar))
+                val result = runCli(cdbHome, attachArguments(app.pid))
 
                 assertEquals(NO_APP_EXIT_CODE, result.statusCode, "Stderr: ${result.stderr}")
                 assertTrue(result.stderr.contains(DYNAMIC_LOADING_ON), "Stderr: ${result.stderr}")
@@ -105,7 +106,10 @@ class CliAttachTest {
     private fun attach(
         cdbHome: Path,
         pid: Long,
-    ) = runCli(cdbHome, listOf("attach", pid.toString(), "--agent", agentJar, "--json"))
+    ) = runCli(cdbHome, attachArguments(pid) + "--json")
+
+    private fun attachArguments(pid: Long): List<String> =
+        listOf("attach", pid.toString(), "--agent", agentJar, "--timeout", attachTimeout)
 
     private fun awaitDumpContaining(
         cdbHome: Path,

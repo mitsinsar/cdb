@@ -2,6 +2,9 @@ package dev.cdb.integration
 
 import java.nio.file.Path
 
+// Below McpProcess's answer timeout, so an attach that runs out of time still answers the MCP call.
+const val ATTACH_TIMEOUT_MS = 45_000L
+
 class PlainSampleApp private constructor(
     private val process: Process,
     private val folder: Path,
