@@ -12,6 +12,7 @@ private const val LOOPBACK_ADDRESS = "127.0.0.1"
 
 // A socket timeout of 0 means waiting forever, so the shortest one is 1 ms.
 private const val SHORTEST_SOCKET_TIMEOUT_MS = 1L
+private const val NO_LINGER_SECONDS = 0
 
 internal class AgentConnection private constructor(
     private val socket: Socket,
@@ -39,6 +40,9 @@ internal class AgentConnection private constructor(
             val socket = Socket()
             try {
                 socket.connect(InetSocketAddress(LOOPBACK_ADDRESS, port), CONNECT_TIMEOUT_MS.toInt())
+                // The side that closes first keeps its port in TIME_WAIT, and a client opens a connection per command,
+                // so a long script ran out of local ports. It closes once the answer is read, so a reset loses nothing.
+                socket.setSoLinger(true, NO_LINGER_SECONDS)
                 return AgentConnection(socket)
             } catch (error: IOException) {
                 socket.close()

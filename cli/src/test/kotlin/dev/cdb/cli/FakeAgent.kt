@@ -31,7 +31,15 @@ internal class FakeAgent(
     private fun acceptUntilClosed() {
         while (!server.isClosed) {
             val connection = acceptOrNull() ?: return
-            connection.use(::answerEachLine)
+            connection.use(::answerUntilClientLeaves)
+        }
+    }
+
+    private fun answerUntilClientLeaves(connection: Socket) {
+        try {
+            answerEachLine(connection)
+        } catch (_: IOException) {
+            return
         }
     }
 
