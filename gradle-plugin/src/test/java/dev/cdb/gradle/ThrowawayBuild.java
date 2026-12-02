@@ -17,8 +17,7 @@ final class ThrowawayBuild {
     static final String CDB_HOME_VARIABLE = "CDB_HOME";
 
     static final String PLUGINS = "plugins {\n    id 'java'\n    id 'dev.cdb'\n}\n";
-    static final String RUN_TASK =
-            "tasks.register('run', JavaExec) {\n    classpath = sourceSets.main.runtimeClasspath\n    mainClass = 'Probe'\n}\n";
+    static final String RUN_TASK = javaExecTask("run");
 
     private static final String PROBE_SOURCE = String.join(
             "\n",
@@ -39,6 +38,11 @@ final class ThrowawayBuild {
             "    }",
             "}",
             "");
+
+    static String javaExecTask(String name) {
+        return "tasks.register('" + name + "', JavaExec) {\n"
+                + "    classpath = sourceSets.main.runtimeClasspath\n    mainClass = 'Probe'\n}\n";
+    }
 
     private final Path projectDirectory;
     private final Path cdbHome;

@@ -1,6 +1,7 @@
 package dev.cdb.gradle;
 
 import dev.cdb.protocol.discovery.AgentPropertiesKt;
+import java.util.Set;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.tasks.TaskProvider;
@@ -13,6 +14,13 @@ public class CdbPlugin implements Plugin<Project> {
     static final String ENABLED_PROPERTY = "cdb.enabled";
     static final String AGENT_RESOURCE = "cdb-agent.jar";
     static final String EXTRACTED_AGENT_PATH = "cdb/cdb-agent.jar";
+    static final Set<String> RELEASE_TASK_NAMES = Set.of(
+            "runRelease",
+            "runDistributable",
+            "runReleaseDistributable",
+            "createDistributable",
+            "createReleaseDistributable");
+    static final String PACKAGE_TASK_PREFIX = "package";
 
     @Override
     public void apply(Project project) {
@@ -20,8 +28,14 @@ public class CdbPlugin implements Plugin<Project> {
         TaskProvider<ExtractAgentJar> extractTask = registerExtractTask(project);
         project.getTasks()
                 .withType(JavaExec.class)
-                .matching(task -> RUN_TASK_NAME.equals(task.getName()))
+                .matching(task -> isAgentTask(task.getName(), extension))
                 .configureEach(task -> task.getJvmArgumentProviders().add(newArguments(project, extension, extractTask)));
+        project.getGradle().projectsEvaluated(gradle ->
+                TaskNameCheck.checkListedTasks(project, extension.getTaskNames().get()));
+    }
+
+    private static boolean isAgentTask(String name, CdbExtension extension) {
+        return extension.getTaskNames().get().contains(name) && !TaskNameCheck.isReleaseTask(name);
     }
 
     private static CdbExtension createExtension(Project project) {
@@ -31,6 +45,7 @@ public class CdbPlugin implements Plugin<Project> {
                         .gradleProperty(ENABLED_PROPERTY)
                         .map(Boolean::parseBoolean)
                         .orElse(true));
+        extension.getTaskNames().convention(Set.of(RUN_TASK_NAME));
         return extension;
     }
 

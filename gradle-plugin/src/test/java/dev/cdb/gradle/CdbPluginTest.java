@@ -19,6 +19,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 class CdbPluginTest {
     private static final String AGENT_ARGUMENT = "-javaagent:";
+    private static final String DEMO_TASK = "runDemo";
+    private static final String LISTING_DEMO = "cdb {\n    taskNames = ['run', 'runDemo']\n}\n";
 
     @TempDir
     Path projectDirectory;
@@ -86,6 +88,69 @@ class CdbPluginTest {
         BuildResult result = build().writeGroovyBuild(otherTask).run("runRelease");
 
         assertHasNoAgent(result);
+    }
+
+    @Test
+    @DisplayName("adds the agent to a listed task")
+    void addsTheAgentToAListedTask() {
+        String script = LISTING_DEMO + ThrowawayBuild.javaExecTask(DEMO_TASK);
+
+        BuildResult result = build().writeGroovyBuild(script).run(DEMO_TASK);
+
+        assertEquals(1, linesWithPrefix(result, "arg: " + AGENT_ARGUMENT).size());
+        assertEquals("Probe", portFileOf(result).getName());
+    }
+
+    @Test
+    @DisplayName("leaves an unlisted JavaExec task alone")
+    void leavesAnUnlistedJavaExecTaskAlone() {
+        BuildResult result = build().writeGroovyBuild(ThrowawayBuild.javaExecTask(DEMO_TASK)).run(DEMO_TASK);
+
+        assertHasNoAgent(result);
+    }
+
+    @Test
+    @DisplayName("fails when a release task is listed")
+    void failsWhenAReleaseTaskIsListed() {
+        String script = "cdb {\n    taskNames = ['run', 'runRelease']\n}\n" + ThrowawayBuild.javaExecTask("runRelease");
+
+        BuildResult result = build().writeGroovyBuild(script).runAndFail("run");
+
+        assertTrue(result.getOutput().contains("cdb { taskNames } names runRelease, a release or packaging task."),
+                result.getOutput());
+    }
+
+    @Test
+    @DisplayName("fails when a listed task is missing")
+    void failsWhenAListedTaskIsMissing() {
+        BuildResult result = build().writeGroovyBuild(LISTING_DEMO).runAndFail("run");
+
+        assertTrue(result.getOutput().contains("cdb { taskNames } names runDemo, but project : has no task by that name."),
+                result.getOutput());
+    }
+
+    @Test
+    @DisplayName("fails when a listed task is not JavaExec")
+    void failsWhenAListedTaskIsNotJavaExec() {
+        String script = LISTING_DEMO + "tasks.register('runDemo')\n";
+
+        BuildResult result = build().writeGroovyBuild(script).runAndFail("run");
+
+        assertTrue(result.getOutput().contains("cdb { taskNames } names runDemo, which is not a JavaExec task"),
+                result.getOutput());
+    }
+
+    @Test
+    @DisplayName("works with the configuration cache for a listed task")
+    void worksWithTheConfigurationCacheForAListedTask() {
+        ThrowawayBuild build = build().writeGroovyBuild(LISTING_DEMO + ThrowawayBuild.javaExecTask(DEMO_TASK));
+
+        BuildResult first = build.run(DEMO_TASK, "--configuration-cache");
+        BuildResult second = build.run(DEMO_TASK, "--configuration-cache");
+
+        assertTrue(second.getOutput().contains("Reusing configuration cache"), second.getOutput());
+        assertFalse(linesWithPrefix(first, "arg: " + AGENT_ARGUMENT).isEmpty());
+        assertFalse(linesWithPrefix(second, "arg: " + AGENT_ARGUMENT).isEmpty());
     }
 
     @Test
