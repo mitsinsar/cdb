@@ -12,6 +12,7 @@ import java.nio.file.Path
 
 private const val TYPED_TEXT = "hello"
 private const val BAD_USAGE_EXIT_CODE = 2
+private const val FIELD_TIMEOUT_MS = 5_000L
 
 class CliTypeKeyTest {
     @ParameterizedTest
@@ -32,6 +33,26 @@ class CliTypeKeyTest {
         assertSucceeded(typed, "Typed 5 characters into ")
         assertSucceeded(pressed, "Pressed Enter")
         assertEquals(0, waited.statusCode, "Stderr: ${waited.stderr}")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `clears a field without typing`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (cleared, isEmpty) =
+            withSearchField(sample, cdbHome) { app ->
+                runCli(cdbHome, listOf("type", TYPED_TEXT, "--into", SEARCH_FIELD_NAME))
+                val holdsText = awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT) == TYPED_TEXT
+                check(holdsText) { "The field never held $TYPED_TEXT" }
+                val cleared = runCli(cdbHome, listOf("type", "", "--clear", "--into", SEARCH_FIELD_NAME))
+                cleared to awaitCondition(FIELD_TIMEOUT_MS) { readNamedValue(app, SEARCH_FIELD_NAME).isNullOrEmpty() }
+            }
+
+        assertEquals(0, cleared.statusCode, "Stderr: ${cleared.stderr}")
+        assertTrue(cleared.stdout.startsWith("Cleared "), "Stdout: ${cleared.stdout}")
+        assertTrue(isEmpty, "The field still holds text")
     }
 
     @Test

@@ -27,7 +27,6 @@ private const val UI_DELAY_MS = "3000"
 private const val UI_START_TIMEOUT_MS = 9_000L
 private const val BUSY_TIMEOUT_MS = 1_500L
 private const val TAP_INTERVAL_MS = 300L
-private const val DIALOG_TITLE = "Dialog"
 private val dialogWindow = WindowSelector.ByTitle(DIALOG_TITLE)
 
 class WaitTest {
