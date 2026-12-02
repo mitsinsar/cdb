@@ -4,6 +4,7 @@ import dev.cdb.cli.CommandFailure
 import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.screenshot.PngSave
 import dev.cdb.cli.screenshot.savePng
+import dev.cdb.cli.text.LINE_BREAK
 import dev.cdb.protocol.window.WindowInfo
 import java.nio.file.Path
 
@@ -42,9 +43,18 @@ private fun saveAll(
     val saved = mutableListOf<SavedWindowShot>()
     for (shot in capture.shots) {
         when (val written = savePng(shot.png, windowFileOf(output, shot.window.index))) {
-            is PngSave.Failed -> return AllWindowsOutcome.Failed(written.failure)
+            is PngSave.Failed -> return AllWindowsOutcome.Failed(withWritten(written.failure, saved))
             is PngSave.Saved -> saved.add(SavedWindowShot(shot, written.path))
         }
     }
     return AllWindowsOutcome.Saved(saved, capture.notes)
+}
+
+private fun withWritten(
+    failure: CommandFailure,
+    saved: List<SavedWindowShot>,
+): CommandFailure {
+    if (saved.isEmpty()) return failure
+    val written = AllWindowsText.alreadyWritten(saved.map { shot -> shot.path })
+    return failure.copy(message = "${failure.message}$LINE_BREAK$written")
 }

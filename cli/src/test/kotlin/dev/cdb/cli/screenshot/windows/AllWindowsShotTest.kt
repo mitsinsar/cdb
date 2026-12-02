@@ -118,6 +118,17 @@ class AllWindowsShotTest {
         assertEquals(listOf(0), capturedIndexes)
     }
 
+    @Test
+    fun `names the files already written when a later one cannot be written`() {
+        Files.createDirectory(outputFolder.resolve("all-1.png"))
+
+        val outcome = shoot(listOf(main, dialog))
+
+        val failure = (outcome as AllWindowsOutcome.Failed).failure
+        val written = "\nAlready written: ${outputFolder.resolve("all-0.png")}."
+        assertTrue(failure.message.endsWith(written), failure.message)
+    }
+
     private fun shoot(
         windows: List<WindowInfo>,
         commands: List<String> = SLICE_ONE_COMMANDS + COMMAND_WINDOWS,

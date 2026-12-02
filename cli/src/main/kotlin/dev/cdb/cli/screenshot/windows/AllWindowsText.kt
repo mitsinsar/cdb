@@ -4,6 +4,7 @@ import dev.cdb.cli.screenshot.ScreenshotModeNames
 import dev.cdb.cli.text.numberText
 import dev.cdb.cli.text.quoted
 import dev.cdb.protocol.window.WindowInfo
+import java.nio.file.Path
 
 internal object AllWindowsText {
     const val OPTION_HELP =
@@ -30,6 +31,8 @@ internal object AllWindowsText {
     fun closed(window: WindowInfo): String = "Skipped ${windowName(window)}: it closed before its picture was taken."
 
     fun nothingCaptured(appLabel: String): String = "No window of $appLabel could be captured."
+
+    fun alreadyWritten(paths: List<Path>): String = "Already written: ${paths.joinToString(", ")}."
 
     private fun windowName(window: WindowInfo): String = "window ${window.index} ${quoted(window.title)}"
 }
