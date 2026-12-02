@@ -1,3 +1,4 @@
+import { sayShown } from "./announce.js";
 import { captureShownWindow } from "./follow-window.js";
 import { page } from "./state.js";
 import { say } from "./templates.js";
@@ -22,7 +23,11 @@ export function restartLive() {
 
 async function captureLive() {
   live.timer = null;
-  await captureShownWindow();
+  const wasShowingState = page.shownState !== null;
+  const shown = await captureShownWindow();
+  if (wasShowingState) {
+    sayShown(shown);
+  }
   restartLive();
 }
 

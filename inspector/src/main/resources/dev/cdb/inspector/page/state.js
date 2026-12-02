@@ -3,6 +3,7 @@ export const page = {
   rowButtons: [],
   selectedPath: null,
   hoveredPath: null,
+  isSelectionGone: false,
   isHalted: false,
   shownState: null,
   windowIndex: null,

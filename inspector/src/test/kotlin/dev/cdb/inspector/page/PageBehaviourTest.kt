@@ -16,6 +16,9 @@ private const val LIVE_HALT_CHECK = "!page.isHalted"
 private const val LIVE_OFF_SAID = """say("status-live-off", {})"""
 private const val ENTRY_SCRIPT = "inspector.js"
 private const val API_SCRIPT = "api.js"
+private const val ANNOUNCE_SCRIPT = "announce.js"
+private const val CAPTURED_SAID = """say("status-captured"""
+private val LIVE_SAYS_ONLY_A_CHANGE = Regex("""if \(wasShowingState\) \{\s*sayShown\(shown\);""")
 private const val PICTURE_SCRIPT = "picture.js"
 private val KEPT_ACROSS_CAPTURE =
     mapOf(
@@ -135,6 +138,14 @@ class PageBehaviourTest {
 
         assertEquals(emptyList<String>(), missing)
         assertFalse("hideHover" in page.script(PICTURE_SCRIPT), "a new picture hides the hovered row's outline")
+    }
+
+    @Test
+    fun `announces a capture only on refresh or when the page state changes`() {
+        val sayers = page.scripts.filterValues { script -> CAPTURED_SAID in script }.keys
+
+        assertEquals(setOf(ANNOUNCE_SCRIPT), sayers)
+        assertTrue(LIVE_SAYS_ONLY_A_CHANGE.containsMatchIn(page.script(LIVE_SCRIPT)), "live announces every capture")
     }
 
     private fun quotedNamesIn(list: String): Set<String> =

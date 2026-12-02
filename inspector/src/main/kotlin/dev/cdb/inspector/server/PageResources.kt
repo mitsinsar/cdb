@@ -6,6 +6,7 @@ internal val STYLESHEET_FILES = listOf("tokens.css", "inspector.css", "picture.c
 internal val SCRIPT_FILES =
     listOf(
         "inspector.js",
+        "announce.js",
         "api.js",
         "capture.js",
         "dom.js",

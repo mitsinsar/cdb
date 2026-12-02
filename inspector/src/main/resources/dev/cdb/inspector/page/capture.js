@@ -5,7 +5,6 @@ import { showFailure, showPanes, showState } from "./page-state.js";
 import { renderPicture } from "./picture.js";
 import { restoreSelection } from "./selection.js";
 import { page } from "./state.js";
-import { say } from "./templates.js";
 import { renderTree } from "./tree.js";
 import { markCurrentWindow } from "./windows.js";
 
@@ -74,7 +73,6 @@ function renderCaptured(view) {
   renderTree(view.nodes);
   renderFindings(view);
   markCurrentWindow();
-  say("status-captured", { time: new Date().toLocaleTimeString(), ms: view.durationMs });
   restoreSelection();
 }
 

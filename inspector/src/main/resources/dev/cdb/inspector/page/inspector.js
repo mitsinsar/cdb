@@ -1,4 +1,5 @@
 import { SESSION_PATH, fetchJson, token } from "./api.js";
+import { sayShown } from "./announce.js";
 import { byId } from "./dom.js";
 import { captureShownWindow } from "./follow-window.js";
 import { followVisibility, restartLive, setLive } from "./live.js";
@@ -10,7 +11,7 @@ import { say } from "./templates.js";
 import { chooseWindow, loadWindows } from "./windows.js";
 
 async function refresh() {
-  await captureShownWindow();
+  sayShown(await captureShownWindow());
   restartLive();
   await loadWindows();
 }
@@ -65,7 +66,7 @@ async function start() {
     page.liveInterval = session.liveInterval;
     byId("app-label").textContent = session.app;
     showState("state-loading", { app: session.app });
-    await captureShownWindow();
+    sayShown(await captureShownWindow());
     sayIfWindowsUnavailable(await loadWindows());
   } catch (failure) {
     showFailure(failure);

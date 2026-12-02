@@ -31,6 +31,7 @@ function clearSelection() {
 }
 
 export function restoreSelection() {
+  page.isSelectionGone = false;
   if (page.selectedPath === null) {
     clearSelection();
     return;
@@ -43,5 +44,6 @@ export function restoreSelection() {
     return;
   }
   clearSelection();
+  page.isSelectionGone = true;
   say("status-gone", {});
 }
