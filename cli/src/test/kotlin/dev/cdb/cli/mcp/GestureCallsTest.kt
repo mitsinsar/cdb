@@ -25,6 +25,7 @@ import dev.cdb.protocol.json.parseJson
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
+import dev.cdb.protocol.request.FEATURE_DRAG_VIA
 import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
 import dev.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
@@ -36,6 +37,7 @@ import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -49,7 +51,8 @@ private val settings =
     UiNode("button", "Settings", null, emptySet(), null, Bounds(0.0, 0.0, 80.0, 20.0), null, 0, emptyList())
 private val severalMatches = AgentError.Ambiguous(listOf(settings, settings))
 
-private val SELECTOR_GESTURE_INFO = GESTURE_INFO.copy(features = SELECTOR_FEATURES + FEATURE_SELECTOR_MARK)
+private val SELECTOR_GESTURE_INFO =
+    GESTURE_INFO.copy(features = SELECTOR_FEATURES + FEATURE_SELECTOR_MARK + FEATURE_DRAG_VIA)
 
 class GestureCallsTest {
     @TempDir
@@ -314,6 +317,28 @@ class GestureCallsTest {
         toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(ScrollRequest(inMark = 12))
 
         assertEquals(TapTarget.ByMark(12, SAVE_ELEMENT), (sent.single() as Command.Scroll).container)
+    }
+
+    @Test
+    fun `drags through the via points`() {
+        val via = listOf(TapTarget.At(10.0, 20.0), TapTarget.At(30.0, 40.0))
+        val request = DragRequest(PointerGestureRequest(text = "Settings"), toTag = "done", via = via)
+
+        toolsAnswering(CommandResult.Dragged(settings, laterRow)).drag(request)
+
+        assertEquals(listOf(Point(10.0, 20.0), Point(30.0, 40.0)), (sent.single() as Command.Drag).via)
+    }
+
+    @Test
+    fun `refuses fewer steps than segments`() {
+        val via = listOf(TapTarget.At(10.0, 20.0))
+        val request = DragRequest(PointerGestureRequest(text = "Settings"), toTag = "done", via = via, steps = 1)
+
+        val answer = toolsAnswering(CommandResult.Dragged(settings, laterRow)).drag(request)
+
+        val expected = "\"steps\" 1 is fewer than the 2 segments of the path; give at least 2."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+        assertEquals(emptyList<Command>(), sent)
     }
 
     private fun toolsAnswering(result: CommandResult): CliCdbTools = toolsAnswering(answered(result))

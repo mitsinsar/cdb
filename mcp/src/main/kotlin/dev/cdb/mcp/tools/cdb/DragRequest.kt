@@ -14,4 +14,5 @@ data class DragRequest(
     val toMark: Int? = null,
     val steps: Int? = null,
     val durationMs: Long? = null,
+    val via: List<TapTarget.At> = emptyList(),
 )

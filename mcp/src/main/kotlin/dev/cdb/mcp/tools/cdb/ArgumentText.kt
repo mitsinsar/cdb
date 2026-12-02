@@ -7,6 +7,7 @@ internal object ArgumentText {
     const val AN_ARRAY_OF_STRINGS = "an array of strings"
     const val AN_OBJECT_OF_STRINGS = "an object of string values"
     const val A_POINT = "an object with numbers x and y"
+    const val AN_ARRAY_OF_POINTS = "an array of objects with numbers x and y"
     const val A_STRING_OR_AN_INTEGER = "a string or an integer"
     const val EMPTY_TEXT_WITHOUT_CLEAR =
         "\"${ParameterName.TEXT}\" must not be empty. To only clear a field, add \"${ParameterName.CLEAR}\": true."

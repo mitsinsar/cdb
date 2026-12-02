@@ -213,7 +213,7 @@ class DragCommandTest {
         val run = harness.run(listOf("drag", "Card", "--to-at", "50,60") + via) { error("No request expected") }
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
-        val expected = "--via is given 21 times; a path takes at most 20."
+        val expected = "--via gives 21 points; a path takes at most 20."
         assertTrue(run.result.stderr.contains(expected), "Stderr: ${run.result.stderr}")
     }
 

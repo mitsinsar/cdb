@@ -42,7 +42,7 @@ internal object DragText {
         viaName: String,
         count: Int,
         mostPoints: Int,
-    ): String = "$viaName is given $count times; a path takes at most $mostPoints."
+    ): String = "$viaName gives $count points; a path takes at most $mostPoints."
 
     fun durationTooLong(longestMillis: Long): String = "--duration must be at most ${DurationText.of(longestMillis)}."
 

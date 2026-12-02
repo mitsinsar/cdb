@@ -23,6 +23,6 @@ class DragPathStepsTest {
     fun `refuses more via points than a path takes`() {
         val problem = dragPathProblem(DragPathCount(steps = 50, viaCount = 21), DRAG_PATH_FLAGS)
 
-        assertEquals("--via is given 21 times; a path takes at most 20.", problem)
+        assertEquals("--via gives 21 points; a path takes at most 20.", problem)
     }
 }

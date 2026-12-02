@@ -101,6 +101,20 @@
         "description": "drag toAt."
       },
       "toMark": { "type": "integer", "minimum": 1, "description": "drag toMark." },
+      "via": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" }
+          },
+          "required": ["x", "y"],
+          "additionalProperties": false
+        },
+        "maxItems": 20,
+        "description": "drag via."
+      },
       "steps": {
         "type": "integer",
         "minimum": 1,

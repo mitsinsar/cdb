@@ -2,6 +2,7 @@ package dev.cdb.mcp.tools.cdb
 
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MAX_STEPS
+import dev.cdb.protocol.request.DRAG_MAX_VIA_POINTS
 import dev.cdb.protocol.request.DRAG_MIN_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MIN_STEPS
 
@@ -18,6 +19,7 @@ private val dragSchema =
                 booleanProperty(ParameterName.TO_REGEX),
                 pointProperty(ParameterName.TO_AT),
                 markProperty(ParameterName.TO_MARK),
+                pointListProperty(ParameterName.VIA, DRAG_MAX_VIA_POINTS),
                 stepsProperty(ParameterName.STEPS, DRAG_MIN_STEPS..DRAG_MAX_STEPS),
                 integerProperty(ParameterName.DURATION_MS, DRAG_MIN_DURATION_MS..DRAG_MAX_DURATION_MS),
             ),
@@ -39,6 +41,7 @@ private fun readDragRequest(arguments: ToolArguments): ArgumentRead<DragRequest>
             toMark = arguments.mark(ParameterName.TO_MARK),
             steps = arguments.steps(ParameterName.STEPS, DRAG_MIN_STEPS..DRAG_MAX_STEPS),
             durationMs = arguments.longWithin(ParameterName.DURATION_MS, DRAG_MIN_DURATION_MS..DRAG_MAX_DURATION_MS),
+            via = arguments.points(ParameterName.VIA),
         )
     return arguments.requestOf(request)
 }

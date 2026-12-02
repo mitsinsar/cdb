@@ -167,4 +167,20 @@ class GestureToolsTest {
 
         assertEquals("\"durationMs\" must be an integer from 0 to 30000.", invalidMessageOf(outcome))
     }
+
+    @Test
+    fun `passes via points to drag`() {
+        tools.call("drag", """{"text":"A","toAt":{"x":9,"y":9},"via":[{"x":1,"y":2},{"x":3.5,"y":4}]}""")
+
+        val via = listOf(TapTarget.At(1.0, 2.0), TapTarget.At(3.5, 4.0))
+        val expected = DragRequest(PointerGestureRequest(text = "A"), toAt = TapTarget.At(9.0, 9.0), via = via)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `refuses a via point that is not a point`() {
+        val outcome = tools.call("drag", """{"text":"A","toAt":{"x":9,"y":9},"via":[{"x":1}]}""")
+
+        assertEquals("\"via\" must be an array of objects with numbers x and y.", invalidMessageOf(outcome))
+    }
 }

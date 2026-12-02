@@ -14,6 +14,9 @@ internal const val ADDITIONAL_PROPERTIES = "additionalProperties"
 internal const val STRING_TYPE = "string"
 internal const val INTEGER_TYPE = "integer"
 internal const val NUMBER_TYPE = "number"
+internal const val ARRAY_TYPE = "array"
+internal const val ITEMS = "items"
+internal const val MAX_ITEMS = "maxItems"
 internal val OBJECT_TYPE: JsonValue = "object".toJson()
 private const val DESCRIPTION = "description"
 

@@ -4,6 +4,7 @@ import dev.cdb.cli.FlagNames
 import dev.cdb.cli.check.AssertCheckNames
 import dev.cdb.cli.check.CheckNames
 import dev.cdb.cli.environment.EnvironmentNames
+import dev.cdb.cli.gesture.DragPathNames
 import dev.cdb.cli.gesture.ScrollFlagNames
 import dev.cdb.cli.gesture.TapTargetNames
 import dev.cdb.cli.input.InputTargetNames
@@ -126,6 +127,8 @@ internal val SCROLL_PARAMETERS =
         maxSteps = quoted(ParameterName.MAX_STEPS),
         timeout = quoted(ParameterName.TIMEOUT_MS),
     )
+
+internal val DRAG_PATH_PARAMETERS = DragPathNames(quoted(ParameterName.STEPS), quoted(ParameterName.VIA))
 
 internal val DRAG_END_PARAMETERS =
     TapTargetNames(

@@ -27,6 +27,11 @@ internal object McpToolText {
 
     fun pointHelp(meaning: String): String = "$meaning, as an object with x and y."
 
+    fun pointListHelp(
+        meaning: String,
+        mostPoints: Int,
+    ): String = "$meaning, as objects with x and y in the order passed; at most $mostPoints."
+
     fun sourceRestarted(after: Long): String =
         "The log started again since sequence number $after (the app or its capture restarted), " +
             "so every kept line is shown."

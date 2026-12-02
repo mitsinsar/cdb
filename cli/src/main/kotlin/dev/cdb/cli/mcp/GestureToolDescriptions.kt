@@ -13,6 +13,7 @@ import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import dev.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import dev.cdb.protocol.request.DRAG_MAX_STEPS
+import dev.cdb.protocol.request.DRAG_MAX_VIA_POINTS
 import dev.cdb.protocol.request.DRAG_MIN_STEPS
 import dev.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
 import dev.cdb.protocol.request.LONG_PRESS_MAX_MS
@@ -85,6 +86,7 @@ internal fun dragParameters(): Map<String, String> =
             ParameterName.TO_REGEX to SelectorText.REGEX_OPTION_HELP,
             ParameterName.TO_AT to McpToolText.pointHelp(GestureText.atMeaning(DRAG_TO_VERB)),
             ParameterName.TO_MARK to McpMarkText.markParameterHelp(DRAG_TO_VERB),
+            ParameterName.VIA to McpToolText.pointListHelp(DragText.VIA_MEANING, DRAG_MAX_VIA_POINTS),
             ParameterName.STEPS to DragText.stepsHelp(DRAG_MIN_STEPS, DRAG_MAX_STEPS, DRAG_DEFAULT_STEPS),
             ParameterName.DURATION_MS to
                 DragText.durationHelp(DRAG_DEFAULT_DURATION_MS, DRAG_MAX_DURATION_MS, McpToolText.MILLISECONDS),

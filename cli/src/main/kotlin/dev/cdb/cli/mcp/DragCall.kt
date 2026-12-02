@@ -5,8 +5,10 @@ import dev.cdb.cli.CommandRunner
 import dev.cdb.cli.draftWithBoth
 import dev.cdb.cli.gesture.DragEndFlags
 import dev.cdb.cli.gesture.DragEnds
+import dev.cdb.cli.gesture.DragPathCount
 import dev.cdb.cli.gesture.TapDraftChoice
 import dev.cdb.cli.gesture.chooseDragEnd
+import dev.cdb.cli.gesture.dragPathProblem
 import dev.cdb.cli.gesture.draggedText
 import dev.cdb.cli.input.InputDraftChoice
 import dev.cdb.cli.input.InputTargetInput
@@ -21,15 +23,21 @@ import dev.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import dev.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.CommandResultCodec
+import dev.cdb.protocol.tree.Point
 
 internal fun dragElement(
     request: DragRequest,
     runner: CommandRunner,
-): ToolAnswer =
-    when (val choice = chooseGestureDraft(request.from)) {
+): ToolAnswer {
+    val steps = request.steps ?: DRAG_DEFAULT_STEPS
+    dragPathProblem(DragPathCount(steps, request.via.size), DRAG_PATH_PARAMETERS)?.let { problem ->
+        return ToolAnswer.InvalidArguments(problem)
+    }
+    return when (val choice = chooseGestureDraft(request.from)) {
         is TapDraftChoice.Chosen -> dragTo(request, choice.target, runner)
         is TapDraftChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
     }
+}
 
 private fun dragTo(
     request: DragRequest,
@@ -71,6 +79,7 @@ private fun dragDraftOf(
             windowOf(request.from.window),
             request.steps ?: DRAG_DEFAULT_STEPS,
             request.durationMs ?: DRAG_DEFAULT_DURATION_MS,
+            request.via.map { point -> Point(point.x, point.y) },
         )
     }
 
