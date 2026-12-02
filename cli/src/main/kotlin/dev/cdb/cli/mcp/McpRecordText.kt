@@ -33,6 +33,8 @@ internal object McpRecordText {
         "Recording $appLabel to $path at ${settings.fps} frames a second, " +
             "for at most ${DurationText.inLargestUnit(settings.timeoutMs)}. Call record with action stop to finish."
 
+    fun earlierStopped(summary: String): String = "An earlier recording had already stopped: $summary"
+
     fun alreadyRecording(path: Path): String = "Already recording to $path. Stop it first: record with action stop."
 
     fun unfinished(

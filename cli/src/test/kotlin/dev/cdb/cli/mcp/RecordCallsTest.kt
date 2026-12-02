@@ -1,5 +1,12 @@
 package dev.cdb.cli.mcp
 
+import dev.cdb.cli.record.RecordOutput
+import dev.cdb.cli.record.RecordSettings
+import dev.cdb.cli.record.RecordSummary
+import dev.cdb.cli.record.Recorded
+import dev.cdb.cli.record.StopReason
+import dev.cdb.cli.record.recordedJson
+import dev.cdb.cli.record.recordedText
 import dev.cdb.cli.record.solidPng
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.client.samplePortFile
@@ -16,6 +23,7 @@ import dev.cdb.protocol.response.CaptureMethod
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.Response
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -72,6 +80,20 @@ class RecordCallsTest {
                 ),
             )
         assertEquals(expectedJson, answer.json)
+    }
+
+    @Test
+    fun `adds the summary of an earlier recording that had stopped to the start answer`() {
+        val settings = RecordSettings(RecordOutput.Gif(gif), window = null, fps = 10, timeoutMs = 1_000L)
+        val earlierGif = outputFolder.resolve("earlier.gif")
+        val summary = RecordSummary(3, 1_000L, StopReason.TIMEOUT, 2.0)
+        val earlier = Recorded(earlierGif, RecordOutput.Gif(earlierGif), summary, 20, 10)
+        val started = RecordingStart.Started("Notes (pid 101)", settings, RecordingStop.Finished(earlier, emptyList()))
+
+        val answer = recordingAnswer(started) as ToolAnswer.Succeeded
+
+        assertTrue(answer.text.endsWith("\nAn earlier recording had already stopped: ${recordedText(earlier)}"))
+        assertEquals(recordedJson(earlier), (answer.json as JsonObject).fields["earlier"])
     }
 
     @Test

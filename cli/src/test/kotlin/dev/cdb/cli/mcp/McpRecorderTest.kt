@@ -106,6 +106,20 @@ class McpRecorderTest {
     }
 
     @Test
+    fun `gives the next start the summary of a recording that stopped by itself`() {
+        released.countDown()
+        val start =
+            recording(::changingFrame) { recorder ->
+                recorder.start(null, settings.copy(timeoutMs = 1_000L))
+                threads.forEach(Thread::join)
+                recorder.start(null, settings)
+            }
+
+        val earlier = (start as RecordingStart.Started).earlier as RecordingStop.Finished
+        assertEquals("timeout", earlier.recorded.summary.stoppedBy.wireName)
+    }
+
+    @Test
     fun `says nothing is recorded`() {
         val stop = recording(::changingFrame) { recorder -> recorder.stop() }
 

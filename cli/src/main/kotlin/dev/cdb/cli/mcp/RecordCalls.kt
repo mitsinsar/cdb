@@ -17,9 +17,11 @@ import dev.cdb.mcp.tools.cdb.RecordRequest
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.json.JsonValue
 import java.nio.file.Path
 
 private const val RECORDING_STATE = "recording"
+private const val EARLIER_FIELD = "earlier"
 
 internal fun recordAnswer(
     request: RecordRequest,
@@ -65,13 +67,12 @@ private fun startedAnswer(start: RecordingStart): ToolAnswer =
         }
     }
 
-private fun recordingAnswer(started: RecordingStart.Started): ToolAnswer {
+internal fun recordingAnswer(started: RecordingStart.Started): ToolAnswer {
     val settings = started.settings
     val path = absolutePathOf(pathOf(settings.output))
-    return ToolAnswer.Succeeded(
-        McpRecordText.recording(started.appLabel, path, settings),
-        recordingJson(path, settings),
-    )
+    val json = JsonObject(recordingJson(path, settings).fields + earlierJson(started.earlier))
+    val text = McpRecordText.recording(started.appLabel, path, settings)
+    return succeeded(text, json, listOfNotNull(earlierNote(started.earlier)))
 }
 
 private fun recordingJson(
@@ -87,6 +88,18 @@ private fun recordingJson(
             "timeoutMs" to jsonNumber(settings.timeoutMs),
         ),
     )
+
+private fun earlierJson(earlier: RecordingStop): Map<String, JsonValue> {
+    if (earlier !is RecordingStop.Finished) return emptyMap()
+    return mapOf(EARLIER_FIELD to recordedJson(earlier.recorded))
+}
+
+private fun earlierNote(earlier: RecordingStop): String? =
+    when (earlier) {
+        is RecordingStop.Finished -> McpRecordText.earlierStopped(recordedText(earlier.recorded))
+        is RecordingStop.Failed -> McpRecordText.earlierStopped(earlier.failure.message)
+        RecordingStop.NothingRecorded -> null
+    }
 
 private fun pathOf(output: RecordOutput): Path =
     when (output) {

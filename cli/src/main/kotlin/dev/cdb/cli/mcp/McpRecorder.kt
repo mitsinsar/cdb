@@ -20,6 +20,7 @@ internal sealed interface RecordingStart {
     data class Started(
         val appLabel: String,
         val settings: RecordSettings,
+        val earlier: RecordingStop = RecordingStop.NothingRecorded,
     ) : RecordingStart
 
     data class AlreadyRecording(
@@ -54,13 +55,14 @@ internal class McpRecorder(
         app: String?,
         settings: RecordSettings,
     ): RecordingStart {
-        val running = active
-        if (running != null && running.isRunning) return RecordingStart.AlreadyRecording(running.sink.path)
+        val ended = active
+        if (ended != null && ended.isRunning) return RecordingStart.AlreadyRecording(ended.sink.path)
         val recording = ActiveRecording(settings, sinkFor(settings.output))
         recording.begin(RecordingRequest(toolsOf(setup), app, settings, recording.sink), setup.newThread)
         val start = recording.awaitFirstFrame()
-        active = recording.takeIf { start is RecordingStart.Started }
-        return start
+        if (start !is RecordingStart.Started) return start
+        active = recording
+        return start.copy(earlier = ended?.stopAndAwait() ?: RecordingStop.NothingRecorded)
     }
 
     @Synchronized
