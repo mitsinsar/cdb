@@ -188,6 +188,14 @@ Window 0 "cdb sample" of SampleAppKt (pid 4812) did not get keyboard focus: the 
 
 Exit 1. `cdb window focus` asks the window to come to the front and take keyboard focus, and macOS 14 and newer may refuse an app that is not active. Click the window once, then try again. Whether macOS lets it through has not been checked yet; the command always says when focus did not move. `focus` also refuses a popup that cannot take focus (exit 2).
 
+When the app shows a modal dialog, the dialog keeps the focus, and the message names it instead:
+
+```
+Window 0 "cdb sample" of SampleAppKt (pid 4812) did not get keyboard focus: window 1 "Save changes?" is a modal dialog, and it keeps the focus until it is answered or closed. Run cdb windows -a 4812 to see it.
+```
+
+Answer or close the dialog (`cdb tap`, `cdb window close -w 1`), then focus the window again.
+
 ## A window is not the size I asked
 
 ```

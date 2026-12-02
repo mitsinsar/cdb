@@ -37,6 +37,14 @@ internal object WindowFailureText {
             "Click the window once, then try again."
     }
 
+    fun keptByModal(
+        subject: String,
+        dialogName: String,
+        pid: Long,
+    ): String =
+        "${sentenceStart(subject)} did not get keyboard focus: $dialogName is a modal dialog, " +
+            "and it keeps the focus until it is answered or closed. Run cdb windows -a $pid to see it."
+
     fun stillOpen(
         open: WindowCloseOutcome.StillOpen,
         subject: String,

@@ -38,6 +38,7 @@ class WindowCallsTest {
 
     private val sent = mutableListOf<Command>()
     private val infoAnswer = ClientResult.Answered(Response.Outcome.Success(WINDOW_INFO))
+    private val windowsWithDialog = CommandResult.WindowList(listOf(MAIN_WINDOW, SAVE_DIALOG))
 
     @Test
     fun `answers the window lines and json`() {
@@ -71,6 +72,22 @@ class WindowCallsTest {
         val expected =
             "Window 0 \"cdb sample\" of Notes (pid 101) is at -20000,-20000, not -100,-100: " +
                 "the system kept it there, for example to keep it on a screen."
+        assertEquals(ToolAnswer.Failed(expected), answer)
+    }
+
+    @Test
+    fun `names the modal dialog that keeps the focus`() {
+        val answer =
+            toolsAnswering { command ->
+                if (command == Command.ListWindows) return@toolsAnswering windowsWithDialog
+                CommandResult.WindowChanged(MAIN_WINDOW)
+            }.window(WindowRequest(action = WindowAction.FOCUS))
+
+        val expected =
+            "Window 0 \"cdb sample\" of Notes (pid 101) did not get keyboard focus: " +
+                "window 1 \"Save changes?\" is a modal dialog, " +
+                "and it keeps the focus until it is answered or closed. " +
+                "Run cdb windows -a 101 to see it."
         assertEquals(ToolAnswer.Failed(expected), answer)
     }
 
@@ -163,6 +180,14 @@ class WindowCallsTest {
             if (command == Command.Info) return@cliToolsAnswering infoAnswer
             sent.add(command)
             ClientResult.Answered(outcome)
+        }
+    }
+
+    private fun toolsAnswering(answer: (Command) -> CommandResult): CliCdbTools {
+        writePortFile(home, NOTES)
+        return cliToolsAnswering(home) { command ->
+            if (command == Command.Info) return@cliToolsAnswering infoAnswer
+            ClientResult.Answered(Response.Outcome.Success(answer(command)))
         }
     }
 }

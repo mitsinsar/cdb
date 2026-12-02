@@ -21,6 +21,7 @@ class WindowStateCommandsTest {
     private val harness by lazy { WindowCommandHarness(home, ::windowGroup) }
     private val minimised = MAIN_WINDOW.copy(states = listOf(WindowState.MINIMISED))
     private val focused = MAIN_WINDOW.copy(states = listOf(WindowState.FOCUSED))
+    private val showingWithDialog = listOf(MAIN_WINDOW, SAVE_DIALOG)
 
     @Test
     fun `minimises the window`() {
@@ -61,6 +62,23 @@ class WindowStateCommandsTest {
 
         assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
         assertTrue(run.result.stderr.contains("did not get keyboard focus"), "Stderr: ${run.result.stderr}")
+    }
+
+    @Test
+    fun `names the modal dialog that keeps the focus`() {
+        val run =
+            harness.run(listOf("window", "focus")) { command ->
+                if (command == Command.ListWindows) return@run answered(CommandResult.WindowList(showingWithDialog))
+                answered(CommandResult.WindowChanged(MAIN_WINDOW))
+            }
+
+        val expected =
+            "Window 0 \"cdb sample\" of SampleAppKt (pid 4812) did not get keyboard focus: " +
+                "window 1 \"Save changes?\" is a modal dialog, " +
+                "and it keeps the focus until it is answered or closed. " +
+                "Run cdb windows -a 4812 to see it.\n"
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertEquals(expected, run.result.stderr)
     }
 
     @Test

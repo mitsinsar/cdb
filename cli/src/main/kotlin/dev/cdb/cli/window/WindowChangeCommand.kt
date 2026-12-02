@@ -21,7 +21,8 @@ internal abstract class WindowChangeCommand(
         val change = change()
         val outcome = runner.runIfSupported(options.app, Command.ChangeWindow(window, change))
         val answer = answerOrExit<WindowResult>(outcome)
-        when (val changeOutcome = windowChangeOutcomeOf(answer, change)) {
+        val checked = windowChangeOutcomeOf(answer, change)
+        when (val changeOutcome = withModalCause(checked, change) { app -> showingWindowsOf(runner, app) }) {
             is WindowChangeOutcome.Changed -> reportChanged(changeOutcome)
             is WindowChangeOutcome.NotAsAsked -> reportNotAsAsked(changeOutcome)
             is WindowChangeOutcome.Failed -> exitWith(changeOutcome.failure)

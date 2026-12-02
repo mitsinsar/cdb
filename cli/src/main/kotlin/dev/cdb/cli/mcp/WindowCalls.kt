@@ -12,8 +12,10 @@ import dev.cdb.cli.window.WindowCloser
 import dev.cdb.cli.window.WindowText
 import dev.cdb.cli.window.WindowsPrinter
 import dev.cdb.cli.window.closedText
+import dev.cdb.cli.window.showingWindowsOf
 import dev.cdb.cli.window.stillOpenFailure
 import dev.cdb.cli.window.windowChangeOutcomeOf
+import dev.cdb.cli.window.withModalCause
 import dev.cdb.mcp.tools.cdb.ToolAnswer
 import dev.cdb.mcp.tools.cdb.WindowAction
 import dev.cdb.mcp.tools.cdb.WindowRequest
@@ -40,7 +42,8 @@ internal fun changeWindow(
     val change = changeOf(request)
     val outcome = runner.runIfSupported(request.app, Command.ChangeWindow(windowOf(request.window), change))
     return typedOutcomeOf<WindowResult>(outcome).toAnswer { answer ->
-        changeAnswer(windowChangeOutcomeOf(answer, change))
+        val checked = windowChangeOutcomeOf(answer, change)
+        changeAnswer(withModalCause(checked, change) { app -> showingWindowsOf(runner, app) })
     }
 }
 
