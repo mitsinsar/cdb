@@ -9,12 +9,23 @@ fun rawGet(
     port: Int,
     path: String,
     host: String,
-): String =
-    Socket(InetAddress.getLoopbackAddress(), port).use { socket ->
+): String = rawRequest(RawRequest("GET", port, path, host))
+
+data class RawRequest(
+    val method: String,
+    val port: Int,
+    val path: String,
+    val host: String,
+)
+
+fun rawRequest(request: RawRequest): String =
+    Socket(InetAddress.getLoopbackAddress(), request.port).use { socket ->
         socket.soTimeout = READ_TIMEOUT_MS
-        val request = "GET $path HTTP/1.1\r\nHost: $host\r\nConnection: close\r\n\r\n"
-        socket.getOutputStream().write(request.toByteArray(Charsets.US_ASCII))
+        val text = "${request.method} ${request.path} HTTP/1.1\r\nHost: ${request.host}\r\nConnection: close\r\n\r\n"
+        socket.getOutputStream().write(text.toByteArray(Charsets.US_ASCII))
         socket.getInputStream().readBytes().toString(Charsets.UTF_8)
     }
 
 fun statusOf(rawAnswer: String): Int = rawAnswer.substringAfter(' ').substringBefore(' ').toInt()
+
+fun bodyOf(rawAnswer: String): String = rawAnswer.substringAfter("\r\n\r\n")

@@ -16,6 +16,7 @@ private const val DEFAULT_BACKLOG = 0
 private const val STOP_AT_ONCE = 0
 private const val NO_BODY = -1L
 private const val HOST_HEADER = "Host"
+private const val HEAD_METHOD = "HEAD"
 
 internal class InspectorServer(
     setup: InspectorSetup,
@@ -96,9 +97,10 @@ private fun send(
     val body = answer.body.toByteArray(Charsets.UTF_8)
     val headers = SECURITY_HEADERS + (CONTENT_TYPE_HEADER to answer.contentType) + answer.headers
     headers.forEach { (name, value) -> exchange.responseHeaders.set(name, value) }
-    val contentLength = if (body.isEmpty()) NO_BODY else body.size.toLong()
+    val isBodySent = body.isNotEmpty() && exchange.requestMethod != HEAD_METHOD
+    val contentLength = if (isBodySent) body.size.toLong() else NO_BODY
     exchange.sendResponseHeaders(answer.status, contentLength)
-    if (body.isNotEmpty()) exchange.responseBody.write(body)
+    if (isBodySent) exchange.responseBody.write(body)
 }
 
 private fun workerThread(task: Runnable): Thread = Thread(task, WORKER_THREAD_NAME).apply { isDaemon = true }

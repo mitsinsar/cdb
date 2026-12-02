@@ -50,6 +50,17 @@ class GuardOverHttpTest {
     }
 
     @Test
+    fun `answers a head request with no body and no server warning`() {
+        val port = fixture.start(source)
+
+        val answered = withServerWarnings { rawRequest(RawRequest("HEAD", port, "/api/session", "127.0.0.1:$port")) }
+
+        assertEquals(405, statusOf(answered.result))
+        assertEquals("", bodyOf(answered.result))
+        assertEquals(emptyList<String>(), answered.warnings)
+    }
+
+    @Test
     fun `sends no cross-origin header`() {
         source.nextCapture = sampleCapture
         val port = fixture.start(source)
