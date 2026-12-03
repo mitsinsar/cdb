@@ -5,11 +5,19 @@ plugins {
 
 val agentEntryPoint = "dev.cdb.agent.CdbAgent"
 
+val hooksJar =
+    configurations.create("hooksJar") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
 dependencies {
     implementation(project(":protocol"))
     compileOnly(libs.skiko.awt)
+    testImplementation(project(":hooks"))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
+    hooksJar(project(":hooks"))
 }
 
 tasks.shadowJar {
@@ -35,9 +43,11 @@ tasks.test {
     val hostClasses = sourceSets.test.flatMap { testSources -> testSources.java.classesDirectory }
     val agentVersion = project.version.toString()
     inputs.file(agentJar)
+    inputs.files(hooksJar)
     jvmArgumentProviders.add {
         listOf(
             "-Dcdb.agentJar=${agentJar.get().asFile.absolutePath}",
+            "-Dcdb.hooksJar=${hooksJar.singleFile.absolutePath}",
             "-Dcdb.hostClasses=${hostClasses.get().asFile.absolutePath}",
             "-Dcdb.agentVersion=$agentVersion",
         )
