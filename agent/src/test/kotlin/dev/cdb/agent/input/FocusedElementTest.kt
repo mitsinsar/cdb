@@ -83,6 +83,14 @@ class FocusedElementTest {
     }
 
     @Test
+    fun `finds nothing focused when another field overlaps the clicked one beside its centre`() {
+        val clicked = field(FIELD_NAME, testTag = null, clickedBounds)
+        val focused = focusedNode(clicked.copy(name = "Comment", bounds = clickedBounds.copy(y = 200.0)))
+
+        assertFalse(isFocusedElement(listOf(windowOf(focused, clicked)), clicked))
+    }
+
+    @Test
     fun `compares bounds when the element has neither name nor tag`() {
         val clicked = field(name = null, testTag = null, clickedBounds)
         val focused = focusedNode(clicked.copy(bounds = otherFieldBounds))

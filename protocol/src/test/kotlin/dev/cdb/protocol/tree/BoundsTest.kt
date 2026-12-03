@@ -1,6 +1,8 @@
 package dev.cdb.protocol.tree
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class BoundsTest {
@@ -32,5 +34,15 @@ class BoundsTest {
         val overlap = first.intersection(second)
 
         assertEquals(Bounds(30.0, 40.0, 0.0, 0.0), overlap)
+    }
+
+    @Test
+    fun `holds a point on its edge`() {
+        assertTrue(Point(100.0, 25.0) in Bounds(0.0, 0.0, 100.0, 50.0))
+    }
+
+    @Test
+    fun `does not hold a point beyond its edge`() {
+        assertFalse(Point(100.5, 25.0) in Bounds(0.0, 0.0, 100.0, 50.0))
     }
 }

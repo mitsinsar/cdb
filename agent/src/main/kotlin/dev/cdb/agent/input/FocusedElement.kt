@@ -4,7 +4,6 @@ import dev.cdb.agent.tree.allNodes
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
-import dev.cdb.protocol.tree.hasArea
 
 internal fun isFocusedElement(
     windows: List<WindowTree>,
@@ -16,8 +15,8 @@ internal fun isFocusedElement(
 }
 
 // A field can move a few points when it takes focus (a material AlertDialog re-lays out around it), and its name can
-// gain a placeholder, so an element is told by bounds that overlap the clicked ones, or by a name and tag that no
-// other element of its window and role shares.
+// gain a placeholder, so an element is told by bounds that hold the clicked element's centre, where the click went,
+// or by a name and tag that no other element of its window and role shares.
 private fun isTarget(
     node: UiNode,
     target: UiNode,
@@ -32,7 +31,7 @@ private fun isSameKind(
 private fun isInClickedPlace(
     node: UiNode,
     target: UiNode,
-): Boolean = node.bounds == target.bounds || hasArea(node.bounds.intersection(target.bounds))
+): Boolean = target.bounds.center in node.bounds
 
 private fun hasSameIdentity(
     node: UiNode,

@@ -18,6 +18,8 @@ data class Bounds(
         val bottom = min(y + height, other.y + other.height)
         return Bounds(left, top, max(0.0, right - left), max(0.0, bottom - top))
     }
+
+    operator fun contains(point: Point): Boolean = point.x in x..(x + width) && point.y in y..(y + height)
 }
 
 data class Point(
