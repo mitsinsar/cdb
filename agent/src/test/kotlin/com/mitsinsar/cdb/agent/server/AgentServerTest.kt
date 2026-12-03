@@ -14,6 +14,7 @@ import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import com.mitsinsar.cdb.protocol.response.ResponseCodec
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
@@ -22,6 +23,7 @@ import java.net.Socket
 import java.nio.charset.StandardCharsets
 
 private const val SHORT_IDLE_TIMEOUT_MS = 100
+private const val SHORT_WORKER_IDLE_TIMEOUT_MS = 100L
 private const val CLIENT_READ_TIMEOUT_MS = 10_000
 private const val END_OF_STREAM = -1
 private const val TOKEN = "token"
@@ -43,6 +45,19 @@ class AgentServerTest {
         val firstRead = client.getInputStream().read()
 
         assertEquals(END_OF_STREAM, firstRead)
+    }
+
+    @Test
+    fun `lets its workers exit when no connection arrives for the worker idle timeout`() {
+        val server = startServer(ConnectionHandler(dispatcher), SHORT_WORKER_IDLE_TIMEOUT_MS)
+        val client = connect(server)
+        client.getOutputStream().write(infoRequestLine())
+        client.getInputStream().bufferedReader(StandardCharsets.UTF_8).readLine()
+        client.close()
+
+        val workersExited = awaitCondition { server.workerCount == 0 }
+
+        assertTrue(workersExited)
     }
 
     @Test
@@ -98,8 +113,11 @@ class AgentServerTest {
         }
     }
 
-    private fun startServer(connectionHandler: ConnectionHandler): AgentServer {
-        val server = AgentServer.bind(connectionHandler).also(openResources::add)
+    private fun startServer(
+        connectionHandler: ConnectionHandler,
+        workerIdleTimeoutMs: Long = WORKER_IDLE_TIMEOUT_MS,
+    ): AgentServer {
+        val server = AgentServer.bind(connectionHandler, workerIdleTimeoutMs).also(openResources::add)
         server.startAccepting()
         return server
     }

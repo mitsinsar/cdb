@@ -15,9 +15,9 @@ import java.util.concurrent.TimeUnit
 
 internal const val WORKER_POOL_SIZE = 4
 internal const val PENDING_CONNECTION_LIMIT = 16
+internal const val WORKER_IDLE_TIMEOUT_MS = 30_000L
 private const val ANY_FREE_PORT = 0
 private const val ACCEPT_BACKLOG = 50
-private const val WORKER_KEEP_ALIVE_MS = 0L
 private const val ACCEPT_THREAD_NAME = "cdb-agent-accept"
 private const val WORKER_THREAD_NAME = "cdb-agent-worker"
 private val busyAnswer =
@@ -27,19 +27,22 @@ private val busyAnswer =
 internal class AgentServer private constructor(
     private val serverSocket: ServerSocket,
     private val connectionHandler: ConnectionHandler,
+    workerIdleTimeoutMs: Long,
 ) : AutoCloseable {
     private val workers =
         ThreadPoolExecutor(
             WORKER_POOL_SIZE,
             WORKER_POOL_SIZE,
-            WORKER_KEEP_ALIVE_MS,
+            workerIdleTimeoutMs,
             TimeUnit.MILLISECONDS,
             ArrayBlockingQueue(PENDING_CONNECTION_LIMIT),
             { task -> daemonThread(WORKER_THREAD_NAME, task) },
             { rejected, _ -> (rejected as? ServeConnection)?.socket?.let(::refuseAsBusy) },
-        )
+        ).apply { allowCoreThreadTimeOut(true) }
 
     val port: Int get() = serverSocket.localPort
+
+    val workerCount: Int get() = workers.poolSize
 
     fun startAccepting() {
         daemonThread(ACCEPT_THREAD_NAME, ::acceptConnections).start()
@@ -73,9 +76,12 @@ internal class AgentServer private constructor(
     }
 
     companion object {
-        fun bind(connectionHandler: ConnectionHandler): AgentServer {
+        fun bind(
+            connectionHandler: ConnectionHandler,
+            workerIdleTimeoutMs: Long = WORKER_IDLE_TIMEOUT_MS,
+        ): AgentServer {
             val serverSocket = ServerSocket(ANY_FREE_PORT, ACCEPT_BACKLOG, InetAddress.getLoopbackAddress())
-            return AgentServer(serverSocket, connectionHandler)
+            return AgentServer(serverSocket, connectionHandler, workerIdleTimeoutMs)
         }
     }
 }
