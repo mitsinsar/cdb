@@ -18,17 +18,17 @@ private fun readOpenRequest(arguments: ToolArguments): ArgumentRead<OpenRequest>
     val parameters = arguments.stringMap(ParameterName.PARAMETERS)
     val link = arguments.string(ParameterName.LINK)
     val request = OpenRequest(arguments.app(), route, parameters.orEmpty(), link)
-    return arguments.checked(combinationChecked(request, hasParameters = parameters != null))
+    return arguments.checked(combinationChecked(request, parameters))
 }
 
 private fun combinationChecked(
     request: OpenRequest,
-    hasParameters: Boolean,
+    givenParameters: Map<String, String>?,
 ): ArgumentRead<OpenRequest> {
     if (request.route != null && request.link != null) {
         return ArgumentRead.Invalid(CombinationText.eitherNotBoth(ParameterName.ROUTE, ParameterName.LINK))
     }
-    if (hasParameters && request.route == null) {
+    if (givenParameters != null && request.route == null) {
         return ArgumentRead.Invalid(CombinationText.onlyWithParameter(ParameterName.PARAMETERS, ParameterName.ROUTE))
     }
     return ArgumentRead.Read(request)
