@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test;
 
 class BundleCheckTest {
     private static final String VERSION = "1.2.3";
-    private static final String CLIENT = "io/github/mitsinsar/cdb-client/1.2.3/";
-    private static final String PLUGIN = "io/github/mitsinsar/cdb-gradle-plugin/1.2.3/";
+    private static final String CLIENT = "com/mitsinsar/cdb-client/1.2.3/";
+    private static final String PLUGIN = "com/mitsinsar/cdb-gradle-plugin/1.2.3/";
     private static final String MARKER =
-            "io/github/mitsinsar/cdb/io.github.mitsinsar.cdb.gradle.plugin/1.2.3/";
-    private static final List<String> EXCLUDED = List.of("io/github/mitsinsar/cdb-gradle-plugin/", "io/github/mitsinsar/cdb/");
+            "com/mitsinsar/cdb/com.mitsinsar.cdb.gradle.plugin/1.2.3/";
+    private static final List<String> EXCLUDED = List.of("com/mitsinsar/cdb-gradle-plugin/", "com/mitsinsar/cdb/");
 
     @Test
     @DisplayName("refuses a snapshot version")
@@ -60,7 +60,7 @@ class BundleCheckTest {
     void leavesTheGradlePluginAndItsMarkerOutOfTheBundle() {
         List<String> paths = new ArrayList<>(signedComponent(CLIENT, "cdb-client"));
         paths.add(PLUGIN + "cdb-gradle-plugin-1.2.3.jar");
-        paths.add(MARKER + "io.github.mitsinsar.cdb.gradle.plugin-1.2.3.pom");
+        paths.add(MARKER + "com.mitsinsar.cdb.gradle.plugin-1.2.3.pom");
 
         BundleCheck.Verdict verdict = BundleCheck.check(new BundleCheck.Listing(VERSION, paths, EXCLUDED));
 
@@ -71,8 +71,8 @@ class BundleCheckTest {
     @DisplayName("ignores maven metadata files")
     void ignoresMavenMetadataFiles() {
         List<String> paths = new ArrayList<>(signedComponent(CLIENT, "cdb-client"));
-        paths.add("io/github/mitsinsar/cdb-client/maven-metadata.xml");
-        paths.add("io/github/mitsinsar/cdb-client/maven-metadata.xml.sha1");
+        paths.add("com/mitsinsar/cdb-client/maven-metadata.xml");
+        paths.add("com/mitsinsar/cdb-client/maven-metadata.xml.sha1");
 
         BundleCheck.Verdict verdict = BundleCheck.check(new BundleCheck.Listing(VERSION, paths, EXCLUDED));
 

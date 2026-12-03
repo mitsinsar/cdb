@@ -10,7 +10,7 @@ app.tap(Select.text("Sign in"))
 app.waitFor(Select.text("Welcome, Ada"))
 ```
 
-**It is not published yet.** Its coordinates will be `io.github.mitsinsar:cdb-client`; until the first release there is no Maven artifact, so use it from a checkout of cdb, as below. The API may still change before the first release.
+**It is not published yet.** Its coordinates will be `com.mitsinsar:cdb-client`; until the first release there is no Maven artifact, so use it from a checkout of cdb, as below. The API may still change before the first release.
 
 ## Adding it
 
@@ -28,13 +28,13 @@ From another Gradle build, include a cdb checkout as a composite build and subst
 // settings.gradle.kts
 includeBuild("../cdb") {
     dependencySubstitution {
-        substitute(module("io.github.mitsinsar:cdb-client")).using(project(":client"))
+        substitute(module("com.mitsinsar:cdb-client")).using(project(":client"))
     }
 }
 
 // build.gradle.kts
 dependencies {
-    testImplementation("io.github.mitsinsar:cdb-client")
+    testImplementation("com.mitsinsar:cdb-client")
 }
 ```
 

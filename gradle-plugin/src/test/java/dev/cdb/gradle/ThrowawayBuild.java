@@ -16,7 +16,7 @@ final class ThrowawayBuild {
     static final String PORT_FILE_PREFIX = "portfile: ";
     static final String CDB_HOME_VARIABLE = "CDB_HOME";
 
-    static final String PLUGINS = "plugins {\n    id 'java'\n    id 'io.github.mitsinsar.cdb'\n}\n";
+    static final String PLUGINS = "plugins {\n    id 'java'\n    id 'com.mitsinsar.cdb'\n}\n";
     static final String RUN_TASK = javaExecTask("run");
 
     private static final String PROBE_SOURCE = String.join(

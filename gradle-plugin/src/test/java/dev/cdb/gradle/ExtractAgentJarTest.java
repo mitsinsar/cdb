@@ -12,7 +12,7 @@ class ExtractAgentJarTest {
     void namesThePublishedPluginIdWhenTheBundledAgentIsMissing() {
         String message = ExtractAgentJar.missingAgentMessage();
 
-        String expected = "The plugin jar has no cdb-agent.jar resource. Reinstall the io.github.mitsinsar.cdb plugin, "
+        String expected = "The plugin jar has no cdb-agent.jar resource. Reinstall the com.mitsinsar.cdb plugin, "
                 + "or rebuild it if it comes from source.";
         assertEquals(expected, message);
     }

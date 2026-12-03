@@ -47,7 +47,7 @@ class CdbPluginTest {
     @Test
     @DisplayName("adds the agent to the application plugin's run task")
     void addsTheAgentToTheApplicationPluginsRunTask() {
-        String script = "plugins {\n    id 'application'\n    id 'io.github.mitsinsar.cdb'\n}\napplication {\n    mainClass = 'Probe'\n}\n";
+        String script = "plugins {\n    id 'application'\n    id 'com.mitsinsar.cdb'\n}\napplication {\n    mainClass = 'Probe'\n}\n";
 
         BuildResult result = build().writeBuildScript("build.gradle", script).run("run");
 
@@ -195,7 +195,7 @@ class CdbPluginTest {
                 "\n",
                 "plugins {",
                 "    java",
-                "    id(\"io.github.mitsinsar.cdb\")",
+                "    id(\"com.mitsinsar.cdb\")",
                 "}",
                 "cdb {",
                 "    enabled = false",

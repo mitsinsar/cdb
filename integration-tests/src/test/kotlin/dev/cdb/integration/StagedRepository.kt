@@ -5,8 +5,8 @@ import java.nio.file.Path
 import kotlin.io.path.name
 
 private const val STAGING_REPOSITORY_PROPERTY = "cdb.stagingRepository"
-const val PUBLISHED_GROUP = "io.github.mitsinsar"
-const val GRADLE_PLUGIN_ID = "io.github.mitsinsar.cdb"
+const val PUBLISHED_GROUP = "com.mitsinsar"
+const val GRADLE_PLUGIN_ID = "com.mitsinsar.cdb"
 const val GRADLE_PLUGIN_ARTIFACT = "cdb-gradle-plugin"
 const val GRADLE_PLUGIN_MARKER_ARTIFACT = "$GRADLE_PLUGIN_ID.gradle.plugin"
 val CENTRAL_ARTIFACTS = listOf("cdb-protocol", "cdb-client", "cdb-hooks", "cdb-agent")

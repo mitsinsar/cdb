@@ -15,7 +15,7 @@ How cdb is put together: the modules, what goes over the socket, how the agent s
 | `inspector` | The label audit behind `cdb accessibility`, and the inspector behind `cdb inspect`: its view of a capture, its web server on `127.0.0.1` (the JDK's `com.sun.net.httpserver`) and its page (plain HTML, CSS and JavaScript modules, served from the jar) | `protocol` | Kotlin, Java 17 |
 | `mcp` | The MCP server: JSON-RPC over stdio, tool schemas, and the `CdbTools` interface it calls | `protocol` | Kotlin, Java 17 |
 | `hooks` | `cdb-hooks`, the library an app adds to expose state, routes and deep links ([App hooks](hooks.md)) | nothing; nothing in cdb depends on it in production | Java, Java 11 |
-| `gradle-plugin` | The Gradle plugin `io.github.mitsinsar.cdb` | `protocol` at compile time only | Java, Java 11 |
+| `gradle-plugin` | The Gradle plugin `com.mitsinsar.cdb` | `protocol` at compile time only | Java, Java 11 |
 | `integration-tests` | End-to-end tests against real sample apps | `cli`, `client`, `protocol`, and the test fixtures of `client` and `mcp` | Kotlin, with one Java test |
 | `sample-apps/floor`, `sample-apps/newest` | One test window (`sample-apps/shared-src`) built on Compose 1.5.12 and 1.12.2, registering hooks. Separate Gradle builds, never shipped | Compose Desktop, the `cdb-hooks` jar as a file | Kotlin |
 | `build-logic` | An included build with the `cdb.published` and `cdb.release` Gradle plugins: POMs, signing, the staging repository, the release archives, the Homebrew formula and the Central bundle ([Releasing](releasing.md)) | Gradle's own plugins | Java, Java 17 |

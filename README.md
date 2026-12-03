@@ -49,7 +49,7 @@ Or hand it to an AI agent:
 claude mcp add cdb -- cdb mcp
 ```
 
-Other ways to load the agent: the Gradle plugin `io.github.mitsinsar.cdb` for `./gradlew run`, `cdb attach` for an app that is already running, or `-javaagent` by hand. See [Getting started](docs/getting-started.md).
+Other ways to load the agent: the Gradle plugin `com.mitsinsar.cdb` for `./gradlew run`, `cdb attach` for an app that is already running, or `-javaagent` by hand. See [Getting started](docs/getting-started.md).
 
 ## What it can do
 
@@ -93,7 +93,7 @@ cdb is early and unreleased: nothing is published yet, so build it from source.
 | [App hooks](docs/hooks.md) | Expose state, routes and deep links with `cdb-hooks` |
 | [Client library](docs/client-library.md) | Drive an app from a Kotlin or Java test |
 | [MCP server](docs/mcp.md) | Set up `cdb mcp` and every tool |
-| [Gradle plugin](docs/gradle-plugin.md) | Apply `io.github.mitsinsar.cdb` and configure it |
+| [Gradle plugin](docs/gradle-plugin.md) | Apply `com.mitsinsar.cdb` and configure it |
 | [Troubleshooting](docs/troubleshooting.md) | Common failures and what to do |
 | [Architecture](docs/architecture.md) | Modules, protocol, safety, history |
 | [Contributing](docs/contributing.md) | Build, test, commit |

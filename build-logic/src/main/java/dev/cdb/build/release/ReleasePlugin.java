@@ -95,8 +95,8 @@ public final class ReleasePlugin implements Plugin<Project> {
         });
     }
 
-    // Gradle publishes a plugin marker with the plugin id as its group: io.github.mitsinsar.cdb lands in
-    // io/github/mitsinsar/cdb/.
+    // Gradle publishes a plugin marker with the plugin id as its group: com.mitsinsar.cdb lands in
+    // com/mitsinsar/cdb/.
     private static List<String> pluginMarkerDirectories(Project root) {
         return root.getSubprojects().stream()
                 .map(project -> project.getExtensions().findByType(GradlePluginDevelopmentExtension.class))

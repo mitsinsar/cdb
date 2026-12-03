@@ -74,7 +74,7 @@ object PluginRunBuild {
         return """
             plugins {
                 id 'application'
-                id 'io.github.mitsinsar.cdb'
+                id 'com.mitsinsar.cdb'
             }
             dependencies {
                 implementation files($jars)

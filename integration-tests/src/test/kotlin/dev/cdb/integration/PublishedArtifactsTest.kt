@@ -18,7 +18,7 @@ private const val TEST_FIXTURES = "test-fixtures"
 private const val TEST_FIXTURES_VARIANT = "testFixtures"
 private const val MODULE_SUFFIX = ".module"
 private val CHECKSUM_EXTENSIONS = listOf(".md5", ".sha1")
-private val BUNDLE_EXCLUDED_DIRECTORIES = listOf("io/github/mitsinsar/cdb-gradle-plugin/", "io/github/mitsinsar/cdb/")
+private val BUNDLE_EXCLUDED_DIRECTORIES = listOf("com/mitsinsar/cdb-gradle-plugin/", "com/mitsinsar/cdb/")
 
 class PublishedArtifactsTest {
     @Test

@@ -2,15 +2,15 @@
 
 # Gradle plugin
 
-The Gradle plugin `io.github.mitsinsar.cdb` loads the cdb agent into your app whenever you run `./gradlew run`, or another `JavaExec` task you list. It is the easiest way to have cdb available while you develop.
+The Gradle plugin `com.mitsinsar.cdb` loads the cdb agent into your app whenever you run `./gradlew run`, or another `JavaExec` task you list. It is the easiest way to have cdb available while you develop.
 
 ## Apply it
 
-The plugin lives in this repository, in the `gradle-plugin` module. It will be published to the Gradle Plugin Portal as the plugin id `io.github.mitsinsar.cdb` (artifact `io.github.mitsinsar:cdb-gradle-plugin`); once it is, apply it with a version and no repository entry, since Gradle looks in the Plugin Portal by default:
+The plugin lives in this repository, in the `gradle-plugin` module. It will be published to the Gradle Plugin Portal as the plugin id `com.mitsinsar.cdb` (artifact `com.mitsinsar:cdb-gradle-plugin`); once it is, apply it with a version and no repository entry, since Gradle looks in the Plugin Portal by default:
 
 ```kotlin
 plugins {
-    id("io.github.mitsinsar.cdb") version "<version>"
+    id("com.mitsinsar.cdb") version "<version>"
 }
 ```
 
@@ -28,7 +28,7 @@ Then apply the plugin in the app's `build.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("io.github.mitsinsar.cdb")
+    id("com.mitsinsar.cdb")
 }
 ```
 

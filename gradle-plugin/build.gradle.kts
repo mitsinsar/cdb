@@ -38,7 +38,7 @@ tasks.withType<JavaCompile>().configureEach {
 gradlePlugin {
     plugins {
         register("cdb") {
-            id = "io.github.mitsinsar.cdb"
+            id = "com.mitsinsar.cdb"
             implementationClass = "dev.cdb.gradle.CdbPlugin"
             displayName = "cdb"
             description =
