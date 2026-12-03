@@ -50,6 +50,17 @@ class LaunchCommandTest {
     private var launchedJvmAttach: LaunchedJvmAttach = StubLaunchedJvmAttach(JvmPids.Listed(emptySet()))
 
     @Test
+    fun `shows the packaged app form in help`() {
+        val result = run(listOf("launch", "--help"))
+
+        val help = result.stdout.replace(Regex("\\s+"), " ")
+        assertTrue(help.contains("cdb launch /Applications/MyApp.app"), help)
+        assertTrue(help.contains("The packaged app to launch"), help)
+        assertTrue(help.contains("--jar, --main and a packaged app"), help)
+        assertTrue(help.contains("--gradle or a packaged app"), help)
+    }
+
+    @Test
     fun `refuses attach with json`() {
         val result = run(listOf("launch", "--attach", "--json", "--jar", "app.jar"))
 

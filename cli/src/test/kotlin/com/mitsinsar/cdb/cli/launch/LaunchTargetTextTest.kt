@@ -18,4 +18,18 @@ class LaunchTargetTextTest {
 
         assertEquals("Give --arg and --java only with --jar, or with --classpath and --main.", message)
     }
+
+    @Test
+    fun `names the bundle parameter among the targets an argument goes with`() {
+        val meaning = LaunchTargetText.argMeaning(LAUNCH_PARAMETERS)
+
+        assertEquals("Argument passed to the app, with \"jar\", \"main\", \"gradle\" or \"bundle\".", meaning)
+    }
+
+    @Test
+    fun `names a packaged app among the targets an argument goes with on the command line`() {
+        val meaning = LaunchTargetText.argMeaning(LAUNCH_FLAGS)
+
+        assertEquals("Argument passed to the app, with --jar, --main, --gradle or a packaged app.", meaning)
+    }
 }

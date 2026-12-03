@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.cli.DurationText
 
 private const val NAME_JOINER = " and "
 private const val FORM_JOINER = ", "
+private const val PACKAGED_APP = "a packaged app"
 
 internal object LaunchTargetText {
     fun oneTarget(names: LaunchTargetNames): String {
@@ -19,8 +20,10 @@ internal object LaunchTargetText {
         return "Give $extras only with ${names.jar}, or with ${names.classpath} and ${names.main}."
     }
 
-    fun argMeaning(names: LaunchTargetNames): String =
-        "Argument passed to the app, with ${names.jar}, ${names.main} or ${names.gradle}."
+    fun argMeaning(names: LaunchTargetNames): String {
+        val bundle = names.bundle ?: PACKAGED_APP
+        return "Argument passed to the app, with ${names.jar}, ${names.main}, ${names.gradle} or $bundle."
+    }
 
     fun taskMeaning(names: LaunchTargetNames): String =
         "JavaExec task to run with ${names.gradle}, as a name or path such as :desktopApp:run. Default: run."

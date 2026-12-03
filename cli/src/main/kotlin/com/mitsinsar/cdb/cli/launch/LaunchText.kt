@@ -8,9 +8,12 @@ internal fun repeatable(meaning: String): String = "$meaning $REPEATABLE"
 
 internal object LaunchText {
     const val HELP = "Start an app with the cdb agent loaded and wait until it is ready."
-    const val EXAMPLE = "Example: cdb launch --jar build/compose/jars/MyApp.jar"
+    const val EXAMPLE =
+        "Example: cdb launch /Applications/MyApp.app\n\nExample: cdb launch --jar build/compose/jars/MyApp.jar"
     const val COMMAND_MEANING = "a java command line or the app's start script."
-    const val COMMAND_HELP = "Any command to run, after --: $COMMAND_MEANING"
+    const val COMMAND_HELP =
+        "The packaged app to launch: a MyApp.app, an app folder from createDistributable, or a path inside one. " +
+            "Or any command to run, after --: $COMMAND_MEANING"
     const val BUNDLE_MEANING =
         "Packaged app to launch: a MyApp.app, or an app folder from createDistributable. " +
             "Runs the app's own jars from its launch config (.cfg) on a JDK, " +
@@ -20,7 +23,8 @@ internal object LaunchText {
     const val MAIN_HELP = "Main class to run from --classpath."
     const val GRADLE_MEANING = "Run the Gradle project's run task with the agent, through its gradlew."
     const val GRADLE_HELP = "$GRADLE_MEANING The project is --cwd or the current folder."
-    const val JAVA_HELP = "Java executable for --jar and --main. Default: \$JAVA_HOME/bin/java, else java on PATH."
+    const val JAVA_HELP =
+        "Java executable for --jar, --main and a packaged app. Default: \$JAVA_HOME/bin/java, else java on PATH."
     const val JVM_ARG_MEANING = "Extra JVM argument."
     const val JVM_ARG_HELP = "$JVM_ARG_MEANING $REPEATABLE"
     const val ENV_MEANING = "Set an environment variable for the app"
