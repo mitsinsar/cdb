@@ -83,6 +83,56 @@ class McpHooksTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `opens the dialog through its route`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (opened, windows) =
+            withMcp(sample, cdbHome) { mcp ->
+                textOf(succeeded(mcp.callTool("open", """{"route":"dialog"}"""))) to
+                    awaitWindowLines(cdbHome, count = 2)
+            }
+
+        assertTrue(opened.startsWith("Opened dialog in "), "Opened: $opened")
+        assertTrue(windows.any { line -> "\"$DIALOG_TITLE\"" in line }, "Windows: $windows")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `fails for a route the sample does not register`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val answer = withMcp(sample, cdbHome) { mcp -> mcp.callTool("open", """{"route":"nowhere"}""") }
+
+        assertEquals(JsonBoolean(true), answer.fields["isError"], "Result: $answer")
+        assertTrue(textOf(answer).startsWith("No route \"nowhere\" in "), "Result: $answer")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `says the app registers no state when it has no hooks`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val states = withMcp(SampleLaunch(sample, cdbHome, noHooks)) { mcp -> textOf(succeeded(mcp.callTool("state"))) }
+
+        assertTrue("registers no state." in states, "States: $states")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `says the app registers no routes when it has no hooks`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val listed = withMcp(SampleLaunch(sample, cdbHome, noHooks)) { mcp -> textOf(succeeded(mcp.callTool("open"))) }
+
+        assertTrue("registers no routes and no link handler." in listed, "Listed: $listed")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `reports a broken reader in a success and a broken handler as an error`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
