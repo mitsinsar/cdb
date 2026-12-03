@@ -60,6 +60,16 @@ private fun commandTree(
     terminals: OutputTerminals,
 ): CliktCommand =
     CdbCommand().subcommands(
+        appCommands(directory, terminals) +
+            lifecycleCommands(directory, terminals) +
+            toolCommands(directory, terminals),
+    )
+
+private fun appCommands(
+    directory: AppDirectory,
+    terminals: OutputTerminals,
+): List<CliktCommand> =
+    listOf(
         DevicesCommand(directory, ::probeApp),
         InfoCommand(cliRunner(directory)),
         WindowsCommand(cliRunner(directory)),
@@ -83,12 +93,26 @@ private fun commandTree(
         RecordCommand(systemRecordSetup(cliRunner(directory), terminals.isStderrTerminal)),
         InspectCommand(inspectSetup(directory)),
         WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, terminals.isStderrTerminal)),
+    )
+
+private fun lifecycleCommands(
+    directory: AppDirectory,
+    terminals: OutputTerminals,
+): List<CliktCommand> =
+    listOf(
         LogcatCommand(directory, logcatSetup(directory)),
         LaunchCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal)),
         attachCommand(directory, terminals.isStderrTerminal),
         KillCommand(directory, killTools(directory)),
         QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, terminals.isStderrTerminal)),
         RestartCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal), killTools(directory)),
+    )
+
+private fun toolCommands(
+    directory: AppDirectory,
+    terminals: OutputTerminals,
+): List<CliktCommand> =
+    listOf(
         McpCommand { mcpToolsSession(directory) },
         RunCommand(
             RunSetup(stepTree = { stepCommand(directory) }, clock = ::monotonicMillis, environment = System::getenv),
