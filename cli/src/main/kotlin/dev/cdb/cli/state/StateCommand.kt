@@ -23,7 +23,7 @@ internal class StateCommand(
     override fun helpEpilog(context: Context): String = StateText.EXAMPLE
 
     override fun run() {
-        val selection = name?.let(StateSelection::Named) ?: StateSelection.All
+        val selection = stateSelectionOf(name)
         val outcome = runner.runIfSupported(options.app, Command.ReadState(selection))
         val answer = answerOrExit<CommandResult.States>(outcome)
         val printout = statePrintout(answer.result, selection, labelOf(answer.app))
@@ -39,3 +39,5 @@ internal class StateCommand(
         printout.stderr.forEach { line -> echo(line, err = true) }
     }
 }
+
+internal fun stateSelectionOf(name: String?): StateSelection = name?.let(StateSelection::Named) ?: StateSelection.All
