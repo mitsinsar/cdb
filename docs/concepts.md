@@ -112,7 +112,7 @@ Compose draws a popup (a dropdown menu, a context menu, a tooltip, any `Popup`) 
 - **Kinds:** `popup` or `dialog`, as Compose marks it. A kind a newer agent sends that this CLI does not know is shown as `[layer <n>]`.
 - **Numbers:** counted per window from 1, in the order Compose draws them, so the highest number is on top. The window's content has no layer.
 - **Every element inside a layer carries it,** not only the layer's root, so `find`, the mark list and the ambiguous refusal say where an element is. In `--json` it is the field `"layer":{"index":1,"kind":"popup"}`, left out outside any layer.
-- **What changes when a layer is open:** popups and in-window dialogs are in the tree and in the picture. `find --at`, the inspector's click and numbered screenshots put the topmost layer first, and numbered screenshots leave out elements a layer covers wholly ([Numbered screenshots](commands/reading.md#numbered-screenshots)).
+- **What changes when a layer is open:** popups and in-window dialogs are in the tree and in the picture. `find --at`, the inspector's click and numbered screenshots put the topmost layer first, and numbered screenshots leave out elements a layer covers wholly or at their centre ([Numbered screenshots](commands/reading.md#numbered-screenshots)).
 - **`compose.layers.type=WINDOW`:** an app started with this Compose property shows each popup in a window of its own. Such a popup is listed by `cdb windows` as a window with an owner; read and act on it with `-w <index>`. Its elements carry popup layer 1 of that window.
 
 ## Selectors

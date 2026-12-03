@@ -3,6 +3,7 @@ package dev.cdb.cli.marks
 import dev.cdb.protocol.request.FIRST_MARK_NUMBER
 import dev.cdb.protocol.request.isSamePlace
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.LayerArea
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
@@ -31,7 +32,7 @@ internal fun chooseMarks(
     val areas = layerAreasOf(window)
     val candidates =
         candidatesUnder(window.root, WalkContext(clip = window.root.bounds, numberedAncestor = null))
-            .filterNot { candidate -> isCovered(candidate.visibleBox, layerIndexOf(candidate.node), areas) }
+            .filterNot { candidate -> isUnderHigherLayer(candidate, areas) }
             .sortedByDescending { candidate -> layerIndexOf(candidate.node) }
     val numbered =
         candidates.take(limit).mapIndexed { index, candidate ->
@@ -49,6 +50,17 @@ private data class Candidate(
     val node: UiNode,
     val visibleBox: Bounds,
 )
+
+// A tap on a numbered element goes to the centre of its bounds, so an element is offered only when that point, and
+// not just part of its visible box, is outside every layer above it.
+private fun isUnderHigherLayer(
+    candidate: Candidate,
+    areas: List<LayerArea>,
+): Boolean {
+    val ownLayer = layerIndexOf(candidate.node)
+    val isCentreCovered = isPointCovered(candidate.node.bounds.center, ownLayer, areas)
+    return isCentreCovered || isCovered(candidate.visibleBox, ownLayer, areas)
+}
 
 private fun candidatesUnder(
     node: UiNode,

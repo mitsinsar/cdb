@@ -89,6 +89,18 @@ class CliPopupTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `leaves an element unnumbered when the menu covers its centre`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+        @TempDir outputFolder: Path,
+    ) {
+        val marks = withOpenMenuMarks(sample, cdbHome, outputFolder)
+
+        assertTrue(marks.none { mark -> mark.fields["name"] == JsonString(REMOVE_ITEM_TEXT) }, "Marks: $marks")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `numbers only the dialog while it is open`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,

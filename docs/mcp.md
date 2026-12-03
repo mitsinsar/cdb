@@ -166,7 +166,7 @@ Captured 1800x800 pixels at scale 2. Numbered 47 elements; pass a number as mark
 
 The notes the CLI prints on stderr (nothing to number, more than 150, a partial tree) are added to the text.
 
-Numbers follow the CLI's order: the topmost [layer](concepts.md#layers) first, then tree order. While a menu or dialog is open its elements come first, elements it covers wholly get no number, and an open in-window dialog leaves only its own elements numbered ([Numbered screenshots](commands/reading.md#numbered-screenshots)).
+Numbers follow the CLI's order: the topmost [layer](concepts.md#layers) first, then tree order. While a menu or dialog is open its elements come first, elements it covers wholly or at their centre get no number, and an open in-window dialog leaves only its own elements numbered ([Numbered screenshots](commands/reading.md#numbered-screenshots)).
 
 Then pass a number to an input tool: `mark` for `tap`, `double-tap`, `right-click`, `hover`, `long-press` and the start of `drag`; `toMark` for the end of `drag`; `inMark` for `scroll`; `intoMark` for `type` and `paste`; `onMark` for `key`. `find`, `assert`, `wait` and `screenshot` take `mark` too. A mark replaces the rest of that selector.
 

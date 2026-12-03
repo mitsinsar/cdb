@@ -174,11 +174,20 @@ class MarkChoiceTest {
 
     @Test
     fun `numbers an element partly under an open menu`() {
-        val partly = markButton("Partly", Bounds(250.0, 10.0, 100.0, 20.0))
+        val partly = markButton("Partly", Bounds(220.0, 10.0, 100.0, 20.0))
 
         val choice = chooseMarks(markWindow(partly, openMenu()))
 
         assertEquals(listOf("Rename", "Archive", "Partly"), choice.nodes.map { numbered -> numbered.node.name })
+    }
+
+    @Test
+    fun `leaves an element unnumbered when an open menu covers its centre`() {
+        val remove = markButton("Remove item", Bounds(300.0, 20.0, 100.0, 40.0))
+
+        val choice = chooseMarks(markWindow(remove, openMenu()))
+
+        assertEquals(listOf("Rename", "Archive"), choice.nodes.map { numbered -> numbered.node.name })
     }
 
     @Test

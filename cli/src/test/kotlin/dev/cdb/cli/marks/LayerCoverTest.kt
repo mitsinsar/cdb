@@ -2,6 +2,7 @@ package dev.cdb.cli.marks
 
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.LayerArea
+import dev.cdb.protocol.tree.Point
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -29,5 +30,15 @@ class LayerCoverTest {
         val areas = listOf(LayerArea(1, menuArea), LayerArea(2, menuArea))
 
         assertFalse(isCovered(box, ownLayer = 2, areas = areas))
+    }
+
+    @Test
+    fun `finds a point inside a higher layer covered`() {
+        assertTrue(isPointCovered(Point(340.0, 35.0), ownLayer = 0, areas = listOf(LayerArea(1, menuArea))))
+    }
+
+    @Test
+    fun `finds no point covered by its own layer`() {
+        assertFalse(isPointCovered(Point(340.0, 35.0), ownLayer = 1, areas = listOf(LayerArea(1, menuArea))))
     }
 }

@@ -399,7 +399,7 @@ Which elements get a number: those that are showing, inside the window and their
 
 When a popup or dialog is open ([Layers](../concepts.md#layers)):
 
-- **Covered elements get no number.** An element whose visible part lies wholly inside a higher layer's area is left out, because a click there reaches the layer. A popup's area is the smallest box around the visible parts of its showing elements other than its root (the root spans the window): a row its list has scrolled out of view, and an element whose bounds could not be read, add nothing to it. An element only partly covered keeps its number; a tap on it goes to its centre, which may lie under the popup.
+- **Covered elements get no number.** An element whose visible part lies wholly inside a higher layer's area is left out, because a click there reaches the layer. A popup's area is the smallest box around the visible parts of its showing elements other than its root (the root spans the window): a row its list has scrolled out of view, and an element whose bounds could not be read, add nothing to it. An element whose centre lies inside a higher layer's area is left out too, because a tap on a number goes to the element's centre. An element only partly covered, with its centre outside the layer, keeps its number.
 - **A dialog covers the whole window.** An in-window dialog is modal, so while one is open only its own elements are numbered.
 
 The sample with its menu open (Compose 1.12.2, shortened):
@@ -413,11 +413,9 @@ $ cdb screenshot --marks -o shot.png
  4  push button "Increment" [tag=increment] 0,6 112x36 enabled showing
  …
 51  push button "Actions" 770,6 92x36 enabled focused showing
-52  label "Last action: none" 770,48 114x17 enabled showing
-53  push button "Remove item" 770,65 130x48 enabled showing
 ```
 
-`Not removed` (770,113 85x17) lies wholly under the menu and has no number; `Last action: none` and `Remove item` are wider than the menu, so they keep theirs. With the dialog open:
+`Not removed` (770,113 85x17) lies wholly under the menu and has no number. `Last action: none` (770,48 114x17) and `Remove item` (770,65 130x48) are wider than the menu (770,48 112x112), but their centres lie on it, so they have none either. With the dialog open:
 
 ```
 1  label "Remove the item?" [dialog layer 1] 314,133 137x24 enabled showing
