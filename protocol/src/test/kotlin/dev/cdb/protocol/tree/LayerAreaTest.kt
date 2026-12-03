@@ -1,7 +1,6 @@
 package dev.cdb.protocol.tree
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 private val windowBounds = Bounds(0.0, 0.0, 400.0, 300.0)
@@ -28,10 +27,23 @@ class LayerAreaTest {
     }
 
     @Test
-    fun `ignores a popup root that spans the window`() {
-        val areas = layerAreasOf(windowWith(openMenu(popupRoot(windowBounds))))
+    fun `covers only the part of a popup's list its scroll pane shows`() {
+        val overflowing = layered("label", Bounds(300.0, 60.0, 80.0, 40.0), popupLayer)
+        val list = layered(SCROLL_PANE_ROLE, menuArea, popupLayer).copy(children = listOf(overflowing))
 
-        assertFalse(areas.single().area == windowBounds, "Areas: $areas")
+        val areas = layerAreasOf(windowWith(popupRoot(windowBounds).copy(children = listOf(list))))
+
+        assertEquals(listOf(LayerArea(1, menuArea)), areas)
+    }
+
+    @Test
+    fun `ignores a popup element whose bounds could not be read`() {
+        val unreadable = layered("label", Bounds(0.0, 0.0, 0.0, 0.0), popupLayer)
+        val menu = openMenu(popupRoot(windowBounds))
+
+        val areas = layerAreasOf(windowWith(menu.copy(children = menu.children + unreadable)))
+
+        assertEquals(listOf(LayerArea(1, menuArea)), areas)
     }
 
     @Test

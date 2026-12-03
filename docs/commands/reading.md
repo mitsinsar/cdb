@@ -399,7 +399,7 @@ Which elements get a number: those that are showing, inside the window and their
 
 When a popup or dialog is open ([Layers](../concepts.md#layers)):
 
-- **Covered elements get no number.** An element whose visible part lies wholly inside a higher layer's area is left out, because a click there reaches the layer. A popup's area is the union of its showing elements other than its root (the root spans the window). An element only partly covered keeps its number; a tap on it goes to its centre, which may lie under the popup.
+- **Covered elements get no number.** An element whose visible part lies wholly inside a higher layer's area is left out, because a click there reaches the layer. A popup's area is the smallest box around the visible parts of its showing elements other than its root (the root spans the window): a row its list has scrolled out of view, and an element whose bounds could not be read, add nothing to it. An element only partly covered keeps its number; a tap on it goes to its centre, which may lie under the popup.
 - **A dialog covers the whole window.** An in-window dialog is modal, so while one is open only its own elements are numbered.
 
 The sample with its menu open (Compose 1.12.2, shortened):

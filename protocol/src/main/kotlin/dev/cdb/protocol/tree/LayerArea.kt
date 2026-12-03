@@ -9,25 +9,33 @@ data class LayerArea(
 )
 
 fun layerAreasOf(window: WindowTree): List<LayerArea> =
-    showingLayerNodesUnder(window.root)
-        .groupBy({ (layer, _) -> layer }, { (_, node) -> node })
-        .map { (layer, nodes) -> LayerArea(layer.index, areaOf(layer.kind, nodes, window.root.bounds)) }
+    placedNodesOf(window)
+        .mapNotNull(::showingLayerPartOf)
+        .groupBy({ (layer, _) -> layer }, { (_, part) -> part })
+        .mapNotNull { (layer, parts) -> layerAreaOf(layer, parts, window.root.bounds) }
 
-private fun showingLayerNodesUnder(node: UiNode): List<Pair<NodeLayer, UiNode>> {
-    val own = node.layer?.takeIf { NodeState.SHOWING in node.states }?.let { layer -> layer to node }
-    return listOfNotNull(own) + node.children.flatMap(::showingLayerNodesUnder)
+private fun showingLayerPartOf(placed: PlacedNode): Pair<NodeLayer, Bounds>? {
+    if (NodeState.SHOWING !in placed.node.states) return null
+    return placed.node.layer?.let { layer -> layer to placed.visiblePart }
 }
 
+private fun layerAreaOf(
+    layer: NodeLayer,
+    parts: List<Bounds>,
+    windowBounds: Bounds,
+): LayerArea? = areaOf(layer.kind, parts, windowBounds)?.let { area -> LayerArea(layer.index, area) }
+
 // An in-window dialog is modal: a click beside it reaches its scrim, not what is drawn there. A popup's first
-// element is its root, whose bounds can span the window, so the popup covers what its other elements span.
+// element is its root, whose bounds can span the window, so the popup covers the visible parts of its other
+// elements. An element whose bounds could not be read has no size and covers nothing.
 private fun areaOf(
     kind: LayerKind,
-    nodes: List<UiNode>,
+    parts: List<Bounds>,
     windowBounds: Bounds,
-): Bounds {
+): Bounds? {
     if (kind == LayerKind.DIALOG) return windowBounds
-    val elements = nodes.drop(1).ifEmpty { nodes }
-    return elements.map(UiNode::bounds).reduce(::union)
+    val shownParts = parts.drop(1).filter(::hasArea).ifEmpty { parts.take(1).filter(::hasArea) }
+    return shownParts.reduceOrNull(::union)
 }
 
 private fun union(
