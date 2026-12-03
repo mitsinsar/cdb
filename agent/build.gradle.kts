@@ -10,7 +10,7 @@ cdbPublishing {
     artifactId.set("cdb-agent")
 }
 
-val agentEntryPoint = "dev.cdb.agent.CdbAgent"
+val agentEntryPoint = "com.mitsinsar.cdb.agent.CdbAgent"
 
 val hooksJar =
     configurations.create("hooksJar") {
@@ -33,8 +33,8 @@ tasks.jar {
 
 tasks.shadowJar {
     archiveClassifier.set("")
-    relocate("kotlin", "dev.cdb.shaded.kotlin")
-    relocate("dev.cdb.protocol", "dev.cdb.agent.shaded.protocol")
+    relocate("kotlin", "com.mitsinsar.cdb.shaded.kotlin")
+    relocate("com.mitsinsar.cdb.protocol", "com.mitsinsar.cdb.agent.shaded.protocol")
     minimize()
     dependencies {
         exclude(dependency("org.jetbrains:annotations"))

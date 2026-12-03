@@ -16,11 +16,11 @@ gradlePlugin {
     plugins {
         register("published") {
             id = "cdb.published"
-            implementationClass = "dev.cdb.build.publishing.PublishedPlugin"
+            implementationClass = "com.mitsinsar.cdb.build.publishing.PublishedPlugin"
         }
         register("release") {
             id = "cdb.release"
-            implementationClass = "dev.cdb.build.release.ReleasePlugin"
+            implementationClass = "com.mitsinsar.cdb.build.release.ReleasePlugin"
         }
     }
 }

@@ -1,0 +1,127 @@
+package com.mitsinsar.cdb.cli.gesture
+
+import com.github.ajalt.clikt.core.Context
+import com.github.ajalt.clikt.core.UsageError
+import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.arguments.optional
+import com.github.ajalt.clikt.parameters.groups.provideDelegate
+import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.enum
+import com.mitsinsar.cdb.cli.AppCommand
+import com.mitsinsar.cdb.cli.CommandRunner
+import com.mitsinsar.cdb.cli.DurationText
+import com.mitsinsar.cdb.cli.ScrollText
+import com.mitsinsar.cdb.cli.draftWithOptional
+import com.mitsinsar.cdb.cli.duration.optionalDurationOption
+import com.mitsinsar.cdb.cli.input.InputTargetChoice
+import com.mitsinsar.cdb.cli.input.InputTargetOptions
+import com.mitsinsar.cdb.cli.input.chooseInputTarget
+import com.mitsinsar.cdb.cli.input.draftOrUsageError
+import com.mitsinsar.cdb.cli.input.targetOrUsageError
+import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.cli.selector.ElementSelector
+import com.mitsinsar.cdb.cli.selector.SelectorText
+import com.mitsinsar.cdb.cli.selector.regexOption
+import com.mitsinsar.cdb.cli.selector.roleOption
+import com.mitsinsar.cdb.cli.window.windowOption
+import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.SCROLL_DEFAULT_STEPS
+import com.mitsinsar.cdb.protocol.request.SCROLL_MAX_STEPS
+import com.mitsinsar.cdb.protocol.request.SCROLL_MIN_STEPS
+import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
+import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
+import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_MAX_STEPS
+import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
+import com.mitsinsar.cdb.protocol.request.ScrollDirection
+import com.mitsinsar.cdb.protocol.response.CommandResult
+import com.mitsinsar.cdb.protocol.response.CommandResultCodec
+
+internal class ScrollCommand(
+    private val runner: CommandRunner,
+) : AppCommand(name = "scroll") {
+    private val direction by argument(help = ScrollText.DIRECTION_HELP)
+        .enum<ScrollDirection> { direction -> scrollDirectionName(direction) }
+        .optional()
+    private val containerOptions by InputTargetOptions(IN_FLAGS)
+    private val steps by stepsOption(
+        SCROLL_FLAGS.steps,
+        ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
+        SCROLL_MIN_STEPS..SCROLL_MAX_STEPS,
+    )
+    private val untilText by option(SCROLL_FLAGS.until.text, help = ScrollText.untilHelp(SCROLL_FLAGS.until.contains))
+    private val isUntilSubstringMatch by option(
+        SCROLL_FLAGS.until.contains,
+        help = SelectorText.CONTAINS_OPTION_HELP,
+    ).flag()
+    private val isUntilRegex by regexOption(SCROLL_FLAGS.until.regex)
+    private val untilTag by option(SCROLL_FLAGS.until.tag, help = ScrollText.UNTIL_TAG_OPTION_HELP)
+    private val untilRole by roleOption(SCROLL_FLAGS.until.role)
+    private val maxSteps by stepsOption(
+        SCROLL_FLAGS.maxSteps,
+        ScrollText.maxStepsHelp(
+            SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS,
+            SCROLL_UNTIL_DEFAULT_MAX_STEPS,
+            SCROLL_FLAGS.until.text,
+        ),
+        SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS,
+    )
+    private val timeoutMs by optionalDurationOption(
+        SCROLL_FLAGS.timeout,
+        ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, DurationText.CLI_FORMAT, SCROLL_FLAGS.until.text),
+    )
+    private val window by windowOption()
+
+    override fun help(context: Context): String = ScrollText.HELP
+
+    override fun helpEpilog(context: Context): String = ScrollText.EXAMPLE
+
+    override fun run() {
+        val container = draftOrUsageError(containerOptions.choice())
+        when (val choice = chooseScroll(requestedFlags(), SCROLL_FLAGS)) {
+            is ScrollChoice.Steps -> scrollSteps(choice.scroll, container)
+            is ScrollChoice.Until -> scrollUntil(choice.scrollUntil, container)
+            is ScrollChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
+        }
+    }
+
+    private fun scrollSteps(
+        scroll: Command.Scroll,
+        container: TargetDraft?,
+    ) {
+        val draft = draftWithOptional(container) { resolved -> scroll.copy(container = resolved) }
+        val answer = answerOrExit<CommandResult.Scrolled>(runner.runIfSupported(options.app, draft))
+        echo(render(answer.result) { scrolledText(answer.result, scroll.direction) })
+    }
+
+    private fun scrollUntil(
+        scrollUntil: Command.ScrollUntil,
+        container: TargetDraft?,
+    ) {
+        val draft = draftWithOptional(container) { resolved -> scrollUntil.copy(container = resolved) }
+        val answer = answerOrExit<CommandResult.ScrolledTo>(runner.runIfSupported(options.app, draft))
+        echo(render(answer.result) { scrolledToText(answer.result) })
+    }
+
+    private fun render(
+        result: CommandResult,
+        text: () -> String,
+    ): String {
+        if (options.json) return CommandResultCodec.encode(result)
+        return text()
+    }
+
+    private fun requestedFlags(): ScrollFlags =
+        ScrollFlags(
+            direction = direction,
+            until = targetOrUsageError(untilChoice()),
+            window = window,
+            limits = ScrollLimits(steps, maxSteps, timeoutMs),
+        )
+
+    private fun untilChoice(): InputTargetChoice {
+        val selector =
+            ElementSelector(untilText, isUntilSubstringMatch, isUntilRegex, untilTag, untilRole, index = null)
+        return chooseInputTarget(selector, SCROLL_FLAGS.until)
+    }
+}

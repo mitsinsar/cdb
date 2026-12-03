@@ -59,7 +59,7 @@ val app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30
 
 ## Commands
 
-The typed commands are Kotlin extension functions on `CdbApp`, so they need an import each (`import dev.cdb.client.tap`). From Java they are static methods in three classes, with the app as the first argument: `CdbAppActions.tap(app, Select.text("Save"))`.
+The typed commands are Kotlin extension functions on `CdbApp`, so they need an import each (`import com.mitsinsar.cdb.client.tap`). From Java they are static methods in three classes, with the app as the first argument: `CdbAppActions.tap(app, Select.text("Save"))`.
 
 | Function | Java class | Returns |
 | --- | --- | --- |
@@ -128,13 +128,13 @@ assertTrue("Increment" in notFound.closest)
 ## A JUnit 5 test in Kotlin
 
 ```kotlin
-import dev.cdb.client.Cdb
-import dev.cdb.client.CdbApp
-import dev.cdb.client.ConnectOptions
-import dev.cdb.client.Select
-import dev.cdb.client.tap
-import dev.cdb.client.type
-import dev.cdb.client.waitFor
+import com.mitsinsar.cdb.client.Cdb
+import com.mitsinsar.cdb.client.CdbApp
+import com.mitsinsar.cdb.client.ConnectOptions
+import com.mitsinsar.cdb.client.Select
+import com.mitsinsar.cdb.client.tap
+import com.mitsinsar.cdb.client.type
+import com.mitsinsar.cdb.client.waitFor
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -174,15 +174,15 @@ class SignInTest {
 ## The same in Java
 
 ```java
-import dev.cdb.client.Cdb;
-import dev.cdb.client.CdbApp;
-import dev.cdb.client.CdbAppActions;
-import dev.cdb.client.CdbAppReading;
-import dev.cdb.client.CdbAppWaits;
-import dev.cdb.client.ConnectOptions;
-import dev.cdb.client.Select;
-import dev.cdb.protocol.response.AppState;
-import dev.cdb.protocol.tree.UiNode;
+import com.mitsinsar.cdb.client.Cdb;
+import com.mitsinsar.cdb.client.CdbApp;
+import com.mitsinsar.cdb.client.CdbAppActions;
+import com.mitsinsar.cdb.client.CdbAppReading;
+import com.mitsinsar.cdb.client.CdbAppWaits;
+import com.mitsinsar.cdb.client.ConnectOptions;
+import com.mitsinsar.cdb.client.Select;
+import com.mitsinsar.cdb.protocol.response.AppState;
+import com.mitsinsar.cdb.protocol.tree.UiNode;
 import java.time.Duration;
 
 CdbApp app = Cdb.connect("Demo", new ConnectOptions().withTimeout(Duration.ofSeconds(30)));
@@ -192,7 +192,7 @@ AppState counter = CdbAppReading.readState(app, "counter");
 CdbAppActions.open(app, "dialog");
 ```
 
-`AppState` is `dev.cdb.protocol.response.AppState`.
+`AppState` is `com.mitsinsar.cdb.protocol.response.AppState`.
 
 The library's own integration tests include a Java test that does this against both sample apps.
 

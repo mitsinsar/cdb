@@ -26,7 +26,7 @@ dependencies {
 
 tasks.processResources {
     from(agentJar) {
-        into("dev/cdb/gradle")
+        into("com/mitsinsar/cdb/gradle")
         rename { "cdb-agent.jar" }
     }
 }
@@ -39,7 +39,7 @@ gradlePlugin {
     plugins {
         register("cdb") {
             id = "com.mitsinsar.cdb"
-            implementationClass = "dev.cdb.gradle.CdbPlugin"
+            implementationClass = "com.mitsinsar.cdb.gradle.CdbPlugin"
             displayName = "cdb"
             description =
                 "Adds the cdb agent to a Compose Desktop app's run task, so the cdb CLI can inspect and drive it."

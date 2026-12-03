@@ -40,7 +40,7 @@ dependencies {
 }
 ```
 
-It is written in Java 11 and has no dependency, so it brings no Kotlin standard library or other version into your app, and any Kotlin version or plain Java can call it. The package is `dev.cdb.hooks`.
+It is written in Java 11 and has no dependency, so it brings no Kotlin standard library or other version into your app, and any Kotlin version or plain Java can call it. The package is `com.mitsinsar.cdb.hooks`.
 
 ## Registering state
 

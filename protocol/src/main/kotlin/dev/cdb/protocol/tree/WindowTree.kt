@@ -1,7 +1,0 @@
-package dev.cdb.protocol.tree
-
-data class WindowTree(
-    val index: Int,
-    val title: String,
-    val root: UiNode,
-)

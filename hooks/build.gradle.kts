@@ -21,7 +21,7 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.jar {
     archiveFileName.set("cdb-hooks.jar")
     manifest {
-        attributes("Automatic-Module-Name" to "dev.cdb.hooks")
+        attributes("Automatic-Module-Name" to "com.mitsinsar.cdb.hooks")
     }
 }
 

@@ -1,0 +1,86 @@
+package com.mitsinsar.cdb.client.connection
+
+import com.mitsinsar.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
+import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
+import com.mitsinsar.cdb.protocol.request.ScrollDirection
+import com.mitsinsar.cdb.protocol.request.StateSelection
+import com.mitsinsar.cdb.protocol.request.TapTarget
+import com.mitsinsar.cdb.protocol.request.WindowChange
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+private val point = TapTarget.At(10.0, 20.0)
+private val rows = TapTarget.ByTag("rows", index = null)
+
+class AnswerReadTimeoutTest {
+    @Test
+    fun `waits the hold longer than a request for a long press`() {
+        val longPress = Command.LongPress(point, window = null, holdMs = 2_500L)
+
+        assertEquals(REQUEST_TIMEOUT_MS + 2_500L, readTimeoutOf(longPress))
+    }
+
+    @Test
+    fun `waits for every input step of a scroll`() {
+        val scroll = Command.Scroll(rows, window = null, ScrollDirection.DOWN, steps = 7)
+
+        assertEquals(REQUEST_TIMEOUT_MS + 7 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS), readTimeoutOf(scroll))
+    }
+
+    @Test
+    fun `waits the timeout and the answer margin for a scroll until`() {
+        val scrollUntil = Command.ScrollUntil(point, rows, null, ScrollDirection.UP, maxSteps = 20, timeoutMs = 4_000L)
+
+        assertEquals(4_000L + WAIT_ANSWER_MARGIN_MS, readTimeoutOf(scrollUntil))
+    }
+
+    @Test
+    fun `waits the duration longer than a request for a drag`() {
+        val drag = Command.Drag(point, rows, window = null, steps = 10, durationMs = 1_200L)
+
+        assertEquals(REQUEST_TIMEOUT_MS + 1_200L, readTimeoutOf(drag))
+    }
+
+    @Test
+    fun `waits one request for a double tap, a right click and a hover`() {
+        val commands =
+            listOf(Command.DoubleTap(point, null), Command.RightClick(point, null), Command.Hover(point, null))
+
+        assertEquals(List(commands.size) { REQUEST_TIMEOUT_MS }, commands.map(::readTimeoutOf))
+    }
+
+    @Test
+    fun `waits every clipboard call and input step of a paste into a target`() {
+        val paste = Command.Paste("hi", rows, window = null, restore = true)
+
+        val expected =
+            REQUEST_TIMEOUT_MS + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS +
+                2 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
+        assertEquals(expected, readTimeoutOf(paste))
+    }
+
+    @Test
+    fun `waits the clipboard calls and the chord of a paste into the focused element`() {
+        val paste = Command.Paste("hi", target = null, window = null, restore = false)
+
+        val expected =
+            REQUEST_TIMEOUT_MS + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS + LONGEST_STEP_SETTLE_MS +
+                INPUT_STEP_SENDING_MS
+        assertEquals(expected, readTimeoutOf(paste))
+    }
+
+    @Test
+    fun `waits for a window close as long as its timeout and the margin`() {
+        val close = Command.ChangeWindow(window = null, WindowChange.Close(timeoutMs = 7_000L))
+
+        assertEquals(7_000L + WAIT_ANSWER_MARGIN_MS, readTimeoutOf(close))
+    }
+
+    @Test
+    fun `gives a hook command time for two ui thread timeouts`() {
+        val readState = Command.ReadState(StateSelection.All)
+
+        assertEquals(REQUEST_TIMEOUT_MS + HOOK_ANSWER_MARGIN_MS, readTimeoutOf(readState))
+    }
+}

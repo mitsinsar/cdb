@@ -24,7 +24,7 @@ dependencies {
 
 kotlin {
     compilerOptions {
-        optIn.add("dev.cdb.client.InternalCdbApi")
+        optIn.add("com.mitsinsar.cdb.client.InternalCdbApi")
     }
 }
 
@@ -51,7 +51,7 @@ tasks.distTar {
 }
 
 application {
-    mainClass.set("dev.cdb.cli.MainKt")
+    mainClass.set("com.mitsinsar.cdb.cli.MainKt")
     applicationName = "cdb"
 }
 

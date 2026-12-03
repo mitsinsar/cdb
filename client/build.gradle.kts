@@ -18,7 +18,7 @@ dependencies {
 
 kotlin {
     compilerOptions {
-        optIn.add("dev.cdb.client.InternalCdbApi")
+        optIn.add("com.mitsinsar.cdb.client.InternalCdbApi")
     }
 }
 

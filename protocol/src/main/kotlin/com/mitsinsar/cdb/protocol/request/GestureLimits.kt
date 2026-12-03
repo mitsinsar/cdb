@@ -1,0 +1,20 @@
+package com.mitsinsar.cdb.protocol.request
+
+const val DOUBLE_TAP_GAP_MS = 50L
+const val LONG_PRESS_MIN_MS = 600L
+const val LONG_PRESS_DEFAULT_MS = 1_000L
+const val LONG_PRESS_MAX_MS = 30_000L
+const val SCROLL_MIN_STEPS = 1
+const val SCROLL_DEFAULT_STEPS = 3
+const val SCROLL_MAX_STEPS = 100
+const val SCROLL_UNTIL_MIN_STEPS = 1
+const val SCROLL_UNTIL_DEFAULT_MAX_STEPS = 50
+const val SCROLL_UNTIL_MAX_STEPS = 500
+const val SCROLL_UNTIL_DEFAULT_TIMEOUT_MS = 10_000L
+const val DRAG_MIN_STEPS = 1
+const val DRAG_DEFAULT_STEPS = 10
+const val DRAG_MIN_DURATION_MS = 0L
+const val DRAG_DEFAULT_DURATION_MS = 300L
+const val DRAG_MAX_STEPS = 200
+const val DRAG_MAX_DURATION_MS = 30_000L
+const val DRAG_MAX_VIA_POINTS = 20

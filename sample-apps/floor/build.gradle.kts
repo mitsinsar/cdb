@@ -17,7 +17,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("dev.cdb.sample.SampleAppKt")
+    mainClass.set("com.mitsinsar.cdb.sample.SampleAppKt")
     applicationName = "sample-app"
 }
 

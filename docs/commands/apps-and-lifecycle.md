@@ -213,7 +213,7 @@ cdb launch --jar MyApp.jar --locale de-DE --time-zone Asia/Tokyo --scale 1
 ### Output
 
 ```
-$ cdb launch --classpath "lib/*" --main dev.cdb.sample.SampleAppKt
+$ cdb launch --classpath "lib/*" --main com.mitsinsar.cdb.sample.SampleAppKt
 Launched SampleAppKt (pid 59267). Log: /Users/me/.cdb/logs/f4cd9472-3f91-4fea-9986-219fd92a3035.log
 ```
 
@@ -267,7 +267,7 @@ cdb attach 4812 --json
 
 ### How it works
 
-- **Finding the JVM.** A pid must belong to a JVM in the JDK's list of running JVMs; any other process is refused before cdb tries to attach, since the JDK's attach signals the process and would end most programs that are not JVMs. A name is matched exactly against the names cdb derives from the JDK's list of running JVMs (the same rule `devices` uses: `SampleAppKt` for `dev.cdb.sample.SampleAppKt`). Only JVMs of your own user can be attached. cdb never opens the attach mechanism of a JVM it is not going to load into.
+- **Finding the JVM.** A pid must belong to a JVM in the JDK's list of running JVMs; any other process is refused before cdb tries to attach, since the JDK's attach signals the process and would end most programs that are not JVMs. A name is matched exactly against the names cdb derives from the JDK's list of running JVMs (the same rule `devices` uses: `SampleAppKt` for `com.mitsinsar.cdb.sample.SampleAppKt`). Only JVMs of your own user can be attached. cdb never opens the attach mechanism of a JVM it is not going to load into.
 - **Already attached.** If the app already has an agent that answers, cdb loads nothing and says so, with exit 0. A second agent is never started in one process: the agent itself refuses to start twice.
 - **The JDK warning.** On JDK 21 and newer the app prints a warning that an agent was loaded dynamically. That is expected. Start the app with `-XX:+EnableDynamicAgentLoading` to hide it. A future JDK may refuse dynamic agents unless that flag is set.
 - **Afterwards** the app works with every command, including `kill`. `restart` refuses it, since cdb does not know how it was started.

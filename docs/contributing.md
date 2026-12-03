@@ -32,7 +32,7 @@ The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `hooks
 ./gradlew :client:test :client:ktlintCheck :client:detekt
 ./gradlew :inspector:test :inspector:ktlintCheck :inspector:detekt
 ./gradlew :cli:test :cli:ktlintCheck :cli:detekt
-./gradlew :integration-tests:test --tests 'dev.cdb.integration.CliRunTest'   # one integration test class
+./gradlew :integration-tests:test --tests 'com.mitsinsar.cdb.integration.CliRunTest'   # one integration test class
 ./gradlew -p build-logic check                                               # the publishing plugins
 ```
 
@@ -129,6 +129,6 @@ docs: explain the launch log
 ## Where to start reading
 
 - [Architecture](architecture.md) for the modules and the protocol.
-- `agent/src/main/kotlin/dev/cdb/agent/CdbAgent.kt`, the agent's entry point, and `cli/src/main/kotlin/dev/cdb/cli/Main.kt`, the CLI's.
+- `agent/src/main/kotlin/com/mitsinsar/cdb/agent/CdbAgent.kt`, the agent's entry point, and `cli/src/main/kotlin/com/mitsinsar/cdb/cli/Main.kt`, the CLI's.
 
 Next: [Docs index](README.md)

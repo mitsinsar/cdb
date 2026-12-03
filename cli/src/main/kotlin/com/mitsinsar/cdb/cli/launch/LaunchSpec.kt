@@ -1,0 +1,44 @@
+package com.mitsinsar.cdb.cli.launch
+
+import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
+import java.nio.file.Path
+
+internal data class LaunchSpec(
+    val target: LaunchTarget,
+    val options: LaunchOptions,
+)
+
+internal sealed interface LaunchTarget {
+    data class Jar(
+        val path: Path,
+        val args: List<String>,
+    ) : LaunchTarget
+
+    data class MainClass(
+        val classpath: String,
+        val main: String,
+        val args: List<String>,
+    ) : LaunchTarget
+
+    data class Command(
+        val words: List<String>,
+    ) : LaunchTarget
+}
+
+internal enum class Inject { JAVAAGENT, ENV }
+
+internal data class LaunchOptions(
+    val java: String,
+    val jvmArgs: List<String>,
+    val env: Map<String, String>,
+    val unsetEnv: List<String>,
+    val existingJavaOptions: String?,
+    val cwd: Path?,
+    val name: String?,
+    val dataDir: Path?,
+    val agentJar: Path,
+    val inject: Inject?,
+    val launchId: String,
+    val cdbHome: Path,
+    val environment: EnvironmentSettings,
+)
