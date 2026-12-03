@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.launch.bundle.BundleCopy
 import com.mitsinsar.cdb.cli.launch.bundle.BundleCopyText
+import com.mitsinsar.cdb.cli.launch.bundle.CopyRetention
 import com.mitsinsar.cdb.cli.launch.bundle.copyAppFolder
 import com.mitsinsar.cdb.cli.launch.bundle.deleteFolder
 import com.mitsinsar.cdb.cli.launch.bundle.removeOtherCopies
@@ -10,10 +11,11 @@ import java.io.IOException
 internal fun copyBundleFor(
     spec: LaunchSpec,
     runningLaunches: RunningLaunches,
+    nowMs: Long,
 ): String? {
     val copy = bundleCopyOf(spec.target) ?: return null
     return try {
-        removeOtherCopies(copy, runningLaunches.copyInUseCheck())
+        removeOtherCopies(copy, CopyRetention(runningLaunches.copyInUseCheck(), nowMs))
         copyAppFolder(copy)
         null
     } catch (error: IOException) {

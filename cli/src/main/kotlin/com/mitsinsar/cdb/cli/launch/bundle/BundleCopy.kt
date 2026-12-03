@@ -11,6 +11,12 @@ import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
 
 private const val COPIES_FOLDER = "copies"
+private const val FRESH_COPY_MS = 60_000L
+
+internal data class CopyRetention(
+    val isInUse: (Path) -> Boolean,
+    val nowMs: Long,
+)
 
 internal data class BundleCopy(
     val source: Path,
@@ -53,12 +59,21 @@ internal fun copyAppFolder(copy: BundleCopy) {
 
 internal fun removeOtherCopies(
     current: BundleCopy,
-    isInUse: (Path) -> Boolean,
+    retention: CopyRetention,
 ) {
     val copiesFolder = current.destination.parent
     if (!Files.isDirectory(copiesFolder)) return
     val others = Files.list(copiesFolder).use { paths -> paths.filter(Files::isDirectory).toList() }
-    others.filter { folder -> folder != current.destination && !isInUse(folder) }.forEach(::deleteFolder)
+    others.filter { folder -> folder != current.destination && !isKept(folder, retention) }.forEach(::deleteFolder)
+}
+
+// A launch that has copied but not yet started its process shows up in no port file or command line.
+private fun isKept(
+    folder: Path,
+    retention: CopyRetention,
+): Boolean {
+    val ageMs = retention.nowMs - Files.getLastModifiedTime(folder).toMillis()
+    return ageMs < FRESH_COPY_MS || retention.isInUse(folder)
 }
 
 // A folder that cannot be deleted now is retried by the next launch, so it is not worth failing this one.

@@ -23,6 +23,7 @@ internal data class LaunchTools(
     val stopper: LaunchStopper,
     val runningLaunches: RunningLaunches,
     val clock: () -> Long,
+    val wallClock: () -> Long,
     val onShutdown: (() -> Unit) -> AutoCloseable,
 )
 
@@ -90,7 +91,7 @@ internal class Launcher(
         spec: LaunchSpec,
         output: AppOutput,
     ): StartAttempt {
-        val setupProblem = writeInitScriptFor(spec) ?: copyBundleFor(spec, tools.runningLaunches)
+        val setupProblem = writeInitScriptFor(spec) ?: copyBundleFor(spec, tools.runningLaunches, tools.wallClock())
         if (setupProblem != null) return StartAttempt.NotStarted(noApp(setupProblem))
         val attempt = startWithLog(spec, output)
         if (attempt is StartAttempt.NotStarted) discardSetupOf(spec)
