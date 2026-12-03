@@ -49,11 +49,9 @@ private fun union(
     return Bounds(left, top, right - left, bottom - top)
 }
 
-internal fun encloses(
+// An area's right and bottom edges are stored as a width and height, which need not add back exactly to the edge
+// they came from at a fractional scale, so containment allows the marks' tolerance.
+fun encloses(
     area: Bounds,
     part: Bounds,
-): Boolean =
-    part.x >= area.x &&
-        part.y >= area.y &&
-        part.x + part.width <= area.x + area.width &&
-        part.y + part.height <= area.y + area.height
+): Boolean = isSamePlace(part.intersection(area), part)

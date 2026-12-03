@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 class VisiblePartsTest {
     private val someBounds = Bounds(0.0, 0.0, 10.0, 10.0)
     private val windowBounds = Bounds(0.0, 0.0, 900.0, 400.0)
+    private val wideWindowBounds = Bounds(0.0, 0.0, 1200.0, 400.0)
 
     @Test
     fun `gives the root its own bounds`() {
@@ -128,6 +129,18 @@ class VisiblePartsTest {
         val root = nodeAt("frame", windowBounds, listOf(content, dialogRoot))
 
         assertEquals(listOf(listOf(1), listOf(0, 0), listOf(0), emptyList()), clickOrderOf(root))
+    }
+
+    @Test
+    fun `ranks the element on a popup's edge with its layer at a fractional scale`() {
+        val popupLayer = NodeLayer(1, LayerKind.POPUP)
+        val left = nodeAt("label", Bounds(268.8, 0.0, 72.8, 40.0)).copy(layer = popupLayer)
+        val right = nodeAt("label", Bounds(917.6, 0.0, 72.8, 40.0)).copy(layer = popupLayer)
+        val popupRoot = nodeAt("unknown", wideWindowBounds, listOf(left, right)).copy(layer = popupLayer)
+        val content = nodeAt("panel", wideWindowBounds, listOf(nodeAt("label", someBounds)))
+        val root = nodeAt("frame", wideWindowBounds, listOf(content, popupRoot))
+
+        assertEquals(listOf(listOf(1, 1), listOf(1, 0)), clickOrderOf(root).take(2))
     }
 
     private fun clickOrderOf(root: UiNode): List<List<Int>> {
