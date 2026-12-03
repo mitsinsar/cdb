@@ -86,7 +86,7 @@ class OwnRuntimeAgentLoaderTest {
 
         val load = loaderOf(attach).load(FakeLauncher(), request, DEADLINE_MS)
 
-        val failure = CommandFailure(ExitCode.BAD_USAGE, OwnRuntimeText.noInstrument("My App"))
+        val failure = CommandFailure(ExitCode.BAD_USAGE, OwnRuntimeText.noInstrument("My App", "--own-runtime"))
         assertEquals(OwnRuntimeLoad.Failed(failure), load)
     }
 

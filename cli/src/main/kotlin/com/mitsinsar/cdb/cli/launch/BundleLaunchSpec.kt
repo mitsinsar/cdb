@@ -14,9 +14,13 @@ import com.mitsinsar.cdb.cli.launch.bundle.readLaunchConfig
 import com.mitsinsar.cdb.cli.launch.bundle.readRuntimeRelease
 import com.mitsinsar.cdb.cli.launch.bundle.runningFrom
 
-internal fun refusedBundleInject(requested: RequestedLaunch): SpecChoice.Invalid? {
+internal fun refusedBundleInject(
+    requested: RequestedLaunch,
+    names: LaunchTargetNames,
+): SpecChoice.Invalid? {
     if (requested.inject == null) return null
-    return SpecChoice.Invalid(BundleText.notWithBundle(INJECT_FLAG))
+    val inject = names.inject ?: return null
+    return SpecChoice.Invalid(BundleText.notWithBundle(inject))
 }
 
 internal fun bundleLaunchSpec(
@@ -39,7 +43,7 @@ internal fun bundleLaunchSpec(
     if (problem != null) return SpecChoice.Refused(problem)
     return when (target.mode) {
         BundleMode.JDK -> checkedJava(BuiltBundle(spec, target, choice.javaSetting, appVariablesOf(requested, context)))
-        BundleMode.OWN_RUNTIME -> checkedRuntime(spec, target)
+        BundleMode.OWN_RUNTIME -> checkedRuntime(spec, target, choice.ownRuntimeName)
     }
 }
 
@@ -57,9 +61,12 @@ private fun copyRequestedOf(
     return bundleCopyOf(bundle, context.cdbHome, context.launchId)
 }
 
-internal fun refusedCopyWithoutBundle(requested: RequestedLaunch): SpecChoice.Invalid? {
+internal fun refusedCopyWithoutBundle(
+    requested: RequestedLaunch,
+    names: LaunchTargetNames,
+): SpecChoice.Invalid? {
     if (!requested.isCopied) return null
-    return SpecChoice.Invalid(BundleCopyText.needsBundle(COPY_FLAG))
+    return SpecChoice.Invalid(BundleCopyText.needsBundle(names.copy))
 }
 
 private data class BuiltBundle(

@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.cli.launch.LaunchPrinter
 import com.mitsinsar.cdb.cli.launch.LaunchResult
 import com.mitsinsar.cdb.cli.launch.LaunchSettings
 import com.mitsinsar.cdb.cli.launch.LaunchSpec
+import com.mitsinsar.cdb.cli.launch.LaunchTargetNames
 import com.mitsinsar.cdb.cli.launch.defaultLaunchTimeoutMs
 import com.mitsinsar.cdb.cli.launch.recordLaunch
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
@@ -22,6 +23,7 @@ internal data class RestartSettings(
     val timeoutMs: Long?,
     val isKeptOnFailure: Boolean,
     val environment: GivenEnvironment,
+    val names: LaunchTargetNames,
 )
 
 internal data class RestartTools(

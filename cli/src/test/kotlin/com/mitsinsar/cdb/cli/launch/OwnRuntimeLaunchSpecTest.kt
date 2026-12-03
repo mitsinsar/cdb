@@ -27,7 +27,7 @@ class OwnRuntimeLaunchSpecTest {
 
         val choice = chooseLaunchSpec(requested, sampleBundleContext(temp), LAUNCH_FLAGS)
 
-        assertEquals(SpecChoice.Invalid(OwnRuntimeText.notWithOwnRuntime(flag)), choice)
+        assertEquals(SpecChoice.Invalid(OwnRuntimeText.notWithOwnRuntime(flag, "--own-runtime")), choice)
     }
 
     @Test

@@ -43,7 +43,7 @@ internal fun bundleChoice(
     val refusedFlag = givenNonBundleFlag(flags, names)
     if (refusedFlag != null) return TargetChoice.Invalid(BundleText.notWithBundle(refusedFlag))
     if (flags.command.size > 1) return TargetChoice.Invalid(BundleText.bundleAlone(names.command, names.args))
-    return TargetChoice.BundleChosen(bundle, flags.args, javaSettingOf(names))
+    return TargetChoice.BundleChosen(bundle, flags.args, javaSettingOf(names), names.ownRuntime)
 }
 
 private fun givenNonBundleFlag(

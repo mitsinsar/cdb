@@ -47,4 +47,5 @@ private fun settingsOf(request: RestartRequest): RestartSettings =
         timeoutMs = request.timeoutMs,
         isKeptOnFailure = false,
         environment = givenEnvironmentOf(request.locale, request.timeZone, request.scale),
+        names = LAUNCH_PARAMETERS,
     )

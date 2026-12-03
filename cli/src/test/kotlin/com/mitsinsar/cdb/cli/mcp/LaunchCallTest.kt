@@ -109,6 +109,76 @@ class LaunchCallTest {
         assertEquals(0, launched.size)
     }
 
+    @Test
+    fun `names the copy parameter when it is given with own runtime`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+
+        val answer = call().launch(LaunchRequest(bundle = bundle.toString(), ownRuntime = true, copy = true))
+
+        assertEquals(ToolAnswer.InvalidArguments(notWithOwnRuntime("\"copy\"")), answer)
+    }
+
+    @Test
+    fun `names the jvm args parameter when it is given with own runtime`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val request = LaunchRequest(bundle = bundle.toString(), ownRuntime = true, jvmArgs = listOf("-Da"))
+
+        val answer = call().launch(request)
+
+        assertEquals(ToolAnswer.InvalidArguments(notWithOwnRuntime("\"jvmArgs\"")), answer)
+    }
+
+    @Test
+    fun `names the data dir parameter when it is given with own runtime`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+
+        val answer = call().launch(LaunchRequest(bundle = bundle.toString(), ownRuntime = true, dataDir = "data"))
+
+        assertEquals(ToolAnswer.InvalidArguments(notWithOwnRuntime("\"dataDir\"")), answer)
+    }
+
+    @Test
+    fun `names the locale parameter when it is given with own runtime`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+
+        val answer = call().launch(LaunchRequest(bundle = bundle.toString(), ownRuntime = true, locale = "de-DE"))
+
+        assertEquals(ToolAnswer.InvalidArguments(notWithOwnRuntime("\"locale\"")), answer)
+    }
+
+    @Test
+    fun `names the own runtime parameter when no bundle is given`() {
+        val answer = call().launch(LaunchRequest(jar = "app.jar", ownRuntime = true))
+
+        val expected = "\"ownRuntime\" starts a packaged app's own launcher, so it needs a packaged app to launch."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `names the copy parameter when no bundle is given`() {
+        val answer = call().launch(LaunchRequest(jar = "app.jar", copy = true))
+
+        val expected = "\"copy\" copies a packaged app's folder, so it needs a packaged app to launch."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `names the own runtime parameter when the runtime has no java instrument`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17", modules = "java.base java.desktop")
+
+        val answer = call().launch(LaunchRequest(bundle = bundle.toString(), ownRuntime = true))
+
+        val expected =
+            "$SAMPLE_BUNDLE_NAME's runtime has no java.instrument, so the agent cannot load into it. " +
+                "Run it on a full JDK: drop \"ownRuntime\"."
+        assertEquals(ToolAnswer.Failed(expected), answer)
+    }
+
+    private fun notWithOwnRuntime(parameter: String): String =
+        "$parameter cannot be combined with \"ownRuntime\": the app's own launcher starts its JVM, " +
+            "and cdb only loads the agent into it afterwards. Drop $parameter, or drop \"ownRuntime\" " +
+            "to run the app on a full JDK."
+
     private fun call(): LaunchCall {
         val environment =
             LaunchEnvironment(

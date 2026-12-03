@@ -4,10 +4,10 @@ import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.environment.EnvironmentChoice
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
-import com.mitsinsar.cdb.cli.launch.LAUNCH_FLAGS
 import com.mitsinsar.cdb.cli.launch.LaunchContext
 import com.mitsinsar.cdb.cli.launch.LaunchInputs
 import com.mitsinsar.cdb.cli.launch.LaunchSpec
+import com.mitsinsar.cdb.cli.launch.LaunchTargetNames
 import com.mitsinsar.cdb.cli.launch.RebuiltLaunch
 import com.mitsinsar.cdb.cli.launch.RequestedLaunch
 import com.mitsinsar.cdb.cli.launch.SpecChoice
@@ -47,7 +47,7 @@ internal fun prepareLaunch(
         }
     bundleGoneRefusal(record, context)?.let { refusal -> return refusal }
     return when (val choice = restartEnvironment(inputs.requested, settings.environment, context.osName)) {
-        is EnvironmentChoice.Chosen -> specFor(withEnvironment(inputs, choice.settings), context)
+        is EnvironmentChoice.Chosen -> specFor(withEnvironment(inputs, choice.settings), context, settings.names)
         is EnvironmentChoice.Refused -> refused(choice.message)
     }
 }
@@ -69,8 +69,9 @@ private fun withEnvironment(
 private fun specFor(
     inputs: LaunchInputs,
     context: LaunchContext,
+    names: LaunchTargetNames,
 ): PreparedLaunch =
-    when (val choice = chooseLaunchSpec(replayed(inputs), context, LAUNCH_FLAGS)) {
+    when (val choice = chooseLaunchSpec(replayed(inputs), context, names)) {
         is SpecChoice.Built -> PreparedLaunch.Ready(inputs.resolvedBy(choice.spec), choice.spec, choice.warnings)
         is SpecChoice.Invalid -> refused(choice.problem)
         is SpecChoice.Refused -> refused(choice.problem)

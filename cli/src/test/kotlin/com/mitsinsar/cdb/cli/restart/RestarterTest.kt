@@ -11,6 +11,7 @@ import com.mitsinsar.cdb.cli.kill.CheckedApp
 import com.mitsinsar.cdb.cli.launch.BundleMode
 import com.mitsinsar.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import com.mitsinsar.cdb.cli.launch.GRADLE_LAUNCH_TIMEOUT_MS
+import com.mitsinsar.cdb.cli.launch.LAUNCH_FLAGS
 import com.mitsinsar.cdb.cli.launch.LaunchContext
 import com.mitsinsar.cdb.cli.launch.LaunchResult
 import com.mitsinsar.cdb.cli.launch.LaunchSettings
@@ -27,6 +28,7 @@ import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.launchrecord.launchRecordPath
 import com.mitsinsar.cdb.cli.launchrecord.sampleArguments
 import com.mitsinsar.cdb.cli.launchrecord.sampleRecord
+import com.mitsinsar.cdb.cli.mcp.LAUNCH_PARAMETERS
 import com.mitsinsar.cdb.cli.stop.StopMode
 import com.mitsinsar.cdb.cli.stop.StopPlan
 import com.mitsinsar.cdb.cli.stop.StopResult
@@ -62,6 +64,7 @@ class RestarterTest {
             timeoutMs = null,
             isKeptOnFailure = false,
             environment = GivenEnvironment.NONE,
+            names = LAUNCH_FLAGS,
         )
     private val stopCalls = mutableListOf<Pair<List<VerifiedApp>, StopPlan>>()
     private val launches = mutableListOf<Pair<LaunchSpec, LaunchSettings>>()
@@ -297,6 +300,21 @@ class RestarterTest {
         assertEquals(RestartOutcome.Failed(expected), outcome)
         assertEquals(0, stopCalls.size)
         assertEquals(0, launches.size)
+    }
+
+    @Test
+    fun `names the mcp parameters when a packaged app restarted through mcp is refused`() {
+        val bundle = writeSampleBundle(home, appJavaVersion = "17", modules = "java.base java.desktop")
+        val bundled = sampleArguments(jar = null).copy(bundle = bundle.toString(), ownRuntime = true)
+
+        val outcome =
+            restarter().restart(
+                RestartTarget.Stopped(record.copy(launch = bundled)),
+                settings.copy(names = LAUNCH_PARAMETERS),
+            )
+
+        val message = (outcome as RestartOutcome.Failed).failure.message
+        assertTrue(message.endsWith("Run it on a full JDK: drop \"ownRuntime\"."), message)
     }
 
     private fun running(): RestartTarget = RestartTarget.Running(oldApp, record, listOf(oldApp))

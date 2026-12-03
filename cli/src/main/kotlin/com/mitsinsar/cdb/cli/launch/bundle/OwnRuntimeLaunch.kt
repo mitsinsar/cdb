@@ -105,4 +105,4 @@ private fun settledLoadOf(
     }
 
 private fun noInstrument(appName: String): CommandFailure =
-    CommandFailure(ExitCode.BAD_USAGE, OwnRuntimeText.noInstrument(appName))
+    CommandFailure(ExitCode.BAD_USAGE, OwnRuntimeText.noInstrument(appName, OWN_RUNTIME_FLAG))

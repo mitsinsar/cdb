@@ -34,21 +34,21 @@ internal fun chooseLaunchSpec(
 ): SpecChoice =
     when (val choice = chooseTarget(requested.target, names, context.workingDirectory)) {
         is TargetChoice.Chosen -> {
-            refusedCopyWithoutBundle(requested)
-                ?: refusedOwnRuntimeWithoutBundle(requested)
+            refusedCopyWithoutBundle(requested, names)
+                ?: refusedOwnRuntimeWithoutBundle(requested, names)
                 ?: javaLaunchSpec(choice.target, requested, context)
         }
 
         is TargetChoice.GradleChosen -> {
             refusedAgentFlag(requested, names)
-                ?: refusedCopyWithoutBundle(requested)
-                ?: refusedOwnRuntimeWithoutBundle(requested)
+                ?: refusedCopyWithoutBundle(requested, names)
+                ?: refusedOwnRuntimeWithoutBundle(requested, names)
                 ?: gradleLaunchSpec(choice, requested, context)
         }
 
         is TargetChoice.BundleChosen -> {
             refusedOwnRuntimeFlag(requested, names)
-                ?: refusedBundleInject(requested)
+                ?: refusedBundleInject(requested, names)
                 ?: bundleLaunchSpec(choice, requested, context)
         }
 

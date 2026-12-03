@@ -27,5 +27,5 @@ internal class RestartFlags : OptionGroup() {
     private val isKeptOnFailure by option("--keep-on-failure", help = LaunchText.KEEP_ON_FAILURE_HELP).flag()
 
     fun settings(environment: GivenEnvironment): RestartSettings =
-        RestartSettings(env.toMap(), stopTimeoutMs, timeoutMs, isKeptOnFailure, environment)
+        RestartSettings(env.toMap(), stopTimeoutMs, timeoutMs, isKeptOnFailure, environment, LAUNCH_FLAGS)
 }

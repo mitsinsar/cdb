@@ -1,8 +1,12 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
+import com.mitsinsar.cdb.cli.environment.EnvironmentNames
+import com.mitsinsar.cdb.cli.environment.JVM_ARG_FLAG
 import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
 import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
 import com.mitsinsar.cdb.cli.launch.bundle.JavaSetting
+import com.mitsinsar.cdb.cli.launch.bundle.OWN_RUNTIME_FLAG
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTaskParse
 import com.mitsinsar.cdb.cli.launch.gradle.parseGradleTask
@@ -32,6 +36,12 @@ internal data class LaunchTargetNames(
     val gradle: String,
     val task: String,
     val gradleArgs: String,
+    val ownRuntime: String,
+    val copy: String,
+    val jvmArg: String,
+    val dataDir: String,
+    val inject: String?,
+    val environment: EnvironmentNames,
 )
 
 internal const val JAVA_FLAG = "--java"
@@ -50,6 +60,12 @@ internal val LAUNCH_FLAGS =
         gradle = "--gradle",
         task = "--task",
         gradleArgs = "--gradle-arg",
+        ownRuntime = OWN_RUNTIME_FLAG,
+        copy = COPY_FLAG,
+        jvmArg = JVM_ARG_FLAG,
+        dataDir = DATA_DIR_FLAG,
+        inject = INJECT_FLAG,
+        environment = CLI_ENVIRONMENT_NAMES,
     )
 
 internal sealed interface TargetChoice {
@@ -67,6 +83,7 @@ internal sealed interface TargetChoice {
         val bundle: AppBundle,
         val appArgs: List<String>,
         val javaSetting: JavaSetting,
+        val ownRuntimeName: String,
     ) : TargetChoice
 
     data class Invalid(

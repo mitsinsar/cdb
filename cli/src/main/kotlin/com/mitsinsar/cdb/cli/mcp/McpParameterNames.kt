@@ -118,6 +118,15 @@ internal val WAIT_PARAMETERS =
         quoted(ParameterName.MARK),
     )
 
+internal val MCP_ENVIRONMENT_NAMES =
+    EnvironmentNames(
+        locale = quoted(ParameterName.LOCALE),
+        timeZone = quoted(ParameterName.TIME_ZONE),
+        scale = quoted(ParameterName.SCALE),
+        jvmArg = "a ${quoted(ParameterName.JVM_ARGS)} entry",
+        valueSeparator = MCP_VALUE_SEPARATOR,
+    )
+
 internal val LAUNCH_PARAMETERS =
     LaunchTargetNames(
         jar = quoted(ParameterName.JAR),
@@ -131,6 +140,12 @@ internal val LAUNCH_PARAMETERS =
         gradle = quoted(ParameterName.GRADLE),
         task = quoted(ParameterName.TASK),
         gradleArgs = quoted(ParameterName.GRADLE_ARGS),
+        ownRuntime = quoted(ParameterName.OWN_RUNTIME),
+        copy = quoted(ParameterName.COPY),
+        jvmArg = quoted(ParameterName.JVM_ARGS),
+        dataDir = quoted(ParameterName.DATA_DIR),
+        inject = null,
+        environment = MCP_ENVIRONMENT_NAMES,
     )
 
 internal val KILL_PARAMETERS =
@@ -186,15 +201,6 @@ internal val DRAG_END_PARAMETERS =
 internal val SCROLL_CONTAINER_PARAMETERS = InputTargetNames(SCROLL_PARAMETERS.container, quoted(ParameterName.IN_MARK))
 
 internal val DRAG_END_ELEMENT_PARAMETERS = InputTargetNames(DRAG_END_PARAMETERS.selector, quoted(ParameterName.TO_MARK))
-
-internal val MCP_ENVIRONMENT_NAMES =
-    EnvironmentNames(
-        locale = quoted(ParameterName.LOCALE),
-        timeZone = quoted(ParameterName.TIME_ZONE),
-        scale = quoted(ParameterName.SCALE),
-        jvmArg = "a ${quoted(ParameterName.JVM_ARGS)} entry",
-        valueSeparator = MCP_VALUE_SEPARATOR,
-    )
 
 internal val MCP_PARAMETER_NAMES =
     FlagNames(
