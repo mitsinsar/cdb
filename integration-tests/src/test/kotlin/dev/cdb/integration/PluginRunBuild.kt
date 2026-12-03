@@ -22,14 +22,37 @@ object PluginRunBuild {
         writeProject(directory, buildScript(sample) + "\n" + listedDemoTaskScript())
     }
 
+    fun writeResolvingFrom(
+        directory: Path,
+        sample: SampleAppBuild,
+        staged: StagedCoordinates,
+    ) {
+        writeProject(directory, buildScript(sample), pluginManagementBlock(staged))
+    }
+
     private fun writeProject(
         directory: Path,
         script: String,
+        settingsPrefix: String = "",
     ) {
-        Files.writeString(directory.resolve("settings.gradle"), "rootProject.name = '$PLUGIN_RUN_PROJECT_NAME'\n")
+        val settings = settingsPrefix + "rootProject.name = '$PLUGIN_RUN_PROJECT_NAME'\n"
+        Files.writeString(directory.resolve("settings.gradle"), settings)
         Files.writeString(directory.resolve("gradle.properties"), "org.gradle.daemon=false\n")
         Files.writeString(directory.resolve("build.gradle"), script)
     }
+
+    private fun pluginManagementBlock(staged: StagedCoordinates): String =
+        """
+        pluginManagement {
+            repositories {
+                maven { url = uri('${staged.repository.toUri()}') }
+            }
+            plugins {
+                id '$GRADLE_PLUGIN_ID' version '${staged.version}'
+            }
+        }
+
+        """.trimIndent() + "\n"
 
     private fun listedDemoTaskScript(): String {
         val jvmArguments = hiddenSampleJvmArguments.joinToString(", ") { argument -> quoted(argument) }

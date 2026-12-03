@@ -10,6 +10,8 @@ val sampleInstallPath = "build/install/sample-app/lib"
 val composeVersionProperty = "composeVersion"
 val clipboardTestsProperty = "clipboardTests"
 val windowStateTestsProperty = "windowStateTests"
+val consumerTestsProperty = "consumerTests"
+val stagingRepository = rootProject.layout.buildDirectory.dir("release/maven")
 val cliStartScript = rootProject.layout.projectDirectory.file("cli/build/install/cdb/bin/cdb")
 
 val agentJar =
@@ -77,6 +79,8 @@ fun sampleAppEntry(sampleName: String): String {
 tasks.test {
     useJUnitPlatform()
     dependsOn(":cli:installDist")
+    dependsOn(":stageMaven")
+    inputs.dir(stagingRepository)
     inputs.files(agentJar)
     inputs.files(pluginJar)
     installSampleApps.forEach { installTask -> inputs.files(installTask) }
@@ -84,6 +88,8 @@ tasks.test {
     inputs.property(clipboardTestsProperty, runsClipboardTests)
     val runsWindowStateTests = project.hasProperty(windowStateTestsProperty)
     inputs.property(windowStateTestsProperty, runsWindowStateTests)
+    val runsConsumerTests = project.hasProperty(consumerTestsProperty)
+    inputs.property(consumerTestsProperty, runsConsumerTests)
     jvmArgumentProviders.add {
         listOfNotNull(
             "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
@@ -93,6 +99,8 @@ tasks.test {
             "-Dcdb.showSampleWindows=true".takeIf { project.hasProperty("showSampleWindows") },
             "-Dcdb.$clipboardTestsProperty=true".takeIf { runsClipboardTests },
             "-Dcdb.$windowStateTestsProperty=true".takeIf { runsWindowStateTests },
+            "-Dcdb.$consumerTestsProperty=true".takeIf { runsConsumerTests },
+            "-Dcdb.stagingRepository=${stagingRepository.get().asFile.absolutePath}",
         )
     }
 }
