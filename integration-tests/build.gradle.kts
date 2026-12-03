@@ -55,6 +55,8 @@ val installSampleApps =
             inputs.dir(sampleAppsDirectory.dir("shared-src"))
             inputs.files(sampleDirectory.file("settings.gradle.kts"), sampleDirectory.file("build.gradle.kts"))
             inputs.file(sampleDirectory.file("gradle.properties"))
+            dependsOn(":hooks:jar")
+            inputs.file(rootProject.layout.projectDirectory.file("hooks/build/libs/cdb-hooks.jar"))
             outputs.dir(sampleDirectory.dir(sampleInstallPath))
             workingDir(rootProject.layout.projectDirectory)
             commandLine("./gradlew", "--quiet", "-p", sampleDirectory.asFile.absolutePath, "installDist")

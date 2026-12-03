@@ -58,12 +58,18 @@ fun runSampleUi() {
     val ignoresClose = System.getProperty(IGNORE_CLOSE_PROPERTY).toBoolean()
     application {
         var isDialogOpen by remember { mutableStateOf(false) }
+        var count by remember { mutableStateOf(0) }
+        var lastLink by remember { mutableStateOf<String?>(null) }
         SampleWindow(
             spec = SampleWindowSpec(WINDOW_TITLE, windowSize, isResizable = false, isVisible = !isHidden),
             onCloseRequest = { if (!ignoresClose) exitApplication() },
         ) {
-            SampleContent(onOpenDialog = { isDialogOpen = true })
+            SampleContent(count, onIncrement = { count += 1 }, onOpenDialog = { isDialogOpen = true })
             SampleEnvironment()
+            SampleHooks(
+                SampleHookState(count, isDialogOpen, lastLink),
+                SampleHookActions(onOpenDialog = { isDialogOpen = true }, onLink = { link -> lastLink = link }),
+            )
             PlainAwtDialog()
             // The first frame is drawn on the event queue right after this frame callback; posting the line
             // behind it means the window is showing and drawn once the line appears. A hidden window draws no frame.
@@ -77,11 +83,15 @@ fun runSampleUi() {
 }
 
 @Composable
-private fun SampleContent(onOpenDialog: () -> Unit) {
+private fun SampleContent(
+    count: Int,
+    onIncrement: () -> Unit,
+    onOpenDialog: () -> Unit,
+) {
     var searchedText by remember { mutableStateOf<String?>(null) }
     Box(Modifier.fillMaxSize()) {
         Column {
-            Counter()
+            Counter(count, onIncrement)
             SearchField(onSearch = { query -> searchedText = query })
             IconButton(onClick = {}) {
                 Icon(iconPainter, contentDescription = "Settings")
@@ -105,9 +115,11 @@ private fun SampleContent(onOpenDialog: () -> Unit) {
 }
 
 @Composable
-private fun Counter() {
-    var count by remember { mutableStateOf(0) }
-    Button(onClick = { count += 1 }, modifier = Modifier.testTag("increment")) {
+private fun Counter(
+    count: Int,
+    onIncrement: () -> Unit,
+) {
+    Button(onClick = onIncrement, modifier = Modifier.testTag("increment")) {
         Text("Increment")
     }
     Text("Count: $count")

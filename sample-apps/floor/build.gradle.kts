@@ -13,6 +13,7 @@ kotlin {
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material)
+    implementation(files("../../hooks/build/libs/cdb-hooks.jar"))
 }
 
 application {
