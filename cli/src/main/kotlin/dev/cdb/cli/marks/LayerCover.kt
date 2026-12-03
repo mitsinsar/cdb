@@ -15,9 +15,4 @@ internal fun isPointCovered(
     point: Point,
     ownLayer: Int,
     areas: List<LayerArea>,
-): Boolean = areas.any { layerArea -> layerArea.index > ownLayer && isInside(point, layerArea.area) }
-
-private fun isInside(
-    point: Point,
-    area: Bounds,
-): Boolean = point.x in area.x..(area.x + area.width) && point.y in area.y..(area.y + area.height)
+): Boolean = areas.any { layerArea -> layerArea.index > ownLayer && point in layerArea.area }
