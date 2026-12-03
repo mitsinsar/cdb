@@ -12,6 +12,10 @@ val clipboardTestsProperty = "clipboardTests"
 val windowStateTestsProperty = "windowStateTests"
 val consumerTestsProperty = "consumerTests"
 val stagingRepository = rootProject.layout.buildDirectory.dir("release/maven")
+val distributableSampleName = "newest"
+val distributableProperty = "cdbTestDistributable"
+val distributableAppsPath = "distributable/build/compose/binaries/main/app"
+val distributableApps = sampleAppsDirectory.dir("$distributableSampleName/$distributableAppsPath")
 val cliStartScript = rootProject.layout.projectDirectory.file("cli/build/install/cdb/bin/cdb")
 
 val agentJar =
@@ -65,6 +69,26 @@ val installSampleApps =
         }
     }
 
+val createSampleDistributable =
+    tasks.register<Exec>("createSampleDistributable") {
+        val sampleDirectory = sampleAppsDirectory.dir(distributableSampleName)
+        inputs.dir(sampleAppsDirectory.dir("shared-src"))
+        inputs.files(sampleDirectory.file("settings.gradle.kts"), sampleDirectory.file("build.gradle.kts"))
+        inputs.files(sampleDirectory.file("gradle.properties"), sampleDirectory.file("distributable/build.gradle.kts"))
+        dependsOn(":hooks:jar")
+        inputs.file(rootProject.layout.projectDirectory.file("hooks/build/libs/cdb-hooks.jar"))
+        outputs.dir(distributableApps)
+        workingDir(rootProject.layout.projectDirectory)
+        commandLine(
+            "./gradlew",
+            "--quiet",
+            "-p",
+            sampleDirectory.asFile.absolutePath,
+            "-P$distributableProperty",
+            ":distributable:createDistributable",
+        )
+    }
+
 fun installedJarsOf(sampleName: String): List<File> {
     val libDirectory = sampleAppsDirectory.dir("$sampleName/$sampleInstallPath").asFile
     val jars = libDirectory.listFiles().orEmpty().filter { file -> file.extension == "jar" }
@@ -84,6 +108,7 @@ tasks.test {
     inputs.files(agentJar)
     inputs.files(pluginJar)
     installSampleApps.forEach { installTask -> inputs.files(installTask) }
+    inputs.files(createSampleDistributable)
     val runsClipboardTests = project.hasProperty(clipboardTestsProperty)
     inputs.property(clipboardTestsProperty, runsClipboardTests)
     val runsWindowStateTests = project.hasProperty(windowStateTestsProperty)
@@ -96,6 +121,7 @@ tasks.test {
             "-Dcdb.pluginJar=${pluginJar.singleFile.absolutePath}",
             "-Dcdb.sampleApps=${sampleAppNames.joinToString(",", transform = ::sampleAppEntry)}",
             "-Dcdb.cli=${cliStartScript.asFile.absolutePath}",
+            "-Dcdb.sampleDistributableApps=${distributableApps.asFile.absolutePath}",
             "-Dcdb.rootDirectory=${rootProject.layout.projectDirectory.asFile.absolutePath}",
             "-Dcdb.showSampleWindows=true".takeIf { project.hasProperty("showSampleWindows") },
             "-Dcdb.$clipboardTestsProperty=true".takeIf { runsClipboardTests },

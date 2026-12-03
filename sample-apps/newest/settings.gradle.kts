@@ -23,3 +23,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "sample-app-newest"
+
+if (providers.gradleProperty("cdbTestDistributable").isPresent) {
+    include("distributable")
+}
