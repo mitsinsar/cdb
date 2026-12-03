@@ -21,7 +21,9 @@ fun <T> withLaunchCleanup(
         stopLaunchedProcesses(cdbHome)
     }
 
-fun processesUsing(cdbHome: Path): List<ProcessHandle> =
+fun processesUsing(cdbHome: Path): List<ProcessHandle> = processesMentioning(cdbHome.toString())
+
+fun processesMentioning(text: String): List<ProcessHandle> =
     ProcessHandle
         .allProcesses()
         .filter { process ->
@@ -29,17 +31,20 @@ fun processesUsing(cdbHome: Path): List<ProcessHandle> =
                 .info()
                 .commandLine()
                 .orElse("")
-                .contains(cdbHome.toString())
+                .contains(text)
         }.toList()
+
+fun stopProcesses(processes: List<ProcessHandle>) {
+    processes.forEach(ProcessHandle::destroy)
+    processes.forEach(::awaitExitOrForce)
+}
 
 fun liveApps(cdbHome: Path): List<PortFile> =
     AppDirectory(cdbHome, ::isProcessAlive, System.err::println).readLiveApps()
 
 private fun stopLaunchedProcesses(cdbHome: Path) {
     val portFileProcesses = liveApps(cdbHome).mapNotNull { app -> ProcessHandle.of(app.pid).orElse(null) }
-    val processes = (portFileProcesses + processesUsing(cdbHome)).distinctBy(ProcessHandle::pid)
-    processes.forEach(ProcessHandle::destroy)
-    processes.forEach(::awaitExitOrForce)
+    stopProcesses((portFileProcesses + processesUsing(cdbHome)).distinctBy(ProcessHandle::pid))
 }
 
 private fun awaitExitOrForce(process: ProcessHandle) {
