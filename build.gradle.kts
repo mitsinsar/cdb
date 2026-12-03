@@ -15,10 +15,6 @@ val hiddenTestProperty = "apple.awt.UIElement" to "true"
 val modulesNeedingRealAwt = setOf("integration-tests")
 val kotlinFloorModules = setOf("protocol", "client")
 
-allprojects {
-    version = "0.1.0-SNAPSHOT"
-}
-
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     apply(plugin = "io.gitlab.arturbosch.detekt")
