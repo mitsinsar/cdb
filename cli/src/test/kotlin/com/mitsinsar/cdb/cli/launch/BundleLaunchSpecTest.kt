@@ -4,8 +4,10 @@ import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
 import com.mitsinsar.cdb.cli.environment.MAC_OS
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 
 class BundleLaunchSpecTest {
@@ -41,6 +43,17 @@ class BundleLaunchSpecTest {
         val choice = chooseLaunchSpec(requestedFor(bundle, java), context, LAUNCH_FLAGS)
 
         assertEquals(listOf(BundleText.unknownAppJava(SAMPLE_BUNDLE_NAME)), (choice as SpecChoice.Built).warnings)
+    }
+
+    @Test
+    fun `says how to check the jdk when its version cannot be read`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val java = Files.createFile(temp.resolve("java"))
+
+        val choice = chooseLaunchSpec(requestedFor(bundle, java), context, LAUNCH_FLAGS)
+
+        val warning = (choice as SpecChoice.Built).warnings.single()
+        assertTrue(warning.endsWith("Give the JDK with --java or set JAVA_HOME to check it."), warning)
     }
 
     private val context: LaunchContext

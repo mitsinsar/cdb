@@ -32,12 +32,12 @@ internal object BundleText {
             "Going ahead."
 
     fun unknownJdkJava(
-        java: String,
-        appName: String,
-        appMajor: Int,
+        versions: BundleJavaVersions,
+        javaFlag: String,
     ): String =
-        "Cannot read which Java $java is, so cdb cannot check it runs $appName, built for Java $appMajor. " +
-            "Going ahead."
+        "Cannot read which Java ${versions.java} is, so cdb cannot check it runs ${versions.appName}, " +
+            "built for Java ${versions.appMajor}. Going ahead. " +
+            "Give the JDK with $javaFlag or set JAVA_HOME to check it."
 
     fun notWithBundle(flag: String): String =
         "A packaged app cannot be combined with $flag: cdb runs the app's own jars and main class " +
