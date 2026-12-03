@@ -47,7 +47,7 @@ internal class LaunchCommand(
             is LaunchResult.Ready -> {
                 reportReady(
                     result,
-                    LaunchInputs(requested, context.workingDirectory, flags.until, flags.log),
+                    LaunchInputs(requested, context.workingDirectory, flags.until, flags.log).resolvedBy(spec),
                 )
             }
         }

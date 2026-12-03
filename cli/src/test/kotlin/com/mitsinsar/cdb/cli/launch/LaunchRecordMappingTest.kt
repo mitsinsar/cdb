@@ -132,6 +132,7 @@ class LaunchRecordMappingTest {
 
     private fun bundleInputs(
         temp: Path,
+        bundle: Path,
         word: String,
     ): LaunchInputs {
         val target = everything.requested.target.copy(jar = null, classpath = null, main = null, java = null)
@@ -141,7 +142,7 @@ class LaunchRecordMappingTest {
                 isCopied = true,
                 isOwnRuntime = true,
             )
-        return everything.copy(requested = requested, workingDirectory = temp)
+        return everything.copy(requested = requested, workingDirectory = temp, bundle = bundle)
     }
 
     @Test
@@ -149,7 +150,7 @@ class LaunchRecordMappingTest {
         @TempDir temp: Path,
     ) {
         val bundle = writeSampleBundle(temp, appJavaVersion = "17")
-        val inputs = bundleInputs(temp, bundle.toString())
+        val inputs = bundleInputs(temp, bundle, bundle.toString())
 
         val rebuilt = launchInputsOf(recordOf(inputs), inputs.requested.env)
 
@@ -157,11 +158,11 @@ class LaunchRecordMappingTest {
     }
 
     @Test
-    fun `records a bundle given as a relative path as an absolute path`(
+    fun `records the bundle the launch resolved, not the word given`(
         @TempDir temp: Path,
     ) {
         val bundle = writeSampleBundle(temp, appJavaVersion = "17")
-        val inputs = bundleInputs(temp, bundle.fileName.toString())
+        val inputs = bundleInputs(temp, bundle, bundle.fileName.toString())
 
         val recorded = recordedArgumentsOf(inputs)
 
@@ -172,24 +173,11 @@ class LaunchRecordMappingTest {
     }
 
     @Test
-    fun `records the bundle for a path inside the bundle`(
-        @TempDir temp: Path,
-    ) {
-        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
-        val inside = bundle.resolve("Contents/MacOS/$SAMPLE_BUNDLE_NAME")
+    fun `keeps the command of a launch that resolved no bundle`() {
+        val withCommand = everything.requested.target.copy(command = listOf("java"))
+        val inputs = everything.copy(requested = everything.requested.copy(target = withCommand))
 
-        val recorded = recordedArgumentsOf(bundleInputs(temp, inside.toString()))
-
-        assertEquals(bundle.toString(), recorded.bundle)
-    }
-
-    @Test
-    fun `records no bundle for a java command`(
-        @TempDir temp: Path,
-    ) {
-        writeSampleBundle(temp, appJavaVersion = "17")
-
-        val recorded = recordedArgumentsOf(bundleInputs(temp, "java"))
+        val recorded = recordedArgumentsOf(inputs)
 
         assertEquals(null, recorded.bundle)
         assertEquals(listOf("java"), recorded.command)

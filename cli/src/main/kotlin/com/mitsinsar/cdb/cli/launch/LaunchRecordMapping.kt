@@ -8,7 +8,7 @@ import java.nio.file.Path
 internal fun recordedArgumentsOf(inputs: LaunchInputs): RecordedArguments {
     val requested = inputs.requested
     val target = requested.target
-    val bundle = recordedBundleOf(target.command, inputs.workingDirectory)
+    val bundle = inputs.bundle
     return RecordedArguments(
         jar = target.jar?.toString(),
         classpath = target.classpath,
@@ -55,22 +55,9 @@ internal fun launchInputsOf(
     val launch = record.launch
     val inject = launch.inject?.let { stored -> INJECT_NAMES[stored] ?: return unknownValue("inject", stored) }
     val until = UNTIL_NAMES[launch.until] ?: return unknownValue("until", launch.until)
-    val jar = launch.jar?.let(Path::of)
-    val target =
-        TargetFlags(
-            jar = jar,
-            classpath = launch.classpath,
-            main = launch.main,
-            args = launch.args,
-            java = launch.java,
-            command = launch.bundle?.let(::listOf) ?: launch.command,
-            isGradle = launch.gradle,
-            task = launch.task,
-            gradleArgs = launch.gradleArgs,
-        )
     val requested =
         RequestedLaunch(
-            target = target,
+            target = targetFlagsOf(launch),
             jvmArgs = launch.jvmArgs,
             env = env,
             unsetEnv = launch.unsetEnv,
@@ -84,9 +71,28 @@ internal fun launchInputsOf(
             isOwnRuntime = launch.ownRuntime,
         )
     return RebuiltLaunch.Rebuilt(
-        LaunchInputs(requested, Path.of(record.workingDirectory), until, launch.log?.let(Path::of)),
+        LaunchInputs(
+            requested,
+            Path.of(record.workingDirectory),
+            until,
+            launch.log?.let(Path::of),
+            launch.bundle?.let(Path::of),
+        ),
     )
 }
+
+private fun targetFlagsOf(launch: RecordedArguments): TargetFlags =
+    TargetFlags(
+        jar = launch.jar?.let(Path::of),
+        classpath = launch.classpath,
+        main = launch.main,
+        args = launch.args,
+        java = launch.java,
+        command = launch.bundle?.let(::listOf) ?: launch.command,
+        isGradle = launch.gradle,
+        task = launch.task,
+        gradleArgs = launch.gradleArgs,
+    )
 
 private fun unknownValue(
     field: String,

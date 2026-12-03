@@ -22,6 +22,7 @@ import com.mitsinsar.cdb.cli.launch.chooseLaunchSpec
 import com.mitsinsar.cdb.cli.launch.defaultLaunchTimeoutMs
 import com.mitsinsar.cdb.cli.launch.launchContextOf
 import com.mitsinsar.cdb.cli.launch.recordLaunch
+import com.mitsinsar.cdb.cli.launch.resolvedBy
 import com.mitsinsar.cdb.cli.text.quoted
 import com.mitsinsar.cdb.mcp.tools.cdb.LaunchRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.LaunchUntil
@@ -60,9 +61,21 @@ internal class LaunchCall(
         bundleRefusal(request, context)?.let { refusal -> return refusal }
         val requested = requestedLaunchOf(request, checked)
         return when (val choice = chooseLaunchSpec(requested, context, LAUNCH_PARAMETERS)) {
-            is SpecChoice.Built -> launchSpec(choice, request, inputsOf(requested, context, request))
-            is SpecChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
-            is SpecChoice.Refused -> ToolAnswer.Failed(choice.problem)
+            is SpecChoice.Built -> {
+                launchSpec(
+                    choice,
+                    request,
+                    inputsOf(requested, context, request).resolvedBy(choice.spec),
+                )
+            }
+
+            is SpecChoice.Invalid -> {
+                ToolAnswer.InvalidArguments(choice.problem)
+            }
+
+            is SpecChoice.Refused -> {
+                ToolAnswer.Failed(choice.problem)
+            }
         }
     }
 

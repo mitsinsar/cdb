@@ -7,4 +7,10 @@ internal data class LaunchInputs(
     val workingDirectory: Path,
     val until: Until,
     val log: Path?,
+    val bundle: Path? = null,
 )
+
+internal fun LaunchInputs.resolvedBy(spec: LaunchSpec): LaunchInputs {
+    val target = spec.target as? LaunchTarget.Bundle ?: return this
+    return copy(bundle = target.bundle.root)
+}

@@ -15,6 +15,7 @@ import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
 import com.mitsinsar.cdb.cli.launch.bundleLookupOf
 import com.mitsinsar.cdb.cli.launch.chooseLaunchSpec
 import com.mitsinsar.cdb.cli.launch.launchInputsOf
+import com.mitsinsar.cdb.cli.launch.resolvedBy
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 
 internal sealed interface PreparedLaunch {
@@ -71,7 +72,7 @@ private fun specFor(
     context: LaunchContext,
 ): PreparedLaunch =
     when (val choice = chooseLaunchSpec(replayed(inputs), context, LAUNCH_FLAGS)) {
-        is SpecChoice.Built -> PreparedLaunch.Ready(inputs, choice.spec, choice.warnings)
+        is SpecChoice.Built -> PreparedLaunch.Ready(inputs.resolvedBy(choice.spec), choice.spec, choice.warnings)
         is SpecChoice.Invalid -> refused(choice.problem)
         is SpecChoice.Refused -> refused(choice.problem)
     }

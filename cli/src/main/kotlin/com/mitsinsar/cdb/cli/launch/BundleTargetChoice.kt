@@ -16,11 +16,6 @@ internal fun bundleLookupOf(
     return findAppBundleAt(workingDirectory.resolve(path).toString())
 }
 
-internal fun recordedBundleOf(
-    command: List<String>,
-    workingDirectory: Path,
-): Path? = (bundleLookupOf(command, workingDirectory) as? BundleLookup.Found)?.bundle?.root
-
 internal fun bundleChoice(
     bundle: AppBundle,
     flags: TargetFlags,
