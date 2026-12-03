@@ -14,6 +14,7 @@ private const val FIELD_NAME = "Reason"
 private const val FIELD_TAG = "reason-field"
 private val clickedBounds = Bounds(x = 315.0, y = 153.0, width = 280.0, height = 56.0)
 private val movedBounds = clickedBounds.copy(y = 160.0)
+private val otherFieldBounds = clickedBounds.copy(y = 300.0)
 
 class FocusedElementTest {
     @Test
@@ -33,9 +34,17 @@ class FocusedElementTest {
     }
 
     @Test
+    fun `finds a field focused when its name gained a placeholder in the same place`() {
+        val clicked = field(FIELD_NAME, testTag = null, clickedBounds)
+        val focused = focusedNode(clicked.copy(name = "$FIELD_NAME, Why remove it?"))
+
+        assertTrue(isFocusedElement(listOf(windowOf(focused)), clicked))
+    }
+
+    @Test
     fun `finds nothing focused when another element with the same role has focus`() {
         val clicked = field(FIELD_NAME, testTag = null, clickedBounds)
-        val focused = focusedNode(clicked.copy(name = "Comment"))
+        val focused = focusedNode(clicked.copy(name = "Comment", bounds = otherFieldBounds))
 
         assertFalse(isFocusedElement(listOf(windowOf(focused)), clicked))
     }
