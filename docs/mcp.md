@@ -82,7 +82,7 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 | `kill` | `app`, `all`, `timeoutMs`, `force`, `noForce` | [`cdb kill`](commands/apps-and-lifecycle.md#cdb-kill) |
 | `restart` | `app`, `env` (object of strings), `stopTimeoutMs`, `timeoutMs`, `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb restart`](commands/apps-and-lifecycle.md#cdb-restart) |
 
-`launch` always runs detached. With `gradle: true`, `launch` runs the project's Gradle task as [`cdb launch --gradle`](commands/apps-and-lifecycle.md#launching-through-gradle) does: `cwd` is the project folder, `task` and `gradleArgs` are `--task` and `--gradle-arg`, and `timeoutMs` defaults to 5 minutes. `gradle` is refused together with `jar`, `classpath`, `main` or `command`, and `task` and `gradleArgs` need `gradle`. `restart` runs Gradle again.
+`launch` always runs detached. With `gradle: true`, `launch` runs the project's Gradle task as [`cdb launch --gradle`](commands/apps-and-lifecycle.md#launching-through-gradle) does: `cwd` is the project folder, `task` and `gradleArgs` are `--task` and `--gradle-arg`, and `timeoutMs` defaults to 5 minutes. `gradle` is refused together with `jar`, `classpath`, `main` or `command`, and `task` and `gradleArgs` need `gradle`. `restart` runs Gradle again, and its `timeoutMs` also defaults to 5 minutes for a Gradle launch.
 
 Unlike the CLI, `attach` without an `app` does not list the JVMs on the machine; it is an invalid-arguments error.
 

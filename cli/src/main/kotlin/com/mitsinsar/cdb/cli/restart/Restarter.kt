@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.cli.launch.LaunchPrinter
 import com.mitsinsar.cdb.cli.launch.LaunchResult
 import com.mitsinsar.cdb.cli.launch.LaunchSettings
 import com.mitsinsar.cdb.cli.launch.LaunchSpec
+import com.mitsinsar.cdb.cli.launch.defaultLaunchTimeoutMs
 import com.mitsinsar.cdb.cli.launch.recordLaunch
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
@@ -18,7 +19,7 @@ import com.mitsinsar.cdb.protocol.discovery.PortFile
 internal data class RestartSettings(
     val env: Map<String, String>,
     val stopTimeoutMs: Long,
-    val timeoutMs: Long,
+    val timeoutMs: Long?,
     val isKeptOnFailure: Boolean,
     val environment: GivenEnvironment,
 )
@@ -71,8 +72,9 @@ internal class Restarter(
         settings: RestartSettings,
     ): RestartOutcome {
         val inputs = replay.prepared.inputs
+        val timeoutMs = timeoutMsOf(replay, settings)
         val launchSettings =
-            LaunchSettings(inputs.until, settings.timeoutMs, isAttached = false, inputs.log, settings.isKeptOnFailure)
+            LaunchSettings(inputs.until, timeoutMs, isAttached = false, inputs.log, settings.isKeptOnFailure)
         return when (val result = tools.launch(replay.prepared.spec, launchSettings)) {
             is LaunchResult.Failed -> RestartOutcome.Failed(result.failure)
             is LaunchResult.Ready -> restarted(replay, result)
@@ -107,5 +109,10 @@ private data class Replay(
     val prepared: PreparedLaunch.Ready,
     val stopped: StopReport.Stopped,
 )
+
+private fun timeoutMsOf(
+    replay: Replay,
+    settings: RestartSettings,
+): Long = settings.timeoutMs ?: defaultLaunchTimeoutMs(replay.prepared.spec.target)
 
 private fun notRunning(record: LaunchRecord): StopReport = StopReport.Stopped(PreviousStop.NOT_RUNNING, record.pid)

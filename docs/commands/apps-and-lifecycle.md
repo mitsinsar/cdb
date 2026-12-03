@@ -439,7 +439,7 @@ cdb restart [-a <app>] [--env KEY=VALUE]... [--locale <tag>] [--time-zone <id>] 
 | `--env KEY=VALUE` | The value of a variable the app was launched with. Repeat it for each variable | none |
 | `--locale <tag>`, `--time-zone <id>`, `--scale <n>` | Replace the recorded value for this and later restarts; `system` drops it. See [Simulating the environment](windows-and-environment.md#simulating-the-environment) | the recorded value |
 | `--stop-timeout <duration>` | How long to wait for the app to quit before forcing it | `5s` |
-| `--timeout <duration>` | How long to wait for the new app to be ready | `30s` |
+| `--timeout <duration>` | How long to wait for the new app to be ready | `30s`; for a `--gradle` launch, `5m` |
 | `--keep-on-failure` | Leave the new app running when it does not become ready in time | stop it |
 | `--json` | Print the result as JSON | |
 

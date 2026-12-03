@@ -5,8 +5,7 @@ import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.environment.EnvironmentText
 import com.mitsinsar.cdb.cli.info.InfoText
 import com.mitsinsar.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
-import com.mitsinsar.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
-import com.mitsinsar.cdb.cli.launch.LaunchText
+import com.mitsinsar.cdb.cli.launch.LaunchTargetText
 import com.mitsinsar.cdb.cli.logcat.LogcatText
 import com.mitsinsar.cdb.cli.quit.DEFAULT_QUIT_TIMEOUT_MS
 import com.mitsinsar.cdb.cli.quit.QuitText
@@ -73,6 +72,6 @@ internal val restartTexts =
             ParameterName.ENV to RESTART_ENV_HELP,
             ParameterName.STOP_TIMEOUT_MS to
                 RestartText.stopTimeoutHelp(DurationText.of(DEFAULT_KILL_TIMEOUT_MS), McpToolText.MILLISECONDS),
-            ParameterName.TIMEOUT_MS to LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, McpToolText.MILLISECONDS),
+            ParameterName.TIMEOUT_MS to LaunchTargetText.timeoutHelp(McpToolText.MILLISECONDS, LAUNCH_PARAMETERS),
         ) + environmentParameters,
     )

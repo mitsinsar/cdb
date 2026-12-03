@@ -8,6 +8,8 @@ import com.mitsinsar.cdb.cli.environment.EnvironmentText
 import com.mitsinsar.cdb.cli.environment.GivenEnvironment
 import com.mitsinsar.cdb.cli.environment.MAC_OS
 import com.mitsinsar.cdb.cli.kill.CheckedApp
+import com.mitsinsar.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
+import com.mitsinsar.cdb.cli.launch.GRADLE_LAUNCH_TIMEOUT_MS
 import com.mitsinsar.cdb.cli.launch.LaunchContext
 import com.mitsinsar.cdb.cli.launch.LaunchResult
 import com.mitsinsar.cdb.cli.launch.LaunchSettings
@@ -17,6 +19,7 @@ import com.mitsinsar.cdb.cli.launch.LaunchedApp
 import com.mitsinsar.cdb.cli.launch.RunningLaunch
 import com.mitsinsar.cdb.cli.launch.RunningProcess
 import com.mitsinsar.cdb.cli.launch.StartedLaunch
+import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.launchrecord.launchRecordPath
 import com.mitsinsar.cdb.cli.launchrecord.sampleArguments
@@ -39,6 +42,7 @@ import java.nio.file.Path
 private const val OLD_LAUNCH = "launch-1"
 private const val NEW_LAUNCH = "launch-2"
 private const val STOP_TIMEOUT_MS = 5_000L
+private const val GIVEN_TIMEOUT_MS = 12_000L
 
 class RestarterTest {
     @TempDir
@@ -52,7 +56,7 @@ class RestarterTest {
         RestartSettings(
             emptyMap(),
             STOP_TIMEOUT_MS,
-            timeoutMs = 30_000L,
+            timeoutMs = null,
             isKeptOnFailure = false,
             environment = GivenEnvironment.NONE,
         )
@@ -176,6 +180,31 @@ class RestarterTest {
     }
 
     @Test
+    fun `waits the gradle default when a gradle launch is restarted without a timeout`() {
+        Files.createFile(home.resolve("gradlew"))
+
+        restarter().restart(RestartTarget.Stopped(gradleRecord()), settings)
+
+        assertEquals(GRADLE_LAUNCH_TIMEOUT_MS, launches.single().second.timeoutMs)
+    }
+
+    @Test
+    fun `waits the launch default when a jar launch is restarted without a timeout`() {
+        restarter().restart(running(), settings)
+
+        assertEquals(DEFAULT_LAUNCH_TIMEOUT_MS, launches.single().second.timeoutMs)
+    }
+
+    @Test
+    fun `waits the given timeout when a gradle launch is restarted with one`() {
+        Files.createFile(home.resolve("gradlew"))
+
+        restarter().restart(RestartTarget.Stopped(gradleRecord()), settings.copy(timeoutMs = GIVEN_TIMEOUT_MS))
+
+        assertEquals(GIVEN_TIMEOUT_MS, launches.single().second.timeoutMs)
+    }
+
+    @Test
     fun `refuses an unreadable record before stopping`() {
         val unreadable = record.copy(launch = record.launch.copy(until = "someday"))
 
@@ -229,6 +258,8 @@ class RestarterTest {
 
     private fun running(): RestartTarget = RestartTarget.Running(oldApp, record, listOf(oldApp))
 
+    private fun gradleRecord(): LaunchRecord = record.copy(launch = sampleArguments(jar = null).copy(gradle = true))
+
     private fun launchedApp(): LaunchedApp = LaunchedApp(newApp, NEW_LAUNCH, logFile = null)
 
     private fun restarter(): Restarter =
@@ -242,7 +273,7 @@ class RestarterTest {
                     LaunchContext(
                         emptyMap(),
                         Path.of("/opt/cdb/cdb-agent.jar"),
-                        null,
+                        Path.of("/opt/cdb/plugin/cdb-gradle-plugin.jar"),
                         NEW_LAUNCH,
                         home,
                         home,

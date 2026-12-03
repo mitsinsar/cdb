@@ -1,7 +1,6 @@
 package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
-import com.mitsinsar.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.restart.RestartOutcome
 import com.mitsinsar.cdb.cli.restart.RestartPrinter
@@ -45,7 +44,7 @@ private fun settingsOf(request: RestartRequest): RestartSettings =
     RestartSettings(
         env = request.env,
         stopTimeoutMs = request.stopTimeoutMs ?: DEFAULT_KILL_TIMEOUT_MS,
-        timeoutMs = request.timeoutMs ?: DEFAULT_LAUNCH_TIMEOUT_MS,
+        timeoutMs = request.timeoutMs,
         isKeptOnFailure = false,
         environment = givenEnvironmentOf(request.locale, request.timeZone, request.scale),
     )
