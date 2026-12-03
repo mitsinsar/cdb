@@ -2,6 +2,7 @@ package dev.cdb.cli.state
 
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
+import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.optional
 import dev.cdb.cli.AppCommand
@@ -23,6 +24,7 @@ internal class StateCommand(
     override fun helpEpilog(context: Context): String = StateText.EXAMPLE
 
     override fun run() {
+        if (name?.isEmpty() == true) throw UsageError(StateText.EMPTY_NAME).apply { context = currentContext }
         val selection = stateSelectionOf(name)
         val outcome = runner.runIfSupported(options.app, Command.ReadState(selection))
         val answer = answerOrExit<CommandResult.States>(outcome)

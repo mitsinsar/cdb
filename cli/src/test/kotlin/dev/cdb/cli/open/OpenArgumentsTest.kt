@@ -41,6 +41,13 @@ class OpenArgumentsTest {
     }
 
     @Test
+    fun `refuses an empty route name`() {
+        val parse = parseOpenArguments(listOf(""))
+
+        assertEquals(OpenParse.Invalid(OpenUsageText.EMPTY_ROUTE), parse)
+    }
+
+    @Test
     fun `refuses a parameter without equals`() {
         val parse = parseOpenArguments(listOf("settings", "tab"))
 

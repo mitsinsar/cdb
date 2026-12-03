@@ -12,6 +12,7 @@ private const val NO_NAME = ""
 
 internal fun parseOpenArguments(arguments: List<String>): OpenParse {
     val first = arguments.firstOrNull() ?: return OpenParse.ListAll
+    if (first.isEmpty()) return OpenParse.Invalid(OpenUsageText.EMPTY_ROUTE)
     val rest = arguments.drop(1)
     val link = linkParseOf(first) ?: return routeParseOf(first, rest)
     if (link is OpenParse.Link && rest.isNotEmpty()) {

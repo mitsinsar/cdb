@@ -1,6 +1,8 @@
 package dev.cdb.cli.open
 
 internal object OpenUsageText {
+    const val EMPTY_ROUTE = "The route name is empty. Give a route, such as settings, or none to list them."
+
     fun notAParameter(word: String): String = "$word is not a parameter. Write name=value, such as tab=privacy."
 
     fun givenTwice(name: String): String = "Parameter $name is given twice."

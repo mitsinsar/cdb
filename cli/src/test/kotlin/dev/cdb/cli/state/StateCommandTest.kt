@@ -22,6 +22,7 @@ import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.StateFailure
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -115,6 +116,15 @@ class StateCommandTest {
 
         val expected = "No state \"countr\" in SampleAppKt (pid 4812): it registers no state with cdb-hooks.\n"
         assertEquals(listOf<Any>(ExitCode.CHECK_FAILED.value, "", expected), resultOf(run))
+    }
+
+    @Test
+    fun `exits two for an empty state name`() {
+        val run = harness.run(listOf("state", "")) { answered(states(counter)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(StateText.EMPTY_NAME in run.result.stderr, "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
     }
 
     @Test

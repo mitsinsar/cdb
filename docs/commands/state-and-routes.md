@@ -61,6 +61,7 @@ With `--json`, the states as an array, each with its `name` and either its `valu
 | A reader threw | `Could not read state "broken" in MyApp (pid 4812): its reader threw java.lang.IllegalStateException: broken on purpose.` | 1 |
 | A reader did not return in time | `… the app's UI thread did not answer within 5000 ms.` | 1 |
 | A value past a limit | `… it has more than 10000 values.`, `… it is nested deeper than 32 levels.`, `… its text is longer than 1000000 characters in all.` | 1 |
+| An empty name | `The state name is empty. Give a state, such as counter, or none to read every state.` | 2 |
 
 A state that cannot be read does not stop the others: they are still printed on stdout, and the failures go to stderr, with exit 1. With `--json` the failures are in the `error` fields, the stderr lines are still written, and the exit code is the same.
 
@@ -119,6 +120,7 @@ With `--json`, the list is `{"routes":["dialog"],"handlesLinks":true,"hasHooks":
 | No link handler | `MyApp (pid 4812) registers no link handler, so it cannot open myapp://item/42.` | 1 |
 | The route's handler threw | `The handler of route settings in MyApp (pid 4812) threw java.lang.IllegalStateException: ….` | 1 |
 | The link handler threw | `The link handler of MyApp (pid 4812) threw java.lang.IllegalStateException: … while opening myapp://item/42.` | 1 |
+| An empty route name | `The route name is empty. Give a route, such as settings, or none to list them.` | 2 |
 | A parameter without `=` | `tab is not a parameter. Write name=value, such as tab=privacy.` | 2 |
 | A parameter given twice | `Parameter tab is given twice.` | 2 |
 | Parameters after a link | `A link takes no parameters; put them in the link: myapp://item?tab=privacy` | 2 |
