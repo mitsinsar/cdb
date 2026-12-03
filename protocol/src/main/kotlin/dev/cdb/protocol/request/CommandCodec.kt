@@ -16,96 +16,32 @@ private const val WITH_TREE_FIELD = "withTree"
 
 internal fun Command.toJsonObject(): JsonObject =
     when (this) {
-        Command.Info -> {
-            jsonObject(COMMAND_FIELD to wireName.toJson())
-        }
-
-        is Command.Dump -> {
-            jsonObject(COMMAND_FIELD to wireName.toJson(), WINDOW_FIELD to window?.toJsonObject())
-        }
-
-        is Command.Tap -> {
-            toTapJson()
-        }
-
-        is Command.Screenshot -> {
-            toScreenshotJson()
-        }
-
-        is Command.Wait -> {
-            toWaitJson()
-        }
-
-        is Command.Type -> {
-            toTypeJson()
-        }
-
-        is Command.Key -> {
-            toKeyJson()
-        }
-
-        is Command.Find -> {
-            toFindJson()
-        }
-
-        is Command.Assert -> {
-            toAssertJson()
-        }
-
-        is HostCommand -> {
-            toHostJson()
-        }
-
-        is GestureCommand -> {
-            toGestureJson()
-        }
-
-        is WindowCommand -> {
-            toWindowJson()
-        }
+        Command.Info -> jsonObject(COMMAND_FIELD to wireName.toJson())
+        is Command.Dump -> jsonObject(COMMAND_FIELD to wireName.toJson(), WINDOW_FIELD to window?.toJsonObject())
+        is Command.Tap -> toTapJson()
+        is Command.Screenshot -> toScreenshotJson()
+        is Command.Wait -> toWaitJson()
+        is Command.Type -> toTypeJson()
+        is Command.Key -> toKeyJson()
+        is Command.Find -> toFindJson()
+        is Command.Assert -> toAssertJson()
+        is HostCommand -> toHostJson()
+        is GestureCommand -> toGestureJson()
+        is WindowCommand -> toWindowJson()
     }
 
 internal fun FieldReader.readCommand(): Command =
     when (val name = string(COMMAND_FIELD)) {
-        COMMAND_INFO -> {
-            Command.Info
-        }
-
-        COMMAND_DUMP -> {
-            Command.Dump(readOptionalWindow())
-        }
-
-        COMMAND_TAP -> {
-            Command.Tap(child(TARGET_FIELD).readTapTarget(), readOptionalWindow())
-        }
-
-        COMMAND_SCREENSHOT -> {
-            readScreenshot()
-        }
-
-        COMMAND_WAIT -> {
-            readWait()
-        }
-
-        COMMAND_TYPE -> {
-            readType()
-        }
-
-        COMMAND_KEY -> {
-            readKey()
-        }
-
-        COMMAND_FIND -> {
-            readFind()
-        }
-
-        COMMAND_ASSERT -> {
-            readAssert()
-        }
-
-        else -> {
-            readGroupedCommand(name)
-        }
+        COMMAND_INFO -> Command.Info
+        COMMAND_DUMP -> Command.Dump(readOptionalWindow())
+        COMMAND_TAP -> Command.Tap(child(TARGET_FIELD).readTapTarget(), readOptionalWindow())
+        COMMAND_SCREENSHOT -> readScreenshot()
+        COMMAND_WAIT -> readWait()
+        COMMAND_TYPE -> readType()
+        COMMAND_KEY -> readKey()
+        COMMAND_FIND -> readFind()
+        COMMAND_ASSERT -> readAssert()
+        else -> readGroupedCommand(name)
     }
 
 private fun FieldReader.readGroupedCommand(name: String): Command =

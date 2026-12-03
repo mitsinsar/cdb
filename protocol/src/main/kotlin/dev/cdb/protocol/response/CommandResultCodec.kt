@@ -41,53 +41,18 @@ object CommandResultCodec {
 
 internal fun CommandResult.toJsonObject(): JsonObject =
     when (this) {
-        is CommandResult.InfoResult -> {
-            toInfoJson()
-        }
-
-        is CommandResult.TreeResult -> {
-            toTreeJson()
-        }
-
-        is CommandResult.Tapped -> {
-            jsonObject(KIND_FIELD to KIND_TAPPED.toJson(), "node" to node?.toJsonObject())
-        }
-
-        is CommandResult.Typed -> {
-            toTypedJson()
-        }
-
-        is CommandResult.Pressed -> {
-            jsonObject(KIND_FIELD to KIND_PRESSED.toJson(), "node" to node?.toJsonObject())
-        }
-
-        is CommandResult.Matches -> {
-            toFoundJson()
-        }
-
-        is CommandResult.Asserted -> {
-            toAssertedJson()
-        }
-
-        is HostResult -> {
-            toHostJson()
-        }
-
-        is GestureResult -> {
-            toGestureJson()
-        }
-
-        is WindowResult -> {
-            toWindowJson()
-        }
-
-        is CommandResult.Waited -> {
-            jsonObject(KIND_FIELD to KIND_WAITED.toJson(), "outcome" to outcome.toJsonObject())
-        }
-
-        is CommandResult.ScreenshotResult -> {
-            toScreenshotJson()
-        }
+        is CommandResult.InfoResult -> toInfoJson()
+        is CommandResult.TreeResult -> toTreeJson()
+        is CommandResult.Tapped -> jsonObject(KIND_FIELD to KIND_TAPPED.toJson(), "node" to node?.toJsonObject())
+        is CommandResult.Typed -> toTypedJson()
+        is CommandResult.Pressed -> jsonObject(KIND_FIELD to KIND_PRESSED.toJson(), "node" to node?.toJsonObject())
+        is CommandResult.Matches -> toFoundJson()
+        is CommandResult.Asserted -> toAssertedJson()
+        is HostResult -> toHostJson()
+        is GestureResult -> toGestureJson()
+        is WindowResult -> toWindowJson()
+        is CommandResult.Waited -> jsonObject(KIND_FIELD to KIND_WAITED.toJson(), "outcome" to outcome.toJsonObject())
+        is CommandResult.ScreenshotResult -> toScreenshotJson()
     }
 
 internal fun FieldReader.readCommandResult(): CommandResult =
@@ -101,8 +66,11 @@ internal fun FieldReader.readCommandResult(): CommandResult =
         KIND_FOUND_RESULT -> readMatches()
         KIND_ASSERTED_RESULT -> readAsserted()
         KIND_SCREENSHOT -> readScreenshotResult()
-        else -> readHostResult(kind) ?: readGestureResult(kind) ?: readWindowResult(kind) ?: unknownResult(kind)
+        else -> readGroupedResult(kind)
     }
+
+private fun FieldReader.readGroupedResult(kind: String): CommandResult =
+    readHostResult(kind) ?: readGestureResult(kind) ?: readWindowResult(kind) ?: unknownResult(kind)
 
 private fun FieldReader.unknownResult(kind: String): CommandResult =
     CommandResult.Tapped(null).also { reject(KIND_FIELD, "has unknown result kind \"$kind\"") }
