@@ -11,11 +11,27 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
 import java.io.File
 import java.net.URI
+import java.net.URL
 import java.net.URLClassLoader
 import java.util.function.Consumer
 import java.util.function.Supplier
 
 private const val UI_THREAD_TIMEOUT = "The app's UI thread did not answer within 5000 ms"
+private const val REGISTRY_CLASS = "dev.cdb.hooks.HookRegistry"
+private const val MISSING_CLASS = "dev/cdb/hooks/HookRegistry"
+
+private class LoaderHiding(
+    urls: Array<URL>,
+    private val hiddenClasses: Set<String>,
+) : URLClassLoader(urls, getPlatformClassLoader()) {
+    override fun loadClass(
+        name: String,
+        resolve: Boolean,
+    ): Class<*> {
+        if (name in hiddenClasses) throw ClassNotFoundException(name)
+        return super.loadClass(name, resolve)
+    }
+}
 
 class AppHooksLookupTest {
     private val registrations = mutableListOf<AutoCloseable>()
@@ -31,12 +47,10 @@ class AppHooksLookupTest {
         registrations.add(registration)
     }
 
-    private fun childLoaderWithHooks(): URLClassLoader {
-        val loader =
-            URLClassLoader(
-                arrayOf(File(System.getProperty("cdb.hooksJar")).toURI().toURL()),
-                ClassLoader.getPlatformClassLoader(),
-            )
+    private fun childLoaderWithHooks(): URLClassLoader = childLoaderWithHooksHiding(emptySet())
+
+    private fun childLoaderWithHooksHiding(hiddenClasses: Set<String>): URLClassLoader {
+        val loader = LoaderHiding(arrayOf(File(System.getProperty("cdb.hooksJar")).toURI().toURL()), hiddenClasses)
         registrations.add(loader)
         return loader
     }
@@ -110,6 +124,26 @@ class AppHooksLookupTest {
             AppHooksLookup(loaderWithoutHooks) { ComposeLoaderSearch.UiThreadTimedOut(UI_THREAD_TIMEOUT) }.find()
 
         assertEquals(HookSearch.UiThreadTimedOut(UI_THREAD_TIMEOUT), search)
+    }
+
+    @Test
+    fun `answers unreadable naming the error when the bridge cannot be loaded`() {
+        val loader = LoaderFailingWith(NoClassDefFoundError(MISSING_CLASS))
+
+        val search = AppHooksLookup(loader) { ComposeLoaderSearch.NotSeen }.find()
+
+        val reason = "AgentBridge could not be loaded: java.lang.NoClassDefFoundError: $MISSING_CLASS"
+        assertEquals(HookSearch.Unreadable(reason), search)
+    }
+
+    @Test
+    fun `answers unreadable naming the cause when the bridge throws`() {
+        val loader = childLoaderWithHooksHiding(setOf(REGISTRY_CLASS))
+
+        val search = AppHooksLookup(loader) { ComposeLoaderSearch.NotSeen }.find()
+
+        val reason = "AgentBridge could not be called: java.lang.NoClassDefFoundError: $MISSING_CLASS"
+        assertEquals(HookSearch.Unreadable(reason), search)
     }
 
     @Test

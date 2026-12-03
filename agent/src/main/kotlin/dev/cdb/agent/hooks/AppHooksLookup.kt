@@ -47,12 +47,26 @@ private fun searchIn(loader: ClassLoader): HookSearch {
             Class.forName(HookBridgeNames.BRIDGE_CLASS, true, loader)
         } catch (ignoredAbsent: ClassNotFoundException) {
             return HookSearch.Absent
+        } catch (error: LinkageError) {
+            return bridgeFailure("loaded", error)
         }
     return runCatching { answersOf(bridge) }.fold(
         onSuccess = ::hookSearchOf,
-        onFailure = { error -> HookSearch.Unreadable("AgentBridge could not be called: ${throwableText(error)}") },
+        onFailure = { error -> bridgeFailure("called", error) },
     )
 }
+
+private fun bridgeFailure(
+    failedStep: String,
+    error: Throwable,
+): HookSearch = HookSearch.Unreadable("AgentBridge could not be $failedStep: ${throwableText(causeOf(error))}")
+
+private fun causeOf(error: Throwable): Throwable =
+    when (error) {
+        is InvocationTargetException -> error.targetException
+        is ExceptionInInitializerError -> error.exception ?: error
+        else -> error
+    }
 
 private fun answersOf(bridge: Class<*>): BridgeAnswers =
     BridgeAnswers(

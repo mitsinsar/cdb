@@ -162,6 +162,19 @@ class StateCommandTest {
     }
 
     @Test
+    fun `answers an internal error when the bridge cannot be loaded`() {
+        val lookup =
+            AppHooksLookup(LoaderFailingWith(NoClassDefFoundError("dev/cdb/hooks/HookRegistry"))) {
+                ComposeLoaderSearch.NotSeen
+            }
+
+        val outcome = read(StateSelection.All, stateCommand(lookup))
+
+        val reason = "AgentBridge could not be loaded: java.lang.NoClassDefFoundError: dev/cdb/hooks/HookRegistry"
+        assertEquals(Outcome.Failure(AgentError.Internal(reason)), outcome)
+    }
+
+    @Test
     fun `answers no hooks when cdb-hooks is absent`() {
         val lookup = lookupWithoutHooks(ComposeLoaderSearch.NotSeen)
 

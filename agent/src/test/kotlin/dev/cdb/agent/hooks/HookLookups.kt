@@ -22,3 +22,12 @@ internal fun awaitEdtIdle() {
     EventQueue.invokeLater { idle.complete(Unit) }
     idle.get(TEST_WAIT_MS, TimeUnit.MILLISECONDS)
 }
+
+internal class LoaderFailingWith(
+    private val error: LinkageError,
+) : ClassLoader(null) {
+    override fun loadClass(
+        name: String,
+        resolve: Boolean,
+    ): Class<*> = throw error
+}
