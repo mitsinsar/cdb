@@ -55,6 +55,10 @@ javaReleaseByModule.forEach { (moduleName, javaRelease) ->
     }
 }
 
+tasks.register("check") {
+    dependsOn(gradle.includedBuild("build-logic").task(":check"))
+}
+
 configure(subprojects.filter { project -> project.name in kotlinFloorModules }) {
     pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
         extensions.configure<KotlinJvmProjectExtension> {

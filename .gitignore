@@ -2,3 +2,4 @@ build/
 .gradle/
 .kotlin/
 .DS_Store
+!build-logic/src/*/java/dev/cdb/build/

@@ -1,6 +1,13 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.shadow)
+    id("cdb.published")
+}
+
+description = "The cdb Java agent, loaded into a Compose Desktop app so the cdb CLI can inspect and drive it."
+
+cdbPublishing {
+    artifactId.set("cdb-agent")
 }
 
 val agentEntryPoint = "dev.cdb.agent.CdbAgent"
@@ -20,7 +27,12 @@ dependencies {
     hooksJar(project(":hooks"))
 }
 
+tasks.jar {
+    archiveClassifier.set("plain")
+}
+
 tasks.shadowJar {
+    archiveClassifier.set("")
     relocate("kotlin", "dev.cdb.shaded.kotlin")
     relocate("dev.cdb.protocol", "dev.cdb.agent.shaded.protocol")
     minimize()

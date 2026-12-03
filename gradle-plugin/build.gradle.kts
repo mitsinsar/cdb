@@ -1,6 +1,13 @@
 plugins {
     `java-gradle-plugin`
     alias(libs.plugins.plugin.publish)
+    id("cdb.published")
+}
+
+description = "Adds the cdb agent to a Compose Desktop app's run task."
+
+cdbPublishing {
+    artifactId.set("cdb-gradle-plugin")
 }
 
 val agentJar =
@@ -29,8 +36,6 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 gradlePlugin {
-    website = "https://github.com/mitsinsar/cdb"
-    vcsUrl = "https://github.com/mitsinsar/cdb"
     plugins {
         register("cdb") {
             id = "io.github.mitsinsar.cdb"
