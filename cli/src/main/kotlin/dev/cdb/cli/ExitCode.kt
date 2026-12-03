@@ -25,7 +25,9 @@ fun exitCodeFor(error: AgentError): ExitCode =
             ExitCode.BAD_USAGE
         }
 
-        is AgentError.NotFound, is AgentError.Ambiguous, is AgentError.Timeout, is AgentError.CheckFailed -> {
+        is AgentError.NotFound, is AgentError.Ambiguous, is AgentError.Timeout, is AgentError.CheckFailed,
+        is AgentError.HookFailed,
+        -> {
             ExitCode.CHECK_FAILED
         }
 

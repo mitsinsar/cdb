@@ -133,6 +133,12 @@ sealed interface Command {
     data class ReadState(
         val selection: StateSelection,
     ) : HookCommand
+
+    data object ListRoutes : HookCommand
+
+    data class Open(
+        val target: OpenTarget,
+    ) : HookCommand
 }
 
 sealed interface HostCommand : Command

@@ -145,6 +145,14 @@ sealed interface CommandResult {
         val states: List<AppState>,
         val hasHooks: Boolean,
     ) : HookResult
+
+    data class Routes(
+        val routes: List<String>,
+        val handlesLinks: Boolean,
+        val hasHooks: Boolean,
+    ) : HookResult
+
+    data object Opened : HookResult
 }
 
 sealed interface HostResult : CommandResult

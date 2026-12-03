@@ -41,6 +41,7 @@ internal fun FieldReader.readAgentError(): AgentError =
         ErrorCode.TIMEOUT -> readTimeout()
         ErrorCode.INTERNAL -> AgentError.Internal(string("message"))
         ErrorCode.BUSY -> AgentError.Busy
+        ErrorCode.HOOK_FAILED -> readHookFailed()
         else -> AgentError.Internal(code).also { reject("code", "has unknown error code \"$code\"") }
     }
 
@@ -51,6 +52,7 @@ private fun AgentError.details(): JsonObject =
         is AgentError.Timeout -> timeoutDetails()
         is AgentError.CheckFailed -> checkFailedDetails()
         is AgentError.Ambiguous -> ambiguousDetails()
+        is AgentError.HookFailed -> hookFailedDetails()
         else -> jsonObject()
     }
 

@@ -55,4 +55,14 @@ class HookResultCodecTest {
 
         assertEquals(DecodeResult.Decoded(CommandResult.States(emptyList(), hasHooks = false)), decoded)
     }
+
+    @Test
+    fun `round-trips the route list`() {
+        assertRoundTrips(CommandResult.Routes(listOf("dialog", "settings"), handlesLinks = true, hasHooks = true))
+    }
+
+    @Test
+    fun `round-trips opened`() {
+        assertRoundTrips(CommandResult.Opened)
+    }
 }

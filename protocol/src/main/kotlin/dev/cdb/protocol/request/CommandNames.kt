@@ -25,6 +25,8 @@ const val COMMAND_WINDOWS = "windows"
 const val COMMAND_WINDOW = "window"
 const val COMMAND_PROCESS = "process"
 const val COMMAND_STATE = "state"
+const val COMMAND_ROUTES = "routes"
+const val COMMAND_OPEN = "open"
 
 val SLICE_ONE_COMMANDS: List<String> = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT)
 
@@ -56,4 +58,6 @@ val Command.wireName: String
             Command.ListWindows -> COMMAND_WINDOWS
             is Command.ChangeWindow -> COMMAND_WINDOW
             is Command.ReadState -> COMMAND_STATE
+            Command.ListRoutes -> COMMAND_ROUTES
+            is Command.Open -> COMMAND_OPEN
         }

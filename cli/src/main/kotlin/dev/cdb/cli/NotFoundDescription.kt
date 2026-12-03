@@ -31,6 +31,10 @@ private fun describeMissing(
         MissingSubject.ELEMENT -> {
             describeMissingElement(refusal, flagNames)
         }
+
+        MissingSubject.STATE, MissingSubject.ROUTE, MissingSubject.LINK_HANDLER -> {
+            MissText.noElementMatches(labelOf(refusal.app), refusal.error.closest)
+        }
     }
 
 private fun describeMissingElement(

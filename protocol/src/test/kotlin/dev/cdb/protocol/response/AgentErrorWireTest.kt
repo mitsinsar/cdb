@@ -9,6 +9,7 @@ import dev.cdb.protocol.window.WindowKind
 import dev.cdb.protocol.window.WindowState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class AgentErrorWireTest {
@@ -153,4 +154,36 @@ class AgentErrorWireTest {
         states = listOf(WindowState.RESIZABLE),
         ownerIndex = null,
     )
+
+    @Test
+    fun `round-trips a hook failure of a route`() {
+        val error = AgentError.HookFailed(FailedHook.Route("settings"), "java.lang.IllegalStateException: no")
+
+        assertFailureRoundTrips(error)
+    }
+
+    @Test
+    fun `round-trips a hook failure of a link`() {
+        assertFailureRoundTrips(AgentError.HookFailed(FailedHook.Link("cdbsample://dialog"), "java.lang.Error: no"))
+    }
+
+    @Test
+    fun `writes the link handler subject as link_handler`() {
+        val encoded = encodedFailure(AgentError.NotFound(closest = emptyList(), subject = MissingSubject.LINK_HANDLER))
+
+        assertTrue(encoded.contains(""""subject":"link_handler""""), encoded)
+    }
+
+    @Test
+    fun `round-trips each new missing subject`() {
+        listOf(MissingSubject.STATE, MissingSubject.ROUTE, MissingSubject.LINK_HANDLER).forEach { subject ->
+            assertFailureRoundTrips(AgentError.NotFound(closest = listOf("counter"), subject = subject))
+        }
+    }
+
+    private fun assertFailureRoundTrips(error: AgentError) {
+        val response = Response(id = 3L, outcome = Response.Outcome.Failure(error))
+
+        assertEquals(DecodeResult.Decoded(response), ResponseCodec.decode(ResponseCodec.encode(response)))
+    }
 }

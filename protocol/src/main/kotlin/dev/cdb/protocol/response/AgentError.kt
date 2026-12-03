@@ -14,6 +14,7 @@ object ErrorCode {
     const val TIMEOUT = "timeout"
     const val INTERNAL = "internal"
     const val BUSY = "busy"
+    const val HOOK_FAILED = "hook_failed"
 }
 
 sealed interface AgentError {
@@ -73,12 +74,19 @@ sealed interface AgentError {
         override val code: String = ErrorCode.INTERNAL
     }
 
+    data class HookFailed(
+        val hook: FailedHook,
+        val exception: String,
+    ) : AgentError {
+        override val code: String = ErrorCode.HOOK_FAILED
+    }
+
     /** The agent holds as many connections as it can and did not read the request, so sending it again is safe. */
     data object Busy : AgentError {
         override val code: String = ErrorCode.BUSY
     }
 }
 
-enum class MissingSubject { WINDOW, ELEMENT }
+enum class MissingSubject { WINDOW, ELEMENT, STATE, ROUTE, LINK_HANDLER }
 
 enum class NotFoundReason { END_OF_SCROLL }

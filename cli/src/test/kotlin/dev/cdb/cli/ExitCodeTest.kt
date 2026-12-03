@@ -1,6 +1,7 @@
 package dev.cdb.cli
 
 import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.FailedHook
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -20,5 +21,12 @@ class ExitCodeTest {
     @Test
     fun `gives each exit code its documented number`() {
         assertEquals(listOf(0, 1, 2, 3, 4), ExitCode.entries.map { code -> code.value })
+    }
+
+    @Test
+    fun `exits one when a hook failed`() {
+        val error = AgentError.HookFailed(FailedHook.Route("settings"), "java.lang.IllegalStateException: no")
+
+        assertEquals(ExitCode.CHECK_FAILED, exitCodeFor(error))
     }
 }

@@ -38,4 +38,54 @@ class HookCommandCodecTest {
 
         assertTrue(decoded is DecodeResult.Rejected, "Decoded: $decoded")
     }
+
+    @Test
+    fun `round-trips a route with parameters in order`() {
+        val parameters = linkedMapOf("tab" to "privacy", "section" to "cookies", "anchor" to "top")
+        val command = Command.Open(OpenTarget.Route("settings", parameters))
+
+        val decoded = RequestCodec.decode(RequestCodec.encode(request(command)))
+
+        assertEquals(DecodeResult.Decoded(request(command)), decoded)
+        val decodedTarget = ((decoded as DecodeResult.Decoded).value.command as Command.Open).target
+        assertEquals(listOf("tab", "section", "anchor"), (decodedTarget as OpenTarget.Route).parameters.keys.toList())
+    }
+
+    @Test
+    fun `round-trips a link`() {
+        assertRoundTrips(Command.Open(OpenTarget.Link("cdbsample://dialog")))
+    }
+
+    @Test
+    fun `refuses open with both a route and a link`() {
+        val decoded = decodeCommand(""""command":"open","route":"dialog","link":"cdbsample://dialog"""")
+
+        assertTrue(decoded is DecodeResult.Rejected, "Decoded: $decoded")
+    }
+
+    @Test
+    fun `refuses open with neither`() {
+        val decoded = decodeCommand(""""command":"open"""")
+
+        assertTrue(decoded is DecodeResult.Rejected, "Decoded: $decoded")
+    }
+
+    @Test
+    fun `refuses parameters with a link`() {
+        val decoded = decodeCommand(""""command":"open","link":"cdbsample://dialog","parameters":{"tab":"a"}""")
+
+        assertTrue(decoded is DecodeResult.Rejected, "Decoded: $decoded")
+    }
+
+    @Test
+    fun `refuses a parameter that is not a string`() {
+        val decoded = decodeCommand(""""command":"open","route":"settings","parameters":{"tab":3}""")
+
+        assertTrue(decoded is DecodeResult.Rejected, "Decoded: $decoded")
+    }
+
+    @Test
+    fun `round-trips the route list request`() {
+        assertRoundTrips(Command.ListRoutes)
+    }
 }

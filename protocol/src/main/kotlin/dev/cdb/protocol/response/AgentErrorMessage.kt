@@ -13,13 +13,21 @@ fun AgentError.describe(): String =
         is AgentError.Timeout -> message
         is AgentError.Internal -> message
         AgentError.Busy -> "The agent holds as many connections as it can and did not read the request"
+        is AgentError.HookFailed -> describeHookFailed(this)
     }
 
 private fun describeNotFound(error: AgentError.NotFound): String {
+    if (error.subject == MissingSubject.LINK_HANDLER) return "No link handler is registered"
     val missing = "No ${error.subject.wireName()} matches"
     if (error.closest.isEmpty()) return missing
     return "$missing. Closest: ${error.closest.joinToString(", ") { text -> "\"$text\"" }}"
 }
+
+private fun describeHookFailed(error: AgentError.HookFailed): String =
+    when (val hook = error.hook) {
+        is FailedHook.Route -> "The handler of route ${hook.name} threw ${error.exception}"
+        is FailedHook.Link -> "The link handler threw ${error.exception} while opening ${hook.link}"
+    }
 
 private fun describeAmbiguous(error: AgentError.Ambiguous): String {
     if (error.windows.isNotEmpty()) return "${error.windows.size} windows match; name one by title or index"

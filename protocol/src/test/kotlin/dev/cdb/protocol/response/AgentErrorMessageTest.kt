@@ -31,4 +31,32 @@ class AgentErrorMessageTest {
             states = emptyList(),
             ownerIndex = null,
         )
+
+    @Test
+    fun `describes a route handler that threw`() {
+        val error = AgentError.HookFailed(FailedHook.Route("settings"), "java.lang.IllegalStateException: no tab")
+
+        assertEquals("The handler of route settings threw java.lang.IllegalStateException: no tab", error.describe())
+    }
+
+    @Test
+    fun `describes a link handler that threw`() {
+        val error = AgentError.HookFailed(FailedHook.Link("cdbsample://dialog"), "java.lang.Error: no")
+
+        assertEquals("The link handler threw java.lang.Error: no while opening cdbsample://dialog", error.describe())
+    }
+
+    @Test
+    fun `describes a missing link handler in words`() {
+        val error = AgentError.NotFound(closest = emptyList(), subject = MissingSubject.LINK_HANDLER)
+
+        assertEquals("No link handler is registered", error.describe())
+    }
+
+    @Test
+    fun `describes a missing state with its closest names`() {
+        val error = AgentError.NotFound(closest = listOf("counter"), subject = MissingSubject.STATE)
+
+        assertEquals("No state matches. Closest: \"counter\"", error.describe())
+    }
 }

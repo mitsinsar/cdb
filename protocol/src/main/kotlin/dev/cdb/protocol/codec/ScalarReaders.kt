@@ -20,3 +20,10 @@ private fun asText(value: JsonValue): String? = (value as? JsonString)?.value
 private fun asDouble(value: JsonValue): Double? = (value as? JsonNumber)?.value
 
 private fun asBoolean(value: JsonValue): Boolean? = (value as? JsonBoolean)?.value
+
+internal fun FieldReader.rejectEmpty(
+    name: String,
+    text: String,
+) {
+    if (text.isEmpty()) reject(name, "must not be empty")
+}
