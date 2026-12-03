@@ -29,6 +29,8 @@ import java.nio.file.attribute.PosixFilePermissions
 
 private const val SLEEP_SECONDS = "60"
 private const val OWNER_ALL = "rwx------"
+private const val SLEEPING_WRAPPER = "#!/bin/sh\nexec /bin/sleep $SLEEP_SECONDS\n"
+private const val FAILING_WRAPPER = "#!/bin/sh\nexit 1\n"
 
 class LaunchCommandTest {
     @TempDir
@@ -239,6 +241,40 @@ class LaunchCommandTest {
     }
 
     @Test
+    fun `deletes the init script when the gradle launch is ready`() {
+        val project = projectWithWrapper(SLEEPING_WRAPPER)
+        writePortFile(home, samplePortFile(pid = 4812L, name = "Notes").copy(launchId = "launch-1"))
+
+        val result = run(listOf("launch", "--gradle", "--cwd", project.toString(), "--until", "agent"))
+        sleepingChildren().forEach(ProcessHandle::destroyForcibly)
+
+        assertEquals(ExitCode.DONE.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertFalse(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `deletes the init script when the gradle build fails`() {
+        val project = projectWithWrapper(FAILING_WRAPPER)
+
+        val result = run(listOf("launch", "--gradle", "--cwd", project.toString()))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertFalse(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `keeps the init script with keep on failure when the gradle build is still running`() {
+        val project = projectWithWrapper(SLEEPING_WRAPPER)
+
+        val result =
+            runWithUnreadableApps(listOf("launch", "--gradle", "--cwd", project.toString(), "--keep-on-failure"))
+        sleepingChildren().forEach(ProcessHandle::destroyForcibly)
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertTrue(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `runs java from the java home given with env`() {
         val javaHome = home.resolve("no-such-jdk")
 
@@ -285,6 +321,13 @@ class LaunchCommandTest {
     private fun projectWithUnrunnableWrapper(): Path {
         val project = Files.createDirectories(home.resolve("project"))
         Files.createFile(project.resolve("gradlew"))
+        return project
+    }
+
+    private fun projectWithWrapper(script: String): Path {
+        val project = Files.createDirectories(home.resolve("project"))
+        val wrapper = Files.writeString(project.resolve("gradlew"), script)
+        Files.setPosixFilePermissions(wrapper, PosixFilePermissions.fromString(OWNER_ALL))
         return project
     }
 

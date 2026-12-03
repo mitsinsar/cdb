@@ -141,8 +141,8 @@ class RestartCallTest {
         )
 
     private fun launch(spec: LaunchSpec): LaunchResult {
-        val running =
-            RunningLaunch(spec.target, StartedLaunch(RunningProcess(), NEW_LAUNCH), logFile = null, tee = null)
+        val started = StartedLaunch(RunningProcess(), NEW_LAUNCH)
+        val running = RunningLaunch(spec.target, started, logFile = null, tee = null, initScript = null)
         return LaunchResult.Ready(LaunchedApp(newApp, NEW_LAUNCH, logFile = null), emptyList(), running)
     }
 }

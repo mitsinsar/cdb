@@ -147,7 +147,8 @@ class LaunchPrinterTest {
         target: LaunchTarget,
         others: List<PortFile>,
     ): LaunchResult.Ready {
-        val running = RunningLaunch(target, StartedLaunch(RunningProcess(), "launch-1"), logFile, tee = null)
+        val started = StartedLaunch(RunningProcess(), "launch-1")
+        val running = RunningLaunch(target, started, logFile, tee = null, initScript = null)
         return LaunchResult.Ready(launched, others, running)
     }
 

@@ -30,6 +30,7 @@ internal data class RunningLaunch(
     val started: StartedLaunch,
     val logFile: Path?,
     val tee: OutputTee?,
+    val initScript: Path?,
 )
 
 internal enum class Cleanup { NOTHING_LEFT, STOPPED, STILL_RUNNING, KEPT }
@@ -70,7 +71,10 @@ internal class Launcher(
                 is StartAttempt.Running -> attempt.running
             }
         val result = settle(running, settings)
-        if (result is LaunchResult.Failed) running.tee?.close()
+        when (result) {
+            is LaunchResult.Ready -> deleteInitScriptOf(running)
+            is LaunchResult.Failed -> running.tee?.close()
+        }
         return result
     }
 
@@ -88,7 +92,7 @@ internal class Launcher(
         val scriptProblem = writeInitScriptFor(spec)
         if (scriptProblem != null) return StartAttempt.NotStarted(noApp(scriptProblem))
         val attempt = startWithLog(spec, output)
-        if (attempt is StartAttempt.NotStarted) deleteInitScriptFor(spec)
+        if (attempt is StartAttempt.NotStarted) initScriptOf(spec)?.let(::deleteInitScript)
         return attempt
     }
 
@@ -102,7 +106,7 @@ internal class Launcher(
         return try {
             val started = tools.starter.start(ProcessStart(buildProcess(spec), spec.options.cwd), output)
             val launch = StartedLaunch(started.process, spec.options.launchId)
-            StartAttempt.Running(RunningLaunch(spec.target, launch, output.logFile, started.tee))
+            StartAttempt.Running(RunningLaunch(spec.target, launch, output.logFile, started.tee, initScriptOf(spec)))
         } catch (error: IOException) {
             newLogFile?.let(::deleteUnusedLog)
             StartAttempt.NotStarted(noApp(LaunchText.couldNotStart(targetLabel(spec.target), reasonOf(error))))
@@ -155,7 +159,11 @@ internal class Launcher(
     ): ReadinessState.Settled {
         val onNewStage = { stage: LaunchStage -> reportStage(StageReport(stage, running.target, running.logFile)) }
         if (settings.isKeptOnFailure) return tools.watch.await(running.started, readiness, onNewStage)
-        val stopOnShutdown = tools.onShutdown { tools.stopper.stop(tools.stopper.leftoversOf(running.started)) }
+        val stopOnShutdown =
+            tools.onShutdown {
+                tools.stopper.stop(tools.stopper.leftoversOf(running.started))
+                deleteInitScriptOf(running)
+            }
         return stopOnShutdown.use { tools.watch.await(running.started, readiness, onNewStage) }
     }
 
@@ -182,13 +190,23 @@ internal class Launcher(
         running: RunningLaunch,
         settings: LaunchSettings,
     ): Cleanup {
-        val leftovers = tools.stopper.leftoversOf(running.started)
-        if (leftovers.processes.isEmpty()) return Cleanup.NOTHING_LEFT
-        if (settings.isKeptOnFailure) return Cleanup.KEPT
-        val results = tools.stopper.stop(leftovers)
-        if (StopResult.StillRunning in results) return Cleanup.STILL_RUNNING
-        return Cleanup.STOPPED
+        val cleanup = stopLeftovers(tools.stopper, running, settings)
+        if (cleanup != Cleanup.KEPT) deleteInitScriptOf(running)
+        return cleanup
     }
+}
+
+private fun stopLeftovers(
+    stopper: LaunchStopper,
+    running: RunningLaunch,
+    settings: LaunchSettings,
+): Cleanup {
+    val leftovers = stopper.leftoversOf(running.started)
+    if (leftovers.processes.isEmpty()) return Cleanup.NOTHING_LEFT
+    if (settings.isKeptOnFailure) return Cleanup.KEPT
+    val results = stopper.stop(leftovers)
+    if (StopResult.StillRunning in results) return Cleanup.STILL_RUNNING
+    return Cleanup.STOPPED
 }
 
 private fun failureContext(
@@ -197,6 +215,10 @@ private fun failureContext(
 ): FailureContext {
     val logTail = running.logFile?.let(::readLogTail).orEmpty()
     return FailureContext(settings.timeoutMs, targetLabel(running.target), running.logFile, logTail)
+}
+
+private fun deleteInitScriptOf(running: RunningLaunch) {
+    running.initScript?.let(::deleteInitScript)
 }
 
 private fun noApp(problem: String): CommandFailure = CommandFailure(ExitCode.NO_APP, problem)

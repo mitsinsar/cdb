@@ -269,7 +269,7 @@ class RestarterTest {
         val failure = launchFailure
         if (failure != null) return LaunchResult.Failed(failure)
         val started = StartedLaunch(RunningProcess(), NEW_LAUNCH)
-        val running = RunningLaunch(spec.target, started, logFile = null, tee = null)
+        val running = RunningLaunch(spec.target, started, logFile = null, tee = null, initScript = null)
         return LaunchResult.Ready(launchedApp(), emptyList(), running)
     }
 }
