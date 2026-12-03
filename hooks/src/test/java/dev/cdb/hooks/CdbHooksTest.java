@@ -35,6 +35,12 @@ class CdbHooksTest {
         return registration;
     }
 
+    private Registration registerRoute(String name, Consumer<Map<String, String>> handler) {
+        Registration registration = CdbHooks.route(name, handler);
+        registrations.add(registration);
+        return registration;
+    }
+
     private Registration registerLinks(Consumer<URI> handler) {
         Registration registration = CdbHooks.links(handler);
         registrations.add(registration);
@@ -114,6 +120,42 @@ class CdbHooksTest {
         registerLinks(replacement);
 
         assertSame(replacement, HookRegistry.INSTANCE.linkHandler());
+    }
+
+    @Test
+    @DisplayName("keeps a state registered again with the same reader when the first registration is closed")
+    void keepsAStateRegisteredAgainWithTheSameReaderWhenTheFirstRegistrationIsClosed() {
+        Supplier<?> reader = () -> "same";
+        Registration first = registerState("sameReader", reader);
+        registerState("sameReader", reader);
+
+        first.close();
+
+        assertSame(reader, states().get("sameReader"));
+    }
+
+    @Test
+    @DisplayName("keeps a route registered again with the same handler when the first registration is closed")
+    void keepsARouteRegisteredAgainWithTheSameHandlerWhenTheFirstRegistrationIsClosed() {
+        Consumer<Map<String, String>> handler = parameters -> { };
+        Registration first = registerRoute("sameHandler", handler);
+        registerRoute("sameHandler", handler);
+
+        first.close();
+
+        assertSame(handler, HookRegistry.INSTANCE.routesCopy().get("sameHandler"));
+    }
+
+    @Test
+    @DisplayName("keeps the link handler registered again when the first registration is closed")
+    void keepsTheLinkHandlerRegisteredAgainWhenTheFirstRegistrationIsClosed() {
+        Consumer<URI> handler = link -> { };
+        Registration first = registerLinks(handler);
+        registerLinks(handler);
+
+        first.close();
+
+        assertSame(handler, HookRegistry.INSTANCE.linkHandler());
     }
 
     @Test
