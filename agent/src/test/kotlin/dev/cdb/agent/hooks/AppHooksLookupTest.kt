@@ -36,7 +36,7 @@ private class LoaderHiding(
 class AppHooksLookupTest {
     private val registrations = mutableListOf<AutoCloseable>()
     private val testLoader: ClassLoader = javaClass.classLoader
-    private val loaderWithoutHooks = URLClassLoader(emptyArray(), null)
+    private val loaderWithoutHooks = ClassLoader.getPlatformClassLoader()
 
     @AfterEach
     fun closeRegistrations() {

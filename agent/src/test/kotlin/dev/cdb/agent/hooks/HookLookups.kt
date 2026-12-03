@@ -3,7 +3,6 @@ package dev.cdb.agent.hooks
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.wait.ComposeLoaderSearch
 import java.awt.EventQueue
-import java.net.URLClassLoader
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
@@ -15,7 +14,7 @@ internal fun lookupInTestLoader(): AppHooksLookup =
     AppHooksLookup(AppHooksLookup::class.java.classLoader) { ComposeLoaderSearch.NotSeen }
 
 internal fun lookupWithoutHooks(composeSearch: ComposeLoaderSearch): AppHooksLookup =
-    AppHooksLookup(URLClassLoader(emptyArray(), null)) { composeSearch }
+    AppHooksLookup(ClassLoader.getPlatformClassLoader()) { composeSearch }
 
 internal fun awaitEdtIdle() {
     val idle = CompletableFuture<Unit>()
