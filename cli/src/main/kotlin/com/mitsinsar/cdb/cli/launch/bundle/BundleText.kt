@@ -48,6 +48,9 @@ internal object BundleText {
         argsName: String,
     ): String = "Give a packaged app alone in $commandName; pass arguments to the app with $argsName."
 
+    fun noApp(path: String): String =
+        "No app at $path. Give the path of an installed .app or a createDistributable folder."
+
     fun installer(path: String): String =
         "$path is an installer, not an app. Install the app, then give cdb the installed app: " +
             "cdb launch <MyApp.app or app folder>."

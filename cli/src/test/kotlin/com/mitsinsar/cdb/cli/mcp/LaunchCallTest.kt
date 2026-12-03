@@ -11,6 +11,7 @@ import com.mitsinsar.cdb.cli.launch.LaunchStorage
 import com.mitsinsar.cdb.cli.launch.LaunchTarget
 import com.mitsinsar.cdb.cli.launch.SAMPLE_BUNDLE_NAME
 import com.mitsinsar.cdb.cli.launch.StubLaunchedJvmAttach
+import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import com.mitsinsar.cdb.cli.launch.bundle.JvmPids
 import com.mitsinsar.cdb.cli.launch.writeSampleBundle
 import com.mitsinsar.cdb.cli.launch.writeSampleJdk
@@ -46,6 +47,16 @@ class LaunchCallTest {
         val answer = call().launch(LaunchRequest(bundle = program.toString()))
 
         assertEquals(ToolAnswer.InvalidArguments(McpToolText.notAPackagedApp(program.toString())), answer)
+        assertEquals(0, launched.size)
+    }
+
+    @Test
+    fun `refuses a command that names a packaged app that does not exist`() {
+        val missing = temp.resolve("Typo.app").toString()
+
+        val answer = call().launch(LaunchRequest(command = listOf(missing)))
+
+        assertEquals(ToolAnswer.Failed(BundleText.noApp(missing)), answer)
         assertEquals(0, launched.size)
     }
 

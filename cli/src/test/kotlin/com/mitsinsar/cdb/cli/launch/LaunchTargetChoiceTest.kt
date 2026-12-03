@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.nio.file.Files
 import java.nio.file.Path
 
 class LaunchTargetChoiceTest {
@@ -104,6 +106,40 @@ class LaunchTargetChoiceTest {
         val choice = chooseTarget(noFlags.copy(command = listOf("bad\u0000word")), LAUNCH_FLAGS, workingDirectory)
 
         assertEquals(TargetChoice.Chosen(LaunchTarget.Command(listOf("bad\u0000word"))), choice)
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "/nonexistent/My.app",
+            "/nonexistent/My.app/",
+            "/nonexistent/My.app/Contents/MacOS/My",
+            "C:\\Apps\\My.app\\Contents",
+            "C:\\Apps\\MyApp\\MyApp.exe",
+        ],
+    )
+    fun `refuses a packaged app path that does not exist`(word: String) {
+        val choice = chooseTarget(noFlags.copy(command = listOf(word)), LAUNCH_FLAGS, workingDirectory)
+
+        assertEquals(TargetChoice.Refused(BundleText.noApp(word)), choice)
+    }
+
+    @Test
+    fun `chooses a command target for a program that does not exist`() {
+        val choice = chooseTarget(noFlags.copy(command = listOf("/nonexistent/tool")), LAUNCH_FLAGS, workingDirectory)
+
+        assertEquals(TargetChoice.Chosen(LaunchTarget.Command(listOf("/nonexistent/tool"))), choice)
+    }
+
+    @Test
+    fun `chooses a command target for an exe that exists outside a packaged app`(
+        @TempDir temp: Path,
+    ) {
+        val installer = Files.createFile(temp.resolve("Setup.exe")).toString()
+
+        val choice = chooseTarget(noFlags.copy(command = listOf(installer)), LAUNCH_FLAGS, workingDirectory)
+
+        assertEquals(TargetChoice.Chosen(LaunchTarget.Command(listOf(installer))), choice)
     }
 
     private val gradleFlagsWith =

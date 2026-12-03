@@ -86,7 +86,7 @@ internal fun chooseTarget(
     when (val lookup = bundleLookupOf(flags.command, workingDirectory)) {
         is BundleLookup.Found -> bundleChoice(lookup.bundle, flags, names)
         is BundleLookup.Broken -> TargetChoice.Refused(lookup.problem)
-        BundleLookup.NotABundle -> notBundleChoice(flags, names)
+        BundleLookup.NotABundle -> missingBundleChoice(flags.command, workingDirectory) ?: notBundleChoice(flags, names)
     }
 
 private fun notBundleChoice(

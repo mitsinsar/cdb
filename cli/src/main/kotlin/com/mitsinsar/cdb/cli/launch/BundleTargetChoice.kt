@@ -5,7 +5,9 @@ import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import com.mitsinsar.cdb.cli.launch.bundle.JavaSetting
 import com.mitsinsar.cdb.cli.launch.bundle.findAppBundleAt
+import com.mitsinsar.cdb.cli.launch.bundle.looksLikePackagedApp
 import com.mitsinsar.cdb.cli.launch.bundle.pathOfWord
+import java.nio.file.Files
 import java.nio.file.Path
 
 internal fun bundleLookupOf(
@@ -15,6 +17,17 @@ internal fun bundleLookupOf(
     val word = command.firstOrNull()?.takeUnless(::isJavaExecutable) ?: return BundleLookup.NotABundle
     val path = pathOfWord(word) ?: return BundleLookup.NotABundle
     return findAppBundleAt(workingDirectory.resolve(path).toString())
+}
+
+internal fun missingBundleChoice(
+    command: List<String>,
+    workingDirectory: Path,
+): TargetChoice.Refused? {
+    val word = command.firstOrNull()?.takeUnless(::isJavaExecutable) ?: return null
+    if (!looksLikePackagedApp(word)) return null
+    val path = pathOfWord(word) ?: return null
+    if (Files.exists(workingDirectory.resolve(path))) return null
+    return TargetChoice.Refused(BundleText.noApp(word))
 }
 
 internal fun isPackagedApp(

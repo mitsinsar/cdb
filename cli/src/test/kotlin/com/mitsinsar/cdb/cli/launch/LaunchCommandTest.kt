@@ -128,6 +128,15 @@ class LaunchCommandTest {
         assertTrue(result.stderr.contains("Install the app"), "Stderr: ${result.stderr}")
     }
 
+    @Test
+    fun `refuses a packaged app that does not exist before starting anything`() {
+        val result = run(listOf("launch", "/nonexistent/My.app"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(BundleText.noApp("/nonexistent/My.app") + "\n", result.stderr)
+        assertEquals(emptyList<LaunchRecord>(), records.list())
+    }
+
     @ParameterizedTest
     @ValueSource(strings = ["--main", "--jar", "--classpath", "--gradle", "--task", "--gradle-arg", "--inject"])
     fun `refuses --main and the other flags a bundle cannot take`(flag: String) {
