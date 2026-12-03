@@ -72,4 +72,11 @@ class GradleInitScriptTest {
         assertTrue(script.contains(GradleLaunchText.noJavaExecTask("runDev")))
         assertTrue(script.contains(GradleLaunchText.pluginDoesNotListTask("runDev")))
     }
+
+    @Test
+    fun `runs only in the root build`() {
+        val script = gradleInitScriptText(baseSettings)
+
+        assertTrue(script.contains("if (gradle.parent == null) {"))
+    }
 }

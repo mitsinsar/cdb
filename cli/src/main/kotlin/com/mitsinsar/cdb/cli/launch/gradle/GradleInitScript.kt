@@ -5,8 +5,11 @@ private const val PLUGIN_CLASS = "com.mitsinsar.cdb.gradle.CdbPlugin"
 private const val EXTENSION_NAME = "cdb"
 private const val SEPARATOR = ", "
 
-internal fun gradleInitScriptText(settings: GradleInitSettings): String =
-    listOf(settingsSection(settings), prepareSection(), checkSection(settings.task.name)).joinToString("\n") + "\n"
+internal fun gradleInitScriptText(settings: GradleInitSettings): String {
+    val rootBuildOnly = listOf(prepareSection(), checkSection(settings.task.name)).joinToString("\n")
+    return listOf(settingsSection(settings), "if (gradle.parent == null) {", rootBuildOnly, "}").joinToString("\n") +
+        "\n"
+}
 
 private fun settingsSection(settings: GradleInitSettings): String {
     val projectPath = settings.task.projectPath?.let(::groovyLiteral) ?: "null"
