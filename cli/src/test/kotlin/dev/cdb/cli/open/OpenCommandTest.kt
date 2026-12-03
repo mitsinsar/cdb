@@ -1,11 +1,15 @@
 package dev.cdb.cli.open
 
 import dev.cdb.cli.ExitCode
+import dev.cdb.cli.cdbCommand
+import dev.cdb.cli.step.StepCheck
+import dev.cdb.cli.step.StepCheckResult
 import dev.cdb.cli.window.CommandTestHarness
 import dev.cdb.cli.window.CommandTestRun
 import dev.cdb.cli.window.WINDOW_INFO
 import dev.cdb.cli.window.answered
 import dev.cdb.cli.window.failed
+import dev.cdb.client.allAliveAppDirectory
 import dev.cdb.protocol.request.COMMAND_OPEN
 import dev.cdb.protocol.request.COMMAND_ROUTES
 import dev.cdb.protocol.request.Command
@@ -162,6 +166,13 @@ class OpenCommandTest {
 
         assertEquals(ExitCode.NO_APP.value, run.result.statusCode)
         assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
+    fun `allows open as a script step`() {
+        val result = StepCheck { cdbCommand(allAliveAppDirectory(home)) }.check(listOf("open", "settings"))
+
+        assertEquals(StepCheckResult.Valid("open"), result)
     }
 
     private fun resultOf(run: CommandTestRun): List<Any> =
