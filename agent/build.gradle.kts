@@ -22,6 +22,7 @@ dependencies {
 
 tasks.shadowJar {
     relocate("kotlin", "dev.cdb.shaded.kotlin")
+    relocate("dev.cdb.protocol", "dev.cdb.agent.shaded.protocol")
     minimize()
     dependencies {
         exclude(dependency("org.jetbrains:annotations"))

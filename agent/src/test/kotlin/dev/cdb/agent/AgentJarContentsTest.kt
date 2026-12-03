@@ -30,4 +30,14 @@ class AgentJarContentsTest {
 
         assertFalse(hasHooksClass)
     }
+
+    @Test
+    fun `holds no unrelocated protocol class`() {
+        val hasProtocolClass =
+            ZipFile(System.getProperty("cdb.agentJar")).use { jar ->
+                jar.entries().asSequence().any { entry -> entry.name.startsWith("dev/cdb/protocol/") }
+            }
+
+        assertFalse(hasProtocolClass)
+    }
 }
