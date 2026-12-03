@@ -35,8 +35,15 @@ class GradleTaskTest {
         assertTrue(parsed is GradleTaskParse.Invalid, "Parsed: $parsed")
     }
 
+    @Test
+    fun `refuses a task ending in a colon without the relative path hint`() {
+        val parsed = parseGradleTask("run:")
+
+        assertEquals(GradleTaskParse.Invalid(GradleLaunchText.notOneTask("run:")), parsed)
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = ["", " ", "run demo", ":desktopApp:", "::run", "desktopApp:run"])
+    @ValueSource(strings = ["", " ", "run demo", ":desktopApp:", "::run", "desktopApp:run", "run:"])
     fun `refuses text that is not one exact task name or path`(text: String) {
         val parsed = parseGradleTask(text)
 

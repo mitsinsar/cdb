@@ -24,6 +24,11 @@ internal fun parseGradleTask(text: String): GradleTaskParse {
     if (isBlankOrSpaced) return GradleTaskParse.Invalid(GradleLaunchText.notOneTask(text))
     if (TASK_LIST_SEPARATOR in text) return GradleTaskParse.Invalid(GradleLaunchText.taskList(text))
     if (PATH_SEPARATOR !in text) return GradleTaskParse.Parsed(GradleTask(projectPath = null, name = text))
+    return parseTaskPathText(text)
+}
+
+private fun parseTaskPathText(text: String): GradleTaskParse {
+    if (text.endsWith(PATH_SEPARATOR)) return GradleTaskParse.Invalid(GradleLaunchText.notOneTask(text))
     if (!text.startsWith(PATH_SEPARATOR)) return GradleTaskParse.Invalid(GradleLaunchText.relativeTaskPath(text))
     return parseTaskPath(text)
 }
