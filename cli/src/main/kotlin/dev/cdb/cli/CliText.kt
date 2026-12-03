@@ -28,6 +28,8 @@ internal object CliText {
             "Select one window with -w, or retry."
     private const val PICK_AN_APP = "Pick one with -a <name or pid>."
 
+    fun versionLine(version: String): String = "cdb $version"
+
     fun noNodeMatches(filter: String): String = "No element contains \"$filter\" in its name, test tag or value."
 
     fun unresponsiveApp(
