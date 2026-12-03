@@ -1,7 +1,6 @@
 package com.mitsinsar.cdb.cli.launch.bundle
 
 import java.nio.file.Files
-import java.nio.file.InvalidPathException
 import java.nio.file.Path
 
 private const val CONFIG_SUFFIX = ".cfg"
@@ -11,15 +10,7 @@ internal fun findAppBundleAt(word: String): BundleLookup {
     return findAppBundle(path)
 }
 
-private fun existingPathOf(word: String): Path? {
-    val path =
-        try {
-            Path.of(word)
-        } catch (_: InvalidPathException) {
-            return null
-        }
-    return path.takeIf { candidate -> Files.exists(candidate) }
-}
+private fun existingPathOf(word: String): Path? = pathOfWord(word)?.takeIf { candidate -> Files.exists(candidate) }
 
 internal fun findAppBundle(path: Path): BundleLookup {
     val start = path.toAbsolutePath().normalize()
