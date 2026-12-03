@@ -1,0 +1,48 @@
+package dev.cdb.cli.open
+
+import dev.cdb.cli.output.jsonObjectOf
+import dev.cdb.cli.text.alignedLines
+import dev.cdb.protocol.json.JsonArray
+import dev.cdb.protocol.json.JsonBoolean
+import dev.cdb.protocol.json.JsonObject
+import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.request.OpenTarget
+import dev.cdb.protocol.response.CommandResult
+
+internal object OpenPrinter {
+    fun routeLines(routes: CommandResult.Routes): List<String> {
+        val routeRows = routes.routes.map { route -> listOf(OpenText.ROUTE_LABEL, route) }
+        if (!routes.handlesLinks) return alignedLines(routeRows)
+        return alignedLines(routeRows + listOf(listOf(OpenText.LINKS_LABEL, OpenText.LINKS_HANDLED)))
+    }
+
+    fun routesJson(routes: CommandResult.Routes): JsonObject =
+        jsonObjectOf(
+            "routes" to JsonArray(routes.routes.map(::JsonString)),
+            "handlesLinks" to JsonBoolean(routes.handlesLinks),
+            "hasHooks" to JsonBoolean(routes.hasHooks),
+        )
+
+    fun openedText(
+        target: OpenTarget,
+        appLabel: String,
+    ): String = OpenText.opened(targetText(target), appLabel)
+
+    fun openedJson(target: OpenTarget): JsonObject =
+        when (target) {
+            is OpenTarget.Route -> routeJson(target)
+            is OpenTarget.Link -> jsonObjectOf("link" to JsonString(target.link))
+        }
+
+    private fun targetText(target: OpenTarget): String =
+        when (target) {
+            is OpenTarget.Route -> OpenText.routeWithParameters(target.name, target.parameters)
+            is OpenTarget.Link -> target.link
+        }
+
+    private fun routeJson(route: OpenTarget.Route): JsonObject =
+        jsonObjectOf(
+            "route" to JsonString(route.name),
+            "parameters" to JsonObject(route.parameters.mapValues { (_, value) -> JsonString(value) }),
+        )
+}

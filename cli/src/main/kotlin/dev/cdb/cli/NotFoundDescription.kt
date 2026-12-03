@@ -36,8 +36,12 @@ private fun describeMissing(
             describeMissingState(refusal)
         }
 
-        MissingSubject.ROUTE, MissingSubject.LINK_HANDLER -> {
-            MissText.noElementMatches(labelOf(refusal.app), refusal.error.closest)
+        MissingSubject.ROUTE -> {
+            describeMissingRoute(refusal)
+        }
+
+        MissingSubject.LINK_HANDLER -> {
+            describeMissingLinkHandler(refusal)
         }
     }
 

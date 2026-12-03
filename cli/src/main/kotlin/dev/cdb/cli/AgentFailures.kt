@@ -8,7 +8,6 @@ import dev.cdb.protocol.discovery.PortFile
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
-import dev.cdb.protocol.response.describe
 
 internal fun unreachableApp(
     app: PortFile,
@@ -40,7 +39,7 @@ private fun describe(
         is AgentError.Timeout -> describeTimeout(app, command, error)
         is AgentError.Internal -> AgentErrorText.agentFailed(labelOf(app), error.message)
         AgentError.Busy -> AgentErrorText.busy(labelOf(app))
-        is AgentError.HookFailed -> AgentErrorText.agentFailed(labelOf(app), error.describe())
+        is AgentError.HookFailed -> describeHookFailed(app, error)
     }
 }
 

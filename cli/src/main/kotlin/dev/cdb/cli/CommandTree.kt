@@ -32,6 +32,7 @@ import dev.cdb.cli.launch.LaunchCommand
 import dev.cdb.cli.logcat.LogcatCommand
 import dev.cdb.cli.marks.systemMarkStore
 import dev.cdb.cli.mcp.McpCommand
+import dev.cdb.cli.open.OpenCommand
 import dev.cdb.cli.quit.QuitCommand
 import dev.cdb.cli.quit.QuitSetup
 import dev.cdb.cli.quit.awaitProcessExit
@@ -85,6 +86,7 @@ private fun appCommands(
         FindCommand(cliRunner(directory)),
         AccessibilityCommand(cliRunner(directory)),
         StateCommand(cliRunner(directory)),
+        OpenCommand(cliRunner(directory)),
         AssertCommand(cliRunner(directory)),
         TypeCommand(cliRunner(directory)),
         KeyCommand(cliRunner(directory)),
