@@ -57,7 +57,7 @@ private fun NodeLayer.toJsonObject(): JsonObject =
 private fun FieldReader.readNodeLayer(): NodeLayer {
     val index = int("index")
     if (index < 1) reject("index", "must be 1 or more")
-    return NodeLayer(index, enumChoiceOr("kind", LayerKind.UNKNOWN))
+    return NodeLayer(index, enumChoiceOr(KIND_FIELD, LayerKind.UNKNOWN))
 }
 
 internal fun Bounds.toJsonObject(): JsonObject =
