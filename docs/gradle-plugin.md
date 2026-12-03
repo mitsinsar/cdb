@@ -2,7 +2,7 @@
 
 # Gradle plugin
 
-The Gradle plugin `dev.cdb` loads the cdb agent into your app whenever you run `./gradlew run`, or another `JavaExec` task you list. It is the easiest way to have cdb available while you develop.
+The Gradle plugin `io.github.mitsinsar.cdb` loads the cdb agent into your app whenever you run `./gradlew run`, or another `JavaExec` task you list. It is the easiest way to have cdb available while you develop.
 
 ## Apply it
 
@@ -20,7 +20,7 @@ Then apply the plugin in the app's `build.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("dev.cdb")
+    id("io.github.mitsinsar.cdb")
 }
 ```
 

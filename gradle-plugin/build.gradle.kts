@@ -1,4 +1,7 @@
-plugins { `java-gradle-plugin` }
+plugins {
+    `java-gradle-plugin`
+    alias(libs.plugins.plugin.publish)
+}
 
 val agentJar =
     configurations.create("agentJar") {
@@ -26,10 +29,16 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 gradlePlugin {
+    website = "https://github.com/mitsinsar/cdb"
+    vcsUrl = "https://github.com/mitsinsar/cdb"
     plugins {
         register("cdb") {
-            id = "dev.cdb"
+            id = "io.github.mitsinsar.cdb"
             implementationClass = "dev.cdb.gradle.CdbPlugin"
+            displayName = "cdb"
+            description =
+                "Adds the cdb agent to a Compose Desktop app's run task, so the cdb CLI can inspect and drive it."
+            tags = listOf("compose", "compose-desktop", "testing", "automation", "cdb")
         }
     }
 }
