@@ -296,7 +296,7 @@ When stderr is a terminal, cdb first prints `Attaching to SampleAppKt (pid 60148
 | Not a JVM | `Process 4321 is not a JVM of yours that cdb can see, so cdb does not attach to it. Attachable: …. Pick one: cdb attach <pid>.` | 3 |
 | Another user's JVM | `<app> belongs to the user build, and cdb runs as me. The JDK attaches only to JVMs of the same user: run cdb as build.` | 3 |
 | Dynamic agents turned off | `<app> does not allow agents loaded after start (-XX:-EnableDynamicAgentLoading). Restart it with -XX:+EnableDynamicAgentLoading, or start it with cdb launch.` | 3 |
-| Attach turned off | `<app> does not accept attach: it was started with -XX:+DisableAttachMechanism, or it is not a HotSpot JVM. Start it with cdb launch, or add the Gradle plugin dev.cdb.` | 3 |
+| Attach turned off | `<app> does not accept attach: it was started with -XX:+DisableAttachMechanism, or it is not a HotSpot JVM. Start it with cdb launch, or add the Gradle plugin com.mitsinsar.cdb.` | 3 |
 | No `java.instrument` | `<app> runs on a Java runtime without the java.instrument module, as packaged apps usually do, so the agent cannot load into it. Run the app's jar with cdb launch --jar <app.jar> instead.` | 3 |
 | JVM older than 11 | `<app> runs Java 8, and the cdb agent needs Java 11 or newer. Run the app on a newer JDK.` | 3 |
 | cdb runs without `jdk.attach` | `This cdb runs on <java.home>, which has no jdk.attach module, so it cannot attach. Point JAVA_HOME at a full JDK and run cdb again.` | 3 |

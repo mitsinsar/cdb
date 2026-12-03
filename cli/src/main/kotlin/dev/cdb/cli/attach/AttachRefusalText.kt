@@ -18,7 +18,7 @@ internal object AttachRefusalText {
 
     private fun attachDisabled(appLabel: String): String =
         "$appLabel does not accept attach: it was started with -XX:+DisableAttachMechanism, " +
-            "or it is not a HotSpot JVM. Start it with cdb launch, or add the Gradle plugin dev.cdb."
+            "or it is not a HotSpot JVM. Start it with cdb launch, or add the Gradle plugin com.mitsinsar.cdb."
 
     private fun dynamicLoadingDisabled(appLabel: String): String =
         "$appLabel does not allow agents loaded after start (-XX:-EnableDynamicAgentLoading). " +
