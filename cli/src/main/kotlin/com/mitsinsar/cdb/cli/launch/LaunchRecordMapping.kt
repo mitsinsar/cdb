@@ -8,13 +8,14 @@ import java.nio.file.Path
 internal fun recordedArgumentsOf(inputs: LaunchInputs): RecordedArguments {
     val requested = inputs.requested
     val target = requested.target
+    val bundle = recordedBundleOf(target.command, inputs.workingDirectory)
     return RecordedArguments(
         jar = target.jar?.toString(),
         classpath = target.classpath,
         main = target.main,
         args = target.args,
         java = target.java,
-        command = target.command,
+        command = target.command.takeIf { bundle == null }.orEmpty(),
         jvmArgs = requested.jvmArgs,
         envKeys = requested.env.keys.toList(),
         unsetEnv = requested.unsetEnv,
@@ -31,6 +32,9 @@ internal fun recordedArgumentsOf(inputs: LaunchInputs): RecordedArguments {
         gradle = target.isGradle,
         task = target.task,
         gradleArgs = target.gradleArgs,
+        bundle = bundle?.toString(),
+        ownRuntime = requested.isOwnRuntime,
+        copy = requested.isCopied,
     )
 }
 
@@ -59,7 +63,7 @@ internal fun launchInputsOf(
             main = launch.main,
             args = launch.args,
             java = launch.java,
-            command = launch.command,
+            command = launch.bundle?.let(::listOf) ?: launch.command,
             isGradle = launch.gradle,
             task = launch.task,
             gradleArgs = launch.gradleArgs,
@@ -76,6 +80,8 @@ internal fun launchInputsOf(
             agent = launch.agent?.let(Path::of),
             inject = inject,
             environment = EnvironmentSettings(launch.locale, launch.timeZone, launch.scale),
+            isCopied = launch.copy,
+            isOwnRuntime = launch.ownRuntime,
         )
     return RebuiltLaunch.Rebuilt(
         LaunchInputs(requested, Path.of(record.workingDirectory), until, launch.log?.let(Path::of)),

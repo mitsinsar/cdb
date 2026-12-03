@@ -32,7 +32,7 @@ internal fun chooseLaunchSpec(
     context: LaunchContext,
     names: LaunchTargetNames,
 ): SpecChoice =
-    when (val choice = chooseTarget(requested.target, names)) {
+    when (val choice = chooseTarget(requested.target, names, context.workingDirectory)) {
         is TargetChoice.Chosen -> {
             refusedCopyWithoutBundle(requested)
                 ?: refusedOwnRuntimeWithoutBundle(requested)

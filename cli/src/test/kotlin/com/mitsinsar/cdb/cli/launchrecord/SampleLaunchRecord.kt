@@ -27,6 +27,9 @@ internal fun sampleArguments(
         gradle = false,
         task = null,
         gradleArgs = emptyList(),
+        bundle = null,
+        ownRuntime = false,
+        copy = false,
     )
 
 internal fun sampleRecord(

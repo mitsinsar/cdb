@@ -4,11 +4,22 @@ import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
 import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import com.mitsinsar.cdb.cli.launch.bundle.findAppBundleAt
+import com.mitsinsar.cdb.cli.launch.bundle.pathOfWord
+import java.nio.file.Path
 
-internal fun bundleLookupOf(command: List<String>): BundleLookup {
+internal fun bundleLookupOf(
+    command: List<String>,
+    workingDirectory: Path,
+): BundleLookup {
     val word = command.firstOrNull()?.takeUnless(::isJavaExecutable) ?: return BundleLookup.NotABundle
-    return findAppBundleAt(word)
+    val path = pathOfWord(word) ?: return BundleLookup.NotABundle
+    return findAppBundleAt(workingDirectory.resolve(path).toString())
 }
+
+internal fun recordedBundleOf(
+    command: List<String>,
+    workingDirectory: Path,
+): Path? = (bundleLookupOf(command, workingDirectory) as? BundleLookup.Found)?.bundle?.root
 
 internal fun bundleChoice(
     bundle: AppBundle,

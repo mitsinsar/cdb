@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 class LaunchRecordMappingTest {
@@ -40,7 +41,15 @@ class LaunchRecordMappingTest {
         )
 
     private fun recordOf(inputs: LaunchInputs): LaunchRecord =
-        LaunchRecord("launch-1", "App", 1L, "2026-12-01T10:00:00Z", "/home/me/app", null, recordedArgumentsOf(inputs))
+        LaunchRecord(
+            "launch-1",
+            "App",
+            1L,
+            "2026-12-01T10:00:00Z",
+            inputs.workingDirectory.toString(),
+            null,
+            recordedArgumentsOf(inputs),
+        )
 
     @Test
     fun `keeps env keys and drops their values`() {
@@ -119,5 +128,70 @@ class LaunchRecordMappingTest {
         assertEquals("data", recorded.dataDir)
         assertEquals("agent.jar", recorded.agent)
         assertEquals("app.log", recorded.log)
+    }
+
+    private fun bundleInputs(
+        temp: Path,
+        word: String,
+    ): LaunchInputs {
+        val target = everything.requested.target.copy(jar = null, classpath = null, main = null, java = null)
+        val requested =
+            everything.requested.copy(
+                target = target.copy(command = listOf(word), args = listOf("--fast")),
+                isCopied = true,
+                isOwnRuntime = true,
+            )
+        return everything.copy(requested = requested, workingDirectory = temp)
+    }
+
+    @Test
+    fun `round trips a bundle launch through the record`(
+        @TempDir temp: Path,
+    ) {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val inputs = bundleInputs(temp, bundle.toString())
+
+        val rebuilt = launchInputsOf(recordOf(inputs), inputs.requested.env)
+
+        assertEquals(RebuiltLaunch.Rebuilt(inputs), rebuilt)
+    }
+
+    @Test
+    fun `records a bundle given as a relative path as an absolute path`(
+        @TempDir temp: Path,
+    ) {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val inputs = bundleInputs(temp, bundle.fileName.toString())
+
+        val recorded = recordedArgumentsOf(inputs)
+
+        assertEquals(bundle.toString(), recorded.bundle)
+        assertEquals(emptyList<String>(), recorded.command)
+        assertEquals(true, recorded.copy)
+        assertEquals(true, recorded.ownRuntime)
+    }
+
+    @Test
+    fun `records the bundle for a path inside the bundle`(
+        @TempDir temp: Path,
+    ) {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val inside = bundle.resolve("Contents/MacOS/$SAMPLE_BUNDLE_NAME")
+
+        val recorded = recordedArgumentsOf(bundleInputs(temp, inside.toString()))
+
+        assertEquals(bundle.toString(), recorded.bundle)
+    }
+
+    @Test
+    fun `records no bundle for a java command`(
+        @TempDir temp: Path,
+    ) {
+        writeSampleBundle(temp, appJavaVersion = "17")
+
+        val recorded = recordedArgumentsOf(bundleInputs(temp, "java"))
+
+        assertEquals(null, recorded.bundle)
+        assertEquals(listOf("java"), recorded.command)
     }
 }

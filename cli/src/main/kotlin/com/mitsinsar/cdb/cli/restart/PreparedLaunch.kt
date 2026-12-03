@@ -19,6 +19,7 @@ internal sealed interface PreparedLaunch {
     data class Ready(
         val inputs: LaunchInputs,
         val spec: LaunchSpec,
+        val warnings: List<String>,
     ) : PreparedLaunch
 
     data class Refused(
@@ -58,7 +59,7 @@ private fun specFor(
     context: LaunchContext,
 ): PreparedLaunch =
     when (val choice = chooseLaunchSpec(replayed(inputs), context, LAUNCH_FLAGS)) {
-        is SpecChoice.Built -> PreparedLaunch.Ready(inputs, choice.spec)
+        is SpecChoice.Built -> PreparedLaunch.Ready(inputs, choice.spec, choice.warnings)
         is SpecChoice.Invalid -> refused(choice.problem)
         is SpecChoice.Refused -> refused(choice.problem)
     }

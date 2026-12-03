@@ -75,8 +75,9 @@ internal sealed interface TargetChoice {
 internal fun chooseTarget(
     flags: TargetFlags,
     names: LaunchTargetNames,
+    workingDirectory: Path,
 ): TargetChoice =
-    when (val lookup = bundleLookupOf(flags.command)) {
+    when (val lookup = bundleLookupOf(flags.command, workingDirectory)) {
         is BundleLookup.Found -> bundleChoice(lookup.bundle, flags, names)
         is BundleLookup.Broken -> TargetChoice.Refused(lookup.problem)
         BundleLookup.NotABundle -> notBundleChoice(flags, names)

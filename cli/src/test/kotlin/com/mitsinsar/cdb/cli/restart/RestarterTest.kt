@@ -8,17 +8,20 @@ import com.mitsinsar.cdb.cli.environment.EnvironmentText
 import com.mitsinsar.cdb.cli.environment.GivenEnvironment
 import com.mitsinsar.cdb.cli.environment.MAC_OS
 import com.mitsinsar.cdb.cli.kill.CheckedApp
+import com.mitsinsar.cdb.cli.launch.BundleMode
 import com.mitsinsar.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import com.mitsinsar.cdb.cli.launch.GRADLE_LAUNCH_TIMEOUT_MS
 import com.mitsinsar.cdb.cli.launch.LaunchContext
 import com.mitsinsar.cdb.cli.launch.LaunchResult
 import com.mitsinsar.cdb.cli.launch.LaunchSettings
 import com.mitsinsar.cdb.cli.launch.LaunchSpec
+import com.mitsinsar.cdb.cli.launch.LaunchTarget
 import com.mitsinsar.cdb.cli.launch.LaunchText
 import com.mitsinsar.cdb.cli.launch.LaunchedApp
 import com.mitsinsar.cdb.cli.launch.RunningLaunch
 import com.mitsinsar.cdb.cli.launch.RunningProcess
 import com.mitsinsar.cdb.cli.launch.StartedLaunch
+import com.mitsinsar.cdb.cli.launch.writeSampleBundle
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.launchrecord.launchRecordPath
@@ -254,6 +257,32 @@ class RestarterTest {
         restarter().restart(RestartTarget.Running(oldApp, record, listOf(oldApp, helper)), settings)
 
         assertEquals(listOf(listOf(oldApp, helper)), stopCalls.map { (apps, _) -> apps.map(VerifiedApp::portFile) })
+    }
+
+    @Test
+    fun `shows the bundle warnings when a packaged app is restarted`() {
+        val bundle = writeSampleBundle(home, appJavaVersion = "17")
+        val java = Files.createFile(home.resolve("java"))
+        val bundled = sampleArguments(jar = null).copy(bundle = bundle.toString(), java = java.toString())
+
+        restarter().restart(RestartTarget.Stopped(record.copy(launch = bundled)), settings)
+
+        assertTrue(warnings.any { warning -> warning.contains("Cannot read which Java $java is") }, "$warnings")
+        assertTrue(launches.single().first.target is LaunchTarget.Bundle)
+    }
+
+    @Test
+    fun `restarts a packaged app launch from another folder`() {
+        val bundle = writeSampleBundle(home, appJavaVersion = "17")
+        val bundled = sampleArguments(jar = null).copy(bundle = bundle.toString(), ownRuntime = true)
+        val elsewhere = Files.createDirectories(home.resolve("elsewhere"))
+        val fromElsewhere = record.copy(workingDirectory = elsewhere.toString(), launch = bundled)
+
+        restarter().restart(RestartTarget.Stopped(fromElsewhere), settings)
+
+        val target = launches.single().first.target as LaunchTarget.Bundle
+        assertEquals(bundle, target.bundle.root)
+        assertEquals(BundleMode.OWN_RUNTIME, target.mode)
     }
 
     private fun running(): RestartTarget = RestartTarget.Running(oldApp, record, listOf(oldApp))

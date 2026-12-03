@@ -45,6 +45,9 @@ class LaunchRecordCodecTest {
                 gradle = false,
                 task = null,
                 gradleArgs = emptyList(),
+                bundle = null,
+                ownRuntime = false,
+                copy = false,
             )
 
         assertRoundTrips(sampleRecord().copy(launch = everything))
@@ -91,6 +94,24 @@ class LaunchRecordCodecTest {
         val decoded = LaunchRecordCodec.decode(old)
 
         assertTrue(old != text && !old.contains("gradle"), old)
+        assertEquals(DecodeResult.Decoded(sampleRecord()), decoded)
+    }
+
+    @Test
+    fun `round-trips a bundle launch through the record`() {
+        val bundle = sampleArguments(jar = null).copy(bundle = "/apps/My App.app", ownRuntime = true, copy = true)
+
+        assertRoundTrips(sampleRecord().copy(launch = bundle))
+    }
+
+    @Test
+    fun `reads a record written before bundle launches existed`() {
+        val text = LaunchRecordCodec.encode(sampleRecord())
+        val old = text.replace(",\"bundle\":null,\"ownRuntime\":false,\"copy\":false", "")
+
+        val decoded = LaunchRecordCodec.decode(old)
+
+        assertTrue(old != text && !old.contains("bundle"), old)
         assertEquals(DecodeResult.Decoded(sampleRecord()), decoded)
     }
 

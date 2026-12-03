@@ -24,6 +24,9 @@ private const val SCALE_FIELD = "scale"
 private const val GRADLE_FIELD = "gradle"
 private const val TASK_FIELD = "task"
 private const val GRADLE_ARGS_FIELD = "gradleArgs"
+private const val BUNDLE_FIELD = "bundle"
+private const val OWN_RUNTIME_FIELD = "ownRuntime"
+private const val COPY_FIELD = "copy"
 
 internal object LaunchRecordCodec {
     fun encode(record: LaunchRecord): String = record.toJsonObject().toJsonText()
@@ -90,6 +93,9 @@ private fun JsonFieldReader.readArguments(): RecordedArguments =
         gradle = optionalBoolean(GRADLE_FIELD),
         task = optionalString(TASK_FIELD),
         gradleArgs = optionalStringList(GRADLE_ARGS_FIELD),
+        bundle = optionalString(BUNDLE_FIELD),
+        ownRuntime = optionalBoolean(OWN_RUNTIME_FIELD),
+        copy = optionalBoolean(COPY_FIELD),
     )
 
 private fun LaunchRecord.toJsonObject(): JsonObject =
@@ -129,6 +135,9 @@ private fun RecordedArguments.toFields(): Map<String, JsonValue> =
         GRADLE_FIELD to JsonBoolean(gradle),
         TASK_FIELD to jsonTextOrNull(task),
         GRADLE_ARGS_FIELD to gradleArgs.toJsonValue(),
+        BUNDLE_FIELD to jsonTextOrNull(bundle),
+        OWN_RUNTIME_FIELD to JsonBoolean(ownRuntime),
+        COPY_FIELD to JsonBoolean(copy),
     )
 
 private fun List<String>.toJsonValue(): JsonValue = JsonArray(map { text -> JsonString(text) })

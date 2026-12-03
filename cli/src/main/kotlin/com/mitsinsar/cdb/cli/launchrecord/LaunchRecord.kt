@@ -33,4 +33,7 @@ internal data class RecordedArguments(
     val gradle: Boolean,
     val task: String?,
     val gradleArgs: List<String>,
+    val bundle: String?,
+    val ownRuntime: Boolean,
+    val copy: Boolean,
 )

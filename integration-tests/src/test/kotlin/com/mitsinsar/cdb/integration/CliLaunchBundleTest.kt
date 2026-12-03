@@ -3,6 +3,8 @@ package com.mitsinsar.cdb.integration
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -12,6 +14,7 @@ import java.nio.file.Path
 private const val BAD_USAGE_EXIT_CODE = 2
 private const val NEWER_JAVA_VERSION = "99"
 private const val FOLDER_WITH_SPACE = "packaged apps"
+private const val RESTART_MARKER = "-Dcdb.test.restarted=yes"
 
 class CliLaunchBundleTest {
     private val sample = availableSampleApps().first()
@@ -96,6 +99,47 @@ class CliLaunchBundleTest {
             assertTrue(commandLineOf(liveApps(cdbHome).single()).contains(copyFolder.toString()))
             assertTrue(Files.isRegularFile(copyFolder.resolve("$TEST_BUNDLE_NAME.cfg")))
         }
+    }
+
+    @Test
+    fun `restarts a bundle launch`(
+        @TempDir apps: Path,
+        @TempDir cdbHome: Path,
+        @TempDir elsewhere: Path,
+    ) {
+        val bundle = TestBundle.write(apps, sample)
+        val config = bundle.resolve("Contents/app/$TEST_BUNDLE_NAME.cfg")
+
+        withLaunchCleanup(cdbHome) {
+            val first = launchBundle(cdbHome, relativeToHere(bundle))
+            val firstApp = liveApps(cdbHome).single()
+            val firstCommandLine = commandLineOf(firstApp)
+            Files.writeString(config, Files.readString(config) + "java-options=$RESTART_MARKER\n")
+            moveRecordTo(cdbHome, firstApp, elsewhere)
+
+            val restarted = runCli(cdbHome, listOf("restart"))
+
+            assertEquals(0, first.statusCode, "Stderr: ${first.stderr}")
+            assertFalse(firstCommandLine.contains(RESTART_MARKER))
+            assertEquals(0, restarted.statusCode, "Stderr: ${restarted.stderr}")
+            val secondApp = liveApps(cdbHome).single()
+            assertNotEquals(firstApp.pid, secondApp.pid)
+            assertTrue(commandLineOf(secondApp).contains(RESTART_MARKER), commandLineOf(secondApp))
+        }
+    }
+
+    private fun relativeToHere(path: Path): Path = Path.of("").toAbsolutePath().relativize(path)
+
+    private fun moveRecordTo(
+        cdbHome: Path,
+        app: PortFile,
+        folder: Path,
+    ) {
+        val record = cdbHome.resolve("launches").resolve("${app.launchId}.json")
+        val text = Files.readString(record)
+        val moved = text.replace(Regex("\"workingDirectory\":\"[^\"]*\""), "\"workingDirectory\":\"$folder\"")
+        assertNotEquals(text, moved)
+        Files.writeString(record, moved)
     }
 
     private fun commandLineOf(app: PortFile): String {

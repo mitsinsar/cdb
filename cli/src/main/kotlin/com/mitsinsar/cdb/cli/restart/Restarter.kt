@@ -72,6 +72,7 @@ internal class Restarter(
         settings: RestartSettings,
     ): RestartOutcome {
         val inputs = replay.prepared.inputs
+        replay.prepared.warnings.forEach(tools.warn)
         val timeoutMs = timeoutMsOf(replay, settings)
         val launchSettings =
             LaunchSettings(inputs.until, timeoutMs, isAttached = false, inputs.log, settings.isKeptOnFailure)
