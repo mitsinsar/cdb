@@ -12,12 +12,26 @@ import org.gradle.api.tasks.OutputFile;
 import org.gradle.api.tasks.TaskAction;
 import org.gradle.api.tasks.UntrackedTask;
 
+/** Writes the agent jar the plugin carries into the build folder, where the JVM can load it. */
 @UntrackedTask(because = "The agent jar comes from the plugin's own classpath.")
 public abstract class ExtractAgentJar extends DefaultTask {
-    /** Replaced atomically whenever its bytes differ from the bundled agent. */
+    /** Created by Gradle when the plugin registers the task. */
+    public ExtractAgentJar() {
+    }
+
+    /**
+     * Replaced atomically whenever its bytes differ from the bundled agent.
+     *
+     * @return the extracted agent jar
+     */
     @OutputFile
     public abstract RegularFileProperty getAgentJar();
 
+    /**
+     * Writes the bundled agent to {@link #getAgentJar()}, unless the file already holds the same bytes.
+     *
+     * @throws IOException when the plugin jar has no bundled agent, or the file cannot be written
+     */
     @TaskAction
     public void extract() throws IOException {
         byte[] bundledAgent = readBundledAgent();
