@@ -30,10 +30,18 @@ private const val WINDOWS_PATH = "/api/windows"
 private const val HTTP_OK = 200
 private const val HTTP_FORBIDDEN = 403
 private const val INCREMENT_LINE_START = "push button \"Increment\""
+private const val RENAME_LINE_START = "label \"Rename\""
+private const val LAYER_PROPERTY = "Layer"
+private const val FIRST_POPUP_LAYER_TEXT = "popup layer 1"
 private const val FULL_AREA = 100.0
 private const val SECURITY_POLICY =
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; " +
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+private data class InspectorAddress(
+    val port: Int,
+    val token: String,
+)
 
 class CliInspectTest {
     private val httpClient: HttpClient = HttpClient.newHttpClient()
@@ -87,12 +95,24 @@ class CliInspectTest {
         val snapshot = withInspector(sample, cdbHome) { inspector -> apiJsonOf(inspector, SNAPSHOT_PATH) }
 
         val increment = incrementRowOf(snapshot)
-        val (centreLeft, centreTop) = centreOf(areaOf(increment))
-        val picked =
-            (snapshot.fields["hitOrder"] as JsonArray).items.first { id ->
-                areaContains(areaOf(rowWithId(snapshot, id)), centreLeft, centreTop)
+        assertEquals(increment.fields["id"], pickedAtCentreOf(snapshot, increment))
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `picks the menu item over the button beneath`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val snapshot =
+            withAppInspector(sample, cdbHome) { app, startInspector ->
+                openActionsMenu(app)
+                startInspector { inspector -> apiJsonOf(inspector, SNAPSHOT_PATH) }
             }
-        assertEquals(increment.fields["id"], picked)
+
+        val rename = rowsOf(snapshot).first { row -> textOf(row, "line").startsWith(RENAME_LINE_START) }
+        assertEquals(rename.fields["id"], pickedAtCentreOf(snapshot, rename))
+        assertTrue(propertiesOf(rename).contains(LAYER_PROPERTY to FIRST_POPUP_LAYER_TEXT), "Rename row: $rename")
     }
 
     @ParameterizedTest
@@ -123,11 +143,35 @@ class CliInspectTest {
         sample: SampleAppBuild,
         cdbHome: Path,
         use: (InspectorAddress) -> T,
+    ): T = withAppInspector(sample, cdbHome) { _, startInspector -> startInspector(use) }
+
+    private fun <T> withAppInspector(
+        sample: SampleAppBuild,
+        cdbHome: Path,
+        use: (SampleAppProcess, startInspector: ((InspectorAddress) -> T) -> T) -> T,
     ): T =
         withSearchField(sample, cdbHome) { app ->
-            InspectProcess.start(cdbHome, app.portFile.pid).use { process ->
-                use(inspectorAddressOf(parseObject(process.awaitFirstLine())))
+            use(app) { useInspector ->
+                InspectProcess.start(cdbHome, app.portFile.pid).use { process ->
+                    useInspector(inspectorAddressOf(parseObject(process.awaitFirstLine())))
+                }
             }
+        }
+
+    private fun pickedAtCentreOf(
+        snapshot: JsonObject,
+        row: JsonObject,
+    ): JsonValue {
+        val (centreLeft, centreTop) = centreOf(areaOf(row))
+        return (snapshot.fields["hitOrder"] as JsonArray).items.first { id ->
+            areaContains(areaOf(rowWithId(snapshot, id)), centreLeft, centreTop)
+        }
+    }
+
+    private fun propertiesOf(row: JsonObject): List<Pair<String, String>> =
+        (row.fields["properties"] as JsonArray).items.map { property ->
+            val (label, value) = (property as JsonArray).items.map { part -> (part as JsonString).value }
+            label to value
         }
 
     private fun inspectorAddressOf(printed: JsonObject): InspectorAddress =
@@ -196,11 +240,6 @@ class CliInspectTest {
         json: JsonObject,
         field: String,
     ): String = (json.fields[field] as JsonString).value
-
-    private data class InspectorAddress(
-        val port: Int,
-        val token: String,
-    )
 
     private data class PictureArea(
         val left: Double,

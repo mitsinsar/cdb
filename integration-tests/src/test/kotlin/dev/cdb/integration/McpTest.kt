@@ -78,6 +78,25 @@ class McpTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `finds a menu item with its layer`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val found =
+            withSearchField(sample, cdbHome) {
+                McpProcess.start(cdbHome).use { mcp ->
+                    mcp.request("initialize", INITIALIZE_PARAMS)
+                    succeeded(mcp.callTool("tap", """{"text":"$ACTIONS_TEXT"}"""))
+                    succeeded(mcp.callTool("wait", """{"text":"$RENAME_ITEM"}"""))
+                    textOf(succeeded(mcp.callTool("find", """{"text":"$RENAME_ITEM"}""")))
+                }
+            }
+
+        assertTrue(found.contains("\"$RENAME_ITEM\" [popup layer 1]"), "Found: $found")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `exits when stdin closes during a wait`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
