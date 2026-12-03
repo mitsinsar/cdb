@@ -98,6 +98,7 @@ cdb is early and unreleased: nothing is published yet, so build it from source.
 | [Architecture](docs/architecture.md) | Modules, protocol, safety, history |
 | [Contributing](docs/contributing.md) | Build, test, commit |
 | [Releasing](docs/releasing.md) | The owner's release steps |
+| [Security](SECURITY.md) | How to report a vulnerability, and what cdb promises |
 
 ## License
 
