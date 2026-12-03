@@ -1,7 +1,9 @@
 package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.launch.bundle.BundleCopyText
+import com.mitsinsar.cdb.cli.launch.bundle.BundleJavaVersions
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
+import com.mitsinsar.cdb.cli.mcp.LAUNCH_PARAMETERS
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -56,6 +58,41 @@ class BundleLaunchSpecTest {
     }
 
     @Test
+    fun `names no flag for the jdk when the caller has none`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "21.0.2")
+        val java = writeSampleJdk(temp, javaVersion = "17.0.9")
+        val names = LAUNCH_FLAGS.copy(java = null)
+
+        val choice = chooseLaunchSpec(requestedFor(bundle, java), context, names)
+
+        val problem = (choice as SpecChoice.Refused).problem
+        assertEquals(BundleText.jdkTooOld(tooOldVersions(java), null), problem)
+        assertTrue(problem.endsWith("Set JAVA_HOME to a newer JDK."), problem)
+    }
+
+    @Test
+    fun `says to set JAVA_HOME when the jdk cannot be read and the caller has no flag`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val java = Files.createFile(temp.resolve("java"))
+
+        val choice = chooseLaunchSpec(requestedFor(bundle, java), context, LAUNCH_FLAGS.copy(java = null))
+
+        val warning = (choice as SpecChoice.Built).warnings.single()
+        assertTrue(warning.endsWith("Set JAVA_HOME to the JDK to check it."), warning)
+    }
+
+    @Test
+    fun `refuses a bundle given with a jar and names the jar parameter`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val flags = requestedFor(bundle, temp.resolve("java")).target.copy(jar = temp.resolve("app.jar"))
+        val requested = requestedFor(bundle, temp.resolve("java")).copy(target = flags)
+
+        val choice = chooseLaunchSpec(requested, context, LAUNCH_PARAMETERS)
+
+        assertEquals(SpecChoice.Invalid(BundleText.notWithBundle("\"jar\"")), choice)
+    }
+
+    @Test
     fun `runs a copied bundle from the copy`() {
         val bundle = writeSampleBundle(temp, appJavaVersion = "17")
         val java = writeSampleJdk(temp, javaVersion = "21")
@@ -78,6 +115,8 @@ class BundleLaunchSpecTest {
 
         assertEquals(SpecChoice.Invalid(BundleCopyText.needsBundle("--copy")), choice)
     }
+
+    private fun tooOldVersions(java: Path) = BundleJavaVersions(SAMPLE_BUNDLE_NAME, 21, java.toString(), 17)
 
     private val context: LaunchContext
         get() = sampleBundleContext(temp)

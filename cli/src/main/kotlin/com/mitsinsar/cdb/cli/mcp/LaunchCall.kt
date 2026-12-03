@@ -9,7 +9,6 @@ import com.mitsinsar.cdb.cli.launch.LaunchInputs
 import com.mitsinsar.cdb.cli.launch.LaunchPrinter
 import com.mitsinsar.cdb.cli.launch.LaunchResult
 import com.mitsinsar.cdb.cli.launch.LaunchSettings
-import com.mitsinsar.cdb.cli.launch.LaunchSpec
 import com.mitsinsar.cdb.cli.launch.LaunchStorage
 import com.mitsinsar.cdb.cli.launch.LaunchTarget
 import com.mitsinsar.cdb.cli.launch.Launcher
@@ -35,6 +34,9 @@ internal class LaunchCall(
     private val storage: LaunchStorage,
 ) {
     fun launch(request: LaunchRequest): ToolAnswer {
+        if (request.bundle != null && request.command.isNotEmpty()) {
+            return ToolAnswer.InvalidArguments(McpToolText.BUNDLE_OR_COMMAND)
+        }
         val cwd = request.cwd?.let(Path::of)
         if (cwd != null && !Files.isDirectory(cwd)) {
             return ToolAnswer.InvalidArguments(McpToolText.noSuchFolder(quoted(ParameterName.CWD), cwd))
@@ -55,20 +57,25 @@ internal class LaunchCall(
         val context = launchContextOf(environment, storage.cdbHome)
         val requested = requestedLaunchOf(request, checked)
         return when (val choice = chooseLaunchSpec(requested, context, LAUNCH_PARAMETERS)) {
-            is SpecChoice.Built -> launchSpec(choice.spec, request, inputsOf(requested, context, request))
+            is SpecChoice.Built -> launchSpec(choice, request, inputsOf(requested, context, request))
             is SpecChoice.Invalid -> ToolAnswer.InvalidArguments(choice.problem)
             is SpecChoice.Refused -> ToolAnswer.Failed(choice.problem)
         }
     }
 
     private fun launchSpec(
-        spec: LaunchSpec,
+        built: SpecChoice.Built,
         request: LaunchRequest,
         inputs: LaunchInputs,
     ): ToolAnswer =
-        when (val result = launcher.launch(spec, settingsOf(request, spec.target))) {
-            is LaunchResult.Failed -> failedWith(result.failure)
-            is LaunchResult.Ready -> readyAnswer(result).also { recordLaunch(storage.records, inputs, result.app) }
+        when (val result = launcher.launch(built.spec, settingsOf(request, built.spec.target))) {
+            is LaunchResult.Failed -> {
+                failedWith(result.failure)
+            }
+
+            is LaunchResult.Ready -> {
+                readyAnswer(result, built.warnings).also { recordLaunch(storage.records, inputs, result.app) }
+            }
         }
 }
 
@@ -98,6 +105,8 @@ private fun requestedLaunchOf(
         agent = null,
         inject = null,
         environment = checked.environment,
+        isCopied = request.copy,
+        isOwnRuntime = request.ownRuntime,
     )
 
 private fun targetFlagsOf(request: LaunchRequest): TargetFlags =
@@ -107,7 +116,7 @@ private fun targetFlagsOf(request: LaunchRequest): TargetFlags =
         main = request.main,
         args = request.args,
         java = null,
-        command = request.command,
+        command = request.bundle?.let(::listOf) ?: request.command,
         isGradle = request.gradle,
         task = request.task,
         gradleArgs = request.gradleArgs,
@@ -131,7 +140,10 @@ private fun untilOf(until: LaunchUntil?): Until =
         LaunchUntil.WINDOW, null -> Until.WINDOW
     }
 
-private fun readyAnswer(ready: LaunchResult.Ready): ToolAnswer {
-    val warnings = listOfNotNull(LaunchPrinter.otherApps(ready))
+private fun readyAnswer(
+    ready: LaunchResult.Ready,
+    specWarnings: List<String>,
+): ToolAnswer {
+    val warnings = specWarnings + listOfNotNull(LaunchPrinter.otherApps(ready))
     return succeeded(LaunchPrinter.text(ready.app), LaunchPrinter.json(ready.app), warnings)
 }

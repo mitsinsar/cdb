@@ -37,7 +37,7 @@ internal fun bundleLaunchSpec(
     val problem = firstProblem(spec)
     if (problem != null) return SpecChoice.Refused(problem)
     return when (target.mode) {
-        BundleMode.JDK -> checkedJava(spec, target, context)
+        BundleMode.JDK -> checkedJava(BuiltBundle(spec, target, choice.javaFlag), context)
         BundleMode.OWN_RUNTIME -> checkedRuntime(spec, target)
     }
 }
@@ -61,11 +61,17 @@ internal fun refusedCopyWithoutBundle(requested: RequestedLaunch): SpecChoice.In
     return SpecChoice.Invalid(BundleCopyText.needsBundle(COPY_FLAG))
 }
 
+private data class BuiltBundle(
+    val spec: LaunchSpec,
+    val target: LaunchTarget.Bundle,
+    val javaFlag: String?,
+)
+
 private fun checkedJava(
-    spec: LaunchSpec,
-    target: LaunchTarget.Bundle,
+    built: BuiltBundle,
     context: LaunchContext,
 ): SpecChoice {
+    val (spec, target, javaFlag) = built
     val java = spec.options.java
     val versions =
         BundleJavaVersions(
@@ -74,7 +80,7 @@ private fun checkedJava(
             java,
             readJdkJavaMajor(java, context.variables),
         )
-    return when (val check = checkBundleJava(versions, JAVA_FLAG)) {
+    return when (val check = checkBundleJava(versions, javaFlag)) {
         BundleJavaCheck.Fits -> SpecChoice.Built(spec, warnings = emptyList())
         is BundleJavaCheck.Unchecked -> SpecChoice.Built(spec, listOf(check.warning))
         is BundleJavaCheck.TooOld -> SpecChoice.Refused(check.problem)

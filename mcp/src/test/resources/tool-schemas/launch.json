@@ -13,6 +13,7 @@
         "minItems": 1,
         "description": "launch command."
       },
+      "bundle": { "type": "string", "description": "launch bundle." },
       "args": { "type": "array", "items": { "type": "string" }, "description": "launch args." },
       "gradle": { "type": "boolean", "description": "launch gradle." },
       "task": { "type": "string", "description": "launch task." },
@@ -33,6 +34,8 @@
       "until": { "type": "string", "enum": ["agent", "window"], "description": "launch until." },
       "timeoutMs": { "type": "integer", "minimum": 0, "description": "launch timeoutMs." },
       "keepOnFailure": { "type": "boolean", "description": "launch keepOnFailure." },
+      "ownRuntime": { "type": "boolean", "description": "launch ownRuntime." },
+      "copy": { "type": "boolean", "description": "launch copy." },
       "locale": { "type": "string", "description": "launch locale." },
       "timeZone": { "type": "string", "description": "launch timeZone." },
       "scale": { "type": ["number", "string"], "description": "launch scale." }

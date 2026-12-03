@@ -11,6 +11,9 @@ internal object LaunchText {
     const val EXAMPLE = "Example: cdb launch --jar build/compose/jars/MyApp.jar"
     const val COMMAND_MEANING = "a java command line or the app's start script."
     const val COMMAND_HELP = "Any command to run, after --: $COMMAND_MEANING"
+    const val BUNDLE_MEANING =
+        "Packaged app to launch: a MyApp.app, or an app folder from createDistributable. " +
+            "Runs the app's own jars from its launch config (.cfg) on a full JDK."
     const val JAR_HELP = "Jar to run."
     const val CLASSPATH_HELP = "Classpath to run --main from."
     const val MAIN_HELP = "Main class to run from --classpath."

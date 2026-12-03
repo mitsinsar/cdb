@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.cli.InputText
 import com.mitsinsar.cdb.cli.ScreenshotText
 import com.mitsinsar.cdb.cli.TapText
 import com.mitsinsar.cdb.cli.launch.LaunchText
+import com.mitsinsar.cdb.cli.text.quoted
 import com.mitsinsar.cdb.mcp.tools.cdb.ParameterName
 import java.nio.file.Path
 
@@ -20,6 +21,7 @@ internal object McpToolText {
     const val PASTED_TEXT_HELP = "Text to paste."
     val AT_HELP = pointHelp(TapText.AT_MEANING)
     const val COMMAND_HELP = "Any command to run, as a list of words: ${LaunchText.COMMAND_MEANING}"
+    val BUNDLE_OR_COMMAND = "Give ${quoted(ParameterName.BUNDLE)} or ${quoted(ParameterName.COMMAND)}, not both."
     const val ENV_HELP = "${LaunchText.ENV_MEANING}: one per key and value."
     const val CWD_HELP =
         "${LaunchText.CWD_MEANING} Relative ${ParameterName.JAR}, ${ParameterName.CLASSPATH} and " +

@@ -124,6 +124,7 @@ internal val LAUNCH_PARAMETERS =
         classpath = quoted(ParameterName.CLASSPATH),
         main = quoted(ParameterName.MAIN),
         command = quoted(ParameterName.COMMAND),
+        bundle = quoted(ParameterName.BUNDLE),
         args = quoted(ParameterName.ARGS),
         java = null,
         gradle = quoted(ParameterName.GRADLE),

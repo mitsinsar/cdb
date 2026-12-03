@@ -24,6 +24,7 @@ internal data class LaunchTargetNames(
     val classpath: String,
     val main: String,
     val command: String,
+    val bundle: String?,
     val args: String,
     val java: String?,
     val gradle: String,
@@ -40,6 +41,7 @@ internal val LAUNCH_FLAGS =
         classpath = "--classpath",
         main = "--main",
         command = "a command after --",
+        bundle = null,
         args = "--arg",
         java = JAVA_FLAG,
         gradle = "--gradle",
@@ -61,6 +63,7 @@ internal sealed interface TargetChoice {
     data class BundleChosen(
         val bundle: AppBundle,
         val appArgs: List<String>,
+        val javaFlag: String?,
     ) : TargetChoice
 
     data class Invalid(

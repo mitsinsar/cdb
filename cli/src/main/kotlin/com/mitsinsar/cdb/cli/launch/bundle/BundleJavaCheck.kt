@@ -21,7 +21,7 @@ internal sealed interface BundleJavaCheck {
 
 internal fun checkBundleJava(
     versions: BundleJavaVersions,
-    javaFlag: String,
+    javaFlag: String?,
 ): BundleJavaCheck {
     val appMajor = versions.appMajor ?: return BundleJavaCheck.Unchecked(BundleText.unknownAppJava(versions.appName))
     val jdkMajor = versions.jdkMajor ?: return BundleJavaCheck.Unchecked(BundleText.unknownJdkJava(versions, javaFlag))

@@ -86,6 +86,7 @@ private fun launchParameters(): Map<String, String> =
         ParameterName.CLASSPATH to LaunchText.CLASSPATH_HELP,
         ParameterName.MAIN to LaunchText.MAIN_HELP,
         ParameterName.COMMAND to McpToolText.COMMAND_HELP,
+        ParameterName.BUNDLE to LaunchText.BUNDLE_MEANING,
         ParameterName.ARGS to LaunchTargetText.argMeaning(LAUNCH_PARAMETERS),
         ParameterName.GRADLE to LaunchText.GRADLE_MEANING,
         ParameterName.TASK to LaunchTargetText.taskMeaning(LAUNCH_PARAMETERS),
@@ -98,6 +99,8 @@ private fun launchParameters(): Map<String, String> =
         ParameterName.UNTIL to LaunchText.UNTIL_HELP,
         ParameterName.TIMEOUT_MS to LaunchTargetText.timeoutHelp(McpToolText.MILLISECONDS, LAUNCH_PARAMETERS),
         ParameterName.KEEP_ON_FAILURE to LaunchText.KEEP_ON_FAILURE_HELP,
+        ParameterName.OWN_RUNTIME to LaunchText.OWN_RUNTIME_HELP,
+        ParameterName.COPY to LaunchText.COPY_HELP,
     ) + environmentParameters
 
 private fun attachParameters(): Map<String, String> =

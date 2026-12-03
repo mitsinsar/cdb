@@ -3,10 +3,13 @@ package com.mitsinsar.cdb.cli.launch
 import com.mitsinsar.cdb.cli.DurationText
 
 private const val NAME_JOINER = " and "
+private const val FORM_JOINER = ", "
 
 internal object LaunchTargetText {
-    fun oneTarget(names: LaunchTargetNames): String =
-        "Give exactly one of ${names.jar}, ${names.classpath} with ${names.main}, ${names.gradle}, or ${names.command}."
+    fun oneTarget(names: LaunchTargetNames): String {
+        val forms = listOfNotNull(names.gradle, names.bundle).joinToString(FORM_JOINER)
+        return "Give exactly one of ${names.jar}, ${names.classpath} with ${names.main}, $forms, or ${names.command}."
+    }
 
     fun classpathWithMain(names: LaunchTargetNames): String =
         "${names.classpath} and ${names.main} go together; give both."

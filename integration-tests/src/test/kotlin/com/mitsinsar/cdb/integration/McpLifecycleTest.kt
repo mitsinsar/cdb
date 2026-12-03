@@ -79,6 +79,28 @@ class McpLifecycleTest {
         }
     }
 
+    @Test
+    fun `launches a bundle`(
+        @TempDir apps: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        val bundle = TestBundle.write(apps, availableSampleApps().first())
+        val javaHome = System.getProperty("java.home")
+
+        withLaunchCleanup(cdbHome) {
+            McpProcess.start(cdbHome).use { mcp ->
+                mcp.request("initialize", INITIALIZE_PARAMS)
+
+                val launched =
+                    succeeded(mcp.callTool("launch", """{"bundle":"$bundle","env":{"JAVA_HOME":"$javaHome"}}"""))
+
+                val structured = launched.fields["structuredContent"] as JsonObject
+                assertEquals(JsonString(TEST_BUNDLE_NAME), structured.fields["name"])
+                assertEquals(listOf(pidOf(launched)), liveApps(cdbHome).map { app -> app.pid })
+            }
+        }
+    }
+
     private fun gradleLaunchArguments(): String {
         val jvmArgs = hiddenSampleJvmArguments.joinToString(",") { argument -> "\"$argument\"" }
         val folder = repositoryRoot.resolve(NEWEST_SAMPLE_FOLDER)

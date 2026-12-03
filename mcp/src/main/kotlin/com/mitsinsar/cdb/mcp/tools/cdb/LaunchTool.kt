@@ -10,6 +10,7 @@ private val launchSchema =
             stringProperty(ParameterName.CLASSPATH),
             stringProperty(ParameterName.MAIN),
             nonEmptyStringArrayProperty(ParameterName.COMMAND),
+            stringProperty(ParameterName.BUNDLE),
             stringArrayProperty(ParameterName.ARGS),
             booleanProperty(ParameterName.GRADLE),
             stringProperty(ParameterName.TASK),
@@ -22,6 +23,8 @@ private val launchSchema =
             choiceProperty(ParameterName.UNTIL, untilNames),
             durationProperty(ParameterName.TIMEOUT_MS),
             booleanProperty(ParameterName.KEEP_ON_FAILURE),
+            booleanProperty(ParameterName.OWN_RUNTIME),
+            booleanProperty(ParameterName.COPY),
         ) + environmentProperties,
     )
 
@@ -35,6 +38,7 @@ private fun readLaunchRequest(arguments: ToolArguments): ArgumentRead<LaunchRequ
             classpath = arguments.string(ParameterName.CLASSPATH),
             main = arguments.string(ParameterName.MAIN),
             command = arguments.stringList(ParameterName.COMMAND).orEmpty(),
+            bundle = arguments.string(ParameterName.BUNDLE),
             args = arguments.stringList(ParameterName.ARGS).orEmpty(),
             gradle = arguments.flag(ParameterName.GRADLE),
             task = arguments.string(ParameterName.TASK),
@@ -47,6 +51,8 @@ private fun readLaunchRequest(arguments: ToolArguments): ArgumentRead<LaunchRequ
             until = readUntil(arguments),
             timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
             keepOnFailure = arguments.flag(ParameterName.KEEP_ON_FAILURE),
+            ownRuntime = arguments.flag(ParameterName.OWN_RUNTIME),
+            copy = arguments.flag(ParameterName.COPY),
             locale = arguments.string(ParameterName.LOCALE),
             timeZone = arguments.string(ParameterName.TIME_ZONE),
             scale = arguments.scale(),

@@ -71,6 +71,22 @@ class LaunchToolTest {
     }
 
     @Test
+    fun `accepts bundle, ownRuntime and copy`() {
+        tools.call("launch", """{"bundle":"/apps/My App.app","ownRuntime":true,"copy":true,"args":["--demo"]}""")
+
+        val expected =
+            LaunchRequest(bundle = "/apps/My App.app", ownRuntime = true, copy = true, args = listOf("--demo"))
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `rejects an ownRuntime that is not a boolean`() {
+        val outcome = tools.call("launch", """{"bundle":"/apps/App.app","ownRuntime":"yes"}""")
+
+        assertEquals("\"ownRuntime\" must be a boolean.", invalidMessageOf(outcome))
+    }
+
+    @Test
     fun `rejects a gradle that is not a boolean`() {
         val outcome = tools.call("launch", """{"gradle":"yes"}""")
 
