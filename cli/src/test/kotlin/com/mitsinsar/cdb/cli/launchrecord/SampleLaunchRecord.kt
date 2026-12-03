@@ -24,6 +24,9 @@ internal fun sampleArguments(
         locale = null,
         timeZone = null,
         scale = null,
+        gradle = false,
+        task = null,
+        gradleArgs = emptyList(),
     )
 
 internal fun sampleRecord(

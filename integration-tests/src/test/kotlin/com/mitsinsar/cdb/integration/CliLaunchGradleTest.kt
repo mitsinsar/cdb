@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.integration
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -29,6 +30,25 @@ class CliLaunchGradleTest {
             assertEquals(0, launched.exitCode, "Stderr: ${launched.stderr}")
             assertTrue(devices.stdout.contains(SAMPLE_APP_NAME), "Devices: ${devices.stdout}")
             assertEquals(0, tapped.statusCode, "Stderr: ${tapped.stderr}")
+        }
+    }
+
+    @Test
+    fun `restarts a gradle launch from another folder`(
+        @TempDir elsewhere: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        withLaunchCleanup(cdbHome) {
+            val first = launchGradle(cdbHome, repositoryRoot.resolve(NEWEST_SAMPLE_FOLDER), readyFlags)
+            val firstPid = livePidOf(cdbHome, first)
+
+            val restarted = runCliProcess(restartRequest(cdbHome, elsewhere))
+
+            assertEquals(0, restarted.exitCode, "Stderr: ${restarted.stderr}")
+            val restartedPid = livePidOf(cdbHome, restarted)
+            assertNotEquals(firstPid, restartedPid)
+            assertEquals(listOf(restartedPid), liveApps(cdbHome).map { app -> app.pid })
+            assertEquals(SAMPLE_APP_NAME, liveApps(cdbHome).single().name)
         }
     }
 
@@ -115,6 +135,20 @@ class CliLaunchGradleTest {
             assertEquals(0, launched.exitCode, "Stderr: ${launched.stderr}")
             assertEquals(listOf(launchId), liveApps(cdbHome).map { app -> app.launchId })
         }
+    }
+
+    private fun restartRequest(
+        cdbHome: Path,
+        workingDirectory: Path,
+    ): CliProcessRequest =
+        CliProcessRequest(cdbHome, listOf("restart", "--json") + readyFlags, emptyMap(), workingDirectory)
+
+    private fun livePidOf(
+        cdbHome: Path,
+        outcome: ShellOutcome,
+    ): Long {
+        val launchId = outcome.stdout.substringAfter(LAUNCH_ID_FIELD, "").substringBefore('"')
+        return liveApps(cdbHome).single { app -> app.launchId == launchId }.pid
     }
 
     private fun launchGradle(

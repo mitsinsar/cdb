@@ -42,6 +42,9 @@ class LaunchRecordCodecTest {
                 locale = null,
                 timeZone = null,
                 scale = null,
+                gradle = false,
+                task = null,
+                gradleArgs = emptyList(),
             )
 
         assertRoundTrips(sampleRecord().copy(launch = everything))
@@ -70,6 +73,24 @@ class LaunchRecordCodecTest {
 
         val decoded = LaunchRecordCodec.decode(sliceSevenText)
 
+        assertEquals(DecodeResult.Decoded(sampleRecord()), decoded)
+    }
+
+    @Test
+    fun `round trips a gradle launch`() {
+        val gradle = sampleArguments(jar = null).copy(gradle = true, task = "hotRun", gradleArgs = listOf("--offline"))
+
+        assertRoundTrips(sampleRecord().copy(launch = gradle))
+    }
+
+    @Test
+    fun `reads a record written before gradle launches existed`() {
+        val text = LaunchRecordCodec.encode(sampleRecord())
+        val old = text.replace(",\"gradle\":false,\"task\":null,\"gradleArgs\":[]", "")
+
+        val decoded = LaunchRecordCodec.decode(old)
+
+        assertTrue(old != text && !old.contains("gradle"), old)
         assertEquals(DecodeResult.Decoded(sampleRecord()), decoded)
     }
 

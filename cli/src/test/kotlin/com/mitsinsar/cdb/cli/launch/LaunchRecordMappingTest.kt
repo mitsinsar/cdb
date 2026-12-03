@@ -60,6 +60,17 @@ class LaunchRecordMappingTest {
     }
 
     @Test
+    fun `round trips a gradle launch through the record`() {
+        val gradleTarget =
+            TargetFlags(null, null, null, listOf("--fast"), null, emptyList(), true, "hotRun", listOf("--offline"))
+        val inputs = everything.copy(requested = everything.requested.copy(target = gradleTarget))
+
+        val rebuilt = launchInputsOf(recordOf(inputs), inputs.requested.env)
+
+        assertEquals(RebuiltLaunch.Rebuilt(inputs), rebuilt)
+    }
+
+    @Test
     fun `keeps the environment through a record`() {
         val environment = EnvironmentSettings(locale = "de-DE", timeZone = "Asia/Tokyo", scale = "3")
         val inputs = everything.copy(requested = everything.requested.copy(environment = environment))

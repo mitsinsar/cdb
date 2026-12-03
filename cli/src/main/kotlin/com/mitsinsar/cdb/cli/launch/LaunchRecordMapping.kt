@@ -28,6 +28,9 @@ internal fun recordedArgumentsOf(inputs: LaunchInputs): RecordedArguments {
         locale = requested.environment.locale,
         timeZone = requested.environment.timeZone,
         scale = requested.environment.scale,
+        gradle = target.isGradle,
+        task = target.task,
+        gradleArgs = target.gradleArgs,
     )
 }
 
@@ -57,9 +60,9 @@ internal fun launchInputsOf(
             args = launch.args,
             java = launch.java,
             command = launch.command,
-            isGradle = false,
-            task = null,
-            gradleArgs = emptyList(),
+            isGradle = launch.gradle,
+            task = launch.task,
+            gradleArgs = launch.gradleArgs,
         )
     val requested =
         RequestedLaunch(

@@ -13,6 +13,7 @@ data class CliProcessRequest(
     val cdbHome: Path,
     val arguments: List<String>,
     val environment: Map<String, String>,
+    val workingDirectory: Path? = null,
 )
 
 fun runCliProcess(request: CliProcessRequest): ShellOutcome {
@@ -29,6 +30,7 @@ fun runCliProcess(request: CliProcessRequest): ShellOutcome {
 private fun cliProcessBuilder(request: CliProcessRequest): ProcessBuilder {
     val cli = checkNotNull(System.getProperty(CLI_PROPERTY)) { "System property $CLI_PROPERTY is not set" }
     val builder = ProcessBuilder(listOf(cli) + request.arguments)
+    request.workingDirectory?.let { folder -> builder.directory(folder.toFile()) }
     builder.environment()["CDB_HOME"] = request.cdbHome.toString()
     builder.environment()["JAVA_HOME"] = System.getProperty("java.home")
     builder.environment().putAll(request.environment)

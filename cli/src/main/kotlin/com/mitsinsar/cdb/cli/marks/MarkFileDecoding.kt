@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.marks
 
 import com.mitsinsar.cdb.cli.json.JsonFieldReader
+import com.mitsinsar.cdb.cli.json.optionalString
 import com.mitsinsar.cdb.protocol.DecodeResult
 import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.json.JsonValue

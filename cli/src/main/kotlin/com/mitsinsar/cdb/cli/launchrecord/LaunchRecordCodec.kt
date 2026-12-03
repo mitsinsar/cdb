@@ -1,11 +1,15 @@
 package com.mitsinsar.cdb.cli.launchrecord
 
 import com.mitsinsar.cdb.cli.json.JsonFieldReader
+import com.mitsinsar.cdb.cli.json.optionalBoolean
+import com.mitsinsar.cdb.cli.json.optionalString
+import com.mitsinsar.cdb.cli.json.optionalStringList
 import com.mitsinsar.cdb.cli.output.jsonNumber
 import com.mitsinsar.cdb.cli.output.jsonObjectOf
 import com.mitsinsar.cdb.cli.output.jsonTextOrNull
 import com.mitsinsar.cdb.protocol.DecodeResult
 import com.mitsinsar.cdb.protocol.json.JsonArray
+import com.mitsinsar.cdb.protocol.json.JsonBoolean
 import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.json.JsonParseResult
 import com.mitsinsar.cdb.protocol.json.JsonString
@@ -17,6 +21,9 @@ private const val RECORD_VERSION = 1L
 private const val LOCALE_FIELD = "locale"
 private const val TIME_ZONE_FIELD = "timeZone"
 private const val SCALE_FIELD = "scale"
+private const val GRADLE_FIELD = "gradle"
+private const val TASK_FIELD = "task"
+private const val GRADLE_ARGS_FIELD = "gradleArgs"
 
 internal object LaunchRecordCodec {
     fun encode(record: LaunchRecord): String = record.toJsonObject().toJsonText()
@@ -80,6 +87,9 @@ private fun JsonFieldReader.readArguments(): RecordedArguments =
         locale = optionalString(LOCALE_FIELD),
         timeZone = optionalString(TIME_ZONE_FIELD),
         scale = optionalString(SCALE_FIELD),
+        gradle = optionalBoolean(GRADLE_FIELD),
+        task = optionalString(TASK_FIELD),
+        gradleArgs = optionalStringList(GRADLE_ARGS_FIELD),
     )
 
 private fun LaunchRecord.toJsonObject(): JsonObject =
@@ -116,6 +126,9 @@ private fun RecordedArguments.toFields(): Map<String, JsonValue> =
         LOCALE_FIELD to jsonTextOrNull(locale),
         TIME_ZONE_FIELD to jsonTextOrNull(timeZone),
         SCALE_FIELD to jsonTextOrNull(scale),
+        GRADLE_FIELD to JsonBoolean(gradle),
+        TASK_FIELD to jsonTextOrNull(task),
+        GRADLE_ARGS_FIELD to gradleArgs.toJsonValue(),
     )
 
 private fun List<String>.toJsonValue(): JsonValue = JsonArray(map { text -> JsonString(text) })

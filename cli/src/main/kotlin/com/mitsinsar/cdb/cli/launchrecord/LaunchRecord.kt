@@ -30,4 +30,7 @@ internal data class RecordedArguments(
     val locale: String?,
     val timeZone: String?,
     val scale: String?,
+    val gradle: Boolean,
+    val task: String?,
+    val gradleArgs: List<String>,
 )

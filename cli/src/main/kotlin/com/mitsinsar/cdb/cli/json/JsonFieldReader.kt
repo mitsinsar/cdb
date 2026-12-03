@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.json
 
 import com.mitsinsar.cdb.protocol.json.JsonArray
+import com.mitsinsar.cdb.protocol.json.JsonBoolean
 import com.mitsinsar.cdb.protocol.json.JsonNull
 import com.mitsinsar.cdb.protocol.json.JsonNumber
 import com.mitsinsar.cdb.protocol.json.JsonObject
@@ -16,17 +17,14 @@ internal class JsonFieldReader private constructor(
 
     val problem: String? get() = problems.firstOrNull()
 
+    val fieldNames: Set<String> get() = json.fields.keys
+
     fun string(name: String): String = (present(name) as? JsonString)?.value ?: "".also { reject(name, "a string") }
 
     fun nullableString(name: String): String? {
         val value = present(name)
         if (value == JsonNull) return null
         return (value as? JsonString)?.value ?: null.also { reject(name, "a string or null") }
-    }
-
-    fun optionalString(name: String): String? {
-        if (json.fields[name] == null) return null
-        return nullableString(name)
     }
 
     fun long(name: String): Long {
@@ -47,6 +45,9 @@ internal class JsonFieldReader private constructor(
         }
         return texts
     }
+
+    fun boolean(name: String): Boolean =
+        (present(name) as? JsonBoolean)?.value ?: false.also { reject(name, "a boolean") }
 
     fun child(name: String): JsonFieldReader {
         val child = present(name) as? JsonObject ?: JsonObject(emptyMap()).also { reject(name, "an object") }
