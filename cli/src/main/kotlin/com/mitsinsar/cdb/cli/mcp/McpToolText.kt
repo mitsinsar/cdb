@@ -24,7 +24,8 @@ internal object McpToolText {
     const val CWD_HELP =
         "${LaunchText.CWD_MEANING} Relative ${ParameterName.JAR}, ${ParameterName.CLASSPATH} and " +
             "${ParameterName.DATA_DIR} paths are still read from the current one. " +
-            "With ${ParameterName.GRADLE}, the Gradle project folder instead."
+            "With ${ParameterName.GRADLE}, the Gradle project to run instead: the app runs in the task's own " +
+            "working directory, and a relative ${ParameterName.DATA_DIR} is still read from the current one."
     val MAX_DEPTH_HELP =
         CliText.MAX_DEPTH_RULE.replaceFirstChar(Char::uppercaseChar) +
             " Only the text is cut; structuredContent keeps every node the filter keeps."

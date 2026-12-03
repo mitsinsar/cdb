@@ -102,7 +102,7 @@ cdb launch --jar build/compose/jars/MyApp-macos-arm64-1.0.jar
 
 ## `cdb launch --gradle` fails
 
-Exit 2 when cdb cannot start Gradle, exit 3 when Gradle ran and ended before the app was ready, exit 1 when the app was not ready in time (300s, 5 minutes, by default).
+Exit 2 when cdb refuses the launch before running anything, such as when no `gradlew` is in the project folder or above it. Exit 3 when cdb could not run Gradle (a `gradlew` that cannot be executed, or an init script or log file that cannot be written), or when Gradle ran and ended before the app was ready. Exit 1 when the app was not ready in time (300s, 5 minutes, by default).
 
 - **`No gradlew in /Users/me/code or above it. Run cdb launch --gradle in your Gradle project, or give the project with --cwd.`** cdb looks for `gradlew` (`gradlew.bat` on Windows) in the project folder and each folder above it. Run the command in the project, or give it with `--cwd`.
 - **`no JavaExec task named run`** (in the log tail, under `What went wrong`). The project has no `JavaExec` task with that name. Give the task with `--task`, as a name or a path such as `:desktopApp:run`. `./gradlew tasks --all` lists the tasks.

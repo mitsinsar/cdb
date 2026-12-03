@@ -192,7 +192,7 @@ cdb launch --jar MyApp.jar --locale de-DE --time-zone Asia/Tokyo --scale 1
 | `--jvm-arg <arg>` | Extra JVM argument. Repeatable | none |
 | `--env KEY=VALUE` | Set an environment variable for the app. Repeatable | inherit |
 | `--unset-env KEY` | Remove a variable from the app's environment. Repeatable | |
-| `--cwd <path>` | Working directory for the app. Relative `--jar`, `--classpath`, `--agent` and `--data-dir` paths are still read from the current one. With `--gradle`, the Gradle project folder instead | the current one |
+| `--cwd <path>` | Working directory for the app. Relative `--jar`, `--classpath`, `--agent` and `--data-dir` paths are still read from the current one. With `--gradle`, the Gradle project to run instead: the app runs in the task's own working directory, and a relative `--data-dir` is still read from the current one | the current one |
 | `--name <text>` | Name the app shows in `cdb devices` (sets `cdb.name`) | the jar or main class name |
 | `--data-dir <path>` | Sets the system property `cdb.dataDir`, for apps that read it | not set |
 | `--agent <path>` | Agent jar to load | the one bundled with cdb |

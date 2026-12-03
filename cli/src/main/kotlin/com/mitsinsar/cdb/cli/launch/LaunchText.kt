@@ -25,7 +25,8 @@ internal object LaunchText {
     const val CWD_MEANING = "Working directory for the app. Default: the current one."
     const val CWD_HELP =
         "$CWD_MEANING Relative --jar, --classpath, --agent and --data-dir paths are still read from the current one. " +
-            "With --gradle, the Gradle project folder instead."
+            "With --gradle, the Gradle project to run instead: the app runs in the task's own working directory, " +
+            "and a relative --data-dir is still read from the current one."
     const val NAME_HELP = "Name the app shows in cdb devices (sets cdb.name)."
     const val DATA_DIR_HELP = "Sets the system property cdb.dataDir, for apps that read it."
     const val AGENT_HELP = "Agent jar to load. Default: the one bundled with cdb."
