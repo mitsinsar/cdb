@@ -2,7 +2,6 @@ package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.ExitCode
-import com.mitsinsar.cdb.cli.stop.StopResult
 import com.mitsinsar.cdb.client.discovery.AppDirectoryException
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import java.io.IOException
@@ -63,6 +62,8 @@ internal class Launcher(
     private val tools: LaunchTools,
     private val reportStage: (StageReport) -> Unit,
 ) {
+    private val failures = LaunchFailures(tools.stopper)
+
     fun launch(
         spec: LaunchSpec,
         settings: LaunchSettings,
@@ -132,8 +133,7 @@ internal class Launcher(
             try {
                 awaitStoppingOnShutdown(running, settings, readiness)
             } catch (error: AppDirectoryException) {
-                val cleanup = cleanUp(running, settings)
-                return LaunchResult.Failed(noApp(LaunchPrinter.withCleanup(error.message, cleanup)))
+                return failures.appsUnreadable(running, settings, error.message)
             }
         return when (state) {
             is ReadinessState.Ready -> {
@@ -145,11 +145,11 @@ internal class Launcher(
             }
 
             is ReadinessState.FailedEarly -> {
-                failedEarly(running, settings, state)
+                failures.failedEarly(running, settings, state)
             }
 
             is ReadinessState.TimedOut -> {
-                timedOut(running, settings, state)
+                failures.timedOut(running, settings, state)
             }
         }
     }
@@ -168,55 +168,6 @@ internal class Launcher(
             }
         return stopOnShutdown.use { tools.watch.await(running.started, readiness, onNewStage) }
     }
-
-    private fun failedEarly(
-        running: RunningLaunch,
-        settings: LaunchSettings,
-        failed: ReadinessState.FailedEarly,
-    ): LaunchResult {
-        val cleanup = cleanUp(running, settings)
-        return LaunchResult.Failed(noApp(LaunchPrinter.failedEarly(failed, failureContext(running, settings), cleanup)))
-    }
-
-    private fun timedOut(
-        running: RunningLaunch,
-        settings: LaunchSettings,
-        timedOut: ReadinessState.TimedOut,
-    ): LaunchResult {
-        val cleanup = cleanUp(running, settings)
-        val message = LaunchPrinter.timedOut(timedOut, failureContext(running, settings), cleanup)
-        return LaunchResult.Failed(CommandFailure(ExitCode.CHECK_FAILED, message))
-    }
-
-    private fun cleanUp(
-        running: RunningLaunch,
-        settings: LaunchSettings,
-    ): Cleanup {
-        val cleanup = stopLeftovers(tools.stopper, running, settings)
-        discardSetupAfter(running, cleanup)
-        return cleanup
-    }
-}
-
-private fun stopLeftovers(
-    stopper: LaunchStopper,
-    running: RunningLaunch,
-    settings: LaunchSettings,
-): Cleanup {
-    val leftovers = stopper.leftoversOf(running.started)
-    if (leftovers.processes.isEmpty()) return Cleanup.NOTHING_LEFT
-    if (settings.isKeptOnFailure) return Cleanup.KEPT
-    val results = stopper.stop(leftovers)
-    if (StopResult.StillRunning in results) return Cleanup.STILL_RUNNING
-    return Cleanup.STOPPED
-}
-
-private fun failureContext(
-    running: RunningLaunch,
-    settings: LaunchSettings,
-): FailureContext {
-    val logTail = running.logFile?.let(::readLogTail).orEmpty()
-    return FailureContext(settings.timeoutMs, targetLabel(running.target), running.logFile, logTail)
 }
 
 private fun deleteInitScriptOf(running: RunningLaunch) {
@@ -228,6 +179,6 @@ private fun discardSetupOf(spec: LaunchSpec) {
     deleteCopyOf(spec.target)
 }
 
-private fun noApp(problem: String): CommandFailure = CommandFailure(ExitCode.NO_APP, problem)
+internal fun noApp(problem: String): CommandFailure = CommandFailure(ExitCode.NO_APP, problem)
 
 internal fun reasonOf(error: IOException): String = error.message ?: error.javaClass.simpleName
