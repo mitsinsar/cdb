@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.shadow) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
+    id("cdb.release")
 }
 
 val javaToolchainVersion = 21

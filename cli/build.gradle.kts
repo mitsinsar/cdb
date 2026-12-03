@@ -45,6 +45,11 @@ tasks.jar {
     }
 }
 
+tasks.distTar {
+    compression = Compression.GZIP
+    archiveExtension.set("tar.gz")
+}
+
 application {
     mainClass.set("dev.cdb.cli.MainKt")
     applicationName = "cdb"

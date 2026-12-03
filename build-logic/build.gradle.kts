@@ -18,6 +18,10 @@ gradlePlugin {
             id = "cdb.published"
             implementationClass = "dev.cdb.build.publishing.PublishedPlugin"
         }
+        register("release") {
+            id = "cdb.release"
+            implementationClass = "dev.cdb.build.release.ReleasePlugin"
+        }
     }
 }
 
