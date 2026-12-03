@@ -33,7 +33,7 @@ internal class OpenCommand(
     private fun listTargets() {
         val answer = answerOrExit<CommandResult.Routes>(runner.runIfSupported(options.app, Command.ListRoutes))
         printRoutes(answer.result)
-        if (isNothingRegistered(answer.result)) echo(OpenText.nothingRegistered(labelOf(answer.app)), err = true)
+        OpenPrinter.nothingRegisteredNote(answer.result, labelOf(answer.app))?.let { note -> echo(note, err = true) }
     }
 
     private fun printRoutes(routes: CommandResult.Routes) {
@@ -53,5 +53,3 @@ internal class OpenCommand(
         echo(OpenPrinter.openedText(target, labelOf(answer.app)))
     }
 }
-
-private fun isNothingRegistered(routes: CommandResult.Routes): Boolean = routes.routes.isEmpty() && !routes.handlesLinks

@@ -1,0 +1,18 @@
+{
+  "name": "open",
+  "description": "Describes open.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "open app." },
+      "route": { "type": "string", "description": "open route." },
+      "parameters": {
+        "type": "object",
+        "additionalProperties": { "type": "string" },
+        "description": "open parameters."
+      },
+      "link": { "type": "string", "description": "open link." }
+    },
+    "additionalProperties": false
+  }
+}

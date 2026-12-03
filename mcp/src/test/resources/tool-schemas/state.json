@@ -1,0 +1,12 @@
+{
+  "name": "state",
+  "description": "Describes state.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "state app." },
+      "name": { "type": "string", "description": "state name." }
+    },
+    "additionalProperties": false
+  }
+}

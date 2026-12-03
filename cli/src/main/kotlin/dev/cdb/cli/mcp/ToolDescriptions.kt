@@ -67,6 +67,8 @@ private val descriptions: Map<String, ToolTexts> =
         ToolName.FIND to ToolTexts(FindText.HELP, findParameters()),
         ToolName.ASSERT to ToolTexts(AssertText.HELP, assertParameters()),
         ToolName.ACCESSIBILITY to ToolTexts(AccessibilityText.HELP, accessibilityParameters()),
+        ToolName.STATE to stateTexts,
+        ToolName.OPEN to openTexts,
         ToolName.SCREENSHOT to ToolTexts(McpToolText.SCREENSHOT_HELP, screenshotParameters()),
         ToolName.RECORD to recordTexts,
         ToolName.CLIPBOARD_GET to ToolTexts(ClipboardText.GET_HELP, clipboardGetParameters()),

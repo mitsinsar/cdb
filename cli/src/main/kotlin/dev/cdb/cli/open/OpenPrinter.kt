@@ -23,6 +23,14 @@ internal object OpenPrinter {
             "hasHooks" to JsonBoolean(routes.hasHooks),
         )
 
+    fun nothingRegisteredNote(
+        routes: CommandResult.Routes,
+        appLabel: String,
+    ): String? {
+        if (routes.routes.isNotEmpty() || routes.handlesLinks) return null
+        return OpenText.nothingRegistered(appLabel)
+    }
+
     fun openedText(
         target: OpenTarget,
         appLabel: String,

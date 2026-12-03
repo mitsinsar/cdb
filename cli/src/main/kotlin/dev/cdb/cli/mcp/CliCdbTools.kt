@@ -19,6 +19,7 @@ import dev.cdb.mcp.tools.cdb.CheckTools
 import dev.cdb.mcp.tools.cdb.ClipboardTools
 import dev.cdb.mcp.tools.cdb.DumpRequest
 import dev.cdb.mcp.tools.cdb.GestureTools
+import dev.cdb.mcp.tools.cdb.HookTools
 import dev.cdb.mcp.tools.cdb.KeyRequest
 import dev.cdb.mcp.tools.cdb.KillRequest
 import dev.cdb.mcp.tools.cdb.LaunchRequest
@@ -58,7 +59,8 @@ internal class CliCdbTools private constructor(
     ClipboardTools by CliClipboardTools(setup.runner),
     LifecycleTools by cliLifecycleToolsOf(setup, storage),
     WindowTools by cliWindowToolsOf(setup),
-    RecordTools by CliRecordTools(recorder) {
+    RecordTools by CliRecordTools(recorder),
+    HookTools by CliHookTools(setup.runner) {
     constructor(setup: CliToolsSetup, recorder: McpRecorder) : this(setup, launchStorageOf(setup), recorder)
 
     private val lister = DeviceLister(setup.directory, setup.probe)

@@ -50,7 +50,7 @@ internal object ArgumentText {
     ): String = "${quoted("${ParameterName.KEYS}[$position]")}: $reason"
 }
 
-private fun quoted(name: String): String = "\"$name\""
+internal fun quoted(name: String): String = "\"$name\""
 
 private fun quotedNames(names: List<String>): String = names.joinToString(" and ", transform = ::quoted)
 

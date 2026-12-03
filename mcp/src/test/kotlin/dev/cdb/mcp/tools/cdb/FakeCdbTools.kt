@@ -110,6 +110,9 @@ val describedParameters =
         "timeZone",
         "scale",
         "threads",
+        "route",
+        "parameters",
+        "link",
     )
 
 val defaultAnswer: ToolAnswer = ToolAnswer.Succeeded("done", JsonObject(mapOf("kind" to JsonString("done"))))
@@ -187,6 +190,10 @@ class FakeCdbTools(
     override fun windows(request: WindowsRequest): ToolAnswer = remember(request)
 
     override fun window(request: WindowRequest): ToolAnswer = remember(request)
+
+    override fun state(request: StateRequest): ToolAnswer = remember(request)
+
+    override fun open(request: OpenRequest): ToolAnswer = remember(request)
 
     private fun remember(request: Any): ToolAnswer {
         requests += request

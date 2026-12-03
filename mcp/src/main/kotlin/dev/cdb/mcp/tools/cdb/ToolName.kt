@@ -23,6 +23,8 @@ object ToolName {
     const val FIND = "find"
     const val ASSERT = "assert"
     const val ACCESSIBILITY = "accessibility"
+    const val STATE = "state"
+    const val OPEN = "open"
     const val SCREENSHOT = "screenshot"
     const val RECORD = "record"
     const val CLIPBOARD_GET = "clipboard-get"

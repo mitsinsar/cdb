@@ -101,4 +101,7 @@ object ParameterName {
     const val TIME_ZONE = "timeZone"
     const val SCALE = "scale"
     const val THREADS = "threads"
+    const val ROUTE = "route"
+    const val PARAMETERS = "parameters"
+    const val LINK = "link"
 }
