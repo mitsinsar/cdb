@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 class CdbPluginTest {
     private static final String AGENT_ARGUMENT = "-javaagent:";
     private static final String DEMO_TASK = "runDemo";
+    private static final String TASK_NAMES_PROPERTY = "-Pcdb.taskNames=runDemo";
     private static final String LISTING_DEMO = "cdb {\n    taskNames = ['run', 'runDemo']\n}\n";
 
     @TempDir
@@ -99,6 +100,30 @@ class CdbPluginTest {
 
         assertEquals(1, linesWithPrefix(result, "arg: " + AGENT_ARGUMENT).size());
         assertEquals("Probe", portFileOf(result).getName());
+    }
+
+    @Test
+    @DisplayName("adds the agent to the tasks named by the cdb.taskNames property")
+    void addsTheAgentToTheTasksNamedByTheTaskNamesProperty() {
+        String script = ThrowawayBuild.javaExecTask(DEMO_TASK);
+
+        BuildResult demo = build().writeGroovyBuild(script).run(DEMO_TASK, TASK_NAMES_PROPERTY);
+        BuildResult run = build().writeGroovyBuild(script).run("run", TASK_NAMES_PROPERTY);
+
+        assertEquals(1, linesWithPrefix(demo, "arg: " + AGENT_ARGUMENT).size());
+        assertHasNoAgent(run);
+    }
+
+    @Test
+    @DisplayName("prefers taskNames from the build over the cdb.taskNames property")
+    void prefersTaskNamesFromTheBuildOverTheTaskNamesProperty() {
+        String script = "cdb {\n    taskNames = ['run']\n}\n" + ThrowawayBuild.javaExecTask(DEMO_TASK);
+
+        BuildResult demo = build().writeGroovyBuild(script).run(DEMO_TASK, TASK_NAMES_PROPERTY);
+        BuildResult run = build().writeGroovyBuild(script).run("run", TASK_NAMES_PROPERTY);
+
+        assertHasNoAgent(demo);
+        assertEquals(1, linesWithPrefix(run, "arg: " + AGENT_ARGUMENT).size());
     }
 
     @Test

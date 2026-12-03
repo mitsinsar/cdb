@@ -1,9 +1,13 @@
 package com.mitsinsar.cdb.gradle;
 
 import com.mitsinsar.cdb.protocol.discovery.AgentPropertiesKt;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+import org.gradle.api.provider.Provider;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.tasks.JavaExec;
 
@@ -17,6 +21,8 @@ public class CdbPlugin implements Plugin<Project> {
     static final String RUN_TASK_NAME = "run";
     static final String EXTRACT_TASK_NAME = "cdbAgentJar";
     static final String ENABLED_PROPERTY = "cdb.enabled";
+    static final String TASK_NAMES_PROPERTY = "cdb.taskNames";
+    static final String TASK_NAMES_SEPARATOR = ",";
     static final String AGENT_RESOURCE = "cdb-agent.jar";
     static final String EXTRACTED_AGENT_PATH = "cdb/cdb-agent.jar";
     static final Set<String> RELEASE_TASK_NAMES = Set.of(
@@ -54,10 +60,24 @@ public class CdbPlugin implements Plugin<Project> {
                         .gradleProperty(ENABLED_PROPERTY)
                         .map(Boolean::parseBoolean)
                         .orElse(true));
-        extension.getTaskNames().convention(Set.of(RUN_TASK_NAME));
+        extension.getTaskNames().convention(defaultTaskNames(project));
         // The tasks are matched when each is created, so a list changed after that would silently miss them.
         extension.getTaskNames().finalizeValueOnRead();
         return extension;
+    }
+
+    private static Provider<Set<String>> defaultTaskNames(Project project) {
+        return project.getProviders()
+                .gradleProperty(TASK_NAMES_PROPERTY)
+                .map(CdbPlugin::parseTaskNames)
+                .orElse(Set.of(RUN_TASK_NAME));
+    }
+
+    private static Set<String> parseTaskNames(String value) {
+        return Arrays.stream(value.split(TASK_NAMES_SEPARATOR))
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     private static TaskProvider<ExtractAgentJar> registerExtractTask(Project project) {

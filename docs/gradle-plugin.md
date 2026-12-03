@@ -47,7 +47,7 @@ The plugin adds a `cdb { }` block. Every setting is optional:
 cdb {
     enabled = false                       // default: the Gradle property cdb.enabled, else true
     appName = "MyApp"                     // default: not set, so the agent names the app from its main class
-    taskNames = setOf("run", "runDemo")   // default: setOf("run")
+    taskNames = setOf("run", "runDemo")   // default: the Gradle property cdb.taskNames, else setOf("run")
 }
 ```
 
@@ -55,7 +55,7 @@ cdb {
 | --- | --- | --- | --- |
 | `enabled` | `Property<Boolean>` | When false, no listed task gets the agent | The Gradle property `cdb.enabled`, else `true` |
 | `appName` | `Property<String>` | The name the app shows in `cdb devices` (sets `cdb.name`) | Not set: the agent uses the main class's simple name |
-| `taskNames` | `SetProperty<String>` | The `JavaExec` tasks that get the agent | `["run"]` |
+| `taskNames` | `SetProperty<String>` | The `JavaExec` tasks that get the agent | The Gradle property `cdb.taskNames` (comma-separated, for example `-Pcdb.taskNames=runDemo`), else `["run"]` |
 
 `enabled = false` and `taskNames = setOf(…)` written as assignments need Gradle 8.2 or newer. On older Gradle write `enabled.set(false)` and `taskNames.set(setOf(…))`. In the Groovy DSL, `taskNames = ['run', 'runDemo']` works too.
 

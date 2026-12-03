@@ -24,7 +24,7 @@ public abstract class CdbExtension {
     public abstract Property<String> getAppName();
 
     /**
-     * The JavaExec tasks that get the agent. Defaults to {@code ["run"]}.
+     * The JavaExec tasks that get the agent. Defaults to the comma-separated Gradle property cdb.taskNames, else {@code ["run"]}.
      *
      * <p>Checked once every project is evaluated; the build fails when a listed name is a release or packaging
      * task ({@code runRelease}, {@code runDistributable}, {@code runReleaseDistributable},
