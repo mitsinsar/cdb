@@ -12,6 +12,7 @@ import org.gradle.api.tasks.JavaExec;
  * listed in {@code cdb { taskNames }}, so the cdb CLI can inspect and drive the app.
  */
 public class CdbPlugin implements Plugin<Project> {
+    static final String PLUGIN_ID = "io.github.mitsinsar.cdb";
     static final String EXTENSION_NAME = "cdb";
     static final String RUN_TASK_NAME = "run";
     static final String EXTRACT_TASK_NAME = "cdbAgentJar";
