@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
 
@@ -53,6 +54,17 @@ class LaunchPrinterTest {
         val text = LaunchPrinter.failedEarly(ReadinessState.FailedEarly(1), context, Cleanup.NOTHING_LEFT)
 
         assertEquals(LaunchText.packagedApp("MyApp.jar"), text.lines().first())
+    }
+
+    @Test
+    fun `points a missing java instrument module at launching the packaged app`() {
+        val context = contextWithTail(listOf("java.lang.module.FindException: Module java.instrument not found"))
+
+        val text = LaunchPrinter.failedEarly(ReadinessState.FailedEarly(1), context, Cleanup.NOTHING_LEFT)
+
+        val remedy =
+            "Launch the packaged app instead, and cdb runs it on a full JDK: cdb launch <MyApp.app or app folder>."
+        assertTrue(text.lines().first().endsWith(remedy), text)
     }
 
     @Test

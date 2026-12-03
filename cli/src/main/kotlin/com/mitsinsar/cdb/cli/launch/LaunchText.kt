@@ -65,7 +65,7 @@ internal object LaunchText {
     fun packagedApp(path: String): String =
         "$path looks like a packaged app. Packaged apps usually ship a runtime without the " +
             "java.instrument module, so the agent cannot load into them. " +
-            "Run the app's jar instead: cdb launch --jar <app.jar>."
+            "Launch the packaged app instead, and cdb runs it on a full JDK: cdb launch <MyApp.app or app folder>."
 
     fun agentPathHasQuote(path: String): String =
         "The agent jar path $path contains a double quote, which cannot be passed to the JVM safely. " +
