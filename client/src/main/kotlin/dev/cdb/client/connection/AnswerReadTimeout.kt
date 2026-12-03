@@ -13,8 +13,9 @@ import dev.cdb.protocol.request.WindowChange
 // Compose's class loader, then reading the windows), so the answer may arrive up to 10 s after the wait's timeout.
 internal const val WAIT_ANSWER_MARGIN_MS = 15_000L
 
-// A hook command can take two of the agent's 5 s UI-thread timeouts (finding Compose's class loader, then one reader or
-// handler, after which the agent stops) and, for open, the settle after the handler (LONGEST_STEP_SETTLE_MS).
+// The agent answers a hook command within three of its 5 s UI-thread timeouts. Open finds Compose's class loader, finds
+// its recomposer on first use, runs the handler, then settles (LONGEST_STEP_SETTLE_MS): 15.5 s at most. State starts no
+// reader after its 10 s deadline, so its last reader ends by 15 s. With REQUEST_TIMEOUT_MS, 4.5 s are left to spare.
 internal const val HOOK_ANSWER_MARGIN_MS = 10_000L
 
 // Each input step sends its keys or wheel event on the UI thread, then waits at most LONGEST_STEP_SETTLE_MS for the app
