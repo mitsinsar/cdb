@@ -38,6 +38,7 @@ internal fun launcherFor(
             AppProcessStarter(findNohup(environment.variables, Files::isExecutable), setup.warn),
             ReadinessWatch(setup.directory, setup.askInfo, environment.pause),
             LaunchStopper(setup.directory, AppStopper(environment.clock, setup.directory::removeStale), setup.warn),
+            RunningLaunches(setup.directory, ::liveCommandLines),
             environment.clock,
         ) { action -> onShutdown(STOP_ON_SHUTDOWN_THREAD_NAME, action) }
     return Launcher(tools, reportStage)

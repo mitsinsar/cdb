@@ -1,12 +1,17 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
+import com.mitsinsar.cdb.cli.launch.bundle.BundleCopy
+import com.mitsinsar.cdb.cli.launch.bundle.BundleCopyText
 import com.mitsinsar.cdb.cli.launch.bundle.BundleJavaCheck
 import com.mitsinsar.cdb.cli.launch.bundle.BundleJavaVersions
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import com.mitsinsar.cdb.cli.launch.bundle.LaunchConfigParse
+import com.mitsinsar.cdb.cli.launch.bundle.bundleCopyOf
 import com.mitsinsar.cdb.cli.launch.bundle.checkBundleJava
 import com.mitsinsar.cdb.cli.launch.bundle.readLaunchConfig
 import com.mitsinsar.cdb.cli.launch.bundle.readRuntimeRelease
+import com.mitsinsar.cdb.cli.launch.bundle.runningFrom
 
 internal fun refusedBundleInject(requested: RequestedLaunch): SpecChoice.Invalid? {
     if (requested.inject == null) return null
@@ -19,18 +24,33 @@ internal fun bundleLaunchSpec(
     context: LaunchContext,
 ): SpecChoice {
     val agentJar = requested.agent ?: context.bundledAgent ?: return SpecChoice.Refused(LaunchText.NO_AGENT)
+    val copy = copyRequestedOf(choice.bundle, requested, context)
     val config =
-        when (val parsed = readLaunchConfig(choice.bundle)) {
+        when (val parsed = readLaunchConfig(copy?.let(choice.bundle::runningFrom) ?: choice.bundle)) {
             is LaunchConfigParse.Parsed -> parsed.config
             is LaunchConfigParse.Invalid -> return SpecChoice.Refused(parsed.problem)
         }
     val runtime = readRuntimeRelease(choice.bundle)
-    val target = LaunchTarget.Bundle(choice.bundle, config, runtime, BundleMode.JDK, choice.appArgs)
+    val target = LaunchTarget.Bundle(choice.bundle, config, runtime, BundleMode.JDK, choice.appArgs, copy)
     val options = launchOptions(requested, agentJar, context).copy(name = requested.name ?: choice.bundle.name)
     val spec = withAbsolutePaths(LaunchSpec(target, options), context.workingDirectory)
     val problem = firstProblem(spec)
     if (problem != null) return SpecChoice.Refused(problem)
     return checkedJava(spec, target, context)
+}
+
+private fun copyRequestedOf(
+    bundle: AppBundle,
+    requested: RequestedLaunch,
+    context: LaunchContext,
+): BundleCopy? {
+    if (!requested.isCopied) return null
+    return bundleCopyOf(bundle, context.cdbHome, context.launchId)
+}
+
+internal fun refusedCopyWithoutBundle(requested: RequestedLaunch): SpecChoice.Invalid? {
+    if (!requested.isCopied) return null
+    return SpecChoice.Invalid(BundleCopyText.needsBundle(COPY_FLAG))
 }
 
 private fun checkedJava(

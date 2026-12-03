@@ -21,6 +21,7 @@ internal data class LaunchTools(
     val starter: AppProcessStarter,
     val watch: ReadinessWatch,
     val stopper: LaunchStopper,
+    val runningLaunches: RunningLaunches,
     val clock: () -> Long,
     val onShutdown: (() -> Unit) -> AutoCloseable,
 )
@@ -89,10 +90,10 @@ internal class Launcher(
         spec: LaunchSpec,
         output: AppOutput,
     ): StartAttempt {
-        val scriptProblem = writeInitScriptFor(spec)
-        if (scriptProblem != null) return StartAttempt.NotStarted(noApp(scriptProblem))
+        val setupProblem = writeInitScriptFor(spec) ?: copyBundleFor(spec, tools.runningLaunches)
+        if (setupProblem != null) return StartAttempt.NotStarted(noApp(setupProblem))
         val attempt = startWithLog(spec, output)
-        if (attempt is StartAttempt.NotStarted) initScriptOf(spec)?.let(::deleteInitScript)
+        if (attempt is StartAttempt.NotStarted) discardSetupOf(spec)
         return attempt
     }
 
@@ -191,7 +192,7 @@ internal class Launcher(
         settings: LaunchSettings,
     ): Cleanup {
         val cleanup = stopLeftovers(tools.stopper, running, settings)
-        if (cleanup != Cleanup.KEPT) deleteInitScriptOf(running)
+        if (cleanup != Cleanup.KEPT) discardSetupOf(running)
         return cleanup
     }
 }
@@ -219,6 +220,16 @@ private fun failureContext(
 
 private fun deleteInitScriptOf(running: RunningLaunch) {
     running.initScript?.let(::deleteInitScript)
+}
+
+private fun discardSetupOf(running: RunningLaunch) {
+    deleteInitScriptOf(running)
+    deleteCopyOf(running.target)
+}
+
+private fun discardSetupOf(spec: LaunchSpec) {
+    initScriptOf(spec)?.let(::deleteInitScript)
+    deleteCopyOf(spec.target)
 }
 
 private fun noApp(problem: String): CommandFailure = CommandFailure(ExitCode.NO_APP, problem)

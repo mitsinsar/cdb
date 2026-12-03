@@ -34,6 +34,9 @@ internal object LaunchText {
     const val UNTIL_HELP = "When the app counts as ready: agent once its agent is up, window once a window shows."
     const val ATTACH_HELP = "Stay attached: stream the app's output and exit with its exit code."
     const val LOG_HELP = "File for the app's output. Default when detached: <cdb home>/logs/<launch id>.log."
+    const val COPY_HELP =
+        "Run a packaged app from a copy of its app folder under the cdb home, so rebuilding it in place " +
+            "cannot change the running app."
     const val KEEP_ON_FAILURE_HELP = "Leave the app running when it does not become ready in time."
     const val ATTACH_WITH_JSON =
         "--attach streams the app's own output to stdout, so it cannot be combined with --json."

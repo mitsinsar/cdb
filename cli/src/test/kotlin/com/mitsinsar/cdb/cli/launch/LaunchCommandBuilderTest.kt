@@ -295,7 +295,7 @@ class LaunchCommandBuilderTest {
                     javaOptions = listOf("-Dskiko.library.path=$app"),
                     arguments = listOf("--from-config"),
                 )
-            return LaunchTarget.Bundle(bundle, config, null, BundleMode.JDK, emptyList())
+            return LaunchTarget.Bundle(bundle, config, null, BundleMode.JDK, emptyList(), copy = null)
         }
 
     private val pluginJar = Path.of("/opt/cdb/plugin/cdb-gradle-plugin.jar")

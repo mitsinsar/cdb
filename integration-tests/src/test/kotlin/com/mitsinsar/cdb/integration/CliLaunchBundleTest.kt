@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.integration
 
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import com.mitsinsar.cdb.protocol.discovery.PortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -80,8 +81,32 @@ class CliLaunchBundleTest {
         assertEquals(emptyList<Any>(), liveApps(cdbHome))
     }
 
+    @Test
+    fun `runs from a copy`(
+        @TempDir apps: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        val bundle = TestBundle.write(apps, sample)
+
+        withLaunchCleanup(cdbHome) {
+            val launched = launchBundle(cdbHome, bundle, "--copy")
+
+            val copyFolder = Files.list(cdbHome.resolve("copies")).use { folders -> folders.toList().single() }
+            assertEquals(0, launched.statusCode, "Stderr: ${launched.stderr}")
+            assertTrue(commandLineOf(liveApps(cdbHome).single()).contains(copyFolder.toString()))
+            assertTrue(Files.isRegularFile(copyFolder.resolve("$TEST_BUNDLE_NAME.cfg")))
+        }
+    }
+
+    private fun commandLineOf(app: PortFile): String {
+        val info = ProcessHandle.of(app.pid).orElseThrow().info()
+        return info.arguments().map { arguments -> arguments.joinToString(" ") }.orElse("")
+    }
+
     private fun launchBundle(
         cdbHome: Path,
         path: Path,
-    ): CliktCommandTestResult = runCli(cdbHome, listOf("launch", "--agent", agentJar, "--java", java, path.toString()))
+        vararg extraFlags: String,
+    ): CliktCommandTestResult =
+        runCli(cdbHome, listOf("launch", "--agent", agentJar, "--java", java) + extraFlags + path.toString())
 }

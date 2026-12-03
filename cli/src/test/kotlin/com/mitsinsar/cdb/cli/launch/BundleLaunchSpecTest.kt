@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
 import com.mitsinsar.cdb.cli.environment.MAC_OS
+import com.mitsinsar.cdb.cli.launch.bundle.BundleCopyText
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -54,6 +55,30 @@ class BundleLaunchSpecTest {
 
         val warning = (choice as SpecChoice.Built).warnings.single()
         assertTrue(warning.endsWith("Give the JDK with --java or set JAVA_HOME to check it."), warning)
+    }
+
+    @Test
+    fun `runs a copied bundle from the copy`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val java = writeSampleJdk(temp, javaVersion = "21")
+        val requested = requestedFor(bundle, java).copy(isCopied = true)
+
+        val spec = (chooseLaunchSpec(requested, context, LAUNCH_FLAGS) as SpecChoice.Built).spec
+
+        val copyFolder = temp.resolve("home/copies/launch-1")
+        val command = bundleJdkCommand(spec.target as LaunchTarget.Bundle, spec.options)
+        assertTrue(command.contains("-cp") && command.contains("$copyFolder/app.jar"), command.toString())
+        assertTrue(command.contains("-Dskiko.library.path=$copyFolder"), command.toString())
+    }
+
+    @Test
+    fun `refuses --copy without a bundle`() {
+        val requested = requestedFor(temp.resolve("app.jar"), temp.resolve("java")).copy(isCopied = true)
+        val jarFlags = requested.target.copy(command = emptyList(), jar = temp.resolve("app.jar"))
+
+        val choice = chooseLaunchSpec(requested.copy(target = jarFlags), context, LAUNCH_FLAGS)
+
+        assertEquals(SpecChoice.Invalid(BundleCopyText.needsBundle("--copy")), choice)
     }
 
     private val context: LaunchContext

@@ -18,6 +18,7 @@ import com.mitsinsar.cdb.cli.environment.JVM_ARG_FLAG
 internal const val ATTACH_FLAG = "--attach"
 internal const val AGENT_FLAG = "--agent"
 internal const val INJECT_FLAG = "--inject"
+internal const val COPY_FLAG = "--copy"
 private const val ENV_SEPARATOR = '='
 private const val ENV_METAVAR = "KEY=VALUE"
 
@@ -54,6 +55,7 @@ internal class LaunchFlags : OptionGroup() {
     )
     val isAttached by option(ATTACH_FLAG, help = LaunchText.ATTACH_HELP).flag()
     val log by option("--log", help = LaunchText.LOG_HELP).path()
+    val isCopied by option(COPY_FLAG, help = LaunchText.COPY_HELP).flag()
     val isKeptOnFailure by option("--keep-on-failure", help = LaunchText.KEEP_ON_FAILURE_HELP).flag()
 
     fun settingsFor(target: LaunchTarget): LaunchSettings =
@@ -74,6 +76,7 @@ internal class LaunchFlags : OptionGroup() {
             agent = agent,
             inject = inject,
             environment = environment,
+            isCopied = isCopied,
         )
 }
 

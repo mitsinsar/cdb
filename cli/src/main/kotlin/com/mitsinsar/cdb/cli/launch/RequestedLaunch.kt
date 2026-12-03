@@ -14,4 +14,5 @@ internal data class RequestedLaunch(
     val agent: Path?,
     val inject: Inject?,
     val environment: EnvironmentSettings,
+    val isCopied: Boolean = false,
 )

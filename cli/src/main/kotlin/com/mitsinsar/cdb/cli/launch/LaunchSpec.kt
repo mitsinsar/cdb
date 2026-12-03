@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
 import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
+import com.mitsinsar.cdb.cli.launch.bundle.BundleCopy
 import com.mitsinsar.cdb.cli.launch.bundle.LaunchConfig
 import com.mitsinsar.cdb.cli.launch.bundle.RuntimeRelease
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
@@ -43,6 +44,7 @@ internal sealed interface LaunchTarget {
         val runtime: RuntimeRelease?,
         val mode: BundleMode,
         val appArgs: List<String>,
+        val copy: BundleCopy?,
     ) : LaunchTarget
 }
 

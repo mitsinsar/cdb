@@ -17,4 +17,4 @@ internal fun createOwnerOnlyFile(path: Path) {
     Files.createFile(path, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_READ_WRITE)))
 }
 
-private fun isPosix(): Boolean = POSIX_ATTRIBUTE_VIEW in FileSystems.getDefault().supportedFileAttributeViews()
+internal fun isPosix(): Boolean = POSIX_ATTRIBUTE_VIEW in FileSystems.getDefault().supportedFileAttributeViews()
