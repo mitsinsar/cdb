@@ -4,6 +4,8 @@ import com.mitsinsar.cdb.cli.DurationText
 
 private const val REPEATABLE = "Repeatable."
 
+internal fun repeatable(meaning: String): String = "$meaning $REPEATABLE"
+
 internal object LaunchText {
     const val HELP = "Start an app with the cdb agent loaded and wait until it is ready."
     const val EXAMPLE = "Example: cdb launch --jar build/compose/jars/MyApp.jar"
@@ -12,13 +14,8 @@ internal object LaunchText {
     const val JAR_HELP = "Jar to run."
     const val CLASSPATH_HELP = "Classpath to run --main from."
     const val MAIN_HELP = "Main class to run from --classpath."
-    const val ARG_MEANING = "Argument passed to the app, with --jar or --main."
-    const val ARG_HELP = "Argument passed to the app, with --jar, --main or --gradle. $REPEATABLE"
-    const val GRADLE_HELP =
-        "Run the Gradle project's run task with the agent, through its gradlew. " +
-            "The project is --cwd or the current folder."
-    const val TASK_HELP = "JavaExec task to run with --gradle, as a name or path such as :desktopApp:run. Default: run."
-    const val GRADLE_ARG_HELP = "Argument passed to Gradle itself with --gradle, such as --offline. $REPEATABLE"
+    const val GRADLE_MEANING = "Run the Gradle project's run task with the agent, through its gradlew."
+    const val GRADLE_HELP = "$GRADLE_MEANING The project is --cwd or the current folder."
     const val JAVA_HELP = "Java executable for --jar and --main. Default: \$JAVA_HOME/bin/java, else java on PATH."
     const val JVM_ARG_MEANING = "Extra JVM argument."
     const val JVM_ARG_HELP = "$JVM_ARG_MEANING $REPEATABLE"

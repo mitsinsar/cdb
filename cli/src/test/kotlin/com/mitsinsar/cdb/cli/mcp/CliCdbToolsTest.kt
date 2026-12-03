@@ -81,6 +81,27 @@ class CliCdbToolsTest {
     }
 
     @Test
+    fun `refuses task without gradle as invalid arguments`() {
+        val tools = cliToolsAnswering(home) { answered(tree) }
+
+        val answer = tools.launch(LaunchRequest(task = ":desktopApp:run"))
+
+        assertEquals(ToolAnswer.InvalidArguments("Give \"task\" only with \"gradle\"."), answer)
+    }
+
+    @Test
+    fun `refuses gradle with a jar as invalid arguments`() {
+        val tools = cliToolsAnswering(home) { answered(tree) }
+
+        val answer = tools.launch(LaunchRequest(gradle = true, jar = "app.jar"))
+
+        assertTrue(answer is ToolAnswer.InvalidArguments, "Answer: $answer")
+        assertTrue(
+            (answer as ToolAnswer.InvalidArguments).message.startsWith("\"gradle\" cannot be combined with \"jar\""),
+        )
+    }
+
+    @Test
     fun `describes every parameter of every tool`() {
         val registry = cdbToolRegistry(cliToolsAnswering(home) { answered(tree) })
 

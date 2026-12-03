@@ -12,6 +12,7 @@ private const val WRAPPER_FOLDER = "gradle/wrapper"
 private const val APPLICATION_PLUGIN = "application"
 private const val CDB_PLUGIN = GRADLE_PLUGIN_ID
 private val WRAPPER_SCRIPTS = listOf("gradlew", "gradlew.bat")
+const val NEWEST_SAMPLE_FOLDER = "sample-apps/newest"
 const val RELEASE_TASK_NAME = "runRelease"
 const val HOT_RELOAD_TASK_NAME = "runHot"
 const val UNLISTED_TASK_NAME = "runDemo"

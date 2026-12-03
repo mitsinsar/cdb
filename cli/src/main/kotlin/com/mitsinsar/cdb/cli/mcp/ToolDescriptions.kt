@@ -21,7 +21,7 @@ import com.mitsinsar.cdb.cli.gesture.HOVER_KIND
 import com.mitsinsar.cdb.cli.gesture.RIGHT_CLICK_KIND
 import com.mitsinsar.cdb.cli.gesture.TAP_KIND
 import com.mitsinsar.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
-import com.mitsinsar.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
+import com.mitsinsar.cdb.cli.launch.LaunchTargetText
 import com.mitsinsar.cdb.cli.launch.LaunchText
 import com.mitsinsar.cdb.cli.selector.SelectorText
 import com.mitsinsar.cdb.cli.wait.waitIndexHelp
@@ -86,14 +86,17 @@ private fun launchParameters(): Map<String, String> =
         ParameterName.CLASSPATH to LaunchText.CLASSPATH_HELP,
         ParameterName.MAIN to LaunchText.MAIN_HELP,
         ParameterName.COMMAND to McpToolText.COMMAND_HELP,
-        ParameterName.ARGS to LaunchText.ARG_MEANING,
+        ParameterName.ARGS to LaunchTargetText.argMeaning(LAUNCH_PARAMETERS),
+        ParameterName.GRADLE to LaunchText.GRADLE_MEANING,
+        ParameterName.TASK to LaunchTargetText.taskMeaning(LAUNCH_PARAMETERS),
+        ParameterName.GRADLE_ARGS to LaunchTargetText.gradleArgMeaning(LAUNCH_PARAMETERS),
         ParameterName.JVM_ARGS to LaunchText.JVM_ARG_MEANING,
         ParameterName.ENV to McpToolText.ENV_HELP,
         ParameterName.CWD to McpToolText.CWD_HELP,
         ParameterName.NAME to LaunchText.NAME_HELP,
         ParameterName.DATA_DIR to LaunchText.DATA_DIR_HELP,
         ParameterName.UNTIL to LaunchText.UNTIL_HELP,
-        ParameterName.TIMEOUT_MS to LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, McpToolText.MILLISECONDS),
+        ParameterName.TIMEOUT_MS to LaunchTargetText.timeoutHelp(McpToolText.MILLISECONDS, LAUNCH_PARAMETERS),
         ParameterName.KEEP_ON_FAILURE to LaunchText.KEEP_ON_FAILURE_HELP,
     ) + environmentParameters
 

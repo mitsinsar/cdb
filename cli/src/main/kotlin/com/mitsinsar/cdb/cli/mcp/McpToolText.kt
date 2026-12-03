@@ -23,7 +23,8 @@ internal object McpToolText {
     const val ENV_HELP = "${LaunchText.ENV_MEANING}: one per key and value."
     const val CWD_HELP =
         "${LaunchText.CWD_MEANING} Relative ${ParameterName.JAR}, ${ParameterName.CLASSPATH} and " +
-            "${ParameterName.DATA_DIR} paths are still read from the current one."
+            "${ParameterName.DATA_DIR} paths are still read from the current one. " +
+            "With ${ParameterName.GRADLE}, the Gradle project folder instead."
     val MAX_DEPTH_HELP =
         CliText.MAX_DEPTH_RULE.replaceFirstChar(Char::uppercaseChar) +
             " Only the text is cut; structuredContent keeps every node the filter keeps."

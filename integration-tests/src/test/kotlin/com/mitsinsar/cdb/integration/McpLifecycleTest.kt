@@ -10,10 +10,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
+
+private const val GRADLE_READY_TIMEOUT_MS = 100_000L
+private const val SAMPLE_APP_NAME = "SampleAppKt"
 
 class McpLifecycleTest {
     @ParameterizedTest
@@ -56,6 +60,30 @@ class McpLifecycleTest {
                 assertEquals(JsonString("launchLog"), structured.fields["source"])
             }
         }
+    }
+
+    @Test
+    fun `launches the sample through gradle`(
+        @TempDir cdbHome: Path,
+    ) {
+        withLaunchCleanup(cdbHome) {
+            McpProcess.start(cdbHome).use { mcp ->
+                mcp.request("initialize", INITIALIZE_PARAMS)
+
+                val launched = succeeded(mcp.callTool("launch", gradleLaunchArguments()))
+
+                val structured = launched.fields["structuredContent"] as JsonObject
+                assertEquals(JsonString(SAMPLE_APP_NAME), structured.fields["name"])
+                assertEquals(listOf(pidOf(launched)), liveApps(cdbHome).map { app -> app.pid })
+            }
+        }
+    }
+
+    private fun gradleLaunchArguments(): String {
+        val jvmArgs = hiddenSampleJvmArguments.joinToString(",") { argument -> "\"$argument\"" }
+        val folder = repositoryRoot.resolve(NEWEST_SAMPLE_FOLDER)
+        return """{"gradle":true,"cwd":"$folder","gradleArgs":["--offline","--no-daemon"],""" +
+            """"jvmArgs":[$jvmArgs],"timeoutMs":$GRADLE_READY_TIMEOUT_MS}"""
     }
 
     private fun pidOf(result: JsonObject): Long = numberOf(result.fields["structuredContent"] as JsonObject, "pid")

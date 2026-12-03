@@ -25,10 +25,16 @@ internal class LaunchFlags : OptionGroup() {
     val jar by option(LAUNCH_FLAGS.jar, help = LaunchText.JAR_HELP).path()
     val classpath by option(LAUNCH_FLAGS.classpath, "-cp", help = LaunchText.CLASSPATH_HELP)
     val main by option(LAUNCH_FLAGS.main, help = LaunchText.MAIN_HELP)
-    val args by option(LAUNCH_FLAGS.args, help = LaunchText.ARG_HELP).multiple()
+    val args by option(
+        LAUNCH_FLAGS.args,
+        help = repeatable(LaunchTargetText.argMeaning(LAUNCH_FLAGS)),
+    ).multiple()
     val isGradle by option(LAUNCH_FLAGS.gradle, help = LaunchText.GRADLE_HELP).flag()
-    val task by option(LAUNCH_FLAGS.task, help = LaunchText.TASK_HELP)
-    val gradleArgs by option(LAUNCH_FLAGS.gradleArgs, help = LaunchText.GRADLE_ARG_HELP).multiple()
+    val task by option(LAUNCH_FLAGS.task, help = LaunchTargetText.taskMeaning(LAUNCH_FLAGS))
+    val gradleArgs by option(
+        LAUNCH_FLAGS.gradleArgs,
+        help = repeatable(LaunchTargetText.gradleArgMeaning(LAUNCH_FLAGS)),
+    ).multiple()
     val java by option(JAVA_FLAG, help = LaunchText.JAVA_HELP)
     val jvmArgs by option(JVM_ARG_FLAG, help = LaunchText.JVM_ARG_HELP).multiple()
     val env by envOption(LaunchText.ENV_HELP)
@@ -44,7 +50,7 @@ internal class LaunchFlags : OptionGroup() {
         .default(Until.WINDOW)
     val timeoutMs by optionalDurationOption(
         "--timeout",
-        LaunchTargetText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, GRADLE_LAUNCH_TIMEOUT_MS, DurationText.CLI_FORMAT),
+        LaunchTargetText.timeoutHelp(DurationText.CLI_FORMAT, LAUNCH_FLAGS),
     )
     val isAttached by option(ATTACH_FLAG, help = LaunchText.ATTACH_HELP).flag()
     val log by option("--log", help = LaunchText.LOG_HELP).path()

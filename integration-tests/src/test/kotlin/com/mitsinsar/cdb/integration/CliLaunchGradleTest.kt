@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
-private const val NEWEST_SAMPLE_FOLDER = "sample-apps/newest"
 private const val SAMPLE_APP_NAME = "SampleAppKt"
 private const val READY_TIMEOUT = "100s"
 private const val NO_APP_EXIT_CODE = 3

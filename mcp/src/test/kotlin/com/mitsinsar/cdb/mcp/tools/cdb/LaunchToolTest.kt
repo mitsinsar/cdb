@@ -54,6 +54,30 @@ class LaunchToolTest {
     }
 
     @Test
+    fun `accepts gradle, task and gradleArgs`() {
+        tools.call(
+            "launch",
+            """{"gradle":true,"task":":desktopApp:run","gradleArgs":["--offline"],"args":["--demo"]}""",
+        )
+
+        val expected =
+            LaunchRequest(
+                gradle = true,
+                task = ":desktopApp:run",
+                gradleArgs = listOf("--offline"),
+                args = listOf("--demo"),
+            )
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `rejects a gradle that is not a boolean`() {
+        val outcome = tools.call("launch", """{"gradle":"yes"}""")
+
+        assertEquals("\"gradle\" must be a boolean.", invalidMessageOf(outcome))
+    }
+
+    @Test
     fun `rejects an unknown until`() {
         val outcome = tools.call("launch", """{"jar":"app.jar","until":"forever"}""")
 

@@ -16,11 +16,21 @@ internal object LaunchTargetText {
         return "Give $extras only with ${names.jar}, or with ${names.classpath} and ${names.main}."
     }
 
+    fun argMeaning(names: LaunchTargetNames): String =
+        "Argument passed to the app, with ${names.jar}, ${names.main} or ${names.gradle}."
+
+    fun taskMeaning(names: LaunchTargetNames): String =
+        "JavaExec task to run with ${names.gradle}, as a name or path such as :desktopApp:run. Default: run."
+
+    fun gradleArgMeaning(names: LaunchTargetNames): String =
+        "Argument passed to Gradle itself with ${names.gradle}, such as --offline."
+
     fun timeoutHelp(
-        defaultMillis: Long,
-        gradleMillis: Long,
         format: String,
-    ): String = "${LaunchText.timeoutHelp(defaultMillis, format)} With --gradle: ${DurationText.of(gradleMillis)}."
+        names: LaunchTargetNames,
+    ): String =
+        "${LaunchText.timeoutHelp(DEFAULT_LAUNCH_TIMEOUT_MS, format)} " +
+            "With ${names.gradle}: ${DurationText.of(GRADLE_LAUNCH_TIMEOUT_MS)}."
 
     fun needsGradle(
         flag: String,

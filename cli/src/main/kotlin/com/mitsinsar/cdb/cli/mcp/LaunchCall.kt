@@ -3,7 +3,6 @@ package com.mitsinsar.cdb.cli.mcp
 import com.mitsinsar.cdb.cli.environment.EnvironmentChoice
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
 import com.mitsinsar.cdb.cli.environment.chooseEnvironment
-import com.mitsinsar.cdb.cli.launch.DEFAULT_LAUNCH_TIMEOUT_MS
 import com.mitsinsar.cdb.cli.launch.LaunchContext
 import com.mitsinsar.cdb.cli.launch.LaunchEnvironment
 import com.mitsinsar.cdb.cli.launch.LaunchInputs
@@ -12,12 +11,14 @@ import com.mitsinsar.cdb.cli.launch.LaunchResult
 import com.mitsinsar.cdb.cli.launch.LaunchSettings
 import com.mitsinsar.cdb.cli.launch.LaunchSpec
 import com.mitsinsar.cdb.cli.launch.LaunchStorage
+import com.mitsinsar.cdb.cli.launch.LaunchTarget
 import com.mitsinsar.cdb.cli.launch.Launcher
 import com.mitsinsar.cdb.cli.launch.RequestedLaunch
 import com.mitsinsar.cdb.cli.launch.SpecChoice
 import com.mitsinsar.cdb.cli.launch.TargetFlags
 import com.mitsinsar.cdb.cli.launch.Until
 import com.mitsinsar.cdb.cli.launch.chooseLaunchSpec
+import com.mitsinsar.cdb.cli.launch.defaultLaunchTimeoutMs
 import com.mitsinsar.cdb.cli.launch.launchContextOf
 import com.mitsinsar.cdb.cli.launch.recordLaunch
 import com.mitsinsar.cdb.cli.text.quoted
@@ -65,7 +66,7 @@ internal class LaunchCall(
         request: LaunchRequest,
         inputs: LaunchInputs,
     ): ToolAnswer =
-        when (val result = launcher.launch(spec, settingsOf(request))) {
+        when (val result = launcher.launch(spec, settingsOf(request, spec.target))) {
             is LaunchResult.Failed -> failedWith(result.failure)
             is LaunchResult.Ready -> readyAnswer(result).also { recordLaunch(storage.records, inputs, result.app) }
         }
@@ -107,15 +108,18 @@ private fun targetFlagsOf(request: LaunchRequest): TargetFlags =
         args = request.args,
         java = null,
         command = request.command,
-        isGradle = false,
-        task = null,
-        gradleArgs = emptyList(),
+        isGradle = request.gradle,
+        task = request.task,
+        gradleArgs = request.gradleArgs,
     )
 
-private fun settingsOf(request: LaunchRequest): LaunchSettings =
+private fun settingsOf(
+    request: LaunchRequest,
+    target: LaunchTarget,
+): LaunchSettings =
     LaunchSettings(
         until = untilOf(request.until),
-        timeoutMs = request.timeoutMs ?: DEFAULT_LAUNCH_TIMEOUT_MS,
+        timeoutMs = request.timeoutMs ?: defaultLaunchTimeoutMs(target),
         isAttached = false,
         log = null,
         isKeptOnFailure = request.keepOnFailure,
