@@ -9,13 +9,15 @@ import com.mitsinsar.cdb.cli.launch.LaunchInputs
 import com.mitsinsar.cdb.cli.launch.LaunchPrinter
 import com.mitsinsar.cdb.cli.launch.LaunchResult
 import com.mitsinsar.cdb.cli.launch.LaunchSettings
+import com.mitsinsar.cdb.cli.launch.LaunchSpec
 import com.mitsinsar.cdb.cli.launch.LaunchStorage
 import com.mitsinsar.cdb.cli.launch.LaunchTarget
-import com.mitsinsar.cdb.cli.launch.Launcher
 import com.mitsinsar.cdb.cli.launch.RequestedLaunch
 import com.mitsinsar.cdb.cli.launch.SpecChoice
 import com.mitsinsar.cdb.cli.launch.TargetFlags
 import com.mitsinsar.cdb.cli.launch.Until
+import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
+import com.mitsinsar.cdb.cli.launch.bundleLookupOf
 import com.mitsinsar.cdb.cli.launch.chooseLaunchSpec
 import com.mitsinsar.cdb.cli.launch.defaultLaunchTimeoutMs
 import com.mitsinsar.cdb.cli.launch.launchContextOf
@@ -29,7 +31,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 internal class LaunchCall(
-    private val launcher: Launcher,
+    private val launch: (LaunchSpec, LaunchSettings) -> LaunchResult,
     private val environment: LaunchEnvironment,
     private val storage: LaunchStorage,
 ) {
@@ -55,6 +57,7 @@ internal class LaunchCall(
         checked: CheckedArguments,
     ): ToolAnswer {
         val context = launchContextOf(environment, storage.cdbHome)
+        bundleRefusal(request, context)?.let { refusal -> return refusal }
         val requested = requestedLaunchOf(request, checked)
         return when (val choice = chooseLaunchSpec(requested, context, LAUNCH_PARAMETERS)) {
             is SpecChoice.Built -> launchSpec(choice, request, inputsOf(requested, context, request))
@@ -68,7 +71,7 @@ internal class LaunchCall(
         request: LaunchRequest,
         inputs: LaunchInputs,
     ): ToolAnswer =
-        when (val result = launcher.launch(built.spec, settingsOf(request, built.spec.target))) {
+        when (val result = launch(built.spec, settingsOf(request, built.spec.target))) {
             is LaunchResult.Failed -> {
                 failedWith(result.failure)
             }
@@ -77,6 +80,15 @@ internal class LaunchCall(
                 readyAnswer(result, built.warnings).also { recordLaunch(storage.records, inputs, result.app) }
             }
         }
+}
+
+private fun bundleRefusal(
+    request: LaunchRequest,
+    context: LaunchContext,
+): ToolAnswer? {
+    val bundle = request.bundle ?: return null
+    if (bundleLookupOf(listOf(bundle), context.workingDirectory) !is BundleLookup.NotABundle) return null
+    return ToolAnswer.InvalidArguments(McpToolText.notAPackagedApp(bundle))
 }
 
 private fun inputsOf(

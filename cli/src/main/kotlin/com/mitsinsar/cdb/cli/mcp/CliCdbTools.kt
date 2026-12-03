@@ -66,7 +66,7 @@ internal class CliCdbTools private constructor(
     private val lister = DeviceLister(setup.directory, setup.probe)
     private val killer = AppKiller(setup.directory, setup.killTools)
     private val launchCall =
-        LaunchCall(launcherFor(setup.launcher) {}, setup.launcher.environment, storage)
+        LaunchCall(launcherFor(setup.launcher) {}::launch, setup.launcher.environment, storage)
     private val attachCall =
         AttachCall(Attacher(setup.directory, setup.attachTools) {}, setup.bundledAgent, setup.directory.home)
     private val waitCall = WaitCall(setup.runner, setup.clock)
