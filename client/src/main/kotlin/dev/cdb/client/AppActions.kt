@@ -78,7 +78,9 @@ fun CdbApp.quit(): Int = sendExpecting<CommandResult.QuitRequested>(Command.Quit
 
 /**
  * Opens the route the app registers as [route], with [parameters], and waits for the app to recompose.
- * @throws CdbException.Refused with `NotFound` when no route has that name, or `HookFailed` when its handler threw.
+ * @throws CdbException.Refused with `NotFound` when no route has that name, `HookFailed` when its handler threw,
+ *   `Timeout` when the handler or the app's UI thread is too slow, `Internal` when the agent cannot read cdb-hooks, or
+ *   `BadRequest` when the agent is older than this library.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
@@ -92,7 +94,9 @@ fun CdbApp.open(
 
 /**
  * Gives [link] to the app's link handler and waits for the app to recompose.
- * @throws CdbException.Refused with `NotFound` when the app has no link handler, or `HookFailed` when it threw.
+ * @throws CdbException.Refused with `NotFound` when the app has no link handler, `HookFailed` when it threw,
+ *   `Timeout` when the handler or the app's UI thread is too slow, `Internal` when the agent cannot read cdb-hooks, or
+ *   `BadRequest` when the agent is older than this library.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */

@@ -87,7 +87,8 @@ fun CdbApp.windows(): List<WindowInfo> = sendExpecting<CommandResult.WindowList>
 /**
  * Returns every state the app registers with cdb-hooks, in registration order. A state whose reader failed is an
  * [AppState.Failed]; an app without cdb-hooks answers an empty list.
- * @throws CdbException.Refused when the agent refuses to read them.
+ * @throws CdbException.Refused with `Timeout` when the app's UI thread does not answer, `Internal` when the agent
+ *   cannot read cdb-hooks, or `BadRequest` when the agent is older than this library.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
@@ -96,7 +97,9 @@ fun CdbApp.readStates(): List<AppState> =
 
 /**
  * Returns the state the app registers as [name], or an [AppState.Failed] when its reader failed.
- * @throws CdbException.Refused with `NotFound` when no state has that name.
+ * @throws CdbException.Refused with `NotFound` when no state has that name, `Timeout` when the app's UI thread does
+ *   not answer, `Internal` when the agent cannot read cdb-hooks, or `BadRequest` when the agent is older than this
+ *   library.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result, or not with one state.
  */
@@ -108,7 +111,8 @@ fun CdbApp.readState(name: String): AppState {
 
 /**
  * Returns the routes the app registers with cdb-hooks and whether it handles links.
- * @throws CdbException.Refused when the agent refuses to list them.
+ * @throws CdbException.Refused with `Timeout` when the app's UI thread does not answer, `Internal` when the agent
+ *   cannot read cdb-hooks, or `BadRequest` when the agent is older than this library.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
