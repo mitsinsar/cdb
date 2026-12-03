@@ -44,6 +44,7 @@ import dev.cdb.cli.script.RunSetup
 import dev.cdb.cli.shell.ShellCommand
 import dev.cdb.cli.shell.ShellSetup
 import dev.cdb.cli.shell.systemLineSource
+import dev.cdb.cli.state.StateCommand
 import dev.cdb.cli.wait.WaitCommand
 import dev.cdb.cli.wait.WaitEnvironment
 import dev.cdb.cli.window.WindowCommandSetup
@@ -83,6 +84,7 @@ private fun appCommands(
         DragCommand(cliRunner(directory)),
         FindCommand(cliRunner(directory)),
         AccessibilityCommand(cliRunner(directory)),
+        StateCommand(cliRunner(directory)),
         AssertCommand(cliRunner(directory)),
         TypeCommand(cliRunner(directory)),
         KeyCommand(cliRunner(directory)),
