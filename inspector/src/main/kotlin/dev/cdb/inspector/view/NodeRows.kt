@@ -5,6 +5,7 @@ import dev.cdb.inspector.audit.LabelProblem
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.PlacedNode
 import dev.cdb.protocol.tree.WindowTree
+import dev.cdb.protocol.tree.hasArea
 import dev.cdb.protocol.tree.placedNodesOf
 
 internal data class NodeRow(

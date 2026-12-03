@@ -2,6 +2,7 @@ package dev.cdb.inspector.view
 
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.Bounds
+import dev.cdb.protocol.tree.hasArea
 import kotlin.math.pow
 import kotlin.math.roundToLong
 
@@ -37,8 +38,6 @@ internal fun areaOf(
         height = percentOf(visiblePart.height * image.scale, image.height),
     )
 }
-
-internal fun hasArea(bounds: Bounds): Boolean = bounds.width > 0 && bounds.height > 0
 
 private fun percentOf(
     pixels: Double,
