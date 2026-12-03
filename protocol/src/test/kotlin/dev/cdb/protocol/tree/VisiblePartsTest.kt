@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 
 class VisiblePartsTest {
     private val someBounds = Bounds(0.0, 0.0, 10.0, 10.0)
+    private val windowBounds = Bounds(0.0, 0.0, 900.0, 400.0)
 
     @Test
     fun `gives the root its own bounds`() {
@@ -70,7 +71,7 @@ class VisiblePartsTest {
     fun `puts deeper nodes first`() {
         val root = nodeAt("panel", someBounds, listOf(nodeAt("label", someBounds, listOf(nodeAt("text", someBounds)))))
 
-        val paths = topmostFirst(placedNodesOf(treeOf(root))).map { placed -> placed.path }
+        val paths = clickOrderOf(root)
 
         assertEquals(listOf(listOf(0, 0), listOf(0), emptyList()), paths)
     }
@@ -80,7 +81,7 @@ class VisiblePartsTest {
         val first = nodeAt("label", someBounds, listOf(nodeAt("text", someBounds)))
         val root = nodeAt("panel", someBounds, listOf(first, nodeAt("label", someBounds)))
 
-        val paths = topmostFirst(placedNodesOf(treeOf(root))).map { placed -> placed.path }
+        val paths = clickOrderOf(root)
 
         assertEquals(listOf(listOf(0, 0), listOf(1), listOf(0), emptyList()), paths)
     }
@@ -91,7 +92,7 @@ class VisiblePartsTest {
         val popupItem = nodeAt("label", someBounds).copy(layer = NodeLayer(1, LayerKind.POPUP))
         val root = nodeAt("panel", someBounds, listOf(content, popupItem))
 
-        val paths = topmostFirst(placedNodesOf(treeOf(root))).map { placed -> placed.path }
+        val paths = clickOrderOf(root)
 
         assertEquals(listOf(listOf(1), listOf(0, 0), listOf(0), emptyList()), paths)
     }
@@ -103,9 +104,35 @@ class VisiblePartsTest {
         val popup = nodeAt("panel", someBounds, listOf(item)).copy(layer = popupLayer)
         val root = nodeAt("panel", someBounds, listOf(nodeAt("label", someBounds), popup))
 
-        val paths = topmostFirst(placedNodesOf(treeOf(root))).map { placed -> placed.path }
+        val paths = clickOrderOf(root)
 
         assertEquals(listOf(listOf(1, 0), listOf(1), listOf(0), emptyList()), paths)
+    }
+
+    @Test
+    fun `ranks a popup root that spans the window beneath the content`() {
+        val popupLayer = NodeLayer(1, LayerKind.POPUP)
+        val item = nodeAt("label", Bounds(700.0, 50.0, 100.0, 40.0)).copy(layer = popupLayer)
+        val popupRoot = nodeAt("unknown", windowBounds, listOf(item)).copy(layer = popupLayer)
+        val content = nodeAt("panel", windowBounds, listOf(nodeAt("label", someBounds)))
+        val root = nodeAt("frame", windowBounds, listOf(content, popupRoot))
+
+        assertEquals(listOf(listOf(1, 0), listOf(0, 0), listOf(0), emptyList(), listOf(1)), clickOrderOf(root))
+    }
+
+    @Test
+    fun `ranks a dialog root that spans the window with its layer`() {
+        val dialogLayer = NodeLayer(1, LayerKind.DIALOG)
+        val dialogRoot = nodeAt("unknown", windowBounds).copy(layer = dialogLayer)
+        val content = nodeAt("panel", windowBounds, listOf(nodeAt("label", someBounds)))
+        val root = nodeAt("frame", windowBounds, listOf(content, dialogRoot))
+
+        assertEquals(listOf(listOf(1), listOf(0, 0), listOf(0), emptyList()), clickOrderOf(root))
+    }
+
+    private fun clickOrderOf(root: UiNode): List<List<Int>> {
+        val tree = treeOf(root)
+        return topmostFirst(placedNodesOf(tree), layerAreasOf(tree)).map { placed -> placed.path }
     }
 
     private fun nodeAt(

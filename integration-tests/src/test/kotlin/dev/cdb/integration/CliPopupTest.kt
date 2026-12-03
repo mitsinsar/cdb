@@ -21,6 +21,7 @@ import kotlin.math.min
 
 private const val POPUP_LAYER_WORD = "[popup layer 1]"
 private const val DIALOG_KIND = "dialog"
+private const val INCREMENT_BUTTON_NAME = "Increment"
 private val firstPopupLayer = NodeLayer(1, LayerKind.POPUP)
 
 class CliPopupTest {
@@ -49,12 +50,42 @@ class CliPopupTest {
         val found =
             withSearchField(sample, cdbHome) {
                 openActionsMenuThroughCli(cdbHome)
-                val centre = foundNodes(cdbHome, listOf(RENAME_ITEM)).single().bounds.center
-                foundNodes(cdbHome, listOf("--at", "${centre.x},${centre.y}"))
+                foundAtCentreOf(cdbHome, RENAME_ITEM)
             }
 
         assertEquals(RENAME_ITEM, found.first().name, "Found: $found")
         assertEquals(firstPopupLayer, found.first().layer)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `lists the content element first under a point beside the open menu`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val found =
+            withSearchField(sample, cdbHome) {
+                openActionsMenuThroughCli(cdbHome)
+                foundAtCentreOf(cdbHome, INCREMENT_BUTTON_NAME)
+            }
+
+        assertEquals(INCREMENT_BUTTON_NAME, found.first().name, "Found: $found")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `lists the content element first under a point beside the tooltip`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val found =
+            withSearchField(sample, cdbHome) {
+                runCli(cdbHome, listOf("hover", "--tag", HOVER_TARGET_TAG))
+                runCli(cdbHome, listOf("wait", SETTINGS_TOOLTIP_TEXT))
+                foundAtCentreOf(cdbHome, INCREMENT_BUTTON_NAME)
+            }
+
+        assertEquals(INCREMENT_BUTTON_NAME, found.first().name, "Found: $found")
     }
 
     @ParameterizedTest
@@ -149,6 +180,14 @@ class CliPopupTest {
             openActionsMenuThroughCli(cdbHome)
             numberedElementsOf(numberedScreenshot(cdbHome, outputFolder.resolve("menu.png")))
         }
+
+    private fun foundAtCentreOf(
+        cdbHome: Path,
+        name: String,
+    ): List<UiNode> {
+        val centre = foundNodes(cdbHome, listOf(name)).single().bounds.center
+        return foundNodes(cdbHome, listOf("--at", "${centre.x},${centre.y}"))
+    }
 
     private fun foundNodes(
         cdbHome: Path,

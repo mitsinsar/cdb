@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test
 class PointHitsTest {
     private val windowBounds = Bounds(0.0, 0.0, 900.0, 400.0)
     private val buttonBounds = Bounds(10.0, 20.0, 100.0, 40.0)
+    private val popupLayer = NodeLayer(1, LayerKind.POPUP)
 
     @Test
     fun `lists the deepest element first`() {
@@ -92,11 +93,22 @@ class PointHitsTest {
     fun `lists a popup element before the deeper content under it`() {
         val label = nodeAt("label", "Save", buttonBounds)
         val button = nodeAt("push button", "Save", buttonBounds).copy(children = listOf(label))
-        val rename = nodeAt("push button", "Rename", buttonBounds).copy(layer = NodeLayer(1, LayerKind.POPUP))
+        val rename = nodeAt("push button", "Rename", buttonBounds).copy(layer = popupLayer)
 
         val hits = nodesAt(windowWith(panelWith(button, rename)), Point(50.0, 40.0))
 
         assertEquals("Rename", hits.first().name)
+    }
+
+    @Test
+    fun `lists the content element first beside an open popup whose root spans the window`() {
+        val save = nodeAt("push button", "Save", buttonBounds)
+        val rename = nodeAt("label", "Rename", Bounds(700.0, 50.0, 100.0, 40.0)).copy(layer = popupLayer)
+        val popupRoot = nodeAt("unknown", null, windowBounds).copy(layer = popupLayer, children = listOf(rename))
+
+        val hits = nodesAt(windowWith(panelWith(save, popupRoot)), Point(50.0, 40.0))
+
+        assertEquals("Save", hits.first().name)
     }
 
     private fun nodeAt(

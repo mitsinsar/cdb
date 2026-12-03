@@ -48,3 +48,12 @@ private fun union(
     val bottom = max(first.y + first.height, second.y + second.height)
     return Bounds(left, top, right - left, bottom - top)
 }
+
+internal fun encloses(
+    area: Bounds,
+    part: Bounds,
+): Boolean =
+    part.x >= area.x &&
+        part.y >= area.y &&
+        part.x + part.width <= area.x + area.width &&
+        part.y + part.height <= area.y + area.height

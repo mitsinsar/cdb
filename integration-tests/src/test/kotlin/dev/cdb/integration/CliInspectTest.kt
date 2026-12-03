@@ -117,6 +117,22 @@ class CliInspectTest {
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `picks increment at its centre beside the open menu`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val snapshot =
+            withAppInspector(sample, cdbHome) { app, startInspector ->
+                openActionsMenu(app)
+                startInspector { inspector -> apiJsonOf(inspector, SNAPSHOT_PATH) }
+            }
+
+        val increment = incrementRowOf(snapshot)
+        assertEquals(increment.fields["id"], pickedAtCentreOf(snapshot, increment))
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
     fun `lists the sample's window`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,

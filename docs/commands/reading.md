@@ -180,16 +180,17 @@ window 0 unknown 0,0 900x400 enabled showing
 …
 ```
 
-When a popup or dialog is open, its elements come first, topmost layer first, before anything deeper in the content beneath. With the sample's menu open, at the middle of `Rename` (Compose 1.12.2):
+When a popup or dialog is open, its elements come first, topmost layer first, before anything deeper in the content beneath. A popup counts as on top only inside its area, the one [numbered screenshots](#numbered-screenshots) treat as covered: its root spans the window, so the root comes after the content, and beside an open menu or tooltip the content's element is still the first line. With the sample's menu open, at the middle of `Rename` (Compose 1.12.2):
 
 ```
 $ cdb find --at 826,80
 window 0 label "Rename" [popup layer 1] 770,56 112x48 enabled showing
 window 0 scroll pane [tag=actions-menu] [popup layer 1] 770,48 112x112 enabled showing
 window 0 groupbox [popup layer 1] 770,48 112x112 enabled showing
-window 0 unknown [popup layer 1] 0,0 900x400 enabled showing
 window 0 push button "Remove item" 770,65 130x48 enabled showing
+window 0 groupbox 0,0 900x400 enabled showing
 …
+window 0 unknown [popup layer 1] 0,0 900x400 enabled showing
 ```
 
 The lines after the first differ between Compose versions. `--value` and `--json` work as for any `find` (`.nodes[0]` is the topmost element). cdb reads the window's tree with `dump` and finds the point itself, so this works with any agent version; a tree too large to read in time gives the [partial-tree warning](#notes-on-stderr) on stderr.

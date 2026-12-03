@@ -7,6 +7,7 @@ import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.isWindowLevelRole
+import dev.cdb.protocol.tree.layerAreasOf
 import dev.cdb.protocol.tree.placedNodesOf
 import dev.cdb.protocol.tree.topmostFirst
 
@@ -15,7 +16,7 @@ internal fun nodesAt(
     point: Point,
 ): List<UiNode> {
     val hits = placedNodesOf(window).filter { placed -> isHitAt(placed, point) }
-    return topmostFirst(hits).map { placed -> placed.node.copy(children = emptyList()) }
+    return topmostFirst(hits, layerAreasOf(window)).map { placed -> placed.node.copy(children = emptyList()) }
 }
 
 private fun isHitAt(
