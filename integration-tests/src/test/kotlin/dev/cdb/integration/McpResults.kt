@@ -18,3 +18,10 @@ fun contentOf(result: JsonObject): List<JsonObject> =
     (result.fields["content"] as JsonArray).items.map { item -> item as JsonObject }
 
 fun textOf(result: JsonObject): String = (contentOf(result).first().fields["text"] as JsonString).value
+
+fun resultOf(answer: JsonObject): JsonObject = answer.fields["result"] as JsonObject
+
+fun toolNamesOf(answer: JsonObject): List<String> {
+    val tools = resultOf(answer).fields["tools"] as JsonArray
+    return tools.items.map { tool -> ((tool as JsonObject).fields["name"] as JsonString).value }
+}

@@ -1,7 +1,6 @@
 package dev.cdb.integration
 
 import dev.cdb.mcp.tools.cdb.CDB_TOOL_NAMES
-import dev.cdb.protocol.json.JsonArray
 import dev.cdb.protocol.json.JsonBoolean
 import dev.cdb.protocol.json.JsonObject
 import dev.cdb.protocol.json.JsonString
@@ -189,13 +188,6 @@ class McpTest {
         argumentsJson: String,
     ): String =
         """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$tool","arguments":$argumentsJson}}"""
-
-    private fun toolNamesOf(answer: JsonObject): List<String> {
-        val tools = resultOf(answer).fields["tools"] as JsonArray
-        return tools.items.map { tool -> ((tool as JsonObject).fields["name"] as JsonString).value }
-    }
-
-    private fun resultOf(answer: JsonObject): JsonObject = answer.fields["result"] as JsonObject
 
     private fun assertPngImage(result: JsonObject) {
         val image = contentOf(result).single { item -> item.fields["type"] == JsonString("image") }
