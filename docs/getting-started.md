@@ -17,7 +17,7 @@ cdb is tested on macOS only, with Compose 1.5.12 and 1.12.2 on JDK 21. The code 
 Once cdb is released, install it with Homebrew from its tap; Homebrew core has an unrelated formula named `cdb`, so name the tap:
 
 ```bash
-brew install mitsinsar/cdb/cdb
+brew install mitsinsar/tap/cdb
 ```
 
 cdb is not released yet. Until it is, build it from source:

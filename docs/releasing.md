@@ -9,7 +9,7 @@ How the owner publishes a cdb release: the libraries to Maven Central, the Gradl
 | `cdb-protocol`, `cdb-client`, `cdb-hooks`, `cdb-agent` | Maven Central | `io.github.mitsinsar:<artifact>:<version>` |
 | `cdb-gradle-plugin` and its marker | Gradle Plugin Portal | plugin id `io.github.mitsinsar.cdb` |
 | `cdb-<version>.tar.gz`, `cdb-<version>.zip` and their `.sha256` files | GitHub release `v<version>` | |
-| `cdb.rb` | the tap `mitsinsar/homebrew-cdb`, as `Formula/cdb.rb` | `brew install mitsinsar/cdb/cdb` |
+| `cdb.rb` | the tap `mitsinsar/homebrew-tap`, as `Formula/cdb.rb` | `brew install mitsinsar/tap/cdb` |
 
 ## One-time setup
 
@@ -17,7 +17,7 @@ How the owner publishes a cdb release: the libraries to Maven Central, the Gradl
 
 1. **Central Portal** (`central.sonatype.com`): sign in with GitHub and verify the namespace `io.github.mitsinsar`, which the Portal grants through that GitHub account. Generate a **user token** (a name and a password) under your account; the upload uses it, never your login password.
 2. **Gradle Plugin Portal** (`plugins.gradle.org`): sign in, and from your profile's API keys page copy the **key** and **secret**. They are the Gradle properties `gradle.publish.key` and `gradle.publish.secret`.
-3. **GitHub:** a repository `mitsinsar/homebrew-cdb` for the tap, with a `Formula/` directory.
+3. **GitHub:** a repository `mitsinsar/homebrew-tap` for the tap, with a `Formula/` directory.
 
 ### The signing key
 
@@ -103,7 +103,7 @@ Anyone can run this, offline, with no secret. It stages everything a release wou
    ```
 
    The formula's `url` points at `https://github.com/mitsinsar/cdb/releases/download/v<version>/cdb-<version>.tar.gz`, so the tag and the file name must match.
-6. **Update the tap:** copy `build/release/homebrew/cdb.rb` into a clone of `mitsinsar/homebrew-cdb` as `Formula/cdb.rb`. Before the first push, run Homebrew's checks on it, which were never run during the build (they need RuboCop, which Homebrew downloads): `brew audit --strict --formula mitsinsar/cdb/cdb` and `brew style mitsinsar/cdb/cdb` with the tap clone in place. Commit and push, then check it with `brew install mitsinsar/cdb/cdb && brew test cdb`.
+6. **Update the tap:** copy `build/release/homebrew/cdb.rb` into a clone of `mitsinsar/homebrew-tap` as `Formula/cdb.rb`. Before the first push, run Homebrew's checks on it, which were never run during the build (they need RuboCop, which Homebrew downloads): `brew audit --strict --formula mitsinsar/tap/cdb` and `brew style mitsinsar/tap/cdb` with the tap clone in place. Commit and push, then check it with `brew install mitsinsar/tap/cdb && brew test cdb`.
 7. **Start the next version:** set `version` to the next `-SNAPSHOT` in `gradle.properties` and commit.
 
 ## After the first release
@@ -113,7 +113,7 @@ The user docs say each artifact is "not published yet" and keep the from-source 
 - [App hooks](hooks.md): `implementation("io.github.mitsinsar:cdb-hooks:<version>")`.
 - [Client library](client-library.md): `testImplementation("io.github.mitsinsar:cdb-client:<version>")`.
 - [Gradle plugin](gradle-plugin.md) and [Getting started](getting-started.md): `id("io.github.mitsinsar.cdb") version "<version>"`, from the Gradle Plugin Portal. Users need no `pluginManagement` repository entry, since Gradle looks there by default.
-- [Getting started](getting-started.md) and the [README](../README.md): `brew install mitsinsar/cdb/cdb`.
+- [Getting started](getting-started.md) and the [README](../README.md): `brew install mitsinsar/tap/cdb`.
 
 ## What the build uses
 

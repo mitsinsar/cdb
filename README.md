@@ -15,7 +15,7 @@ cdb has three parts:
 cdb is not released yet. Once it is, install the CLI with Homebrew from its tap (Homebrew core's `cdb` is a different tool):
 
 ```bash
-brew install mitsinsar/cdb/cdb
+brew install mitsinsar/tap/cdb
 ```
 
 Until then, build the CLI (needs JDK 21) and put it on your `PATH`:
