@@ -87,6 +87,15 @@ internal class Launcher(
     ): StartAttempt {
         val scriptProblem = writeInitScriptFor(spec)
         if (scriptProblem != null) return StartAttempt.NotStarted(noApp(scriptProblem))
+        val attempt = startWithLog(spec, output)
+        if (attempt is StartAttempt.NotStarted) deleteInitScriptFor(spec)
+        return attempt
+    }
+
+    private fun startWithLog(
+        spec: LaunchSpec,
+        output: AppOutput,
+    ): StartAttempt {
         val newLogFile = output.logFile?.takeIf(Files::notExists)
         val logProblem = output.logFile?.let(::createLog)
         if (logProblem != null) return StartAttempt.NotStarted(noApp(logProblem))

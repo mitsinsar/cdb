@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import com.mitsinsar.cdb.cli.environment.EnvironmentText
 import com.mitsinsar.cdb.cli.environment.MAC_OS
 import com.mitsinsar.cdb.cli.launch.gradle.GradleLaunchText
+import com.mitsinsar.cdb.cli.launch.gradle.gradleInitScriptFile
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
@@ -18,6 +19,7 @@ import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.discovery.PortFileLocation
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -216,6 +218,27 @@ class LaunchCommandTest {
     }
 
     @Test
+    fun `deletes the init script when gradle cannot start`() {
+        val project = projectWithUnrunnableWrapper()
+
+        val result = run(listOf("launch", "--gradle", "--cwd", project.toString()))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertFalse(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
+    }
+
+    @Test
+    fun `deletes the init script when the log cannot be created`() {
+        val project = projectWithUnrunnableWrapper()
+        val logUnderFile = Files.createFile(home.resolve("not-a-folder")).resolve("app.log")
+
+        val result = run(listOf("launch", "--gradle", "--cwd", project.toString(), "--log", logUnderFile.toString()))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertFalse(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
+    }
+
+    @Test
     fun `runs java from the java home given with env`() {
         val javaHome = home.resolve("no-such-jdk")
 
@@ -257,6 +280,12 @@ class LaunchCommandTest {
         } finally {
             Files.setPosixFilePermissions(apps, PosixFilePermissions.fromString(OWNER_ALL))
         }
+    }
+
+    private fun projectWithUnrunnableWrapper(): Path {
+        val project = Files.createDirectories(home.resolve("project"))
+        Files.createFile(project.resolve("gradlew"))
+        return project
     }
 
     private fun sleepingChildren(): List<ProcessHandle> =
