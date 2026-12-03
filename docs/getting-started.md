@@ -14,7 +14,13 @@ cdb is tested on macOS only, with Compose 1.5.12 and 1.12.2 on JDK 21. The code 
 
 ## Build and install the CLI
 
-cdb is not published yet. Build it from source:
+Once cdb is released, install it with Homebrew from its tap; Homebrew core has an unrelated formula named `cdb`, so name the tap:
+
+```bash
+brew install mitsinsar/cdb/cdb
+```
+
+cdb is not released yet. Until it is, build it from source:
 
 ```bash
 git clone <this repository> cdb
@@ -34,8 +40,11 @@ cli/build/install/cdb/
 Add `cli/build/install/cdb/bin` to your `PATH`, then check it:
 
 ```bash
+cdb --version
 cdb --help
 ```
+
+`cdb --version` prints `cdb` and its version, such as `cdb 0.1.0-SNAPSHOT`.
 
 The CLI finds its bundled agent next to its own `lib` folder, so keep the folder together. Every command that loads the agent also takes `--agent <jar>` to use another one.
 

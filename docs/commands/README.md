@@ -89,6 +89,15 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | [`run`](scripting.md#cdb-run) | Run a file of cdb commands, one per line, with variables, and stop at the first that fails |
 | [`shell`](scripting.md#cdb-shell) | Type cdb commands at a prompt, run against one app |
 
+## State and routes
+
+[state-and-routes.md](state-and-routes.md)
+
+| Command | What it does |
+| --- | --- |
+| [`state`](state-and-routes.md#cdb-state) | Read the state an app registers with cdb-hooks, as JSON |
+| [`open`](state-and-routes.md#cdb-open) | Open a page or a deep link the app registers with cdb-hooks, or list them |
+
 ## Inspecting
 
 [inspecting.md](inspecting.md)
@@ -109,7 +118,7 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | Code | Meaning |
 | --- | --- |
 | 0 | Done |
-| 1 | The check failed: no match, several matches, or a timeout |
+| 1 | The check failed: no match, several matches, a timeout, or an app hook that failed |
 | 2 | Bad usage, or the app rejected the request |
 | 3 | No app found, or the app could not be reached |
 | 4 | The cdb agent in the app, or cdb inside `run` or `shell`, hit an internal error |

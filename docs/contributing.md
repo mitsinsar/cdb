@@ -12,6 +12,8 @@ You need JDK 21. The build uses a Java 21 toolchain and does not download one. G
 ./gradlew :cli:installDist        # the CLI, with the agent bundled, in cli/build/install/cdb
 ./gradlew :agent:shadowJar        # the shaded agent jar alone
 ./gradlew :gradle-plugin:jar      # the Gradle plugin
+./gradlew :hooks:jar              # cdb-hooks, in hooks/build/libs/cdb-hooks.jar
+./gradlew stageRelease            # the release dry run, into build/release (see Releasing)
 ```
 
 Run one Gradle build at a time. Integration tests start real sample apps, and two runs at once fight over them.
@@ -22,22 +24,29 @@ Run one Gradle build at a time. Integration tests start real sample apps, and tw
 ./gradlew check
 ```
 
-This runs ktlint, detekt, the unit tests of every module, and the integration tests. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both.
+This runs ktlint, detekt, the unit tests of every module, the `build-logic` checks, and the integration tests, including `PublishedArtifactsTest`, which stages every artifact into `build/release/maven` and checks the POMs and jars. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both.
 
-The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `gradle-plugin` and `integration-tests` (see [Architecture](architecture.md#modules)); `protocol` and `client` are the two shared ones. While working on one, run only its checks, and the full `./gradlew check` before you finish:
+The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `hooks`, `gradle-plugin` and `integration-tests`, and the included build `build-logic` (see [Architecture](architecture.md#modules)); `protocol` and `client` are the two shared ones. While working on one, run only its checks, and the full `./gradlew check` before you finish:
 
 ```bash
 ./gradlew :client:test :client:ktlintCheck :client:detekt
 ./gradlew :inspector:test :inspector:ktlintCheck :inspector:detekt
 ./gradlew :cli:test :cli:ktlintCheck :cli:detekt
 ./gradlew :integration-tests:test --tests 'dev.cdb.integration.CliRunTest'   # one integration test class
+./gradlew -p build-logic check                                               # the publishing plugins
+```
+
+The consumer builds compile a Kotlin 1.9 and a Kotlin 2.1 project against the staged `cdb-client`, a Java app against `cdb-hooks`, and run an app through the staged Gradle plugin. Each starts a Gradle build of its own, offline, with your Gradle dependency cache offered read-only (`GRADLE_RO_DEP_CACHE`), so they run only when asked, before a release:
+
+```bash
+./gradlew :integration-tests:test -PconsumerTests --tests '*ConsumerBuildTest*'
 ```
 
 A change to `client`, `inspector` or `protocol` touches every module that uses them, so run those modules' checks too.
 
 The inspector's page has no JavaScript test runner. Its files are checked as text by `PageFilesTest` (every id the script looks up exists, no markup is written from app text, nothing is loaded from another host, colours only through tokens), and `PageBehaviourTest` pins the source lines of behaviour a text check can see (the token reload, the window fallback, live announcements); how it behaves in a browser is checked by hand. No test opens a browser: tests of `cdb inspect` pass `--no-open` or a fake opener.
 
-To fix formatting, run `./gradlew ktlintFormat`. The Gradle plugin is Java, which ktlint and detekt do not check; it compiles with `-Xlint:all -Werror`.
+To fix formatting, run `./gradlew ktlintFormat`. The Gradle plugin, `hooks` and `build-logic` are Java, which ktlint and detekt do not check; they compile with `-Xlint:all -Werror`.
 
 ## Tests stay invisible
 
@@ -71,7 +80,7 @@ The sample app reads a few system properties that tests use: `cdb.sample.uiDelay
 
 ## Run a sample app by hand
 
-The integration tests build both samples into `sample-apps/<sample>/build/install/sample-app`. To build one yourself, run `./gradlew -p sample-apps/newest installDist` (or `floor`). Start it with the installed jar or the start script, and keep it hidden:
+The integration tests build both samples into `sample-apps/<sample>/build/install/sample-app`. To build one yourself, first build the hooks jar the samples use, `./gradlew :hooks:jar`, then run `./gradlew -p sample-apps/newest installDist` (or `floor`). Start it with the installed jar or the start script, and keep it hidden:
 
 ```bash
 cdb launch --jar sample-apps/newest/build/install/sample-app/lib/sample-app-newest.jar \
@@ -112,7 +121,7 @@ fix(agent): release the button when a drag is cancelled
 docs: explain the launch log
 ```
 
-- Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `style`. Scopes: `agent`, `protocol`, `client`, `cli`, `mcp`, `gradle-plugin`, `inspector`, `integration`, `build`.
+- Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `style`. Scopes: `agent`, `protocol`, `client`, `hooks`, `cli`, `mcp`, `gradle-plugin`, `inspector`, `integration`, `build`.
 - The description is lower case, imperative, with no full stop. The body says why, when that is not obvious.
 - Checks pass before every commit. Do not mix a refactor with a behaviour change.
 - A refactor never renames anything stored or sent: protocol fields, `--json` fields, port-file fields, CLI flags, MCP tool names.

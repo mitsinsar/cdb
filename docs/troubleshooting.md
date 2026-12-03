@@ -272,6 +272,27 @@ The agent records nothing until the first `cdb logcat`, and keeps nothing from b
 - **The page says the inspector has stopped:** `The inspector has stopped. Run cdb inspect again.` The `cdb inspect` process ended (Ctrl-C, a closed terminal). Run it again and open its new address; the old one will not work again.
 - **The page shows an app's failure instead of the window:** the app exited, restarted under another name, or another app with the same name started. The message is the one the same `cdb` command would print. Press Refresh or Retry once the app is back.
 
+## `cdb state` says the app registers no state
+
+```
+MyApp (pid 4812) registers no state. An app exposes state with cdb-hooks: see docs/hooks.md.
+```
+
+Exit 0. Check `cdb --json state`: `"hasHooks":false` means the agent found no `cdb-hooks` in the app at all; `true` means it found the library but nothing is registered right now.
+
+- **Nothing registered yet:** a registration made in a composable exists only while that composable is showing. Open the screen that registers it, or register app-wide state where the app starts.
+- **The app registers state, but cdb sees none:** the agent looks for `cdb-hooks` in the app's system class loader, and, when that holds no registrations, in the class loader of the app's Compose windows. An app that loads `cdb-hooks` in another class loader (a plugin system, an app server, Compose Hot Reload) with no Compose window from it is reported as having no hooks. Put `cdb-hooks` on the app's main classpath, beside Compose.
+
+`cdb open` says the same for routes: `MyApp (pid 4812) registers no routes and no link handler.`
+
+## A state reader or a route handler times out
+
+```
+Could not read state "orders" in MyApp (pid 4812): the app's UI thread did not answer within 5000 ms.
+```
+
+Readers and handlers run on the app's UI thread with the agent's 5 s timeout. A reader that does slow work (a database query, a network call, a large copy) times out, and every state after it in the same command is reported as timed out without being read. Keep readers to reading values the app already holds; do slow work elsewhere and register its last result. The same applies to a route or link handler: it should start the navigation, not wait for it. A busy UI thread (the app is stuck) times out every reader; `cdb info --threads` shows what the UI thread is doing.
+
 ## Known limits
 
 - Tested on macOS only. Linux and Windows are untested; scroll step sizes there are not measured.

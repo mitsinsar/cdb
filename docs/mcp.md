@@ -49,7 +49,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 ## Tools
 
-29 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
+31 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
 
 Every tool that acts on an app takes an optional `app` (name or pid), like `-a`; it can be left out when one app is running. Tools that act on elements take an optional `window` (title as a string, or index as an integer).
 
@@ -116,6 +116,20 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 - **Comparing:** `compare` takes a baseline PNG and needs `output`, the file to save the new picture to (`compare needs output: the file to save this screenshot to, as cdb screenshot -o does.`); the CLI's comparison, its same-file checks and its difference image are used unchanged. The answer is a success whenever the comparison ran, matched or not: read `compare.matches` in `structuredContent`. When they differ, a second `image` item is the difference image. A missing or unreadable baseline, a mask tag that matches nothing, or no app is an error with the CLI's message, naming the parameters where the CLI names its flags: `The baseline /tmp/base.png does not exist. Save one first with a screenshot whose "output" is /tmp/base.png.`, `… Write it to another file with "output", such as "output": "current.png".` Out-of-range values name the parameter: `"threshold" needs a number from 0 to 255, not 300.`, `"tolerance" needs a number of percent from 0 to 100, such as 0.5 for 0.5%.`
 - `marks`, a selector and `allWindows` exclude each other, and `compare` goes with none of them; the refusals are invalid-arguments errors naming the parameters, as the CLI's name its flags.
 - How a client shows several images in one answer is up to the client, and has not been checked.
+
+### App state and routes
+
+| Tool | Parameters | Like |
+| --- | --- | --- |
+| `state` | `app`, `name` | [`cdb state`](commands/state-and-routes.md#cdb-state) |
+| `open` | `app`; `route` with `parameters` (object of string values), or `link` | [`cdb open`](commands/state-and-routes.md#cdb-open) |
+
+- Both need the app to register its state and routes with [`cdb-hooks`](hooks.md).
+- `state` answers the CLI's text (every state with its JSON value, or one state's value alone) and, as `structuredContent`, its `--json`. A reader that failed is reported with its error in the text and the JSON, and the answer is still a success: the other states are the answer. An app that registers nothing answers the note `… registers no state.`
+- `open` without `route` or `link` lists the routes and whether the app handles links, as `cdb open` does. With one, it opens it and answers `Opened … in MyApp (pid 4812).`
+- `route` and `link` together, or `parameters` without `route` (even `{}`), are invalid-arguments errors: `Give "route" or "link", not both.`, `"parameters" goes with "route" only.` A parameter value that is not a string: `"parameters" must be an object of string values.`
+- An unknown state or route, no link handler, and a handler that threw are tool results with `isError: true` and the CLI's message.
+- A state read right after `tap` can be stale until the app recomposes. Wait for the visible change first (`wait` for its text), then read the state.
 
 ### Input
 

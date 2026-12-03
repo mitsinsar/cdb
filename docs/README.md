@@ -22,8 +22,10 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 | [Input](commands/input.md) | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll`, `drag`, `type`, `key`, `paste`, `clipboard` |
 | [Waiting and checking](commands/checking.md) | `wait`, `assert` |
 | [Logs](commands/logs.md) | `logcat`, and checking the log with `--expect` and `--expect-none` |
+| [State and routes](commands/state-and-routes.md) | `state` and `open`: read the app's registered state, open its pages and deep links |
 | [Scripting](commands/scripting.md) | `run` for a file of steps, `shell` for a prompt against one app |
 | [Inspecting](commands/inspecting.md) | `inspect` for a live inspector in the browser, `accessibility` for missing labels |
+| [App hooks](hooks.md) | Adding `cdb-hooks` to an app to expose state, routes and deep links |
 | [Client library](client-library.md) | Driving an app from a Kotlin or Java test in another JVM |
 | [MCP server](mcp.md) | Setting up `cdb mcp` for Claude Code and other clients, and every tool |
 | [Gradle plugin](gradle-plugin.md) | Applying `io.github.mitsinsar.cdb`, the `cdb { }` block, and what it changes |
@@ -40,6 +42,7 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 | --- | --- |
 | [Architecture](architecture.md) | Modules, the protocol, how the agent stays a safe guest |
 | [Contributing](contributing.md) | Building, running the checks, invisible tests, commit format and coding rules |
+| [Releasing](releasing.md) | The owner's release steps: accounts, keys, the dry run, the uploads, the GitHub release and the Homebrew tap |
 
 ## Quick answers
 
@@ -53,3 +56,5 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 - **How do I see the tree beside the window?** [`cdb inspect`](commands/inspecting.md#cdb-inspect).
 - **Is my app leaking memory or stuck?** [`cdb info`](commands/apps-and-lifecycle.md#cdb-info), and `cdb info --threads` for what each thread is doing.
 - **Can Claude drive my app?** [MCP server](mcp.md).
+- **How do I read my app's state?** Register it with [`cdb-hooks`](hooks.md), then [`cdb state`](commands/state-and-routes.md#cdb-state).
+- **How do I release cdb?** [Releasing](releasing.md).

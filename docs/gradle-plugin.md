@@ -6,7 +6,15 @@ The Gradle plugin `io.github.mitsinsar.cdb` loads the cdb agent into your app wh
 
 ## Apply it
 
-The plugin lives in this repository, in the `gradle-plugin` module, and is not published yet. Include this repository's build in your app's `settings.gradle.kts`:
+The plugin lives in this repository, in the `gradle-plugin` module. It will be published to the Gradle Plugin Portal as the plugin id `io.github.mitsinsar.cdb` (artifact `io.github.mitsinsar:cdb-gradle-plugin`); once it is, apply it with a version and no repository entry, since Gradle looks in the Plugin Portal by default:
+
+```kotlin
+plugins {
+    id("io.github.mitsinsar.cdb") version "<version>"
+}
+```
+
+It is not published yet. Until then, include this repository's build in your app's `settings.gradle.kts`:
 
 ```kotlin
 pluginManagement {

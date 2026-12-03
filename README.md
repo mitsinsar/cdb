@@ -10,7 +10,13 @@ cdb has three parts:
 
 ## Quick start
 
-Build the CLI (needs JDK 21) and put it on your `PATH`:
+cdb is not released yet. Once it is, install the CLI with Homebrew from its tap (Homebrew core's `cdb` is a different tool):
+
+```bash
+brew install mitsinsar/cdb/cdb
+```
+
+Until then, build the CLI (needs JDK 21) and put it on your `PATH`:
 
 ```bash
 ./gradlew :cli:installDist
@@ -54,9 +60,10 @@ Other ways to load the agent: the Gradle plugin `io.github.mitsinsar.cdb` for `.
 | Checking | `wait` (appears, gone, changes, a value or state, idle), `assert` |
 | Logs | `logcat`: output, `java.util.logging` and uncaught exceptions, filtered and followed; `--expect` and `--expect-none` to check the log |
 | Scripting | `run`: a file of cdb commands, checked up front and stopped at the first failure, with a JSON report for CI, and `${NAME}` variables from `--var` or the environment, with `--secret` values never printed; `shell`: a prompt against one app |
+| App state | `state` reads the state an app registers with the small `cdb-hooks` library, as JSON; `open` opens its registered pages and deep links |
 | Inspecting | `inspect`: a live inspector in your browser, the UI tree beside a picture of the window, with picking, live refresh and an accessibility panel; `accessibility`: the controls and elements a screen reader cannot name, with an exit code for CI |
 | Tests | A Kotlin client library (`Cdb.connect("MyApp").tap(...)`), usable from Java, to drive an app from a test in another JVM |
-| AI agents | `cdb mcp`: 29 tools matching the commands, including comparing a screenshot and recording; numbered screenshots let a model say "tap 12" |
+| AI agents | `cdb mcp`: 31 tools matching the commands, including comparing a screenshot and recording; numbered screenshots let a model say "tap 12" |
 
 Every command has `--help` with an example, `--json` for scripts, and the same [exit codes](docs/concepts.md#exit-codes). Elements are found by text, test tag, role or regex, or by their number in a numbered screenshot, and a miss names the closest matches.
 
@@ -80,12 +87,15 @@ cdb is early and unreleased: nothing is published yet, so build it from source.
 | [Command reference](docs/commands/README.md) | Every command, its flags, output and errors |
 | [Scripting](docs/commands/scripting.md) | `cdb run` scripts and `cdb shell` |
 | [Inspecting](docs/commands/inspecting.md) | `cdb inspect` in the browser and the `cdb accessibility` report |
+| [State and routes](docs/commands/state-and-routes.md) | `cdb state` and `cdb open` |
+| [App hooks](docs/hooks.md) | Expose state, routes and deep links with `cdb-hooks` |
 | [Client library](docs/client-library.md) | Drive an app from a Kotlin or Java test |
 | [MCP server](docs/mcp.md) | Set up `cdb mcp` and every tool |
 | [Gradle plugin](docs/gradle-plugin.md) | Apply `io.github.mitsinsar.cdb` and configure it |
 | [Troubleshooting](docs/troubleshooting.md) | Common failures and what to do |
 | [Architecture](docs/architecture.md) | Modules, protocol, safety, history |
 | [Contributing](docs/contributing.md) | Build, test, commit |
+| [Releasing](docs/releasing.md) | The owner's release steps |
 
 ## License
 

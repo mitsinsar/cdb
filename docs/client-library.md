@@ -10,7 +10,7 @@ app.tap(Select.text("Sign in"))
 app.waitFor(Select.text("Welcome, Ada"))
 ```
 
-**It is not published yet.** There is no Maven artifact; use it from a checkout of cdb, as below. The API may still change before the first release.
+**It is not published yet.** Its coordinates will be `io.github.mitsinsar:cdb-client`; until the first release there is no Maven artifact, so use it from a checkout of cdb, as below. The API may still change before the first release.
 
 ## Adding it
 
@@ -28,17 +28,17 @@ From another Gradle build, include a cdb checkout as a composite build and subst
 // settings.gradle.kts
 includeBuild("../cdb") {
     dependencySubstitution {
-        substitute(module("dev.cdb:client")).using(project(":client"))
+        substitute(module("io.github.mitsinsar:cdb-client")).using(project(":client"))
     }
 }
 
 // build.gradle.kts
 dependencies {
-    testImplementation("dev.cdb:client")
+    testImplementation("io.github.mitsinsar:cdb-client")
 }
 ```
 
-The library compiles to Java 11 bytecode and depends only on cdb's `protocol` module, whose types (`TapTarget`, `UiNode`, `WindowInfo`, `Command`, `AgentError`) are part of its API. It was built with Kotlin 2.4; a Kotlin compiler older than 2.3 may not read its metadata.
+The library compiles to Java 11 bytecode and depends only on cdb's `protocol` module, whose types (`TapTarget`, `UiNode`, `WindowInfo`, `Command`, `AgentError`) are part of its API. It is built with Kotlin 2.4 at language and API version 2.0, and asks for `kotlin-stdlib` 2.0.21, so a test compiled with Kotlin 1.9 or newer can use it (Compose 1.5.12 apps use Kotlin 1.9); a newer Kotlin in your build replaces that standard library version.
 
 ## Connecting
 
@@ -74,11 +74,18 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 | `assertElement(target, check = ElementCheck.Exists, window = null)` | `CdbAppReading` | The element, when it passes `check` |
 | `screenshot(window = null)` | `CdbAppReading` | PNG bytes of `window`, or of the only window |
 | `windows()` | `CdbAppReading` | The app's open windows |
+| `readStates()` | `CdbAppReading` | Every state the app registers with [cdb-hooks](hooks.md), in order; a reader that failed is an `AppState.Failed`. Empty for an app without cdb-hooks |
+| `readState(name)` | `CdbAppReading` | The state registered as `name` (`AppState.Read` with its JSON `value`, or `AppState.Failed`) |
+| `routes()` | `CdbAppReading` | The registered routes, and whether the app handles links |
+| `open(route, parameters = emptyMap())` | `CdbAppActions` | Nothing. Opens the route with its parameters and waits for the app to recompose |
+| `openLink(link: URI)` | `CdbAppActions` | Nothing. Gives the link to the app's link handler and waits for the app to recompose |
 | `waitFor(target, timeout = 10s, window = null)` | `CdbAppWaits` | The element, once one matches |
 | `waitUntilGone(target, timeout = 10s, window = null)` | `CdbAppWaits` | Nothing, once none matches |
 | `waitUntilIdle(timeout = 10s)` | `CdbAppWaits` | Nothing, once the UI stops changing |
 
 `send(command: Command): CommandResult` is a member of `CdbApp`: it sends any protocol command as it is and returns the agent's result, for what the typed functions do not cover. Waits poll every 100 ms and count the UI as idle after 300 ms without a change, as `cdb wait` does. Every function with defaults has Java overloads, and durations are `java.time.Duration`.
+
+An unknown state or route, or no link handler, throws `CdbException.Refused` with `AgentError.NotFound`; a route or link handler that threw, `AgentError.HookFailed`. A state read right after `tap` can be stale until the app recomposes: `waitFor` the visible change first.
 
 `key` takes `KeyPress` values, not the CLI's `"cmd+s"` spelling: `app.key(KeyPress(KeyName.S, setOf(KeyModifier.META)))`. The library does not check the agent's version before sending; an agent too old for a command refuses it with `BadRequest`.
 
@@ -170,16 +177,22 @@ class SignInTest {
 import dev.cdb.client.Cdb;
 import dev.cdb.client.CdbApp;
 import dev.cdb.client.CdbAppActions;
+import dev.cdb.client.CdbAppReading;
 import dev.cdb.client.CdbAppWaits;
 import dev.cdb.client.ConnectOptions;
 import dev.cdb.client.Select;
+import dev.cdb.protocol.response.AppState;
 import dev.cdb.protocol.tree.UiNode;
 import java.time.Duration;
 
 CdbApp app = Cdb.connect("Demo", new ConnectOptions().withTimeout(Duration.ofSeconds(30)));
 CdbAppActions.tap(app, Select.text("Increment"));
 UiNode count = CdbAppWaits.waitFor(app, Select.text("Count: 1"));
+AppState counter = CdbAppReading.readState(app, "counter");
+CdbAppActions.open(app, "dialog");
 ```
+
+`AppState` is `dev.cdb.protocol.response.AppState`.
 
 The library's own integration tests include a Java test that does this against both sample apps.
 
