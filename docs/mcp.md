@@ -65,7 +65,7 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | `tag` | string | Test tag of the element |
 | `role` | string | Role as `dump` prints it. With a text or tag it narrows that match |
 | `index` | integer ≥ 0 | Which match when several match |
-| `at` | `{x, y}` | Window coordinates (pointer tools, and `find`, which lists every showing element under the point, topmost first) |
+| `at` | `{x, y}` | Window coordinates (pointer tools, and `find`, which lists every showing element under the point, topmost first: an open popup's or dialog's elements before what is beneath) |
 | `mark` | integer ≥ 1 | Number of the element in the last `screenshot` with `marks` (pointer tools, `find`, `assert`, `wait` and `screenshot`). Not with any other of these |
 
 A selector matches only elements that are showing, so a row scrolled out of its list is not found ([Concepts](concepts.md#elements-and-the-tree)).
@@ -108,6 +108,7 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 | `accessibility` | `app`, `window` | [`cdb accessibility`](commands/inspecting.md#cdb-accessibility) |
 
 - `dump` answers the compact text tree, which fits a model's context, and the full tree (after `filter`) as `structuredContent`. `maxDepth` shortens only the text.
+- `dump` and `find` show an element inside a popup or in-window dialog with its [layer](concepts.md#layers), `label "Rename" [popup layer 1] 770,56 112x48 enabled showing`, and the nodes in `structuredContent` carry `layer`. No tool or parameter changed for this.
 - `accessibility` answers the CLI's text report and, as `structuredContent`, its `--json`. It answers as a success also when a control has no label: the report is the answer, not an error. Failing to reach the app or the window is an error, as for `dump`. With no window showing, its text is the note `No window of … is showing.`
 - `screenshot` answers an `image` item (`image/png`, base64) and a text line such as `Captured 1800x800 pixels at scale 2.` It writes no file unless `output` is given; then the text adds `Saved to /…/shot.png.` and the JSON a `path`. With `marks: true` the image is the numbered picture and the text lists the numbers; see [Numbered screenshots](#numbered-screenshots).
 - **One element:** with a selector, the image is the element's crop, the text reads `Captured push button "Increment": 224x72 pixels at scale 2.`, and the JSON is the CLI's element JSON. The rules and failures are those of [`cdb screenshot` of one element](commands/reading.md#one-element).
@@ -164,6 +165,8 @@ Captured 1800x800 pixels at scale 2. Numbered 47 elements; pass a number as mark
 ```
 
 The notes the CLI prints on stderr (nothing to number, more than 150, a partial tree) are added to the text.
+
+Numbers follow the CLI's order: the topmost [layer](concepts.md#layers) first, then tree order. While a menu or dialog is open its elements come first, elements it covers wholly get no number, and an open in-window dialog leaves only its own elements numbered ([Numbered screenshots](commands/reading.md#numbered-screenshots)).
 
 Then pass a number to an input tool: `mark` for `tap`, `double-tap`, `right-click`, `hover`, `long-press` and the start of `drag`; `toMark` for the end of `drag`; `inMark` for `scroll`; `intoMark` for `type` and `paste`; `onMark` for `key`. `find`, `assert`, `wait` and `screenshot` take `mark` too. A mark replaces the rest of that selector.
 

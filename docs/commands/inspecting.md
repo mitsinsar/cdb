@@ -66,8 +66,8 @@ A toolbar (the app, the window picker, Refresh, Live, and a status line), then t
 A short walk-through:
 
 1. Hover a row in the tree: its element is outlined on the picture.
-2. Click a row, or move to it and press Enter: the outline stays, Properties lists its role, name, description, value, test tag, states, bounds, visible part and window, and the status says `Selected push button "Increment" 10,20 80x30 enabled showing`.
-3. Click the picture: the topmost element under the pointer is selected and its row scrolls into view. Where there is none, the status says `No element there.`
+2. Click a row, or move to it and press Enter: the outline stays, Properties lists its role, name, description, value, test tag, states, bounds, visible part, window and, inside a popup or dialog, its layer, and the status says `Selected push button "Increment" 10,20 80x30 enabled showing`.
+3. Click the picture: the topmost element under the pointer is selected (an open popup's or dialog's element before anything beneath it) and its row scrolls into view. Where there is none, the status says `No element there.`
 4. Open the Accessibility tab: the same summary and findings as [`cdb accessibility`](#cdb-accessibility) for this window. Click a finding to select its element.
 
 After each refresh, the element at the same place in the tree is selected again. If there is none, the selection clears and the status says `The selected element is gone.`
@@ -119,7 +119,7 @@ Otherwise `cdb inspect` runs until Ctrl-C, and exits as any program stopped by C
 
 - The page's script has no automated test; it was checked by hand in one Chromium-based browser on macOS. Other browsers, and Linux and Windows, are untested, including whether `open` on macOS, `xdg-open` and `rundll32` keep the token after `#`. If a browser drops it, the page says the token is missing; paste the printed address, in the same tab or a new one.
 - Outlines line up with the picture for undecorated windows at scale 2. Decorated windows and scales other than 1 and 2 are untested.
-- Popups drawn in their own layer are in the tree but not on the picture.
+- Popups and in-window dialogs are in the tree and on the picture. A click on the picture picks the topmost layer first, so a click on an open menu's item selects the item, not the button beneath. Properties shows a `Layer` row (`popup layer 1`) after `Window` for an element inside a layer. Two layers open at once have not been tried.
 
 ---
 

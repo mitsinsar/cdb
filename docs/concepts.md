@@ -91,7 +91,7 @@ The agent listens on `127.0.0.1` only, so nothing on the network can reach it. A
 `cdb dump` prints each window's accessibility tree. One line per element:
 
 ```
-<role> "<name>" desc="<description>" value="<value>" [tag=<test tag>] <x>,<y> <width>x<height> <states>
+<role> "<name>" desc="<description>" value="<value>" [tag=<test tag>] [<kind> layer <n>] <x>,<y> <width>x<height> <states>
 ```
 
 - **role:** the accessibility role, such as `push button`, `label`, `text`, `check box`, `scroll pane`, or `unknown` for an element without one.
@@ -99,10 +99,21 @@ The agent listens on `127.0.0.1` only, so nothing on the network can reach it. A
 - **desc:** shown only when the description differs from the name.
 - **value:** a field's text, a check box's state, a slider's value. The value of a password field is always `***`.
 - **tag:** the element's `Modifier.testTag`.
+- **layer:** shown only for an element inside a popup or a dialog, such as `[popup layer 1]` (see [Layers](#layers)).
 - **bounds:** in logical points, relative to the window's top-left corner (on macOS that includes the title bar). `tap --at` takes the same coordinates, so numbers copied from `dump` work as they are. The accessibility API gives whole logical points, so at a display scale of 2 or 3 an element placed at a fraction of a point, such as 96.5, reads as 96 or 97: marks and inspector outlines can sit one physical pixel off the element.
 - **states:** any of `enabled`, `focused`, `selected`, `checked`, `showing`, `scrolled_out`.
 
 **Commands see only what shows.** An element that is not showing stays in the tree without `showing`. That includes an element inside a scroll pane that the pane does not show at all, such as a row scrolled out of a list; it is marked `scrolled_out` instead. Every command that looks for an element skips it: input commands, `find`, `assert`, `wait` (so `--gone` passes once a row is scrolled out), `scroll --until` and numbered screenshots. Bring a row into view with [`scroll --until`](commands/input.md#cdb-scroll) before acting on it. Only [`cdb accessibility`](commands/inspecting.md#cdb-accessibility) still checks elements scrolled out of view.
+
+### Layers
+
+Compose draws a popup (a dropdown menu, a context menu, a tooltip, any `Popup`) and an in-window dialog (`Dialog`, `AlertDialog`) on top of the window's content. cdb calls each one a layer:
+
+- **Kinds:** `popup` or `dialog`, as Compose marks it. A kind a newer agent sends that this CLI does not know is shown as `[layer <n>]`.
+- **Numbers:** counted per window from 1, in the order Compose draws them, so the highest number is on top. The window's content has no layer.
+- **Every element inside a layer carries it,** not only the layer's root, so `find`, the mark list and the ambiguous refusal say where an element is. In `--json` it is the field `"layer":{"index":1,"kind":"popup"}`, left out outside any layer.
+- **What changes when a layer is open:** popups and in-window dialogs are in the tree and in the picture. `find --at`, the inspector's click and numbered screenshots put the topmost layer first, and numbered screenshots leave out elements a layer covers wholly ([Numbered screenshots](commands/reading.md#numbered-screenshots)).
+- **`compose.layers.type=WINDOW`:** an app started with this Compose property shows each popup in a window of its own. Such a popup is listed by `cdb windows` as a window with an owner; read and act on it with `-w <index>`. Its elements carry popup layer 1 of that window.
 
 ## Selectors
 

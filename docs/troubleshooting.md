@@ -161,7 +161,9 @@ Exit 2. Name the field: `cdb type "text" --into "Search"`. If the element is fou
 
 - **Blank image error** (`screenshot blank; on macOS grant Screen Recording to the app's process`): the in-process capture failed and the screen capture came back blank. On macOS, give the app's process Screen Recording permission in System Settings, and make sure the window is visible.
 - **"this is a capture of the screen" warning:** the in-process capture failed and cdb captured the screen instead. The image shows whatever covers the window.
-- **A popup is missing from the image:** only the window's first Compose layer is captured.
+- **A popup is missing from the image:** popups and in-window dialogs are drawn into the window's picture, so a missing one has one of two causes:
+  - The app runs with `compose.layers.type=WINDOW`, so each popup is a window of its own. Find it with `cdb windows` (a window with an owner) and capture it with `cdb screenshot -w <index>`.
+  - The window holds two Compose panels: only the first one's surface is captured.
 - **No font to draw the numbers** (`screenshot --marks`, exit 2):
 
   ```

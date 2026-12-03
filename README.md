@@ -49,7 +49,7 @@ Other ways to load the agent: the Gradle plugin `dev.cdb` for `./gradlew run`, `
 | --- | --- |
 | Apps | `devices`, `info` (memory, threads, CPU, Java, and a thread dump), `launch`, `attach`, `quit`, `kill`, `restart`; launch in another locale, time zone or scale |
 | Windows | `windows`, `window focus`, `move`, `resize`, `minimise`, `restore`, `close` |
-| Reading | `dump` (full or compact tree, filtered), `find` (also what is under a point), `screenshot` (also with numbered elements, of one element or of every window, or compared with a baseline for CI), `record` (GIF or PNG frames) |
+| Reading | `dump` (full or compact tree, filtered), `find` (also what is under a point), `screenshot` (also with numbered elements, of one element or of every window, or compared with a baseline for CI), `record` (GIF or PNG frames); popups, menus, tooltips and in-window dialogs included, each marked as its own layer |
 | Input | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll` (also until an element shows), `drag` (also along a path), `type` (also clearing a field), `key`, `paste`, `clipboard` |
 | Checking | `wait` (appears, gone, changes, a value or state, idle), `assert` |
 | Logs | `logcat`: output, `java.util.logging` and uncaught exceptions, filtered and followed; `--expect` and `--expect-none` to check the log |

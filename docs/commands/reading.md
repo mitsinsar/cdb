@@ -93,7 +93,36 @@ window 0 "cdb sample"
     push button "Increment" [tag=increment] 0,6 112x36 enabled showing
 ```
 
-`--json` prints the agent's tree result: `windows` (each with its title, index and root node), `hasTestTags` and `isComplete`. Each node has `role`, `name`, `description`, `states`, `value`, `bounds` (`x`, `y`, `width`, `height`), `testTag`, `windowIndex` and `children`; empty fields are left out.
+An open popup or in-window dialog is part of the window's tree, after the content, and each of its elements carries its [layer](../concepts.md#layers). The sample with its `Actions` menu open (Compose 1.12.2, `--compact`, shortened):
+
+```
+$ cdb dump --compact
+window 0 "cdb sample"
+  frame "cdb sample" 0,0 900x400 enabled showing
+    …
+        push button "Actions" 770,6 92x36 enabled focused showing
+        label "Last action: none" 770,48 114x17 enabled showing
+        push button "Remove item" 770,65 130x48 enabled showing
+        label "Not removed" 770,113 85x17 enabled showing
+      scroll pane [tag=actions-menu] [popup layer 1] 770,48 112x112 enabled showing
+        label "Rename" [popup layer 1] 770,56 112x48 enabled showing
+        label "Archive" [popup layer 1] 770,104 112x48 enabled showing
+        scroll bar value="0.0" [popup layer 1] 0,0 0x0 enabled
+```
+
+The full tree shows the layer's root too, which spans the window: `unknown [popup layer 1] 0,0 900x400 enabled showing`. With a dialog open, its elements read `[dialog layer 1]`:
+
+```
+      groupbox [dialog layer 1] 290,111 320x178 enabled showing
+        label "Remove the item?" [dialog layer 1] 314,133 137x24 enabled showing
+        text "Reason" [dialog layer 1] 314,153 272x56 enabled showing
+        push button "Keep" [dialog layer 1] 430,245 71x36 enabled showing
+        push button "Remove" [dialog layer 1] 509,245 94x36 enabled showing
+```
+
+Where the layer sits in the tree differs between Compose versions (on 1.5.12 the popup comes before the content); the layer numbers do not.
+
+`--json` prints the agent's tree result: `windows` (each with its title, index and root node), `hasTestTags` and `isComplete`. Each node has `role`, `name`, `description`, `states`, `value`, `bounds` (`x`, `y`, `width`, `height`), `testTag`, `windowIndex`, `layer` (`index` and `kind`, only inside a layer) and `children`; empty fields are left out.
 
 ### Notes on stderr
 
@@ -137,7 +166,7 @@ cdb find --at 56,24
 | `--value` | Print only each match's value, one per line, empty when it has none. Not with `--json` |
 | `-w`, `--window` | Window to search. All windows by default |
 
-`find` returns every match in tree order, across the selected windows, and never complains that several match. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)). Give one of a text, `--tag`, `--role`, `--mark` or `--at`.
+`find` returns every match in tree order, across the selected windows, and never complains that several match. A match inside a popup or dialog shows its [layer](../concepts.md#layers): `window 0 label "Rename" [popup layer 1] 770,56 112x48 enabled showing`. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)). Give one of a text, `--tag`, `--role`, `--mark` or `--at`.
 
 ### What is at a point: `--at`
 
@@ -148,6 +177,18 @@ $ cdb find --at 56,24
 window 0 push button "Increment" [tag=increment] 0,6 112x36 enabled showing
 window 0 groupbox 0,0 900x400 enabled showing
 window 0 unknown 0,0 900x400 enabled showing
+…
+```
+
+When a popup or dialog is open, its elements come first, topmost layer first, before anything deeper in the content beneath. With the sample's menu open, at the middle of `Rename` (Compose 1.12.2):
+
+```
+$ cdb find --at 826,80
+window 0 label "Rename" [popup layer 1] 770,56 112x48 enabled showing
+window 0 scroll pane [tag=actions-menu] [popup layer 1] 770,48 112x112 enabled showing
+window 0 groupbox [popup layer 1] 770,48 112x112 enabled showing
+window 0 unknown [popup layer 1] 0,0 900x400 enabled showing
+window 0 push button "Remove item" 770,65 130x48 enabled showing
 …
 ```
 
@@ -181,6 +222,12 @@ $ cdb find "Remember me" --value
 
 ```json
 {"kind":"found","nodes":[{"role":"push button","name":"Increment","states":["enabled","focused","showing"],"bounds":{"x":0,"y":6,"width":112,"height":36},"testTag":"increment","windowIndex":0,"children":[]}]}
+```
+
+A match inside a layer has a `layer` field after `windowIndex`:
+
+```json
+{"kind":"found","nodes":[{"role":"label","name":"Rename","states":["enabled","showing"],"bounds":{"x":770,"y":56,"width":112,"height":48},"windowIndex":0,"layer":{"index":1,"kind":"popup"},"children":[]}]}
 ```
 
 No match exits 1 with the closest matches on stderr, as `grep` does: `No element "Volme" in MyApp (pid 4812). Closest: "Volume"`.
@@ -272,7 +319,7 @@ $ cdb screenshot --tag card -o card.png
 | With `--compare` | `A screenshot of one element takes no --compare; compare a whole window instead.` | 2 |
 | An agent too old to send a window's tree | `The agent in Demo (pid 4812) is older and doesn't support a screenshot of one element; relaunch it with cdb launch` | 3 |
 
-A popup drawn in its own layer is not in the picture (see below), so the crop of a popup's element shows what is under it.
+An element of an open popup or in-window dialog is cropped from the window's picture, which holds the popup, so the crop shows the element. A popup of an app started with `compose.layers.type=WINDOW` is a window of its own: name it with `-w <index>` ([Layers](../concepts.md#layers)).
 
 ### Every window: `--all-windows`
 
@@ -303,13 +350,16 @@ The agent tries these in order and uses the first that gives a non-blank image:
 
 | `method` | How | Needs |
 | --- | --- | --- |
-| `skiko_snapshot` | Renders the window's Compose layer inside the app | Nothing |
+| `skiko_snapshot` | Renders the window's Compose surface inside the app | Nothing |
 | `paint` | Paints the window into an image | Nothing; blank for Compose content, so useful only for plain Swing windows |
 | `screen_capture` | Captures the screen where the window is | macOS Screen Recording permission, and a visible, uncovered window. The only method for a plain AWT window, such as a `java.awt.Dialog`, whose components draw only on screen |
 
 When the screen capture is used, cdb warns on stderr: `Warning: the window could not draw itself to an image, so this is a capture of the screen. It shows whatever covers the window, and on macOS needs Screen Recording permission.`
 
-Only the first Compose layer of a window is captured. A popup drawn in its own layer is missing from the image.
+Popups (menus, tooltips) and in-window dialogs are drawn on the window's surface, so `skiko_snapshot` holds them: an open menu is in the picture. Two cases differ:
+
+- An app started with `compose.layers.type=WINDOW` shows each popup in a window of its own. The owner's picture does not hold it; capture it with `screenshot -w <index>` (its index from `cdb windows`).
+- A window with two Compose panels: only the first panel's surface is captured.
 
 ### Numbered screenshots
 
@@ -345,7 +395,38 @@ Each line is the number, right-aligned, two spaces, then the element as `dump` p
 {"path":"/Users/me/shot.png","width":1800,"height":800,"scale":2,"method":"skiko_snapshot","window":0,"marks":[{"number":1,"role":"push button","name":"Increment","states":["enabled","showing"],"bounds":{"x":0,"y":6,"width":112,"height":36},"testTag":"increment","windowIndex":0,"children":[]},…]}
 ```
 
-Which elements get a number: those that are showing, inside the window and their scroll panes (rows scrolled out of a list get none), at least 4 logical pixels wide and high, and that have a name or a test tag or an actionable role (`push button`, `check box`, `text`, `slider`, `menu item`, `scroll pane` and the like). A wrapper with the same bounds as its numbered parent, and a button's own text, get no extra number. Numbers count from 1 in tree order, at most 150; past that a note says how many have none. Passwords show as `***`, as in `dump`.
+Which elements get a number: those that are showing, inside the window and their scroll panes (rows scrolled out of a list get none), at least 4 logical pixels wide and high, and that have a name or a test tag or an actionable role (`push button`, `check box`, `text`, `slider`, `menu item`, `scroll pane` and the like). A wrapper with the same bounds as its numbered parent, and a button's own text, get no extra number. Numbers count from 1, topmost layer first, then in tree order, at most 150; past that a note says how many have none. So the items of an open menu or dialog are numbered first and never cut by the cap. Passwords show as `***`, as in `dump`.
+
+When a popup or dialog is open ([Layers](../concepts.md#layers)):
+
+- **Covered elements get no number.** An element whose visible part lies wholly inside a higher layer's area is left out, because a click there reaches the layer. A popup's area is the union of its showing elements other than its root (the root spans the window). An element only partly covered keeps its number; a tap on it goes to its centre, which may lie under the popup.
+- **A dialog covers the whole window.** An in-window dialog is modal, so while one is open only its own elements are numbered.
+
+The sample with its menu open (Compose 1.12.2, shortened):
+
+```
+$ cdb screenshot --marks -o shot.png
+/Users/me/shot.png
+ 1  scroll pane [tag=actions-menu] [popup layer 1] 770,48 112x112 enabled showing
+ 2  label "Rename" [popup layer 1] 770,56 112x48 enabled showing
+ 3  label "Archive" [popup layer 1] 770,104 112x48 enabled showing
+ 4  push button "Increment" [tag=increment] 0,6 112x36 enabled showing
+ …
+51  push button "Actions" 770,6 92x36 enabled focused showing
+52  label "Last action: none" 770,48 114x17 enabled showing
+53  push button "Remove item" 770,65 130x48 enabled showing
+```
+
+`Not removed` (770,113 85x17) lies wholly under the menu and has no number; `Last action: none` and `Remove item` are wider than the menu, so they keep theirs. With the dialog open:
+
+```
+1  label "Remove the item?" [dialog layer 1] 314,133 137x24 enabled showing
+2  text "Reason" [dialog layer 1] 314,153 272x56 enabled showing
+3  push button "Keep" [dialog layer 1] 430,245 71x36 enabled showing
+4  push button "Remove" [dialog layer 1] 509,245 94x36 enabled showing
+```
+
+A menu animates as it opens; run `cdb wait --idle` before a numbered screenshot so the numbers match where the items come to rest.
 
 Notes go to stderr: no element to number (exit 0, the picture has no boxes), the cap of 150, and a tree too large to read in time.
 
