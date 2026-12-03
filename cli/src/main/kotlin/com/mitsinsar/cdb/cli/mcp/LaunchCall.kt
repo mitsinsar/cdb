@@ -16,10 +16,9 @@ import com.mitsinsar.cdb.cli.launch.RequestedLaunch
 import com.mitsinsar.cdb.cli.launch.SpecChoice
 import com.mitsinsar.cdb.cli.launch.TargetFlags
 import com.mitsinsar.cdb.cli.launch.Until
-import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
-import com.mitsinsar.cdb.cli.launch.bundleLookupOf
 import com.mitsinsar.cdb.cli.launch.chooseLaunchSpec
 import com.mitsinsar.cdb.cli.launch.defaultLaunchTimeoutMs
+import com.mitsinsar.cdb.cli.launch.isPackagedApp
 import com.mitsinsar.cdb.cli.launch.launchContextOf
 import com.mitsinsar.cdb.cli.launch.recordLaunch
 import com.mitsinsar.cdb.cli.launch.resolvedBy
@@ -100,7 +99,7 @@ private fun bundleRefusal(
     context: LaunchContext,
 ): ToolAnswer? {
     val bundle = request.bundle ?: return null
-    if (bundleLookupOf(listOf(bundle), context.workingDirectory) !is BundleLookup.NotABundle) return null
+    if (isPackagedApp(bundle, context.workingDirectory)) return null
     return ToolAnswer.InvalidArguments(McpToolText.notAPackagedApp(bundle))
 }
 

@@ -11,9 +11,8 @@ import com.mitsinsar.cdb.cli.launch.LaunchSpec
 import com.mitsinsar.cdb.cli.launch.RebuiltLaunch
 import com.mitsinsar.cdb.cli.launch.RequestedLaunch
 import com.mitsinsar.cdb.cli.launch.SpecChoice
-import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
-import com.mitsinsar.cdb.cli.launch.bundleLookupOf
 import com.mitsinsar.cdb.cli.launch.chooseLaunchSpec
+import com.mitsinsar.cdb.cli.launch.isPackagedApp
 import com.mitsinsar.cdb.cli.launch.launchInputsOf
 import com.mitsinsar.cdb.cli.launch.resolvedBy
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
@@ -58,7 +57,7 @@ private fun bundleGoneRefusal(
     context: LaunchContext,
 ): PreparedLaunch? {
     val bundle = record.launch.bundle ?: return null
-    if (bundleLookupOf(listOf(bundle), context.workingDirectory) !is BundleLookup.NotABundle) return null
+    if (isPackagedApp(bundle, context.workingDirectory)) return null
     return refused(RestartRefusalText.bundleGone(bundle))
 }
 

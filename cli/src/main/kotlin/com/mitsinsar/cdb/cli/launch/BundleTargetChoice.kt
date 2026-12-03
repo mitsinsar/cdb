@@ -17,6 +17,11 @@ internal fun bundleLookupOf(
     return findAppBundleAt(workingDirectory.resolve(path).toString())
 }
 
+internal fun isPackagedApp(
+    word: String,
+    workingDirectory: Path,
+): Boolean = bundleLookupOf(listOf(word), workingDirectory) !is BundleLookup.NotABundle
+
 internal fun bundleChoice(
     bundle: AppBundle,
     flags: TargetFlags,
