@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.integration
 
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -35,6 +36,23 @@ class CliLaunchOwnRuntimeTest {
             assertEquals(0, tapped.statusCode, "Stderr: ${tapped.stderr}")
             assertEquals(0, killed.statusCode, "Stderr: ${killed.stderr}")
             assertEquals(emptyList<ProcessHandle>(), processesMentioning(packagedApp.toString()))
+        }
+    }
+
+    @Test
+    fun `restarts a packaged app on its own runtime`(
+        @TempDir cdbHome: Path,
+    ) {
+        withPackagedAppCleanup(cdbHome) {
+            launchOwnRuntime(cdbHome, packagedApp)
+            val firstPid = liveApps(cdbHome).single().pid
+
+            val restarted = runCli(cdbHome, listOf("restart"))
+            val tapped = runCli(cdbHome, listOf("tap", "Increment"))
+
+            assertEquals(0, restarted.statusCode, "Stderr: ${restarted.stderr}")
+            assertNotEquals(firstPid, liveApps(cdbHome).single().pid)
+            assertEquals(0, tapped.statusCode, "Stderr: ${tapped.stderr}")
         }
     }
 

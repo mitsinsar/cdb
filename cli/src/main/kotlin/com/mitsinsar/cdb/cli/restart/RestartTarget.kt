@@ -49,7 +49,7 @@ private fun runningTarget(
     search: LaunchSearch,
     cdbHome: Path,
 ): RestartTarget {
-    if (app.isAttached) return refused(RestartRefusalText.attached(labelOf(app)))
+    if (app.isAttached && app.launchId == null) return refused(RestartRefusalText.attached(labelOf(app)))
     val launchId = app.launchId ?: return refused(RestartRefusalText.notLaunched(labelOf(app)))
     val record = search.records.firstOrNull { record -> record.launchId == launchId }
     if (record == null) {

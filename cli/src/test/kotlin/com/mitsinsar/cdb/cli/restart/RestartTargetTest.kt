@@ -49,6 +49,15 @@ class RestartTargetTest {
     }
 
     @Test
+    fun `restarts an app that cdb launched and loaded its agent into`() {
+        val loaded = launched.copy(isAttached = true)
+
+        val target = chooseRestartTarget(LaunchSearch(listOf(loaded), listOf(record), null), home)
+
+        assertEquals(RestartTarget.Running(loaded, record, listOf(loaded)), target)
+    }
+
+    @Test
     fun `refuses an attached app`() {
         val attached = launched.copy(launchId = null, isAttached = true)
 
