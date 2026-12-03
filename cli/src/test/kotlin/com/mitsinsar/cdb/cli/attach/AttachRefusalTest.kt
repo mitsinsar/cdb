@@ -28,6 +28,22 @@ class AttachRefusalTest {
     }
 
     @Test
+    fun `reads a jvm not ready for attach from the JDK message`() {
+        val message = "pid: 4812, state is not ready to participate in attach handshake!"
+
+        assertEquals(AttachRefusal.NotReady(message), refusalOf(message))
+    }
+
+    @Test
+    fun `reads a jvm that does not answer the attach yet from the JDK message`() {
+        val message =
+            "Unable to open socket file /tmp/.java_pid4812: target process 4812 doesn't respond within 10500ms " +
+                "or HotSpot VM not loaded"
+
+        assertEquals(AttachRefusal.NotReady(message), refusalOf(message))
+    }
+
+    @Test
     fun `keeps an unknown message as the reason`() {
         assertEquals(AttachRefusal.Other("Premature EOF"), refusalOf("Premature EOF"))
     }

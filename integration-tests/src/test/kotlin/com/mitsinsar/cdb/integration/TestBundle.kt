@@ -18,6 +18,18 @@ object TestBundle {
         directory: Path,
         sample: SampleAppBuild,
         javaVersion: String,
+    ): Path = writeWithRelease(directory, sample, "JAVA_VERSION=\"$javaVersion\"\n")
+
+    fun writeWithModules(
+        directory: Path,
+        sample: SampleAppBuild,
+        modules: String,
+    ): Path = writeWithRelease(directory, sample, "JAVA_VERSION=\"$runningJavaVersion\"\nMODULES=\"$modules\"\n")
+
+    private fun writeWithRelease(
+        directory: Path,
+        sample: SampleAppBuild,
+        release: String,
     ): Path {
         val bundle = directory.resolve("$TEST_BUNDLE_NAME.app")
         val contents = bundle.resolve("Contents")
@@ -25,7 +37,7 @@ object TestBundle {
         Files.writeString(contents.resolve("app").resolve("$TEST_BUNDLE_NAME.cfg"), launchConfig(jarNames))
         Files.createFile(Files.createDirectories(contents.resolve("MacOS")).resolve(TEST_BUNDLE_NAME))
         val runtimeHome = Files.createDirectories(contents.resolve("runtime/Contents/Home"))
-        Files.writeString(runtimeHome.resolve("release"), "JAVA_VERSION=\"$javaVersion\"\n")
+        Files.writeString(runtimeHome.resolve("release"), release)
         return bundle
     }
 

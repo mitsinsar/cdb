@@ -1,5 +1,7 @@
 package com.mitsinsar.cdb.cli
 
+import com.mitsinsar.cdb.cli.attach.LaunchAttach
+import com.mitsinsar.cdb.cli.attach.jvmAttachForThisRuntime
 import com.mitsinsar.cdb.cli.attach.systemAttachTools
 import com.mitsinsar.cdb.cli.devices.probeApp
 import com.mitsinsar.cdb.cli.inspect.BrowserOpener
@@ -113,6 +115,7 @@ internal fun launchEnvironment(isStderrTerminal: Boolean): LaunchEnvironment =
         newLaunchId = { UUID.randomUUID().toString() },
         isStderrTerminal = isStderrTerminal,
         osName = System.getProperty(OS_NAME_PROPERTY),
+        launchedJvmAttach = LaunchAttach(jvmAttachForThisRuntime()),
     )
 
 internal fun inspectSetup(directory: AppDirectory): InspectSetup =

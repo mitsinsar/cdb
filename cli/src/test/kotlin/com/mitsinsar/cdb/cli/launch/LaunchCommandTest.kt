@@ -4,11 +4,14 @@ import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import com.github.ajalt.clikt.testing.test
 import com.mitsinsar.cdb.cli.CdbCommand
+import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import com.mitsinsar.cdb.cli.environment.EnvironmentText
 import com.mitsinsar.cdb.cli.environment.MAC_OS
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
+import com.mitsinsar.cdb.cli.launch.bundle.JvmPids
+import com.mitsinsar.cdb.cli.launch.bundle.LaunchedJvmAttach
 import com.mitsinsar.cdb.cli.launch.gradle.GradleLaunchText
 import com.mitsinsar.cdb.cli.launch.gradle.gradleInitScriptFile
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
@@ -34,6 +37,8 @@ private const val SLEEP_SECONDS = "60"
 private const val OWNER_ALL = "rwx------"
 private const val SLEEPING_WRAPPER = "#!/bin/sh\nexec /bin/sleep $SLEEP_SECONDS\n"
 private const val FAILING_WRAPPER = "#!/bin/sh\nexit 1\n"
+private const val LAUNCHER_OUTPUT = "the bundle is broken"
+private const val LOUD_FAILING_WRAPPER = "#!/bin/sh\necho $LAUNCHER_OUTPUT\nexit 1\n"
 
 class LaunchCommandTest {
     @TempDir
@@ -42,6 +47,7 @@ class LaunchCommandTest {
     private val records by lazy { LaunchRecordStore(home) {} }
     private val agentJar by lazy { Files.createFile(home.resolve("cdb-agent.jar")) }
     private val pluginJar by lazy { Files.createFile(home.resolve("cdb-gradle-plugin.jar")) }
+    private var launchedJvmAttach: LaunchedJvmAttach = StubLaunchedJvmAttach(JvmPids.Listed(emptySet()))
 
     @Test
     fun `refuses attach with json`() {
@@ -346,6 +352,33 @@ class LaunchCommandTest {
         assertEquals(emptyList<LaunchRecord>(), records.list())
     }
 
+    @Test
+    fun `stops the launcher when cdb cannot attach to its own runtime`() {
+        launchedJvmAttach = StubLaunchedJvmAttach(JvmPids.Unavailable(CommandFailure(ExitCode.NO_APP, "no jdk.attach")))
+
+        val result = run(listOf("launch", "--own-runtime", bundleLaunching(SLEEPING_WRAPPER)))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains("no jdk.attach"), "Stderr: ${result.stderr}")
+        assertEquals(emptyList<ProcessHandle>(), sleepingChildren())
+    }
+
+    @Test
+    fun `reports the launcher's early exit with its output`() {
+        val result = run(listOf("launch", "--own-runtime", bundleLaunching(LOUD_FAILING_WRAPPER)))
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(LaunchOutcomeText.exitedEarly(1)), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains(LAUNCHER_OUTPUT), "Stderr: ${result.stderr}")
+    }
+
+    private fun bundleLaunching(script: String): String {
+        val bundle = writeSampleBundle(home, appJavaVersion = "21")
+        val launcher = Files.writeString(bundle.resolve("Contents/MacOS/$SAMPLE_BUNDLE_NAME"), script)
+        Files.setPosixFilePermissions(launcher, PosixFilePermissions.fromString(OWNER_ALL))
+        return bundle.toString()
+    }
+
     private fun runWithUnreadableApps(arguments: List<String>): CliktCommandTestResult {
         val apps = Files.createDirectories(PortFileLocation.appsDirectory(home))
         Files.setPosixFilePermissions(apps, emptySet())
@@ -397,6 +430,7 @@ class LaunchCommandTest {
                 newLaunchId = { "launch-1" },
                 isStderrTerminal = false,
                 osName = MAC_OS,
+                launchedJvmAttach = launchedJvmAttach,
             )
         val setup =
             LaunchCommandSetup({ _, _ -> ClientResult.Refused("unused") }, environment, records)

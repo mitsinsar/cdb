@@ -37,6 +37,9 @@ internal object LaunchText {
     const val COPY_HELP =
         "Run a packaged app from a copy of its app folder under the cdb home, so rebuilding it in place " +
             "cannot change the running app."
+    const val OWN_RUNTIME_HELP =
+        "Run a packaged app with its own launcher and runtime, as its users do, and load the agent into it " +
+            "after it starts. Needs java.instrument in the app's runtime."
     const val KEEP_ON_FAILURE_HELP = "Leave the app running when it does not become ready in time."
     const val ATTACH_WITH_JSON =
         "--attach streams the app's own output to stdout, so it cannot be combined with --json."

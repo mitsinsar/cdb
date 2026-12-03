@@ -1,7 +1,5 @@
 package com.mitsinsar.cdb.cli.launch
 
-import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
-import com.mitsinsar.cdb.cli.environment.MAC_OS
 import com.mitsinsar.cdb.cli.launch.bundle.BundleCopyText
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -82,42 +80,10 @@ class BundleLaunchSpecTest {
     }
 
     private val context: LaunchContext
-        get() =
-            LaunchContext(
-                variables = emptyMap(),
-                bundledAgent = temp.resolve("cdb-agent.jar"),
-                bundledPlugin = null,
-                launchId = "launch-1",
-                cdbHome = temp.resolve("home"),
-                workingDirectory = temp,
-                osName = MAC_OS,
-            )
+        get() = sampleBundleContext(temp)
 
     private fun requestedFor(
         bundle: Path,
         java: Path,
-    ): RequestedLaunch =
-        RequestedLaunch(
-            target =
-                TargetFlags(
-                    jar = null,
-                    classpath = null,
-                    main = null,
-                    args = emptyList(),
-                    java = java.toString(),
-                    command = listOf(bundle.toString()),
-                    isGradle = false,
-                    task = null,
-                    gradleArgs = emptyList(),
-                ),
-            jvmArgs = emptyList(),
-            env = emptyMap(),
-            unsetEnv = emptyList(),
-            cwd = null,
-            name = null,
-            dataDir = null,
-            agent = null,
-            inject = null,
-            environment = EnvironmentSettings.NONE,
-        )
+    ): RequestedLaunch = sampleBundleRequest(bundle, java.toString())
 }

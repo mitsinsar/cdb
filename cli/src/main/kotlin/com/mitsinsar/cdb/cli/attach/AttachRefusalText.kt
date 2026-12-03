@@ -13,6 +13,7 @@ internal object AttachRefusalText {
             AttachRefusal.DynamicLoadingDisabled -> dynamicLoadingDisabled(appLabel)
             AttachRefusal.NoInstrument -> noInstrument(appLabel)
             AttachRefusal.AgentFailedToInitialize -> otherRefusal(appLabel, AGENT_FAILED_TO_INITIALIZE)
+            is AttachRefusal.NotReady -> otherRefusal(appLabel, refusal.reason)
             is AttachRefusal.Other -> otherRefusal(appLabel, refusal.reason)
         }
 

@@ -31,12 +31,20 @@ internal fun bundleLaunchSpec(
             is LaunchConfigParse.Invalid -> return SpecChoice.Refused(parsed.problem)
         }
     val runtime = readRuntimeRelease(choice.bundle)
-    val target = LaunchTarget.Bundle(choice.bundle, config, runtime, BundleMode.JDK, choice.appArgs, copy)
+    val target = LaunchTarget.Bundle(choice.bundle, config, runtime, bundleModeOf(requested), choice.appArgs, copy)
     val options = launchOptions(requested, agentJar, context).copy(name = requested.name ?: choice.bundle.name)
     val spec = withAbsolutePaths(LaunchSpec(target, options), context.workingDirectory)
     val problem = firstProblem(spec)
     if (problem != null) return SpecChoice.Refused(problem)
-    return checkedJava(spec, target, context)
+    return when (target.mode) {
+        BundleMode.JDK -> checkedJava(spec, target, context)
+        BundleMode.OWN_RUNTIME -> checkedRuntime(spec, target)
+    }
+}
+
+private fun bundleModeOf(requested: RequestedLaunch): BundleMode {
+    if (requested.isOwnRuntime) return BundleMode.OWN_RUNTIME
+    return BundleMode.JDK
 }
 
 private fun copyRequestedOf(

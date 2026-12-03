@@ -14,7 +14,7 @@ internal fun buildProcess(spec: LaunchSpec): BuiltProcess {
         is LaunchTarget.MainClass -> BuiltProcess(mainClassCommand(target, options, javaOptions), environment)
         is LaunchTarget.Command -> buildCommandProcess(target, options, javaOptions)
         is LaunchTarget.Gradle -> BuiltProcess(gradleCommand(target, options), environment = emptyMap())
-        is LaunchTarget.Bundle -> BuiltProcess(bundleJdkCommand(target, options), environment)
+        is LaunchTarget.Bundle -> BuiltProcess(bundleCommand(target, options), environment)
     }
 }
 

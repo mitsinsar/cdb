@@ -26,6 +26,16 @@ internal class LaunchFailures(
         return LaunchResult.Failed(CommandFailure(ExitCode.CHECK_FAILED, message))
     }
 
+    fun failedToLoad(
+        running: RunningLaunch,
+        settings: LaunchSettings,
+        failure: CommandFailure,
+    ): LaunchResult.Failed {
+        val cleanup = cleanUp(running, settings)
+        val message = LaunchPrinter.failedToLoad(failure.message, failureContext(running, settings), cleanup)
+        return LaunchResult.Failed(failure.copy(message = message))
+    }
+
     fun appsUnreadable(
         running: RunningLaunch,
         settings: LaunchSettings,

@@ -2,6 +2,9 @@ package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.launch.bundle.AgentRequest
+import com.mitsinsar.cdb.cli.launch.bundle.OwnRuntimeAgentLoader
+import com.mitsinsar.cdb.cli.launch.bundle.OwnRuntimeLoad
 import com.mitsinsar.cdb.client.discovery.AppDirectoryException
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import java.io.IOException
@@ -21,6 +24,7 @@ internal data class LaunchTools(
     val watch: ReadinessWatch,
     val stopper: LaunchStopper,
     val runningLaunches: RunningLaunches,
+    val ownRuntime: OwnRuntimeAgentLoader,
     val clock: () -> Long,
     val wallClock: () -> Long,
     val onShutdown: (() -> Unit) -> AutoCloseable,
@@ -33,6 +37,8 @@ internal data class RunningLaunch(
     val tee: OutputTee?,
     val initScript: Path?,
 )
+
+private val NO_AGENT_IN_TIME = ReadinessState.TimedOut(LaunchStage.PROCESS_STARTED, hasExitedCleanly = false)
 
 internal enum class Cleanup { NOTHING_LEFT, STOPPED, STILL_RUNNING, KEPT }
 
@@ -73,7 +79,10 @@ internal class Launcher(
                 is StartAttempt.NotStarted -> return LaunchResult.Failed(attempt.failure)
                 is StartAttempt.Running -> attempt.running
             }
-        val result = settle(running, settings)
+        val readiness = LaunchReadiness(settings.until, settings.timeoutMs, tools.clock)
+        val result =
+            ownRuntimeAgentOf(spec)?.let { request -> loadOwnRuntimeAgent(request, running, settings) }
+                ?: settle(running, settings, readiness)
         when (result) {
             is LaunchResult.Ready -> deleteInitScriptOf(running)
             is LaunchResult.Failed -> running.tee?.close()
@@ -124,14 +133,31 @@ internal class Launcher(
             LaunchText.couldNotWriteLog(logFile.toString(), reasonOf(error))
         }
 
+    private fun loadOwnRuntimeAgent(
+        request: AgentRequest,
+        running: RunningLaunch,
+        settings: LaunchSettings,
+    ): LaunchResult.Failed? {
+        val deadlineMs = deadlineAfter(tools.clock(), settings.timeoutMs)
+        val process = running.started.process
+        val load = stoppingOnShutdown(running, settings) { tools.ownRuntime.load(process, request, deadlineMs) }
+        return when (load) {
+            is OwnRuntimeLoad.Loaded -> null
+            is OwnRuntimeLoad.LauncherExited -> failures.failedEarly(running, settings, exitedEarly(load))
+            OwnRuntimeLoad.NoJvmInTime -> failures.timedOut(running, settings, NO_AGENT_IN_TIME)
+            is OwnRuntimeLoad.Failed -> failures.failedToLoad(running, settings, load.failure)
+        }
+    }
+
     private fun settle(
         running: RunningLaunch,
         settings: LaunchSettings,
+        readiness: LaunchReadiness,
     ): LaunchResult {
-        val readiness = LaunchReadiness(settings.until, settings.timeoutMs, tools.clock)
+        val onNewStage = { stage: LaunchStage -> reportStage(StageReport(stage, running.target, running.logFile)) }
         val state =
             try {
-                awaitStoppingOnShutdown(running, settings, readiness)
+                stoppingOnShutdown(running, settings) { tools.watch.await(running.started, readiness, onNewStage) }
             } catch (error: AppDirectoryException) {
                 return failures.appsUnreadable(running, settings, error.message)
             }
@@ -154,19 +180,18 @@ internal class Launcher(
         }
     }
 
-    private fun awaitStoppingOnShutdown(
+    private fun <T> stoppingOnShutdown(
         running: RunningLaunch,
         settings: LaunchSettings,
-        readiness: LaunchReadiness,
-    ): ReadinessState.Settled {
-        val onNewStage = { stage: LaunchStage -> reportStage(StageReport(stage, running.target, running.logFile)) }
-        if (settings.isKeptOnFailure) return tools.watch.await(running.started, readiness, onNewStage)
+        action: () -> T,
+    ): T {
+        if (settings.isKeptOnFailure) return action()
         val stopOnShutdown =
             tools.onShutdown {
                 tools.stopper.stop(tools.stopper.leftoversOf(running.started))
                 deleteInitScriptOf(running)
             }
-        return stopOnShutdown.use { tools.watch.await(running.started, readiness, onNewStage) }
+        return stopOnShutdown.use { action() }
     }
 }
 
@@ -178,6 +203,9 @@ private fun discardSetupOf(spec: LaunchSpec) {
     initScriptOf(spec)?.let(::deleteInitScript)
     deleteCopyOf(spec.target)
 }
+
+private fun exitedEarly(exited: OwnRuntimeLoad.LauncherExited): ReadinessState.FailedEarly =
+    ReadinessState.FailedEarly(exited.exitCode)
 
 internal fun noApp(problem: String): CommandFailure = CommandFailure(ExitCode.NO_APP, problem)
 

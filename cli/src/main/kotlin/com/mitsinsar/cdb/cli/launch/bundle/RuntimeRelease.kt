@@ -7,14 +7,14 @@ private val LEADING_NUMBER = Regex("^(\\d+)")
 
 internal data class RuntimeRelease(
     val javaMajor: Int?,
-    val modules: Set<String>,
+    val modules: Set<String>?,
 )
 
 internal fun parseRuntimeRelease(text: String): RuntimeRelease {
     val values = readReleaseValues(text)
     return RuntimeRelease(
         javaMajor = majorOf(values[VERSION_KEY].orEmpty()),
-        modules = modulesOf(values[MODULES_KEY].orEmpty()),
+        modules = values[MODULES_KEY]?.let(::modulesOf),
     )
 }
 

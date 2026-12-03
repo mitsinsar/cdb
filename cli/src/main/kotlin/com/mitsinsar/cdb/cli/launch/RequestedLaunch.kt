@@ -15,4 +15,5 @@ internal data class RequestedLaunch(
     val inject: Inject?,
     val environment: EnvironmentSettings,
     val isCopied: Boolean = false,
+    val isOwnRuntime: Boolean = false,
 )

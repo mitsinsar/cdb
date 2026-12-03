@@ -59,6 +59,12 @@ internal object LaunchPrinter {
         cleanup: Cleanup,
     ): String = withLogTail(withCleanup(timeoutSummary(timedOut, context.timeoutMs), cleanup), context)
 
+    fun failedToLoad(
+        problem: String,
+        context: FailureContext,
+        cleanup: Cleanup,
+    ): String = withLogTail(withCleanup(problem, cleanup), context)
+
     fun withCleanup(
         summary: String,
         cleanup: Cleanup,

@@ -10,6 +10,8 @@ import com.mitsinsar.cdb.cli.environment.MAC_OS
 import com.mitsinsar.cdb.cli.kill.KillTools
 import com.mitsinsar.cdb.cli.launch.LaunchEnvironment
 import com.mitsinsar.cdb.cli.launch.LauncherSetup
+import com.mitsinsar.cdb.cli.launch.StubLaunchedJvmAttach
+import com.mitsinsar.cdb.cli.launch.bundle.JvmPids
 import com.mitsinsar.cdb.cli.marks.MarkStore
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.stop.AppStopper
@@ -93,7 +95,9 @@ private fun toolsSetupOf(
     state: FixtureState,
 ): CliToolsSetup {
     val stopper = AppStopper({ 0L }, directory::removeStale)
-    val environment = LaunchEnvironment(emptyMap(), null, null, { 0L }, { _ -> }, { "launch-1" }, false, MAC_OS)
+    val noJvms = StubLaunchedJvmAttach(JvmPids.Listed(emptySet()))
+    val environment =
+        LaunchEnvironment(emptyMap(), null, null, { 0L }, { _ -> }, { "launch-1" }, false, MAC_OS, noJvms)
     return CliToolsSetup(
         directory = directory,
         runner = runner,

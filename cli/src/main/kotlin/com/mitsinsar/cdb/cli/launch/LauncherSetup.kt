@@ -1,5 +1,7 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.launch.bundle.LaunchedJvmAttach
+import com.mitsinsar.cdb.cli.launch.bundle.OwnRuntimeAgentLoader
 import com.mitsinsar.cdb.cli.onShutdown
 import com.mitsinsar.cdb.cli.stop.AppStopper
 import com.mitsinsar.cdb.client.connection.ClientResult
@@ -19,6 +21,7 @@ internal data class LaunchEnvironment(
     val newLaunchId: () -> String,
     val isStderrTerminal: Boolean,
     val osName: String,
+    val launchedJvmAttach: LaunchedJvmAttach,
 )
 
 internal data class LauncherSetup(
@@ -39,6 +42,7 @@ internal fun launcherFor(
             ReadinessWatch(setup.directory, setup.askInfo, environment.pause),
             LaunchStopper(setup.directory, AppStopper(environment.clock, setup.directory::removeStale), setup.warn),
             RunningLaunches(setup.directory, ::liveCommandLines),
+            OwnRuntimeAgentLoader(environment.launchedJvmAttach, environment.clock, environment.pause),
             environment.clock,
             System::currentTimeMillis,
         ) { action -> onShutdown(STOP_ON_SHUTDOWN_THREAD_NAME, action) }

@@ -22,6 +22,11 @@ class RuntimeReleaseTest {
     }
 
     @Test
+    fun `leaves the modules unknown when the release does not list them`() {
+        assertNull(parseRuntimeRelease("JAVA_VERSION=\"21.0.1\"").modules)
+    }
+
+    @Test
     fun `answers no version when JAVA_VERSION is unreadable`() {
         assertNull(parseRuntimeRelease("MODULES=\"java.base\"").javaMajor)
         assertNull(majorOf("banana"))

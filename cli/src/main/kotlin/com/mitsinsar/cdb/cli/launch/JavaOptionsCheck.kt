@@ -3,7 +3,6 @@ package com.mitsinsar.cdb.cli.launch
 import com.mitsinsar.cdb.cli.environment.JVM_ARG_FLAG
 
 private const val NAME_FLAG = "--name"
-private const val DATA_DIR_FLAG = "--data-dir"
 private const val CDB_HOME_LABEL = "The cdb home"
 
 internal fun javaOptionsProblem(spec: LaunchSpec): String? {

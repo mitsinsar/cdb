@@ -14,11 +14,13 @@ import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.duration.optionalDurationOption
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
 import com.mitsinsar.cdb.cli.environment.JVM_ARG_FLAG
+import com.mitsinsar.cdb.cli.launch.bundle.OWN_RUNTIME_FLAG
 
 internal const val ATTACH_FLAG = "--attach"
 internal const val AGENT_FLAG = "--agent"
 internal const val INJECT_FLAG = "--inject"
 internal const val COPY_FLAG = "--copy"
+internal const val DATA_DIR_FLAG = "--data-dir"
 private const val ENV_SEPARATOR = '='
 private const val ENV_METAVAR = "KEY=VALUE"
 
@@ -42,7 +44,7 @@ internal class LaunchFlags : OptionGroup() {
     val unsetEnv by option("--unset-env", help = LaunchText.UNSET_ENV_HELP).multiple()
     val cwd by option("--cwd", help = LaunchText.CWD_HELP).path(mustExist = true, canBeFile = false)
     val name by option("--name", help = LaunchText.NAME_HELP)
-    val dataDir by option("--data-dir", help = LaunchText.DATA_DIR_HELP).path()
+    val dataDir by option(DATA_DIR_FLAG, help = LaunchText.DATA_DIR_HELP).path()
     val agent by option(AGENT_FLAG, help = LaunchText.AGENT_HELP).path(mustExist = true, canBeDir = false)
     val inject by option(INJECT_FLAG, help = LaunchText.INJECT_HELP)
         .choice(INJECT_NAMES)
@@ -56,6 +58,7 @@ internal class LaunchFlags : OptionGroup() {
     val isAttached by option(ATTACH_FLAG, help = LaunchText.ATTACH_HELP).flag()
     val log by option("--log", help = LaunchText.LOG_HELP).path()
     val isCopied by option(COPY_FLAG, help = LaunchText.COPY_HELP).flag()
+    val isOwnRuntime by option(OWN_RUNTIME_FLAG, help = LaunchText.OWN_RUNTIME_HELP).flag()
     val isKeptOnFailure by option("--keep-on-failure", help = LaunchText.KEEP_ON_FAILURE_HELP).flag()
 
     fun settingsFor(target: LaunchTarget): LaunchSettings =
@@ -77,6 +80,7 @@ internal class LaunchFlags : OptionGroup() {
             inject = inject,
             environment = environment,
             isCopied = isCopied,
+            isOwnRuntime = isOwnRuntime,
         )
 }
 
