@@ -1,8 +1,6 @@
 package dev.cdb.agent.tree
 
 import dev.cdb.protocol.request.MarkedElement
-import dev.cdb.protocol.tree.Bounds
-import dev.cdb.protocol.tree.Point
 import dev.cdb.protocol.tree.WindowTree
 
 internal fun namesAtMark(
@@ -13,14 +11,9 @@ internal fun namesAtMark(
     return windows
         .filter { window -> window.index == element.windowIndex }
         .flatMap { window -> flatten(window.root) }
-        .filter { node -> contains(node.bounds, centre) }
+        .filter { node -> centre in node.bounds }
         .reversed()
         .map { node -> node.name ?: node.role }
         .distinct()
         .take(CLOSEST_LIMIT)
 }
-
-private fun contains(
-    bounds: Bounds,
-    point: Point,
-): Boolean = point.x in bounds.x..(bounds.x + bounds.width) && point.y in bounds.y..(bounds.y + bounds.height)
