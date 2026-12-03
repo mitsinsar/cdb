@@ -4,13 +4,16 @@ import dev.cdb.build.publishing.PublishedPlugin;
 import dev.cdb.build.publishing.SigningSetup;
 import java.io.File;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.Task;
 import org.gradle.api.tasks.Delete;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository;
+import org.gradle.plugin.devel.GradlePluginDevelopmentExtension;
 
 /** Adds the release dry run to the root project: {@code stageMaven}, {@code releaseArchives},
  * {@code homebrewFormula}, {@code stageRelease} and {@code centralBundle}. Nothing here uploads. */
@@ -22,7 +25,6 @@ public final class ReleasePlugin implements Plugin<Project> {
     static final String FORMULA_TEMPLATE_PATH = "release/homebrew/cdb.rb";
     static final String FORMULA_PATH = "build/release/homebrew/cdb.rb";
     static final String GRADLE_PLUGIN_ARTIFACT = "cdb-gradle-plugin";
-    static final String GRADLE_PLUGIN_MARKER_GROUP = "cdb";
     static final String PUBLISHED_PLUGIN_ID = "cdb.published";
     static final String PUBLISH_TO_STAGING_TASK = "publishAllPublicationsToStagingRepository";
 
@@ -87,10 +89,21 @@ public final class ReleasePlugin implements Plugin<Project> {
             task.dependsOn(stageMaven);
             task.getStaging().set(stagingDirectory(root));
             task.getVersion().set(version);
-            task.getExcludedDirectories().set(List.of(
-                    groupPath + GRADLE_PLUGIN_ARTIFACT + "/", groupPath + GRADLE_PLUGIN_MARKER_GROUP + "/"));
+            task.getExcludedDirectories().add(groupPath + GRADLE_PLUGIN_ARTIFACT + "/");
+            task.getExcludedDirectories().addAll(root.provider(() -> pluginMarkerDirectories(root)));
             task.getBundle().set(root.file("build/release/" + ARCHIVE_BASE_NAME + "-" + version + "-central-bundle.zip"));
         });
+    }
+
+    // Gradle publishes a plugin marker with the plugin id as its group: io.github.mitsinsar.cdb lands in
+    // io/github/mitsinsar/cdb/.
+    private static List<String> pluginMarkerDirectories(Project root) {
+        return root.getSubprojects().stream()
+                .map(project -> project.getExtensions().findByType(GradlePluginDevelopmentExtension.class))
+                .filter(Objects::nonNull)
+                .flatMap(gradlePlugin -> gradlePlugin.getPlugins().stream())
+                .map(plugin -> plugin.getId().replace('.', '/') + "/")
+                .collect(Collectors.toList());
     }
 
     private static File stagingDirectory(Project root) {
