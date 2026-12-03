@@ -185,7 +185,7 @@ class LaunchCommandBuilderTest {
     }
 
     @Test
-    fun `builds the gradle command with the init script and the task names property`() {
+    fun `builds the gradle command with the init script and the cdb plugin properties`() {
         val spec = specOf(gradleTarget.copy(gradleArgs = listOf("--offline")), gradleOptions)
 
         val built = buildProcess(spec)
@@ -199,6 +199,7 @@ class LaunchCommandBuilderTest {
                 "--init-script",
                 "/home/me/.cdb/gradle/abc123.gradle",
                 "-Pcdb.taskNames=runDemo",
+                "-Pcdb.enabled=true",
                 "--offline",
             )
         assertEquals(expected, built.command)

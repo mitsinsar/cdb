@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.cli.launch.gradle.gradleInitScriptFile
 private const val PROJECT_FOLDER_OPTION = "-p"
 private const val INIT_SCRIPT_OPTION = "--init-script"
 private const val TASK_NAMES_PROPERTY_OPTION = "-Pcdb.taskNames="
+private const val ENABLED_PROPERTY_OPTION = "-Pcdb.enabled=true"
 private const val TASK_PATH_SEPARATOR = ":"
 
 internal fun gradleCommand(
@@ -20,6 +21,7 @@ internal fun gradleCommand(
         INIT_SCRIPT_OPTION,
         gradleInitScriptFile(options.cdbHome, options.launchId).toString(),
         TASK_NAMES_PROPERTY_OPTION + target.task.name,
+        ENABLED_PROPERTY_OPTION,
     ) + target.gradleArgs
 
 internal fun gradleInitSettingsOf(
