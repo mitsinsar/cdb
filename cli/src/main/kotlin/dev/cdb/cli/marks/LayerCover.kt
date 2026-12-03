@@ -1,9 +1,9 @@
 package dev.cdb.cli.marks
 
-import dev.cdb.protocol.request.isSamePlace
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.LayerArea
 import dev.cdb.protocol.tree.Point
+import dev.cdb.protocol.tree.isSamePlace
 
 internal fun isCovered(
     box: Bounds,

@@ -1,7 +1,6 @@
 package dev.cdb.cli.marks
 
 import dev.cdb.protocol.request.FIRST_MARK_NUMBER
-import dev.cdb.protocol.request.isSamePlace
 import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.LayerArea
 import dev.cdb.protocol.tree.NodeState
@@ -9,6 +8,7 @@ import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.clipInside
 import dev.cdb.protocol.tree.isActionableRole
+import dev.cdb.protocol.tree.isSamePlace
 import dev.cdb.protocol.tree.isWindowLevelRole
 import dev.cdb.protocol.tree.layerAreasOf
 import dev.cdb.protocol.tree.layerIndexOf
