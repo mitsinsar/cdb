@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import com.mitsinsar.cdb.cli.environment.EnvironmentText
 import com.mitsinsar.cdb.cli.environment.MAC_OS
+import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import com.mitsinsar.cdb.cli.launch.gradle.GradleLaunchText
 import com.mitsinsar.cdb.cli.launch.gradle.gradleInitScriptFile
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
@@ -23,6 +24,8 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
@@ -107,6 +110,41 @@ class LaunchCommandTest {
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
         assertTrue(result.stderr.contains("Install the app"), "Stderr: ${result.stderr}")
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["--main", "--jar", "--classpath", "--gradle", "--task", "--gradle-arg", "--inject"])
+    fun `refuses --main and the other flags a bundle cannot take`(flag: String) {
+        val bundle = writeSampleBundle(home, appJavaVersion = "17")
+
+        val result = run(listOf("launch") + bundleRefusedFlags.getValue(flag) + listOf("--", bundle.toString()))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(BundleText.notWithBundle(flag)), result.stderr)
+    }
+
+    @Test
+    fun `refuses more than one command word with a bundle`() {
+        val bundle = writeSampleBundle(home, appJavaVersion = "17")
+
+        val result = run(listOf("launch", "--", bundle.toString(), "--flag"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(
+            result.stderr.contains(BundleText.bundleAlone(LAUNCH_FLAGS.command, LAUNCH_FLAGS.args)),
+            result.stderr,
+        )
+    }
+
+    private val bundleRefusedFlags =
+        mapOf(
+            "--main" to listOf("--main", "com.example.MainKt"),
+            "--jar" to listOf("--jar", "app.jar"),
+            "--classpath" to listOf("--classpath", "lib/*"),
+            "--gradle" to listOf("--gradle"),
+            "--task" to listOf("--task", "run"),
+            "--gradle-arg" to listOf("--gradle-arg=--offline"),
+            "--inject" to listOf("--inject", "env"),
+        )
 
     @Test
     fun `refuses to launch without an agent jar`() {

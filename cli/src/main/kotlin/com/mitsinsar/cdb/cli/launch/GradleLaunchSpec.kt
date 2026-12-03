@@ -24,7 +24,8 @@ internal fun gradleLaunchSpec(
             ?: return SpecChoice.Refused(GradleLaunchText.noWrapper(wrapperName, projectFolder.toString()))
     val target = LaunchTarget.Gradle(wrapper, pluginJar, projectFolder, choice.task, choice.gradleArgs, choice.appArgs)
     val options = launchOptions(requested, agentJar = null, context).copy(cwd = projectFolder)
-    return SpecChoice.Built(withAbsolutePaths(LaunchSpec(target, options), context.workingDirectory))
+    val spec = withAbsolutePaths(LaunchSpec(target, options), context.workingDirectory)
+    return SpecChoice.Built(spec, warnings = emptyList())
 }
 
 private fun projectFolderOf(

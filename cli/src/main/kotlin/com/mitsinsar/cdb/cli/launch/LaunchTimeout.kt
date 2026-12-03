@@ -5,6 +5,11 @@ internal const val GRADLE_LAUNCH_TIMEOUT_MS = 300_000L
 
 internal fun defaultLaunchTimeoutMs(target: LaunchTarget): Long =
     when (target) {
-        is LaunchTarget.Gradle -> GRADLE_LAUNCH_TIMEOUT_MS
-        is LaunchTarget.Jar, is LaunchTarget.MainClass, is LaunchTarget.Command -> DEFAULT_LAUNCH_TIMEOUT_MS
+        is LaunchTarget.Gradle -> {
+            GRADLE_LAUNCH_TIMEOUT_MS
+        }
+
+        is LaunchTarget.Jar, is LaunchTarget.MainClass, is LaunchTarget.Command, is LaunchTarget.Bundle -> {
+            DEFAULT_LAUNCH_TIMEOUT_MS
+        }
     }

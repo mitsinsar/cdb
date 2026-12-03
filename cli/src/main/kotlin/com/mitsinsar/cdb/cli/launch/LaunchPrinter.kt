@@ -74,6 +74,7 @@ internal fun targetLabel(target: LaunchTarget): String =
         is LaunchTarget.MainClass -> target.main
         is LaunchTarget.Command -> target.words.first()
         is LaunchTarget.Gradle -> target.wrapper.toString()
+        is LaunchTarget.Bundle -> target.bundle.root.toString()
     }
 
 private fun appLabelOf(portFile: PortFile): String = CliText.appLabel(portFile.name, portFile.pid)

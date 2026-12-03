@@ -36,7 +36,9 @@ internal class LaunchCommand(
         if (flags.isAttached && options.json) throw usageError(LaunchText.ATTACH_WITH_JSON)
         val context = launchContextOf(environment, directory.home)
         val requested = flags.requested(command, environmentOrExit())
-        val spec = specOrExit(requested, context)
+        val built = builtSpecOrExit(requested, context)
+        built.warnings.forEach(::warn)
+        val spec = built.spec
         when (val result = launcher.launch(spec, flags.settingsFor(spec.target))) {
             is LaunchResult.Failed -> {
                 exitWith(result.failure)
@@ -57,12 +59,12 @@ internal class LaunchCommand(
             is EnvironmentChoice.Refused -> exitWith(CommandFailure(ExitCode.BAD_USAGE, choice.message))
         }
 
-    private fun specOrExit(
+    private fun builtSpecOrExit(
         requested: RequestedLaunch,
         context: LaunchContext,
-    ): LaunchSpec =
+    ): SpecChoice.Built =
         when (val choice = chooseLaunchSpec(requested, context, LAUNCH_FLAGS)) {
-            is SpecChoice.Built -> choice.spec
+            is SpecChoice.Built -> choice
             is SpecChoice.Invalid -> throw usageError(choice.problem)
             is SpecChoice.Refused -> exitWith(CommandFailure(ExitCode.BAD_USAGE, choice.problem))
         }

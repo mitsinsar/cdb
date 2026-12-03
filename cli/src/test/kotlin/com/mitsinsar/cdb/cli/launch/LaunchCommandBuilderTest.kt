@@ -1,11 +1,16 @@
 package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
+import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
+import com.mitsinsar.cdb.cli.launch.bundle.BundleFolders
+import com.mitsinsar.cdb.cli.launch.bundle.LaunchConfig
 import com.mitsinsar.cdb.cli.launch.gradle.GradleInitSettings
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.File
 import java.nio.file.Path
 
 class LaunchCommandBuilderTest {
@@ -234,6 +239,64 @@ class LaunchCommandBuilderTest {
         val expected = GradleInitSettings(pluginJar, target.task, expectedJvmArgs, listOf("--flag"), environment)
         assertEquals(expected, settings)
     }
+
+    @Test
+    fun `builds the jdk command from the launch config`() {
+        val spec = specOf(bundleTarget.copy(appArgs = listOf("--extra")), baseOptions.copy(name = "My App"))
+
+        val built = buildProcess(spec)
+
+        val expected =
+            listOf(
+                "java",
+                "-Dskiko.library.path=/apps/My App.app/Contents/app",
+                agentOption,
+                launchIdOption,
+                homeOption,
+                "-Dcdb.name=My App",
+                "-cp",
+                "/apps/My App.app/Contents/app/app.jar${File.pathSeparator}/apps/My App.app/Contents/app/ui.jar",
+                "com.example.MainKt",
+                "--from-config",
+                "--extra",
+            )
+        assertEquals(expected, built.command)
+    }
+
+    @Test
+    fun `puts --jvm-arg after the config's java options`() {
+        val override = "-Dskiko.library.path=/elsewhere"
+        val spec = specOf(bundleTarget, baseOptions.copy(jvmArgs = listOf(override)))
+
+        val command = buildProcess(spec).command
+
+        val configOption = command.indexOf("-Dskiko.library.path=/apps/My App.app/Contents/app")
+        assertTrue(configOption in 1 until command.indexOf(override), "Command: $command")
+    }
+
+    private val bundleTarget: LaunchTarget.Bundle
+        get() {
+            val root = Path.of("/apps/My App.app")
+            val app = root.resolve("Contents/app")
+            val folders = BundleFolders(app, root.resolve("Contents"), root.resolve("Contents/MacOS"))
+            val bundle =
+                AppBundle(
+                    root,
+                    "My App",
+                    app.resolve("My App.cfg"),
+                    root.resolve("Contents/MacOS/My App"),
+                    null,
+                    folders,
+                )
+            val config =
+                LaunchConfig(
+                    classpath = listOf("$app/app.jar", "$app/ui.jar"),
+                    mainClass = "com.example.MainKt",
+                    javaOptions = listOf("-Dskiko.library.path=$app"),
+                    arguments = listOf("--from-config"),
+                )
+            return LaunchTarget.Bundle(bundle, config, null, BundleMode.JDK, emptyList())
+        }
 
     private val pluginJar = Path.of("/opt/cdb/plugin/cdb-gradle-plugin.jar")
 

@@ -1,6 +1,9 @@
 package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
+import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
+import com.mitsinsar.cdb.cli.launch.bundle.LaunchConfig
+import com.mitsinsar.cdb.cli.launch.bundle.RuntimeRelease
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import java.nio.file.Path
 
@@ -33,7 +36,17 @@ internal sealed interface LaunchTarget {
         val gradleArgs: List<String>,
         val appArgs: List<String>,
     ) : LaunchTarget
+
+    data class Bundle(
+        val bundle: AppBundle,
+        val config: LaunchConfig,
+        val runtime: RuntimeRelease?,
+        val mode: BundleMode,
+        val appArgs: List<String>,
+    ) : LaunchTarget
 }
+
+internal enum class BundleMode { JDK, OWN_RUNTIME }
 
 internal enum class Inject { JAVAAGENT, ENV }
 

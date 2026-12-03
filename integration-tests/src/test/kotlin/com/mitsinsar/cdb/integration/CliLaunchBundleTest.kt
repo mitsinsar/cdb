@@ -1,0 +1,87 @@
+package com.mitsinsar.cdb.integration
+
+import com.github.ajalt.clikt.testing.CliktCommandTestResult
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+
+private const val BAD_USAGE_EXIT_CODE = 2
+private const val NEWER_JAVA_VERSION = "99"
+private const val FOLDER_WITH_SPACE = "packaged apps"
+
+class CliLaunchBundleTest {
+    private val sample = availableSampleApps().first()
+    private val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
+    private val agentJar = System.getProperty("cdb.agentJar")
+
+    @Test
+    fun `launches a bundle on the jdk`(
+        @TempDir apps: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        val bundle = TestBundle.write(apps, sample)
+
+        withLaunchCleanup(cdbHome) {
+            val launched = launchBundle(cdbHome, bundle)
+            val devices = runCli(cdbHome, listOf("devices"))
+            val tapped = runCli(cdbHome, listOf("tap", "Increment"))
+
+            assertEquals(0, launched.statusCode, "Stderr: ${launched.stderr}")
+            assertTrue(devices.stdout.contains(TEST_BUNDLE_NAME), "Devices: ${devices.stdout}")
+            assertEquals(0, tapped.statusCode, "Stderr: ${tapped.stderr}")
+        }
+    }
+
+    @Test
+    fun `launches a bundle given its launcher path`(
+        @TempDir apps: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        val bundle = TestBundle.write(apps, sample)
+        val launcher = bundle.resolve("Contents/MacOS/$TEST_BUNDLE_NAME")
+
+        withLaunchCleanup(cdbHome) {
+            val launched = launchBundle(cdbHome, launcher)
+
+            assertEquals(0, launched.statusCode, "Stderr: ${launched.stderr}")
+            assertEquals(listOf(TEST_BUNDLE_NAME), liveApps(cdbHome).map { app -> app.name })
+        }
+    }
+
+    @Test
+    fun `launches a bundle whose path has a space`(
+        @TempDir apps: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        val bundle = TestBundle.write(Files.createDirectories(apps.resolve(FOLDER_WITH_SPACE)), sample)
+
+        withLaunchCleanup(cdbHome) {
+            val launched = launchBundle(cdbHome, bundle)
+
+            assertEquals(0, launched.statusCode, "Stderr: ${launched.stderr}")
+            assertEquals(listOf(TEST_BUNDLE_NAME), liveApps(cdbHome).map { app -> app.name })
+        }
+    }
+
+    @Test
+    fun `refuses a bundle built for a newer java`(
+        @TempDir apps: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        val bundle = TestBundle.writeForJava(apps, sample, NEWER_JAVA_VERSION)
+
+        val launched = withLaunchCleanup(cdbHome) { launchBundle(cdbHome, bundle) }
+
+        assertEquals(BAD_USAGE_EXIT_CODE, launched.statusCode, "Stderr: ${launched.stderr}")
+        assertTrue(launched.stderr.contains("was built for Java $NEWER_JAVA_VERSION"), "Stderr: ${launched.stderr}")
+        assertEquals(emptyList<Any>(), liveApps(cdbHome))
+    }
+
+    private fun launchBundle(
+        cdbHome: Path,
+        path: Path,
+    ): CliktCommandTestResult = runCli(cdbHome, listOf("launch", "--agent", agentJar, "--java", java, path.toString()))
+}

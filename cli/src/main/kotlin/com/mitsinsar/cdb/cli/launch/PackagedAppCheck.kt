@@ -2,8 +2,7 @@ package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
-import com.mitsinsar.cdb.cli.launch.bundle.findAppBundle
-import java.nio.file.Path
+import com.mitsinsar.cdb.cli.launch.bundle.findAppBundleAt
 
 private val INSTALLER_SUFFIXES = listOf(".dmg", ".pkg", ".msi", ".deb", ".rpm")
 private const val EXE_SUFFIX = ".exe"
@@ -16,7 +15,7 @@ internal fun packagedAppProblem(target: LaunchTarget): String? {
 private fun packagedCandidate(target: LaunchTarget): String? =
     when (target) {
         is LaunchTarget.Jar -> target.path.toString()
-        is LaunchTarget.MainClass, is LaunchTarget.Gradle -> null
+        is LaunchTarget.MainClass, is LaunchTarget.Gradle, is LaunchTarget.Bundle -> null
         is LaunchTarget.Command -> target.words.firstOrNull()?.takeUnless(::isJavaExecutable)
     }
 
@@ -26,4 +25,4 @@ private fun isInstaller(path: String): Boolean {
     return trimmed.endsWith(EXE_SUFFIX, ignoreCase = true) && !isInsideBundle(trimmed)
 }
 
-private fun isInsideBundle(path: String): Boolean = findAppBundle(Path.of(path)) !is BundleLookup.NotABundle
+private fun isInsideBundle(path: String): Boolean = findAppBundleAt(path) !is BundleLookup.NotABundle

@@ -1,5 +1,7 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
+import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTaskParse
 import com.mitsinsar.cdb.cli.launch.gradle.parseGradleTask
@@ -56,12 +58,31 @@ internal sealed interface TargetChoice {
         val appArgs: List<String>,
     ) : TargetChoice
 
+    data class BundleChosen(
+        val bundle: AppBundle,
+        val appArgs: List<String>,
+    ) : TargetChoice
+
     data class Invalid(
+        val problem: String,
+    ) : TargetChoice
+
+    data class Refused(
         val problem: String,
     ) : TargetChoice
 }
 
 internal fun chooseTarget(
+    flags: TargetFlags,
+    names: LaunchTargetNames,
+): TargetChoice =
+    when (val lookup = bundleLookupOf(flags.command)) {
+        is BundleLookup.Found -> bundleChoice(lookup.bundle, flags, names)
+        is BundleLookup.Broken -> TargetChoice.Refused(lookup.problem)
+        BundleLookup.NotABundle -> notBundleChoice(flags, names)
+    }
+
+private fun notBundleChoice(
     flags: TargetFlags,
     names: LaunchTargetNames,
 ): TargetChoice {

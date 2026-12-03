@@ -15,6 +15,7 @@ internal data class LaunchContext(
 internal sealed interface SpecChoice {
     data class Built(
         val spec: LaunchSpec,
+        val warnings: List<String>,
     ) : SpecChoice
 
     data class Invalid(
@@ -40,8 +41,16 @@ internal fun chooseLaunchSpec(
             refusedAgentFlag(requested, names) ?: gradleLaunchSpec(choice, requested, context)
         }
 
+        is TargetChoice.BundleChosen -> {
+            refusedBundleInject(requested) ?: bundleLaunchSpec(choice, requested, context)
+        }
+
         is TargetChoice.Invalid -> {
             SpecChoice.Invalid(choice.problem)
+        }
+
+        is TargetChoice.Refused -> {
+            SpecChoice.Refused(choice.problem)
         }
     }
 
@@ -61,10 +70,10 @@ private fun javaLaunchSpec(
     val spec = withAbsolutePaths(LaunchSpec(target, options), context.workingDirectory)
     val problem = firstProblem(spec)
     if (problem != null) return SpecChoice.Refused(problem)
-    return SpecChoice.Built(spec)
+    return SpecChoice.Built(spec, warnings = emptyList())
 }
 
-private fun firstProblem(spec: LaunchSpec): String? =
+internal fun firstProblem(spec: LaunchSpec): String? =
     packagedAppProblem(spec.target) ?: spec.options.agentJar?.let(::agentPathProblem) ?: javaOptionsProblem(spec)
 
 internal fun launchOptions(

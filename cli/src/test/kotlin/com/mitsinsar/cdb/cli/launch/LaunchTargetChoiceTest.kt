@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import java.nio.file.Path
@@ -57,6 +58,38 @@ class LaunchTargetChoiceTest {
         val choice = chooseTarget(gradleFlagsWith.getValue(flag), LAUNCH_FLAGS)
 
         assertEquals(TargetChoice.Invalid(LaunchTargetText.notWithGradle(flag, LAUNCH_FLAGS)), choice)
+    }
+
+    @Test
+    fun `chooses a bundle target for an app folder`(
+        @TempDir temp: Path,
+    ) {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+
+        val choice = chooseTarget(noFlags.copy(command = listOf(bundle.toString()), args = listOf("a")), LAUNCH_FLAGS)
+
+        val chosen = choice as TargetChoice.BundleChosen
+        assertEquals(bundle, chosen.bundle.root)
+        assertEquals(listOf("a"), chosen.appArgs)
+    }
+
+    @Test
+    fun `chooses a bundle target for the path inside a bundle`(
+        @TempDir temp: Path,
+    ) {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val launcher = bundle.resolve("Contents/MacOS/$SAMPLE_BUNDLE_NAME")
+
+        val choice = chooseTarget(noFlags.copy(command = listOf(launcher.toString())), LAUNCH_FLAGS)
+
+        assertEquals(bundle, (choice as TargetChoice.BundleChosen).bundle.root)
+    }
+
+    @Test
+    fun `chooses a command target for a word that is not a valid path`() {
+        val choice = chooseTarget(noFlags.copy(command = listOf("bad\u0000word")), LAUNCH_FLAGS)
+
+        assertEquals(TargetChoice.Chosen(LaunchTarget.Command(listOf("bad\u0000word"))), choice)
     }
 
     private val gradleFlagsWith =

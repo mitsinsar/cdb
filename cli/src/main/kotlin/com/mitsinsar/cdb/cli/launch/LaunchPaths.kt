@@ -23,7 +23,7 @@ private fun absoluteTarget(
     when (target) {
         is LaunchTarget.Jar -> target.copy(path = workingDirectory.resolve(target.path))
         is LaunchTarget.MainClass -> target.copy(classpath = absoluteClasspath(target.classpath, workingDirectory))
-        is LaunchTarget.Command, is LaunchTarget.Gradle -> target
+        is LaunchTarget.Command, is LaunchTarget.Gradle, is LaunchTarget.Bundle -> target
     }
 
 // Entries go through java.io.File rather than Path because a classpath wildcard such as lib/* is not a valid Path

@@ -14,10 +14,11 @@ internal fun buildProcess(spec: LaunchSpec): BuiltProcess {
         is LaunchTarget.MainClass -> BuiltProcess(mainClassCommand(target, options, javaOptions), environment)
         is LaunchTarget.Command -> buildCommandProcess(target, options, javaOptions)
         is LaunchTarget.Gradle -> BuiltProcess(gradleCommand(target, options), environment = emptyMap())
+        is LaunchTarget.Bundle -> BuiltProcess(bundleJdkCommand(target, options), environment)
     }
 }
 
-private fun javaAgentOptionsOf(options: LaunchOptions): List<String> =
+internal fun javaAgentOptionsOf(options: LaunchOptions): List<String> =
     listOfNotNull(options.agentJar?.let { agentJar -> "-javaagent:$agentJar" })
 
 internal fun launchPropertiesOf(options: LaunchOptions): List<String> =
@@ -39,7 +40,7 @@ private fun jvmWords(
     javaOptions: List<String>,
 ): List<String> = listOf(options.java) + javaOptions
 
-private fun mainClassCommand(
+internal fun mainClassCommand(
     target: LaunchTarget.MainClass,
     options: LaunchOptions,
     javaOptions: List<String>,
