@@ -5,6 +5,7 @@ import java.nio.file.Path
 internal data class LaunchContext(
     val variables: Map<String, String>,
     val bundledAgent: Path?,
+    val bundledPlugin: Path?,
     val launchId: String,
     val cdbHome: Path,
     val workingDirectory: Path,

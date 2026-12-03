@@ -13,6 +13,7 @@ private const val STOP_ON_SHUTDOWN_THREAD_NAME = "cdb-launch-stop-on-shutdown"
 internal data class LaunchEnvironment(
     val variables: Map<String, String>,
     val bundledAgent: Path?,
+    val bundledPlugin: Path?,
     val clock: () -> Long,
     val pause: (Long) -> Unit,
     val newLaunchId: () -> String,
@@ -54,6 +55,7 @@ internal fun launchContextOf(
     LaunchContext(
         environment.variables,
         environment.bundledAgent,
+        environment.bundledPlugin,
         environment.newLaunchId(),
         cdbHome.toAbsolutePath(),
         Path.of("").toAbsolutePath(),

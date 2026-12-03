@@ -9,6 +9,12 @@ val agentJar =
         isTransitive = false
     }
 
+val pluginJar =
+    configurations.create("pluginJar") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
 dependencies {
     implementation(project(":protocol"))
     implementation(project(":client"))
@@ -20,6 +26,7 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
     agentJar(project(path = ":agent", configuration = "shadowRuntimeElements"))
+    pluginJar(project(":gradle-plugin"))
 }
 
 kotlin {
@@ -34,6 +41,10 @@ distributions {
             from(agentJar) {
                 into("agent")
                 rename { "cdb-agent.jar" }
+            }
+            from(pluginJar) {
+                into("plugin")
+                rename { "cdb-gradle-plugin.jar" }
             }
         }
     }

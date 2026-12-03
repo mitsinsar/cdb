@@ -93,7 +93,7 @@ private fun toolsSetupOf(
     state: FixtureState,
 ): CliToolsSetup {
     val stopper = AppStopper({ 0L }, directory::removeStale)
-    val environment = LaunchEnvironment(emptyMap(), null, { 0L }, { _ -> }, { "launch-1" }, false, MAC_OS)
+    val environment = LaunchEnvironment(emptyMap(), null, null, { 0L }, { _ -> }, { "launch-1" }, false, MAC_OS)
     return CliToolsSetup(
         directory = directory,
         runner = runner,

@@ -244,6 +244,7 @@ class LaunchCommandTest {
             LaunchEnvironment(
                 variables = emptyMap(),
                 bundledAgent = bundledAgent,
+                bundledPlugin = null,
                 clock = { 0L },
                 pause = { _ -> },
                 newLaunchId = { "launch-1" },

@@ -10,6 +10,7 @@ import com.mitsinsar.cdb.cli.launch.LaunchCommandSetup
 import com.mitsinsar.cdb.cli.launch.LaunchEnvironment
 import com.mitsinsar.cdb.cli.launch.LauncherSetup
 import com.mitsinsar.cdb.cli.launch.locateBundledAgent
+import com.mitsinsar.cdb.cli.launch.locateBundledPlugin
 import com.mitsinsar.cdb.cli.launch.ownCliJar
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.logcat.LogcatSetup
@@ -106,6 +107,7 @@ internal fun launchEnvironment(isStderrTerminal: Boolean): LaunchEnvironment =
     LaunchEnvironment(
         variables = System.getenv(),
         bundledAgent = ownCliJar()?.let(::locateBundledAgent),
+        bundledPlugin = ownCliJar()?.let(::locateBundledPlugin),
         clock = ::monotonicMillis,
         pause = Thread::sleep,
         newLaunchId = { UUID.randomUUID().toString() },

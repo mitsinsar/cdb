@@ -242,6 +242,7 @@ class RestarterTest {
                     LaunchContext(
                         emptyMap(),
                         Path.of("/opt/cdb/cdb-agent.jar"),
+                        null,
                         NEW_LAUNCH,
                         home,
                         home,
