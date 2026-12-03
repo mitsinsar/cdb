@@ -1,30 +1,17 @@
-package dev.cdb.cli.marks
+package dev.cdb.protocol.tree
 
-import dev.cdb.protocol.request.isSamePlace
-import dev.cdb.protocol.tree.Bounds
-import dev.cdb.protocol.tree.LayerKind
-import dev.cdb.protocol.tree.NodeLayer
-import dev.cdb.protocol.tree.NodeState
-import dev.cdb.protocol.tree.UiNode
-import dev.cdb.protocol.tree.WindowTree
 import kotlin.math.max
 import kotlin.math.min
 
-internal data class LayerArea(
+data class LayerArea(
     val index: Int,
     val area: Bounds,
 )
 
-internal fun layerAreasOf(window: WindowTree): List<LayerArea> =
+fun layerAreasOf(window: WindowTree): List<LayerArea> =
     showingLayerNodesUnder(window.root)
         .groupBy({ (layer, _) -> layer }, { (_, node) -> node })
         .map { (layer, nodes) -> LayerArea(layer.index, areaOf(layer.kind, nodes, window.root.bounds)) }
-
-internal fun isCovered(
-    box: Bounds,
-    ownLayer: Int,
-    areas: List<LayerArea>,
-): Boolean = areas.any { layerArea -> layerArea.index > ownLayer && isSamePlace(box.intersection(layerArea.area), box) }
 
 private fun showingLayerNodesUnder(node: UiNode): List<Pair<NodeLayer, UiNode>> {
     val own = node.layer?.takeIf { NodeState.SHOWING in node.states }?.let { layer -> layer to node }

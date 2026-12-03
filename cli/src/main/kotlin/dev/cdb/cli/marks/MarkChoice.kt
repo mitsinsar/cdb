@@ -9,6 +9,7 @@ import dev.cdb.protocol.tree.WindowTree
 import dev.cdb.protocol.tree.clipInside
 import dev.cdb.protocol.tree.isActionableRole
 import dev.cdb.protocol.tree.isWindowLevelRole
+import dev.cdb.protocol.tree.layerAreasOf
 import dev.cdb.protocol.tree.layerIndexOf
 import dev.cdb.protocol.tree.shownPart
 
