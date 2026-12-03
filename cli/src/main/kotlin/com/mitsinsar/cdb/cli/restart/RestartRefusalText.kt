@@ -19,6 +19,10 @@ internal object RestartRefusalText {
         "$appLabel was started by cdb launch, but its launch record $recordFile is missing, " +
             "so cdb cannot start it the same way. Stop it with cdb kill -a $pid and launch it again."
 
+    fun bundleGone(bundle: String): String =
+        "The app recorded at $bundle is no longer there. " +
+            "Launch it again with cdb launch, giving the packaged app's new location."
+
     fun envMissing(
         name: String,
         keys: List<String>,

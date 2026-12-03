@@ -285,6 +285,20 @@ class RestarterTest {
         assertEquals(BundleMode.OWN_RUNTIME, target.mode)
     }
 
+    @Test
+    fun `refuses before stopping when the recorded packaged app is gone`() {
+        val gone = home.resolve("Gone.app")
+        val bundled = sampleArguments(jar = null).copy(bundle = gone.toString())
+
+        val outcome =
+            restarter().restart(RestartTarget.Running(oldApp, record.copy(launch = bundled), listOf(oldApp)), settings)
+
+        val expected = CommandFailure(ExitCode.BAD_USAGE, RestartRefusalText.bundleGone(gone.toString()))
+        assertEquals(RestartOutcome.Failed(expected), outcome)
+        assertEquals(0, stopCalls.size)
+        assertEquals(0, launches.size)
+    }
+
     private fun running(): RestartTarget = RestartTarget.Running(oldApp, record, listOf(oldApp))
 
     private fun gradleRecord(): LaunchRecord = record.copy(launch = sampleArguments(jar = null).copy(gradle = true))

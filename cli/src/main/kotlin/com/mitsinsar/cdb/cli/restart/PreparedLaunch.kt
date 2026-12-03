@@ -11,6 +11,8 @@ import com.mitsinsar.cdb.cli.launch.LaunchSpec
 import com.mitsinsar.cdb.cli.launch.RebuiltLaunch
 import com.mitsinsar.cdb.cli.launch.RequestedLaunch
 import com.mitsinsar.cdb.cli.launch.SpecChoice
+import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
+import com.mitsinsar.cdb.cli.launch.bundleLookupOf
 import com.mitsinsar.cdb.cli.launch.chooseLaunchSpec
 import com.mitsinsar.cdb.cli.launch.launchInputsOf
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
@@ -43,10 +45,20 @@ internal fun prepareLaunch(
             is RebuiltLaunch.Rebuilt -> rebuilt.inputs
             is RebuiltLaunch.Unreadable -> return refused(rebuilt.problem)
         }
+    bundleGoneRefusal(record, context)?.let { refusal -> return refusal }
     return when (val choice = restartEnvironment(inputs.requested, settings.environment, context.osName)) {
         is EnvironmentChoice.Chosen -> specFor(withEnvironment(inputs, choice.settings), context)
         is EnvironmentChoice.Refused -> refused(choice.message)
     }
+}
+
+private fun bundleGoneRefusal(
+    record: LaunchRecord,
+    context: LaunchContext,
+): PreparedLaunch? {
+    val bundle = record.launch.bundle ?: return null
+    if (bundleLookupOf(listOf(bundle), context.workingDirectory) !is BundleLookup.NotABundle) return null
+    return refused(RestartRefusalText.bundleGone(bundle))
 }
 
 private fun withEnvironment(
