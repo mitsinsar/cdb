@@ -17,6 +17,22 @@ class AgentArgumentsCodecTest {
     }
 
     @Test
+    fun `round-trips the launch id through the agent arguments`() {
+        val arguments = AgentArguments(cdbHome = "/h", name = "Notes", launchId = "launch-1")
+
+        val decoded = AgentArgumentsCodec.decode(AgentArgumentsCodec.encode(arguments))
+
+        assertEquals(DecodeResult.Decoded(arguments), decoded)
+    }
+
+    @Test
+    fun `decodes agent arguments written without a launch id`() {
+        val decoded = AgentArgumentsCodec.decode("""{"cdbHome":"/h","name":"Notes"}""")
+
+        assertEquals(DecodeResult.Decoded(AgentArguments(cdbHome = "/h", name = "Notes")), decoded)
+    }
+
+    @Test
     fun `leaves out the fields that are null`() {
         val text = AgentArgumentsCodec.encode(AgentArguments())
 

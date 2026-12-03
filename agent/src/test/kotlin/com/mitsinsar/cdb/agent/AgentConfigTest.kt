@@ -48,6 +48,24 @@ class AgentConfigTest {
     }
 
     @Test
+    fun `takes the launch id from the attach arguments`() {
+        val properties = mapOf(AgentProperties.LAUNCH_ID to "from-property")
+
+        val config = configFromArguments(AgentArguments(launchId = "from-arguments"), properties::get, defaults)
+
+        assertEquals("from-arguments", config.launchId)
+    }
+
+    @Test
+    fun `falls back to the launch id property when the arguments have none`() {
+        val properties = mapOf(AgentProperties.LAUNCH_ID to "from-property")
+
+        val config = configFromArguments(AgentArguments(), properties::get, defaults)
+
+        assertEquals("from-property", config.launchId)
+    }
+
+    @Test
     fun `rejects unreadable arguments`() {
         val error = assertThrows(IllegalArgumentException::class.java) { AgentConfig.fromAgentArguments("home=/h") }
 

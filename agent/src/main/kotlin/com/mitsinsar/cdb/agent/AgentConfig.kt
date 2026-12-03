@@ -70,11 +70,12 @@ internal fun configFromArguments(
 ): AgentConfig {
     val home = arguments.cdbHome ?: properties(AgentProperties.HOME)
     val name = arguments.name ?: properties(AgentProperties.NAME)
+    val launchId = arguments.launchId ?: properties(AgentProperties.LAUNCH_ID)
     return AgentConfig(
         cdbHome = home?.let(Path::of) ?: defaults.cdbHome,
         appName = name ?: appNameOf(defaults.javaCommand),
         agentVersion = defaults.agentVersion,
-        launchId = properties(AgentProperties.LAUNCH_ID),
+        launchId = launchId,
         isAttached = true,
     )
 }
