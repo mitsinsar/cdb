@@ -242,19 +242,23 @@ cdb launch --gradle --cwd ~/code/MyApp
 
 ### Launching a packaged app
 
-A packaged app is a `MyApp.app` (macOS), or the app folder that Compose's `createDistributable` writes on Linux and Windows. Give it after `--`, alone; the path may also point inside it, such as `MyApp.app/Contents/MacOS/MyApp`.
+A packaged app is a `MyApp.app` (macOS), or the app folder that Compose's `createDistributable` writes on Linux and Windows. Give it as the command, alone, with or without `--` before it; the path may also point inside it, such as `MyApp.app/Contents/MacOS/MyApp`. A relative path is read from the current folder, not from `--cwd`, as for `--jar`.
 
 ```bash
+cdb launch /Applications/MyApp.app
 cdb launch -- build/compose/binaries/main/app/MyApp.app
-cdb launch --copy -- MyApp.app
-cdb launch --own-runtime -- MyApp.app
-cdb launch --java ~/jdks/jdk-21 --arg --demo -- MyApp.app
+cdb launch --copy MyApp.app
+cdb launch --own-runtime MyApp.app
+cdb launch --java ~/jdks/jdk-21/bin/java --arg --demo MyApp.app
 ```
+
+- **A path that is not there.** A command that names a packaged app (ending in `.app`, a path through a `.app` folder, or an `.exe`) that does not exist is refused before anything starts, with exit 2: `No app at /Applications/MyAp.app. Give the path of an installed .app or a createDistributable folder.`
 
 - **On a JDK (the default).** The app's own runtime is usually slimmed and has no `java.instrument`, so cdb reads the launch config in the app folder (`Contents/app/*.cfg` in a `.app`), takes its classpath, main class and JVM options, and runs the app's jars with the agent on a full JDK: `--java`, else `JAVA_HOME`, else `java` on the `PATH`. The `$APPDIR`, `$ROOTDIR` and `$BINDIR` placeholders in the config are filled in. Your `--jvm-arg` values come after the config's options, so yours win. The app shows in `cdb devices` under the bundle's name (`MyApp`), unless `--name` says otherwise.
 - **The JDK's version.** cdb compares the JDK with the `JAVA_VERSION` in the app's runtime `release` file and refuses a JDK that is older. When either side cannot be read, cdb says so on stderr and goes ahead.
 - **`--own-runtime`.** cdb starts the app's own launcher, as its users do, and loads the agent into it once it is up, the way `cdb attach` does. The runtime must include `java.instrument`, and the JDK that runs cdb must include `jdk.attach`. The JVM is started by the launcher, so `--java`, `--copy`, `--jvm-arg`, `--data-dir`, `--inject`, `--locale`, `--time-zone` and `--scale` are refused. If the launcher exits or the JVM never accepts the agent, cdb prints the end of the log and stops what it started.
 - **`--copy`.** (JDK only.) cdb copies the app folder to `<cdb home>/copies/<launch id>/` and runs from there, so rebuilding the app in place does not change the running app. A later `--copy` launch deletes copies that no running app uses and that are older than a minute.
+- **Refused with a packaged app:** `--jar`, `--classpath`, `--main`, `--gradle`, `--task`, `--gradle-arg` and `--inject`. cdb runs the app's own jars and main class from its launch config, and chooses how to load the agent itself.
 - **Not supported.** A modular app (`app.mainmodule` in the config) is refused; an installer is refused (see above).
 - **`cdb restart`** rereads the config from the bundle, so a rebuilt app starts as it is now, and refuses a bundle that is no longer there.
 
@@ -281,17 +285,21 @@ When the app is not ready in time, or exits early, cdb prints what it reached an
 | --- | --- | --- |
 | Not ready in time | `The app was not ready within 30s: the agent came up, but the app's UI did not start.` | 1 |
 | Exited before ready | `The app exited with code 1 before it was ready.` | 3 |
+| Exited before ready, with `java.instrument not found` in the log | `dist/bin/myapp looks like a packaged app. Packaged apps usually ship a runtime without the java.instrument module, so the agent cannot load into them. Launch the packaged app instead, and cdb runs it on a full JDK: cdb launch <MyApp.app or app folder>.` | 3 |
 | Exited with 0, no app | `The command exited with code 0 and no app came up within 30s; is another copy already running?` | 1 |
 | Installer | `MyApp.dmg is an installer, not an app. Install the app, then give cdb the installed app: cdb launch <MyApp.app or app folder>.` | 2 |
 | JDK older than the app | `MyApp was built for Java 21; /usr/lib/jvm/java-17/bin/java is Java 17. Give a newer JDK with --java.` | 2 |
 | JDK's version unreadable | `Cannot read which Java java is, so cdb cannot check it runs MyApp, built for Java 21. Going ahead. Give the JDK with --java or set JAVA_HOME to check it.` (stderr; the launch goes on) | |
-| Packaged app with another way to start | `A packaged app cannot be combined with --jar: cdb runs the app's own jars and main class from its launch config.` | 2 |
+| Packaged app that is not there | `No app at /Applications/MyAp.app. Give the path of an installed .app or a createDistributable folder.` | 2 |
+| Packaged app with another way to start, or `--inject` | `A packaged app cannot be combined with --jar: cdb runs the app's own jars and main class from its launch config.` (names the flag given) | 2 |
 | Packaged app with arguments | `Give a packaged app alone in a command after --; pass arguments to the app with --arg.` | 2 |
 | No launch config | `/path/MyApp.app looks like a packaged app but has no single launch config (.cfg) in its app folder, or several and none named after the app.` | 2 |
-| Modular app | `This app is a modular app (app.mainmodule), which cdb cannot launch from its jars yet.` | 2 |
+| Modular app | `/path/MyApp.app/Contents/app/MyApp.cfg: This app is a modular app (app.mainmodule), which cdb cannot launch from its jars yet.` | 2 |
+| Launch config without a main class | `/path/MyApp.app/Contents/app/MyApp.cfg: The launch config has no app.mainclass, so there is no class to start.` | 2 |
 | `--own-runtime` without `java.instrument` | `MyApp's runtime has no java.instrument, so the agent cannot load into it. Run it on a full JDK: drop --own-runtime.` | 2 |
 | `--own-runtime` with a JVM flag | `--jvm-arg cannot be combined with --own-runtime: the app's own launcher starts its JVM, and cdb only loads the agent into it afterwards. Drop --jvm-arg, or drop --own-runtime to run the app on a full JDK.` | 2 |
-| `--own-runtime` or `--copy` without a packaged app | `--copy copies a packaged app's folder, so it needs a packaged app to launch.` (names the flag given) | 2 |
+| `--copy` without a packaged app | `--copy copies a packaged app's folder, so it needs a packaged app to launch.` | 2 |
+| `--own-runtime` without a packaged app | `--own-runtime starts a packaged app's own launcher, so it needs a packaged app to launch.` | 2 |
 | No agent jar | `No agent jar found next to this cdb. Give one with --agent <cdb-agent.jar>, or reinstall cdb.` | 2 |
 | `--attach` with `--json` | `--attach streams the app's own output to stdout, so it cannot be combined with --json.` | 2 |
 | No target | `Give exactly one of --jar, --classpath with --main, --gradle, or a command after --.` | 2 |

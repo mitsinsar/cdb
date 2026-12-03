@@ -98,6 +98,7 @@ A packaged app is a `MyApp.app` or the folder from `createDistributable`. Launch
 - **`--jvm-arg cannot be combined with --own-runtime`** (also `--java`, `--copy`, `--data-dir`, `--inject`, `--locale`, `--time-zone`, `--scale`). The app's launcher starts its own JVM, so cdb cannot change how. Drop the flag, or drop `--own-runtime`.
 - **`This app is a modular app (app.mainmodule)`**. cdb launches an app from its classpath only. Run it from your Gradle project with `cdb launch --gradle`.
 - **`… has no single launch config (.cfg) in its app folder`**. The app folder holds none, or several and none named after the app. Package again, or give the app folder of a complete build.
+- **`No app at /Applications/MyAp.app.`** The path names a packaged app (a `.app`, a path through one, or an `.exe`) but nothing is there. Check the spelling, or give the app's installed location or the `createDistributable` folder.
 - **`MyApp.dmg is an installer, not an app.`** Install it, then give cdb the installed app, such as `/Applications/MyApp.app`.
 - **`The app recorded at … is no longer there.`** `cdb restart` found the bundle moved or deleted. Launch it again with its new location.
 - **`--own-runtime` cannot attach.** cdb loads the agent the way `cdb attach` does, so cdb itself must run on a full JDK with `jdk.attach`: point `JAVA_HOME` at one.
