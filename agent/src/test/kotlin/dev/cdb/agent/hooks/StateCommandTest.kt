@@ -23,8 +23,10 @@ import org.junit.jupiter.api.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 private const val SHORT_TIMEOUT_MS = 100L
+private val READER_NANOS = TimeUnit.MILLISECONDS.toNanos(EDT_TIMEOUT_MS - 1_000L)
 private const val UI_THREAD_TIMEOUT = "The app's UI thread did not answer within 5000 ms"
 
 class StateCommandTest {
@@ -44,7 +46,7 @@ class StateCommandTest {
 
     private fun read(
         selection: StateSelection,
-        command: StateCommand = StateCommand(lookupInTestLoader(), EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)),
+        command: StateCommand = stateCommand(lookupInTestLoader()),
     ): Outcome = command.handle(Command.ReadState(selection), connectedClient)
 
     private fun states(
@@ -112,7 +114,8 @@ class StateCommandTest {
         val hasLaterRun = AtomicBoolean(false)
         registerState("slow") { releaseReader.await(TEST_WAIT_MS, TimeUnit.MILLISECONDS) }
         registerState("later") { hasLaterRun.set(true) }
-        val command = StateCommand(lookupInTestLoader(), EdtRunner(SHORT_TIMEOUT_MS, System::nanoTime))
+        val edtRunner = EdtRunner(SHORT_TIMEOUT_MS, System::nanoTime)
+        val command = StateCommand(lookupInTestLoader(), edtRunner, System::nanoTime)
 
         val outcome = read(StateSelection.All, command)
         releaseReader.countDown()
@@ -124,10 +127,27 @@ class StateCommandTest {
     }
 
     @Test
+    fun `reports the states not started before the command deadline as timed out without running them`() {
+        val clock = AtomicLong(0L)
+        val hasLastRun = AtomicBoolean(false)
+        listOf("first", "second", "third").forEach { name -> registerState(name) { clock.addAndGet(READER_NANOS) } }
+        registerState("last") { hasLastRun.set(true) }
+        val command = StateCommand(lookupInTestLoader(), EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), clock::get)
+
+        val outcome = read(StateSelection.All, command) as Outcome.Success
+
+        val states = (outcome.result as CommandResult.States).states
+        val last = AppState.Failed("last", StateFailure.TimedOut(STATE_DEADLINE_MS))
+        val expected = listOf(listOf("first", "second", "third", "last"), last)
+        assertEquals(expected, listOf(states.map(AppState::name), states.last()))
+        assertFalse(hasLastRun.get())
+    }
+
+    @Test
     fun `answers a timeout when the compose search timed out`() {
         val lookup = lookupWithoutHooks(ComposeLoaderSearch.UiThreadTimedOut(UI_THREAD_TIMEOUT))
 
-        val outcome = read(StateSelection.All, StateCommand(lookup, EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)))
+        val outcome = read(StateSelection.All, stateCommand(lookup))
 
         assertEquals(Outcome.Failure(AgentError.Timeout(UI_THREAD_TIMEOUT)), outcome)
     }
@@ -145,8 +165,11 @@ class StateCommandTest {
     fun `answers no hooks when cdb-hooks is absent`() {
         val lookup = lookupWithoutHooks(ComposeLoaderSearch.NotSeen)
 
-        val outcome = read(StateSelection.All, StateCommand(lookup, EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)))
+        val outcome = read(StateSelection.All, stateCommand(lookup))
 
         assertEquals(states(hasHooks = false), outcome)
     }
+
+    private fun stateCommand(lookup: AppHooksLookup): StateCommand =
+        StateCommand(lookup, EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), System::nanoTime)
 }
