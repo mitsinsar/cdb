@@ -17,9 +17,11 @@ import dev.cdb.protocol.request.COMMAND_PASTE
 import dev.cdb.protocol.request.COMMAND_PROCESS
 import dev.cdb.protocol.request.COMMAND_QUIT
 import dev.cdb.protocol.request.COMMAND_RIGHT_CLICK
+import dev.cdb.protocol.request.COMMAND_ROUTES
 import dev.cdb.protocol.request.COMMAND_SCREENSHOT
 import dev.cdb.protocol.request.COMMAND_SCROLL
 import dev.cdb.protocol.request.COMMAND_SCROLL_UNTIL
+import dev.cdb.protocol.request.COMMAND_STATE
 import dev.cdb.protocol.request.COMMAND_TAP
 import dev.cdb.protocol.request.COMMAND_TYPE
 import dev.cdb.protocol.request.COMMAND_WAIT
@@ -80,6 +82,8 @@ class AgentProcessTest {
                     COMMAND_LOGS,
                     COMMAND_QUIT,
                     COMMAND_PROCESS,
+                    COMMAND_STATE,
+                    COMMAND_ROUTES,
                 ),
             isUiStarted = false,
             features =

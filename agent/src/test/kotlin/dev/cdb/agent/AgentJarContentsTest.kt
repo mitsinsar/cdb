@@ -1,6 +1,7 @@
 package dev.cdb.agent
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import java.util.zip.ZipFile
 
@@ -18,5 +19,15 @@ class AgentJarContentsTest {
             }
 
         assertEquals(emptyList<String>(), classesOutsideCdb)
+    }
+
+    @Test
+    fun `holds no cdb-hooks class`() {
+        val hasHooksClass =
+            ZipFile(System.getProperty("cdb.agentJar")).use { jar ->
+                jar.entries().asSequence().any { entry -> entry.name.startsWith("dev/cdb/hooks/") }
+            }
+
+        assertFalse(hasHooksClass)
     }
 }

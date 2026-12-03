@@ -7,6 +7,7 @@ import dev.cdb.agent.clipboard.clipboardCommandHandlers
 import dev.cdb.agent.discovery.PortFileWriter
 import dev.cdb.agent.edt.EDT_TIMEOUT_MS
 import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.hooks.hookCommandHandlers
 import dev.cdb.agent.info.InfoAnnouncement
 import dev.cdb.agent.info.InfoCommand
 import dev.cdb.agent.input.EdtTargetPointer
@@ -110,13 +111,15 @@ internal object AgentStarter {
         val contentHandlers = contentCommandHandlers(gate, edtRunner, recomposition)
         val windowHandlers = windowCommandHandlers(gate, lazy { windowCommandSetup(edtRunner, recomposition) })
         val appHandlers = appCommandHandlers(gate, edtRunner)
-        val commands = listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + appHandlers.keys
+        val hookHandlers = hookCommandHandlers(gate, edtRunner)
+        val commands =
+            listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + appHandlers.keys + hookHandlers.keys
         val announcement = InfoAnnouncement(config.agentVersion, commands)
         val infoHandler =
             gate.guard(infoBeforeUiStart(announcement)) {
                 InfoCommand(announcement, edtRunner)
             }
-        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + windowHandlers + appHandlers
+        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + windowHandlers + appHandlers + hookHandlers
     }
 
     private fun treeCommandHandlers(

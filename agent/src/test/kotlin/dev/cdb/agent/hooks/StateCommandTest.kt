@@ -1,0 +1,152 @@
+package dev.cdb.agent.hooks
+
+import dev.cdb.agent.edt.EDT_TIMEOUT_MS
+import dev.cdb.agent.edt.EdtRunner
+import dev.cdb.agent.wait.ComposeLoaderSearch
+import dev.cdb.hooks.CdbHooks
+import dev.cdb.hooks.Registration
+import dev.cdb.protocol.json.JsonBoolean
+import dev.cdb.protocol.json.JsonNumber
+import dev.cdb.protocol.json.JsonString
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.StateSelection
+import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.AppState
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.Response.Outcome
+import dev.cdb.protocol.response.StateFailure
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+
+private const val SHORT_TIMEOUT_MS = 100L
+private const val UI_THREAD_TIMEOUT = "The app's UI thread did not answer within 5000 ms"
+
+class StateCommandTest {
+    private val registrations = mutableListOf<Registration>()
+
+    @AfterEach
+    fun closeRegistrations() {
+        registrations.forEach(Registration::close)
+    }
+
+    private fun registerState(
+        name: String,
+        reader: () -> Any?,
+    ) {
+        registrations.add(CdbHooks.state(name, reader))
+    }
+
+    private fun read(
+        selection: StateSelection,
+        command: StateCommand = StateCommand(lookupInTestLoader(), EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)),
+    ): Outcome = command.handle(Command.ReadState(selection), connectedClient)
+
+    private fun states(
+        vararg states: AppState,
+        hasHooks: Boolean = true,
+    ): Outcome = Outcome.Success(CommandResult.States(states.toList(), hasHooks))
+
+    @Test
+    fun `reads every state in registration order`() {
+        registerState("counter") { 3 }
+        registerState("dialogOpen") { false }
+
+        val outcome = read(StateSelection.All)
+
+        val expected =
+            states(AppState.Read("counter", JsonNumber(3.0)), AppState.Read("dialogOpen", JsonBoolean(false)))
+        assertEquals(expected, outcome)
+    }
+
+    @Test
+    fun `reads one state by name`() {
+        registerState("counter") { 3 }
+        registerState("page") { "home" }
+
+        val outcome = read(StateSelection.Named("page"))
+
+        assertEquals(states(AppState.Read("page", JsonString("home"))), outcome)
+    }
+
+    @Test
+    fun `answers not found with the closest state names`() {
+        registerState("counter") { 3 }
+        registerState("page") { "home" }
+
+        val outcome = read(StateSelection.Named("countr"))
+
+        val notFound = AgentError.NotFound(closest = listOf("counter", "page"), subject = MissingSubject.STATE)
+        assertEquals(Outcome.Failure(notFound), outcome)
+    }
+
+    @Test
+    fun `answers not found with no names when nothing is registered`() {
+        val outcome = read(StateSelection.Named("countr"))
+
+        assertEquals(
+            Outcome.Failure(AgentError.NotFound(closest = emptyList(), subject = MissingSubject.STATE)),
+            outcome,
+        )
+    }
+
+    @Test
+    fun `reports a reader that threw and still reads the others`() {
+        registerState("broken") { throw IllegalStateException("broken on purpose") }
+        registerState("counter") { 3 }
+
+        val outcome = read(StateSelection.All)
+
+        val threw = StateFailure.Threw("java.lang.IllegalStateException: broken on purpose")
+        assertEquals(states(AppState.Failed("broken", threw), AppState.Read("counter", JsonNumber(3.0))), outcome)
+    }
+
+    @Test
+    fun `reports the states after a timed-out reader as timed out without running them`() {
+        val releaseReader = CountDownLatch(1)
+        val hasLaterRun = AtomicBoolean(false)
+        registerState("slow") { releaseReader.await(TEST_WAIT_MS, TimeUnit.MILLISECONDS) }
+        registerState("later") { hasLaterRun.set(true) }
+        val command = StateCommand(lookupInTestLoader(), EdtRunner(SHORT_TIMEOUT_MS, System::nanoTime))
+
+        val outcome = read(StateSelection.All, command)
+        releaseReader.countDown()
+        awaitEdtIdle()
+
+        val timedOut = StateFailure.TimedOut(SHORT_TIMEOUT_MS)
+        assertEquals(states(AppState.Failed("slow", timedOut), AppState.Failed("later", timedOut)), outcome)
+        assertFalse(hasLaterRun.get())
+    }
+
+    @Test
+    fun `answers a timeout when the compose search timed out`() {
+        val lookup = lookupWithoutHooks(ComposeLoaderSearch.UiThreadTimedOut(UI_THREAD_TIMEOUT))
+
+        val outcome = read(StateSelection.All, StateCommand(lookup, EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)))
+
+        assertEquals(Outcome.Failure(AgentError.Timeout(UI_THREAD_TIMEOUT)), outcome)
+    }
+
+    @Test
+    fun `reports a state over the limits`() {
+        registerState("huge") { List(STATE_LIMITS.maxValues) { index -> index } }
+
+        val outcome = read(StateSelection.Named("huge"))
+
+        assertEquals(states(AppState.Failed("huge", StateFailure.TooLarge(STATE_LIMITS.maxValues))), outcome)
+    }
+
+    @Test
+    fun `answers no hooks when cdb-hooks is absent`() {
+        val lookup = lookupWithoutHooks(ComposeLoaderSearch.NotSeen)
+
+        val outcome = read(StateSelection.All, StateCommand(lookup, EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)))
+
+        assertEquals(states(hasHooks = false), outcome)
+    }
+}

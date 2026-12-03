@@ -1,0 +1,42 @@
+package dev.cdb.agent.hooks
+
+import dev.cdb.agent.wait.ComposeLoaderSearch
+import dev.cdb.hooks.CdbHooks
+import dev.cdb.hooks.Registration
+import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.response.CommandResult
+import dev.cdb.protocol.response.Response.Outcome
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class RoutesCommandTest {
+    private val registrations = mutableListOf<Registration>()
+
+    @AfterEach
+    fun closeRegistrations() {
+        registrations.forEach(Registration::close)
+    }
+
+    @Test
+    fun `lists routes and whether links are handled`() {
+        registrations.add(CdbHooks.route("dialog") { })
+        registrations.add(CdbHooks.route("settings") { })
+        registrations.add(CdbHooks.links { })
+
+        val outcome = RoutesCommand(lookupInTestLoader()).handle(Command.ListRoutes, connectedClient)
+
+        val routes = CommandResult.Routes(listOf("dialog", "settings"), handlesLinks = true, hasHooks = true)
+        assertEquals(Outcome.Success(routes), outcome)
+    }
+
+    @Test
+    fun `answers no hooks when cdb-hooks is absent`() {
+        val lookup = lookupWithoutHooks(ComposeLoaderSearch.NotSeen)
+
+        val outcome = RoutesCommand(lookup).handle(Command.ListRoutes, connectedClient)
+
+        val routes = CommandResult.Routes(emptyList(), handlesLinks = false, hasHooks = false)
+        assertEquals(Outcome.Success(routes), outcome)
+    }
+}

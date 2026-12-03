@@ -8,7 +8,7 @@ import java.util.concurrent.TimeoutException
 internal const val EDT_TIMEOUT_MS = 5_000L
 
 internal class EdtRunner(
-    private val timeoutMs: Long,
+    val timeoutMs: Long,
     private val nanoTime: () -> Long,
 ) {
     val timeoutMessage: String = "The app's UI thread did not answer within $timeoutMs ms"
