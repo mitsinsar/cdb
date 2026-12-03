@@ -1,6 +1,7 @@
 package dev.cdb.build.release;
 
 import dev.cdb.build.publishing.PublishedPlugin;
+import dev.cdb.build.publishing.SigningSetup;
 import java.io.File;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -81,7 +82,7 @@ public final class ReleasePlugin implements Plugin<Project> {
     private static void registerCentralBundle(Project root, TaskProvider<Task> stageMaven) {
         String version = root.getVersion().toString();
         String groupPath = root.getGroup().toString().replace('.', '/') + "/";
-        root.getTasks().register("centralBundle", CentralBundleTask.class, task -> {
+        root.getTasks().register(SigningSetup.RELEASE_BUNDLE_TASK, CentralBundleTask.class, task -> {
             describe(task, "Checks the staged artifacts and zips them for the Central Portal. Uploads nothing.");
             task.dependsOn(stageMaven);
             task.getStaging().set(stagingDirectory(root));

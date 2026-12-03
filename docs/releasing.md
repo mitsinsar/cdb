@@ -38,13 +38,13 @@ Never in the repository, a command line in these docs, or a log. Put them in `~/
 
 | Secret | Gradle property | Or environment variable | Used by |
 | --- | --- | --- | --- |
-| The armored secret key | `signingInMemoryKey` | `ORG_GRADLE_PROJECT_signingInMemoryKey` | every `publish…` task, when set |
+| The armored secret key | `signingInMemoryKey` | `ORG_GRADLE_PROJECT_signingInMemoryKey` | a build that runs `centralBundle`, when set |
 | Its passphrase | `signingInMemoryKeyPassword` | `ORG_GRADLE_PROJECT_signingInMemoryKeyPassword` | the same |
 | Plugin Portal key | `gradle.publish.key` | `GRADLE_PUBLISH_KEY` | `publishPlugins` only |
 | Plugin Portal secret | `gradle.publish.secret` | `GRADLE_PUBLISH_SECRET` | `publishPlugins` only |
 | Central user token | none: the build never uploads | | the upload, below |
 
-A multi-line key in `gradle.properties` needs its line breaks written as `\n`; the environment variable takes it as it is: `export ORG_GRADLE_PROJECT_signingInMemoryKey="$(cat ~/cdb-signing-key.asc)"`. Without `signingInMemoryKey`, nothing is signed and no task asks for a key.
+A multi-line key in `gradle.properties` needs its line breaks written as `\n`; the environment variable takes it as it is: `export ORG_GRADLE_PROJECT_signingInMemoryKey="$(cat ~/cdb-signing-key.asc)"`. Without `signingInMemoryKey`, nothing is signed and no task asks for a key. With it, only a build that runs `centralBundle` signs: `./gradlew check`, whose integration tests stage the artifacts, and `stageRelease` on its own stage unsigned files, so a key in `~/.gradle/gradle.properties` never slows or breaks them.
 
 ## The dry run
 
@@ -56,7 +56,7 @@ Anyone can run this, offline, with no secret. It stages everything a release wou
 
 | Output | What it is |
 | --- | --- |
-| `build/release/maven/` | A Maven repository with every artifact: jars, sources and javadoc jars, POMs, Gradle module files, and their `.md5`, `.sha1`, `.sha256` and `.sha512` files (and `.asc` when a key is set) |
+| `build/release/maven/` | A Maven repository with every artifact: jars, sources and javadoc jars, POMs, Gradle module files, and their `.md5`, `.sha1`, `.sha256` and `.sha512` files (and `.asc` when a key is set and the same build runs `centralBundle`) |
 | `build/release/archives/` | `cdb-<version>.tar.gz` and `.zip`, each with a `.sha256` in `sha256sum` format |
 | `build/release/homebrew/cdb.rb` | The formula, rendered from `release/homebrew/cdb.rb` with the version and the tarball's SHA-256 |
 
