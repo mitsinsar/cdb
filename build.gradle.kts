@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
@@ -14,6 +15,8 @@ val headlessTestProperty = "java.awt.headless" to "true"
 val hiddenTestProperty = "apple.awt.UIElement" to "true"
 val modulesNeedingRealAwt = setOf("integration-tests")
 val kotlinFloorModules = setOf("protocol", "client")
+val kotlinFloorVersion = KotlinVersion.KOTLIN_2_0
+val kotlinFloorLibrariesVersion = "2.0.21"
 
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
@@ -55,7 +58,10 @@ javaReleaseByModule.forEach { (moduleName, javaRelease) ->
 configure(subprojects.filter { project -> project.name in kotlinFloorModules }) {
     pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
         extensions.configure<KotlinJvmProjectExtension> {
+            coreLibrariesVersion = kotlinFloorLibrariesVersion
             compilerOptions {
+                languageVersion.set(kotlinFloorVersion)
+                apiVersion.set(kotlinFloorVersion)
                 // The old language and API version is deliberate (older Kotlin consumers read it), so its warning is hidden.
                 freeCompilerArgs.add("-Xsuppress-version-warnings")
             }
