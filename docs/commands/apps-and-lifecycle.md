@@ -162,13 +162,16 @@ Start an app with the cdb agent loaded and wait until it is ready.
 cdb launch --jar <file> [--arg <value>]... [options]
 cdb launch --classpath <cp> --main <class> [--arg <value>]... [options]
 cdb launch [options] -- <command>...
+cdb launch --gradle [--task <name>] [--gradle-arg <arg>]... [options]
 ```
 
-Give exactly one of `--jar`, `--classpath` with `--main`, or a command after `--`.
+Give exactly one of `--jar`, `--classpath` with `--main`, `--gradle`, or a command after `--`.
 
 ```bash
 cdb launch --jar build/compose/jars/MyApp.jar
 cdb launch --classpath "lib/*" --main com.example.MainKt --arg --demo
+cdb launch --gradle
+cdb launch --gradle --task :desktopApp:run --gradle-arg --offline
 cdb launch -- ./build/install/MyApp/bin/MyApp
 cdb launch -- java -Xmx2g -cp app.jar com.example.MainKt
 cdb launch --jar MyApp.jar --env API_URL=http://localhost:8080 --data-dir /tmp/fresh --name MyApp
@@ -180,19 +183,22 @@ cdb launch --jar MyApp.jar --locale de-DE --time-zone Asia/Tokyo --scale 1
 | `--jar <path>` | Jar to run | |
 | `-cp`, `--classpath <cp>` | Classpath to run `--main` from | |
 | `--main <class>` | Main class to run from `--classpath` | |
+| `--gradle` | Run the Gradle project's task with the agent, through its `gradlew`. See [Launching through Gradle](#launching-through-gradle) | |
+| `--task <name>` | `JavaExec` task to run with `--gradle`, as a name or a path such as `:desktopApp:run` | `run` |
+| `--gradle-arg <arg>` | Argument passed to Gradle itself, with `--gradle`, such as `--offline`. Repeatable | none |
 | `-- <command>...` | Any command: a java command line or the app's start script | |
-| `--arg <value>` | Argument passed to the app, with `--jar` or `--main`. Repeatable | none |
+| `--arg <value>` | Argument passed to the app, with `--jar`, `--main` or `--gradle`. Repeatable | none |
 | `--java <path>` | Java executable for `--jar` and `--main` | `$JAVA_HOME/bin/java`, else `java` on `PATH` |
 | `--jvm-arg <arg>` | Extra JVM argument. Repeatable | none |
 | `--env KEY=VALUE` | Set an environment variable for the app. Repeatable | inherit |
 | `--unset-env KEY` | Remove a variable from the app's environment. Repeatable | |
-| `--cwd <path>` | Working directory for the app. Relative `--jar`, `--classpath`, `--agent` and `--data-dir` paths are still read from the current one | the current one |
+| `--cwd <path>` | Working directory for the app. Relative `--jar`, `--classpath`, `--agent` and `--data-dir` paths are still read from the current one. With `--gradle`, the Gradle project folder instead | the current one |
 | `--name <text>` | Name the app shows in `cdb devices` (sets `cdb.name`) | the jar or main class name |
 | `--data-dir <path>` | Sets the system property `cdb.dataDir`, for apps that read it | not set |
 | `--agent <path>` | Agent jar to load | the one bundled with cdb |
 | `--inject javaagent\|env` | How to load the agent: `javaagent` inserts `-javaagent:` after `java`, `env` sets `JDK_JAVA_OPTIONS` | automatic |
 | `--until agent\|window` | When the app counts as ready: once its agent is up, or once a window shows | `window` |
-| `--timeout <duration>` | How long to wait for the app to be ready | `30s` |
+| `--timeout <duration>` | How long to wait for the app to be ready | `30s`; with `--gradle`, `5m` |
 | `--attach` | Stay attached: stream the app's output and exit with its exit code | detached |
 | `--log <path>` | File for the app's output | `<cdb home>/logs/<launch id>.log` when detached; none when attached |
 | `--keep-on-failure` | Leave the app running when it does not become ready in time | stop it |
@@ -209,6 +215,25 @@ cdb launch --jar MyApp.jar --locale de-DE --time-zone Asia/Tokyo --scale 1
 - **`--attach`** streams the app's output through cdb's stdout and stderr, passes Ctrl-C to the app, and exits with the app's exit code. It cannot be combined with `--json`.
 - **Launch records.** Once the app is ready, cdb saves how it was started in `<cdb home>/launches/<launch id>.json`: the arguments as given and the directory cdb ran in, and `locale`, `timeZone` and `scale` as given (`null` when not set; a record written before these fields existed reads them as `null`). Values given with `--env` are never stored, only the variable names. `cdb restart` and `cdb logcat` read these records.
 - **Packaged apps are refused.** A `.app` bundle, an `.exe` or `.msi`, or a recognisable jpackage launcher usually has no `java.instrument`, so the agent cannot load into it.
+
+### Launching through Gradle
+
+`--gradle` runs your Gradle project's `JavaExec` task with the agent loaded, and changes nothing in the build.
+
+```bash
+cdb launch --gradle --cwd ~/code/MyApp
+```
+
+- **The project.** `--cwd`, or the current folder. cdb looks for `gradlew` (`gradlew.bat` on Windows) there and in each folder above it, and runs the nearest one with `-p <project> <task>`. A project without a wrapper is refused.
+- **The task.** `run` unless `--task` names another, as a task name or a path such as `:desktopApp:run`. A relative path such as `desktopApp:run` is refused; start it with a colon. The task must be a `JavaExec` task.
+- **The agent.** cdb gives Gradle an init script that applies its bundled [Gradle plugin](../gradle-plugin.md) to the build for this one run. A build that already applies the plugin keeps its own copy, so the task must be listed in its `cdb { taskNames }`.
+- **Release and packaging tasks** (`runRelease`, `package*` and the like) are refused with the plugin's message. Run the release jar with `--jar`, or [`cdb attach`](#cdb-attach) to it.
+- **Refused with `--gradle`:** `--jar`, `--classpath`, `--main`, a command after `--`, `--java`, `--inject` and `--agent`. Gradle starts the build's own task, with the build's Java, and the agent comes from the bundled plugin. `--task` and `--gradle-arg` need `--gradle`.
+- **The wait.** A build can be slow, so the default `--timeout` is 5 minutes. Gradle's output goes to the log file. If Gradle ends before the app is ready, cdb prints the last lines of that log, which hold Gradle's `What went wrong`.
+- **Several apps.** If the build starts more than one app, cdb uses one and warns on stderr: `2 apps came up for this launch: SampleAppKt, OtherAppKt. cdb uses SampleAppKt. Give a task path, such as --task :desktopApp:run, to start one.`
+- **`--attach`** exits with Gradle's exit code.
+- **`cdb restart`** stops the app and runs Gradle again in the recorded project folder, with the same task and arguments.
+- **The Gradle daemon keeps running** after the app stops, as it does for any build. Stop it with `./gradlew --stop`, or start with `--gradle-arg --no-daemon`.
 
 ### Output
 
@@ -237,7 +262,12 @@ When the app is not ready in time, or exits early, cdb prints what it reached an
 | Packaged app | `/Applications/MyApp.app looks like a packaged app. Packaged apps usually ship a runtime without the java.instrument module, so the agent cannot load into them. Run the app's jar instead: cdb launch --jar <app.jar>.` | 2 |
 | No agent jar | `No agent jar found next to this cdb. Give one with --agent <cdb-agent.jar>, or reinstall cdb.` | 2 |
 | `--attach` with `--json` | `--attach streams the app's own output to stdout, so it cannot be combined with --json.` | 2 |
-| No target | `Give exactly one of --jar, --classpath with --main, or a command after --.` | 2 |
+| No target | `Give exactly one of --jar, --classpath with --main, --gradle, or a command after --.` | 2 |
+| `--gradle` with another way to start | `--gradle cannot be combined with --jar: Gradle starts the build's own task, with the build's Java and the agent from cdb's bundled Gradle plugin.` | 2 |
+| `--task` or `--gradle-arg` without `--gradle` | `Give --task only with --gradle.` | 2 |
+| Relative task path | `--task: "desktopApp:run" is a relative task path. Start it with a colon, as in :desktopApp:run.` | 2 |
+| No wrapper | `No gradlew in /Users/me/code or above it. Run cdb launch --gradle in your Gradle project, or give the project with --cwd.` | 2 |
+| Gradle failed before the app was ready | `The app exited with code 1 before it was ready.`, then the last lines of the log | 3 |
 
 **Exit codes:** 0 ready; 1 not ready in time; 2 bad usage; 3 the app exited early or could not be started; 4 agent error. With `--attach`, the app's own exit code.
 

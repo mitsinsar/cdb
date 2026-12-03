@@ -99,7 +99,7 @@ To drive a release build, run its jar with [`cdb launch --jar`](commands/apps-an
 
 ## Things to know
 
-- An app started by the plugin cannot be restarted with `cdb restart`, since cdb did not start it. Run `./gradlew run` again.
+- An app started by the plugin cannot be restarted with `cdb restart`, since cdb did not start it. Run `./gradlew run` again. To get an app that can be restarted without changing the build, start it with [`cdb launch --gradle`](commands/apps-and-lifecycle.md#launching-through-gradle).
 - Its logs come from the agent, from the first `cdb logcat` on. Start-up output is in Gradle's console.
 - The project path and `CDB_HOME` must not contain `=`, which the JVM reads as the start of the agent's options. The plugin stops the build with a message saying so.
 - The plugin is written in Java and brings no Kotlin standard library or other dependency into your build.

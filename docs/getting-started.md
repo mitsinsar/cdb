@@ -54,7 +54,8 @@ cdb can only see an app that has its agent loaded. There are four ways to load i
 
 | Way | Best for | Changes to your app |
 | --- | --- | --- |
-| [`cdb launch`](#a-cdb-launch) | Scripts, CI, AI agents | None |
+| [`cdb launch --gradle`](#a-cdb-launch) | A Gradle project, scripts, CI, AI agents | None |
+| [`cdb launch`](#a-cdb-launch) with a jar or command | Scripts, CI, AI agents | None |
 | [The Gradle plugin](#b-the-gradle-plugin) | Daily `./gradlew run` | One line in the build |
 | [`cdb attach`](#c-cdb-attach) | An app that is already running | None, no restart |
 | [`-javaagent` by hand](#d--javaagent-by-hand) | Custom launchers, IDE run configurations | A JVM flag |
@@ -64,6 +65,7 @@ cdb can only see an app that has its agent loaded. There are four ways to load i
 cdb starts the app with the agent added and returns once a window is showing:
 
 ```bash
+cdb launch --gradle                                   # the project's run task, through its gradlew
 cdb launch --jar build/compose/jars/MyApp-1.0.jar
 cdb launch --classpath "build/install/MyApp/lib/*" --main com.example.MainKt
 cdb launch -- ./build/install/MyApp/bin/MyApp          # a start script, or any java command line
@@ -73,7 +75,7 @@ cdb launch -- ./build/install/MyApp/bin/MyApp          # a start script, or any 
 Launched MyApp (pid 4812). Log: /Users/me/.cdb/logs/f4cd9472-3f91-4fea-9986-219fd92a3035.log
 ```
 
-The app runs detached: it keeps running when the terminal closes, and its output goes to the log file. `cdb launch` remembers how it started the app, so `cdb restart` can start it again the same way. See [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) for every flag.
+The app runs detached: it keeps running when the terminal closes, and its output goes to the log file. `cdb launch` remembers how it started the app, so `cdb restart` can start it again the same way. `--gradle` runs your project's `run` task with its own `gradlew`, so the build does not change and needs no plugin line. Give `--task :desktopApp:run` for another task. See [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) for every flag.
 
 ### B. The Gradle plugin
 

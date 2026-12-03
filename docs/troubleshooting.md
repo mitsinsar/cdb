@@ -100,6 +100,18 @@ Exit 2 when `cdb launch` recognises the package up front, exit 3 when the app's 
 cdb launch --jar build/compose/jars/MyApp-macos-arm64-1.0.jar
 ```
 
+## `cdb launch --gradle` fails
+
+Exit 2 when cdb cannot start Gradle, exit 3 when Gradle ran and ended before the app was ready, exit 1 when the app was not ready in time (5 minutes by default).
+
+- **`No gradlew in /Users/me/code or above it. Run cdb launch --gradle in your Gradle project, or give the project with --cwd.`** cdb looks for `gradlew` (`gradlew.bat` on Windows) in the project folder and each folder above it. Run the command in the project, or give it with `--cwd`.
+- **`no JavaExec task named run`** (in the log tail, under `What went wrong`). The project has no `JavaExec` task with that name. Give the task with `--task`, as a name or a path such as `:desktopApp:run`. `./gradlew tasks --all` lists the tasks.
+- **`… applies the cdb plugin, but its cdb { taskNames } does not list run. Add it there.`** The build applies the cdb plugin itself, and that copy decides which tasks get the agent. Add the task to `cdb { taskNames }`, or remove the plugin from the build and let `--gradle` supply it.
+- **`The app exited with code 1 before it was ready.`** Gradle failed before the app started: a compile error, a missing dependency, an offline build without cached artifacts. The last lines of the log follow, with Gradle's `What went wrong`. The whole output is in the log file the message names. Pass Gradle flags with `--gradle-arg`, such as `--gradle-arg --offline`.
+- **`The app was not ready within 5m`.** A cold build can be slow. Raise `--timeout`. cdb stops the Gradle build it started unless you pass `--keep-on-failure`.
+- **`--task: "desktopApp:run" is a relative task path. Start it with a colon, as in :desktopApp:run.`** Give the path from the root project, with a leading colon.
+- **A release or packaging task** (`runRelease`, `package*`) is refused with the plugin's message, as in [The Gradle plugin refuses a task](#the-gradle-plugin-refuses-a-task).
+
 ## `cdb launch` times out
 
 ```

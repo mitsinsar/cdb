@@ -28,7 +28,8 @@ export PATH="$PWD/cli/build/install/cdb/bin:$PATH"
 Start your app through cdb, which loads the agent. Your app's code doesn't change:
 
 ```bash
-cdb launch --jar build/compose/jars/MyApp-1.0.jar
+cdb launch --gradle                                  # your project's run task, through its gradlew
+cdb launch --jar build/compose/jars/MyApp-1.0.jar    # or a jar
 ```
 
 Then drive it:
