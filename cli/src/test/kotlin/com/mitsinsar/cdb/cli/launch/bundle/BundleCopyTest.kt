@@ -1,6 +1,5 @@
 package com.mitsinsar.cdb.cli.launch.bundle
 
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -60,7 +59,7 @@ class BundleCopyTest {
 
         removeOtherCopies(current) { _ -> false }
 
-        assertEquals(true, Files.exists(stray))
+        assertTrue(Files.exists(stray))
     }
 
     private fun copyOfSourceWith(vararg files: String): BundleCopy {

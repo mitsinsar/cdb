@@ -192,7 +192,7 @@ internal class Launcher(
         settings: LaunchSettings,
     ): Cleanup {
         val cleanup = stopLeftovers(tools.stopper, running, settings)
-        if (cleanup != Cleanup.KEPT) discardSetupOf(running)
+        discardSetupAfter(running, cleanup)
         return cleanup
     }
 }
@@ -220,11 +220,6 @@ private fun failureContext(
 
 private fun deleteInitScriptOf(running: RunningLaunch) {
     running.initScript?.let(::deleteInitScript)
-}
-
-private fun discardSetupOf(running: RunningLaunch) {
-    deleteInitScriptOf(running)
-    deleteCopyOf(running.target)
 }
 
 private fun discardSetupOf(spec: LaunchSpec) {
