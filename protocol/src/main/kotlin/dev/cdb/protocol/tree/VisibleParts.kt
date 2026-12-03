@@ -4,8 +4,8 @@ fun placedNodesOf(tree: WindowTree): List<PlacedNode> = placedUnder(tree.root, e
 
 fun topmostFirst(placed: List<PlacedNode>): List<PlacedNode> =
     placed.sortedWith(
-        compareByDescending<PlacedNode> { node -> layerIndexOf(node.node) }
-            .thenByDescending { node -> node.path.size }
+        compareByDescending<PlacedNode> { placed -> layerIndexOf(placed.node) }
+            .thenByDescending { placed -> placed.path.size }
             .then(laterInTreeFirst),
     )
 
