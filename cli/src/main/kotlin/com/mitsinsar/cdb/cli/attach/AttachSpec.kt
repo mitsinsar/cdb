@@ -5,8 +5,6 @@ import com.mitsinsar.cdb.protocol.discovery.AgentArguments
 import com.mitsinsar.cdb.protocol.discovery.AgentArgumentsCodec
 import java.nio.file.Path
 
-private const val OPTIONS_SEPARATOR = '='
-
 internal data class RequestedAttach(
     val query: String?,
     val name: String?,
@@ -39,11 +37,8 @@ internal fun chooseAttachSpec(
     val query = requested.query ?: return AttachSpecChoice.Invalid(AttachTargetText.NO_APP)
     val agentJar = (requested.agent ?: bundledAgent)?.toAbsolutePath()
     if (agentJar == null) return AttachSpecChoice.Invalid(LaunchText.NO_AGENT)
-    if (OPTIONS_SEPARATOR in agentJar.toString()) {
-        return AttachSpecChoice.Invalid(AttachText.agentPathHasEquals(agentJar.toString()))
-    }
     val options = AgentArgumentsCodec.encode(AgentArguments(cdbHome.toAbsolutePath().toString(), requested.name))
-    val bytes = attachArgumentBytes(agentJar.toString(), options)
-    if (bytes > ATTACH_ARGUMENT_MAX_BYTES) return AttachSpecChoice.Invalid(AttachText.argumentsTooLong(bytes))
+    val problem = attachArgumentsProblem(agentJar.toString(), options)
+    if (problem != null) return AttachSpecChoice.Invalid(problem)
     return AttachSpecChoice.Built(AttachSpec(query, agentJar, options, requested.timeoutMs))
 }
