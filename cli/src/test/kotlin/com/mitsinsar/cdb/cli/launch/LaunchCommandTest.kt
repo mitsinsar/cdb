@@ -101,11 +101,11 @@ class LaunchCommandTest {
     }
 
     @Test
-    fun `refuses a packaged app before starting it`() {
-        val result = run(listOf("launch", "--", "/Applications/MyApp.app/Contents/MacOS/MyApp"))
+    fun `refuses an installer before starting it`() {
+        val result = run(listOf("launch", "--", "/Downloads/MyApp.dmg"))
 
         assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
-        assertTrue(result.stderr.contains("java.instrument"), "Stderr: ${result.stderr}")
+        assertTrue(result.stderr.contains("Install the app"), "Stderr: ${result.stderr}")
     }
 
     @Test

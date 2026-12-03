@@ -1,41 +1,40 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.launch.bundle.BundleText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 
 class PackagedAppCheckTest {
     @Test
-    fun `refuses a mac app bundle naming java instrument`() {
-        val problem = packagedAppProblem(LaunchTarget.Command(listOf("/Applications/MyApp.app")))
+    fun `refuses an installer with the install-first message`() {
+        val installers = listOf("MyApp.dmg", "MyApp.pkg", "setup.msi", "MyApp.deb", "MyApp.rpm", "C:\\Apps\\Setup.EXE")
 
-        assertEquals(LaunchText.packagedApp("/Applications/MyApp.app"), problem)
-        assertTrue(LaunchText.packagedApp("x").contains("java.instrument"))
+        installers.forEach { path ->
+            assertEquals(BundleText.installer(path), packagedAppProblem(LaunchTarget.Command(listOf(path))))
+        }
+        assertTrue(BundleText.installer("x").contains("Install the app"))
     }
 
     @Test
-    fun `refuses the launcher inside a mac app bundle`() {
-        val target = LaunchTarget.Command(listOf("/Applications/MyApp.app/Contents/MacOS/MyApp"))
-
-        assertEquals(LaunchText.packagedApp("/Applications/MyApp.app/Contents/MacOS/MyApp"), packagedAppProblem(target))
+    fun `no longer refuses an app bundle path`() {
+        assertNull(packagedAppProblem(LaunchTarget.Command(listOf("/Applications/MyApp.app"))))
+        assertNull(packagedAppProblem(LaunchTarget.Command(listOf("/Applications/MyApp.app/Contents/MacOS/MyApp"))))
     }
 
     @Test
-    fun `refuses an exe and an msi`() {
-        assertEquals(
-            LaunchText.packagedApp("C:\\Apps\\MyApp.exe"),
-            packagedAppProblem(LaunchTarget.Command(listOf("C:\\Apps\\MyApp.exe"))),
-        )
-        assertEquals(LaunchText.packagedApp("setup.msi"), packagedAppProblem(LaunchTarget.Command(listOf("setup.msi"))))
-    }
+    fun `accepts an exe inside a windows app folder`(
+        @TempDir temp: Path,
+    ) {
+        val exe = Files.createFile(Files.createDirectories(temp.resolve("MyApp")).resolve("MyApp.exe"))
+        Files.createDirectories(temp.resolve("MyApp/app"))
+        Files.createFile(temp.resolve("MyApp/app/MyApp.cfg"))
 
-    @Test
-    fun `refuses a mac app launcher whatever its letter case`() {
-        val path = "/Applications/MyApp.APP/contents/macos/MyApp"
-
-        assertEquals(LaunchText.packagedApp(path), packagedAppProblem(LaunchTarget.Command(listOf(path))))
+        assertNull(packagedAppProblem(LaunchTarget.Command(listOf(exe.toString()))))
     }
 
     @Test

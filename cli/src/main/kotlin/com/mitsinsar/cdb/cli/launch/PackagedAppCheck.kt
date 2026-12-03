@@ -1,11 +1,16 @@
 package com.mitsinsar.cdb.cli.launch
 
-private val PACKAGED_SUFFIXES = listOf(".app", ".exe", ".msi")
-private const val MAC_APP_LAUNCHER_FOLDER = ".app/Contents/MacOS/"
+import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
+import com.mitsinsar.cdb.cli.launch.bundle.BundleText
+import com.mitsinsar.cdb.cli.launch.bundle.findAppBundle
+import java.nio.file.Path
+
+private val INSTALLER_SUFFIXES = listOf(".dmg", ".pkg", ".msi", ".deb", ".rpm")
+private const val EXE_SUFFIX = ".exe"
 
 internal fun packagedAppProblem(target: LaunchTarget): String? {
     val path = packagedCandidate(target) ?: return null
-    return if (isPackagedPath(path)) LaunchText.packagedApp(path) else null
+    return if (isInstaller(path)) BundleText.installer(path) else null
 }
 
 private fun packagedCandidate(target: LaunchTarget): String? =
@@ -15,8 +20,10 @@ private fun packagedCandidate(target: LaunchTarget): String? =
         is LaunchTarget.Command -> target.words.firstOrNull()?.takeUnless(::isJavaExecutable)
     }
 
-private fun isPackagedPath(path: String): Boolean {
+private fun isInstaller(path: String): Boolean {
     val trimmed = path.trimEnd('/', '\\')
-    return PACKAGED_SUFFIXES.any { suffix -> trimmed.endsWith(suffix, ignoreCase = true) } ||
-        path.contains(MAC_APP_LAUNCHER_FOLDER, ignoreCase = true)
+    if (INSTALLER_SUFFIXES.any { suffix -> trimmed.endsWith(suffix, ignoreCase = true) }) return true
+    return trimmed.endsWith(EXE_SUFFIX, ignoreCase = true) && !isInsideBundle(trimmed)
 }
+
+private fun isInsideBundle(path: String): Boolean = findAppBundle(Path.of(path)) !is BundleLookup.NotABundle
