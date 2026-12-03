@@ -2,6 +2,7 @@ package dev.cdb.hooks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -120,6 +121,16 @@ class CdbHooksTest {
         registerLinks(replacement);
 
         assertSame(replacement, HookRegistry.INSTANCE.linkHandler());
+    }
+
+    @Test
+    @DisplayName("clears the link handler when its registration is closed")
+    void clearsTheLinkHandlerWhenItsRegistrationIsClosed() {
+        Registration registration = registerLinks(link -> { });
+
+        registration.close();
+
+        assertNull(HookRegistry.INSTANCE.linkHandler());
     }
 
     @Test
