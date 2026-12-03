@@ -78,7 +78,7 @@ cdb is early and unreleased: nothing is published yet, so build it from source.
 
 - Tested on **macOS**, with Compose Desktop **1.5.12 to 1.12.2**, on **JDK 21**.
 - Linux and Windows are experimental and untested.
-- The app needs a full JDK with `java.instrument`. Packaged apps usually ship without it, so run their jar instead.
+- The app needs a full JDK with `java.instrument`. Packaged apps usually ship without it, so `cdb launch MyApp.app` runs the app's own jars on your JDK.
 
 ## Documentation
 

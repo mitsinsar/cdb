@@ -69,7 +69,7 @@ Each refusal names its cause and exits 3. The most common ones:
 | --- | --- | --- |
 | `… does not allow agents loaded after start (-XX:-EnableDynamicAgentLoading)` | The JVM forbids agents loaded at run time | Restart the app with `-XX:+EnableDynamicAgentLoading`, or start it with `cdb launch` |
 | `… does not accept attach: it was started with -XX:+DisableAttachMechanism` | Attach is turned off, or the JVM is not HotSpot | Use `cdb launch` or the Gradle plugin |
-| `… runs on a Java runtime without the java.instrument module` | A packaged app's slimmed runtime | Run the app's jar with `cdb launch --jar` |
+| `… runs on a Java runtime without the java.instrument module` | A packaged app's slimmed runtime | Start the app with `cdb launch -- MyApp.app`, which runs it on your JDK, or run its jar with `cdb launch --jar` |
 | `… belongs to the user …, and cdb runs as …` | Another user's process | Run cdb as that user |
 | `Process … is not a JVM of yours that cdb can see` | The pid is not a JVM, or the JVM was started with `-XX:-UsePerfData`, which keeps it out of the JDK's list. This also happens after a stale port file: cdb removes it and then attaches only to a pid the JDK lists, so a live JVM started with `-XX:-UsePerfData` is refused | Check the pid with `cdb attach` alone, which lists the attachable JVMs. For a JVM started with `-XX:-UsePerfData`, restart it without that flag, or start it with `cdb launch` or the Gradle plugin |
 | `… runs Java 8, and the cdb agent needs Java 11 or newer` | The app's JVM is too old | Run the app on JDK 11 or newer |
@@ -90,15 +90,18 @@ This appears in the app's own stderr after `cdb attach`, on JDK 21 and newer. It
 
 ## Packaged apps
 
-```
-/Applications/MyApp.app looks like a packaged app. Packaged apps usually ship a runtime without the java.instrument module, so the agent cannot load into them. Run the app's jar instead: cdb launch --jar <app.jar>.
-```
+A packaged app is a `MyApp.app` or the folder from `createDistributable`. Launch it with `cdb launch -- MyApp.app`; see [Launching a packaged app](commands/apps-and-lifecycle.md#launching-a-packaged-app). All of these exit 2 before anything starts, unless noted.
 
-Exit 2 when `cdb launch` recognises the package up front, exit 3 when the app's JVM fails at start with "java.instrument not found". Packaged Compose apps (`packageDmg`, `createDistributable` and the like) are built with a runtime that usually leaves out `java.instrument`, which every Java agent needs. Run the app's jar on a full JDK instead:
-
-```bash
-cdb launch --jar build/compose/jars/MyApp-macos-arm64-1.0.jar
-```
+- **`MyApp was built for Java 21; … is Java 17. Give a newer JDK with --java.`** cdb runs the app's jars on a full JDK, and that JDK is older than the app's own runtime. Give a newer one with `--java`, or set `JAVA_HOME`.
+- **`Cannot read which Java java is, so cdb cannot check it runs MyApp…`** (stderr; the launch goes on). cdb could not read the JDK's version, often because `java` on the `PATH` is not a real JDK. Give the JDK with `--java` or set `JAVA_HOME`.
+- **`MyApp's runtime has no java.instrument, so the agent cannot load into it.`** You gave `--own-runtime`, and the app's slimmed runtime lacks `java.instrument`. Drop `--own-runtime` to run the app on a full JDK, or add `modules("java.instrument")` to `nativeDistributions` and package again.
+- **`--jvm-arg cannot be combined with --own-runtime`** (also `--java`, `--copy`, `--data-dir`, `--inject`, `--locale`, `--time-zone`, `--scale`). The app's launcher starts its own JVM, so cdb cannot change how. Drop the flag, or drop `--own-runtime`.
+- **`This app is a modular app (app.mainmodule)`**. cdb launches an app from its classpath only. Run it from your Gradle project with `cdb launch --gradle`.
+- **`… has no single launch config (.cfg) in its app folder`**. The app folder holds none, or several and none named after the app. Package again, or give the app folder of a complete build.
+- **`MyApp.dmg is an installer, not an app.`** Install it, then give cdb the installed app, such as `/Applications/MyApp.app`.
+- **`The app recorded at … is no longer there.`** `cdb restart` found the bundle moved or deleted. Launch it again with its new location.
+- **`--own-runtime` cannot attach.** cdb loads the agent the way `cdb attach` does, so cdb itself must run on a full JDK with `jdk.attach`: point `JAVA_HOME` at one.
+- **The app exits at start, exit 3.** The log tail in the message shows why. A packaged app often needs files next to it that a bare run misses; `--own-runtime` starts it exactly as its users do.
 
 ## `cdb launch --gradle` fails
 

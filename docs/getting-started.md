@@ -8,7 +8,7 @@ This page takes you from a fresh clone to driving your own Compose Desktop app f
 
 - **To build cdb:** JDK 21. The build uses a Java 21 toolchain and does not download one.
 - **To run the CLI:** Java 17 or newer. `cdb attach` also needs a full JDK (one with the `jdk.attach` module), not a slimmed runtime.
-- **Your app:** a Compose Desktop app, Compose 1.5.12 or newer, running on a full JDK 11 or newer. The JDK must include the `java.instrument` module, which the agent needs. Packaged apps (`.app`, `.dmg`, `.msi`, `.deb`) usually ship a runtime without it; run their jar instead.
+- **Your app:** a Compose Desktop app, Compose 1.5.12 or newer, running on a full JDK 11 or newer. The JDK must include the `java.instrument` module, which the agent needs. A packaged app (`MyApp.app`, or the folder from `createDistributable`) usually ships a runtime without it, so `cdb launch MyApp.app` runs the app's own jars on your JDK instead; see [Launching a packaged app](commands/apps-and-lifecycle.md#launching-a-packaged-app).
 
 cdb is tested on macOS only, with Compose 1.5.12 and 1.12.2 on JDK 21. The code is not macOS-specific, but Linux and Windows are untested.
 

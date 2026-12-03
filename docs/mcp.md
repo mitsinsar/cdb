@@ -76,13 +76,15 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 | --- | --- | --- |
 | `devices` | none | [`cdb devices`](commands/apps-and-lifecycle.md#cdb-devices) |
 | `info` | `app`, `threads` | [`cdb info`](commands/apps-and-lifecycle.md#cdb-info) |
-| `launch` | `jar`, or `classpath` and `main`, or `command` (array of words), or `gradle` (boolean); `task`, `gradleArgs` (array), `args` (array), `jvmArgs` (array), `env` (object of strings), `cwd`, `name`, `dataDir`, `until` (`agent` or `window`), `timeoutMs`, `keepOnFailure`, `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) |
+| `launch` | `jar`, or `classpath` and `main`, or `command` (array of words), or `bundle` (a packaged app), or `gradle` (boolean); `task`, `gradleArgs` (array), `args` (array), `jvmArgs` (array), `env` (object of strings), `cwd`, `name`, `dataDir`, `until` (`agent` or `window`), `timeoutMs`, `keepOnFailure`, `ownRuntime` and `copy` (booleans, with `bundle`), `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) |
 | `attach` | `app` (required), `name`, `timeoutMs` | [`cdb attach`](commands/apps-and-lifecycle.md#cdb-attach) |
 | `quit` | `app`, `timeoutMs` | [`cdb quit`](commands/apps-and-lifecycle.md#cdb-quit) |
 | `kill` | `app`, `all`, `timeoutMs`, `force`, `noForce` | [`cdb kill`](commands/apps-and-lifecycle.md#cdb-kill) |
 | `restart` | `app`, `env` (object of strings), `stopTimeoutMs`, `timeoutMs`, `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb restart`](commands/apps-and-lifecycle.md#cdb-restart) |
 
 `launch` always runs detached. With `gradle: true`, `launch` runs the project's Gradle task as [`cdb launch --gradle`](commands/apps-and-lifecycle.md#launching-through-gradle) does: `cwd` is the project folder (the app runs in the task's own working directory, and a relative `dataDir` is still read from the server's current one), `task` and `gradleArgs` are `--task` and `--gradle-arg`, and `timeoutMs` defaults to 5 minutes. `gradle` is refused together with `jar`, `classpath`, `main` or `command`, and `task` and `gradleArgs` need `gradle`. `restart` runs Gradle again, and its `timeoutMs` also defaults to 5 minutes for a Gradle launch.
+
+With `bundle`, `launch` starts a packaged app as [`cdb launch MyApp.app`](commands/apps-and-lifecycle.md#launching-a-packaged-app) does: `ownRuntime` is `--own-runtime`, `copy` is `--copy`, and `args` go to the app. `bundle` is refused together with `command`, `jar`, `classpath`, `main` and `gradle`, and when it is not a packaged app. The JDK that runs the app comes from `JAVA_HOME` in the app's environment (the server's, or `env`), else `java` on the `PATH`; a JDK older than the app's runtime is refused with `Pass JAVA_HOME of a newer JDK in "env".` `restart` runs the bundle again from its current `.cfg`.
 
 Unlike the CLI, `attach` without an `app` does not list the JVMs on the machine; it is an invalid-arguments error.
 
