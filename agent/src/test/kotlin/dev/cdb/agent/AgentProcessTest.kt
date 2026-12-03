@@ -13,6 +13,7 @@ import dev.cdb.protocol.request.COMMAND_INFO
 import dev.cdb.protocol.request.COMMAND_KEY
 import dev.cdb.protocol.request.COMMAND_LOGS
 import dev.cdb.protocol.request.COMMAND_LONG_PRESS
+import dev.cdb.protocol.request.COMMAND_OPEN
 import dev.cdb.protocol.request.COMMAND_PASTE
 import dev.cdb.protocol.request.COMMAND_PROCESS
 import dev.cdb.protocol.request.COMMAND_QUIT
@@ -84,6 +85,7 @@ class AgentProcessTest {
                     COMMAND_PROCESS,
                     COMMAND_STATE,
                     COMMAND_ROUTES,
+                    COMMAND_OPEN,
                 ),
             isUiStarted = false,
             features =

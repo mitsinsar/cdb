@@ -111,7 +111,7 @@ internal object AgentStarter {
         val contentHandlers = contentCommandHandlers(gate, edtRunner, recomposition)
         val windowHandlers = windowCommandHandlers(gate, lazy { windowCommandSetup(edtRunner, recomposition) })
         val appHandlers = appCommandHandlers(gate, edtRunner)
-        val hookHandlers = hookCommandHandlers(gate, edtRunner)
+        val hookHandlers = hookCommandHandlers(gate, edtRunner, recomposition.recompositionWait)
         val commands =
             listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + appHandlers.keys + hookHandlers.keys
         val announcement = InfoAnnouncement(config.agentVersion, commands)
