@@ -55,6 +55,47 @@ class HookToolsTest {
     fun `refuses a parameter value that is not a string`() {
         val outcome = tools.call("open", """{"route":"settings","parameters":{"tab":1}}""")
 
-        assertEquals("\"parameters\" must be an object of string values.", invalidMessageOf(outcome))
+        assertEquals(
+            "\"parameters\" must be an object of string values with non-empty names.",
+            invalidMessageOf(outcome),
+        )
+    }
+
+    @Test
+    fun `refuses an empty state name`() {
+        val outcome = tools.call("state", """{"name":""}""")
+
+        assertEquals("\"name\" must be a non-empty string.", invalidMessageOf(outcome))
+    }
+
+    @Test
+    fun `refuses an empty route`() {
+        val outcome = tools.call("open", """{"route":""}""")
+
+        assertEquals("\"route\" must be a non-empty string.", invalidMessageOf(outcome))
+    }
+
+    @Test
+    fun `refuses a parameter with an empty name`() {
+        val outcome = tools.call("open", """{"route":"settings","parameters":{"":"privacy"}}""")
+
+        assertEquals(
+            "\"parameters\" must be an object of string values with non-empty names.",
+            invalidMessageOf(outcome),
+        )
+    }
+
+    @Test
+    fun `refuses a link without a scheme`() {
+        val outcome = tools.call("open", """{"link":"dialog"}""")
+
+        assertEquals("\"link\" must be a link with a scheme, such as myapp://settings.", invalidMessageOf(outcome))
+    }
+
+    @Test
+    fun `refuses a link the uri parser rejects`() {
+        val outcome = tools.call("open", """{"link":"myapp://a b"}""")
+
+        assertEquals("\"link\" must be a link with a scheme, such as myapp://settings.", invalidMessageOf(outcome))
     }
 }

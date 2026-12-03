@@ -74,7 +74,12 @@ internal class ToolArguments(
 
 internal fun <T> ToolArguments.requestOf(request: T): ArgumentRead<T> = checked(ArgumentRead.Read(request))
 
+internal fun ToolArguments.nonEmptyString(name: String): String? =
+    read(name, ArgumentText.A_NON_EMPTY_STRING, ::asNonEmptyString)
+
 internal fun asString(value: JsonValue): String? = (value as? JsonString)?.value
+
+internal fun asNonEmptyString(value: JsonValue): String? = asString(value)?.takeIf(String::isNotEmpty)
 
 internal fun asWholeNumber(value: JsonValue): Long? {
     val number = (value as? JsonNumber)?.value ?: return null
@@ -92,7 +97,7 @@ internal fun asStrings(value: JsonValue): List<String>? {
     return strings.takeIf { strings.size == items.size }
 }
 
-private fun asStringMap(value: JsonValue): Map<String, String>? {
+internal fun asStringMap(value: JsonValue): Map<String, String>? {
     val fields = (value as? JsonObject)?.fields ?: return null
     val strings = fields.mapNotNull { (key, field) -> asString(field)?.let { text -> key to text } }.toMap()
     return strings.takeIf { strings.size == fields.size }

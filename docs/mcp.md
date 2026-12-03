@@ -127,7 +127,7 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 - Both need the app to register its state and routes with [`cdb-hooks`](hooks.md).
 - `state` answers the CLI's text (every state with its JSON value, or one state's value alone) and, as `structuredContent`, its `--json`. A reader that failed is reported with its error in the text and the JSON, and the answer is still a success: the other states are the answer. An app that registers nothing answers the note `… registers no state.`
 - `open` without `route` or `link` lists the routes and whether the app handles links, as `cdb open` does. With one, it opens it and answers `Opened … in MyApp (pid 4812).`
-- `route` and `link` together, or `parameters` without `route` (even `{}`), are invalid-arguments errors: `Give "route" or "link", not both.`, `"parameters" goes with "route" only.` A parameter value that is not a string: `"parameters" must be an object of string values.`
+- `route` and `link` together, or `parameters` without `route` (even `{}`), are invalid-arguments errors: `Give "route" or "link", not both.`, `"parameters" goes with "route" only.` A parameter value that is not a string, or a parameter with an empty name: `"parameters" must be an object of string values with non-empty names.` An empty `name` or `route`: `"route" must be a non-empty string.` A `link` without a scheme, which `cdb open` would read as a route: `"link" must be a link with a scheme, such as myapp://settings.`
 - An unknown state or route, no link handler, and a handler that threw are tool results with `isError: true` and the CLI's message.
 - A state read right after `tap` can be stale until the app recomposes. Wait for the visible change first (`wait` for its text), then read the state.
 
