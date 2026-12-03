@@ -9,7 +9,7 @@ plugins {
 }
 
 val javaToolchainVersion = 21
-val javaReleaseByModule = mapOf("protocol" to 11, "client" to 11, "agent" to 11, "cli" to 17, "mcp" to 17, "inspector" to 17, "gradle-plugin" to 11, "integration-tests" to 17)
+val javaReleaseByModule = mapOf("protocol" to 11, "client" to 11, "agent" to 11, "cli" to 17, "mcp" to 17, "inspector" to 17, "gradle-plugin" to 11, "hooks" to 11, "integration-tests" to 17)
 val headlessTestProperty = "java.awt.headless" to "true"
 val hiddenTestProperty = "apple.awt.UIElement" to "true"
 val modulesNeedingRealAwt = setOf("integration-tests")
