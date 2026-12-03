@@ -264,10 +264,10 @@ When the app is not ready in time, or exits early, cdb prints what it reached an
 | `--attach` with `--json` | `--attach streams the app's own output to stdout, so it cannot be combined with --json.` | 2 |
 | No target | `Give exactly one of --jar, --classpath with --main, --gradle, or a command after --.` | 2 |
 | `--gradle` with another way to start | `--gradle cannot be combined with --jar: Gradle starts the build's own task, with the build's Java and the agent from cdb's bundled Gradle plugin.` | 2 |
-| `--task` or `--gradle-arg` without `--gradle` | `Give --task only with --gradle.` | 2 |
+| `--task` or `--gradle-arg` without `--gradle` | `Give --task only with --gradle.` (names whichever flag was given, such as `--gradle-arg`) | 2 |
 | Relative task path | `--task: "desktopApp:run" is a relative task path. Start it with a colon, as in :desktopApp:run.` | 2 |
 | No wrapper | `No gradlew in /Users/me/code or above it. Run cdb launch --gradle in your Gradle project, or give the project with --cwd.` | 2 |
-| Gradle failed before the app was ready | `The app exited with code 1 before it was ready.`, then the last lines of the log | 3 |
+| Gradle failed before the app was ready | `The app exited with code <Gradle's exit code> before it was ready.`, then the last lines of the log | 3 |
 
 **Exit codes:** 0 ready; 1 not ready in time; 2 bad usage; 3 the app exited early or could not be started; 4 agent error. With `--attach`, the app's own exit code.
 
