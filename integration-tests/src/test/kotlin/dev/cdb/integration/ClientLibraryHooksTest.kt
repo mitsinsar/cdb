@@ -6,6 +6,7 @@ import dev.cdb.client.open
 import dev.cdb.client.openLink
 import dev.cdb.client.readState
 import dev.cdb.client.readStates
+import dev.cdb.client.routes
 import dev.cdb.client.tap
 import dev.cdb.client.waitFor
 import dev.cdb.client.windows
@@ -14,7 +15,9 @@ import dev.cdb.protocol.json.JsonString
 import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.AppState
 import dev.cdb.protocol.response.MissingSubject
+import dev.cdb.protocol.response.StateFailure
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -112,5 +115,43 @@ class ClientLibraryHooksTest {
 
         val error = refusal.error as AgentError.HookFailed
         assertEquals(BROKEN_HOOK_MESSAGE, error.exception)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `throws refused with not found for a route the sample does not register`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val refusal =
+            withConnectedSample(sample, cdbHome) { app ->
+                assertThrows<CdbException.Refused> { app.open("nowhere") }
+            }
+
+        val notFound = refusal.error as AgentError.NotFound
+        assertEquals(MissingSubject.ROUTE, notFound.subject)
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `reads a broken reader as a failed state through the library`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val states = withConnectedSample(SampleLaunch(sample, cdbHome, brokenHooks)) { app -> app.readStates() }
+
+        assertTrue(AppState.Failed("broken", StateFailure.Threw(BROKEN_HOOK_MESSAGE)) in states, "States: $states")
+    }
+
+    @ParameterizedTest
+    @MethodSource(SAMPLE_APPS_SOURCE)
+    fun `answers no states and no routes through the library when the app has no hooks`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        val (states, routes) =
+            withConnectedSample(SampleLaunch(sample, cdbHome, noHooks)) { app -> app.readStates() to app.routes() }
+
+        assertEquals(listOf(emptyList<AppState>(), emptyList<String>()), listOf(states, routes.routes))
     }
 }
