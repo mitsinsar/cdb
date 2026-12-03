@@ -81,6 +81,21 @@ class BundleCopyTest {
         assertTrue(Files.isDirectory(fresh))
     }
 
+    @Test
+    fun `skips a copy another launch removed while pruning`() {
+        val current = copyOfSourceWith("app.jar")
+        val copies = listOf("first", "second").map { name -> current.destination.resolveSibling(name) }
+        copies.forEach { copy -> age(Files.createDirectories(copy)) }
+        val isInUseAfterRemovingTheOthers = { checked: Path ->
+            copies.filter { copy -> copy != checked }.forEach(::deleteFolder)
+            false
+        }
+
+        removeOtherCopies(current, retention(isInUseAfterRemovingTheOthers))
+
+        assertTrue(copies.none(Files::exists))
+    }
+
     private fun retention(isInUse: (Path) -> Boolean): CopyRetention = CopyRetention(isInUse, NOW_MS)
 
     private fun age(folder: Path) {

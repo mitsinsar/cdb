@@ -5,6 +5,7 @@ import java.io.IOException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.StandardCopyOption
@@ -64,17 +65,25 @@ internal fun removeOtherCopies(
     val copiesFolder = current.destination.parent
     if (!Files.isDirectory(copiesFolder)) return
     val others = Files.list(copiesFolder).use { paths -> paths.filter(Files::isDirectory).toList() }
-    others.filter { folder -> folder != current.destination && !isKept(folder, retention) }.forEach(::deleteFolder)
+    others.filter { folder -> folder != current.destination && isUnused(folder, retention) }.forEach(::deleteFolder)
 }
 
 // A launch that has copied but not yet started its process shows up in no port file or command line.
-private fun isKept(
+private fun isUnused(
     folder: Path,
     retention: CopyRetention,
 ): Boolean {
-    val ageMs = retention.nowMs - Files.getLastModifiedTime(folder).toMillis()
-    return ageMs < FRESH_COPY_MS || retention.isInUse(folder)
+    val modifiedMs = lastModifiedMsOf(folder) ?: return false
+    return retention.nowMs - modifiedMs >= FRESH_COPY_MS && !retention.isInUse(folder)
 }
+
+// Another launch pruning at the same time may have removed the folder since it was listed.
+private fun lastModifiedMsOf(folder: Path): Long? =
+    try {
+        Files.getLastModifiedTime(folder).toMillis()
+    } catch (_: NoSuchFileException) {
+        null
+    }
 
 // A folder that cannot be deleted now is retried by the next launch, so it is not worth failing this one.
 internal fun deleteFolder(folder: Path) {
