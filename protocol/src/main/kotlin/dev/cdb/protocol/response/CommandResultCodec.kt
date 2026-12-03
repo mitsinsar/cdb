@@ -51,6 +51,7 @@ internal fun CommandResult.toJsonObject(): JsonObject =
         is HostResult -> toHostJson()
         is GestureResult -> toGestureJson()
         is WindowResult -> toWindowJson()
+        is HookResult -> toHookJson()
         is CommandResult.Waited -> jsonObject(KIND_FIELD to KIND_WAITED.toJson(), "outcome" to outcome.toJsonObject())
         is CommandResult.ScreenshotResult -> toScreenshotJson()
     }
@@ -70,7 +71,8 @@ internal fun FieldReader.readCommandResult(): CommandResult =
     }
 
 private fun FieldReader.readGroupedResult(kind: String): CommandResult =
-    readHostResult(kind) ?: readGestureResult(kind) ?: readWindowResult(kind) ?: unknownResult(kind)
+    readHostResult(kind) ?: readGestureResult(kind) ?: readWindowResult(kind) ?: readHookResult(kind)
+        ?: unknownResult(kind)
 
 private fun FieldReader.unknownResult(kind: String): CommandResult =
     CommandResult.Tapped(null).also { reject(KIND_FIELD, "has unknown result kind \"$kind\"") }

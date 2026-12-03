@@ -129,6 +129,10 @@ sealed interface Command {
         val window: WindowSelector?,
         val change: WindowChange,
     ) : WindowCommand
+
+    data class ReadState(
+        val selection: StateSelection,
+    ) : HookCommand
 }
 
 sealed interface HostCommand : Command
@@ -136,6 +140,8 @@ sealed interface HostCommand : Command
 sealed interface ClipboardCommand : HostCommand
 
 sealed interface WindowCommand : Command
+
+sealed interface HookCommand : Command
 
 sealed interface GestureCommand : Command {
     val window: WindowSelector?

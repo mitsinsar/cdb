@@ -2,6 +2,7 @@ package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.GestureCommand
+import dev.cdb.protocol.request.HookCommand
 import dev.cdb.protocol.request.WindowSelector
 
 internal fun Command.windowSelector(): WindowSelector? =
@@ -18,5 +19,5 @@ internal fun Command.windowSelector(): WindowSelector? =
         is GestureCommand -> window
         is Command.ChangeWindow -> window
         Command.Info, Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> null
-        Command.ListWindows, is Command.ProcessInfo -> null
+        Command.ListWindows, is Command.ProcessInfo, is HookCommand -> null
     }

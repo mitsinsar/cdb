@@ -3,6 +3,7 @@ package dev.cdb.client.connection
 import dev.cdb.client.InternalCdbApi
 import dev.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import dev.cdb.protocol.request.Command
+import dev.cdb.protocol.request.HookCommand
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import dev.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
 import dev.cdb.protocol.request.TapTarget
@@ -11,6 +12,10 @@ import dev.cdb.protocol.request.WindowChange
 // The agent's last check before it answers a timed-out wait can take two of its 5 s UI-thread timeouts (finding
 // Compose's class loader, then reading the windows), so the answer may arrive up to 10 s after the wait's timeout.
 internal const val WAIT_ANSWER_MARGIN_MS = 15_000L
+
+// A hook command can take two of the agent's 5 s UI-thread timeouts (finding Compose's class loader, then one reader or
+// handler, after which the agent stops) and, for open, the settle after the handler (LONGEST_STEP_SETTLE_MS).
+internal const val HOOK_ANSWER_MARGIN_MS = 10_000L
 
 // Each input step sends its keys or wheel event on the UI thread, then waits at most LONGEST_STEP_SETTLE_MS for the app
 // to settle. Sending one step's events takes milliseconds; this margin covers a busy UI thread.
@@ -36,6 +41,7 @@ fun readTimeoutOf(command: Command): Long =
         is Command.ScrollUntil -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
         is Command.Drag -> cappedSum(REQUEST_TIMEOUT_MS, command.durationMs)
         is Command.ChangeWindow -> windowReadTimeout(command.change)
+        is HookCommand -> cappedSum(REQUEST_TIMEOUT_MS, HOOK_ANSWER_MARGIN_MS)
         else -> REQUEST_TIMEOUT_MS
     }
 

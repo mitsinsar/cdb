@@ -9,6 +9,7 @@ import dev.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import dev.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import dev.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 import dev.cdb.protocol.request.GestureCommand
+import dev.cdb.protocol.request.HookCommand
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.TextMatch
 import dev.cdb.protocol.request.WaitCondition
@@ -35,6 +36,7 @@ private fun targetsOf(command: Command): List<TapTarget> =
         Command.Info, is Command.Dump, is Command.Screenshot -> emptyList()
         Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> emptyList()
         Command.ListWindows, is Command.ChangeWindow, is Command.ProcessInfo -> emptyList()
+        is HookCommand -> emptyList()
     }
 
 private fun gestureTargets(command: GestureCommand): List<TapTarget> =

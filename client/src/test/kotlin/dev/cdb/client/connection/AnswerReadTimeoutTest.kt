@@ -4,6 +4,7 @@ import dev.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import dev.cdb.protocol.request.ScrollDirection
+import dev.cdb.protocol.request.StateSelection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowChange
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -74,5 +75,12 @@ class AnswerReadTimeoutTest {
         val close = Command.ChangeWindow(window = null, WindowChange.Close(timeoutMs = 7_000L))
 
         assertEquals(7_000L + WAIT_ANSWER_MARGIN_MS, readTimeoutOf(close))
+    }
+
+    @Test
+    fun `gives a hook command time for two ui thread timeouts`() {
+        val readState = Command.ReadState(StateSelection.All)
+
+        assertEquals(REQUEST_TIMEOUT_MS + HOOK_ANSWER_MARGIN_MS, readTimeoutOf(readState))
     }
 }

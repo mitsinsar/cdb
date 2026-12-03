@@ -24,6 +24,7 @@ const val COMMAND_QUIT = "quit"
 const val COMMAND_WINDOWS = "windows"
 const val COMMAND_WINDOW = "window"
 const val COMMAND_PROCESS = "process"
+const val COMMAND_STATE = "state"
 
 val SLICE_ONE_COMMANDS: List<String> = listOf(COMMAND_INFO, COMMAND_DUMP, COMMAND_TAP, COMMAND_SCREENSHOT)
 
@@ -54,4 +55,5 @@ val Command.wireName: String
             is Command.Drag -> COMMAND_DRAG
             Command.ListWindows -> COMMAND_WINDOWS
             is Command.ChangeWindow -> COMMAND_WINDOW
+            is Command.ReadState -> COMMAND_STATE
         }

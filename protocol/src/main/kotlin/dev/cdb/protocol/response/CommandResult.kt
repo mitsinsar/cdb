@@ -140,6 +140,11 @@ sealed interface CommandResult {
         val window: WindowInfo,
         val reason: WindowRefusal,
     ) : WindowResult
+
+    data class States(
+        val states: List<AppState>,
+        val hasHooks: Boolean,
+    ) : HookResult
 }
 
 sealed interface HostResult : CommandResult
@@ -149,6 +154,8 @@ sealed interface ClipboardResult : HostResult
 sealed interface GestureResult : CommandResult
 
 sealed interface WindowResult : CommandResult
+
+sealed interface HookResult : CommandResult
 
 enum class WindowRefusal { NOT_A_FRAME, STATE_NOT_SUPPORTED, NOT_FOCUSABLE, UNKNOWN }
 

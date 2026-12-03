@@ -28,6 +28,7 @@ internal fun Command.toJsonObject(): JsonObject =
         is HostCommand -> toHostJson()
         is GestureCommand -> toGestureJson()
         is WindowCommand -> toWindowJson()
+        is HookCommand -> toHookJson()
     }
 
 internal fun FieldReader.readCommand(): Command =
@@ -45,7 +46,7 @@ internal fun FieldReader.readCommand(): Command =
     }
 
 private fun FieldReader.readGroupedCommand(name: String): Command =
-    readGesture(name) ?: readHostCommand(name) ?: readWindowCommand(name)
+    readGesture(name) ?: readHostCommand(name) ?: readWindowCommand(name) ?: readHookCommand(name)
         ?: Command.Info.also { reject(COMMAND_FIELD, "has unknown command \"$name\"") }
 
 private fun Command.Tap.toTapJson(): JsonObject =

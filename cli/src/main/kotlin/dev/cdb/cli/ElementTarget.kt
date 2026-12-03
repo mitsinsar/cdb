@@ -2,6 +2,7 @@ package dev.cdb.cli
 
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.GestureCommand
+import dev.cdb.protocol.request.HookCommand
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WaitCondition
 
@@ -18,6 +19,7 @@ internal fun Command.elementTarget(): TapTarget? =
         is Command.Dump, is Command.Screenshot, Command.Info -> null
         Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> null
         Command.ListWindows, is Command.ChangeWindow, is Command.ProcessInfo -> null
+        is HookCommand -> null
     }
 
 private fun GestureCommand.gestureTarget(): TapTarget? =
