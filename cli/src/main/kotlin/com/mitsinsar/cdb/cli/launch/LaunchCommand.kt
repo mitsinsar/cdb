@@ -72,7 +72,7 @@ internal class LaunchCommand(
         inputs: LaunchInputs,
     ) {
         recordLaunch(setup.records, inputs, ready.app)?.let(::warn)
-        if (ready.others.isNotEmpty()) warn(LaunchPrinter.otherApps(ready.others))
+        LaunchPrinter.otherApps(ready)?.let(::warn)
         if (!flags.isAttached) {
             echo(render(ready.app))
             return

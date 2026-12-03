@@ -83,7 +83,7 @@ internal class Restarter(
         replay: Replay,
         ready: LaunchResult.Ready,
     ): RestartOutcome {
-        if (ready.others.isNotEmpty()) tools.warn(LaunchPrinter.otherApps(ready.others))
+        LaunchPrinter.otherApps(ready)?.let(tools.warn)
         replaceRecord(replay, ready)
         return RestartOutcome.Restarted(ready.app, replay.stopped.previousPid, replay.stopped.how)
     }

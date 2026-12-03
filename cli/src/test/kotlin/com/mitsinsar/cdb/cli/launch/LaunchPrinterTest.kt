@@ -1,8 +1,11 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import com.mitsinsar.cdb.client.samplePortFile
+import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
 
@@ -98,6 +101,65 @@ class LaunchPrinterTest {
 
         assertEquals("The app exited with code 1 before it was ready. ${LaunchOutcomeText.STILL_RUNNING}", text)
     }
+
+    @Test
+    fun `warns when several launched apps are up`() {
+        val ready = readyWith(gradleTarget(GradleTask(null, "run")), listOf(samplePortFile(pid = 4813, name = "Admin")))
+
+        val text = LaunchPrinter.otherApps(ready)
+
+        val expected =
+            "2 apps came up for this launch: Notes (pid 4812), Admin (pid 4813). cdb uses Notes (pid 4812). " +
+                "Give a task path, such as --task :desktopApp:run, to start one."
+        assertEquals(expected, text)
+    }
+
+    @Test
+    fun `names the other jvms without the task path hint when the gradle task has a path`() {
+        val admin = samplePortFile(pid = 4813, name = "Admin")
+        val ready = readyWith(gradleTarget(GradleTask(":app", "run")), listOf(admin))
+
+        val text = LaunchPrinter.otherApps(ready)
+
+        assertEquals("Other JVMs started by this launch also loaded the agent: Admin (pid 4813).", text)
+    }
+
+    @Test
+    fun `names the other jvms when a jar launch brings up several apps`() {
+        val jar = LaunchTarget.Jar(Path.of("MyApp.jar"), emptyList())
+        val ready = readyWith(jar, listOf(samplePortFile(pid = 4813, name = "Admin")))
+
+        val text = LaunchPrinter.otherApps(ready)
+
+        assertEquals("Other JVMs started by this launch also loaded the agent: Admin (pid 4813).", text)
+    }
+
+    @Test
+    fun `has no warning when only one launched app is up`() {
+        val ready = readyWith(gradleTarget(GradleTask(null, "run")), emptyList())
+
+        val text = LaunchPrinter.otherApps(ready)
+
+        assertNull(text)
+    }
+
+    private fun readyWith(
+        target: LaunchTarget,
+        others: List<PortFile>,
+    ): LaunchResult.Ready {
+        val running = RunningLaunch(target, StartedLaunch(RunningProcess(), "launch-1"), logFile, tee = null)
+        return LaunchResult.Ready(launched, others, running)
+    }
+
+    private fun gradleTarget(task: GradleTask): LaunchTarget.Gradle =
+        LaunchTarget.Gradle(
+            wrapper = Path.of("/work/gradlew"),
+            pluginJar = Path.of("/opt/cdb/plugin/cdb-gradle-plugin.jar"),
+            projectFolder = Path.of("/work"),
+            task = task,
+            gradleArgs = emptyList(),
+            appArgs = emptyList(),
+        )
 
     private fun contextWithTail(logTail: List<String>): FailureContext =
         FailureContext(TIMEOUT_MS, "MyApp.jar", logFile, logTail)

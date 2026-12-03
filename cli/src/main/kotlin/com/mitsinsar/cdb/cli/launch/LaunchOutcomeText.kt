@@ -18,6 +18,15 @@ internal object LaunchOutcomeText {
     fun otherLaunchedApps(appLabels: List<String>): String =
         "Other JVMs started by this launch also loaded the agent: ${appLabels.joinToString(", ")}."
 
+    fun severalGradleApps(
+        usedLabel: String,
+        otherLabels: List<String>,
+    ): String {
+        val allLabels = listOf(usedLabel) + otherLabels
+        return "${allLabels.size} apps came up for this launch: ${allLabels.joinToString(", ")}. " +
+            "cdb uses $usedLabel. Give a task path, such as --task :desktopApp:run, to start one."
+    }
+
     fun waitingFor(stage: LaunchStage): String =
         when (stage) {
             LaunchStage.PROCESS_STARTED -> "Waiting for the app to start…"

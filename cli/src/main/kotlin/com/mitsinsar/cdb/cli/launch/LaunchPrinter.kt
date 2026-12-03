@@ -39,8 +39,13 @@ internal object LaunchPrinter {
             "agentVersion" to JsonString(app.portFile.agentVersion),
         )
 
-    fun otherApps(others: List<PortFile>): String =
-        LaunchOutcomeText.otherLaunchedApps(others.map { other -> CliText.appLabel(other.name, other.pid) })
+    fun otherApps(ready: LaunchResult.Ready): String? {
+        if (ready.others.isEmpty()) return null
+        val usedLabel = appLabelOf(ready.app.portFile)
+        val otherLabels = ready.others.map(::appLabelOf)
+        if (!isBareGradleTask(ready.running.target)) return LaunchOutcomeText.otherLaunchedApps(otherLabels)
+        return LaunchOutcomeText.severalGradleApps(usedLabel, otherLabels)
+    }
 
     fun failedEarly(
         failed: ReadinessState.FailedEarly,
@@ -70,6 +75,11 @@ internal fun targetLabel(target: LaunchTarget): String =
         is LaunchTarget.Command -> target.words.first()
         is LaunchTarget.Gradle -> target.wrapper.toString()
     }
+
+private fun appLabelOf(portFile: PortFile): String = CliText.appLabel(portFile.name, portFile.pid)
+
+private fun isBareGradleTask(target: LaunchTarget): Boolean =
+    target is LaunchTarget.Gradle && target.task.projectPath == null
 
 private fun cleanupTextOf(cleanup: Cleanup): String? =
     when (cleanup) {

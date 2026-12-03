@@ -123,6 +123,22 @@ class CliLaunchGradleTest {
         assertTrue(launched.stderr.contains("does not list $UNLISTED_TASK_NAME"), "Stderr: ${launched.stderr}")
     }
 
+    @Test
+    fun `reports gradle's reason when the build fails before the app is ready`(
+        @TempDir project: Path,
+        @TempDir cdbHome: Path,
+    ) {
+        GradleLaunchBuild.writeSourceThatDoesNotCompile(project)
+        val startedAt = System.nanoTime()
+
+        val launched = withLaunchCleanup(cdbHome) { launchGradle(cdbHome, project, readyFlags) }
+
+        val elapsedMs = (System.nanoTime() - startedAt) / NANOS_PER_MILLI
+        assertEquals(NO_APP_EXIT_CODE, launched.exitCode, "Stderr: ${launched.stderr}")
+        assertTrue(launched.stderr.contains("What went wrong"), "Stderr: ${launched.stderr}")
+        assertTrue(elapsedMs < PROMPT_FAILURE_LIMIT_MS, "Took $elapsedMs ms")
+    }
+
     private fun assertLaunchedOnce(
         cdbHome: Path,
         project: Path,

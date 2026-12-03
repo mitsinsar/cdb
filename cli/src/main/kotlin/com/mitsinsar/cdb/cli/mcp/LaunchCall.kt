@@ -132,6 +132,6 @@ private fun untilOf(until: LaunchUntil?): Until =
     }
 
 private fun readyAnswer(ready: LaunchResult.Ready): ToolAnswer {
-    val warnings = listOfNotNull(ready.others.takeIf { others -> others.isNotEmpty() }?.let(LaunchPrinter::otherApps))
+    val warnings = listOfNotNull(LaunchPrinter.otherApps(ready))
     return succeeded(LaunchPrinter.text(ready.app), LaunchPrinter.json(ready.app), warnings)
 }

@@ -72,6 +72,13 @@ object GradleLaunchBuild {
         writeProject(directory, "tasks.register('$HOT_RELOAD_TASK_NAME')\n")
     }
 
+    fun writeSourceThatDoesNotCompile(directory: Path) {
+        val script = "apply plugin: ${groovyQuoted(APPLICATION_PLUGIN)}\napplication {\n    mainClass = 'Broken'\n}\n"
+        writeProject(directory, script)
+        val sourceFolder = Files.createDirectories(directory.resolve("src/main/java"))
+        Files.writeString(sourceFolder.resolve("Broken.java"), "public class Broken { not java }\n")
+    }
+
     private fun writeProject(
         directory: Path,
         script: String,
