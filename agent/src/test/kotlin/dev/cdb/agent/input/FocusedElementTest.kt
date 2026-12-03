@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 private const val TEXT_ROLE = "text"
 private const val FIELD_NAME = "Reason"
 private const val FIELD_TAG = "reason-field"
+private const val QUANTITY_NAME = "Quantity"
 private val clickedBounds = Bounds(x = 315.0, y = 153.0, width = 280.0, height = 56.0)
 private val movedBounds = clickedBounds.copy(y = 160.0)
 private val otherFieldBounds = clickedBounds.copy(y = 300.0)
@@ -65,9 +66,26 @@ class FocusedElementTest {
     }
 
     @Test
+    fun `finds nothing focused when another field with the same name has focus`() {
+        val clicked = field(QUANTITY_NAME, testTag = null, otherFieldBounds)
+        val focused = focusedNode(clicked.copy(bounds = clickedBounds))
+
+        assertFalse(isFocusedElement(listOf(windowOf(focused, clicked)), clicked))
+    }
+
+    @Test
+    fun `finds a field sharing its name focused when it moved over its clicked place`() {
+        val clicked = field(QUANTITY_NAME, testTag = null, clickedBounds)
+        val other = field(QUANTITY_NAME, testTag = null, otherFieldBounds)
+        val focused = focusedNode(clicked.copy(bounds = movedBounds))
+
+        assertTrue(isFocusedElement(listOf(windowOf(focused, other)), clicked))
+    }
+
+    @Test
     fun `compares bounds when the element has neither name nor tag`() {
         val clicked = field(name = null, testTag = null, clickedBounds)
-        val focused = focusedNode(clicked.copy(bounds = movedBounds))
+        val focused = focusedNode(clicked.copy(bounds = otherFieldBounds))
 
         assertFalse(isFocusedElement(listOf(windowOf(focused)), clicked))
     }
