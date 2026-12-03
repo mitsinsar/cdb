@@ -3,9 +3,6 @@ package com.mitsinsar.cdb.cli.launch.bundle
 import java.nio.file.Files
 import java.nio.file.Path
 
-private const val MAC_APP_SUFFIX = ".app"
-private const val WINDOWS_LAUNCHER_SUFFIX = ".exe"
-
 internal data class BundleLayout(
     val root: Path,
     val name: String,
