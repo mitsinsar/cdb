@@ -1,10 +1,10 @@
 package dev.cdb.agent.input
 
 import dev.cdb.agent.tree.allNodes
-import dev.cdb.protocol.tree.Bounds
 import dev.cdb.protocol.tree.NodeState
 import dev.cdb.protocol.tree.UiNode
 import dev.cdb.protocol.tree.WindowTree
+import dev.cdb.protocol.tree.hasArea
 
 internal fun isFocusedElement(
     windows: List<WindowTree>,
@@ -41,5 +41,3 @@ private fun hasSameIdentity(
     if (target.name == null && target.testTag == null) return false
     return node.name == target.name && node.testTag == target.testTag
 }
-
-private fun hasArea(bounds: Bounds): Boolean = bounds.width > 0 && bounds.height > 0

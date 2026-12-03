@@ -26,4 +26,4 @@ fun isScrolledOut(
     return hasArea(bounds) && !hasArea(bounds.intersection(clip))
 }
 
-internal fun hasArea(bounds: Bounds): Boolean = bounds.width > 0 && bounds.height > 0
+fun hasArea(bounds: Bounds): Boolean = bounds.width > 0 && bounds.height > 0
