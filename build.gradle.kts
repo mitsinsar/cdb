@@ -13,6 +13,7 @@ val javaReleaseByModule = mapOf("protocol" to 11, "client" to 11, "agent" to 11,
 val headlessTestProperty = "java.awt.headless" to "true"
 val hiddenTestProperty = "apple.awt.UIElement" to "true"
 val modulesNeedingRealAwt = setOf("integration-tests")
+val kotlinFloorModules = setOf("protocol", "client")
 
 allprojects {
     version = "0.1.0-SNAPSHOT"
@@ -51,6 +52,17 @@ javaReleaseByModule.forEach { (moduleName, javaRelease) ->
 
         tasks.withType<JavaCompile>().configureEach {
             options.release.set(javaRelease)
+        }
+    }
+}
+
+configure(subprojects.filter { project -> project.name in kotlinFloorModules }) {
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        extensions.configure<KotlinJvmProjectExtension> {
+            compilerOptions {
+                // The old language and API version is deliberate (older Kotlin consumers read it), so its warning is hidden.
+                freeCompilerArgs.add("-Xsuppress-version-warnings")
+            }
         }
     }
 }
