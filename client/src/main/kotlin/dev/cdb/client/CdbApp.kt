@@ -10,8 +10,8 @@ import java.time.Duration
 
 /**
  * An app with the cdb agent, found by [Cdb.connect]. Each command opens its own connection, so it holds none. Its
- * typed commands (`tap`, `type`, `waitFor`, `screenshot` and the others) are extension functions, which Java calls
- * as static methods of `CdbAppActions`, `CdbAppReading` and `CdbAppWaits`.
+ * typed commands (`tap`, `type`, `waitFor`, `screenshot`, `readState`, `open` and the others) are extension
+ * functions, which Java calls as static methods of `CdbAppActions`, `CdbAppReading` and `CdbAppWaits`.
  *
  * Every command throws [CdbException.Unreachable] when the agent cannot be reached or does not answer in time,
  * [CdbException.Refused] when the agent refuses it (with the agent's [dev.cdb.protocol.response.AgentError]), and

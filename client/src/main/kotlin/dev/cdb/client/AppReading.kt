@@ -5,9 +5,11 @@ package dev.cdb.client
 import dev.cdb.client.connection.ClientResult
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.ElementCheck
+import dev.cdb.protocol.request.StateSelection
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.AgentError
+import dev.cdb.protocol.response.AppState
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
 import dev.cdb.protocol.response.Response
@@ -81,3 +83,33 @@ fun CdbApp.screenshot(window: WindowSelector? = null): ByteArray {
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
 fun CdbApp.windows(): List<WindowInfo> = sendExpecting<CommandResult.WindowList>(Command.ListWindows).windows
+
+/**
+ * Returns every state the app registers with cdb-hooks, in registration order. A state whose reader failed is an
+ * [AppState.Failed]; an app without cdb-hooks answers an empty list.
+ * @throws CdbException.Refused when the agent refuses to read them.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
+fun CdbApp.readStates(): List<AppState> =
+    sendExpecting<CommandResult.States>(Command.ReadState(StateSelection.All)).states
+
+/**
+ * Returns the state the app registers as [name], or an [AppState.Failed] when its reader failed.
+ * @throws CdbException.Refused with `NotFound` when no state has that name.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result, or not with one state.
+ */
+fun CdbApp.readState(name: String): AppState {
+    val command = Command.ReadState(StateSelection.Named(name))
+    val result = sendExpecting<CommandResult.States>(command)
+    return result.states.singleOrNull() ?: throw unexpectedResult(portFile, command, result)
+}
+
+/**
+ * Returns the routes the app registers with cdb-hooks and whether it handles links.
+ * @throws CdbException.Refused when the agent refuses to list them.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
+fun CdbApp.routes(): CommandResult.Routes = sendExpecting<CommandResult.Routes>(Command.ListRoutes)

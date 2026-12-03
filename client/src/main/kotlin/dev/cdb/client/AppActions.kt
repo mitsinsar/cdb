@@ -4,10 +4,12 @@ package dev.cdb.client
 
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.KeyPress
+import dev.cdb.protocol.request.OpenTarget
 import dev.cdb.protocol.request.TapTarget
 import dev.cdb.protocol.request.WindowSelector
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.tree.UiNode
+import java.net.URI
 
 /**
  * Taps the element whose text is exactly [text] and returns it.
@@ -73,3 +75,27 @@ fun CdbApp.key(vararg keys: KeyPress) {
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
 fun CdbApp.quit(): Int = sendExpecting<CommandResult.QuitRequested>(Command.Quit).closedWindows
+
+/**
+ * Opens the route the app registers as [route], with [parameters], and waits for the app to recompose.
+ * @throws CdbException.Refused with `NotFound` when no route has that name, or `HookFailed` when its handler threw.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
+@JvmOverloads
+fun CdbApp.open(
+    route: String,
+    parameters: Map<String, String> = emptyMap(),
+) {
+    sendExpecting<CommandResult.Opened>(Command.Open(OpenTarget.Route(route, parameters)))
+}
+
+/**
+ * Gives [link] to the app's link handler and waits for the app to recompose.
+ * @throws CdbException.Refused with `NotFound` when the app has no link handler, or `HookFailed` when it threw.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
+fun CdbApp.openLink(link: URI) {
+    sendExpecting<CommandResult.Opened>(Command.Open(OpenTarget.Link(link.toString())))
+}
