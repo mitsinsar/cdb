@@ -5,7 +5,6 @@ import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.input.RecompositionWait
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
-import dev.cdb.agent.throwableText
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.OpenTarget
 import dev.cdb.protocol.response.AgentError
@@ -81,7 +80,7 @@ internal class OpenCommand(
             }
 
             is EdtOutcome.Failed -> {
-                Outcome.Failure(AgentError.HookFailed(hook, throwableText(outcome.error)))
+                Outcome.Failure(AgentError.HookFailed(hook, hookExceptionText(outcome.error)))
             }
         }
     }

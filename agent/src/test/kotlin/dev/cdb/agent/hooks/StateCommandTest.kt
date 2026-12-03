@@ -109,6 +109,17 @@ class StateCommandTest {
     }
 
     @Test
+    fun `cuts the exception text of a reader at the limit`() {
+        val message = "x".repeat(MAX_EXCEPTION_TEXT_LENGTH)
+        registerState("loud") { throw IllegalStateException(message) }
+
+        val outcome = read(StateSelection.All)
+
+        val cut = "java.lang.IllegalStateException: $message".take(MAX_EXCEPTION_TEXT_LENGTH) + EXCEPTION_TEXT_CUT_MARK
+        assertEquals(states(AppState.Failed("loud", StateFailure.Threw(cut))), outcome)
+    }
+
+    @Test
     fun `reports the states after a timed-out reader as timed out without running them`() {
         val releaseReader = CountDownLatch(1)
         val hasLaterRun = AtomicBoolean(false)

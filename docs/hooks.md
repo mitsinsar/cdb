@@ -107,7 +107,7 @@ When a command asks, the agent calls each reader or handler **on the app's UI th
 
 - **Timeout.** Each call has the agent's UI-thread timeout of 5 seconds. A reader that does not return in time is reported as timed out, and the states after it in the same command are reported as timed out without being read. The reader itself keeps running until it returns, because the agent cannot stop the app's code.
 - **One deadline for `state`.** The agent starts no reader more than 10 seconds after the command arrived; the states it did not start by then are reported as timed out. So `cdb state` answers within 15 seconds, before the CLI gives up on the app, even when many readers are each a little slow.
-- **Failures.** A reader that throws is reported with its exception (`cdb state` exits 1), and the other states are still read. A handler that throws makes `cdb open` exit 1 with its exception. The app keeps running in every case.
+- **Failures.** A reader that throws is reported with its exception, its text cut at 2 000 characters (`cdb state` exits 1), and the other states are still read. A handler that throws makes `cdb open` exit 1 with its exception. The app keeps running in every case.
 - **After `open`,** the agent waits for the app to recompose, as it does after `tap`, so the next `dump` or `find` sees the new page.
 - **After `tap`,** a state read straight away can be stale until the app recomposes: a reader that reads `rememberUpdatedState` sees the new value only after recomposition. Wait for the visible change first (`cdb wait "Count: 1"`, then `cdb state counter`).
 

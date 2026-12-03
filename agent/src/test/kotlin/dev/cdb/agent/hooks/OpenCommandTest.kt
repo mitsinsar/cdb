@@ -110,6 +110,17 @@ class OpenCommandTest {
     }
 
     @Test
+    fun `cuts the exception text of a handler at the limit`() {
+        val message = "x".repeat(MAX_EXCEPTION_TEXT_LENGTH)
+        registrations.add(CdbHooks.route("loud") { throw IllegalStateException(message) })
+
+        val outcome = open(route("loud"))
+
+        val cut = "java.lang.IllegalStateException: $message".take(MAX_EXCEPTION_TEXT_LENGTH) + EXCEPTION_TEXT_CUT_MARK
+        assertEquals(Outcome.Failure(AgentError.HookFailed(FailedHook.Route("loud"), cut)), outcome)
+    }
+
+    @Test
     fun `answers hook failed naming the link when the link handler threw`() {
         registrations.add(CdbHooks.links { throw IllegalStateException("no account") })
 

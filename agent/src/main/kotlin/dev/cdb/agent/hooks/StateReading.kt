@@ -2,7 +2,6 @@ package dev.cdb.agent.hooks
 
 import dev.cdb.agent.edt.EdtOutcome
 import dev.cdb.agent.edt.EdtRunner
-import dev.cdb.agent.throwableText
 import dev.cdb.protocol.response.AppState
 import dev.cdb.protocol.response.StateFailure
 
@@ -33,7 +32,7 @@ internal class StateReading(
         when (val outcome = edtRunner.run { stateJsonOf(reader.reader.get(), STATE_LIMITS) }) {
             is EdtOutcome.Done -> stateOf(reader.name, outcome.value)
             EdtOutcome.TimedOut -> AppState.Failed(reader.name, StateFailure.TimedOut(edtRunner.timeoutMs))
-            is EdtOutcome.Failed -> AppState.Failed(reader.name, StateFailure.Threw(throwableText(outcome.error)))
+            is EdtOutcome.Failed -> AppState.Failed(reader.name, StateFailure.Threw(hookExceptionText(outcome.error)))
         }
 
     private fun stateOf(
