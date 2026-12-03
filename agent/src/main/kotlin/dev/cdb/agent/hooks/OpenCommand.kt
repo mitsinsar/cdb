@@ -6,8 +6,6 @@ import dev.cdb.agent.input.RecompositionWait
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
 import dev.cdb.agent.throwableText
-import dev.cdb.agent.tree.CLOSEST_LIMIT
-import dev.cdb.agent.tree.rankClosest
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.OpenTarget
 import dev.cdb.protocol.response.AgentError
@@ -47,17 +45,9 @@ internal class OpenCommand(
     ): Outcome {
         val handler =
             handlers.firstOrNull { candidate -> candidate.name == route.name }
-                ?: return routeNotFound(route.name, handlers)
+                ?: return hookNotFound(route.name, handlers.map(NamedHandler::name), MissingSubject.ROUTE)
         val parameters = Collections.unmodifiableMap(LinkedHashMap(route.parameters))
         return runSettled(FailedHook.Route(route.name)) { handler.handler.accept(parameters) }
-    }
-
-    private fun routeNotFound(
-        name: String,
-        handlers: List<NamedHandler>,
-    ): Outcome {
-        val closest = rankClosest(handlers.map { handler -> handler.name }, name, CLOSEST_LIMIT)
-        return Outcome.Failure(AgentError.NotFound(closest = closest, subject = MissingSubject.ROUTE))
     }
 
     private fun openLink(

@@ -3,11 +3,8 @@ package dev.cdb.agent.hooks
 import dev.cdb.agent.edt.EdtRunner
 import dev.cdb.agent.server.ClientLink
 import dev.cdb.agent.server.CommandHandler
-import dev.cdb.agent.tree.CLOSEST_LIMIT
-import dev.cdb.agent.tree.rankClosest
 import dev.cdb.protocol.request.Command
 import dev.cdb.protocol.request.StateSelection
-import dev.cdb.protocol.response.AgentError
 import dev.cdb.protocol.response.AppState
 import dev.cdb.protocol.response.CommandResult
 import dev.cdb.protocol.response.MissingSubject
@@ -44,7 +41,9 @@ internal class StateCommand(
         readers: List<NamedReader>,
         statesOf: (List<NamedReader>) -> Outcome,
     ): Outcome {
-        val reader = readers.firstOrNull { candidate -> candidate.name == name } ?: return notFound(name, readers)
+        val reader =
+            readers.firstOrNull { candidate -> candidate.name == name }
+                ?: return hookNotFound(name, readers.map(NamedReader::name), MissingSubject.STATE)
         return statesOf(listOf(reader))
     }
 
@@ -52,12 +51,4 @@ internal class StateCommand(
         states: List<AppState>,
         hasHooks: Boolean,
     ): Outcome = Outcome.Success(CommandResult.States(states, hasHooks))
-
-    private fun notFound(
-        name: String,
-        readers: List<NamedReader>,
-    ): Outcome {
-        val closest = rankClosest(readers.map { reader -> reader.name }, name, CLOSEST_LIMIT)
-        return Outcome.Failure(AgentError.NotFound(closest = closest, subject = MissingSubject.STATE))
-    }
 }
