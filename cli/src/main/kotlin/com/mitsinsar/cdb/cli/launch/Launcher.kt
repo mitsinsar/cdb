@@ -58,7 +58,7 @@ private sealed interface StartAttempt {
 
 internal class Launcher(
     private val tools: LaunchTools,
-    private val reportStage: (LaunchStage) -> Unit,
+    private val reportStage: (StageReport) -> Unit,
 ) {
     fun launch(
         spec: LaunchSpec,
@@ -85,6 +85,8 @@ internal class Launcher(
         spec: LaunchSpec,
         output: AppOutput,
     ): StartAttempt {
+        val scriptProblem = writeInitScriptFor(spec)
+        if (scriptProblem != null) return StartAttempt.NotStarted(noApp(scriptProblem))
         val newLogFile = output.logFile?.takeIf(Files::notExists)
         val logProblem = output.logFile?.let(::createLog)
         if (logProblem != null) return StartAttempt.NotStarted(noApp(logProblem))
@@ -142,9 +144,10 @@ internal class Launcher(
         settings: LaunchSettings,
         readiness: LaunchReadiness,
     ): ReadinessState.Settled {
-        if (settings.isKeptOnFailure) return tools.watch.await(running.started, readiness, reportStage)
+        val onNewStage = { stage: LaunchStage -> reportStage(StageReport(stage, running.target, running.logFile)) }
+        if (settings.isKeptOnFailure) return tools.watch.await(running.started, readiness, onNewStage)
         val stopOnShutdown = tools.onShutdown { tools.stopper.stop(tools.stopper.leftoversOf(running.started)) }
-        return stopOnShutdown.use { tools.watch.await(running.started, readiness, reportStage) }
+        return stopOnShutdown.use { tools.watch.await(running.started, readiness, onNewStage) }
     }
 
     private fun failedEarly(
@@ -189,4 +192,4 @@ private fun failureContext(
 
 private fun noApp(problem: String): CommandFailure = CommandFailure(ExitCode.NO_APP, problem)
 
-private fun reasonOf(error: IOException): String = error.message ?: error.javaClass.simpleName
+internal fun reasonOf(error: IOException): String = error.message ?: error.javaClass.simpleName

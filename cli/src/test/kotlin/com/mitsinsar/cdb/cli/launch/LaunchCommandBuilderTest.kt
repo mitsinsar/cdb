@@ -1,6 +1,8 @@
 package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
+import com.mitsinsar.cdb.cli.launch.gradle.GradleInitSettings
+import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -182,6 +184,68 @@ class LaunchCommandBuilderTest {
         assertEquals(listOf("java", agentOption, launchIdOption, homeOption, "-jar", "MyApp.jar"), built.command)
     }
 
+    @Test
+    fun `builds the gradle command with the init script and the task names property`() {
+        val spec = specOf(gradleTarget.copy(gradleArgs = listOf("--offline")), gradleOptions)
+
+        val built = buildProcess(spec)
+
+        val expected =
+            listOf(
+                "/work/gradlew",
+                "-p",
+                "/work/app",
+                ":app:runDemo",
+                "--init-script",
+                "/home/me/.cdb/gradle/abc123.gradle",
+                "-Pcdb.taskNames=runDemo",
+                "--offline",
+            )
+        assertEquals(expected, built.command)
+    }
+
+    @Test
+    fun `leaves the gradle process environment to gradle`() {
+        val spec = specOf(gradleTarget, gradleOptions.copy(env = mapOf("A" to "1"), unsetEnv = listOf("B")))
+
+        val built = buildProcess(spec)
+
+        assertEquals(emptyMap<String, String?>(), built.environment)
+    }
+
+    @Test
+    fun `hands the launch options to the init script without the javaagent`() {
+        val options =
+            gradleOptions.copy(
+                jvmArgs = listOf("-Xmx2g"),
+                name = "My App",
+                env = mapOf("A" to "1"),
+                unsetEnv = listOf("B"),
+                environment = tokyo,
+            )
+        val target = gradleTarget.copy(appArgs = listOf("--flag"))
+
+        val settings = gradleInitSettingsOf(target, options)
+
+        val expectedJvmArgs =
+            listOf("-Xmx2g", launchIdOption, homeOption, "-Dcdb.name=My App", "-Duser.timezone=Asia/Tokyo")
+        val environment = mapOf("A" to "1", "B" to null)
+        val expected = GradleInitSettings(pluginJar, target.task, expectedJvmArgs, listOf("--flag"), environment)
+        assertEquals(expected, settings)
+    }
+
+    private val pluginJar = Path.of("/opt/cdb/plugin/cdb-gradle-plugin.jar")
+
+    private val gradleTarget =
+        LaunchTarget.Gradle(
+            wrapper = Path.of("/work/gradlew"),
+            pluginJar = pluginJar,
+            projectFolder = Path.of("/work/app"),
+            task = GradleTask(":app", "runDemo"),
+            gradleArgs = emptyList(),
+            appArgs = emptyList(),
+        )
+
     private val tokyo = EnvironmentSettings.NONE.copy(timeZone = "Asia/Tokyo")
 
     private val baseOptions =
@@ -200,6 +264,8 @@ class LaunchCommandBuilderTest {
             cdbHome = Path.of("/home/me/.cdb"),
             environment = EnvironmentSettings.NONE,
         )
+
+    private val gradleOptions = baseOptions.copy(agentJar = null, cwd = Path.of("/work/app"))
 
     private fun specOf(
         target: LaunchTarget,

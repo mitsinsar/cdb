@@ -30,12 +30,32 @@ internal fun chooseLaunchSpec(
     requested: RequestedLaunch,
     context: LaunchContext,
     names: LaunchTargetNames,
-): SpecChoice {
-    val target =
-        when (val choice = chooseTarget(requested.target, names)) {
-            is TargetChoice.Chosen -> choice.target
-            is TargetChoice.Invalid -> return SpecChoice.Invalid(choice.problem)
+): SpecChoice =
+    when (val choice = chooseTarget(requested.target, names)) {
+        is TargetChoice.Chosen -> {
+            javaLaunchSpec(choice.target, requested, context)
         }
+
+        is TargetChoice.GradleChosen -> {
+            refusedAgentFlag(requested, names) ?: gradleLaunchSpec(choice, requested, context)
+        }
+
+        is TargetChoice.Invalid -> {
+            SpecChoice.Invalid(choice.problem)
+        }
+    }
+
+private fun refusedAgentFlag(
+    requested: RequestedLaunch,
+    names: LaunchTargetNames,
+): SpecChoice.Invalid? =
+    givenAgentFlag(requested)?.let { flag -> SpecChoice.Invalid(LaunchTargetText.notWithGradle(flag, names)) }
+
+private fun javaLaunchSpec(
+    target: LaunchTarget,
+    requested: RequestedLaunch,
+    context: LaunchContext,
+): SpecChoice {
     val agentJar = requested.agent ?: context.bundledAgent ?: return SpecChoice.Refused(LaunchText.NO_AGENT)
     val options = launchOptions(requested, agentJar, context)
     val spec = withAbsolutePaths(LaunchSpec(target, options), context.workingDirectory)
@@ -45,11 +65,11 @@ internal fun chooseLaunchSpec(
 }
 
 private fun firstProblem(spec: LaunchSpec): String? =
-    packagedAppProblem(spec.target) ?: agentPathProblem(spec.options.agentJar) ?: javaOptionsProblem(spec)
+    packagedAppProblem(spec.target) ?: spec.options.agentJar?.let(::agentPathProblem) ?: javaOptionsProblem(spec)
 
-private fun launchOptions(
+internal fun launchOptions(
     requested: RequestedLaunch,
-    agentJar: Path,
+    agentJar: Path?,
     context: LaunchContext,
 ): LaunchOptions {
     val appVariables = context.variables + requested.env - requested.unsetEnv.toSet()

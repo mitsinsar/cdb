@@ -14,7 +14,18 @@ class RestartEnvironmentTest {
     private val recordedEnvironment = EnvironmentSettings(locale = "de-DE", timeZone = "Asia/Tokyo", scale = "3")
     private val recorded =
         RequestedLaunch(
-            target = TargetFlags(Path.of("app.jar"), null, null, emptyList(), null, emptyList()),
+            target =
+                TargetFlags(
+                    Path.of("app.jar"),
+                    null,
+                    null,
+                    emptyList(),
+                    null,
+                    emptyList(),
+                    false,
+                    null,
+                    emptyList(),
+                ),
             jvmArgs = emptyList(),
             env = emptyMap(),
             unsetEnv = emptyList(),

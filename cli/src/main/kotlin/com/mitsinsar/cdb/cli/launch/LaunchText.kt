@@ -13,7 +13,12 @@ internal object LaunchText {
     const val CLASSPATH_HELP = "Classpath to run --main from."
     const val MAIN_HELP = "Main class to run from --classpath."
     const val ARG_MEANING = "Argument passed to the app, with --jar or --main."
-    const val ARG_HELP = "$ARG_MEANING $REPEATABLE"
+    const val ARG_HELP = "Argument passed to the app, with --jar, --main or --gradle. $REPEATABLE"
+    const val GRADLE_HELP =
+        "Run the Gradle project's run task with the agent, through its gradlew. " +
+            "The project is --cwd or the current folder."
+    const val TASK_HELP = "JavaExec task to run with --gradle, as a name or path such as :desktopApp:run. Default: run."
+    const val GRADLE_ARG_HELP = "Argument passed to Gradle itself with --gradle, such as --offline. $REPEATABLE"
     const val JAVA_HELP = "Java executable for --jar and --main. Default: \$JAVA_HOME/bin/java, else java on PATH."
     const val JVM_ARG_MEANING = "Extra JVM argument."
     const val JVM_ARG_HELP = "$JVM_ARG_MEANING $REPEATABLE"
@@ -22,7 +27,8 @@ internal object LaunchText {
     const val UNSET_ENV_HELP = "Remove an environment variable from the app's environment. $REPEATABLE"
     const val CWD_MEANING = "Working directory for the app. Default: the current one."
     const val CWD_HELP =
-        "$CWD_MEANING Relative --jar, --classpath, --agent and --data-dir paths are still read from the current one."
+        "$CWD_MEANING Relative --jar, --classpath, --agent and --data-dir paths are still read from the current one. " +
+            "With --gradle, the Gradle project folder instead."
     const val NAME_HELP = "Name the app shows in cdb devices (sets cdb.name)."
     const val DATA_DIR_HELP = "Sets the system property cdb.dataDir, for apps that read it."
     const val AGENT_HELP = "Agent jar to load. Default: the one bundled with cdb."

@@ -1,0 +1,70 @@
+package com.mitsinsar.cdb.cli.launch
+
+import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import java.nio.file.Path
+
+class LaunchTargetChoiceTest {
+    private val noFlags = TargetFlags(null, null, null, emptyList(), null, emptyList(), false, null, emptyList())
+    private val gradleFlags = noFlags.copy(isGradle = true)
+
+    @Test
+    fun `chooses a gradle target with the run task by default`() {
+        val choice = chooseTarget(gradleFlags, LAUNCH_FLAGS)
+
+        assertEquals(TargetChoice.GradleChosen(GradleTask(null, "run"), emptyList(), emptyList()), choice)
+    }
+
+    @Test
+    fun `chooses the given task with gradle and app arguments`() {
+        val flags = gradleFlags.copy(task = ":desktopApp:runDemo", gradleArgs = listOf("--offline"), args = listOf("a"))
+
+        val choice = chooseTarget(flags, LAUNCH_FLAGS)
+
+        val task = GradleTask(":desktopApp", "runDemo")
+        assertEquals(TargetChoice.GradleChosen(task, listOf("--offline"), listOf("a")), choice)
+    }
+
+    @Test
+    fun `refuses --task without --gradle`() {
+        val choice = chooseTarget(noFlags.copy(task = "run", jar = Path.of("a.jar")), LAUNCH_FLAGS)
+
+        assertEquals(TargetChoice.Invalid(LaunchTargetText.needsGradle("--task", LAUNCH_FLAGS)), choice)
+    }
+
+    @Test
+    fun `refuses --gradle-arg without --gradle`() {
+        val choice = chooseTarget(noFlags.copy(gradleArgs = listOf("--offline")), LAUNCH_FLAGS)
+
+        assertEquals(TargetChoice.Invalid(LaunchTargetText.needsGradle("--gradle-arg", LAUNCH_FLAGS)), choice)
+    }
+
+    @Test
+    fun `refuses a task list`() {
+        val choice = chooseTarget(gradleFlags.copy(task = "run,runDemo"), LAUNCH_FLAGS)
+
+        val problem = (choice as TargetChoice.Invalid).problem
+        assertTrue(problem.startsWith("--task"), "Problem: $problem")
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["--jar", "--classpath", "--main", "a command after --", "--java"])
+    fun `refuses --gradle with another target flag`(flag: String) {
+        val choice = chooseTarget(gradleFlagsWith.getValue(flag), LAUNCH_FLAGS)
+
+        assertEquals(TargetChoice.Invalid(LaunchTargetText.notWithGradle(flag, LAUNCH_FLAGS)), choice)
+    }
+
+    private val gradleFlagsWith =
+        mapOf(
+            "--jar" to gradleFlags.copy(jar = Path.of("a.jar")),
+            "--classpath" to gradleFlags.copy(classpath = "lib/*"),
+            "--main" to gradleFlags.copy(main = "com.example.MainKt"),
+            "a command after --" to gradleFlags.copy(command = listOf("java")),
+            "--java" to gradleFlags.copy(java = "/usr/bin/java"),
+        )
+}

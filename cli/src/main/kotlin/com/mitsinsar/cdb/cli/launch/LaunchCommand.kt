@@ -34,10 +34,10 @@ internal class LaunchCommand(
 
     override fun run() {
         if (flags.isAttached && options.json) throw usageError(LaunchText.ATTACH_WITH_JSON)
-        val settings = LaunchSettings(flags.until, flags.timeoutMs, flags.isAttached, flags.log, flags.isKeptOnFailure)
         val context = launchContextOf(environment, directory.home)
         val requested = flags.requested(command, environmentOrExit())
-        when (val result = launcher.launch(specOrExit(requested, context), settings)) {
+        val spec = specOrExit(requested, context)
+        when (val result = launcher.launch(spec, flags.settingsFor(spec.target))) {
             is LaunchResult.Failed -> {
                 exitWith(result.failure)
             }

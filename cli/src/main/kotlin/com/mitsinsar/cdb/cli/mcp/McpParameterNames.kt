@@ -126,6 +126,9 @@ internal val LAUNCH_PARAMETERS =
         command = quoted(ParameterName.COMMAND),
         args = quoted(ParameterName.ARGS),
         java = null,
+        gradle = quoted(ParameterName.GRADLE),
+        task = quoted(ParameterName.TASK),
+        gradleArgs = quoted(ParameterName.GRADLE_ARGS),
     )
 
 internal val KILL_PARAMETERS =

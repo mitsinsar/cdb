@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import com.mitsinsar.cdb.cli.environment.EnvironmentText
 import com.mitsinsar.cdb.cli.environment.MAC_OS
+import com.mitsinsar.cdb.cli.launch.gradle.GradleLaunchText
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
@@ -33,6 +34,7 @@ class LaunchCommandTest {
 
     private val records by lazy { LaunchRecordStore(home) {} }
     private val agentJar by lazy { Files.createFile(home.resolve("cdb-agent.jar")) }
+    private val pluginJar by lazy { Files.createFile(home.resolve("cdb-gradle-plugin.jar")) }
 
     @Test
     fun `refuses attach with json`() {
@@ -146,6 +148,40 @@ class LaunchCommandTest {
     }
 
     @Test
+    fun `refuses --gradle when no folder up to the root holds gradlew`() {
+        val project = Files.createDirectories(home.resolve("project"))
+
+        val result = run(listOf("launch", "--gradle", "--cwd", project.toString()))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(GradleLaunchText.noWrapper("gradlew", project.toString()) + "\n", result.stderr)
+    }
+
+    @Test
+    fun `refuses --gradle with --agent`() {
+        val result = run(listOf("launch", "--gradle", "--agent", agentJar.toString()))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LaunchTargetText.notWithGradle("--agent", LAUNCH_FLAGS)), result.stderr)
+    }
+
+    @Test
+    fun `refuses --gradle with --inject`() {
+        val result = run(listOf("launch", "--gradle", "--inject", "env"))
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains(LaunchTargetText.notWithGradle("--inject", LAUNCH_FLAGS)), result.stderr)
+    }
+
+    @Test
+    fun `refuses --gradle without a bundled gradle plugin`() {
+        val result = run(listOf("launch", "--gradle"), bundledPlugin = null)
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals(GradleLaunchText.NO_PLUGIN + "\n", result.stderr)
+    }
+
+    @Test
     fun `stops the app when the apps folder cannot be read`() {
         val result = runWithUnreadableApps(listOf("launch", "--", "sleep", SLEEP_SECONDS))
 
@@ -239,12 +275,13 @@ class LaunchCommandTest {
     private fun run(
         arguments: List<String>,
         bundledAgent: Path? = agentJar,
+        bundledPlugin: Path? = pluginJar,
     ): CliktCommandTestResult {
         val environment =
             LaunchEnvironment(
                 variables = emptyMap(),
                 bundledAgent = bundledAgent,
-                bundledPlugin = null,
+                bundledPlugin = bundledPlugin,
                 clock = { 0L },
                 pause = { _ -> },
                 newLaunchId = { "launch-1" },

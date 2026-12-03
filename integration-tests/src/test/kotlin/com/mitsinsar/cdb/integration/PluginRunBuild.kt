@@ -55,7 +55,7 @@ object PluginRunBuild {
         """.trimIndent() + "\n"
 
     private fun listedDemoTaskScript(): String {
-        val jvmArguments = hiddenSampleJvmArguments.joinToString(", ") { argument -> quoted(argument) }
+        val jvmArguments = hiddenSampleJvmArguments.joinToString(", ") { argument -> groovyQuoted(argument) }
         return """
             cdb {
                 taskNames = ['run', '$DEMO_TASK_NAME']
@@ -69,8 +69,8 @@ object PluginRunBuild {
     }
 
     private fun buildScript(sample: SampleAppBuild): String {
-        val jars = sample.classpath.split(File.pathSeparator).joinToString(", ") { jar -> quoted(jar) }
-        val jvmArguments = hiddenSampleJvmArguments.joinToString(", ") { argument -> quoted(argument) }
+        val jars = sample.classpath.split(File.pathSeparator).joinToString(", ") { jar -> groovyQuoted(jar) }
+        val jvmArguments = hiddenSampleJvmArguments.joinToString(", ") { argument -> groovyQuoted(argument) }
         return """
             plugins {
                 id 'application'
@@ -87,6 +87,4 @@ object PluginRunBuild {
             }
             """.trimIndent()
     }
-
-    private fun quoted(text: String): String = "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
 }

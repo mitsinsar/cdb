@@ -19,7 +19,18 @@ class RecordLaunchTest {
         LaunchInputs(
             requested =
                 RequestedLaunch(
-                    target = TargetFlags(Path.of("app.jar"), null, null, emptyList(), null, emptyList()),
+                    target =
+                        TargetFlags(
+                            Path.of("app.jar"),
+                            null,
+                            null,
+                            emptyList(),
+                            null,
+                            emptyList(),
+                            false,
+                            null,
+                            emptyList(),
+                        ),
                     jvmArgs = emptyList(),
                     env = emptyMap(),
                     unsetEnv = emptyList(),

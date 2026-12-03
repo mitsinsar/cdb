@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.environment.EnvironmentSettings
+import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import java.nio.file.Path
 
 internal data class LaunchSpec(
@@ -23,6 +24,15 @@ internal sealed interface LaunchTarget {
     data class Command(
         val words: List<String>,
     ) : LaunchTarget
+
+    data class Gradle(
+        val wrapper: Path,
+        val pluginJar: Path,
+        val projectFolder: Path,
+        val task: GradleTask,
+        val gradleArgs: List<String>,
+        val appArgs: List<String>,
+    ) : LaunchTarget
 }
 
 internal enum class Inject { JAVAAGENT, ENV }
@@ -36,7 +46,7 @@ internal data class LaunchOptions(
     val cwd: Path?,
     val name: String?,
     val dataDir: Path?,
-    val agentJar: Path,
+    val agentJar: Path?,
     val inject: Inject?,
     val launchId: String,
     val cdbHome: Path,

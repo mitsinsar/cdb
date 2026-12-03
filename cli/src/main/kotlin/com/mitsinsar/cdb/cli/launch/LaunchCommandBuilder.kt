@@ -7,18 +7,21 @@ internal const val JAVA_OPTIONS_VARIABLE = "JDK_JAVA_OPTIONS"
 
 internal fun buildProcess(spec: LaunchSpec): BuiltProcess {
     val options = spec.options
-    val javaOptions = options.jvmArgs + agentOptionsOf(options)
+    val javaOptions = options.jvmArgs + javaAgentOptionsOf(options) + launchPropertiesOf(options)
     val environment = environmentChanges(options)
     return when (val target = spec.target) {
         is LaunchTarget.Jar -> BuiltProcess(jarCommand(target, options, javaOptions), environment)
         is LaunchTarget.MainClass -> BuiltProcess(mainClassCommand(target, options, javaOptions), environment)
         is LaunchTarget.Command -> buildCommandProcess(target, options, javaOptions)
+        is LaunchTarget.Gradle -> BuiltProcess(gradleCommand(target, options), environment = emptyMap())
     }
 }
 
-private fun agentOptionsOf(options: LaunchOptions): List<String> =
+private fun javaAgentOptionsOf(options: LaunchOptions): List<String> =
+    listOfNotNull(options.agentJar?.let { agentJar -> "-javaagent:$agentJar" })
+
+internal fun launchPropertiesOf(options: LaunchOptions): List<String> =
     listOfNotNull(
-        "-javaagent:${options.agentJar}",
         "-D${AgentProperties.LAUNCH_ID}=${options.launchId}",
         "-D${AgentProperties.HOME}=${options.cdbHome}",
         options.name?.let { name -> "-D${AgentProperties.NAME}=$name" },
@@ -71,5 +74,5 @@ private fun injectsJavaAgent(
         null -> target.words.firstOrNull()?.let(::isJavaExecutable) == true
     }
 
-private fun environmentChanges(options: LaunchOptions): Map<String, String?> =
+internal fun environmentChanges(options: LaunchOptions): Map<String, String?> =
     options.env + options.unsetEnv.associateWith { null }

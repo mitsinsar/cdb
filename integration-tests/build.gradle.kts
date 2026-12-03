@@ -96,6 +96,7 @@ tasks.test {
             "-Dcdb.pluginJar=${pluginJar.singleFile.absolutePath}",
             "-Dcdb.sampleApps=${sampleAppNames.joinToString(",", transform = ::sampleAppEntry)}",
             "-Dcdb.cli=${cliStartScript.asFile.absolutePath}",
+            "-Dcdb.rootDirectory=${rootProject.layout.projectDirectory.asFile.absolutePath}",
             "-Dcdb.showSampleWindows=true".takeIf { project.hasProperty("showSampleWindows") },
             "-Dcdb.$clipboardTestsProperty=true".takeIf { runsClipboardTests },
             "-Dcdb.$windowStateTestsProperty=true".takeIf { runsWindowStateTests },

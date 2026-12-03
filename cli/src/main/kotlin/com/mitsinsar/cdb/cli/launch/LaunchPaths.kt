@@ -10,7 +10,7 @@ internal fun withAbsolutePaths(
     val options = spec.options
     val absoluteOptions =
         options.copy(
-            agentJar = workingDirectory.resolve(options.agentJar),
+            agentJar = options.agentJar?.let(workingDirectory::resolve),
             dataDir = options.dataDir?.let(workingDirectory::resolve),
         )
     return LaunchSpec(absoluteTarget(spec.target, workingDirectory), absoluteOptions)
@@ -23,7 +23,7 @@ private fun absoluteTarget(
     when (target) {
         is LaunchTarget.Jar -> target.copy(path = workingDirectory.resolve(target.path))
         is LaunchTarget.MainClass -> target.copy(classpath = absoluteClasspath(target.classpath, workingDirectory))
-        is LaunchTarget.Command -> target
+        is LaunchTarget.Command, is LaunchTarget.Gradle -> target
     }
 
 // Entries go through java.io.File rather than Path because a classpath wildcard such as lib/* is not a valid Path

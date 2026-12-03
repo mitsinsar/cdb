@@ -49,7 +49,18 @@ internal fun launchInputsOf(
     val inject = launch.inject?.let { stored -> INJECT_NAMES[stored] ?: return unknownValue("inject", stored) }
     val until = UNTIL_NAMES[launch.until] ?: return unknownValue("until", launch.until)
     val jar = launch.jar?.let(Path::of)
-    val target = TargetFlags(jar, launch.classpath, launch.main, launch.args, launch.java, launch.command)
+    val target =
+        TargetFlags(
+            jar = jar,
+            classpath = launch.classpath,
+            main = launch.main,
+            args = launch.args,
+            java = launch.java,
+            command = launch.command,
+            isGradle = false,
+            task = null,
+            gradleArgs = emptyList(),
+        )
     val requested =
         RequestedLaunch(
             target = target,

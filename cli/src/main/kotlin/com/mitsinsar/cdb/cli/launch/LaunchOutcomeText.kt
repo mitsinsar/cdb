@@ -26,6 +26,11 @@ internal object LaunchOutcomeText {
             LaunchStage.WINDOW_SHOWN -> "Waiting for the app's window…"
         }
 
+    fun buildingWithGradle(logFile: String?): String {
+        if (logFile == null) return "Building and starting the app with Gradle…"
+        return "Building and starting the app with Gradle… Log: $logFile"
+    }
+
     fun exitedEarly(exitCode: Int): String = "The app exited with code $exitCode before it was ready."
 
     fun exitedCleanlyWithoutApp(timeoutText: String): String =

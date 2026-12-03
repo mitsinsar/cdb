@@ -11,7 +11,7 @@ internal fun packagedAppProblem(target: LaunchTarget): String? {
 private fun packagedCandidate(target: LaunchTarget): String? =
     when (target) {
         is LaunchTarget.Jar -> target.path.toString()
-        is LaunchTarget.MainClass -> null
+        is LaunchTarget.MainClass, is LaunchTarget.Gradle -> null
         is LaunchTarget.Command -> target.words.firstOrNull()?.takeUnless(::isJavaExecutable)
     }
 

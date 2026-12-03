@@ -1,5 +1,8 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
+import com.mitsinsar.cdb.cli.launch.gradle.GradleTaskParse
+import com.mitsinsar.cdb.cli.launch.gradle.parseGradleTask
 import java.nio.file.Path
 
 internal data class TargetFlags(
@@ -9,6 +12,9 @@ internal data class TargetFlags(
     val args: List<String>,
     val java: String?,
     val command: List<String>,
+    val isGradle: Boolean,
+    val task: String?,
+    val gradleArgs: List<String>,
 )
 
 internal data class LaunchTargetNames(
@@ -18,16 +24,36 @@ internal data class LaunchTargetNames(
     val command: String,
     val args: String,
     val java: String?,
+    val gradle: String,
+    val task: String,
+    val gradleArgs: String,
 )
 
 internal const val JAVA_FLAG = "--java"
+internal const val DEFAULT_GRADLE_TASK = "run"
 
 internal val LAUNCH_FLAGS =
-    LaunchTargetNames("--jar", "--classpath", "--main", "a command after --", "--arg", JAVA_FLAG)
+    LaunchTargetNames(
+        jar = "--jar",
+        classpath = "--classpath",
+        main = "--main",
+        command = "a command after --",
+        args = "--arg",
+        java = JAVA_FLAG,
+        gradle = "--gradle",
+        task = "--task",
+        gradleArgs = "--gradle-arg",
+    )
 
 internal sealed interface TargetChoice {
     data class Chosen(
         val target: LaunchTarget,
+    ) : TargetChoice
+
+    data class GradleChosen(
+        val task: GradleTask,
+        val gradleArgs: List<String>,
+        val appArgs: List<String>,
     ) : TargetChoice
 
     data class Invalid(
@@ -36,6 +62,16 @@ internal sealed interface TargetChoice {
 }
 
 internal fun chooseTarget(
+    flags: TargetFlags,
+    names: LaunchTargetNames,
+): TargetChoice {
+    if (flags.isGradle) return gradleChoice(flags, names)
+    val gradleOnlyFlag = givenGradleOnlyFlag(flags, names)
+    if (gradleOnlyFlag != null) return TargetChoice.Invalid(LaunchTargetText.needsGradle(gradleOnlyFlag, names))
+    return javaTargetChoice(flags, names)
+}
+
+private fun javaTargetChoice(
     flags: TargetFlags,
     names: LaunchTargetNames,
 ): TargetChoice {
@@ -49,6 +85,39 @@ internal fun chooseTarget(
     if (flags.jar != null) return TargetChoice.Chosen(LaunchTarget.Jar(flags.jar, flags.args))
     return mainClassChoice(flags, names)
 }
+
+private fun givenGradleOnlyFlag(
+    flags: TargetFlags,
+    names: LaunchTargetNames,
+): String? {
+    if (flags.task != null) return names.task
+    if (flags.gradleArgs.isNotEmpty()) return names.gradleArgs
+    return null
+}
+
+private fun gradleChoice(
+    flags: TargetFlags,
+    names: LaunchTargetNames,
+): TargetChoice {
+    val conflictingFlag = givenNonGradleFlag(flags, names)
+    if (conflictingFlag != null) return TargetChoice.Invalid(LaunchTargetText.notWithGradle(conflictingFlag, names))
+    return when (val parsed = parseGradleTask(flags.task ?: DEFAULT_GRADLE_TASK)) {
+        is GradleTaskParse.Parsed -> TargetChoice.GradleChosen(parsed.task, flags.gradleArgs, flags.args)
+        is GradleTaskParse.Invalid -> TargetChoice.Invalid(LaunchTargetText.invalidTask(parsed.problem, names))
+    }
+}
+
+private fun givenNonGradleFlag(
+    flags: TargetFlags,
+    names: LaunchTargetNames,
+): String? =
+    listOfNotNull(
+        names.jar.takeIf { flags.jar != null },
+        names.classpath.takeIf { flags.classpath != null },
+        names.main.takeIf { flags.main != null },
+        names.command.takeIf { flags.command.isNotEmpty() },
+        names.java.takeIf { flags.java != null },
+    ).firstOrNull()
 
 private fun commandChoice(
     flags: TargetFlags,

@@ -107,6 +107,9 @@ private fun targetFlagsOf(request: LaunchRequest): TargetFlags =
         args = request.args,
         java = null,
         command = request.command,
+        isGradle = false,
+        task = null,
+        gradleArgs = emptyList(),
     )
 
 private fun settingsOf(request: LaunchRequest): LaunchSettings =

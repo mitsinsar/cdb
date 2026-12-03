@@ -30,7 +30,7 @@ internal data class LauncherSetup(
 
 internal fun launcherFor(
     setup: LauncherSetup,
-    reportStage: (LaunchStage) -> Unit,
+    reportStage: (StageReport) -> Unit,
 ): Launcher {
     val environment = setup.environment
     val tools =
@@ -44,8 +44,8 @@ internal fun launcherFor(
 }
 
 internal fun stageReportingLauncherFor(setup: LauncherSetup): Launcher =
-    launcherFor(setup) { stage ->
-        if (setup.environment.isStderrTerminal) setup.warn(LaunchOutcomeText.waitingFor(stage))
+    launcherFor(setup) { report ->
+        if (setup.environment.isStderrTerminal) setup.warn(stageMessage(report))
     }
 
 internal fun launchContextOf(

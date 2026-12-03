@@ -68,6 +68,7 @@ internal fun targetLabel(target: LaunchTarget): String =
         is LaunchTarget.Jar -> target.path.toString()
         is LaunchTarget.MainClass -> target.main
         is LaunchTarget.Command -> target.words.first()
+        is LaunchTarget.Gradle -> target.wrapper.toString()
     }
 
 private fun cleanupTextOf(cleanup: Cleanup): String? =
