@@ -13,7 +13,8 @@ internal object LaunchText {
     const val COMMAND_HELP = "Any command to run, after --: $COMMAND_MEANING"
     const val BUNDLE_MEANING =
         "Packaged app to launch: a MyApp.app, or an app folder from createDistributable. " +
-            "Runs the app's own jars from its launch config (.cfg) on a full JDK."
+            "Runs the app's own jars from its launch config (.cfg) on a JDK, " +
+            "or on the app's own runtime with ownRuntime."
     const val JAR_HELP = "Jar to run."
     const val CLASSPATH_HELP = "Classpath to run --main from."
     const val MAIN_HELP = "Main class to run from --classpath."

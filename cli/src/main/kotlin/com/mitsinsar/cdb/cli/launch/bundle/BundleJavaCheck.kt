@@ -7,6 +7,16 @@ internal data class BundleJavaVersions(
     val jdkMajor: Int?,
 )
 
+internal sealed interface JavaSetting {
+    data class Flag(
+        val name: String,
+    ) : JavaSetting
+
+    data class Environment(
+        val parameter: String,
+    ) : JavaSetting
+}
+
 internal sealed interface BundleJavaCheck {
     data object Fits : BundleJavaCheck
 
@@ -21,10 +31,11 @@ internal sealed interface BundleJavaCheck {
 
 internal fun checkBundleJava(
     versions: BundleJavaVersions,
-    javaFlag: String?,
+    javaSetting: JavaSetting,
 ): BundleJavaCheck {
     val appMajor = versions.appMajor ?: return BundleJavaCheck.Unchecked(BundleText.unknownAppJava(versions.appName))
-    val jdkMajor = versions.jdkMajor ?: return BundleJavaCheck.Unchecked(BundleText.unknownJdkJava(versions, javaFlag))
+    val jdkMajor =
+        versions.jdkMajor ?: return BundleJavaCheck.Unchecked(BundleText.unknownJdkJava(versions, javaSetting))
     if (appMajor <= jdkMajor) return BundleJavaCheck.Fits
-    return BundleJavaCheck.TooOld(BundleText.jdkTooOld(versions, javaFlag))
+    return BundleJavaCheck.TooOld(BundleText.jdkTooOld(versions, javaSetting))
 }

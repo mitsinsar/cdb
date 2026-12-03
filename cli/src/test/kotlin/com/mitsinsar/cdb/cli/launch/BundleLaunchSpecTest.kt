@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.launch
 import com.mitsinsar.cdb.cli.launch.bundle.BundleCopyText
 import com.mitsinsar.cdb.cli.launch.bundle.BundleJavaVersions
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
+import com.mitsinsar.cdb.cli.launch.bundle.JavaSetting
 import com.mitsinsar.cdb.cli.mcp.LAUNCH_PARAMETERS
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -61,13 +62,25 @@ class BundleLaunchSpecTest {
     fun `names no flag for the jdk when the caller has none`() {
         val bundle = writeSampleBundle(temp, appJavaVersion = "21.0.2")
         val java = writeSampleJdk(temp, javaVersion = "17.0.9")
-        val names = LAUNCH_FLAGS.copy(java = null)
 
-        val choice = chooseLaunchSpec(requestedFor(bundle, java), context, names)
+        val choice = chooseLaunchSpec(requestedFor(bundle, java), context, LAUNCH_PARAMETERS)
 
         val problem = (choice as SpecChoice.Refused).problem
-        assertEquals(BundleText.jdkTooOld(tooOldVersions(java), null), problem)
-        assertTrue(problem.endsWith("Set JAVA_HOME to a newer JDK."), problem)
+        assertEquals(BundleText.jdkTooOld(tooOldVersions(java), JavaSetting.Environment("\"env\"")), problem)
+        assertTrue(problem.endsWith("Pass JAVA_HOME of a newer JDK in \"env\"."), problem)
+    }
+
+    @Test
+    fun `checks the java found on the PATH given for the app`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "21.0.2")
+        val java = writeSampleJdk(temp, javaVersion = "17.0.9")
+        val requested = sampleBundleRequest(bundle, java = null).copy(env = mapOf("PATH" to "${java.parent}"))
+
+        val choice = chooseLaunchSpec(requested, context, LAUNCH_FLAGS)
+
+        val versions = BundleJavaVersions(SAMPLE_BUNDLE_NAME, 21, "java", 17)
+        val expected = BundleText.jdkTooOld(versions, JavaSetting.Flag("--java"))
+        assertEquals(SpecChoice.Refused(expected), choice)
     }
 
     @Test
@@ -75,10 +88,10 @@ class BundleLaunchSpecTest {
         val bundle = writeSampleBundle(temp, appJavaVersion = "17")
         val java = Files.createFile(temp.resolve("java"))
 
-        val choice = chooseLaunchSpec(requestedFor(bundle, java), context, LAUNCH_FLAGS.copy(java = null))
+        val choice = chooseLaunchSpec(requestedFor(bundle, java), context, LAUNCH_PARAMETERS)
 
         val warning = (choice as SpecChoice.Built).warnings.single()
-        assertTrue(warning.endsWith("Set JAVA_HOME to the JDK to check it."), warning)
+        assertTrue(warning.endsWith("Pass JAVA_HOME of the JDK in \"env\" to check it."), warning)
     }
 
     @Test

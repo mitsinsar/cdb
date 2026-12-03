@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.cli.launch
 
 import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
 import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
+import com.mitsinsar.cdb.cli.launch.bundle.JavaSetting
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTaskParse
 import com.mitsinsar.cdb.cli.launch.gradle.parseGradleTask
@@ -27,6 +28,7 @@ internal data class LaunchTargetNames(
     val bundle: String?,
     val args: String,
     val java: String?,
+    val env: String,
     val gradle: String,
     val task: String,
     val gradleArgs: String,
@@ -44,6 +46,7 @@ internal val LAUNCH_FLAGS =
         bundle = null,
         args = "--arg",
         java = JAVA_FLAG,
+        env = "--env",
         gradle = "--gradle",
         task = "--task",
         gradleArgs = "--gradle-arg",
@@ -63,7 +66,7 @@ internal sealed interface TargetChoice {
     data class BundleChosen(
         val bundle: AppBundle,
         val appArgs: List<String>,
-        val javaFlag: String?,
+        val javaSetting: JavaSetting,
     ) : TargetChoice
 
     data class Invalid(

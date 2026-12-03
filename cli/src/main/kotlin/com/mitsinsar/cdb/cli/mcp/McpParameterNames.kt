@@ -127,6 +127,7 @@ internal val LAUNCH_PARAMETERS =
         bundle = quoted(ParameterName.BUNDLE),
         args = quoted(ParameterName.ARGS),
         java = null,
+        env = quoted(ParameterName.ENV),
         gradle = quoted(ParameterName.GRADLE),
         task = quoted(ParameterName.TASK),
         gradleArgs = quoted(ParameterName.GRADLE_ARGS),

@@ -83,12 +83,17 @@ private fun javaLaunchSpec(
 internal fun firstProblem(spec: LaunchSpec): String? =
     packagedAppProblem(spec.target) ?: spec.options.agentJar?.let(::agentPathProblem) ?: javaOptionsProblem(spec)
 
+internal fun appVariablesOf(
+    requested: RequestedLaunch,
+    context: LaunchContext,
+): Map<String, String> = context.variables + requested.env - requested.unsetEnv.toSet()
+
 internal fun launchOptions(
     requested: RequestedLaunch,
     agentJar: Path?,
     context: LaunchContext,
 ): LaunchOptions {
-    val appVariables = context.variables + requested.env - requested.unsetEnv.toSet()
+    val appVariables = appVariablesOf(requested, context)
     return LaunchOptions(
         java = requested.target.java ?: defaultJava(appVariables),
         jvmArgs = requested.jvmArgs,

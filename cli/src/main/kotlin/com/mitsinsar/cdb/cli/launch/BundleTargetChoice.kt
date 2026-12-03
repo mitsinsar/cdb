@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.launch
 import com.mitsinsar.cdb.cli.launch.bundle.AppBundle
 import com.mitsinsar.cdb.cli.launch.bundle.BundleLookup
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
+import com.mitsinsar.cdb.cli.launch.bundle.JavaSetting
 import com.mitsinsar.cdb.cli.launch.bundle.findAppBundleAt
 import com.mitsinsar.cdb.cli.launch.bundle.pathOfWord
 import java.nio.file.Path
@@ -24,7 +25,7 @@ internal fun bundleChoice(
     val refusedFlag = givenNonBundleFlag(flags, names)
     if (refusedFlag != null) return TargetChoice.Invalid(BundleText.notWithBundle(refusedFlag))
     if (flags.command.size > 1) return TargetChoice.Invalid(BundleText.bundleAlone(names.command, names.args))
-    return TargetChoice.BundleChosen(bundle, flags.args, names.java)
+    return TargetChoice.BundleChosen(bundle, flags.args, javaSettingOf(names))
 }
 
 private fun givenNonBundleFlag(
@@ -39,3 +40,6 @@ private fun givenNonBundleFlag(
         names.task.takeIf { flags.task != null },
         names.gradleArgs.takeIf { flags.gradleArgs.isNotEmpty() },
     ).firstOrNull()
+
+private fun javaSettingOf(names: LaunchTargetNames): JavaSetting =
+    names.java?.let(JavaSetting::Flag) ?: JavaSetting.Environment(names.env)

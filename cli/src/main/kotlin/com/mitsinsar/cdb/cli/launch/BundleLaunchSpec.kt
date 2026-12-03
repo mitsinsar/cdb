@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.cli.launch.bundle.BundleCopyText
 import com.mitsinsar.cdb.cli.launch.bundle.BundleJavaCheck
 import com.mitsinsar.cdb.cli.launch.bundle.BundleJavaVersions
 import com.mitsinsar.cdb.cli.launch.bundle.BundleText
+import com.mitsinsar.cdb.cli.launch.bundle.JavaSetting
 import com.mitsinsar.cdb.cli.launch.bundle.LaunchConfigParse
 import com.mitsinsar.cdb.cli.launch.bundle.bundleCopyOf
 import com.mitsinsar.cdb.cli.launch.bundle.checkBundleJava
@@ -37,7 +38,7 @@ internal fun bundleLaunchSpec(
     val problem = firstProblem(spec)
     if (problem != null) return SpecChoice.Refused(problem)
     return when (target.mode) {
-        BundleMode.JDK -> checkedJava(BuiltBundle(spec, target, choice.javaFlag), context)
+        BundleMode.JDK -> checkedJava(BuiltBundle(spec, target, choice.javaSetting, appVariablesOf(requested, context)))
         BundleMode.OWN_RUNTIME -> checkedRuntime(spec, target)
     }
 }
@@ -64,23 +65,21 @@ internal fun refusedCopyWithoutBundle(requested: RequestedLaunch): SpecChoice.In
 private data class BuiltBundle(
     val spec: LaunchSpec,
     val target: LaunchTarget.Bundle,
-    val javaFlag: String?,
+    val javaSetting: JavaSetting,
+    val variables: Map<String, String>,
 )
 
-private fun checkedJava(
-    built: BuiltBundle,
-    context: LaunchContext,
-): SpecChoice {
-    val (spec, target, javaFlag) = built
+private fun checkedJava(built: BuiltBundle): SpecChoice {
+    val spec = built.spec
     val java = spec.options.java
     val versions =
         BundleJavaVersions(
-            target.bundle.name,
-            target.runtime?.javaMajor,
+            built.target.bundle.name,
+            built.target.runtime?.javaMajor,
             java,
-            readJdkJavaMajor(java, context.variables),
+            readJdkJavaMajor(java, built.variables),
         )
-    return when (val check = checkBundleJava(versions, javaFlag)) {
+    return when (val check = checkBundleJava(versions, built.javaSetting)) {
         BundleJavaCheck.Fits -> SpecChoice.Built(spec, warnings = emptyList())
         is BundleJavaCheck.Unchecked -> SpecChoice.Built(spec, listOf(check.warning))
         is BundleJavaCheck.TooOld -> SpecChoice.Refused(check.problem)

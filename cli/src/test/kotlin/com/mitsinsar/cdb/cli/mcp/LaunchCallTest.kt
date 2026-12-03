@@ -9,9 +9,11 @@ import com.mitsinsar.cdb.cli.launch.LaunchSettings
 import com.mitsinsar.cdb.cli.launch.LaunchSpec
 import com.mitsinsar.cdb.cli.launch.LaunchStorage
 import com.mitsinsar.cdb.cli.launch.LaunchTarget
+import com.mitsinsar.cdb.cli.launch.SAMPLE_BUNDLE_NAME
 import com.mitsinsar.cdb.cli.launch.StubLaunchedJvmAttach
 import com.mitsinsar.cdb.cli.launch.bundle.JvmPids
 import com.mitsinsar.cdb.cli.launch.writeSampleBundle
+import com.mitsinsar.cdb.cli.launch.writeSampleJdk
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.mcp.tools.cdb.LaunchRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
@@ -64,6 +66,36 @@ class LaunchCallTest {
         call().launch(LaunchRequest(bundle = bundle.toString()))
 
         assertEquals(bundle, (launched.single().first.target as LaunchTarget.Bundle).bundle.root)
+    }
+
+    @Test
+    fun `runs the bundle on the JAVA_HOME given in env`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "17")
+        val javaHome = writeSampleJdk(temp, javaVersion = "21.0.2").parent.parent
+
+        call().launch(LaunchRequest(bundle = bundle.toString(), env = mapOf("JAVA_HOME" to javaHome.toString())))
+
+        assertEquals(
+            javaHome.resolve("bin/java").toString(),
+            launched
+                .single()
+                .first.options.java,
+        )
+    }
+
+    @Test
+    fun `checks the JAVA_HOME given in env against the app's java`() {
+        val bundle = writeSampleBundle(temp, appJavaVersion = "21.0.2")
+        val javaHome = writeSampleJdk(temp, javaVersion = "17.0.9").parent.parent
+        val java = javaHome.resolve("bin/java")
+
+        val answer = call().launch(LaunchRequest(bundle = bundle.toString(), env = mapOf("JAVA_HOME" to "$javaHome")))
+
+        val expected =
+            "$SAMPLE_BUNDLE_NAME was built for Java 21; $java is Java 17. " +
+                "Pass JAVA_HOME of a newer JDK in \"env\"."
+        assertEquals(ToolAnswer.Failed(expected), answer)
+        assertEquals(0, launched.size)
     }
 
     private fun call(): LaunchCall {

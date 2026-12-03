@@ -22,10 +22,10 @@ internal object BundleText {
 
     fun jdkTooOld(
         versions: BundleJavaVersions,
-        javaFlag: String?,
+        javaSetting: JavaSetting,
     ): String =
         "${versions.appName} was built for Java ${versions.appMajor}; ${versions.java} is Java ${versions.jdkMajor}. " +
-            newerJdkRemedy(javaFlag)
+            newerJdkRemedy(javaSetting)
 
     fun unknownAppJava(appName: String): String =
         "$appName's runtime does not say which Java it was built for, so cdb cannot check the JDK runs it. " +
@@ -33,11 +33,11 @@ internal object BundleText {
 
     fun unknownJdkJava(
         versions: BundleJavaVersions,
-        javaFlag: String?,
+        javaSetting: JavaSetting,
     ): String =
         "Cannot read which Java ${versions.java} is, so cdb cannot check it runs ${versions.appName}, " +
             "built for Java ${versions.appMajor}. Going ahead. " +
-            checkJdkRemedy(javaFlag)
+            checkJdkRemedy(javaSetting)
 
     fun notWithBundle(flag: String): String =
         "A packaged app cannot be combined with $flag: cdb runs the app's own jars and main class " +
@@ -53,12 +53,14 @@ internal object BundleText {
             "cdb launch <MyApp.app or app folder>."
 }
 
-private fun newerJdkRemedy(javaFlag: String?): String {
-    if (javaFlag == null) return "Set JAVA_HOME to a newer JDK."
-    return "Give a newer JDK with $javaFlag."
-}
+private fun newerJdkRemedy(javaSetting: JavaSetting): String =
+    when (javaSetting) {
+        is JavaSetting.Flag -> "Give a newer JDK with ${javaSetting.name}."
+        is JavaSetting.Environment -> "Pass JAVA_HOME of a newer JDK in ${javaSetting.parameter}."
+    }
 
-private fun checkJdkRemedy(javaFlag: String?): String {
-    if (javaFlag == null) return "Set JAVA_HOME to the JDK to check it."
-    return "Give the JDK with $javaFlag or set JAVA_HOME to check it."
-}
+private fun checkJdkRemedy(javaSetting: JavaSetting): String =
+    when (javaSetting) {
+        is JavaSetting.Flag -> "Give the JDK with ${javaSetting.name} or set JAVA_HOME to check it."
+        is JavaSetting.Environment -> "Pass JAVA_HOME of the JDK in ${javaSetting.parameter} to check it."
+    }
