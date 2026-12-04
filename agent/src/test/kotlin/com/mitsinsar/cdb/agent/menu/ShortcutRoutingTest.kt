@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.agent.window.WindowWaitClock
 import com.mitsinsar.cdb.protocol.request.KeyModifier
 import com.mitsinsar.cdb.protocol.request.KeyName
 import com.mitsinsar.cdb.protocol.request.KeyPress
+import com.mitsinsar.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.awt.AWTEvent
@@ -78,6 +79,19 @@ class ShortcutRoutingTest {
         val routing = router.route(listOf(workShortcut), window = null)
 
         assertEquals(KeyRouting.Routed(listOf(KeyRoute.ToFocusedElement(workShortcut))), routing)
+    }
+
+    @Test
+    fun `routes through the only frame when a dialog also has a screen menu bar`() {
+        val dialogMenuBar = SampleMenuBar().menuBar
+        val dialog =
+            FakeWindowHandle(FakeWindowState(title = "dialog", kind = WindowKind.DIALOG, menuBar = dialogMenuBar))
+        val router = MenuShortcutRouter(setup, { listOf(window, dialog) }) { true }
+
+        val routing = router.route(listOf(workShortcut), window = null)
+
+        val routes = (routing as KeyRouting.Routed).routes
+        assertEquals(listOf(listOf("View", "Work")), routes.map { route -> (route as KeyRoute.ToMenuItem).path })
     }
 
     private fun routesWith(

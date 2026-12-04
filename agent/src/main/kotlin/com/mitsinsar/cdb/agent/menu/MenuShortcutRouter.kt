@@ -16,6 +16,7 @@ import com.mitsinsar.cdb.protocol.menu.MenuEntryKind
 import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.AgentError
+import com.mitsinsar.cdb.protocol.window.WindowKind
 import javax.swing.JMenuBar
 import javax.swing.JMenuItem
 
@@ -55,10 +56,12 @@ internal class MenuShortcutRouter(
         described: List<DescribedWindow>,
         selector: WindowSelector?,
     ): JMenuBar? {
-        if (selector == null) return described.mapNotNull(::screenMenuBarOf).singleOrNull()
+        if (selector == null) return described.filter(::isFrame).mapNotNull(::screenMenuBarOf).singleOrNull()
         val choice = chooseWindow(described, selector) as? WindowChoice.Chosen ?: return null
         return screenMenuBarOf(choice.window)
     }
+
+    private fun isFrame(window: DescribedWindow): Boolean = window.info.kind == WindowKind.FRAME
 
     private fun screenMenuBarOf(window: DescribedWindow): JMenuBar? = window.handle.menuBar?.takeIf(isScreenMenuBar)
 }
