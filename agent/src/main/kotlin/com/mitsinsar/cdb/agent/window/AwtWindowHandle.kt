@@ -19,7 +19,6 @@ import java.awt.Toolkit
 import java.awt.Window
 import java.awt.event.WindowEvent
 import javax.swing.JMenuBar
-import javax.swing.RootPaneContainer
 
 internal class AwtWindowHandle(
     private val window: Window,
@@ -60,7 +59,7 @@ internal class AwtWindowHandle(
     override val owner: WindowHandle?
         get() = window.owner?.let { owner -> AwtWindowHandle(owner, post, fileDialogFiles) }
     override val fileDialog: FileDialogInfo? get() = (window as? FileDialog)?.let(::fileDialogFactsOf)
-    override val menuBar: JMenuBar? get() = (window as? RootPaneContainer)?.rootPane?.jMenuBar
+    override val menuBar: JMenuBar? get() = menuBarOf(window)
 
     override fun moveTo(
         x: Int,
