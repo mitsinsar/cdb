@@ -45,9 +45,9 @@ internal class AccessibilityTreeReader(
         window: IndexedValue<Window>,
         walker: AccessibleTreeWalker,
     ): WindowTree? {
+        if (isFileDialog(window.value)) return fileDialogTree(window.index, titleOf(window.value))
         val windowOrigin = readLocationOnScreen(window.value::getLocationOnScreen) ?: return null
         val root = walker.walk(WalkTarget(window.value, window.index, windowOrigin)) ?: return null
-        val tree = withRowsOutsideScrollPanesNotShowing(root)
-        return WindowTree(window.index, titleOf(window.value), tree, isFileDialog(window.value))
+        return WindowTree(window.index, titleOf(window.value), withRowsOutsideScrollPanesNotShowing(root))
     }
 }
