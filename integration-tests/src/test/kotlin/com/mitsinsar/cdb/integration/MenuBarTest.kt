@@ -13,11 +13,14 @@ import com.mitsinsar.cdb.protocol.tree.NodeState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
+private const val MAC_OS_NAME_PREFIX = "Mac"
+private val isMacOs = System.getProperty("os.name").startsWith(MAC_OS_NAME_PREFIX)
 private const val SCREEN_MENU_BAR_ARGUMENT = "-Dapple.laf.useScreenMenuBar=true"
 private const val VIEW_MENU = "View"
 private const val WORK_ITEM = "Work"
@@ -68,18 +71,20 @@ class MenuBarTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val states =
-            withMenuBar(sample, cdbHome) { app ->
-                awaitMenus(app)
-                val path = listOf(VIEW_MENU, DARK_MODE_ITEM)
-                val first = invokedItemOf(app.client.send(Command.InvokeMenu(window = null, path = path)))
-                val second = invokedItemOf(app.client.send(Command.InvokeMenu(window = null, path = path)))
-                assertEquals(DARK_MODE_TRUE_LINE, app.awaitOutputLine(DARK_MODE_TRUE_LINE))
-                assertEquals(DARK_MODE_FALSE_LINE, app.awaitOutputLine(DARK_MODE_FALSE_LINE))
-                listOf(first?.isChecked, second?.isChecked)
-            }
+        withMenuBar(sample, cdbHome) { app ->
+            awaitMenus(app)
+            val toggle = Command.InvokeMenu(window = null, path = listOf(VIEW_MENU, DARK_MODE_ITEM))
 
-        assertEquals(listOf(true, false), states)
+            val checked = app.client.send(toggle)
+
+            assertEquals(true, invokedItemOf(checked)?.isChecked, "First toggle answered $checked")
+            assertEquals(DARK_MODE_TRUE_LINE, app.awaitOutputLine(DARK_MODE_TRUE_LINE))
+
+            val unchecked = app.client.send(toggle)
+
+            assertEquals(false, invokedItemOf(unchecked)?.isChecked, "Second toggle answered $unchecked")
+            assertEquals(DARK_MODE_FALSE_LINE, app.awaitOutputLine(DARK_MODE_FALSE_LINE))
+        }
     }
 
     @ParameterizedTest
@@ -103,6 +108,7 @@ class MenuBarTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
+        assumeTrue(isMacOs, "The screen menu bar exists only on macOS")
         val options = menuBarOptions(jvmArguments = listOf(SCREEN_MENU_BAR_ARGUMENT))
         SampleAppProcess.start(sample, cdbHome, options).use { app ->
             app.awaitReady()
