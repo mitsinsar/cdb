@@ -4,6 +4,8 @@ import com.mitsinsar.cdb.agent.server.MAX_REQUEST_BYTES
 import com.mitsinsar.cdb.protocol.request.COMMAND_ASSERT
 import com.mitsinsar.cdb.protocol.request.COMMAND_CLIPBOARD_GET
 import com.mitsinsar.cdb.protocol.request.COMMAND_CLIPBOARD_SET
+import com.mitsinsar.cdb.protocol.request.COMMAND_DIALOG_CANCEL
+import com.mitsinsar.cdb.protocol.request.COMMAND_DIALOG_CHOOSE
 import com.mitsinsar.cdb.protocol.request.COMMAND_DOUBLE_TAP
 import com.mitsinsar.cdb.protocol.request.COMMAND_DRAG
 import com.mitsinsar.cdb.protocol.request.COMMAND_DUMP
@@ -80,6 +82,8 @@ class AgentProcessTest {
                     COMMAND_DRAG,
                     COMMAND_WINDOWS,
                     COMMAND_WINDOW,
+                    COMMAND_DIALOG_CHOOSE,
+                    COMMAND_DIALOG_CANCEL,
                     COMMAND_LOGS,
                     COMMAND_QUIT,
                     COMMAND_PROCESS,
