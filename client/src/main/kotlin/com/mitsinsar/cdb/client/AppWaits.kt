@@ -2,9 +2,9 @@
 
 package com.mitsinsar.cdb.client
 
-import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WaitCondition
 import com.mitsinsar.cdb.protocol.request.WindowSelector

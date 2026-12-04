@@ -25,12 +25,12 @@ import com.mitsinsar.cdb.cli.launch.LaunchTargetText
 import com.mitsinsar.cdb.cli.launch.LaunchText
 import com.mitsinsar.cdb.cli.selector.SelectorText
 import com.mitsinsar.cdb.cli.wait.waitIndexHelp
-import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import com.mitsinsar.cdb.mcp.tools.cdb.ParameterName
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolName
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolTexts
+import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 
 internal val appParameters =
     mapOf(ParameterName.APP to CliText.APP_OPTION_HELP, ParameterName.WINDOW to CliText.WINDOW_OPTION_HELP)

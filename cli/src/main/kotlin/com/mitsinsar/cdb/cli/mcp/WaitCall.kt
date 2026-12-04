@@ -12,12 +12,12 @@ import com.mitsinsar.cdb.cli.wait.waitDraftOf
 import com.mitsinsar.cdb.cli.wait.waitFailureOf
 import com.mitsinsar.cdb.cli.wait.waitedJson
 import com.mitsinsar.cdb.cli.wait.waitedText
-import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
 import com.mitsinsar.cdb.mcp.tools.cdb.WaitRequest
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.request.WaitCondition
 import com.mitsinsar.cdb.protocol.response.CommandResult
 

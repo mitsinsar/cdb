@@ -24,11 +24,11 @@ import com.mitsinsar.cdb.cli.selector.markOption
 import com.mitsinsar.cdb.cli.selector.regexOption
 import com.mitsinsar.cdb.cli.selector.roleOption
 import com.mitsinsar.cdb.cli.window.windowOption
-import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import com.mitsinsar.cdb.protocol.json.toJsonText
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.request.SHORTEST_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.response.CommandResult
 

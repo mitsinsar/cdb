@@ -1,10 +1,10 @@
 package com.mitsinsar.cdb.client
 
 import com.mitsinsar.cdb.client.connection.ClientResult
-import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.request.ElementCheck
 import com.mitsinsar.cdb.protocol.request.KeyModifier
 import com.mitsinsar.cdb.protocol.request.KeyName
