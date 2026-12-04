@@ -2,12 +2,14 @@ package com.mitsinsar.cdb.agent.tree
 
 import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.tree.NodeLayer
+import com.mitsinsar.cdb.protocol.tree.NodeState
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import java.awt.Point
 import javax.accessibility.Accessible
 import javax.accessibility.AccessibleContext
 import javax.accessibility.AccessibleEditableText
 import javax.accessibility.AccessibleRole
+import javax.swing.JMenuBar
 
 internal const val MAX_TREE_DEPTH = 200
 private val emptyBounds = Bounds(x = 0.0, y = 0.0, width = 0.0, height = 0.0)
@@ -22,6 +24,7 @@ private data class WalkPosition(
     val target: WalkTarget,
     val depth: Int,
     val layer: NodeLayer?,
+    val isInMenuBar: Boolean,
 )
 
 internal class AccessibleTreeWalker(
@@ -38,7 +41,10 @@ internal class AccessibleTreeWalker(
 
     fun walk(target: WalkTarget): UiNode? {
         layerCount = 0
-        return readNodeOrSkip(target.root, WalkPosition(target, depth = 0, layer = null))?.let(::inDrawingOrder)
+        return readNodeOrSkip(
+            target.root,
+            WalkPosition(target, depth = 0, layer = null, isInMenuBar = false),
+        )?.let(::inDrawingOrder)
     }
 
     private fun readNodeOrSkip(
@@ -71,14 +77,28 @@ internal class AccessibleTreeWalker(
             role = roleNameOf(role),
             name = nameOf(semantics, context.accessibleName, role),
             description = context.accessibleDescription,
-            states = nodeStatesOf(context.accessibleStateSet),
+            states = nodeStatesOf(context.accessibleStateSet) + menuBarStatesOf(position),
             value = readValue(context, role),
             bounds = readBounds(context, target.windowOrigin),
             testTag = (semantics as? NodeSemantics.Read)?.testTag,
             windowIndex = target.windowIndex,
-            children = readChildren(context, WalkPosition(target, position.depth + 1, layer)),
+            children = readChildren(context, childPosition(accessible, position, layer)),
             layer = layer,
         )
+    }
+
+    private fun childPosition(
+        accessible: Accessible,
+        position: WalkPosition,
+        layer: NodeLayer?,
+    ): WalkPosition {
+        val isInMenuBar = position.isInMenuBar || accessible is JMenuBar
+        return WalkPosition(position.target, position.depth + 1, layer, isInMenuBar)
+    }
+
+    private fun menuBarStatesOf(position: WalkPosition): Set<NodeState> {
+        if (!position.isInMenuBar) return emptySet()
+        return setOf(NodeState.IN_MENU_BAR)
     }
 
     private fun enterLayer(

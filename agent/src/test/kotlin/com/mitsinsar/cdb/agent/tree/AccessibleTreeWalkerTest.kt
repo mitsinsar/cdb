@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.agent.tree
 
+import com.mitsinsar.cdb.protocol.tree.NodeState
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -12,6 +13,11 @@ import java.lang.reflect.Proxy
 import java.util.concurrent.TimeUnit
 import javax.accessibility.Accessible
 import javax.accessibility.AccessibleComponent
+import javax.swing.JButton
+import javax.swing.JMenu
+import javax.swing.JMenuBar
+import javax.swing.JMenuItem
+import javax.swing.JPanel
 
 private const val TEST_TIMEOUT_SECONDS = 10L
 private const val WALK_TIMEOUT_MS = 1_000L
@@ -89,6 +95,27 @@ class AccessibleTreeWalkerTest {
         val node = walk(root, frozenClock())
 
         assertEquals(2, countNodes(node))
+    }
+
+    @Test
+    fun `marks nodes in the menu bar`() {
+        val view = JMenu("View")
+        view.add(JMenuItem("Work"))
+        val menuBar = JMenuBar()
+        menuBar.add(view)
+        val content = JPanel()
+        content.add(menuBar)
+        content.add(JButton("Save"))
+
+        val root = walk(content, frozenClock())
+
+        val markedNames = allNodesUnder(root).filter { node -> NodeState.IN_MENU_BAR in node.states }.map(UiNode::name)
+        assertEquals(listOf("View", "Work"), markedNames)
+    }
+
+    private fun allNodesUnder(node: UiNode?): List<UiNode> {
+        if (node == null) return emptyList()
+        return flatten(node)
     }
 
     private fun componentWithoutLocation(): AccessibleComponent =
