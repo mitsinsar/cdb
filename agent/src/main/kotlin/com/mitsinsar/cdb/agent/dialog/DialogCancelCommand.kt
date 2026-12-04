@@ -26,7 +26,8 @@ internal class DialogCancelCommand(
     private fun cancel(request: Command.DialogCancel): Outcome =
         when (val choice = chooseFileDialog(describeWindows(showing()), request.window)) {
             is FileDialogChoice.Chosen -> {
-                answerAndFocusOwner(choice.window, FileDialogAnswer.Cancelled)
+                choice.window.handle.answerFileDialog(FileDialogAnswer.Cancelled)
+                focusOwnerOf(choice.window)
                 Outcome.Success(CommandResult.FileDialogCancelled(choice.window.info))
             }
 

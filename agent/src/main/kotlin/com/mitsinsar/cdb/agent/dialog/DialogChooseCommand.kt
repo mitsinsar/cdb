@@ -51,7 +51,8 @@ internal class DialogChooseCommand(
         window: DescribedWindow,
         paths: List<String>,
     ): Outcome {
-        val update = answerAndFocusOwner(window, FileDialogAnswer.Chosen(paths.map { path -> File(path) }))
+        val update = window.handle.answerFileDialog(FileDialogAnswer.Chosen(paths.map { path -> File(path) }))
+        focusOwnerOf(window)
         return Outcome.Success(CommandResult.FileDialogChosen(window.info, paths, update == FilesUpdate.SET))
     }
 }
