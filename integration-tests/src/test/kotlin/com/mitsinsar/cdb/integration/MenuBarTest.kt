@@ -3,8 +3,6 @@
 package com.mitsinsar.cdb.integration
 
 import com.mitsinsar.cdb.client.InternalCdbApi
-import com.mitsinsar.cdb.client.connection.ClientResult
-import com.mitsinsar.cdb.protocol.menu.MenuEntry
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.KeyModifier
 import com.mitsinsar.cdb.protocol.request.KeyName
@@ -18,10 +16,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
-import java.nio.file.Files
 import java.nio.file.Path
 
-private const val MENU_BAR_PROPERTY = "cdb.sample.menuBar"
 private const val SCREEN_MENU_BAR_ARGUMENT = "-Dapple.laf.useScreenMenuBar=true"
 private const val VIEW_MENU = "View"
 private const val WORK_ITEM = "Work"
@@ -33,8 +29,6 @@ private const val ABOUT_LINE = "cdb-sample: menu about"
 private const val WORK_LINE = "cdb-sample: menu work"
 private const val DARK_MODE_TRUE_LINE = "cdb-sample: dark mode true"
 private const val DARK_MODE_FALSE_LINE = "cdb-sample: dark mode false"
-private const val MENU_READY_TIMEOUT_MS = 10_000L
-private const val SECOND_LINE_CHECK_MS = 1_000L
 
 class MenuBarTest {
     @ParameterizedTest
@@ -140,38 +134,4 @@ class MenuBarTest {
         val menuBarNames = menuBarNodes.mapNotNull { node -> node.name }
         assertTrue(menuBarNames.containsAll(listOf(VIEW_MENU, HELP_MENU)), "Menu bar nodes: $menuBarNames")
     }
-
-    private fun invokedItemOf(result: ClientResult): MenuEntry? =
-        (successOf(result) as? CommandResult.MenuInvoked)?.item
-
-    private fun menuBarOptions(jvmArguments: List<String> = emptyList()): SampleAppOptions =
-        SampleAppOptions(systemProperties = mapOf(MENU_BAR_PROPERTY to "true"), jvmArguments = jvmArguments)
-
-    private fun awaitMenus(app: SampleAppProcess): List<MenuEntry> {
-        val menus =
-            awaitValue(MENU_READY_TIMEOUT_MS) {
-                (successOf(app.client.send(Command.ListMenu(window = null))) as? CommandResult.MenuList)?.menus
-            }
-        return checkNotNull(menus) { "The sample showed no menu bar within $MENU_READY_TIMEOUT_MS ms" }
-    }
-
-    private fun hasSecondLine(
-        app: SampleAppProcess,
-        line: String,
-    ): Boolean = awaitCondition(SECOND_LINE_CHECK_MS) { lineCount(app, line) > 1 }
-
-    private fun lineCount(
-        app: SampleAppProcess,
-        line: String,
-    ): Int = Files.readAllLines(app.stdoutFile).count { output -> output == line }
-
-    private fun <T> withMenuBar(
-        sample: SampleAppBuild,
-        cdbHome: Path,
-        action: (SampleAppProcess) -> T,
-    ): T =
-        SampleAppProcess.start(sample, cdbHome, menuBarOptions()).use { app ->
-            app.awaitReady()
-            action(app)
-        }
 }
