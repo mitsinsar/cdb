@@ -321,6 +321,7 @@ Without `--into`, clearing says `Cleared the focused element`. `--json` is the s
 | Case | Message | Exit |
 | --- | --- | --- |
 | Nothing has focus | `SampleAppKt (pid 59267) rejected the request: No element has keyboard focus; name an element to type into` | 2 |
+| Nothing has focus and a file dialog is open | `No focused element in SampleAppKt (pid 59267).`, then the file dialog hint ([A file dialog is open](../troubleshooting.md#a-file-dialog-is-open)) | 1 |
 | Empty text without `--clear` | `The text to type is empty. To only clear a field, add --clear.` | 2 |
 | Empty text, older agent | `The agent in SampleAppKt (pid 59267) is older and doesn't support --clear with an empty text; relaunch it with cdb launch` | 3 |
 | The element did not take focus | `SampleAppKt (pid 59267) rejected the request: The <role> "<name>" did not take keyboard focus` | 2 |
