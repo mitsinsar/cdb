@@ -76,6 +76,8 @@ fun runSampleUi() {
             LaunchedEffect(Unit) {
                 if (!isHidden) withFrameNanos { }
                 EventQueue.invokeLater { println(READY_LINE) }
+                EventQueue.invokeLater { openRequestedFileDialog(window) }
+                EventQueue.invokeLater { openRequestedFileChooser(window) }
             }
         }
         if (isDialogOpen) SampleDialog(onClose = { isDialogOpen = false })

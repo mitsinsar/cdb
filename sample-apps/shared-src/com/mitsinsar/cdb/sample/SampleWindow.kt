@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.rememberWindowState
+import java.awt.Dialog
 import java.awt.Window.Type as WindowType
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
@@ -23,6 +24,12 @@ internal data class SampleWindowSpec(
 )
 
 internal fun isSampleOffscreen(): Boolean = System.getProperty(OFFSCREEN_PROPERTY).toBoolean()
+
+internal fun moveDialogOffscreen(dialog: Dialog) {
+    dialog.isUndecorated = true
+    dialog.type = WindowType.UTILITY
+    dialog.setLocation(OFFSCREEN_POSITION, OFFSCREEN_POSITION)
+}
 
 @Composable
 internal fun SampleWindow(

@@ -6,7 +6,6 @@ import androidx.compose.ui.window.FrameWindowScope
 import java.awt.Dialog
 import java.awt.Frame
 import java.awt.Label
-import java.awt.Window
 
 private const val AWT_DIALOG_PROPERTY = "cdb.sample.awtDialog"
 private const val AWT_DIALOG_TITLE = "AWT dialog"
@@ -31,11 +30,5 @@ private fun plainDialogOwnedBy(owner: Frame): Dialog =
         focusableWindowState = false
         add(Label(AWT_DIALOG_TEXT))
         setSize(AWT_DIALOG_WIDTH, AWT_DIALOG_HEIGHT)
-        if (isSampleOffscreen()) moveOffscreen(this)
+        if (isSampleOffscreen()) moveDialogOffscreen(this)
     }
-
-private fun moveOffscreen(dialog: Dialog) {
-    dialog.isUndecorated = true
-    dialog.type = Window.Type.UTILITY
-    dialog.setLocation(OFFSCREEN_POSITION, OFFSCREEN_POSITION)
-}
