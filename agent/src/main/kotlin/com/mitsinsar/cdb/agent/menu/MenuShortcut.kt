@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.agent.input.modifierKeyOf
 import com.mitsinsar.cdb.protocol.codec.wireName
 import com.mitsinsar.cdb.protocol.request.KeyModifier
 import com.mitsinsar.cdb.protocol.request.KeyName
+import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.request.wireText
 import java.awt.event.KeyEvent
 
@@ -20,6 +21,14 @@ internal fun shortcutText(
 }
 
 internal fun isRoutableShortcut(keyCode: Int): Boolean = keyNameOf(keyCode) != null
+
+internal fun shortcutKeyPress(
+    keyCode: Int,
+    modifiers: Int,
+): KeyPress? {
+    val keyName = keyNameOf(keyCode) ?: return null
+    return KeyPress(keyName, heldModifiers(modifiers).toSet())
+}
 
 private fun jdkKeyText(keyCode: Int): String =
     punctuationKeyTexts[keyCode] ?: KeyEvent.getKeyText(keyCode).lowercase().replace(" ", "")

@@ -14,6 +14,7 @@ import com.mitsinsar.cdb.agent.info.InfoCommand
 import com.mitsinsar.cdb.agent.input.EdtTargetPointer
 import com.mitsinsar.cdb.agent.input.FocusOwner
 import com.mitsinsar.cdb.agent.input.KeyCommand
+import com.mitsinsar.cdb.agent.input.KeyInput
 import com.mitsinsar.cdb.agent.input.KeySender
 import com.mitsinsar.cdb.agent.input.KeySteps
 import com.mitsinsar.cdb.agent.input.PointerEvents
@@ -29,6 +30,7 @@ import com.mitsinsar.cdb.agent.input.osName
 import com.mitsinsar.cdb.agent.input.pasteChord
 import com.mitsinsar.cdb.agent.input.selectAllChord
 import com.mitsinsar.cdb.agent.menu.menuCommandHandlers
+import com.mitsinsar.cdb.agent.menu.menuShortcutRouter
 import com.mitsinsar.cdb.agent.screenshot.CaptureStep
 import com.mitsinsar.cdb.agent.screenshot.PaintCapture
 import com.mitsinsar.cdb.agent.screenshot.ScreenCapture
@@ -122,8 +124,9 @@ internal object AgentStarter {
         val gate = UiStartGate(AwtEventQueueThreadCheck)
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
         val recomposition = RecompositionSources(edtRunner)
-        val contentHandlers = contentCommandHandlers(gate, edtRunner, recomposition)
         val windowSetup = lazy { windowCommandSetup(edtRunner, recomposition, instrumentation) }
+        val shortcutRouter = lazy { menuShortcutRouter(windowSetup.value) }
+        val contentHandlers = contentCommandHandlers(gate, ContentSources(edtRunner, recomposition, shortcutRouter))
         val windowHandlers =
             windowCommandHandlers(gate, windowSetup) + dialogCommandHandlers(gate, windowSetup) +
                 menuCommandHandlers(gate, windowSetup)
@@ -154,12 +157,11 @@ internal object AgentStarter {
 
     private fun contentCommandHandlers(
         gate: UiStartGate,
-        edtRunner: EdtRunner,
-        recomposition: RecompositionSources,
+        sources: ContentSources,
     ): Map<String, CommandHandler> {
+        val (edtRunner, recomposition) = sources
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
-        val pointerEvents =
-            lazy { PointerEvents({ Toolkit.getDefaultToolkit().systemEventQueue }, System::currentTimeMillis) }
+        val pointerEvents = lazy(::systemQueuePointerEvents)
         val recompositionWait = recomposition.recompositionWait
         val announcementRetry = FocusAnnouncementRetry(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
         val targetWait = TargetWait(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
@@ -189,7 +191,7 @@ internal object AgentStarter {
                         recomposition.recomposers,
                     ),
             ) +
-            textInputCommandHandlers(gate, focusOwner, lazy { KeySteps(edtRunner, recompositionWait.value) }) +
+            textInputCommandHandlers(gate, focusOwner, sources) +
             gestureCommandHandlers(
                 gate,
                 GestureInput(edtTargetPointer, pointerEvents, recompositionWait, edtTreeReader),
@@ -199,15 +201,22 @@ internal object AgentStarter {
     private fun textInputCommandHandlers(
         gate: UiStartGate,
         focusOwner: Lazy<FocusOwner>,
-        keySteps: Lazy<KeySteps>,
+        sources: ContentSources,
     ): Map<String, CommandHandler> {
+        val keySteps = lazy { KeySteps(sources.edtRunner, sources.recomposition.recompositionWait.value) }
         val keySender = lazy { KeySender(::dispatchToComponent, selectAllChord(osName())) }
         val pasteKeys = lazy { PasteKeys(keySteps.value, keySender.value, pasteChord(osName())) }
         return mapOf(
             COMMAND_TYPE to
                 gate.guard(noWindowBeforeUiStart) { TypeCommand(focusOwner.value, keySteps.value, keySender.value) },
             COMMAND_KEY to
-                gate.guard(noWindowBeforeUiStart) { KeyCommand(focusOwner.value, keySteps.value, keySender.value) },
+                gate.guard(noWindowBeforeUiStart) {
+                    KeyCommand(
+                        focusOwner.value,
+                        keySteps.value,
+                        KeyInput(keySender.value, sources.shortcutRouter.value),
+                    )
+                },
         ) + clipboardCommandHandlers(gate, focusOwner, pasteKeys)
     }
 
@@ -256,6 +265,9 @@ internal object AgentStarter {
             isAttached = config.isAttached,
         )
 }
+
+private fun systemQueuePointerEvents(): PointerEvents =
+    PointerEvents({ Toolkit.getDefaultToolkit().systemEventQueue }, System::currentTimeMillis)
 
 private fun screenshotCommand(treeCapture: TreeCapture): ScreenshotCommand =
     ScreenshotCommand(treeCapture, captureSteps(), ScreenCapture())
