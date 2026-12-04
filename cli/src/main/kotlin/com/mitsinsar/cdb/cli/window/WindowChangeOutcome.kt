@@ -66,7 +66,7 @@ private fun changedText(
     }
 }
 
-private fun refusedFailure(
+internal fun refusedFailure(
     refused: CommandResult.WindowRefused,
     change: WindowChange,
     app: PortFile,

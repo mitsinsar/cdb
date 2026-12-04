@@ -3,12 +3,14 @@ package com.mitsinsar.cdb.cli.window
 import com.github.ajalt.clikt.core.subcommands
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.dialog.FileDialogText
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.WindowChange
 import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.CommandResult
+import com.mitsinsar.cdb.protocol.response.WindowRefusal
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -32,6 +34,16 @@ class WindowCloseCommandTest {
         assertEquals("Closed window 1 \"Dialog\" of SampleAppKt (pid 4812).\n", run.result.stdout)
         val expected = Command.ChangeWindow(WindowSelector.ByTitle("Dialog"), WindowChange.Close(5_000L))
         assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `window close on a file dialog exits 2 with the file dialog hint`() {
+        val refused = CommandResult.WindowRefused(dialog, WindowRefusal.FILE_DIALOG)
+
+        val run = harness.run(listOf("window", "close", "-w", "Dialog")) { answered(refused) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains(FileDialogText.cliHint("Dialog")), "Stderr: ${run.result.stderr}")
     }
 
     @Test

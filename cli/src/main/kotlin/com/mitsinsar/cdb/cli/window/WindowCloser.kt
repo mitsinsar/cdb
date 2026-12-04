@@ -36,11 +36,19 @@ internal class WindowCloser(
         outcome: RunOutcome.Succeeded,
         timeoutMs: Long,
     ): WindowCloseOutcome {
+        val refused = outcome.result as? CommandResult.WindowRefused
+        if (refused != null) return refusedClose(refused, outcome.app, timeoutMs)
         val closed = outcome.result as? CommandResult.WindowClosed
         if (closed == null) return WindowCloseOutcome.Refused(unexpectedResult(outcome.app))
         if (!closed.isClosed) return WindowCloseOutcome.StillOpen(outcome.app, closed.window, timeoutMs)
         return WindowCloseOutcome.Closed(outcome.app, closed.window, hasAppExited = false)
     }
+
+    private fun refusedClose(
+        refused: CommandResult.WindowRefused,
+        app: PortFile,
+        timeoutMs: Long,
+    ): WindowCloseOutcome = WindowCloseOutcome.Refused(refusedFailure(refused, WindowChange.Close(timeoutMs), app))
 
     private fun unanswered(
         outcome: RunOutcome.Failed,
