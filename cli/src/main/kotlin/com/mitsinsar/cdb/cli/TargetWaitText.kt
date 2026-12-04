@@ -14,6 +14,12 @@ internal object TargetWaitText {
         "How long to wait for the element to appear, $format, at most ${DurationText.of(longestMillis)}. " +
             "Default: ${DurationText.of(defaultMillis)}; 0 fails at once."
 
+    fun needsTargetHelp(
+        text: String,
+        tag: String,
+        mark: String,
+    ): String = "A value above 0 needs a target: $text, $tag or $mark."
+
     fun tooLong(
         waitName: String,
         longestMillis: Long,

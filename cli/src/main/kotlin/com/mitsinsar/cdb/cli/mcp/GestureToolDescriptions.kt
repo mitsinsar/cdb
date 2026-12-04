@@ -49,7 +49,7 @@ internal fun longPressParameters(): Map<String, String> =
         )
 
 internal fun scrollParameters(): Map<String, String> =
-    appParameters + targetWaitParameters +
+    appParameters + optionalTargetWaitParameters(ParameterName.IN, ParameterName.IN_TAG, ParameterName.IN_MARK) +
         mapOf(
             ParameterName.DIRECTION to ScrollText.DIRECTION_HELP,
             ParameterName.IN to ScrollText.inHelp(ParameterName.IN_CONTAINS),

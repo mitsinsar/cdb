@@ -91,4 +91,23 @@ class GestureToolDescriptionsTest {
         val expected = "Text of the element to drag to: an exact match on its name, unless toContains is given."
         assertEquals(expected, description)
     }
+
+    @Test
+    fun `names the target parameters a wait needs when the tool may have no target`() {
+        val tools = listOf(ToolName.TYPE, ToolName.PASTE, ToolName.KEY, ToolName.SCROLL)
+
+        val clauses =
+            tools.associateWith { tool ->
+                describeTool(tool).parameters.getValue(ParameterName.WAIT_MS).substringAfter("fails at once. ")
+            }
+
+        val expected =
+            mapOf(
+                ToolName.TYPE to "A value above 0 needs a target: into, intoTag or intoMark.",
+                ToolName.PASTE to "A value above 0 needs a target: into, intoTag or intoMark.",
+                ToolName.KEY to "A value above 0 needs a target: on, onTag or onMark.",
+                ToolName.SCROLL to "A value above 0 needs a target: in, inTag or inMark.",
+            )
+        assertEquals(expected, clauses)
+    }
 }
