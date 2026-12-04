@@ -6,6 +6,7 @@ List an app's windows and dialogs, change one of them, and start an app in anoth
 
 - [`cdb windows`](#cdb-windows): list the app's windows and dialogs
 - [`cdb window`](#cdb-window): focus, move, resize, minimise, restore or close one window
+- [`cdb dialog`](#cdb-dialog): answer a native file dialog with paths, or cancel it
 - [Simulating the environment](#simulating-the-environment): `--locale`, `--time-zone` and `--scale` on `launch` and `restart`
 
 Windows are counted among the app's showing windows, the same indexes `dump` and `screenshot` use. A window the app has hidden cannot be listed or brought back.
@@ -26,15 +27,21 @@ $ cdb windows
 1  frame  "Dialog"      -20000,-20000 300x200  scale 2  resizable
 ```
 
-Columns, aligned: index, kind (`frame`, `dialog`, or `window` for a popup), the title in quotes (`""` when untitled), `x,y widthxheight` in screen points, `scale <n>`, then the states in the order `minimised`, `maximised`, `focused`, `resizable`, `modal`, and `owner <index>` for a window another showing window owns.
+A native file dialog shows `file-dialog open` or `file-dialog save` after the states, before `owner`:
+
+```
+2  dialog  "Open"  120,80 360x160  scale 2  focused modal  file-dialog open  owner 0
+```
+
+Columns, aligned: index, kind (`frame`, `dialog`, or `window` for a popup), the title in quotes (`""` when untitled), `x,y widthxheight` in screen points, `scale <n>`, then the states in the order `minimised`, `maximised`, `focused`, `resizable`, `modal`, `file-dialog <mode>` for a native file dialog, and `owner <index>` for a window another showing window owns.
 
 `--json`:
 
 ```json
-{"name":"SampleAppKt","pid":4812,"windows":[{"index":0,"title":"cdb sample","kind":"frame","bounds":{"x":-20000,"y":-20000,"width":900,"height":400},"scale":2,"states":[],"owner":null}]}
+{"name":"SampleAppKt","pid":4812,"windows":[{"index":0,"title":"cdb sample","kind":"frame","bounds":{"x":-20000,"y":-20000,"width":900,"height":400},"scale":2,"states":[],"owner":null,"fileDialog":null}]}
 ```
 
-`owner` is the owning window's index, or `null`. An app with no showing window, for example one whose UI has not started yet, prints nothing on stdout, `SampleAppKt (pid 4812) has no showing window.` on stderr, and exits 0 (`--json` still prints `"windows":[]`).
+`owner` is the owning window's index, or `null`. `fileDialog` is `null` for an ordinary window; for a native file dialog it is `{"mode":"open","directory":"/Users/me/","file":null,"allowsSeveral":true}` (`mode` is `open`, `save` or `unknown`), and the window's `kind` stays `dialog`. An app with no showing window, for example one whose UI has not started yet, prints nothing on stdout, `SampleAppKt (pid 4812) has no showing window.` on stderr, and exits 0 (`--json` still prints `"windows":[]`).
 
 **Exit codes:** 0 listed (also none); 2 bad usage; 3 no app, not reachable, or agent too old; 4 agent error.
 
@@ -108,7 +115,7 @@ Closed window 1 "Dialog" of SampleAppKt (pid 4812).
 An untitled window is named without quotes: `window 2`. `--json` is the window as it is after the change, in the form `windows` uses:
 
 ```json
-{"name":"SampleAppKt","pid":4812,"window":{"index":1,"title":"Dialog","kind":"frame","bounds":{"x":-19000,"y":-19500,"width":300,"height":200},"scale":2,"states":["resizable"],"owner":null}}
+{"name":"SampleAppKt","pid":4812,"window":{"index":1,"title":"Dialog","kind":"frame","bounds":{"x":-19000,"y":-19500,"width":300,"height":200},"scale":2,"states":["resizable"],"owner":null,"fileDialog":null}}
 ```
 
 `close` adds `"closed"` and `"appExited"`. Its `window` is the window as it was before closing, or `null` when the app exited before it answered.
@@ -166,6 +173,65 @@ Exit 2:
 | `--timeout` too long | `Error: invalid value for --timeout: --timeout needs a duration of at most 1m, not 2m.` |
 
 **Exit codes:** 0 done; 1 no such window, several windows, the change did not happen as asked, or still open after `--timeout`; 2 bad usage or a refused change; 3 no app, not reachable, or agent too old; 4 agent error.
+
+---
+
+## `cdb dialog`
+
+Answer a native file dialog the app has open (a `java.awt.FileDialog`, which Compose Desktop's `FileDialog` wraps). cdb cannot read inside such a dialog, so it sets the answer for the app directly, as if the person had picked it.
+
+```
+cdb dialog choose <path>... [-w <window>] [-a <app>] [--json]
+cdb dialog cancel [-w <window>] [-a <app>] [--json]
+```
+
+```bash
+cdb dialog choose ~/notes.txt
+cdb dialog choose ./a.png ./b.png
+cdb dialog cancel -w "Save as"
+$ cdb dialog choose /tmp/report.pdf
+Chose /tmp/report.pdf in "Save as"
+$ cdb dialog cancel
+Cancelled "Open"
+```
+
+Relative paths are resolved against the directory cdb runs in, and `..` is normalised; symlinks are left as written. Several paths are printed joined by `, `. Without `-w`, the open file dialog is used; with several, name one with `-w`, as for other window commands. Several paths need a dialog that allows several files.
+
+After success, a note goes to stderr:
+
+- macOS: `The macOS panel stays on screen until the app quits; cdb can keep driving the app.`
+- elsewhere: `The system's dialog may stay on screen until closed by hand.`
+
+When the app's `FileDialog.getFiles()` cannot be set, cdb also says `Apps that read FileDialog.getFiles() see no files; getFile() and getDirectory() hold the answer.` The command still exits 0.
+
+`--json`:
+
+```json
+{"name":"SampleAppKt","pid":4812,"window":{"index":1,"title":"Open","kind":"dialog","bounds":{"x":120,"y":80,"width":360,"height":160},"scale":2,"states":["focused","modal"],"owner":0,"fileDialog":{"mode":"open","directory":null,"file":null,"allowsSeveral":true}},"title":"Open","mode":"open","action":"chose","paths":["/tmp/report.pdf"],"filesSet":true}
+```
+
+`action` is `chose` or `cancelled`. `cancel` prints `"paths":[]` and has no `filesSet`.
+
+**macOS only so far.** Answering a file dialog is verified on macOS only. On Windows and Linux the commands are present but untested.
+
+### No file dialog
+
+Exit 1, on stderr, naming the windows that are showing:
+
+```
+No file dialog open in SampleAppKt (pid 4812). Showing: "cdb sample", "Dialog"
+```
+
+### Bad usage
+
+Exit 2. A path the app's dialog cannot take is refused with the agent's own message, for example a folder in a save dialog or several files in a dialog that allows one.
+
+| Case | Message |
+| --- | --- |
+| No path | `Error: missing argument '<paths>'` |
+| Refused path | the agent's message, for example `SampleAppKt (pid 4812) rejected the request: …` |
+
+**Exit codes:** 0 answered; 1 no file dialog open, or several and none named; 2 bad usage or a refused path; 3 no app, not reachable, or agent too old; 4 agent error.
 
 ---
 

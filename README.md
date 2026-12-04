@@ -57,7 +57,7 @@ Other ways to load the agent: the Gradle plugin `com.mitsinsar.cdb` for `./gradl
 | Area | Commands |
 | --- | --- |
 | Apps | `devices`, `info` (memory, threads, CPU, Java, and a thread dump), `launch`, `attach`, `quit`, `kill`, `restart`; launch in another locale, time zone or scale |
-| Windows | `windows`, `window focus`, `move`, `resize`, `minimise`, `restore`, `close` |
+| Windows | `windows`, `window focus`, `move`, `resize`, `minimise`, `restore`, `close`, `dialog choose`, `dialog cancel` (answer a native file dialog) |
 | Reading | `dump` (full or compact tree, filtered), `find` (also what is under a point), `screenshot` (also with numbered elements, of one element or of every window, or compared with a baseline for CI), `record` (GIF or PNG frames); popups, menus, tooltips and in-window dialogs included, each marked as its own layer |
 | Input | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll` (also until an element shows), `drag` (also along a path), `type` (also clearing a field), `key`, `paste`, `clipboard` |
 | Checking | `wait` (appears, gone, changes, a value or state, idle), `assert` |

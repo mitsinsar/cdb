@@ -247,6 +247,14 @@ SampleAppKt (pid 4812) is still running 10s after its windows were asked to clos
 
 Exit 1. The app's close logic ran and did not exit: it may show a dialog, or hide its window on close. Look with `cdb dump`, answer the dialog with `cdb tap`, or stop the process with `cdb kill`.
 
+## A file dialog is open
+
+```
+"Open" is a native file dialog; cdb cannot read inside it. Answer it with cdb dialog choose <path> or cdb dialog cancel.
+```
+
+Exit 2. The app opened a native `FileDialog`. It is not part of the app's UI tree, so `dump`, `find` and `tap` find nothing in it, and `cdb windows` lists it with `file-dialog open` or `file-dialog save`. Answer it with `cdb dialog choose <path>` (several paths for a dialog that allows several) or `cdb dialog cancel`. On macOS the native panel stays on screen until the app quits; the app has its answer and cdb can keep driving it. Answering is verified on macOS only.
+
 ## A window does not take focus
 
 ```

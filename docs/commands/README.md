@@ -32,6 +32,7 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | --- | --- |
 | [`windows`](windows-and-environment.md#cdb-windows) | List the app's windows and dialogs, with their position, size, scale and state |
 | [`window focus`, `move`, `resize`, `minimise`, `restore`, `close`](windows-and-environment.md#cdb-window) | Change one window |
+| [`dialog choose`, `dialog cancel`](windows-and-environment.md#cdb-dialog) | Answer a native file dialog with paths, or cancel it |
 | [`launch`/`restart` `--locale`, `--time-zone`, `--scale`](windows-and-environment.md#simulating-the-environment) | Start the app in another language, time zone or display scale |
 
 ## Reading the screen
