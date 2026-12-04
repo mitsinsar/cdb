@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.nio.file.Path
 import java.time.Duration
 import java.util.Base64
 
@@ -167,6 +168,45 @@ class CdbAppCommandsTest {
         val closed = appAnswering(CommandResult.QuitRequested(closedWindows = 2)).quit()
 
         assertSent(Command.Quit, 2, closed)
+    }
+
+    @Test
+    fun `sends absolute paths when choosing a file`() {
+        val relative = Path.of("exports", "..", "notes.txt")
+        val answer = CommandResult.FileDialogChosen(window, listOf("ignored"), areFilesSet = true)
+
+        appAnswering(answer).chooseFile(relative)
+
+        val expected = relative.toAbsolutePath().normalize().toString()
+        assertEquals(listOf(Command.DialogChoose(window = null, paths = listOf(expected))), sent)
+    }
+
+    @Test
+    fun `returns the chosen result`() {
+        val answer = CommandResult.FileDialogChosen(window, listOf("/tmp/notes.txt"), areFilesSet = true)
+
+        val chosen = appAnswering(answer).chooseFile(listOf(Path.of("/tmp/notes.txt")), firstWindow)
+
+        assertEquals(answer, chosen)
+        assertEquals(listOf(Command.DialogChoose(firstWindow, listOf("/tmp/notes.txt"))), sent)
+    }
+
+    @Test
+    fun `throws refused when no file dialog is open`() {
+        val missing = AgentError.NotFound(emptyList(), MissingSubject.FILE_DIALOG)
+
+        val refusal = assertThrows<CdbException.Refused> { appFailing(missing).chooseFile(Path.of("/tmp/a.txt")) }
+
+        assertEquals(missing, refusal.error)
+    }
+
+    @Test
+    fun `cancels the file dialog`() {
+        val answer = CommandResult.FileDialogCancelled(window)
+
+        val cancelled = appAnswering(answer).cancelFileDialog(firstWindow)
+
+        assertSent(Command.DialogCancel(firstWindow), answer, cancelled)
     }
 
     @Test

@@ -59,7 +59,7 @@ val app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30
 
 ## Commands
 
-The typed commands are Kotlin extension functions on `CdbApp`, so they need an import each (`import com.mitsinsar.cdb.client.tap`). From Java they are static methods in three classes, with the app as the first argument: `CdbAppActions.tap(app, Select.text("Save"))`.
+The typed commands are Kotlin extension functions on `CdbApp`, so they need an import each (`import com.mitsinsar.cdb.client.tap`). From Java they are static methods in four classes, with the app as the first argument: `CdbAppActions.tap(app, Select.text("Save"))`.
 
 | Function | Java class | Returns |
 | --- | --- | --- |
@@ -69,6 +69,8 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 | `clear(field = null, window = null)` | `CdbAppActions` | Nothing. Empties `field`, or the focused element, without typing |
 | `key(vararg keys: KeyPress)` | `CdbAppActions` | Nothing. Presses the keys in order on the focused element |
 | `quit()` | `CdbAppActions` | How many windows were asked to close. It does not wait for the app to exit |
+| `chooseFile(paths: List<Path>, window = null)`, `chooseFile(vararg paths: Path)` | `CdbAppFileDialogs` | The `CommandResult.FileDialogChosen`. Answers the open native file dialog with the paths, sent as absolute normalized paths |
+| `cancelFileDialog(window = null)` | `CdbAppFileDialogs` | The `CommandResult.FileDialogCancelled`. Cancels the open native file dialog |
 | `dump(window = null)` | `CdbAppReading` | The UI tree of `window`, or of every window |
 | `find(target, window = null)` | `CdbAppReading` | The matching elements; an empty list when none match |
 | `assertElement(target, check = ElementCheck.Exists, window = null)` | `CdbAppReading` | The element, when it passes `check` |
@@ -84,6 +86,8 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 | `waitUntilIdle(timeout = 10s)` | `CdbAppWaits` | Nothing, once the UI stops changing |
 
 `send(command: Command): CommandResult` is a member of `CdbApp`: it sends any protocol command as it is and returns the agent's result, for what the typed functions do not cover. Waits poll every 100 ms and count the UI as idle after 300 ms without a change, as `cdb wait` does. Every function with defaults has Java overloads, and durations are `java.time.Duration`.
+
+`chooseFile` and `cancelFileDialog` throw `CdbException.Refused` with `AgentError.NotFound` when no file dialog is open, and `chooseFile` with `AgentError.BadRequest` for a path the agent refuses. On macOS the native panel stays on screen until the app quits; the library can keep driving the app.
 
 An unknown state or route, or no link handler, throws `CdbException.Refused` with `AgentError.NotFound`; a route or link handler that threw, `AgentError.HookFailed`. A state read right after `tap` can be stale until the app recomposes: `waitFor` the visible change first.
 
