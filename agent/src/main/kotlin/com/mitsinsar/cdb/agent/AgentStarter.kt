@@ -28,6 +28,7 @@ import com.mitsinsar.cdb.agent.input.dispatchToComponent
 import com.mitsinsar.cdb.agent.input.osName
 import com.mitsinsar.cdb.agent.input.pasteChord
 import com.mitsinsar.cdb.agent.input.selectAllChord
+import com.mitsinsar.cdb.agent.menu.menuCommandHandlers
 import com.mitsinsar.cdb.agent.screenshot.CaptureStep
 import com.mitsinsar.cdb.agent.screenshot.PaintCapture
 import com.mitsinsar.cdb.agent.screenshot.ScreenCapture
@@ -123,20 +124,19 @@ internal object AgentStarter {
         val recomposition = RecompositionSources(edtRunner)
         val contentHandlers = contentCommandHandlers(gate, edtRunner, recomposition)
         val windowSetup = lazy { windowCommandSetup(edtRunner, recomposition, instrumentation) }
-        val windowHandlers = windowCommandHandlers(gate, windowSetup)
-        val dialogHandlers = dialogCommandHandlers(gate, windowSetup)
+        val windowHandlers =
+            windowCommandHandlers(gate, windowSetup) + dialogCommandHandlers(gate, windowSetup) +
+                menuCommandHandlers(gate, windowSetup)
         val appHandlers = appCommandHandlers(gate, edtRunner)
         val hookHandlers = hookCommandHandlers(gate, edtRunner, recomposition.recompositionWait)
         val commands =
-            listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + dialogHandlers.keys + appHandlers.keys +
-                hookHandlers.keys
+            listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + appHandlers.keys + hookHandlers.keys
         val announcement = InfoAnnouncement(config.agentVersion, commands)
         val infoHandler =
             gate.guard(infoBeforeUiStart(announcement)) {
                 InfoCommand(announcement, edtRunner)
             }
-        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + windowHandlers + dialogHandlers + appHandlers +
-            hookHandlers
+        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + windowHandlers + appHandlers + hookHandlers
     }
 
     private fun treeCommandHandlers(

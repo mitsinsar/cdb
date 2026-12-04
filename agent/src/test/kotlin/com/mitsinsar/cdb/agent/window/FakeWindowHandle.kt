@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
 import java.awt.Frame
+import javax.swing.JMenuBar
 
 internal data class FakeWindowState(
     val title: String = "cdb sample",
@@ -25,6 +26,7 @@ internal data class FakeWindowState(
     val checksBeforeMinimisedReport: Int = 0,
     val failsToMinimise: Boolean = false,
     val fileDialog: FileDialogInfo? = null,
+    val menuBar: JMenuBar? = null,
 )
 
 internal class FakeWindowHandle(
@@ -48,6 +50,7 @@ internal class FakeWindowHandle(
     override val canMinimise: Boolean get() = state.canMinimise
     override val isShowing: Boolean get() = state.isShowing
     override val fileDialog: FileDialogInfo? get() = state.fileDialog
+    override val menuBar: JMenuBar? get() = state.menuBar
 
     override fun moveTo(
         x: Int,

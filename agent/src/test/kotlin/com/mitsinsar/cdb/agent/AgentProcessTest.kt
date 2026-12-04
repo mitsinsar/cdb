@@ -15,6 +15,8 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_INFO
 import com.mitsinsar.cdb.protocol.request.COMMAND_KEY
 import com.mitsinsar.cdb.protocol.request.COMMAND_LOGS
 import com.mitsinsar.cdb.protocol.request.COMMAND_LONG_PRESS
+import com.mitsinsar.cdb.protocol.request.COMMAND_MENU
+import com.mitsinsar.cdb.protocol.request.COMMAND_MENU_INVOKE
 import com.mitsinsar.cdb.protocol.request.COMMAND_OPEN
 import com.mitsinsar.cdb.protocol.request.COMMAND_PASTE
 import com.mitsinsar.cdb.protocol.request.COMMAND_PROCESS
@@ -85,6 +87,8 @@ class AgentProcessTest {
                     COMMAND_WINDOW,
                     COMMAND_DIALOG_CHOOSE,
                     COMMAND_DIALOG_CANCEL,
+                    COMMAND_MENU,
+                    COMMAND_MENU_INVOKE,
                     COMMAND_LOGS,
                     COMMAND_QUIT,
                     COMMAND_PROCESS,

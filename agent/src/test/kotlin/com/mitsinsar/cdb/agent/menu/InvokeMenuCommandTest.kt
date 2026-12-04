@@ -1,0 +1,73 @@
+package com.mitsinsar.cdb.agent.menu
+
+import com.mitsinsar.cdb.agent.edt.EDT_TIMEOUT_MS
+import com.mitsinsar.cdb.agent.edt.EdtRunner
+import com.mitsinsar.cdb.agent.filedialog.FileDialogFiles
+import com.mitsinsar.cdb.agent.server.ClientLink
+import com.mitsinsar.cdb.agent.window.FakeWindowHandle
+import com.mitsinsar.cdb.agent.window.FakeWindowState
+import com.mitsinsar.cdb.agent.window.WindowCommandSetup
+import com.mitsinsar.cdb.agent.window.WindowSettle
+import com.mitsinsar.cdb.agent.window.WindowWaitClock
+import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.response.AgentError
+import com.mitsinsar.cdb.protocol.response.CommandResult
+import com.mitsinsar.cdb.protocol.response.MissingSubject
+import com.mitsinsar.cdb.protocol.response.Response.Outcome
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import java.awt.AWTEvent
+
+class InvokeMenuCommandTest {
+    private val postedEvents = mutableListOf<AWTEvent>()
+    private val immediateSettle =
+        object : WindowSettle {
+            override fun <T> awaitAfter(change: () -> T): T = change()
+        }
+    private val setup =
+        WindowCommandSetup(
+            EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
+            immediateSettle,
+            WindowWaitClock(System::nanoTime) {},
+            post = { event -> postedEvents += event },
+            FileDialogFiles(instrumentation = null),
+        )
+    private val window = FakeWindowHandle(FakeWindowState(title = "cdb sample", menuBar = SampleMenuBar().menuBar))
+    private val command = InvokeMenuCommand(setup) { listOf(window) }
+
+    @Test
+    fun `answers the menu path that was invoked`() {
+        val outcome = command.handle(Command.InvokeMenu(window = null, listOf("view", "work")), ClientLink { false })
+
+        val invoked = (outcome as Outcome.Success).result as CommandResult.MenuInvoked
+        assertEquals(listOf("View", "Work"), invoked.path)
+        assertEquals("Work", invoked.item.name)
+        assertEquals(1, postedEvents.size)
+    }
+
+    @Test
+    fun `answers the closest names for a missing item`() {
+        val outcome = command.handle(Command.InvokeMenu(window = null, listOf("View", "Wrk")), ClientLink { false })
+
+        val notFound = (outcome as Outcome.Failure).error as AgentError.NotFound
+        assertEquals(MissingSubject.MENU, notFound.subject)
+        assertEquals("Work", notFound.closest.first())
+        assertEquals(emptyList<AWTEvent>(), postedEvents)
+    }
+
+    @Test
+    fun `refuses a path that ends on a menu with its items`() {
+        val outcome = command.handle(Command.InvokeMenu(window = null, listOf("View")), ClientLink { false })
+
+        val message = "\"View\" is a menu; name one of its items: \"Work\", \"Dark mode\", \"Compact\", \"Export…\""
+        assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
+    }
+
+    @Test
+    fun `refuses a disabled item`() {
+        val outcome = command.handle(Command.InvokeMenu(window = null, listOf("View", "Export")), ClientLink { false })
+
+        assertEquals(Outcome.Failure(AgentError.BadRequest("\"Export…\" is disabled")), outcome)
+        assertEquals(emptyList<AWTEvent>(), postedEvents)
+    }
+}

@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.agent.filedialog.FilesUpdate
 import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
+import javax.swing.JMenuBar
 
 internal interface WindowHandle {
     val title: String
@@ -21,6 +22,7 @@ internal interface WindowHandle {
     val isShowing: Boolean
     val owner: WindowHandle?
     val fileDialog: FileDialogInfo?
+    val menuBar: JMenuBar?
 
     fun moveTo(
         x: Int,
