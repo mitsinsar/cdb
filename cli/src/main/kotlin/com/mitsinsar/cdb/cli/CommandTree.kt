@@ -13,6 +13,10 @@ import com.mitsinsar.cdb.cli.clipboard.ClipboardGetCommand
 import com.mitsinsar.cdb.cli.clipboard.ClipboardSetCommand
 import com.mitsinsar.cdb.cli.devices.DevicesCommand
 import com.mitsinsar.cdb.cli.devices.probeApp
+import com.mitsinsar.cdb.cli.dialog.DialogCancelCommand
+import com.mitsinsar.cdb.cli.dialog.DialogChooseCommand
+import com.mitsinsar.cdb.cli.dialog.DialogCommand
+import com.mitsinsar.cdb.cli.dialog.DialogEnvironment
 import com.mitsinsar.cdb.cli.dump.DumpCommand
 import com.mitsinsar.cdb.cli.gesture.DOUBLE_TAP_KIND
 import com.mitsinsar.cdb.cli.gesture.DragCommand
@@ -52,6 +56,7 @@ import com.mitsinsar.cdb.cli.window.WindowCommandSetup
 import com.mitsinsar.cdb.cli.window.WindowsCommand
 import com.mitsinsar.cdb.cli.window.windowCommand
 import com.mitsinsar.cdb.client.discovery.AppDirectory
+import java.nio.file.Path
 
 fun cdbCommand(directory: AppDirectory): CliktCommand = commandTree(directory, consoleTerminals())
 
@@ -92,6 +97,7 @@ private fun appCommands(
         KeyCommand(cliRunner(directory)),
         PasteCommand(cliRunner(directory)),
         clipboardCommand(directory, terminals.isStdoutTerminal),
+        dialogCommand(directory),
         windowCommand(directory, windowSetup(directory, terminals.isStderrTerminal)),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
         RecordCommand(systemRecordSetup(cliRunner(directory), terminals.isStderrTerminal)),
@@ -145,6 +151,14 @@ private fun clipboardCommand(
         ClipboardGetCommand(cliRunner(directory), isStdoutTerminal),
         ClipboardSetCommand(cliRunner(directory)),
     )
+
+private fun dialogCommand(directory: AppDirectory): CliktCommand {
+    val environment = DialogEnvironment(Path.of("").toAbsolutePath(), System.getProperty("os.name"))
+    return DialogCommand().subcommands(
+        DialogChooseCommand(cliRunner(directory), environment),
+        DialogCancelCommand(cliRunner(directory), environment.osName),
+    )
+}
 
 private fun windowSetup(
     directory: AppDirectory,
