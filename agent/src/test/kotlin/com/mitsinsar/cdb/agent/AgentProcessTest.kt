@@ -37,6 +37,7 @@ import com.mitsinsar.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_ROLE
+import com.mitsinsar.cdb.protocol.request.FEATURE_TARGET_WAIT
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response
@@ -101,6 +102,7 @@ class AgentProcessTest {
                     FEATURE_SCREENSHOT_TREE,
                     FEATURE_CLEAR_FIELD,
                     FEATURE_DRAG_VIA,
+                    FEATURE_TARGET_WAIT,
                 ),
         )
 

@@ -25,7 +25,13 @@ internal class LongPressCommand(
         if (longPress.holdMs !in LONG_PRESS_MIN_MS..LONG_PRESS_MAX_MS) {
             return Outcome.Failure(AgentError.BadRequest(holdOutOfRangeMessage(longPress.holdMs)))
         }
-        val request = PointerRequest(longPress.target, longPress.window, PRESS_GESTURE)
+        val request =
+            PointerRequest(
+                longPress.target,
+                longPress.window,
+                PRESS_GESTURE,
+                TargetWaitRequest(longPress.targetWaitMs, client),
+            )
         return edtTargetPointer.point(request).toOutcome(edtTargetPointer.timeoutMessage) { point ->
             answerAfterHold(point, longPress.holdMs, client)
         }

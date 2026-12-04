@@ -23,7 +23,12 @@ internal class ScrollCommand(
             return Outcome.Failure(AgentError.BadRequest(stepsOutOfRangeMessage(scroll.steps)))
         }
         val timeoutMessage = edtTargetPointer.timeoutMessage
-        val point = edtTargetPointer.pointAtContainer(scroll.container, scroll.window)
+        val point =
+            edtTargetPointer.pointAtContainer(
+                scroll.container,
+                scroll.window,
+                TargetWaitRequest(scroll.targetWaitMs, client),
+            )
         return point.toOutcome(timeoutMessage) { containerPoint ->
             answerAfterPointing(
                 containerPoint,

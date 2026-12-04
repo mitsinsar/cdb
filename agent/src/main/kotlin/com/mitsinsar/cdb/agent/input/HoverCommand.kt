@@ -16,7 +16,7 @@ internal class HoverCommand(
         client: ClientLink,
     ): Outcome {
         val hover = command as Command.Hover
-        val request = PointerRequest(hover.target, hover.window, gesture)
+        val request = PointerRequest(hover.target, hover.window, gesture, TargetWaitRequest(hover.targetWaitMs, client))
         val timeoutMessage = edtTargetPointer.timeoutMessage
         return edtTargetPointer.point(request).toOutcome(timeoutMessage) { point ->
             answerForPoint(point, timeoutMessage, CommandResult::Hovered)

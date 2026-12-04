@@ -19,7 +19,9 @@ internal class KeyCommand(
         client: ClientLink,
     ): Outcome {
         val key = command as Command.Key
-        return when (val focus = focusFinder.find(FocusRequest(key.target, key.window, NO_FOCUS_TO_PRESS_MESSAGE))) {
+        val focusRequest =
+            FocusRequest(key.target, key.window, NO_FOCUS_TO_PRESS_MESSAGE, TargetWaitRequest(key.targetWaitMs, client))
+        return when (val focus = focusFinder.find(focusRequest)) {
             is FocusLookup.Refused -> Outcome.Failure(focus.error)
             is FocusLookup.Found -> press(focus, key, client)
         }

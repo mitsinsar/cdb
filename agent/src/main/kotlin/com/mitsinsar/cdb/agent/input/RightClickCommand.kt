@@ -16,7 +16,13 @@ internal class RightClickCommand(
         client: ClientLink,
     ): Outcome {
         val rightClick = command as Command.RightClick
-        val request = PointerRequest(rightClick.target, rightClick.window, gesture)
+        val request =
+            PointerRequest(
+                rightClick.target,
+                rightClick.window,
+                gesture,
+                TargetWaitRequest(rightClick.targetWaitMs, client),
+            )
         val timeoutMessage = edtTargetPointer.timeoutMessage
         return edtTargetPointer.point(request).toOutcome(timeoutMessage) { point ->
             answerForPoint(point, timeoutMessage, CommandResult::RightClicked)

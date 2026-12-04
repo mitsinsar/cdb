@@ -15,7 +15,7 @@ internal class TapCommand(
         client: ClientLink,
     ): Outcome {
         val tap = command as Command.Tap
-        val request = PointerRequest(tap.target, tap.window, TAP_GESTURE)
+        val request = PointerRequest(tap.target, tap.window, TAP_GESTURE, TargetWaitRequest(tap.targetWaitMs, client))
         val timeoutMessage = edtTargetPointer.timeoutMessage
         return edtTargetPointer.point(request).toOutcome(timeoutMessage) { point ->
             answerForPoint(point, timeoutMessage, CommandResult::Tapped)

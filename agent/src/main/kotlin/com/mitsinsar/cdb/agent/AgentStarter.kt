@@ -18,9 +18,11 @@ import com.mitsinsar.cdb.agent.input.KeySender
 import com.mitsinsar.cdb.agent.input.KeySteps
 import com.mitsinsar.cdb.agent.input.PointerEvents
 import com.mitsinsar.cdb.agent.input.PointerPlanner
+import com.mitsinsar.cdb.agent.input.PointingRetries
 import com.mitsinsar.cdb.agent.input.SettledClick
 import com.mitsinsar.cdb.agent.input.TapCommand
 import com.mitsinsar.cdb.agent.input.TargetPointer
+import com.mitsinsar.cdb.agent.input.TargetWait
 import com.mitsinsar.cdb.agent.input.TypeCommand
 import com.mitsinsar.cdb.agent.input.dispatchToComponent
 import com.mitsinsar.cdb.agent.input.osName
@@ -160,16 +162,18 @@ internal object AgentStarter {
             lazy { PointerEvents({ Toolkit.getDefaultToolkit().systemEventQueue }, System::currentTimeMillis) }
         val recompositionWait = recomposition.recompositionWait
         val announcementRetry = FocusAnnouncementRetry(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
+        val targetWait = TargetWait(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
+        val pointingRetries = PointingRetries(announcementRetry, targetWait)
         val edtTargetPointer =
             lazy {
                 val targetPointer = TargetPointer(PointerPlanner(treeReader.value), pointerEvents.value)
-                EdtTargetPointer(edtRunner, targetPointer, announcementRetry)
+                EdtTargetPointer(edtRunner, targetPointer, pointingRetries)
             }
         val edtTreeReader = lazy { EdtTreeReader(edtRunner, treeReader.value, announcementRetry) }
         val treeCapture = lazy { TreeCapture(edtRunner, treeReader.value, announcementRetry) }
         val focusOwner =
             lazy {
-                val settledClick = SettledClick(edtTargetPointer.value, recompositionWait.value)
+                val settledClick = SettledClick(edtTargetPointer.value, recompositionWait.value, targetWait)
                 FocusOwner(edtRunner, treeReader.value, settledClick)
             }
         return treeCommandHandlers(gate, edtTreeReader) +

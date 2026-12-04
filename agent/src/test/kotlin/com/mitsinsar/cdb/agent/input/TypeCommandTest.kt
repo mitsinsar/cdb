@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.agent.input
 import com.mitsinsar.cdb.agent.edt.EDT_TIMEOUT_MS
 import com.mitsinsar.cdb.agent.edt.EdtRunner
 import com.mitsinsar.cdb.agent.server.ClientLink
+import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.agent.wait.RecomposerRead
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.KeyModifier
@@ -80,4 +81,18 @@ class TypeCommandTest {
 
     private fun keysOf(events: List<KeyEvent>): List<String> =
         events.map { event -> "${event.id} ${event.keyCode} ${event.modifiersEx}" }
+
+    @Test
+    fun `rereads the tree until the field to type into stops being missing`() {
+        val missingRead = completeReadOf(namedNode("Nam", role = "text"))
+        val nameField = namedNode("Name", role = "text")
+        val treeReader = ScriptedTreeReader(listOf(missingRead, missingRead, completeReadOf(nameField, nameField)))
+        val command = TypeCommand(focusOwnerOver(treeReader), keySteps, KeySender({ }, selectAll))
+        val type = Command.Type("Ada", exactText("Name"), window = null, targetWaitMs = TEST_TARGET_WAIT_MS)
+
+        val outcome = command.handle(type, connectedClient)
+
+        assertTrue((outcome as Outcome.Failure).error is AgentError.Ambiguous, "Outcome: $outcome")
+        assertEquals(3, treeReader.readCount)
+    }
 }

@@ -22,7 +22,12 @@ internal class ScrollUntilCommand(
         if (check is ScrollUntilCheck.Refused) return Outcome.Failure(AgentError.BadRequest(check.message))
         val deadlineNanos = nanoTime() + TimeUnit.MILLISECONDS.toNanos(scrollUntil.timeoutMs)
         val timeoutMessage = edtTargetPointer.timeoutMessage
-        val point = edtTargetPointer.pointAtContainer(scrollUntil.container, scrollUntil.window)
+        val point =
+            edtTargetPointer.pointAtContainer(
+                scrollUntil.container,
+                scrollUntil.window,
+                TargetWaitRequest(NO_TARGET_WAIT_MS, client),
+            )
         return point.toOutcome(timeoutMessage) { containerPoint ->
             answerAfterPointing(containerPoint, timeoutMessage) { pointed ->
                 scrollUntilLoop.scroll(ScrollRun(scrollUntil, pointed.pointer, client, deadlineNanos))

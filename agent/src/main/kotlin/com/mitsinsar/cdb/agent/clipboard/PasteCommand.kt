@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.agent.input.KeyStep
 import com.mitsinsar.cdb.agent.input.KeySteps
 import com.mitsinsar.cdb.agent.input.KeysSent
 import com.mitsinsar.cdb.agent.input.MAX_TYPE_UNITS
+import com.mitsinsar.cdb.agent.input.TargetWaitRequest
 import com.mitsinsar.cdb.agent.input.tooLongMessage
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.server.CommandHandler
@@ -42,7 +43,8 @@ internal class PasteCommand(
         if (paste.text.length > MAX_TYPE_UNITS) {
             return Outcome.Failure(AgentError.BadRequest(tooLongMessage(paste.text)))
         }
-        val focusRequest = FocusRequest(paste.target, paste.window, NO_FOCUS_TO_PASTE_MESSAGE)
+        val targetWait = TargetWaitRequest(paste.targetWaitMs, client)
+        val focusRequest = FocusRequest(paste.target, paste.window, NO_FOCUS_TO_PASTE_MESSAGE, targetWait)
         return when (val focus = focusFinder.find(focusRequest)) {
             is FocusLookup.Refused -> Outcome.Failure(focus.error)
             is FocusLookup.Found -> pasteFocused(PasteJob(paste, focus, client))

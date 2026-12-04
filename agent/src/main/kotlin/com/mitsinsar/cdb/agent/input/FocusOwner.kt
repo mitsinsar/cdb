@@ -24,6 +24,7 @@ internal data class FocusRequest(
     val target: TapTarget?,
     val window: WindowSelector?,
     val noFocusMessage: String,
+    val targetWait: TargetWaitRequest,
 )
 
 internal sealed interface FocusLookup {
@@ -51,7 +52,7 @@ internal class FocusOwner(
 ) : FocusFinder {
     override fun find(request: FocusRequest): FocusLookup {
         val target = request.target ?: return onEdt { run -> findFocusedElement(request, run) }
-        return when (val click = settledClick.click(target, request.window)) {
+        return when (val click = settledClick.click(target, request.window, request.targetWait)) {
             is TargetPoint.Pointed -> onEdt { run -> receiverAfterClick(click, run) }
             is TargetPoint.Refused -> FocusLookup.Refused(click.error)
             TargetPoint.Abandoned -> timedOut()

@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_REGEX
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_ROLE
+import com.mitsinsar.cdb.protocol.request.FEATURE_TARGET_WAIT
 
 internal val agentFeatures =
     listOf(
@@ -17,6 +18,7 @@ internal val agentFeatures =
         FEATURE_SCREENSHOT_TREE,
         FEATURE_CLEAR_FIELD,
         FEATURE_DRAG_VIA,
+        FEATURE_TARGET_WAIT,
     )
 
 internal data class InfoAnnouncement(

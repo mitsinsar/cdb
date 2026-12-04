@@ -27,7 +27,14 @@ internal class TypeCommand(
     ): Outcome {
         val type = command as Command.Type
         if (type.text.length > MAX_TYPE_UNITS) return Outcome.Failure(AgentError.BadRequest(tooLongMessage(type.text)))
-        return when (val focus = focusFinder.find(FocusRequest(type.target, type.window, NO_FOCUS_TO_TYPE_MESSAGE))) {
+        val focusRequest =
+            FocusRequest(
+                type.target,
+                type.window,
+                NO_FOCUS_TO_TYPE_MESSAGE,
+                TargetWaitRequest(type.targetWaitMs, client),
+            )
+        return when (val focus = focusFinder.find(focusRequest)) {
             is FocusLookup.Refused -> Outcome.Failure(focus.error)
             is FocusLookup.Found -> typeInto(focus, type, client)
         }

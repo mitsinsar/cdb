@@ -13,6 +13,7 @@ internal data class PointerRequest(
     val target: TapTarget,
     val window: WindowSelector?,
     val gesture: PointerGesture,
+    val targetWait: TargetWaitRequest,
 )
 
 internal data class PointerPairRequest(
@@ -20,6 +21,7 @@ internal data class PointerPairRequest(
     val window: WindowSelector?,
     val gesture: PointerGesture,
     val via: List<Point>,
+    val targetWait: TargetWaitRequest,
 )
 
 internal sealed interface TargetPoint {

@@ -1,10 +1,10 @@
 package com.mitsinsar.cdb.agent.input
 
-import com.mitsinsar.cdb.agent.edt.EdtRunner
 import com.mitsinsar.cdb.agent.server.ClientLink
-import com.mitsinsar.cdb.agent.tree.FocusAnnouncementRetry
 import com.mitsinsar.cdb.agent.tree.TreeReader
+import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import com.mitsinsar.cdb.protocol.request.DRAG_MAX_DURATION_MS
@@ -19,8 +19,6 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import java.awt.EventQueue
 
-private const val TIMEOUT_MS = 1_000L
-
 class DragCommandTest {
     private var hasReadTree = false
     private val treeReader =
@@ -29,13 +27,8 @@ class DragCommandTest {
             error("The tree must not be read for a refused drag")
         }
     private val events = PointerEvents({ EventQueue() }, { 0L })
-    private val edtTargetPointer =
-        EdtTargetPointer(
-            EdtRunner(TIMEOUT_MS, System::nanoTime),
-            TargetPointer(PointerPlanner(treeReader), events),
-            FocusAnnouncementRetry({ 0L }, { }),
-        )
-    private val command = DragCommand(edtTargetPointer, DragSteps(events) { })
+    private val command = DragCommand(edtTargetPointerOver(treeReader), DragSteps(events) { })
+    private val missingEndRead = completeReadOf(namedNode("Car"))
 
     @Test
     fun `refuses the drag without pointing when it has zero steps`() {
@@ -75,6 +68,39 @@ class DragCommandTest {
         assertEquals(Outcome.Failure(expected), outcome)
         assertFalse(hasReadTree)
     }
+
+    @Test
+    fun `waits once for both drag ends`() {
+        val reader = ScriptedTreeReader(listOf(missingEndRead))
+        val waitingCommand = DragCommand(edtTargetPointerOver(reader), DragSteps(events) { })
+
+        val outcome = waitingCommand.handle(dragBetween(exactText("Card"), exactText("Bin")), ClientLink { false })
+
+        assertEquals(Outcome.Failure(AgentError.NotFound(listOf("Car"))), outcome)
+        assertEquals(TEST_TARGET_WAIT_MS / DEFAULT_WAIT_POLL_MS + 1, reader.readCount.toLong())
+    }
+
+    @Test
+    fun `does not wait when a drag end is a marked element`() {
+        val reader = ScriptedTreeReader(listOf(missingEndRead))
+        val waitingCommand = DragCommand(edtTargetPointerOver(reader), DragSteps(events) { })
+
+        waitingCommand.handle(dragBetween(exactText("Card"), markOn(continueButton)), ClientLink { false })
+
+        assertEquals(1, reader.readCount)
+    }
+
+    private fun dragBetween(
+        from: TapTarget,
+        to: TapTarget,
+    ) = Command.Drag(
+        from,
+        to,
+        window = null,
+        DRAG_DEFAULT_STEPS,
+        DRAG_DEFAULT_DURATION_MS,
+        targetWaitMs = TEST_TARGET_WAIT_MS,
+    )
 
     private fun dragOf(
         steps: Int,

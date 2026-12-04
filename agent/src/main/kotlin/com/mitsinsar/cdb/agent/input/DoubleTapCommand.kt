@@ -16,7 +16,13 @@ internal class DoubleTapCommand(
         client: ClientLink,
     ): Outcome {
         val doubleTap = command as Command.DoubleTap
-        val request = PointerRequest(doubleTap.target, doubleTap.window, gesture)
+        val request =
+            PointerRequest(
+                doubleTap.target,
+                doubleTap.window,
+                gesture,
+                TargetWaitRequest(doubleTap.targetWaitMs, client),
+            )
         val timeoutMessage = edtTargetPointer.timeoutMessage
         return edtTargetPointer.point(request).toOutcome(timeoutMessage) { point ->
             answerForPoint(point, timeoutMessage, CommandResult::DoubleTapped)
