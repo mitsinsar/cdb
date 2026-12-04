@@ -34,4 +34,5 @@ object ToolName {
     const val WINDOW = "window"
     const val DIALOG_CHOOSE = "dialog-choose"
     const val DIALOG_CANCEL = "dialog-cancel"
+    const val MENU = "menu"
 }

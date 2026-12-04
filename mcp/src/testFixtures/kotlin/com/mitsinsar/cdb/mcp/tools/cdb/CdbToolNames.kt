@@ -35,4 +35,5 @@ val CDB_TOOL_NAMES: List<String> =
         "window",
         "dialog-choose",
         "dialog-cancel",
+        "menu",
     )

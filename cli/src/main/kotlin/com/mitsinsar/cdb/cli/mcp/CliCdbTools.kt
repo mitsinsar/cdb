@@ -25,6 +25,7 @@ import com.mitsinsar.cdb.mcp.tools.cdb.KeyRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.KillRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.LaunchRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.LifecycleTools
+import com.mitsinsar.cdb.mcp.tools.cdb.MenuTools
 import com.mitsinsar.cdb.mcp.tools.cdb.RecordTools
 import com.mitsinsar.cdb.mcp.tools.cdb.ScreenshotRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.TapRequest
@@ -61,6 +62,7 @@ internal class CliCdbTools private constructor(
     LifecycleTools by cliLifecycleToolsOf(setup, storage),
     WindowTools by cliWindowToolsOf(setup),
     DialogTools by CliDialogTools(setup.runner, setup.launcher.environment.osName),
+    MenuTools by CliMenuTools(setup.runner),
     RecordTools by CliRecordTools(recorder),
     HookTools by CliHookTools(setup.runner) {
     constructor(setup: CliToolsSetup, recorder: McpRecorder) : this(setup, launchStorageOf(setup), recorder)

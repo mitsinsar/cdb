@@ -1,0 +1,13 @@
+{
+  "name": "menu",
+  "description": "Describes menu.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "menu app." },
+      "window": { "type": ["string", "integer"], "description": "menu window." },
+      "path": { "type": "array", "items": { "type": "string" }, "description": "menu path." }
+    },
+    "additionalProperties": false
+  }
+}

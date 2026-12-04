@@ -78,6 +78,7 @@ private val descriptions: Map<String, ToolTexts> =
         ToolName.WINDOW to windowTexts,
         ToolName.DIALOG_CHOOSE to dialogChooseTexts,
         ToolName.DIALOG_CANCEL to dialogCancelTexts,
+        ToolName.MENU to menuTexts,
     )
 
 internal fun describeTool(tool: String): ToolTexts = descriptions[tool] ?: error("No description of the tool \"$tool\"")

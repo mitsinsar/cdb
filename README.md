@@ -66,7 +66,7 @@ Other ways to load the agent: the Gradle plugin `com.mitsinsar.cdb` for `./gradl
 | App state | `state` reads the state an app registers with the small `cdb-hooks` library, as JSON; `open` opens its registered pages and deep links |
 | Inspecting | `inspect`: a live inspector in your browser, the UI tree beside a picture of the window, with picking, live refresh and an accessibility panel; `accessibility`: the controls and elements a screen reader cannot name, with an exit code for CI |
 | Tests | A Kotlin client library (`Cdb.connect("MyApp").tap(...)`), usable from Java, to drive an app from a test in another JVM |
-| AI agents | `cdb mcp`: 33 tools matching the commands, including comparing a screenshot and recording; numbered screenshots let a model say "tap 12" |
+| AI agents | `cdb mcp`: 34 tools matching the commands, including comparing a screenshot and recording; numbered screenshots let a model say "tap 12" |
 
 Every command has `--help` with an example, `--json` for scripts, and the same [exit codes](docs/concepts.md#exit-codes). Elements are found by text, test tag, role or regex, or by their number in a numbered screenshot, and a miss names the closest matches.
 

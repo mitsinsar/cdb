@@ -49,7 +49,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 ## Tools
 
-33 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
+34 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
 
 Every tool that acts on an app takes an optional `app` (name or pid), like `-a`; it can be left out when one app is running. Tools that act on elements take an optional `window` (title as a string, or index as an integer).
 
@@ -155,8 +155,11 @@ Unlike the CLI, `attach` without an `app` does not list the JVMs on the machine;
 | `type` | `app`, `window`, `text` (required; empty with `clear: true` only clears the field), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `clear`, `waitMs` | [`cdb type`](commands/input.md#cdb-type) |
 | `key` | `app`, `window`, `keys` (required, array of key specs such as `"cmd+a"`), `on`, `onTag`, `onMark`, `contains`, `regex`, `role`, `index`, `waitMs` | [`cdb key`](commands/input.md#cdb-key) |
 | `paste` | `app`, `window`, `text` (required), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `noRestore`, `waitMs` | [`cdb paste`](commands/input.md#cdb-paste) |
+| `menu` | `app`, `window`, `path` (array of menu names; empty or left out lists the menu bar) | [`cdb menu`](commands/input.md#cdb-menu) |
 | `clipboard-get` | `app` | [`cdb clipboard get`](commands/input.md#cdb-clipboard) |
 | `clipboard-set` | `app`, `text` (required) | [`cdb clipboard set`](commands/input.md#cdb-clipboard) |
+
+`menu` lists the menu bar when `path` is empty or left out, and chooses the item at `path` otherwise, as [`cdb menu`](commands/input.md#cdb-menu) does. A `path` with an empty name is an invalid-arguments error: `"path" must not hold an empty name.` A missing menu bar, menu or item (with the closest names), a disabled item and a path that ends on a menu are tool results with `isError: true` and the CLI's message. The success text is the CLI's; the JSON is the CLI's `--json`.
 
 ### Waiting and checking
 
