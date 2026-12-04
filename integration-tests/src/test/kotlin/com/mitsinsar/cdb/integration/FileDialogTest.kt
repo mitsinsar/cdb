@@ -11,6 +11,7 @@ import com.mitsinsar.cdb.protocol.window.FileDialogMode
 import com.mitsinsar.cdb.protocol.window.WindowInfo
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
@@ -40,7 +41,7 @@ class FileDialogTest {
     ) {
         val window = withFileDialog(FileDialogRun(sample, cdbHome, OPEN_REQUEST, OPEN_TITLE)) { _, window -> window }
 
-        assertEquals(FileDialogMode.OPEN, window?.fileDialog?.mode, "Window: $window")
+        assertEquals(FileDialogMode.OPEN, window.fileDialog?.mode, "Window: $window")
     }
 
     @ParameterizedTest
@@ -66,13 +67,14 @@ class FileDialogTest {
     ) {
         val file = Files.createFile(cdbHome.resolve(FIRST_FILE_NAME))
 
-        val answer =
+        val (result, answer) =
             withFileDialog(FileDialogRun(sample, cdbHome, OPEN_REQUEST, OPEN_TITLE)) { app, _ ->
-                app.client.send(Command.DialogChoose(window = null, listOf(file.toString())))
-                app.awaitOutputLine(ANSWER_LINE_START)
+                val result = app.client.send(Command.DialogChoose(window = null, listOf(file.toString())))
+                result to app.awaitOutputLine(ANSWER_LINE_START)
             }
 
-        assertEquals("$ANSWER_LINE_START directory=${directoryOf(file)} file=$FIRST_FILE_NAME files=$file", answer)
+        val expected = "$ANSWER_LINE_START directory=${directoryOf(file)} file=$FIRST_FILE_NAME files=$file"
+        assertEquals(expected, answer, "Choose answered $result")
     }
 
     @ParameterizedTest
@@ -99,13 +101,13 @@ class FileDialogTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val answer =
+        val (result, answer) =
             withFileDialog(FileDialogRun(sample, cdbHome, OPEN_REQUEST, OPEN_TITLE)) { app, _ ->
-                app.client.send(Command.DialogCancel(window = null))
-                app.awaitOutputLine(ANSWER_LINE_START)
+                val result = app.client.send(Command.DialogCancel(window = null))
+                result to app.awaitOutputLine(ANSWER_LINE_START)
             }
 
-        assertEquals(CANCELLED_ANSWER, answer)
+        assertEquals(CANCELLED_ANSWER, answer, "Cancel answered $result")
     }
 
     @ParameterizedTest
@@ -116,15 +118,15 @@ class FileDialogTest {
     ) {
         val file = Files.createFile(cdbHome.resolve(FIRST_FILE_NAME))
 
-        val value =
+        val typing =
             withFileDialog(FileDialogRun(sample, cdbHome, OPEN_REQUEST, OPEN_TITLE)) { app, _ ->
-                app.client.send(Command.DialogChoose(window = null, listOf(file.toString())))
+                val chosen = app.client.send(Command.DialogChoose(window = null, listOf(file.toString())))
                 app.awaitOutputLine(ANSWER_LINE_START)
-                app.client.send(typeInto(TYPED_TEXT, byText(SEARCH_FIELD_NAME)))
-                awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
+                val typed = app.client.send(typeInto(TYPED_TEXT, byText(SEARCH_FIELD_NAME)))
+                TypingAfterAnswer(chosen, typed, awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT))
             }
 
-        assertEquals(TYPED_TEXT, value)
+        assertEquals(TYPED_TEXT, typing.value, "Choose answered ${typing.chosen}; type answered ${typing.typed}")
     }
 
     private data class FileDialogRun(
@@ -134,9 +136,15 @@ class FileDialogTest {
         val title: String,
     )
 
+    private data class TypingAfterAnswer(
+        val chosen: ClientResult,
+        val typed: ClientResult,
+        val value: String?,
+    )
+
     private fun <T> withFileDialog(
         run: FileDialogRun,
-        action: (SampleAppProcess, WindowInfo?) -> T,
+        action: (SampleAppProcess, WindowInfo) -> T,
     ): T {
         val options = SampleAppOptions(systemProperties = mapOf(FILE_DIALOG_PROPERTY to run.request))
         return SampleAppProcess.start(run.sample, run.cdbHome, options).use { app ->
@@ -148,15 +156,17 @@ class FileDialogTest {
     private fun awaitFileDialog(
         app: SampleAppProcess,
         title: String,
-    ): WindowInfo? =
-        awaitValue(FILE_DIALOG_TIMEOUT_MS) {
-            listWindows(app.client.send(Command.ListWindows)).firstOrNull { window ->
-                window.title == title && window.fileDialog != null
+    ): WindowInfo {
+        val dialog =
+            awaitValue(FILE_DIALOG_TIMEOUT_MS) {
+                listWindows(app).firstOrNull { window -> window.title == title && window.fileDialog != null }
             }
-        }
+        return dialog
+            ?: fail("No file dialog \"$title\" listed within $FILE_DIALOG_TIMEOUT_MS ms; windows: ${listWindows(app)}")
+    }
 
-    private fun listWindows(result: ClientResult): List<WindowInfo> =
-        (successOf(result) as? CommandResult.WindowList)?.windows.orEmpty()
+    private fun listWindows(app: SampleAppProcess): List<WindowInfo> =
+        (successOf(app.client.send(Command.ListWindows)) as? CommandResult.WindowList)?.windows.orEmpty()
 
     private fun directoryOf(file: Path): String = file.parent.toString() + File.separator
 }

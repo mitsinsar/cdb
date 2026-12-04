@@ -3,8 +3,13 @@
 package com.mitsinsar.cdb.integration
 
 import com.mitsinsar.cdb.client.InternalCdbApi
+import com.mitsinsar.cdb.client.connection.ClientResult
+import com.mitsinsar.cdb.protocol.request.WaitCondition
 import com.mitsinsar.cdb.protocol.request.WindowSelector
+import com.mitsinsar.cdb.protocol.response.CommandResult
+import com.mitsinsar.cdb.protocol.response.WaitOutcome
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
@@ -31,8 +36,9 @@ class FileChooserTest {
 
         val answer =
             withFileChooser(sample, cdbHome) { app ->
-                app.client.send(tapText(CHOSEN_FILE_NAME, fileChooser))
-                app.client.send(tapText(OPEN_BUTTON, fileChooser))
+                awaitElement(app, CHOSEN_FILE_NAME)
+                assertTapped(app.client.send(tapText(CHOSEN_FILE_NAME, fileChooser)))
+                assertTapped(app.client.send(tapText(OPEN_BUTTON, fileChooser)))
                 app.awaitOutputLine(ANSWER_LINE_START)
             }
 
@@ -49,11 +55,24 @@ class FileChooserTest {
 
         val answer =
             withFileChooser(sample, cdbHome) { app ->
-                app.client.send(tapText(CANCEL_BUTTON, fileChooser))
+                awaitElement(app, CANCEL_BUTTON)
+                assertTapped(app.client.send(tapText(CANCEL_BUTTON, fileChooser)))
                 app.awaitOutputLine(ANSWER_LINE_START)
             }
 
         assertEquals("$ANSWER_LINE_START cancelled", answer)
+    }
+
+    private fun awaitElement(
+        app: SampleAppProcess,
+        name: String,
+    ) {
+        val result = app.client.send(waitFor(WaitCondition.Appears(byText(name)), WaitOptions(window = fileChooser)))
+        assertTrue(waitedOf(result) is WaitOutcome.Found, "Waiting for \"$name\" answered $result")
+    }
+
+    private fun assertTapped(result: ClientResult) {
+        assertTrue(successOf(result) is CommandResult.Tapped, "Tap answered $result")
     }
 
     private fun chooserFolderIn(cdbHome: Path): Path = Files.createDirectories(cdbHome.resolve(CHOOSER_FOLDER_NAME))
