@@ -2,16 +2,34 @@ package com.mitsinsar.cdb.client.connection
 
 import com.mitsinsar.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.KeyName
+import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
+import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.request.StateSelection
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WindowChange
+import com.mitsinsar.cdb.protocol.request.wireName
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 private val point = TapTarget.At(10.0, 20.0)
 private val rows = TapTarget.ByTag("rows", index = null)
+private const val TARGET_WAIT_MS = 3_000L
+private val commandsWithTargetWait: List<(Long) -> Command> =
+    listOf(
+        { waitMs -> Command.Tap(point, window = null, waitMs) },
+        { waitMs -> Command.DoubleTap(point, window = null, waitMs) },
+        { waitMs -> Command.RightClick(point, window = null, waitMs) },
+        { waitMs -> Command.Hover(point, window = null, waitMs) },
+        { waitMs -> Command.LongPress(point, window = null, holdMs = 500L, waitMs) },
+        { waitMs -> Command.Drag(point, rows, window = null, steps = 10, durationMs = 300L, targetWaitMs = waitMs) },
+        { waitMs -> Command.Scroll(rows, window = null, ScrollDirection.DOWN, steps = 3, waitMs) },
+        { waitMs -> Command.Type("hi", rows, window = null, targetWaitMs = waitMs) },
+        { waitMs -> Command.Key(listOf(KeyPress(KeyName.ENTER)), rows, window = null, waitMs) },
+        { waitMs -> Command.Paste("hi", rows, window = null, restore = true, targetWaitMs = waitMs) },
+    )
 
 class AnswerReadTimeoutTest {
     @Test
@@ -55,6 +73,18 @@ class AnswerReadTimeoutTest {
 
         val inputSteps = 2 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
         assertEquals(REQUEST_TIMEOUT_MS + inputSteps + 3_000L, readTimeoutOf(type))
+    }
+
+    @Test
+    fun `adds the target wait to the read timeout of every command that carries one`() {
+        val extraByCommand =
+            commandsWithTargetWait.associate { commandWith ->
+                val waiting = commandWith(TARGET_WAIT_MS)
+                waiting.wireName to readTimeoutOf(waiting) - readTimeoutOf(commandWith(NO_TARGET_WAIT_MS))
+            }
+
+        assertEquals(commandsWithTargetWait.size, extraByCommand.size)
+        assertEquals(extraByCommand.mapValues { TARGET_WAIT_MS }, extraByCommand)
     }
 
     @Test
