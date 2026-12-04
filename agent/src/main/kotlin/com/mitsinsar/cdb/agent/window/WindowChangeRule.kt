@@ -9,7 +9,8 @@ internal fun refusalFor(
     window: WindowHandle,
 ): WindowRefusal? =
     when (change) {
-        is WindowChange.Move, is WindowChange.Resize, is WindowChange.Close -> null
+        is WindowChange.Move, is WindowChange.Resize -> null
+        is WindowChange.Close -> WindowRefusal.FILE_DIALOG.takeIf { window.fileDialog != null }
         WindowChange.Minimise -> minimiseRefusalFor(window)
         WindowChange.Restore -> notAFrameRefusalFor(window)
         WindowChange.Focus -> WindowRefusal.NOT_FOCUSABLE.takeUnless { window.isFocusable }

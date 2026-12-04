@@ -13,6 +13,8 @@ import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import com.mitsinsar.cdb.protocol.response.WindowRefusal
 import com.mitsinsar.cdb.protocol.tree.Bounds
+import com.mitsinsar.cdb.protocol.window.FileDialogInfo
+import com.mitsinsar.cdb.protocol.window.FileDialogMode
 import com.mitsinsar.cdb.protocol.window.WindowInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
 import com.mitsinsar.cdb.protocol.window.WindowState
@@ -289,6 +291,19 @@ class ChangeWindowCommandTest {
 
         assertEquals(listOf("askToClose"), main.calls)
         assertEquals(emptyList<String>(), settleSteps)
+    }
+
+    @Test
+    fun `refuses to close a file dialog at once`() {
+        val info = FileDialogInfo(FileDialogMode.OPEN, directory = null, file = null, allowsSeveral = false)
+        val dialog = FakeWindowHandle(FakeWindowState(kind = WindowKind.DIALOG, fileDialog = info))
+
+        val outcome = changeWindow(listOf(dialog), WindowChange.Close(CLOSE_TIMEOUT_MS))
+
+        val refused = (outcome as Outcome.Success).result as CommandResult.WindowRefused
+        assertEquals(WindowRefusal.FILE_DIALOG, refused.reason)
+        assertEquals(emptyList<String>(), dialog.calls)
+        assertEquals(emptyList<Long>(), clock.pauses)
     }
 
     private fun changeWindow(

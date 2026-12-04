@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.agent.tree.WindowRead
 import com.mitsinsar.cdb.agent.tree.chooseNode
 import com.mitsinsar.cdb.agent.tree.closestIn
 import com.mitsinsar.cdb.agent.tree.closestWindowTitles
+import com.mitsinsar.cdb.agent.tree.elementNotFound
 import com.mitsinsar.cdb.agent.tree.findMatches
 import com.mitsinsar.cdb.agent.tree.findShowingWindow
 import com.mitsinsar.cdb.agent.tree.indexOf
@@ -139,7 +140,7 @@ internal class PointerPlanner(
     ): PointerPlan {
         if (windowRead.isFocusBeingAnnounced) return PointerPlan.FocusBeingAnnounced
         if (!windowRead.isComplete) return PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
-        return PointerPlan.Refused(AgentError.NotFound(closest(), MissingSubject.ELEMENT))
+        return PointerPlan.Refused(elementNotFound(closest(), windowRead.windows))
     }
 }
 

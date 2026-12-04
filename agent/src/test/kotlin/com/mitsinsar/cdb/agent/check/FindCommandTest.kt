@@ -18,6 +18,7 @@ import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.MissingSubject
+import com.mitsinsar.cdb.protocol.response.NotFoundReason
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -117,6 +118,16 @@ class FindCommandTest {
 
     private fun find(target: TapTarget): Outcome =
         command.handle(Command.Find(target, window = null), ClientLink { false })
+
+    @Test
+    fun `marks a miss inside a file dialog`() {
+        windowRead = WindowRead.Windows(listOf(windowOf().copy(isFileDialog = true)), false, true, false)
+
+        val outcome = find(regex("^Save$"))
+
+        val expected = AgentError.NotFound(emptyList(), reason = NotFoundReason.IN_FILE_DIALOG)
+        assertEquals(Outcome.Failure(expected), outcome)
+    }
 
     private fun regex(pattern: String) = TapTarget.ByText(pattern, TextMatch.REGEX, index = null)
 

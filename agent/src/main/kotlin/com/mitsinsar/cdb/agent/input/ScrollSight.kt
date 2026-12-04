@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.agent.tree.candidateTextsOf
 import com.mitsinsar.cdb.agent.tree.chooseNode
 import com.mitsinsar.cdb.agent.tree.closestIn
 import com.mitsinsar.cdb.agent.tree.closestWindowTitles
+import com.mitsinsar.cdb.agent.tree.elementNotFound
 import com.mitsinsar.cdb.agent.tree.findMatches
 import com.mitsinsar.cdb.agent.tree.indexOf
 import com.mitsinsar.cdb.protocol.request.Command
@@ -72,5 +73,5 @@ private fun scrolledMissing(
     if (!windowRead.isComplete) return AgentError.Timeout(PARTIAL_TREE_MESSAGE)
     if (container == null) return AgentError.NotFound(emptyList(), MissingSubject.WINDOW)
     val closest = closestIn(windowRead.windows, container)
-    return AgentError.NotFound(closest, MissingSubject.ELEMENT)
+    return elementNotFound(closest, windowRead.windows)
 }

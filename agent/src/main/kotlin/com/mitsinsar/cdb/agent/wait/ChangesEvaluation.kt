@@ -3,13 +3,13 @@ package com.mitsinsar.cdb.agent.wait
 import com.mitsinsar.cdb.agent.tree.NodeChoice
 import com.mitsinsar.cdb.agent.tree.chooseNode
 import com.mitsinsar.cdb.agent.tree.closestIn
+import com.mitsinsar.cdb.agent.tree.elementNotFound
 import com.mitsinsar.cdb.agent.tree.findMatches
 import com.mitsinsar.cdb.agent.tree.indexOf
 import com.mitsinsar.cdb.agent.tree.maskPasswords
 import com.mitsinsar.cdb.agent.tree.outOfRangeError
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.AgentError
-import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.WaitOutcome
 
 internal fun evaluateChanges(
@@ -42,5 +42,5 @@ private fun missingAtStart(
     target: TapTarget,
 ): WaitEvaluation {
     if (!snapshot.isComplete) return WaitEvaluation.NotYet(closestIn(snapshot.windows, target))
-    return WaitEvaluation.Error(AgentError.NotFound(closestIn(snapshot.windows, target), MissingSubject.ELEMENT))
+    return WaitEvaluation.Error(elementNotFound(closestIn(snapshot.windows, target), snapshot.windows))
 }
