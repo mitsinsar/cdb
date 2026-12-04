@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.agent.tree.TreeReader
 import com.mitsinsar.cdb.agent.tree.WindowRead
 import com.mitsinsar.cdb.agent.tree.allNodes
 import com.mitsinsar.cdb.agent.tree.closestWindowTitles
+import com.mitsinsar.cdb.agent.tree.elementNotFound
 import com.mitsinsar.cdb.agent.tree.findShowingWindow
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WindowSelector
@@ -91,6 +92,9 @@ internal class FocusOwner(
         noFocusMessage: String,
     ): FocusLookup {
         if (!windowRead.isComplete) return FocusLookup.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
+        if (windowRead.windows.any(WindowTree::isFileDialog)) {
+            return FocusLookup.Refused(elementNotFound(emptyList(), windowRead.windows))
+        }
         return FocusLookup.Refused(AgentError.BadRequest(noFocusMessage))
     }
 
