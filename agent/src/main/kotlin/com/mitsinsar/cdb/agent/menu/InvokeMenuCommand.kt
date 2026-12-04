@@ -15,9 +15,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import com.mitsinsar.cdb.protocol.window.WindowInfo
-import java.awt.event.InvocationEvent
 import javax.swing.JMenuBar
-import javax.swing.JMenuItem
 
 internal class InvokeMenuCommand(
     private val setup: WindowCommandSetup,
@@ -52,7 +50,7 @@ internal class InvokeMenuCommand(
         val match = matchMenuPath(contents.menus, path)
         if (match !is MenuPathMatch.Item) return InvokeStep.Answered(answerFor(choice.window.info, match))
         if (!run.tryCommit()) return InvokeStep.Answered(Outcome.Failure(AgentError.Timeout(edtRunner.timeoutMessage)))
-        postClick(contents.itemAt(match.path))
+        postMenuClick(setup.post, contents.itemAt(match.path))
         return InvokeStep.Clicked(choice.window.info, choice.menuBar, match)
     }
 
@@ -66,10 +64,6 @@ internal class InvokeMenuCommand(
         val read = edtRunner.run { readMenuBar(step.menuBar).entryAt(step.item.path) }
         return (read as? EdtOutcome.Done)?.value ?: step.item.entry
     }
-
-    // Posted rather than clicked in this step: an item that opens a modal dialog would hold the step, and so the
-    // command, until that dialog closed.
-    private fun postClick(item: JMenuItem) = setup.post(InvocationEvent(item) { item.doClick(0) })
 }
 
 private sealed interface InvokeStep {
