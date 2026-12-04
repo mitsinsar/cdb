@@ -50,6 +50,8 @@ private val gestureTargetsOffset = 620.dp
 private val checkTargetsOffsetX = 500.dp
 private val checkTargetsOffsetY = 220.dp
 private val layerTargetsOffset = 770.dp
+// Below the layer targets, which end 140dp down.
+private val lateTargetsOffsetY = 200.dp
 private val searchedLabelOffset = 300.dp
 private val searchedLabelWidth = 100.dp
 
@@ -111,6 +113,7 @@ private fun SampleContent(
         GestureTargets(Modifier.offset(gestureTargetsOffset, 0.dp))
         CheckTargets(Modifier.offset(checkTargetsOffsetX, checkTargetsOffsetY))
         LayerTargets(Modifier.offset(layerTargetsOffset, 0.dp))
+        LateTargets(Modifier.offset(layerTargetsOffset, lateTargetsOffsetY))
         RedSquare()
         searchedText?.let { query -> SearchedLabel(query) }
     }
