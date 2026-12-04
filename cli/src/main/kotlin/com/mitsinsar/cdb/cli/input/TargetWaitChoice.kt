@@ -1,8 +1,8 @@
 package com.mitsinsar.cdb.cli.input
 
-import com.mitsinsar.cdb.cli.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 
 internal data class TargetWaitNames(
     val wait: String,

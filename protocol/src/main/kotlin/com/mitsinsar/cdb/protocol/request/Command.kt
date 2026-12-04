@@ -14,7 +14,7 @@ sealed interface Command {
     data class Tap(
         val target: TapTarget,
         val window: WindowSelector?,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : Command
 
     data class Screenshot(
@@ -35,14 +35,14 @@ sealed interface Command {
         val target: TapTarget?,
         val window: WindowSelector?,
         val clear: Boolean = false,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : Command
 
     data class Key(
         val keys: List<KeyPress>,
         val target: TapTarget?,
         val window: WindowSelector?,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : Command
 
     data class Find(
@@ -78,32 +78,32 @@ sealed interface Command {
         val target: TapTarget?,
         val window: WindowSelector?,
         val restore: Boolean,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : ClipboardCommand
 
     data class DoubleTap(
         val target: TapTarget,
         override val window: WindowSelector?,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : GestureCommand
 
     data class RightClick(
         val target: TapTarget,
         override val window: WindowSelector?,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : GestureCommand
 
     data class Hover(
         val target: TapTarget,
         override val window: WindowSelector?,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : GestureCommand
 
     data class LongPress(
         val target: TapTarget,
         override val window: WindowSelector?,
         val holdMs: Long,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : GestureCommand
 
     data class Scroll(
@@ -111,7 +111,7 @@ sealed interface Command {
         override val window: WindowSelector?,
         val direction: ScrollDirection,
         val steps: Int,
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : GestureCommand
 
     data class ScrollUntil(
@@ -130,7 +130,7 @@ sealed interface Command {
         val steps: Int,
         val durationMs: Long,
         val via: List<Point> = emptyList(),
-        val targetWaitMs: Long = 0,
+        val targetWaitMs: Long = NO_TARGET_WAIT_MS,
     ) : GestureCommand
 
     data object ListWindows : WindowCommand

@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli
 
 import com.mitsinsar.cdb.protocol.request.FEATURE_TARGET_WAIT
+import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.response.CommandResult
 
 internal fun outcomeAfterWaitCheck(

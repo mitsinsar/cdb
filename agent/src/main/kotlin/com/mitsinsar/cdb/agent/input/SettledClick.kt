@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.agentErrorOf
 import com.mitsinsar.cdb.agent.edt.EdtOutcome
+import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.canWaitFor

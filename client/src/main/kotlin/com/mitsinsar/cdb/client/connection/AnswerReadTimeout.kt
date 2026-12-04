@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.HookCommand
 import com.mitsinsar.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import com.mitsinsar.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
+import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WindowChange
 
@@ -29,7 +30,6 @@ private const val PASTE_CHORD_STEPS = 1
 private const val CLEARING_STEPS = 2
 private const val TARGET_CLICK_STEPS = 1
 private const val NO_STEPS = 0
-private const val NO_WAIT_MS = 0L
 
 @InternalCdbApi
 fun readTimeoutOf(command: Command): Long = cappedSum(answerReadTimeout(command), targetWaitOf(command))
@@ -47,7 +47,7 @@ fun targetWaitOf(command: Command): Long =
         is Command.Type -> command.targetWaitMs
         is Command.Key -> command.targetWaitMs
         is Command.Paste -> command.targetWaitMs
-        else -> NO_WAIT_MS
+        else -> NO_TARGET_WAIT_MS
     }
 
 private fun answerReadTimeout(command: Command): Long =

@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
+import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.util.concurrent.TimeUnit

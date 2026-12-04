@@ -5,11 +5,11 @@ import com.github.ajalt.clikt.core.ParameterHolder
 import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.parameters.options.OptionDelegate
 import com.github.ajalt.clikt.parameters.options.validate
-import com.mitsinsar.cdb.cli.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.duration.optionalDurationOption
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
+import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TARGET_WAIT_MAX_MS
 
 internal const val TARGET_WAIT_FLAG = "--wait"

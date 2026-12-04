@@ -4,7 +4,6 @@ import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 import java.util.concurrent.TimeUnit
 
-internal const val NO_TARGET_WAIT_MS = 0L
 private val targetWaitPollNanos = TimeUnit.MILLISECONDS.toNanos(DEFAULT_WAIT_POLL_MS)
 
 internal data class TargetWaitRequest(

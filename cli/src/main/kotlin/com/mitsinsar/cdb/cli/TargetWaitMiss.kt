@@ -2,11 +2,10 @@ package com.mitsinsar.cdb.cli
 
 import com.mitsinsar.cdb.client.connection.targetWaitOf
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.canWaitFor
 import com.mitsinsar.cdb.protocol.response.isWaitableMiss
-
-internal const val NO_TARGET_WAIT_MS = 0L
 
 internal fun waitedMsOf(refusal: NotFoundRefusal): Long {
     if (!isWaitableMiss(refusal.error)) return NO_TARGET_WAIT_MS
