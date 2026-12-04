@@ -29,9 +29,27 @@ private const val PASTE_CHORD_STEPS = 1
 private const val CLEARING_STEPS = 2
 private const val TARGET_CLICK_STEPS = 1
 private const val NO_STEPS = 0
+private const val NO_WAIT_MS = 0L
 
 @InternalCdbApi
-fun readTimeoutOf(command: Command): Long =
+fun readTimeoutOf(command: Command): Long = cappedSum(answerReadTimeout(command), targetWaitOf(command))
+
+private fun targetWaitOf(command: Command): Long =
+    when (command) {
+        is Command.Tap -> command.targetWaitMs
+        is Command.DoubleTap -> command.targetWaitMs
+        is Command.RightClick -> command.targetWaitMs
+        is Command.Hover -> command.targetWaitMs
+        is Command.LongPress -> command.targetWaitMs
+        is Command.Drag -> command.targetWaitMs
+        is Command.Scroll -> command.targetWaitMs
+        is Command.Type -> command.targetWaitMs
+        is Command.Key -> command.targetWaitMs
+        is Command.Paste -> command.targetWaitMs
+        else -> NO_WAIT_MS
+    }
+
+private fun answerReadTimeout(command: Command): Long =
     when (command) {
         is Command.Wait -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
         is Command.Type -> inputReadTimeout(typingStepCount(command))

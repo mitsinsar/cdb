@@ -36,6 +36,28 @@ class AnswerReadTimeoutTest {
     }
 
     @Test
+    fun `adds the target wait to a tap's read timeout`() {
+        val tap = Command.Tap(point, window = null, targetWaitMs = 3_000L)
+
+        assertEquals(REQUEST_TIMEOUT_MS + 3_000L, readTimeoutOf(tap))
+    }
+
+    @Test
+    fun `adds the target wait to a drag's read timeout`() {
+        val drag = Command.Drag(point, rows, window = null, steps = 10, durationMs = 1_200L, targetWaitMs = 3_000L)
+
+        assertEquals(REQUEST_TIMEOUT_MS + 1_200L + 3_000L, readTimeoutOf(drag))
+    }
+
+    @Test
+    fun `adds the target wait to a type's read timeout`() {
+        val type = Command.Type("hi", rows, window = null, targetWaitMs = 3_000L)
+
+        val inputSteps = 2 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
+        assertEquals(REQUEST_TIMEOUT_MS + inputSteps + 3_000L, readTimeoutOf(type))
+    }
+
+    @Test
     fun `waits the duration longer than a request for a drag`() {
         val drag = Command.Drag(point, rows, window = null, steps = 10, durationMs = 1_200L)
 

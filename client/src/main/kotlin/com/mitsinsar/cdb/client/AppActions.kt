@@ -3,6 +3,7 @@
 package com.mitsinsar.cdb.client
 
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.request.OpenTarget
 import com.mitsinsar.cdb.protocol.request.TapTarget
@@ -13,15 +14,21 @@ import java.net.URI
 
 /**
  * Taps the element whose text is exactly [text] and returns it.
- * @throws CdbException.Refused with `NotFound`, or `Ambiguous` when several match.
+ * Waits up to [targetWaitMs] for an element that is not there yet (0 fails at once). An older agent ignores the wait.
+ * @throws CdbException.Refused with `NotFound` once the wait is over, or `Ambiguous` when several match.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
-fun CdbApp.tap(text: String): UiNode? = tap(Select.text(text))
+@JvmOverloads
+fun CdbApp.tap(
+    text: String,
+    targetWaitMs: Long = DEFAULT_TARGET_WAIT_MS,
+): UiNode? = tap(Select.text(text), targetWaitMs = targetWaitMs)
 
 /**
  * Taps the element matching [target] and returns it, or null when [target] is a point in the window.
- * @throws CdbException.Refused with `NotFound`, or `Ambiguous` when several match.
+ * Waits up to [targetWaitMs] for an element that is not there yet (0 fails at once). An older agent ignores the wait.
+ * @throws CdbException.Refused with `NotFound` once the wait is over, or `Ambiguous` when several match.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
@@ -29,11 +36,13 @@ fun CdbApp.tap(text: String): UiNode? = tap(Select.text(text))
 fun CdbApp.tap(
     target: TapTarget,
     window: WindowSelector? = null,
-): UiNode? = sendExpecting<CommandResult.Tapped>(Command.Tap(target, window)).node
+    targetWaitMs: Long = DEFAULT_TARGET_WAIT_MS,
+): UiNode? = sendExpecting<CommandResult.Tapped>(Command.Tap(target, window, targetWaitMs)).node
 
 /**
  * Types [text] into [into], or into the focused element, and returns the characters typed.
- * @throws CdbException.Refused with `NotFound`.
+ * Waits up to 2 seconds for [into] when it is not there yet. An older agent ignores the wait.
+ * @throws CdbException.Refused with `NotFound` once the wait is over.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
@@ -42,11 +51,15 @@ fun CdbApp.type(
     text: String,
     into: TapTarget? = null,
     window: WindowSelector? = null,
-): Int = sendExpecting<CommandResult.Typed>(Command.Type(text, into, window)).characterCount
+): Int {
+    val type = Command.Type(text, into, window, targetWaitMs = DEFAULT_TARGET_WAIT_MS)
+    return sendExpecting<CommandResult.Typed>(type).characterCount
+}
 
 /**
  * Clears [field], or the focused element, without typing.
- * @throws CdbException.Refused with `NotFound`.
+ * Waits up to [targetWaitMs] for an element that is not there yet (0 fails at once). An older agent ignores the wait.
+ * @throws CdbException.Refused with `NotFound` once the wait is over.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
@@ -54,8 +67,9 @@ fun CdbApp.type(
 fun CdbApp.clear(
     field: TapTarget? = null,
     window: WindowSelector? = null,
+    targetWaitMs: Long = DEFAULT_TARGET_WAIT_MS,
 ) {
-    sendExpecting<CommandResult.Typed>(Command.Type("", field, window, clear = true))
+    sendExpecting<CommandResult.Typed>(Command.Type("", field, window, clear = true, targetWaitMs = targetWaitMs))
 }
 
 /**

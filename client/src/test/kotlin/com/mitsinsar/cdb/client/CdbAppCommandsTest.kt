@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_QUIET_FOR_MS
 import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.request.ElementCheck
 import com.mitsinsar.cdb.protocol.request.KeyModifier
@@ -77,28 +78,59 @@ class CdbAppCommandsTest {
     fun `taps an element by text`() {
         val tapped = appAnswering(CommandResult.Tapped(node)).tap("Save")
 
-        assertSent(Command.Tap(save, window = null), node, tapped)
+        assertSent(Command.Tap(save, window = null, DEFAULT_TARGET_WAIT_MS), node, tapped)
+    }
+
+    @Test
+    fun `sends the default target wait with a tap`() {
+        appAnswering(CommandResult.Tapped(node)).tap(save)
+
+        assertEquals(listOf<Command>(Command.Tap(save, window = null, targetWaitMs = 2_000L)), sent)
+    }
+
+    @Test
+    fun `sends no wait when asked for zero`() {
+        appAnswering(CommandResult.Tapped(node)).tap(save, targetWaitMs = 0L)
+
+        assertEquals(listOf<Command>(Command.Tap(save, window = null, targetWaitMs = 0L)), sent)
+    }
+
+    @Test
+    fun `sends the asked wait with a clear`() {
+        appAnswering(CommandResult.Typed(node, characterCount = 0)).clear(save, targetWaitMs = 700L)
+
+        assertEquals(700L, (sent.single() as Command.Type).targetWaitMs)
+    }
+
+    @Test
+    fun `waits the default time for type's target`() {
+        appAnswering(CommandResult.Typed(node, characterCount = 2)).type("hi", save)
+
+        assertEquals(DEFAULT_TARGET_WAIT_MS, (sent.single() as Command.Type).targetWaitMs)
     }
 
     @Test
     fun `taps an element by target in a window`() {
         val tapped = appAnswering(CommandResult.Tapped(node)).tap(save, firstWindow)
 
-        assertSent(Command.Tap(save, firstWindow), node, tapped)
+        assertSent(Command.Tap(save, firstWindow, DEFAULT_TARGET_WAIT_MS), node, tapped)
     }
 
     @Test
     fun `types into a field and returns the character count`() {
         val count = appAnswering(CommandResult.Typed(node, characterCount = 5)).type("hello", save)
 
-        assertSent(Command.Type("hello", save, window = null), 5, count)
+        assertSent(Command.Type("hello", save, window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS), 5, count)
     }
 
     @Test
     fun `clears a field without typing`() {
         appAnswering(CommandResult.Typed(node, characterCount = 0)).clear(save)
 
-        assertEquals(listOf(Command.Type("", save, window = null, clear = true)), sent)
+        assertEquals(
+            listOf(Command.Type("", save, window = null, clear = true, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            sent,
+        )
     }
 
     @Test
