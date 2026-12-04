@@ -13,10 +13,10 @@ import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.duration.durationOption
 import com.mitsinsar.cdb.cli.input.targetWaitOption
 import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
+import com.mitsinsar.cdb.cli.input.targetWaitProgress
 import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
-import com.mitsinsar.cdb.cli.wait.WaitEnvironment
-import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.LONG_PRESS_DEFAULT_MS

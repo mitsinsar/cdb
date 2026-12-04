@@ -1,9 +1,13 @@
-package com.mitsinsar.cdb.cli.wait
+package com.mitsinsar.cdb.cli.input
 
 import com.github.ajalt.clikt.core.CliktCommand
 import com.mitsinsar.cdb.cli.MILLIS_PER_SECOND
 import com.mitsinsar.cdb.cli.WaitText
 import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.cli.progress.ProgressHost
+import com.mitsinsar.cdb.cli.progress.SystemProgressHost
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
+import com.mitsinsar.cdb.cli.progress.WaitProgress
 import com.mitsinsar.cdb.cli.text.joinedWithAnd
 
 private const val LONGEST_UNSHOWN_WAIT_MS = MILLIS_PER_SECOND

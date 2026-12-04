@@ -10,12 +10,12 @@ import com.mitsinsar.cdb.cli.GestureText
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.input.targetWaitOption
 import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
+import com.mitsinsar.cdb.cli.input.targetWaitProgress
 import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
 import com.mitsinsar.cdb.cli.typedOutcomeOf
 import com.mitsinsar.cdb.cli.unexpectedResult
-import com.mitsinsar.cdb.cli.wait.WaitEnvironment
-import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec

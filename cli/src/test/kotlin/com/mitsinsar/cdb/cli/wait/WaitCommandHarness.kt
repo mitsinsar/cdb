@@ -11,6 +11,7 @@ import com.mitsinsar.cdb.cli.dump.sampleNode
 import com.mitsinsar.cdb.cli.gesture.TWELVE_MARKS
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.samplePortFile

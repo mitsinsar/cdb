@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.cli.gesture.GestureCommandHarness
 import com.mitsinsar.cdb.cli.gesture.GestureRun
 import com.mitsinsar.cdb.cli.gesture.answered
 import com.mitsinsar.cdb.cli.gesture.failed
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.protocol.request.COMMAND_WAIT
 import com.mitsinsar.cdb.protocol.request.Command

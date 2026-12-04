@@ -1,6 +1,7 @@
-package com.mitsinsar.cdb.cli.wait
+package com.mitsinsar.cdb.cli.input
 
 import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.cli.progress.ProgressHost
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.TextMatch
 import org.junit.jupiter.api.Assertions.assertEquals

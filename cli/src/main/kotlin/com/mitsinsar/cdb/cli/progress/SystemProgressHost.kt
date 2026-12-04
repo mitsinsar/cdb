@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.cli.wait
+package com.mitsinsar.cdb.cli.progress
 
 import com.mitsinsar.cdb.cli.onShutdown
 import java.util.concurrent.Executors

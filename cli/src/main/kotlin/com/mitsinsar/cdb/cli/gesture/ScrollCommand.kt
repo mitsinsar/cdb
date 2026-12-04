@@ -24,13 +24,13 @@ import com.mitsinsar.cdb.cli.input.draftOrUsageError
 import com.mitsinsar.cdb.cli.input.targetOrUsageError
 import com.mitsinsar.cdb.cli.input.targetWaitOption
 import com.mitsinsar.cdb.cli.input.targetWaitOrUsageError
+import com.mitsinsar.cdb.cli.input.targetWaitProgress
 import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.selector.SelectorText
 import com.mitsinsar.cdb.cli.selector.regexOption
 import com.mitsinsar.cdb.cli.selector.roleOption
-import com.mitsinsar.cdb.cli.wait.WaitEnvironment
-import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.SCROLL_DEFAULT_STEPS

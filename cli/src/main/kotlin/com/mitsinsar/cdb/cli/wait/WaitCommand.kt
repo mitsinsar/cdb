@@ -18,6 +18,9 @@ import com.mitsinsar.cdb.cli.RunOutcome
 import com.mitsinsar.cdb.cli.WaitText
 import com.mitsinsar.cdb.cli.check.CheckOptions
 import com.mitsinsar.cdb.cli.duration.durationOption
+import com.mitsinsar.cdb.cli.progress.SystemProgressHost
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
+import com.mitsinsar.cdb.cli.progress.WaitProgress
 import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.selector.SelectorText
 import com.mitsinsar.cdb.cli.selector.markOption
@@ -31,11 +34,6 @@ import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.request.SHORTEST_WAIT_POLL_MS
 import com.mitsinsar.cdb.protocol.response.CommandResult
-
-internal data class WaitEnvironment(
-    val clock: () -> Long,
-    val isStderrTerminal: Boolean,
-)
 
 internal class WaitCommand(
     private val runner: CommandRunner,

@@ -37,6 +37,7 @@ import com.mitsinsar.cdb.cli.logcat.LogcatCommand
 import com.mitsinsar.cdb.cli.marks.systemMarkStore
 import com.mitsinsar.cdb.cli.mcp.McpCommand
 import com.mitsinsar.cdb.cli.open.OpenCommand
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.cli.quit.QuitCommand
 import com.mitsinsar.cdb.cli.quit.QuitSetup
 import com.mitsinsar.cdb.cli.quit.awaitProcessExit
@@ -51,7 +52,6 @@ import com.mitsinsar.cdb.cli.shell.ShellSetup
 import com.mitsinsar.cdb.cli.shell.systemLineSource
 import com.mitsinsar.cdb.cli.state.StateCommand
 import com.mitsinsar.cdb.cli.wait.WaitCommand
-import com.mitsinsar.cdb.cli.wait.WaitEnvironment
 import com.mitsinsar.cdb.cli.window.WindowCommandSetup
 import com.mitsinsar.cdb.cli.window.WindowsCommand
 import com.mitsinsar.cdb.cli.window.windowCommand

@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.cli.wait
+package com.mitsinsar.cdb.cli.progress
 
 private const val LINE_START = "\r"
 

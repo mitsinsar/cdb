@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.cli.wait
+package com.mitsinsar.cdb.cli.progress
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

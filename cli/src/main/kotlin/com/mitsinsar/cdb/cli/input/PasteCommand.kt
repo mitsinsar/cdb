@@ -10,8 +10,7 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.PasteText
 import com.mitsinsar.cdb.cli.draftWithOptional
-import com.mitsinsar.cdb.cli.wait.WaitEnvironment
-import com.mitsinsar.cdb.cli.wait.targetWaitProgress
+import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.response.CommandResult
