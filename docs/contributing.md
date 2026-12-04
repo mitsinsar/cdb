@@ -24,7 +24,7 @@ Run one Gradle build at a time. Integration tests start real sample apps, and tw
 ./gradlew check
 ```
 
-This runs ktlint, detekt, the unit tests of every module, the `build-logic` checks, and the integration tests, including `PublishedArtifactsTest`, which stages every artifact into `build/release/maven` and checks the POMs and jars. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both.
+This runs ktlint, detekt, the unit tests of every module, the `build-logic` checks, and the integration tests, including `PublishedArtifactsTest`, which stages every artifact into `build/release/maven` and checks the POMs and jars. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both. The integration tests and the agent's `realAwtTest`, both part of `check` and `:agent:check`, need a display: they do not run on a headless machine.
 
 The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `hooks`, `gradle-plugin` and `integration-tests`, and the included build `build-logic` (see [Architecture](architecture.md#modules)); `protocol` and `client` are the two shared ones. While working on one, run only its checks, and the full `./gradlew check` before you finish:
 
@@ -53,7 +53,7 @@ To fix formatting, run `./gradlew ktlintFormat`. The Gradle plugin, `hooks` and 
 Test runs must not get in the way of the person running them:
 
 - **Hidden sample apps.** Integration tests start the samples with `-Dapple.awt.UIElement=true` (no Dock icon, no focus) and `-Dcdb.sample.offscreen=true` (an undecorated window placed off screen, out of Mission Control). Use the shared `hiddenSampleJvmArguments` in `integration-tests` for any new test that starts a sample.
-- **Headless unit tests.** Unit-test JVMs run with `java.awt.headless=true`. Only `integration-tests` gets a real AWT.
+- **Headless unit tests.** Unit-test JVMs run with `java.awt.headless=true`. Only `integration-tests` and the agent's `realAwtTest` task (tests tagged `real-awt`, which create AWT windows without showing them) get a real AWT, with `-Dapple.awt.UIElement=true`.
 - **No real clipboard by default.** Tests that touch the system clipboard are marked `@TouchesClipboard` and run only when asked, because they overwrite your clipboard:
 
   ```bash
