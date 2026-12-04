@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.SELECTOR_FEATURES
 import com.mitsinsar.cdb.cli.dump.sampleNode
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import com.mitsinsar.cdb.protocol.request.DRAG_MAX_DURATION_MS
@@ -26,7 +27,7 @@ class DragCommandTest {
     lateinit var home: Path
 
     private val card = sampleNode(name = "Card")
-    private val harness by lazy { GestureCommandHarness(home, ::DragCommand) }
+    private val harness by lazy { GestureCommandHarness(home, { runner -> DragCommand(runner, NO_PROGRESS) }) }
 
     @Test
     fun `drags from an element to a point with the defaults and prints both ends`() {
@@ -43,6 +44,7 @@ class DragCommandTest {
                 null,
                 DRAG_DEFAULT_STEPS,
                 DRAG_DEFAULT_DURATION_MS,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
             )
         assertEquals(listOf(expected), run.sent)
         assertEquals("Dragged push button \"Card\" at 60.25,40 to 480,300\n", run.result.stdout)
@@ -50,7 +52,12 @@ class DragCommandTest {
 
     @Test
     fun `drags to the element chosen by to-role`() {
-        val harness = GestureCommandHarness(home, ::DragCommand, GESTURE_INFO.copy(features = SELECTOR_FEATURES))
+        val harness =
+            GestureCommandHarness(
+                home,
+                { runner -> DragCommand(runner, NO_PROGRESS) },
+                GESTURE_INFO.copy(features = SELECTOR_FEATURES),
+            )
 
         val run =
             harness.run(
@@ -59,8 +66,26 @@ class DragCommandTest {
 
         val from = TapTarget.ByText("Card", TextMatch.EXACT, index = null)
         val to = TapTarget.ByRole("list", index = null)
-        val expected = Command.Drag(from, to, null, DRAG_DEFAULT_STEPS, DRAG_DEFAULT_DURATION_MS)
+        val expected =
+            Command.Drag(
+                from,
+                to,
+                null,
+                DRAG_DEFAULT_STEPS,
+                DRAG_DEFAULT_DURATION_MS,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
         assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `sends the wait that is given with a drag`() {
+        val run =
+            harness.run(listOf("drag", "Card", "--to-at", "480,300", "--wait", "0")) {
+                answered(CommandResult.Dragged(card, to = null))
+            }
+
+        assertEquals(listOf(0L), run.sent.map { command -> (command as Command.Drag).targetWaitMs })
     }
 
     @Test
@@ -70,12 +95,18 @@ class DragCommandTest {
         val run = harness.run(arguments) { answered(CommandResult.Dragged(from = null, to = card)) }
 
         val to = TapTarget.ByTag("done", index = null)
-        assertEquals(listOf(Command.Drag(TapTarget.At(120.0, 300.0), to, null, 20, 500L)), run.sent)
+        assertEquals(
+            listOf(Command.Drag(TapTarget.At(120.0, 300.0), to, null, 20, 500L, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            run.sent,
+        )
     }
 
     @Test
     fun `drags from one numbered element to another`() {
-        val markHarness = GestureCommandHarness(home, ::DragCommand, MARK_INFO).also { it.rememberMarks(TWELVE_MARKS) }
+        val markHarness =
+            GestureCommandHarness(home, { runner -> DragCommand(runner, NO_PROGRESS) }, MARK_INFO).also {
+                it.rememberMarks(TWELVE_MARKS)
+            }
 
         val run =
             markHarness.run(listOf("drag", "--mark", "3", "--to-mark", "12")) {
@@ -90,6 +121,7 @@ class DragCommandTest {
                 null,
                 DRAG_DEFAULT_STEPS,
                 DRAG_DEFAULT_DURATION_MS,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
             )
         assertEquals(listOf<Command>(expected), run.sent)
     }
@@ -129,7 +161,10 @@ class DragCommandTest {
 
     @Test
     fun `says a numbered end moved and how to retake when both ends are numbered`() {
-        val markHarness = GestureCommandHarness(home, ::DragCommand, MARK_INFO).also { it.rememberMarks(TWELVE_MARKS) }
+        val markHarness =
+            GestureCommandHarness(home, { runner -> DragCommand(runner, NO_PROGRESS) }, MARK_INFO).also {
+                it.rememberMarks(TWELVE_MARKS)
+            }
         val miss = AgentError.NotFound(listOf("Saved"), MissingSubject.ELEMENT)
 
         val run = markHarness.run(listOf("drag", "--mark", "3", "--to-mark", "12")) { failed(miss) }
@@ -144,7 +179,10 @@ class DragCommandTest {
 
     @Test
     fun `adds how to retake when one end of a missed drag is numbered`() {
-        val markHarness = GestureCommandHarness(home, ::DragCommand, MARK_INFO).also { it.rememberMarks(TWELVE_MARKS) }
+        val markHarness =
+            GestureCommandHarness(home, { runner -> DragCommand(runner, NO_PROGRESS) }, MARK_INFO).also {
+                it.rememberMarks(TWELVE_MARKS)
+            }
         val miss = AgentError.NotFound(listOf("Bin"), MissingSubject.ELEMENT)
 
         val run = markHarness.run(listOf("drag", "--mark", "12", "--to", "Bim")) { failed(miss) }
@@ -165,8 +203,8 @@ class DragCommandTest {
 
         assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
         val expected =
-            "An end of the drag matches no element in Notes (pid 101): from text \"Card\", to text \"Dropzone\". " +
-                "Closest: \"Drop zone\"\n"
+            "An end of the drag matches no element in Notes (pid 101) after waiting 2s: " +
+                "from text \"Card\", to text \"Dropzone\". Closest: \"Drop zone\"\n"
         assertEquals(expected, run.result.stderr)
     }
 
@@ -186,7 +224,7 @@ class DragCommandTest {
     @Test
     fun `sends via points in order`() {
         val viaInfo = GESTURE_INFO.copy(features = listOf(FEATURE_DRAG_VIA))
-        val viaHarness = GestureCommandHarness(home, ::DragCommand, viaInfo)
+        val viaHarness = GestureCommandHarness(home, { runner -> DragCommand(runner, NO_PROGRESS) }, viaInfo)
         val arguments = listOf("drag", "Card", "--via", "10,20", "--via", "30.5,40", "--to-at", "50,60")
 
         val run = viaHarness.run(arguments) { answered(CommandResult.Dragged(card, to = null)) }

@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.RunnerSetup
 import com.mitsinsar.cdb.cli.SELECTOR_FEATURES
 import com.mitsinsar.cdb.cli.dump.sampleNode
+import com.mitsinsar.cdb.cli.gesture.NO_PROGRESS
 import com.mitsinsar.cdb.cli.marks.Mark
 import com.mitsinsar.cdb.cli.marks.MarkSet
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
@@ -21,6 +22,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_KEY
 import com.mitsinsar.cdb.protocol.request.COMMAND_TYPE
 import com.mitsinsar.cdb.protocol.request.COMMAND_WAIT
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import com.mitsinsar.cdb.protocol.request.KeyModifier
 import com.mitsinsar.cdb.protocol.request.KeyName
@@ -70,7 +72,17 @@ class KeyCommandTest {
         run(listOf("key", "enter", "--on", "Search", "--role", "text")) { pressed(search) }
 
         val target = TapTarget.ByText("Search", TextMatch.EXACT, index = null, role = "text")
-        assertEquals(listOf(Command.Key(listOf(KeyPress(KeyName.ENTER)), target, window = null)), sentKeys)
+        assertEquals(
+            listOf(
+                Command.Key(
+                    listOf(KeyPress(KeyName.ENTER)),
+                    target,
+                    window = null,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
+            ),
+            sentKeys,
+        )
     }
 
     @Test
@@ -102,7 +114,10 @@ class KeyCommandTest {
 
         val keys = listOf(KeyPress(KeyName.K, setOf(KeyModifier.CTRL, KeyModifier.SHIFT)), KeyPress(KeyName.TAB))
         val target = TapTarget.ByText("Sea", TextMatch.CONTAINS, index = 1)
-        assertEquals(listOf(Command.Key(keys, target, WindowSelector.ByIndex(0))), sentKeys)
+        assertEquals(
+            listOf(Command.Key(keys, target, WindowSelector.ByIndex(0), targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            sentKeys,
+        )
     }
 
     @Test
@@ -111,8 +126,33 @@ class KeyCommandTest {
 
         run(listOf("key", "enter", "--on-tag", "search")) { pressed(search) }
 
-        val expected = Command.Key(listOf(KeyPress(KeyName.ENTER)), TapTarget.ByTag("search", index = null), null)
+        val expected =
+            Command.Key(
+                listOf(KeyPress(KeyName.ENTER)),
+                TapTarget.ByTag("search", index = null),
+                null,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
         assertEquals(listOf(expected), sentKeys)
+    }
+
+    @Test
+    fun `sends the wait that is given with keys on an element`() {
+        writePortFile(home, notes)
+
+        run(listOf("key", "Enter", "--on", "Search", "--wait", "3s")) { pressed(search) }
+
+        assertEquals(listOf(3_000L), sentKeys.map { key -> key.targetWaitMs })
+    }
+
+    @Test
+    fun `refuses --wait without a target for key`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("key", "Enter", "--wait", "3s")) { pressed(search) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("--wait needs a target: add --on, --on-tag or --on-mark"), result.stderr)
     }
 
     @Test
@@ -178,7 +218,7 @@ class KeyCommandTest {
         arguments: List<String>,
         answerKey: () -> ClientResult,
     ) = CdbCommand()
-        .subcommands(KeyCommand(fakeRunner(answerKey)))
+        .subcommands(KeyCommand(fakeRunner(answerKey), NO_PROGRESS))
         .let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }

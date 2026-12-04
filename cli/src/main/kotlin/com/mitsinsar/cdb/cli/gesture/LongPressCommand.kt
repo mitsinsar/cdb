@@ -13,6 +13,8 @@ import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.duration.durationOption
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
+import com.mitsinsar.cdb.cli.wait.WaitEnvironment
+import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
@@ -26,6 +28,7 @@ internal val LONG_PRESSED = GestureVerb("Long-pressed", "Long-pressed at")
 
 internal class LongPressCommand(
     private val runner: CommandRunner,
+    environment: WaitEnvironment,
 ) : AppCommand(name = LONG_PRESS_NAME) {
     private val text by argument(help = GestureText.textHelp(LONG_PRESS_NAME, CONTAINS_FLAG)).optional()
     private val targetOptions by TapTargetOptions(LONG_PRESS_NAME)
@@ -39,6 +42,8 @@ internal class LongPressCommand(
         }
     }
     private val window by windowOption()
+    private val requestedWaitMs by targetWaitOption()
+    private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = GestureText.LONG_PRESS_HELP
 
@@ -46,8 +51,10 @@ internal class LongPressCommand(
 
     override fun run() {
         val target = tapDraftOrUsageError(targetOptions.choice(text))
-        val longPress = draftWith(target) { resolved -> Command.LongPress(resolved, window, holdMs) }
-        val answer = answerOrExit<CommandResult.LongPressed>(runner.runIfSupported(options.app, longPress))
+        val waitMs = targetWaitOrDefault(requestedWaitMs)
+        val longPress = draftWith(target) { resolved -> Command.LongPress(resolved, window, holdMs, waitMs) }
+        val outcome = progress.showWhile(listOf(target), waitMs) { runner.runIfSupported(options.app, longPress) }
+        val answer = answerOrExit<CommandResult.LongPressed>(outcome)
         echo(render(answer.result, target))
     }
 

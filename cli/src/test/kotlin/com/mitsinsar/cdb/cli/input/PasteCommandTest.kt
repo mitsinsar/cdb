@@ -11,6 +11,7 @@ import com.mitsinsar.cdb.cli.PasteText
 import com.mitsinsar.cdb.cli.RunnerSetup
 import com.mitsinsar.cdb.cli.SELECTOR_FEATURES
 import com.mitsinsar.cdb.cli.dump.sampleNode
+import com.mitsinsar.cdb.cli.gesture.NO_PROGRESS
 import com.mitsinsar.cdb.cli.marks.Mark
 import com.mitsinsar.cdb.cli.marks.MarkSet
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
@@ -21,6 +22,7 @@ import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.request.COMMAND_PASTE
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import com.mitsinsar.cdb.protocol.request.MarkedElement
 import com.mitsinsar.cdb.protocol.request.SLICE_ONE_COMMANDS
@@ -63,6 +65,28 @@ class PasteCommandTest {
     }
 
     @Test
+    fun `sends the wait that is given when pasting into an element`() {
+        writePortFile(home, notes)
+
+        run(listOf("paste", "hello", "--into", "Search", "--wait", "1500ms")) { pasted(search, 5) }
+
+        assertEquals(listOf(1_500L), sentPastes.map { paste -> paste.targetWaitMs })
+    }
+
+    @Test
+    fun `refuses --wait without a target for paste`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("paste", "hello", "--wait", "3s")) { pasted(search, 5) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(
+            result.stderr.contains("--wait needs a target: add --into, --into-tag or --into-mark"),
+            result.stderr,
+        )
+    }
+
+    @Test
     fun `prints only the character count without a target`() {
         writePortFile(home, notes)
 
@@ -90,7 +114,14 @@ class PasteCommandTest {
         }
 
         val target = TapTarget.ByText("Sea", TextMatch.CONTAINS, index = 1)
-        val expected = Command.Paste("hi", target, WindowSelector.ByTitle("Main"), restore = false)
+        val expected =
+            Command.Paste(
+                "hi",
+                target,
+                WindowSelector.ByTitle("Main"),
+                restore = false,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
         assertEquals(listOf(expected), sentPastes)
     }
 
@@ -100,7 +131,14 @@ class PasteCommandTest {
 
         run(listOf("paste", "hi", "--into-tag", "search")) { pasted(search, 2) }
 
-        val expected = Command.Paste("hi", TapTarget.ByTag("search", index = null), window = null, restore = true)
+        val expected =
+            Command.Paste(
+                "hi",
+                TapTarget.ByTag("search", index = null),
+                null,
+                restore = true,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
         assertEquals(listOf(expected), sentPastes)
     }
 
@@ -121,7 +159,10 @@ class PasteCommandTest {
         run(listOf("paste", "hi", "--into", "^Sea", "--regex", "--role", "text")) { pasted(search, 2) }
 
         val target = TapTarget.ByText("^Sea", TextMatch.REGEX, index = null, role = "text")
-        assertEquals(listOf(Command.Paste("hi", target, window = null, restore = true)), sentPastes)
+        assertEquals(
+            listOf(Command.Paste("hi", target, window = null, restore = true, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            sentPastes,
+        )
     }
 
     @Test
@@ -258,7 +299,14 @@ class PasteCommandTest {
 
         run(listOf("paste", "hi", "--into-mark", "1")) { answered(CommandResult.Pasted(search, 2)) }
 
-        val expected = Command.Paste("hi", TapTarget.ByMark(1, searchElement), window = null, restore = true)
+        val expected =
+            Command.Paste(
+                "hi",
+                TapTarget.ByMark(1, searchElement),
+                null,
+                restore = true,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
         assertEquals(listOf(expected), sentPastes)
     }
 
@@ -270,7 +318,7 @@ class PasteCommandTest {
         arguments: List<String>,
         answerPaste: () -> ClientResult,
     ) = CdbCommand()
-        .subcommands(PasteCommand(fakeRunner(answerPaste)))
+        .subcommands(PasteCommand(fakeRunner(answerPaste), NO_PROGRESS))
         .let { command -> command.test(arguments) { argv -> command.parseWithExitCodes(argv) } }
 
     private fun fakeRunner(answerPaste: () -> ClientResult) =

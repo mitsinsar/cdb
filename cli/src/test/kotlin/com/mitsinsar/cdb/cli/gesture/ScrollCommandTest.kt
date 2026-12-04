@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.cli.SELECTOR_FEATURES
 import com.mitsinsar.cdb.cli.marks.Mark
 import com.mitsinsar.cdb.cli.marks.MarkSet
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.MarkedElement
 import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
 import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
@@ -32,9 +33,13 @@ class ScrollCommandTest {
     @TempDir
     lateinit var home: Path
 
-    private val harness by lazy { GestureCommandHarness(home, ::ScrollCommand) }
+    private val harness by lazy { GestureCommandHarness(home, { runner -> ScrollCommand(runner, NO_PROGRESS) }) }
     private val selectorHarness by lazy {
-        GestureCommandHarness(home, ::ScrollCommand, GESTURE_INFO.copy(features = SELECTOR_FEATURES))
+        GestureCommandHarness(
+            home,
+            { runner -> ScrollCommand(runner, NO_PROGRESS) },
+            GESTURE_INFO.copy(features = SELECTOR_FEATURES),
+        )
     }
 
     @Test
@@ -45,8 +50,53 @@ class ScrollCommandTest {
             }
 
         val rows = TapTarget.ByTag("rows", index = null)
-        assertEquals(listOf(Command.Scroll(rows, window = null, ScrollDirection.UP, steps = 5)), run.sent)
+        assertEquals(
+            listOf(
+                Command.Scroll(
+                    rows,
+                    window = null,
+                    ScrollDirection.UP,
+                    steps = 5,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
+            ),
+            run.sent,
+        )
         assertEquals("Scrolled up 5 steps in list \"rows\"\n", run.result.stdout)
+    }
+
+    @Test
+    fun `sends the default wait with scroll --in`() {
+        val run =
+            harness.run(
+                listOf("scroll", "--in-tag", "rows"),
+            ) { answered(CommandResult.Scrolled(rowsList, steps = 3)) }
+
+        assertEquals(
+            listOf(DEFAULT_TARGET_WAIT_MS),
+            run.sent.map { command -> (command as Command.Scroll).targetWaitMs },
+        )
+    }
+
+    @Test
+    fun `refuses --wait without --in`() {
+        val run = harness.run(listOf("scroll", "--wait", "3s")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(
+            run.result.stderr.contains("--wait needs a target: add --in, --in-tag or --in-mark"),
+            run.result.stderr,
+        )
+    }
+
+    @Test
+    fun `refuses --wait with scroll --until`() {
+        val arguments = listOf("scroll", "--in-tag", "rows", "--until", "Row 40", "--wait", "3s")
+
+        val run = harness.run(arguments) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--wait does not go with --until"), run.result.stderr)
     }
 
     @Test
@@ -90,7 +140,15 @@ class ScrollCommandTest {
 
         val container = TapTarget.ByRole("list", index = null)
         assertEquals(
-            listOf<Command>(Command.Scroll(container, window = null, ScrollDirection.DOWN, steps = 3)),
+            listOf<Command>(
+                Command.Scroll(
+                    container,
+                    window = null,
+                    ScrollDirection.DOWN,
+                    steps = 3,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
+            ),
             run.sent,
         )
     }
@@ -186,7 +244,7 @@ class ScrollCommandTest {
     fun `scrolls inside a numbered element`() {
         val rowsElement = MarkedElement("list", null, "rows", 0, rowsList.bounds)
         val markHarness =
-            GestureCommandHarness(home, ::ScrollCommand, MARK_INFO).also { harness ->
+            GestureCommandHarness(home, { runner -> ScrollCommand(runner, NO_PROGRESS) }, MARK_INFO).also { harness ->
                 harness.rememberMarks(MarkSet(0, listOf(Mark(1, rowsElement))))
             }
 
@@ -194,7 +252,14 @@ class ScrollCommandTest {
 
         val run = markHarness.run(listOf("scroll", "--in-mark", "1")) { scrolled }
 
-        val expected = Command.Scroll(TapTarget.ByMark(1, rowsElement), window = null, ScrollDirection.DOWN, steps = 3)
+        val expected =
+            Command.Scroll(
+                TapTarget.ByMark(1, rowsElement),
+                null,
+                ScrollDirection.DOWN,
+                3,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
         assertEquals(listOf<Command>(expected), run.sent)
     }
 }

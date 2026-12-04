@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.RunnerSetup
 import com.mitsinsar.cdb.cli.dump.sampleNode
 import com.mitsinsar.cdb.cli.gesture.GESTURE_INFO
+import com.mitsinsar.cdb.cli.gesture.NO_PROGRESS
 import com.mitsinsar.cdb.cli.gesture.PointerGestureCommand
 import com.mitsinsar.cdb.cli.gesture.TAP_KIND
 import com.mitsinsar.cdb.cli.gesture.answered
@@ -19,6 +20,7 @@ import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.TextMatch
 import com.mitsinsar.cdb.protocol.response.AgentError
@@ -195,8 +197,16 @@ class StepRunnerTest {
 
         val expected =
             listOf(
-                Command.Tap(TapTarget.ByText("Settings", TextMatch.CONTAINS, index = null), window = null),
-                Command.Tap(TapTarget.ByText("Save", TextMatch.EXACT, index = null), window = null),
+                Command.Tap(
+                    TapTarget.ByText("Settings", TextMatch.CONTAINS, index = null),
+                    null,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
+                Command.Tap(
+                    TapTarget.ByText("Save", TextMatch.EXACT, index = null),
+                    null,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
             )
         assertEquals(expected, sentTaps)
     }
@@ -210,7 +220,10 @@ class StepRunnerTest {
     private fun request(words: List<String>) = StepRequest(words, app = null, isJson = false)
 
     private fun stepRunner() =
-        StepRunner({ CdbCommand().subcommands(PointerGestureCommand(fakeRunner(), TAP_KIND)) }, ::advanceClock)
+        StepRunner(
+            { CdbCommand().subcommands(PointerGestureCommand(fakeRunner(), TAP_KIND, NO_PROGRESS)) },
+            ::advanceClock,
+        )
 
     private fun advanceClock(): Long {
         val current = nowMs

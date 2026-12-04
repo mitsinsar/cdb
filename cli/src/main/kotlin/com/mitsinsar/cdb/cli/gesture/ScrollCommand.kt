@@ -12,6 +12,7 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.ScrollText
+import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.draftWithOptional
 import com.mitsinsar.cdb.cli.duration.optionalDurationOption
 import com.mitsinsar.cdb.cli.input.InputTargetChoice
@@ -24,6 +25,8 @@ import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.selector.SelectorText
 import com.mitsinsar.cdb.cli.selector.regexOption
 import com.mitsinsar.cdb.cli.selector.roleOption
+import com.mitsinsar.cdb.cli.wait.WaitEnvironment
+import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.SCROLL_DEFAULT_STEPS
@@ -39,6 +42,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResultCodec
 
 internal class ScrollCommand(
     private val runner: CommandRunner,
+    environment: WaitEnvironment,
 ) : AppCommand(name = "scroll") {
     private val direction by argument(help = ScrollText.DIRECTION_HELP)
         .enum<ScrollDirection> { direction -> scrollDirectionName(direction) }
@@ -71,6 +75,8 @@ internal class ScrollCommand(
         ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, DurationText.CLI_FORMAT, SCROLL_FLAGS.until.text),
     )
     private val window by windowOption()
+    private val requestedWaitMs by targetWaitOption()
+    private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = ScrollText.HELP
 
@@ -89,8 +95,11 @@ internal class ScrollCommand(
         scroll: Command.Scroll,
         container: TargetDraft?,
     ) {
-        val draft = draftWithOptional(container) { resolved -> scroll.copy(container = resolved) }
-        val answer = answerOrExit<CommandResult.Scrolled>(runner.runIfSupported(options.app, draft))
+        val waitMs = targetWaitOrUsageError(requestedWaitMs, container, IN_FLAGS.targetNames)
+        val draft =
+            draftWithOptional(container) { resolved -> scroll.copy(container = resolved, targetWaitMs = waitMs) }
+        val outcome = progress.showWhile(listOfNotNull(container), waitMs) { runner.runIfSupported(options.app, draft) }
+        val answer = answerOrExit<CommandResult.Scrolled>(outcome)
         echo(render(answer.result) { scrolledText(answer.result, scroll.direction) })
     }
 
@@ -98,6 +107,7 @@ internal class ScrollCommand(
         scrollUntil: Command.ScrollUntil,
         container: TargetDraft?,
     ) {
+        if (requestedWaitMs != null) throw UsageError(waitWithUntil()).apply { context = currentContext }
         val draft = draftWithOptional(container) { resolved -> scrollUntil.copy(container = resolved) }
         val answer = answerOrExit<CommandResult.ScrolledTo>(runner.runIfSupported(options.app, draft))
         echo(render(answer.result) { scrolledToText(answer.result) })
@@ -110,6 +120,9 @@ internal class ScrollCommand(
         if (options.json) return CommandResultCodec.encode(result)
         return text()
     }
+
+    private fun waitWithUntil(): String =
+        TargetWaitText.notWithUntil(TARGET_WAIT_FLAG, SCROLL_FLAGS.until.text, SCROLL_FLAGS.timeout)
 
     private fun requestedFlags(): ScrollFlags =
         ScrollFlags(

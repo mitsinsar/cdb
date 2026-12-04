@@ -75,35 +75,37 @@ private fun commandTree(
 private fun appCommands(
     directory: AppDirectory,
     terminals: OutputTerminals,
-): List<CliktCommand> =
-    listOf(
+): List<CliktCommand> {
+    val waitEnvironment = WaitEnvironment(::monotonicMillis, terminals.isStderrTerminal)
+    return listOf(
         DevicesCommand(directory, ::probeApp),
         InfoCommand(cliRunner(directory)),
         WindowsCommand(cliRunner(directory)),
         DumpCommand(cliRunner(directory)),
-        PointerGestureCommand(cliRunner(directory), TAP_KIND),
-        PointerGestureCommand(cliRunner(directory), DOUBLE_TAP_KIND),
-        PointerGestureCommand(cliRunner(directory), RIGHT_CLICK_KIND),
-        PointerGestureCommand(cliRunner(directory), HOVER_KIND),
-        LongPressCommand(cliRunner(directory)),
-        ScrollCommand(cliRunner(directory)),
-        DragCommand(cliRunner(directory)),
+        PointerGestureCommand(cliRunner(directory), TAP_KIND, waitEnvironment),
+        PointerGestureCommand(cliRunner(directory), DOUBLE_TAP_KIND, waitEnvironment),
+        PointerGestureCommand(cliRunner(directory), RIGHT_CLICK_KIND, waitEnvironment),
+        PointerGestureCommand(cliRunner(directory), HOVER_KIND, waitEnvironment),
+        LongPressCommand(cliRunner(directory), waitEnvironment),
+        ScrollCommand(cliRunner(directory), waitEnvironment),
+        DragCommand(cliRunner(directory), waitEnvironment),
         FindCommand(cliRunner(directory)),
         AccessibilityCommand(cliRunner(directory)),
         StateCommand(cliRunner(directory)),
         OpenCommand(cliRunner(directory)),
         AssertCommand(cliRunner(directory)),
-        TypeCommand(cliRunner(directory)),
-        KeyCommand(cliRunner(directory)),
-        PasteCommand(cliRunner(directory)),
+        TypeCommand(cliRunner(directory), waitEnvironment),
+        KeyCommand(cliRunner(directory), waitEnvironment),
+        PasteCommand(cliRunner(directory), waitEnvironment),
         clipboardCommand(directory, terminals.isStdoutTerminal),
         dialogCommand(directory),
         windowCommand(directory, windowSetup(directory, terminals.isStderrTerminal)),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
         RecordCommand(systemRecordSetup(cliRunner(directory), terminals.isStderrTerminal)),
         InspectCommand(inspectSetup(directory)),
-        WaitCommand(cliRunner(directory), WaitEnvironment(::monotonicMillis, terminals.isStderrTerminal)),
+        WaitCommand(cliRunner(directory), waitEnvironment),
     )
+}
 
 private fun lifecycleCommands(
     directory: AppDirectory,

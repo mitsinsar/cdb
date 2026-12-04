@@ -11,6 +11,7 @@ import com.mitsinsar.cdb.cli.InputText
 import com.mitsinsar.cdb.cli.RunnerSetup
 import com.mitsinsar.cdb.cli.SELECTOR_FEATURES
 import com.mitsinsar.cdb.cli.dump.sampleNode
+import com.mitsinsar.cdb.cli.gesture.NO_PROGRESS
 import com.mitsinsar.cdb.cli.marks.Mark
 import com.mitsinsar.cdb.cli.marks.MarkSet
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
@@ -23,6 +24,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_KEY
 import com.mitsinsar.cdb.protocol.request.COMMAND_TYPE
 import com.mitsinsar.cdb.protocol.request.COMMAND_WAIT
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.FEATURE_CLEAR_FIELD
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import com.mitsinsar.cdb.protocol.request.MarkedElement
@@ -96,7 +98,18 @@ class TypeCommandTest {
         }
 
         val target = TapTarget.ByText("Sea", TextMatch.CONTAINS, index = 1)
-        assertEquals(listOf(Command.Type("hi", target, WindowSelector.ByTitle("Main"), clear = true)), sentTypes)
+        assertEquals(
+            listOf(
+                Command.Type(
+                    "hi",
+                    target,
+                    WindowSelector.ByTitle("Main"),
+                    clear = true,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
+            ),
+            sentTypes,
+        )
     }
 
     @Test
@@ -105,7 +118,40 @@ class TypeCommandTest {
 
         run(listOf("type", "hi", "--into-tag", "search")) { typed(search, 2) }
 
-        assertEquals(listOf(Command.Type("hi", TapTarget.ByTag("search", index = null), window = null)), sentTypes)
+        assertEquals(
+            listOf(
+                Command.Type(
+                    "hi",
+                    TapTarget.ByTag("search", index = null),
+                    window = null,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
+            ),
+            sentTypes,
+        )
+    }
+
+    @Test
+    fun `sends the default wait when typing into an element`() {
+        writePortFile(home, notes)
+
+        run(listOf("type", "hi", "--into-tag", "search")) { typed(search, 2) }
+
+        assertEquals(listOf(DEFAULT_TARGET_WAIT_MS), sentTypes.map { type -> type.targetWaitMs })
+    }
+
+    @Test
+    fun `refuses --wait without a target for type`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("type", "hi", "--wait", "3s")) { typed(node = null, characterCount = 2) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(
+            result.stderr.contains("--wait needs a target: add --into, --into-tag or --into-mark"),
+            result.stderr,
+        )
+        assertEquals(emptyList<Command.Type>(), sentTypes)
     }
 
     @Test
@@ -153,7 +199,10 @@ class TypeCommandTest {
 
         assertEquals(ExitCode.DONE.value, result.statusCode)
         val target = TapTarget.ByText("Search", TextMatch.EXACT, index = null)
-        assertEquals(listOf(Command.Type("", target, window = null, clear = true)), sentTypes)
+        assertEquals(
+            listOf(Command.Type("", target, window = null, clear = true, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            sentTypes,
+        )
     }
 
     @Test
@@ -215,7 +264,10 @@ class TypeCommandTest {
         run(listOf("type", "hi", "--into", "^Sea", "--regex", "--role", "text")) { typed(search, 2) }
 
         val target = TapTarget.ByText("^Sea", TextMatch.REGEX, index = null, role = "text")
-        assertEquals(listOf(Command.Type("hi", target, window = null)), sentTypes)
+        assertEquals(
+            listOf(Command.Type("hi", target, window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            sentTypes,
+        )
     }
 
     @Test
@@ -352,7 +404,12 @@ class TypeCommandTest {
 
         run(listOf("type", "hello", "--into-mark", "1")) { typed(search, characterCount = 5) }
 
-        assertEquals(listOf(Command.Type("hello", TapTarget.ByMark(1, searchElement), window = null)), sentTypes)
+        assertEquals(
+            listOf(
+                Command.Type("hello", TapTarget.ByMark(1, searchElement), null, targetWaitMs = DEFAULT_TARGET_WAIT_MS),
+            ),
+            sentTypes,
+        )
     }
 
     @Test
@@ -390,7 +447,7 @@ class TypeCommandTest {
         arguments: List<String>,
         answerType: () -> ClientResult,
     ) = CdbCommand()
-        .subcommands(TypeCommand(fakeRunner(answerType)))
+        .subcommands(TypeCommand(fakeRunner(answerType), NO_PROGRESS))
         .let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }

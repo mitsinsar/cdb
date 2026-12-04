@@ -34,7 +34,8 @@ private const val NO_WAIT_MS = 0L
 @InternalCdbApi
 fun readTimeoutOf(command: Command): Long = cappedSum(answerReadTimeout(command), targetWaitOf(command))
 
-private fun targetWaitOf(command: Command): Long =
+@InternalCdbApi
+fun targetWaitOf(command: Command): Long =
     when (command) {
         is Command.Tap -> command.targetWaitMs
         is Command.DoubleTap -> command.targetWaitMs

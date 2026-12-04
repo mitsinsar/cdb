@@ -21,7 +21,11 @@ class PointerGestureSupportTest {
     @Test
     fun `exits three without double-tapping when the agent does not list double-tap`() {
         val harness =
-            GestureCommandHarness(home, { runner -> PointerGestureCommand(runner, DOUBLE_TAP_KIND) }, sliceOneInfo)
+            GestureCommandHarness(
+                home,
+                { runner -> PointerGestureCommand(runner, DOUBLE_TAP_KIND, NO_PROGRESS) },
+                sliceOneInfo,
+            )
 
         val run = harness.run(listOf("double-tap", "Settings")) { answered(CommandResult.DoubleTapped(sampleNode())) }
 

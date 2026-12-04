@@ -17,6 +17,7 @@ import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.TextMatch
 import com.mitsinsar.cdb.protocol.request.WindowSelector
@@ -28,6 +29,7 @@ import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.tree.LayerKind
 import com.mitsinsar.cdb.protocol.tree.NodeLayer
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -40,6 +42,8 @@ class TapCommandTest {
     private val notes = samplePortFile(pid = 101, name = "Notes")
     private val settings = sampleNode(name = "Settings")
     private val selectorInfo = GESTURE_INFO.copy(features = SELECTOR_FEATURES)
+    private val olderAgentInfo = GESTURE_INFO.copy(features = emptyList())
+    private val settingsTarget = TapTarget.ByText("Settings", TextMatch.EXACT, index = null)
 
     @Test
     fun `sends a text that starts with an at sign`() {
@@ -49,12 +53,17 @@ class TapCommandTest {
         run(listOf("tap", "@team")) { command -> answered(CommandResult.Tapped(settings)).also { sent.add(command) } }
 
         val target = TapTarget.ByText("@team", TextMatch.EXACT, index = null)
-        assertEquals(listOf(Command.Tap(target, window = null)), sent)
+        assertEquals(listOf(Command.Tap(target, window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS)), sent)
     }
 
     @Test
     fun `sends the role and regex flags with the text`() {
-        val harness = GestureCommandHarness(home, { runner -> PointerGestureCommand(runner, TAP_KIND) }, selectorInfo)
+        val harness =
+            GestureCommandHarness(
+                home,
+                { runner -> PointerGestureCommand(runner, TAP_KIND, NO_PROGRESS) },
+                selectorInfo,
+            )
 
         val run =
             harness.run(
@@ -62,7 +71,10 @@ class TapCommandTest {
             ) { answered(CommandResult.Tapped(settings)) }
 
         val target = TapTarget.ByText("^Sa", TextMatch.REGEX, index = null, role = "button")
-        assertEquals(listOf<Command>(Command.Tap(target, window = null)), run.sent)
+        assertEquals(
+            listOf<Command>(Command.Tap(target, window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            run.sent,
+        )
     }
 
     @Test
@@ -95,7 +107,10 @@ class TapCommandTest {
         }
 
         val target = TapTarget.ByText("Sett", TextMatch.CONTAINS, index = 1)
-        assertEquals(listOf(Command.Tap(target, WindowSelector.ByTitle("Main"))), sent)
+        assertEquals(
+            listOf(Command.Tap(target, WindowSelector.ByTitle("Main"), targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            sent,
+        )
     }
 
     @Test
@@ -107,7 +122,16 @@ class TapCommandTest {
             answered(CommandResult.Tapped(settings)).also { sent.add(command) }
         }
 
-        assertEquals(listOf(Command.Tap(TapTarget.ByTag("settings", index = null), window = null)), sent)
+        assertEquals(
+            listOf(
+                Command.Tap(
+                    TapTarget.ByTag("settings", index = null),
+                    window = null,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
+            ),
+            sent,
+        )
     }
 
     @Test
@@ -119,7 +143,107 @@ class TapCommandTest {
             answered(CommandResult.Tapped(node = null)).also { sent.add(command) }
         }
 
-        assertEquals(listOf(Command.Tap(TapTarget.At(12.0, 30.5), window = null)), sent)
+        assertEquals(
+            listOf(Command.Tap(TapTarget.At(12.0, 30.5), window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            sent,
+        )
+    }
+
+    @Test
+    fun `sends the default wait with a tap`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(
+            listOf("tap", "Settings"),
+        ) { command -> answered(CommandResult.Tapped(settings)).also { sent.add(command) } }
+
+        assertEquals(listOf(Command.Tap(settingsTarget, window = null, DEFAULT_TARGET_WAIT_MS)), sent)
+    }
+
+    @Test
+    fun `sends no wait with --wait 0`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(listOf("tap", "Settings", "--wait", "0")) { command ->
+            answered(CommandResult.Tapped(settings)).also { sent.add(command) }
+        }
+
+        assertEquals(listOf(Command.Tap(settingsTarget, window = null, targetWaitMs = 0)), sent)
+    }
+
+    @Test
+    fun `sends the wait that is given`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(listOf("tap", "Settings", "--wait", "5s")) { command ->
+            answered(CommandResult.Tapped(settings)).also { sent.add(command) }
+        }
+
+        assertEquals(listOf(Command.Tap(settingsTarget, window = null, targetWaitMs = 5_000)), sent)
+    }
+
+    @Test
+    fun `refuses a wait longer than a minute`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("tap", "Settings", "--wait", "61s")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertTrue(result.stderr.contains("--wait must be at most 60s."), result.stderr)
+    }
+
+    @Test
+    fun `says it waited when the element is still missing`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("tap", "Setings")) { command -> missOrInfo(command, GESTURE_INFO) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(
+            "No element \"Setings\" in Notes (pid 101) after waiting 2s. Closest: \"Settings\"\n",
+            result.stderr,
+        )
+    }
+
+    @Test
+    fun `notes an agent that cannot wait after a miss`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("tap", "Setings")) { command -> missOrInfo(command, olderAgentInfo) }
+
+        val expected =
+            "No element \"Setings\" in Notes (pid 101). Closest: \"Settings\"\n" +
+                "Notes (pid 101)'s agent cannot wait for elements; ran without waiting. " +
+                "Update cdb in the app to wait.\n"
+        assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
+        assertEquals(expected, result.stderr)
+    }
+
+    @Test
+    fun `fetches no agent info when the tap succeeds`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(
+            listOf("tap", "Settings"),
+        ) { command -> answered(CommandResult.Tapped(settings)).also { sent.add(command) } }
+
+        assertFalse(sent.contains(Command.Info), sent.toString())
+    }
+
+    @Test
+    fun `fetches no agent info when a tap without a wait misses`() {
+        writePortFile(home, notes)
+        val sent = mutableListOf<Command>()
+
+        run(
+            listOf("tap", "Setings", "--wait", "0"),
+        ) { command -> missOrInfo(command, GESTURE_INFO).also { sent.add(command) } }
+
+        assertFalse(sent.contains(Command.Info), sent.toString())
     }
 
     @Test
@@ -130,7 +254,10 @@ class TapCommandTest {
         val result = run(listOf("tap", "Setings")) { failed(elementMiss) }
 
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
-        assertEquals("No element \"Setings\" in Notes (pid 101). Closest: \"Settings\", \"Set up\"\n", result.stderr)
+        assertEquals(
+            "No element \"Setings\" in Notes (pid 101) after waiting 2s. Closest: \"Settings\", \"Set up\"\n",
+            result.stderr,
+        )
     }
 
     @Test
@@ -141,7 +268,10 @@ class TapCommandTest {
         val result = run(listOf("tap", "--tag", "setings")) { failed(elementMiss) }
 
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
-        assertEquals("No element tagged \"setings\" in Notes (pid 101). Closest: \"settings\"\n", result.stderr)
+        assertEquals(
+            "No element tagged \"setings\" in Notes (pid 101) after waiting 2s. Closest: \"settings\"\n",
+            result.stderr,
+        )
     }
 
     @Test
@@ -241,7 +371,12 @@ class TapCommandTest {
     fun `taps a numbered element`() {
         val run = markHarness(TAP_KIND).run(listOf("tap", "--mark", "12")) { answered(CommandResult.Tapped(settings)) }
 
-        assertEquals(listOf(Command.Tap(TapTarget.ByMark(12, SAVE_ELEMENT), window = null)), run.sent)
+        assertEquals(
+            listOf(
+                Command.Tap(TapTarget.ByMark(12, SAVE_ELEMENT), window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS),
+            ),
+            run.sent,
+        )
         assertEquals(ExitCode.DONE.value, run.result.statusCode)
     }
 
@@ -314,20 +449,32 @@ class TapCommandTest {
 
         val run = markHarness(TAP_KIND).run(arguments) { answered(CommandResult.Tapped(settings)) }
 
-        val expected = Command.Tap(TapTarget.ByMark(12, SAVE_ELEMENT), window = WindowSelector.ByIndex(0))
+        val expected =
+            Command.Tap(
+                TapTarget.ByMark(12, SAVE_ELEMENT),
+                WindowSelector.ByIndex(0),
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
         assertEquals(listOf(expected), run.sent)
     }
 
+    private fun missOrInfo(
+        command: Command,
+        info: CommandResult.InfoResult,
+    ): ClientResult {
+        if (command == Command.Info) return answered(info)
+        return failed(AgentError.NotFound(listOf("Settings"), MissingSubject.ELEMENT))
+    }
+
     private fun markHarness(kind: PointerGestureKind): GestureCommandHarness =
-        GestureCommandHarness(home, { runner -> PointerGestureCommand(runner, kind) }, MARK_INFO).also { harness ->
-            harness.rememberMarks(TWELVE_MARKS)
-        }
+        GestureCommandHarness(home, { runner -> PointerGestureCommand(runner, kind, NO_PROGRESS) }, MARK_INFO)
+            .also { harness -> harness.rememberMarks(TWELVE_MARKS) }
 
     private fun run(
         arguments: List<String>,
         send: (Command) -> ClientResult,
     ) = CdbCommand()
-        .subcommands(PointerGestureCommand(tapRunner(send), TAP_KIND))
+        .subcommands(PointerGestureCommand(tapRunner(send), TAP_KIND, NO_PROGRESS))
         .let { command ->
             command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
         }

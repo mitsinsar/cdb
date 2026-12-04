@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.testing.test
 import com.mitsinsar.cdb.cli.CdbCommand
 import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.dump.sampleNode
+import com.mitsinsar.cdb.cli.gesture.NO_PROGRESS
 import com.mitsinsar.cdb.cli.gesture.PointerGestureCommand
 import com.mitsinsar.cdb.cli.gesture.TAP_KIND
 import com.mitsinsar.cdb.cli.input.TypeCommand
@@ -295,8 +296,8 @@ class ShellCommandTest {
 
     private fun stepTree(): CliktCommand =
         CdbCommand().subcommands(
-            PointerGestureCommand(agent.runner(), TAP_KIND),
-            TypeCommand(agent.runner()),
+            PointerGestureCommand(agent.runner(), TAP_KIND, NO_PROGRESS),
+            TypeCommand(agent.runner(), NO_PROGRESS),
             NestedShellCommand(),
             NeverInspectCommand(),
             BrokenValidatorCommand(),

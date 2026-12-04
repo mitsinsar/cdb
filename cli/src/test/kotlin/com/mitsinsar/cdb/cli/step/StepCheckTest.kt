@@ -14,6 +14,7 @@ import com.mitsinsar.cdb.cli.CdbCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.RunnerSetup
 import com.mitsinsar.cdb.cli.cdbCommand
+import com.mitsinsar.cdb.cli.gesture.NO_PROGRESS
 import com.mitsinsar.cdb.cli.gesture.PointerGestureCommand
 import com.mitsinsar.cdb.cli.gesture.TAP_KIND
 import com.mitsinsar.cdb.cli.input.TypeCommand
@@ -180,7 +181,8 @@ class StepCheckTest {
     @Test
     fun `sends nothing while checking`() {
         writePortFile(home, samplePortFile(pid = 101, name = "Notes"))
-        val stepCheck = StepCheck { CdbCommand().subcommands(PointerGestureCommand(recordingRunner(), TAP_KIND)) }
+        val stepCheck =
+            StepCheck { CdbCommand().subcommands(PointerGestureCommand(recordingRunner(), TAP_KIND, NO_PROGRESS)) }
 
         val result = stepCheck.check(listOf("tap", "Save"))
 
@@ -190,7 +192,8 @@ class StepCheckTest {
 
     @Test
     fun `runs no command while checking`() {
-        val stepCheck = StepCheck { CdbCommand().subcommands(TypeCommand(recordingRunner()), NeverRunCommand("quit")) }
+        val stepCheck =
+            StepCheck { CdbCommand().subcommands(TypeCommand(recordingRunner(), NO_PROGRESS), NeverRunCommand("quit")) }
 
         val results = listOf(listOf("type", "secret"), listOf("quit")).map(stepCheck::check)
 

@@ -83,7 +83,7 @@ internal class CommandRunner(
         command: Command,
     ): RunOutcome {
         if (requiredFeatures(command).isNotEmpty()) return sendAccepted(app, command)
-        return sendTo(app, command)
+        return outcomeAfterWaitCheck(sendTo(app, command), { sendTo(app, Command.Info) }, flagNames)
     }
 
     private fun sendAccepted(
@@ -91,10 +91,11 @@ internal class CommandRunner(
         command: Command,
         onAccepted: (PortFile) -> Unit = {},
     ): RunOutcome {
-        val refusal = supportRefusalOf(sendTo(app, Command.Info), command, flagNames)
+        val info = sendTo(app, Command.Info)
+        val refusal = supportRefusalOf(info, command, flagNames)
         if (refusal != null) return refusal
         onAccepted(app)
-        return sendTo(app, command)
+        return outcomeAfterWaitCheck(sendTo(app, command), { info }, flagNames)
     }
 
     private fun sendTo(

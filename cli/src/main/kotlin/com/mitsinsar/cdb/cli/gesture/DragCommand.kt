@@ -20,6 +20,8 @@ import com.mitsinsar.cdb.cli.input.TargetFlags
 import com.mitsinsar.cdb.cli.input.draftOrUsageError
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
+import com.mitsinsar.cdb.cli.wait.WaitEnvironment
+import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
@@ -28,6 +30,7 @@ import com.mitsinsar.cdb.protocol.request.DRAG_MAX_DURATION_MS
 import com.mitsinsar.cdb.protocol.request.DRAG_MAX_STEPS
 import com.mitsinsar.cdb.protocol.request.DRAG_MAX_VIA_POINTS
 import com.mitsinsar.cdb.protocol.request.DRAG_MIN_STEPS
+import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec
 import com.mitsinsar.cdb.protocol.tree.Point
@@ -46,6 +49,7 @@ private val TO_FLAGS =
 
 internal class DragCommand(
     private val runner: CommandRunner,
+    environment: WaitEnvironment,
 ) : AppCommand(name = DRAG_NAME) {
     private val text by argument(help = GestureText.textHelp(DRAG_NAME, CONTAINS_FLAG)).optional()
     private val fromOptions by TapTargetOptions(DRAG_NAME)
@@ -63,6 +67,8 @@ internal class DragCommand(
         DRAG_DEFAULT_DURATION_MS,
     ).validate { millis -> if (millis > DRAG_MAX_DURATION_MS) fail(DragText.durationTooLong(DRAG_MAX_DURATION_MS)) }
     private val window by windowOption()
+    private val requestedWaitMs by targetWaitOption()
+    private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = DragText.HELP
 
@@ -71,11 +77,24 @@ internal class DragCommand(
     override fun run() {
         checkPath()
         val ends = DragEnds(requestedFrom(), requestedTo())
-        val path = via.map { point -> Point(point.x, point.y) }
-        val drag =
-            draftWithBoth(ends.from, ends.to) { from, to -> Command.Drag(from, to, window, steps, durationMs, path) }
-        val answer = answerOrExit<CommandResult.Dragged>(runner.runIfSupported(options.app, drag))
+        val waitMs = targetWaitOrDefault(requestedWaitMs)
+        val drag = draftWithBoth(ends.from, ends.to) { from, to -> dragBetween(from, to, waitMs) }
+        val outcome =
+            progress.showWhile(
+                listOf(ends.from, ends.to),
+                waitMs,
+            ) { runner.runIfSupported(options.app, drag) }
+        val answer = answerOrExit<CommandResult.Dragged>(outcome)
         echo(render(answer.result, ends))
+    }
+
+    private fun dragBetween(
+        from: TapTarget,
+        to: TapTarget,
+        waitMs: Long,
+    ): Command.Drag {
+        val path = via.map { point -> Point(point.x, point.y) }
+        return Command.Drag(from, to, window, steps, durationMs, path, waitMs)
     }
 
     private fun render(

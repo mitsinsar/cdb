@@ -12,6 +12,8 @@ import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
 import com.mitsinsar.cdb.cli.typedOutcomeOf
 import com.mitsinsar.cdb.cli.unexpectedResult
+import com.mitsinsar.cdb.cli.wait.WaitEnvironment
+import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec
@@ -19,10 +21,13 @@ import com.mitsinsar.cdb.protocol.response.CommandResultCodec
 internal class PointerGestureCommand(
     private val runner: CommandRunner,
     private val kind: PointerGestureKind,
+    environment: WaitEnvironment,
 ) : AppCommand(name = kind.name) {
     private val text by argument(help = GestureText.textHelp(kind.name, CONTAINS_FLAG)).optional()
     private val targetOptions by TapTargetOptions(kind.name)
     private val window by windowOption()
+    private val requestedWaitMs by targetWaitOption()
+    private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = kind.help
 
@@ -30,8 +35,10 @@ internal class PointerGestureCommand(
 
     override fun run() {
         val target = tapDraftOrUsageError(targetOptions.choice(text))
-        val draft = draftWith(target) { resolved -> kind.command(resolved, window) }
-        val outcome = typedOutcomeOf<CommandResult>(kind.send(runner, options.app, draft))
+        val waitMs = targetWaitOrDefault(requestedWaitMs)
+        val draft = draftWith(target) { resolved -> kind.command(resolved, window, waitMs) }
+        val sent = progress.showWhile(listOf(target), waitMs) { kind.send(runner, options.app, draft) }
+        val outcome = typedOutcomeOf<CommandResult>(sent)
         val answer = answerOrExit(outcome)
         if (!kind.expectedResult.isInstance(answer.result)) exitWith(unexpectedResult(answer.app))
         echo(render(answer.result, target))

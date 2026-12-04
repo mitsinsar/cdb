@@ -33,7 +33,7 @@ private fun awaitedFor(
         is ElementExpectation.Holds -> AwaitedText.toHold(element, expectedPhrase(expectation.check))
     }
 
-private fun draftedElement(target: TargetDraft): String =
+internal fun draftedElement(target: TargetDraft): String =
     when (target) {
         is TargetDraft.Given -> awaitedElement(target.target)
         is TargetDraft.Numbered -> numberedElementText(target.number)

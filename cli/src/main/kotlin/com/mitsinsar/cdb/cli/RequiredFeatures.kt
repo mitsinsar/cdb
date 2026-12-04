@@ -23,7 +23,7 @@ internal fun requiredFeatures(command: Command): Set<String> {
     return features
 }
 
-private fun targetsOf(command: Command): List<TapTarget> =
+internal fun targetsOf(command: Command): List<TapTarget> =
     when (command) {
         is Command.Tap -> listOf(command.target)
         is Command.Find -> listOf(command.target)

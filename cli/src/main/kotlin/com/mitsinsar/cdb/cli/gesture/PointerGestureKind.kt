@@ -17,7 +17,7 @@ internal data class PointerGestureKind(
     val example: String,
     val verb: GestureVerb,
     val expectedResult: KClass<out CommandResult>,
-    val command: (TapTarget, WindowSelector?) -> Command,
+    val command: (TapTarget, WindowSelector?, Long) -> Command,
     val send: CommandRunner.(String?, CommandDraft) -> RunOutcome,
 )
 

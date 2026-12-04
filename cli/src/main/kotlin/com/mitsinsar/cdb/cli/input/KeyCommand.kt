@@ -9,6 +9,10 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.InputText
 import com.mitsinsar.cdb.cli.draftWithOptional
+import com.mitsinsar.cdb.cli.gesture.targetWaitOption
+import com.mitsinsar.cdb.cli.gesture.targetWaitOrUsageError
+import com.mitsinsar.cdb.cli.wait.WaitEnvironment
+import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.KeyPress
@@ -22,6 +26,7 @@ private data class RequestedKey(
 
 internal class KeyCommand(
     private val runner: CommandRunner,
+    environment: WaitEnvironment,
 ) : AppCommand(name = "key") {
     private val keys by argument(name = "keys", help = InputText.KEYS_HELP)
         .convert { spec ->
@@ -32,6 +37,8 @@ internal class KeyCommand(
         }.multiple(required = true)
     private val targetOptions by InputTargetOptions(ON_FLAGS)
     private val window by windowOption()
+    private val requestedWaitMs by targetWaitOption()
+    private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = InputText.KEY_HELP
 
@@ -40,8 +47,10 @@ internal class KeyCommand(
     override fun run() {
         val target = draftOrUsageError(targetOptions.choice())
         val presses = keys.map(RequestedKey::keyPress)
-        val key = draftWithOptional(target) { resolved -> Command.Key(presses, resolved, window) }
-        val answer = answerOrExit<CommandResult.Pressed>(runner.runIfSupported(options.app, key))
+        val waitMs = targetWaitOrUsageError(requestedWaitMs, target, ON_FLAGS.targetNames)
+        val key = draftWithOptional(target) { resolved -> Command.Key(presses, resolved, window, waitMs) }
+        val outcome = progress.showWhile(listOfNotNull(target), waitMs) { runner.runIfSupported(options.app, key) }
+        val answer = answerOrExit<CommandResult.Pressed>(outcome)
         echo(render(answer.result))
     }
 

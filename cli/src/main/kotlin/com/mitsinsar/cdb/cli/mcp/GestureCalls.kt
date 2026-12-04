@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.CommandRunner
+import com.mitsinsar.cdb.cli.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.gesture.DOUBLE_TAP_KIND
 import com.mitsinsar.cdb.cli.gesture.HOVER_KIND
@@ -90,7 +91,7 @@ private fun sendPointerGesture(
     runner: CommandRunner,
 ): ToolAnswer {
     val (request, target) = chosen
-    val draft = draftWith(target) { resolved -> kind.command(resolved, windowOf(request.window)) }
+    val draft = draftWith(target) { resolved -> kind.command(resolved, windowOf(request.window), NO_TARGET_WAIT_MS) }
     val outcome = kind.send(runner, request.app, draft)
     return typedOutcomeOf<CommandResult>(outcome).toAnswer { answer ->
         if (!kind.expectedResult.isInstance(answer.result)) return@toAnswer failedWith(unexpectedResult(answer.app))

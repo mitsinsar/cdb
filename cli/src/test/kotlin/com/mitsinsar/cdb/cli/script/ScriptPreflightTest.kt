@@ -35,7 +35,10 @@ class ScriptPreflightTest {
 
         val message = refusalOf(result).message
         assertTrue(message.startsWith("login.cdb:2: Usage: cdb tap [<options>] [<text>]"), message)
-        assertTrue(message.endsWith("Error: no such option --att. (Possible options: --at, --tag, -a, --app)"), message)
+        assertTrue(
+            message.endsWith("Error: no such option --att. (Possible options: --at, --wait, --tag, -a, --app)"),
+            message,
+        )
     }
 
     @Test

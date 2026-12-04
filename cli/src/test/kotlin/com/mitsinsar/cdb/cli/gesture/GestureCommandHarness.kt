@@ -12,6 +12,7 @@ import com.mitsinsar.cdb.cli.marks.Mark
 import com.mitsinsar.cdb.cli.marks.MarkSet
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
+import com.mitsinsar.cdb.cli.wait.WaitEnvironment
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.samplePortFile
@@ -25,6 +26,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL
 import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
+import com.mitsinsar.cdb.protocol.request.FEATURE_TARGET_WAIT
 import com.mitsinsar.cdb.protocol.request.MarkedElement
 import com.mitsinsar.cdb.protocol.request.SLICE_ONE_COMMANDS
 import com.mitsinsar.cdb.protocol.response.AgentError
@@ -47,7 +49,10 @@ internal val GESTURE_INFO =
                 COMMAND_SCROLL_UNTIL,
                 COMMAND_DRAG,
             ),
+        features = listOf(FEATURE_TARGET_WAIT),
     )
+
+internal val NO_PROGRESS = WaitEnvironment({ 0L }, isStderrTerminal = false)
 
 internal val MARK_INFO = GESTURE_INFO.copy(features = listOf(FEATURE_SELECTOR_MARK))
 

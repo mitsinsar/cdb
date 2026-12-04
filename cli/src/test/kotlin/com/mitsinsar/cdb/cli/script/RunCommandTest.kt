@@ -2,8 +2,12 @@ package com.mitsinsar.cdb.cli.script
 
 import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.step.MISSPELLED_SAVE
+import com.mitsinsar.cdb.cli.step.SentCommand
 import com.mitsinsar.cdb.cli.step.TAPPED_SAVE
 import com.mitsinsar.cdb.client.writePortFile
+import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.TapTarget
+import com.mitsinsar.cdb.protocol.request.TextMatch
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -28,6 +32,22 @@ class RunCommandTest {
         assertEquals(ExitCode.DONE.value, result.statusCode)
         assertEquals("$script:2  tap Save\n$script:4  tap Save --contains\n", result.stderr)
         assertEquals("$TAPPED_SAVE${TAPPED_SAVE}Ran 2 steps from $script in 6.0s.\n", result.stdout)
+    }
+
+    @Test
+    fun `takes --wait in a run script step`() {
+        writePortFile(home, NOTES)
+        val script = harness.script("login.cdb", "tap Save --wait 5s")
+
+        harness.run(script)
+
+        val tap =
+            Command.Tap(
+                TapTarget.ByText("Save", TextMatch.EXACT, index = null),
+                window = null,
+                targetWaitMs = 5_000,
+            )
+        assertEquals(listOf(SentCommand("Notes", tap)), harness.agent.sent)
     }
 
     @Test

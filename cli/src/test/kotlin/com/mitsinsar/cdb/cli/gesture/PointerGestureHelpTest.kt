@@ -37,9 +37,9 @@ class PointerGestureHelpTest {
     fun `lists the mark flag`() {
         val pointerCommands =
             listOf(TAP_KIND, DOUBLE_TAP_KIND, RIGHT_CLICK_KIND, HOVER_KIND).associate { kind ->
-                kind.name to { runner: CommandRunner -> PointerGestureCommand(runner, kind) }
+                kind.name to { runner: CommandRunner -> PointerGestureCommand(runner, kind, NO_PROGRESS) }
             }
-        val commands = pointerCommands + (LONG_PRESS_NAME to ::LongPressCommand)
+        val commands = pointerCommands + (LONG_PRESS_NAME to { runner -> LongPressCommand(runner, NO_PROGRESS) })
 
         commands.forEach { (name, newCommand) ->
             val output = helpOf(name, newCommand)
@@ -49,7 +49,7 @@ class PointerGestureHelpTest {
     }
 
     private fun helpOf(kind: PointerGestureKind): String =
-        helpOf(kind.name) { runner -> PointerGestureCommand(runner, kind) }
+        helpOf(kind.name) { runner -> PointerGestureCommand(runner, kind, NO_PROGRESS) }
 
     private fun helpOf(
         name: String,

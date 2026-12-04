@@ -1,7 +1,6 @@
 package com.mitsinsar.cdb.cli
 
 import com.mitsinsar.cdb.cli.dialog.FileDialogText
-import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WindowSelector
@@ -27,7 +26,7 @@ private fun describeMissing(
 ): String =
     when (refusal.error.subject) {
         MissingSubject.WINDOW -> {
-            describeMissingWindow(refusal.app, refusal.command.windowSelector(), refusal.error.closest)
+            describeMissingWindow(refusal)
         }
 
         MissingSubject.FILE_DIALOG -> {
@@ -74,10 +73,10 @@ private fun describeMissedTarget(
     if (command is Command.Drag) return describeMissedDrag(command, refusal, flagNames)
     if (command.sendsToFocusedElement()) return FocusMissText.noFocusedElement(labelOf(app))
     return when (val target = command.elementTarget()) {
-        is TapTarget.ByText -> MissText.noElementWithText(target, labelOf(app), closest)
-        is TapTarget.ByTag -> MissText.noElementTagged(target.tag, labelOf(app), closest)
+        is TapTarget.ByText -> MissText.noElementWithText(target, missPlaceOf(refusal), closest)
+        is TapTarget.ByTag -> MissText.noElementTagged(target.tag, missPlaceOf(refusal), closest)
         is TapTarget.ByMark -> MissText.markMoved(MarkMiss(target, labelOf(app), closest), flagNames.retakeMarks)
-        is TapTarget.ByRole, is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
+        is TapTarget.ByRole, is TapTarget.At, null -> MissText.noElementMatches(missPlaceOf(refusal), closest)
     }
 }
 
@@ -94,19 +93,29 @@ private fun describeMissedDrag(
     val miss = DragMarkMiss(drag, labelOf(refusal.app), refusal.error.closest)
     val numberedEndCount = listOf(drag.from, drag.to).count { end -> end is TapTarget.ByMark }
     return when (numberedEndCount) {
-        0 -> MissText.noElementAtDragEnds(drag, miss.appLabel, miss.closest)
+        0 -> MissText.noElementAtDragEnds(drag, missPlaceOf(refusal), miss.closest)
         1 -> DragMarkMissText.oneEndMissing(miss, flagNames.retakeMarks)
         else -> DragMarkMissText.bothEndsMoved(miss, flagNames.retakeMarks)
     }
 }
 
-private fun describeMissingWindow(
-    app: PortFile,
-    window: WindowSelector?,
-    closest: List<String>,
-): String =
-    when (window) {
-        is WindowSelector.ByTitle -> MissText.noWindowTitled(window.title, labelOf(app), closest)
-        is WindowSelector.ByIndex -> MissText.noWindowAtIndex(window.index, labelOf(app), closest)
-        null -> MissText.noWindowShowing(labelOf(app))
+private fun describeMissingWindow(refusal: NotFoundRefusal): String {
+    val closest = refusal.error.closest
+    return when (val window = refusal.command.windowSelector()) {
+        is WindowSelector.ByTitle -> MissText.noWindowTitled(window.title, missPlaceOf(refusal), closest)
+        is WindowSelector.ByIndex -> MissText.noWindowAtIndex(window.index, missPlaceOf(refusal), closest)
+        null -> describeNoWindowShowing(refusal)
     }
+}
+
+private fun describeNoWindowShowing(refusal: NotFoundRefusal): String {
+    val waitedMs = waitedMsOf(refusal)
+    if (waitedMs == NO_TARGET_WAIT_MS) return MissText.noWindowShowing(labelOf(refusal.app))
+    return TargetWaitText.noWindowShowing(labelOf(refusal.app), waitedMs)
+}
+
+private fun missPlaceOf(refusal: NotFoundRefusal): String {
+    val waitedMs = waitedMsOf(refusal)
+    if (waitedMs == NO_TARGET_WAIT_MS) return labelOf(refusal.app)
+    return TargetWaitText.appAfterWaiting(labelOf(refusal.app), waitedMs)
+}

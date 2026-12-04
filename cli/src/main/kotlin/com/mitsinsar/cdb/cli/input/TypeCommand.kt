@@ -11,6 +11,10 @@ import com.mitsinsar.cdb.cli.ClearText
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.InputText
 import com.mitsinsar.cdb.cli.draftWithOptional
+import com.mitsinsar.cdb.cli.gesture.targetWaitOption
+import com.mitsinsar.cdb.cli.gesture.targetWaitOrUsageError
+import com.mitsinsar.cdb.cli.wait.WaitEnvironment
+import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.response.CommandResult
@@ -18,6 +22,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResultCodec
 
 internal class TypeCommand(
     private val runner: CommandRunner,
+    environment: WaitEnvironment,
 ) : AppCommand(name = "type") {
     init {
         keepTextOutOfErrors(InputText.EXTRA_ARGUMENT, InputText.UNKNOWN_OPTION)
@@ -29,6 +34,8 @@ internal class TypeCommand(
     private val targetOptions by InputTargetOptions(INTO_FLAGS)
     private val isClear by option("--clear", help = InputText.CLEAR_OPTION_HELP).flag()
     private val window by windowOption()
+    private val requestedWaitMs by targetWaitOption()
+    private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = InputText.TYPE_HELP
 
@@ -36,8 +43,10 @@ internal class TypeCommand(
 
     override fun run() {
         val target = draftOrUsageError(targetOptions.choice())
-        val type = draftWithOptional(target) { resolved -> Command.Type(text, resolved, window, isClear) }
-        val answer = answerOrExit<CommandResult.Typed>(runner.runIfSupported(options.app, type))
+        val waitMs = targetWaitOrUsageError(requestedWaitMs, target, INTO_FLAGS.targetNames)
+        val type = draftWithOptional(target) { resolved -> Command.Type(text, resolved, window, isClear, waitMs) }
+        val outcome = progress.showWhile(listOfNotNull(target), waitMs) { runner.runIfSupported(options.app, type) }
+        val answer = answerOrExit<CommandResult.Typed>(outcome)
         echo(render(answer.result))
     }
 

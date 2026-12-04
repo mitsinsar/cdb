@@ -1,0 +1,31 @@
+package com.mitsinsar.cdb.cli.wait
+
+import com.github.ajalt.clikt.core.CliktCommand
+import com.mitsinsar.cdb.cli.MILLIS_PER_SECOND
+import com.mitsinsar.cdb.cli.WaitText
+import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.cli.text.joinedWithAnd
+
+private const val LONGEST_UNSHOWN_WAIT_MS = MILLIS_PER_SECOND
+
+internal class TargetWaitProgress(
+    private val isStderrTerminal: Boolean,
+    private val host: ProgressHost,
+    private val write: (String) -> Unit,
+) {
+    fun <T> showWhile(
+        targets: List<TargetDraft>,
+        waitMs: Long,
+        work: () -> T,
+    ): T {
+        if (!isStderrTerminal || targets.isEmpty() || waitMs <= LONGEST_UNSHOWN_WAIT_MS) return work()
+        val awaited = joinedWithAnd(targets.map(::draftedElement))
+        val line = { elapsedMs: Long -> WaitText.progress(awaited, elapsedMs / MILLIS_PER_SECOND) }
+        return WaitProgress(line, write, host).showWhile(work)
+    }
+}
+
+internal fun CliktCommand.targetWaitProgress(environment: WaitEnvironment): TargetWaitProgress =
+    TargetWaitProgress(environment.isStderrTerminal, SystemProgressHost(environment.clock)) { text ->
+        echo(text, trailingNewline = false, err = true)
+    }
