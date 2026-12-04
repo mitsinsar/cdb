@@ -1,12 +1,15 @@
 package com.mitsinsar.cdb.protocol.window
 
 import com.mitsinsar.cdb.protocol.codec.FieldReader
+import com.mitsinsar.cdb.protocol.codec.boolean
 import com.mitsinsar.cdb.protocol.codec.child
 import com.mitsinsar.cdb.protocol.codec.double
 import com.mitsinsar.cdb.protocol.codec.enumChoiceOr
 import com.mitsinsar.cdb.protocol.codec.int
 import com.mitsinsar.cdb.protocol.codec.jsonObject
+import com.mitsinsar.cdb.protocol.codec.optionalChild
 import com.mitsinsar.cdb.protocol.codec.optionalInt
+import com.mitsinsar.cdb.protocol.codec.optionalString
 import com.mitsinsar.cdb.protocol.codec.string
 import com.mitsinsar.cdb.protocol.codec.stringList
 import com.mitsinsar.cdb.protocol.codec.toJson
@@ -27,6 +30,11 @@ private const val BOUNDS_FIELD = "bounds"
 private const val SCALE_FIELD = "scale"
 private const val STATES_FIELD = "states"
 private const val OWNER_FIELD = "owner"
+private const val FILE_DIALOG_FIELD = "fileDialog"
+private const val MODE_FIELD = "mode"
+private const val DIRECTORY_FIELD = "directory"
+private const val FILE_FIELD = "file"
+private const val ALLOWS_SEVERAL_FIELD = "allowsSeveral"
 private const val WIDTH_FIELD = "width"
 private const val HEIGHT_FIELD = "height"
 
@@ -39,6 +47,15 @@ internal fun WindowInfo.toJsonObject(): JsonObject =
         SCALE_FIELD to scale.toJson(),
         STATES_FIELD to states.map { state -> state.wireName().toJson() }.toJsonArray(),
         OWNER_FIELD to ownerIndex?.toJson(),
+        FILE_DIALOG_FIELD to fileDialog?.toJsonObject(),
+    )
+
+private fun FileDialogInfo.toJsonObject(): JsonObject =
+    jsonObject(
+        MODE_FIELD to mode.wireName().toJson(),
+        DIRECTORY_FIELD to directory?.toJson(),
+        FILE_FIELD to file?.toJson(),
+        ALLOWS_SEVERAL_FIELD to allowsSeveral.toJson(),
     )
 
 internal fun FieldReader.readWindowInfo(): WindowInfo {
@@ -51,10 +68,19 @@ internal fun FieldReader.readWindowInfo(): WindowInfo {
             scale = double(SCALE_FIELD),
             states = readWindowStates(),
             ownerIndex = optionalInt(OWNER_FIELD),
+            fileDialog = optionalChild(FILE_DIALOG_FIELD)?.readFileDialogInfo(),
         )
     rejectNegativeParts(info)
     return info
 }
+
+private fun FieldReader.readFileDialogInfo(): FileDialogInfo =
+    FileDialogInfo(
+        mode = enumChoiceOr(MODE_FIELD, FileDialogMode.UNKNOWN),
+        directory = optionalString(DIRECTORY_FIELD),
+        file = optionalString(FILE_FIELD),
+        allowsSeveral = boolean(ALLOWS_SEVERAL_FIELD),
+    )
 
 private fun FieldReader.readWindowStates(): List<WindowState> {
     val options = wireNameOptions<WindowState>()

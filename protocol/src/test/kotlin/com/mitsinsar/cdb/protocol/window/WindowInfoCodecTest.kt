@@ -86,4 +86,33 @@ class WindowInfoCodecTest {
 
         assertTrue((decode(text) as DecodeResult.Rejected).reason.contains("owner"))
     }
+
+    @Test
+    fun `round trips the file dialog facts of a window`() {
+        val info = dialog.copy(fileDialog = FileDialogInfo(FileDialogMode.SAVE, "/tmp/", "notes.txt", false))
+
+        assertEquals(DecodeResult.Decoded(info), decode(encoded(info)))
+    }
+
+    @Test
+    fun `omits the file dialog field for an ordinary window`() {
+        assertTrue("fileDialog" !in encoded(dialog))
+    }
+
+    @Test
+    fun `reads a window without the file dialog field as an ordinary window`() {
+        val text = """{"index":1,"title":"Dialog","kind":"dialog","bounds":$BOUNDS,"scale":1,"states":[]}"""
+
+        assertEquals(null, (decode(text) as DecodeResult.Decoded).value.fileDialog)
+    }
+
+    @Test
+    fun `reads an unknown file dialog mode as unknown`() {
+        val fileDialog = """{"mode":"browse","allowsSeveral":true}"""
+        val window = """"index":1,"title":"D","kind":"dialog","bounds":$BOUNDS,"scale":1,"states":[]"""
+        val text = """{$window,"fileDialog":$fileDialog}"""
+
+        val expected = FileDialogInfo(FileDialogMode.UNKNOWN, null, null, true)
+        assertEquals(expected, (decode(text) as DecodeResult.Decoded).value.fileDialog)
+    }
 }

@@ -10,6 +10,7 @@ data class WindowInfo(
     val scale: Double,
     val states: List<WindowState>,
     val ownerIndex: Int?,
+    val fileDialog: FileDialogInfo? = null,
 )
 
 enum class WindowKind { FRAME, DIALOG, WINDOW, UNKNOWN }
