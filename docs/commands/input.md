@@ -270,7 +270,7 @@ cdb drag --at 120,300 --to-at 480,300 --steps 20 --duration 500ms
 cdb drag --tag card --via 300,80 --to-at 40,80
 ```
 
-The start takes the shared selector (`<text>`, `--contains`, `--regex`, `--tag`, `--role`, `--index`, `--at`, `--mark`) and `--wait`, which waits until both ends are there. The end has its own:
+The start takes the shared selector (`<text>`, `--contains`, `--regex`, `--tag`, `--role`, `--index`, `--at`, `--mark`) and `--wait`, which waits until both ends are there; a drag with a numbered (`--mark` or `--to-mark`) end does not wait. The end has its own:
 
 | Flag | Meaning | Default |
 | --- | --- | --- |

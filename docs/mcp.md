@@ -74,7 +74,7 @@ A selector matches only elements that are showing, so a row scrolled out of its 
 
 The tools that act on an element (`tap`, `double-tap`, `right-click`, `hover`, `long-press`, `drag`, `scroll`, `type`, `key` and `paste`) take `waitMs`, an integer from 0 to 60000, like the CLI's `--wait`. When the element or the window is missing, the tool waits up to `waitMs` (default 2000) for it to show, then acts in the same call. `waitMs: 0` fails at once. A numbered element (`mark`) is not waited for. A call that still finds nothing says how long it waited, for example `after waiting 2s`.
 
-`waitMs` above 0 needs an element to wait for: `type`, `key` and `paste` need `into`, `intoTag` or `intoMark` (`on`, `onTag` or `onMark` for `key`), and `scroll` needs `in`, `inTag` or `inMark` and does not go with `until`, which has its own `timeoutMs`. Otherwise the call is invalid params. For `drag`, `waitMs` waits until both ends are there. `waitMs: 0` is always accepted. If the app's agent is too old to wait, the tool runs without waiting and the result ends with a note to update cdb in the app.
+`waitMs` above 0 needs an element to wait for: `type`, `key` and `paste` need `into`, `intoTag` or `intoMark` (`on`, `onTag` or `onMark` for `key`), and `scroll` needs `in`, `inTag` or `inMark` and does not go with `until`, which has its own `timeoutMs`. Otherwise the call is invalid params. For `drag`, `waitMs` waits until both ends are there; a drag with a numbered (`mark` or `toMark`) end does not wait. `waitMs: 0` is always accepted. If the app's agent is too old to wait, the tool runs without waiting and the result ends with a note to update cdb in the app.
 
 ### Apps and lifecycle
 
