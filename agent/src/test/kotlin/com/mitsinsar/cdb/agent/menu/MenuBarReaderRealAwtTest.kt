@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.awt.EventQueue
 import javax.swing.JFrame
+import javax.swing.JMenuItem
+import javax.swing.KeyStroke
 
 @Tag("real-awt")
 class MenuBarReaderRealAwtTest {
@@ -71,6 +73,16 @@ class MenuBarReaderRealAwtTest {
         val names = readMenus().first().children.map { entry -> entry.name }
 
         assertEquals(listOf("Work", "Dark mode", "Compact", "Export…"), names)
+    }
+
+    @Test
+    fun `gives no shortcut when the accelerator is a typed character`() {
+        val typed = JMenuItem("Typed").apply { accelerator = KeyStroke.getKeyStroke('k') }
+        sample.menuBar.getMenu(0).add(typed)
+
+        val typedEntry = readMenus().first().children.last()
+
+        assertEquals(null, typedEntry.shortcut)
     }
 
     @Test

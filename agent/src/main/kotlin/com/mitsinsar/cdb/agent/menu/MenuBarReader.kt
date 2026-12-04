@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.agent.menu
 
 import com.mitsinsar.cdb.protocol.menu.MenuEntry
 import com.mitsinsar.cdb.protocol.menu.MenuEntryKind
+import java.awt.event.KeyEvent
 import javax.swing.JCheckBoxMenuItem
 import javax.swing.JMenu
 import javax.swing.JMenuBar
@@ -50,6 +51,7 @@ private fun kindOf(item: JMenuItem): MenuEntryKind =
 
 private fun shortcutOf(item: JMenuItem): String? {
     val accelerator = item.accelerator ?: return null
+    if (accelerator.keyCode == KeyEvent.VK_UNDEFINED) return null
     return shortcutText(accelerator.keyCode, accelerator.modifiers)
 }
 
