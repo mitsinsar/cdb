@@ -146,6 +146,16 @@ class KeyCommandTest {
     }
 
     @Test
+    fun `presses keys on the focused element with --wait 0`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("key", "Enter", "--wait", "0")) { pressed(search) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals(listOf(0L), sentKeys.map { key -> key.targetWaitMs })
+    }
+
+    @Test
     fun `refuses --wait without a target for key`() {
         writePortFile(home, notes)
 

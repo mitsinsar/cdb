@@ -90,6 +90,23 @@ class ScrollCommandTest {
     }
 
     @Test
+    fun `scrolls the window with --wait 0`() {
+        val run = harness.run(listOf("scroll", "--wait", "0")) { answered(CommandResult.Scrolled(null, steps = 3)) }
+
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+        assertEquals(listOf(0L), run.sent.map { command -> (command as Command.Scroll).targetWaitMs })
+    }
+
+    @Test
+    fun `scrolls until the element shows with --wait 0`() {
+        val arguments = listOf("scroll", "--in-tag", "rows", "--until", "Row 40", "--wait", "0")
+
+        val run = harness.run(arguments) { answered(CommandResult.ScrolledTo(laterRow, steps = 2)) }
+
+        assertEquals(ExitCode.DONE.value, run.result.statusCode)
+    }
+
+    @Test
     fun `refuses --wait with scroll --until`() {
         val arguments = listOf("scroll", "--in-tag", "rows", "--until", "Row 40", "--wait", "3s")
 

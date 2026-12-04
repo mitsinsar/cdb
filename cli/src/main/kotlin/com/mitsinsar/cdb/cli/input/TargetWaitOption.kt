@@ -27,6 +27,8 @@ internal fun CliktCommand.targetWaitOrUsageError(
     names: InputTargetNames,
 ): Long {
     if (target != null) return targetWaitOrDefault(requestedMs)
-    if (requestedMs == null) return NO_TARGET_WAIT_MS
+    if (!asksToWait(requestedMs)) return NO_TARGET_WAIT_MS
     throw UsageError(TargetWaitText.needsTarget(TARGET_WAIT_FLAG, names)).apply { context = currentContext }
 }
+
+internal fun asksToWait(requestedMs: Long?): Boolean = requestedMs != null && requestedMs > NO_TARGET_WAIT_MS

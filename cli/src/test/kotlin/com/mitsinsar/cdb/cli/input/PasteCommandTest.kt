@@ -74,6 +74,16 @@ class PasteCommandTest {
     }
 
     @Test
+    fun `pastes into the focused element with --wait 0`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("paste", "hello", "--wait", "0")) { pasted(search, 5) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals(listOf(0L), sentPastes.map { paste -> paste.targetWaitMs })
+    }
+
+    @Test
     fun `refuses --wait without a target for paste`() {
         writePortFile(home, notes)
 

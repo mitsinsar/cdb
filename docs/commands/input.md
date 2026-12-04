@@ -16,7 +16,7 @@ Every command here selects its element with the shared selector described in [Co
 
 A command that names an element first waits up to 2 seconds for it to appear, then acts in the same request, so `cdb tap "Get started"` followed straight away by `cdb tap "Continue"` works while the next screen is still coming in. `--wait <duration>` changes how long (at most `60s`); `--wait 0` fails at once. The wait covers a missing element and a missing window named with `-w`. It does not cover a numbered element (`--mark`): a number points into a past screenshot, so waiting cannot bring it back. Waits longer than a second show a `waiting for …` line on stderr when stderr is a terminal.
 
-`--wait` takes effect only when there is an element to wait for: `type`, `key` and `paste` without a target, and `scroll` without `--in` or with `--until` (which has its own `--timeout`), refuse it with exit 2, naming the flag to add:
+`--wait` takes effect only when there is an element to wait for. `type`, `key` and `paste` without a target, and `scroll` without `--in` or with `--until` (which has its own `--timeout`), refuse a wait above 0 with exit 2, naming the flag to add. `--wait 0` is accepted everywhere, since it asks for no wait:
 
 ```
 $ cdb type hello --wait 5s
@@ -113,7 +113,7 @@ cdb asks only after a miss, so a command that succeeds costs no extra request.
 
 Coordinates outside the window, or an `--index` out of range, are refused with exit 2.
 
-**Exit codes, for all pointer commands:** 0 done; 1 no match, several matches, a numbered element that changed, or the app was too busy; 2 bad usage, including `--wait` with nothing to wait for or above `60s`, a number when the app has no numbers, a number outside the last numbered screenshot, `-w` naming another window than the number's, or an unreadable mark file; 3 no app, or the agent is too old for the command; 4 agent error. The `--mark` refusals and their messages are listed under [Numbered screenshots](reading.md#numbered-screenshots).
+**Exit codes, for all pointer commands:** 0 done; 1 no match, several matches, a numbered element that changed, or the app was too busy; 2 bad usage, including a `--wait` above 0 with nothing to wait for, or above `60s`, a number when the app has no numbers, a number outside the last numbered screenshot, `-w` naming another window than the number's, or an unreadable mark file; 3 no app, or the agent is too old for the command; 4 agent error. The `--mark` refusals and their messages are listed under [Numbered screenshots](reading.md#numbered-screenshots).
 
 ---
 
@@ -214,7 +214,7 @@ cdb scroll right --in-tag columns
 | `--max-steps <n>` | Most wheel steps with `--until`, 1 to 500 | `50` |
 | `--timeout <duration>` | Give up `--until` after this long | `10s` |
 | `-w`, `--window` | Window to act on | all windows |
-| `--wait <duration>` | Wait up to this long for the `--in` element to appear; `0` fails at once. Needs a container; not with `--until` | `2s` |
+| `--wait <duration>` | Wait up to this long for the `--in` element to appear; `0` fails at once. Above 0, needs a container and does not go with `--until` | `2s` |
 
 - One step is one wheel event: 5 wheel notches on macOS, about 50 points, and 1 notch elsewhere (not measured off macOS). `left` and `right` are wheel events with Shift held, which Compose reads as horizontal.
 - With `--until`, cdb reads the tree, and scrolls one step at a time until the element is shown inside the container (or the window). "Shown" means its bounds lie inside the container's, give or take one point, so an element that exists but is off screen in a long column does not count. It stops at the first shown match; `--index` is not accepted.
@@ -325,7 +325,7 @@ cdb type "" --clear --into "Search"                # only clear the field
 | `--into-mark <n>` | Number of the element to tap before typing, from the last numbered screenshot |
 | `--clear` | Select everything in the element and delete it before typing. With an empty text, only clear it |
 | `-w`, `--window` | Window to act on |
-| `--wait <duration>` | Wait up to this long for the `--into` element to appear (default 2s; 0 to fail at once). Needs `--into`, `--into-tag` or `--into-mark` |
+| `--wait <duration>` | Wait up to this long for the `--into` element to appear (default 2s; 0 to fail at once). Above 0, needs `--into`, `--into-tag` or `--into-mark` |
 
 `type` uses `--help` only, without `-h`, so `-h` stays usable as text after `--`.
 

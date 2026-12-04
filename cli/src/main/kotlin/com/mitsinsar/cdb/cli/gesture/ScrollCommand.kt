@@ -18,6 +18,7 @@ import com.mitsinsar.cdb.cli.duration.optionalDurationOption
 import com.mitsinsar.cdb.cli.input.InputTargetChoice
 import com.mitsinsar.cdb.cli.input.InputTargetOptions
 import com.mitsinsar.cdb.cli.input.TARGET_WAIT_FLAG
+import com.mitsinsar.cdb.cli.input.asksToWait
 import com.mitsinsar.cdb.cli.input.chooseInputTarget
 import com.mitsinsar.cdb.cli.input.draftOrUsageError
 import com.mitsinsar.cdb.cli.input.targetOrUsageError
@@ -110,7 +111,7 @@ internal class ScrollCommand(
         scrollUntil: Command.ScrollUntil,
         container: TargetDraft?,
     ) {
-        if (requestedWaitMs != null) throw UsageError(waitWithUntil()).apply { context = currentContext }
+        if (asksToWait(requestedWaitMs)) throw UsageError(waitWithUntil()).apply { context = currentContext }
         val draft = draftWithOptional(container) { resolved -> scrollUntil.copy(container = resolved) }
         val answer = answerOrExit<CommandResult.ScrolledTo>(runner.runIfSupported(options.app, draft))
         echo(render(answer.result) { scrolledToText(answer.result) })

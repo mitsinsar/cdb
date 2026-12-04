@@ -141,6 +141,16 @@ class TypeCommandTest {
     }
 
     @Test
+    fun `types into the focused element with --wait 0`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("type", "hi", "--wait", "0")) { typed(node = null, characterCount = 2) }
+
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+        assertEquals(listOf(Command.Type("hi", target = null, window = null)), sentTypes)
+    }
+
+    @Test
     fun `refuses --wait without a target for type`() {
         writePortFile(home, notes)
 
