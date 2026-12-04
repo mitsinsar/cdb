@@ -24,25 +24,29 @@ internal class DialogChooseCommand(
         client: ClientLink,
     ): Outcome {
         val request = command as Command.DialogChoose
-        return edtRunner.run { choose(request) }.toOutcome(edtRunner.timeoutMessage) { outcome -> outcome }
+        val readings = readPaths(request.paths, facts)
+        return edtRunner.run { choose(request, readings) }.toOutcome(edtRunner.timeoutMessage) { outcome -> outcome }
     }
 
-    private fun choose(request: Command.DialogChoose): Outcome =
+    private fun choose(
+        request: Command.DialogChoose,
+        readings: List<PathReading>,
+    ): Outcome =
         when (val choice = chooseFileDialog(describeWindows(showing()), request.window)) {
-            is FileDialogChoice.Chosen -> chooseIn(choice.window, request.paths)
+            is FileDialogChoice.Chosen -> chooseIn(choice.window, readings)
             is FileDialogChoice.Miss -> Outcome.Failure(choice.toAgentError())
         }
 
     private fun chooseIn(
         window: DescribedWindow,
-        paths: List<String>,
+        readings: List<PathReading>,
     ): Outcome {
         val dialog =
             window.info.fileDialog
                 ?: return Outcome.Failure(AgentError.NotFound(emptyList(), MissingSubject.FILE_DIALOG))
-        val problem = AnswerPathCheck(dialog, window.info.title, facts).problemWith(paths)
+        val problem = AnswerPathCheck(dialog, window.info.title).problemWith(readings)
         if (problem != null) return Outcome.Failure(AgentError.BadRequest(problem))
-        return answer(window, paths)
+        return answer(window, readings.map { reading -> reading.path })
     }
 
     private fun answer(

@@ -15,6 +15,7 @@ import com.mitsinsar.cdb.protocol.window.FileDialogMode
 import com.mitsinsar.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.awt.EventQueue
 import java.io.File
 
 private const val CHOSEN_PATH = "/work/a.txt"
@@ -67,12 +68,36 @@ class DialogChooseCommandTest {
         assertEquals(Outcome.Failure(expected), outcome)
     }
 
+    @Test
+    fun `reads path facts outside the event dispatch thread`() {
+        val readOnDispatchThread = mutableListOf<Boolean>()
+        val recordingFacts =
+            object : PathFacts {
+                override fun exists(path: String): Boolean =
+                    true.also {
+                        readOnDispatchThread +=
+                            EventQueue.isDispatchThread()
+                    }
+
+                override fun isFolder(path: String): Boolean =
+                    true.also {
+                        readOnDispatchThread +=
+                            EventQueue.isDispatchThread()
+                    }
+            }
+
+        choose(listOf(owner, dialog), listOf(CHOSEN_PATH), recordingFacts)
+
+        assertEquals(listOf(false, false), readOnDispatchThread)
+    }
+
     private fun choose(
         windows: List<FakeWindowHandle>,
         paths: List<String>,
+        pathFacts: PathFacts = facts,
     ): Outcome {
         val showing = windows.filter { window -> window.isShowing }
-        val command = DialogChooseCommand(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), { showing }, facts)
+        val command = DialogChooseCommand(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), { showing }, pathFacts)
         return command.handle(Command.DialogChoose(window = null, paths = paths), connectedClient)
     }
 }

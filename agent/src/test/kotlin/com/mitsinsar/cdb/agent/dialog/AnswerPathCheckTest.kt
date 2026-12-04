@@ -16,44 +16,50 @@ class AnswerPathCheckTest {
 
     @Test
     fun `refuses a relative path`() {
-        val problem = AnswerPathCheck(openOne, TITLE, facts).problemWith(listOf("a.txt"))
+        val problem = AnswerPathCheck(openOne, TITLE).problemWith(readPaths(listOf("a.txt"), facts))
 
         assertEquals("Paths must be absolute: a.txt", problem)
     }
 
     @Test
     fun `refuses a missing file for an open dialog`() {
-        val problem = AnswerPathCheck(openOne, TITLE, facts).problemWith(listOf("/work/missing.txt"))
+        val problem = AnswerPathCheck(openOne, TITLE).problemWith(readPaths(listOf("/work/missing.txt"), facts))
 
         assertEquals("No file at /work/missing.txt", problem)
     }
 
     @Test
     fun `accepts a folder for an open dialog`() {
-        assertNull(AnswerPathCheck(openOne, TITLE, facts).problemWith(listOf("/work")))
+        assertNull(AnswerPathCheck(openOne, TITLE).problemWith(readPaths(listOf("/work"), facts)))
     }
 
     @Test
     fun `refuses a save path whose folder is missing`() {
-        val problem = AnswerPathCheck(save, "Save", facts).problemWith(listOf("/nowhere/a.txt"))
+        val problem = AnswerPathCheck(save, "Save").problemWith(readPaths(listOf("/nowhere/a.txt"), facts))
 
         assertEquals("No folder /nowhere for \"Save\"", problem)
     }
 
     @Test
     fun `accepts saving over an existing file`() {
-        assertNull(AnswerPathCheck(save, "Save", facts).problemWith(listOf("/work/a.txt")))
+        assertNull(AnswerPathCheck(save, "Save").problemWith(readPaths(listOf("/work/a.txt"), facts)))
     }
 
     @Test
     fun `refuses several paths when the dialog takes one`() {
-        val problem = AnswerPathCheck(openOne, TITLE, facts).problemWith(listOf("/work/a.txt", "/work/b.txt"))
+        val problem =
+            AnswerPathCheck(
+                openOne,
+                TITLE,
+            ).problemWith(readPaths(listOf("/work/a.txt", "/work/b.txt"), facts))
 
         assertEquals("\"Open\" takes one file; got 2", problem)
     }
 
     @Test
     fun `accepts several paths when the dialog allows several`() {
-        assertNull(AnswerPathCheck(openSeveral, TITLE, facts).problemWith(listOf("/work/a.txt", "/work/b.txt")))
+        assertNull(
+            AnswerPathCheck(openSeveral, TITLE).problemWith(readPaths(listOf("/work/a.txt", "/work/b.txt"), facts)),
+        )
     }
 }

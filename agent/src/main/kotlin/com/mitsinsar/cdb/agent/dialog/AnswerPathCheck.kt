@@ -7,21 +7,20 @@ import java.io.File
 internal class AnswerPathCheck(
     private val dialog: FileDialogInfo,
     private val title: String,
-    private val facts: PathFacts,
 ) {
-    fun problemWith(paths: List<String>): String? {
-        if (paths.size > 1 && !dialog.allowsSeveral) return tooManyPathsText(title, paths.size)
-        return paths.firstNotNullOfOrNull { path -> problemWith(path) }
+    fun problemWith(readings: List<PathReading>): String? {
+        if (readings.size > 1 && !dialog.allowsSeveral) return tooManyPathsText(title, readings.size)
+        return readings.firstNotNullOfOrNull { reading -> problemWith(reading) }
     }
 
-    private fun problemWith(path: String): String? {
-        if (!File(path).isAbsolute) return relativePathText(path)
-        if (dialog.mode == FileDialogMode.SAVE) return saveProblemWith(path)
-        return if (facts.exists(path)) null else missingFileText(path)
+    private fun problemWith(reading: PathReading): String? {
+        if (!File(reading.path).isAbsolute) return relativePathText(reading.path)
+        if (dialog.mode == FileDialogMode.SAVE) return saveProblemWith(reading)
+        return if (reading.exists) null else missingFileText(reading.path)
     }
 
-    private fun saveProblemWith(path: String): String? {
-        val folder = File(path).parent ?: return null
-        return if (facts.isFolder(folder)) null else missingFolderText(folder, title)
+    private fun saveProblemWith(reading: PathReading): String? {
+        if (reading.isParentFolder) return null
+        return missingFolderText(File(reading.path).parent, title)
     }
 }
