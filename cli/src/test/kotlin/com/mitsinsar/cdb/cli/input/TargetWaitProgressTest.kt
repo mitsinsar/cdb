@@ -33,6 +33,20 @@ class TargetWaitProgressTest {
     }
 
     @Test
+    fun `clears the waiting line when the command runs past its wait`() {
+        val progress = TargetWaitProgress(isStderrTerminal = true, host, written::add)
+        val line = "waiting for \"Continue\"… 1s"
+
+        progress.showWhile(listOf(continueButton), waitMs = 2_000) {
+            host.tick(atMs = 1_000)
+            host.tick(atMs = 3_000)
+            host.tick(atMs = 4_000)
+        }
+
+        assertEquals(listOf("\r$line", "\r" + " ".repeat(line.length) + "\r"), written)
+    }
+
+    @Test
     fun `draws nothing when the wait is a second or less`() {
         val progress = TargetWaitProgress(isStderrTerminal = true, host, written::add)
 

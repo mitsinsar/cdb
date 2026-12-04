@@ -30,6 +30,10 @@ internal class WaitProgress(
         fun draw() {
             if (isFinished) return
             val text = line(host.nowMs() - startMs)
+            if (text.isEmpty()) {
+                clear()
+                return
+            }
             write(LINE_START + text.padEnd(drawnLength))
             drawnLength = text.length
         }
@@ -37,6 +41,10 @@ internal class WaitProgress(
         @Synchronized
         fun finish() {
             isFinished = true
+            clear()
+        }
+
+        private fun clear() {
             if (drawnLength == 0) return
             write(LINE_START + " ".repeat(drawnLength) + LINE_START)
             drawnLength = 0
