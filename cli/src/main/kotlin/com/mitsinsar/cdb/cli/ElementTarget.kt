@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.protocol.request.GestureCommand
 import com.mitsinsar.cdb.protocol.request.HookCommand
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WaitCondition
+import com.mitsinsar.cdb.protocol.request.WindowCommand
 
 internal fun Command.elementTarget(): TapTarget? =
     when (this) {
@@ -18,8 +19,7 @@ internal fun Command.elementTarget(): TapTarget? =
         is GestureCommand -> gestureTarget()
         is Command.Dump, is Command.Screenshot, Command.Info -> null
         Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> null
-        Command.ListWindows, is Command.ChangeWindow, is Command.ProcessInfo -> null
-        is Command.DialogChoose, is Command.DialogCancel -> null
+        is Command.ProcessInfo, is WindowCommand -> null
         is HookCommand -> null
     }
 

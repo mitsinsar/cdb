@@ -29,4 +29,6 @@ private fun WindowCommand.windowCommandSelector(): WindowSelector? =
         is Command.ChangeWindow -> window
         is Command.DialogChoose -> window
         is Command.DialogCancel -> window
+        is Command.ListMenu -> window
+        is Command.InvokeMenu -> window
     }

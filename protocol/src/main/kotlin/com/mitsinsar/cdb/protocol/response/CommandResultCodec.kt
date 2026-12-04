@@ -29,7 +29,6 @@ private const val KIND_TAPPED = "tapped"
 private const val KIND_SCREENSHOT = "screenshot"
 private const val KIND_WAITED = "waited"
 private const val KIND_TYPED = "typed"
-private const val KIND_PRESSED = "pressed"
 
 object CommandResultCodec {
     fun encode(result: CommandResult): String = result.toJsonObject().toJsonText()
@@ -45,7 +44,7 @@ internal fun CommandResult.toJsonObject(): JsonObject =
         is CommandResult.TreeResult -> toTreeJson()
         is CommandResult.Tapped -> jsonObject(KIND_FIELD to KIND_TAPPED.toJson(), "node" to node?.toJsonObject())
         is CommandResult.Typed -> toTypedJson()
-        is CommandResult.Pressed -> jsonObject(KIND_FIELD to KIND_PRESSED.toJson(), "node" to node?.toJsonObject())
+        is CommandResult.Pressed -> toPressedJson()
         is CommandResult.Matches -> toFoundJson()
         is CommandResult.Asserted -> toAssertedJson()
         is HostResult -> toHostJson()
@@ -63,7 +62,7 @@ internal fun FieldReader.readCommandResult(): CommandResult =
         KIND_TREE -> readTreeResult()
         KIND_TAPPED -> CommandResult.Tapped(optionalChild("node")?.readUiNode())
         KIND_TYPED -> CommandResult.Typed(optionalChild("node")?.readUiNode(), int("characterCount"))
-        KIND_PRESSED -> CommandResult.Pressed(optionalChild("node")?.readUiNode())
+        KIND_PRESSED -> readPressed()
         KIND_FOUND_RESULT -> readMatches()
         KIND_ASSERTED_RESULT -> readAsserted()
         KIND_SCREENSHOT -> readScreenshotResult()

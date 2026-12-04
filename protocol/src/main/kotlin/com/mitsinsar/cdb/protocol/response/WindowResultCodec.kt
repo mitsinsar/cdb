@@ -38,6 +38,7 @@ internal fun WindowResult.toWindowJson(): JsonObject =
         is CommandResult.FileDialogChosen -> toChosenJson()
         is CommandResult.FileDialogCancelled -> windowJson(KIND_FILE_DIALOG_CANCELLED, window)
         is CommandResult.WindowRefused -> toRefusedJson()
+        is MenuResult -> toMenuJson()
     }
 
 internal fun FieldReader.readWindowResult(kind: String): WindowResult? =
@@ -48,7 +49,7 @@ internal fun FieldReader.readWindowResult(kind: String): WindowResult? =
         KIND_FILE_DIALOG_CHOSEN -> readChosen()
         KIND_FILE_DIALOG_CANCELLED -> CommandResult.FileDialogCancelled(child(WINDOW_FIELD).readWindowInfo())
         KIND_WINDOW_REFUSED -> readRefused()
-        else -> null
+        else -> readMenuResult(kind)
     }
 
 private fun CommandResult.WindowList.toListJson(): JsonObject =

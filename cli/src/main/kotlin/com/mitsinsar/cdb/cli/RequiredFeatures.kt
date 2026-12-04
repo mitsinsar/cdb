@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.protocol.request.HookCommand
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.TextMatch
 import com.mitsinsar.cdb.protocol.request.WaitCondition
+import com.mitsinsar.cdb.protocol.request.WindowCommand
 
 internal fun requiredFeatures(command: Command): Set<String> {
     val features = targetsOf(command).flatMapTo(linkedSetOf(), ::featuresOf)
@@ -35,8 +36,7 @@ internal fun targetsOf(command: Command): List<TapTarget> =
         is GestureCommand -> gestureTargets(command)
         Command.Info, is Command.Dump, is Command.Screenshot -> emptyList()
         Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> emptyList()
-        Command.ListWindows, is Command.ChangeWindow, is Command.ProcessInfo -> emptyList()
-        is Command.DialogChoose, is Command.DialogCancel -> emptyList()
+        is Command.ProcessInfo, is WindowCommand -> emptyList()
         is HookCommand -> emptyList()
     }
 

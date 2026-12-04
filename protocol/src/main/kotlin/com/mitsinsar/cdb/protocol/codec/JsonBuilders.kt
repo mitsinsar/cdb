@@ -12,6 +12,8 @@ internal fun jsonObject(vararg fields: Pair<String, JsonValue?>): JsonObject =
 
 internal fun String.toJson(): JsonValue = JsonString(this)
 
+internal fun List<String>.toJsonStrings(): JsonValue = map { text -> text.toJson() }.toJsonArray()
+
 internal fun Int.toJson(): JsonValue = JsonNumber(toDouble())
 
 internal fun Long.toJson(): JsonValue = JsonNumber(toDouble())

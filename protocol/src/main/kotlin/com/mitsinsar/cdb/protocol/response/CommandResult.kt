@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.protocol.response
 
+import com.mitsinsar.cdb.protocol.menu.MenuEntry
 import com.mitsinsar.cdb.protocol.process.ComposeVersions
 import com.mitsinsar.cdb.protocol.process.CpuSample
 import com.mitsinsar.cdb.protocol.process.MemoryFacts
@@ -37,6 +38,7 @@ sealed interface CommandResult {
 
     data class Pressed(
         val node: UiNode?,
+        val menuItems: List<List<String>> = emptyList(),
     ) : CommandResult
 
     data class DoubleTapped(
@@ -151,6 +153,17 @@ sealed interface CommandResult {
         val reason: WindowRefusal,
     ) : WindowResult
 
+    data class MenuList(
+        val window: WindowInfo,
+        val menus: List<MenuEntry>,
+    ) : MenuResult
+
+    data class MenuInvoked(
+        val window: WindowInfo,
+        val path: List<String>,
+        val item: MenuEntry,
+    ) : MenuResult
+
     data class States(
         val states: List<AppState>,
         val hasHooks: Boolean,
@@ -172,6 +185,8 @@ sealed interface ClipboardResult : HostResult
 sealed interface GestureResult : CommandResult
 
 sealed interface WindowResult : CommandResult
+
+sealed interface MenuResult : WindowResult
 
 sealed interface HookResult : CommandResult
 

@@ -17,6 +17,7 @@ internal fun WindowCommand.toWindowJson(): JsonObject =
         is Command.ChangeWindow -> toChangeWindowJson()
         is Command.DialogChoose -> toDialogChooseJson()
         is Command.DialogCancel -> toDialogCancelJson()
+        is MenuCommand -> toMenuJson()
     }
 
 internal fun FieldReader.readWindowCommand(name: String): WindowCommand? =
@@ -25,7 +26,7 @@ internal fun FieldReader.readWindowCommand(name: String): WindowCommand? =
         COMMAND_WINDOW -> Command.ChangeWindow(readOptionalWindow(), child(CHANGE_FIELD).readWindowChange())
         COMMAND_DIALOG_CHOOSE -> Command.DialogChoose(readOptionalWindow(), readDialogPaths())
         COMMAND_DIALOG_CANCEL -> Command.DialogCancel(readOptionalWindow())
-        else -> null
+        else -> readMenuCommand(name)
     }
 
 private fun Command.ChangeWindow.toChangeWindowJson(): JsonObject =

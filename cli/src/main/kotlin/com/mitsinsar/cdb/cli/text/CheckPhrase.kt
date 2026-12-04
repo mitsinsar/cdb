@@ -28,6 +28,7 @@ internal fun stateWord(check: ElementCheck.HasState): String =
         NodeState.SELECTED -> withNot(check.isExpected, "selected")
         NodeState.SHOWING -> withNot(check.isExpected, "showing")
         NodeState.SCROLLED_OUT -> withNot(check.isExpected, "scrolled out")
+        NodeState.IN_MENU_BAR -> withNot(check.isExpected, "in the menu bar")
     }
 
 private fun withNot(

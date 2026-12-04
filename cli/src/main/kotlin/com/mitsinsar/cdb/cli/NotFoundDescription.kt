@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.NotFoundReason
+import com.mitsinsar.cdb.protocol.response.describe
 
 internal fun describeNotFound(
     refusal: NotFoundRefusal,
@@ -48,6 +49,10 @@ private fun describeMissing(
 
         MissingSubject.LINK_HANDLER -> {
             describeMissingLinkHandler(refusal)
+        }
+
+        MissingSubject.MENU -> {
+            refusal.error.describe()
         }
     }
 

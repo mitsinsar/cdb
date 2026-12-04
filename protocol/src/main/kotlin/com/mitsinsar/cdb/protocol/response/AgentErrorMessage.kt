@@ -19,10 +19,13 @@ fun AgentError.describe(): String =
 private fun describeNotFound(error: AgentError.NotFound): String {
     if (error.subject == MissingSubject.LINK_HANDLER) return "No link handler is registered"
     if (error.subject == MissingSubject.FILE_DIALOG) return "No file dialog open"
-    val missing = "No ${error.subject.wireName()} matches"
+    val missing = "No ${subjectName(error.subject)} matches"
     if (error.closest.isEmpty()) return missing
     return "$missing. Closest: ${error.closest.joinToString(", ") { text -> "\"$text\"" }}"
 }
+
+private fun subjectName(subject: MissingSubject): String =
+    if (subject == MissingSubject.MENU) "menu bar entry" else subject.wireName()
 
 private fun describeHookFailed(error: AgentError.HookFailed): String =
     when (val hook = error.hook) {

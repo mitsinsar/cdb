@@ -156,6 +156,15 @@ sealed interface Command {
         val window: WindowSelector?,
     ) : WindowCommand
 
+    data class ListMenu(
+        val window: WindowSelector?,
+    ) : MenuCommand
+
+    data class InvokeMenu(
+        val window: WindowSelector?,
+        val path: List<String>,
+    ) : MenuCommand
+
     data class ReadState(
         val selection: StateSelection,
     ) : HookCommand
@@ -172,6 +181,8 @@ sealed interface HostCommand : Command
 sealed interface ClipboardCommand : HostCommand
 
 sealed interface WindowCommand : Command
+
+sealed interface MenuCommand : WindowCommand
 
 sealed interface HookCommand : Command
 

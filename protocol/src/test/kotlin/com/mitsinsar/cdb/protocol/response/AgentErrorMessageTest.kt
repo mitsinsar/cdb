@@ -59,4 +59,11 @@ class AgentErrorMessageTest {
 
         assertEquals("No state matches. Closest: \"counter\"", error.describe())
     }
+
+    @Test
+    fun `describes a missing menu bar entry with its closest names`() {
+        val error = AgentError.NotFound(closest = listOf("Work"), subject = MissingSubject.MENU)
+
+        assertEquals("No menu bar entry matches. Closest: \"Work\"", error.describe())
+    }
 }

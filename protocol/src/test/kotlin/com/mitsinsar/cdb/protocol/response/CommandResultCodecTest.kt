@@ -153,4 +153,22 @@ class CommandResultCodecTest {
         val tree = (decoded as DecodeResult.Decoded).value as CommandResult.TreeResult
         return tree.windows.single().root
     }
+
+    @Test
+    fun `round-trips the menu items a key press invoked`() {
+        val pressed = CommandResult.Pressed(null, menuItems = listOf(listOf("View", "Work"), listOf("File", "New")))
+
+        val line = CommandResultCodec.encode(pressed)
+
+        assertTrue(""""menuItems":[["View","Work"],["File","New"]]""" in line, line)
+        assertEquals(DecodeResult.Decoded(pressed), CommandResultCodec.decode(line))
+    }
+
+    @Test
+    fun `reads a key result without menu items as none`() {
+        val decoded = CommandResultCodec.decode("""{"kind":"pressed"}""")
+
+        assertEquals(DecodeResult.Decoded(CommandResult.Pressed(null)), decoded)
+        assertFalse("menuItems" in CommandResultCodec.encode(CommandResult.Pressed(null)))
+    }
 }

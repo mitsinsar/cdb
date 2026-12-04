@@ -25,6 +25,8 @@ const val COMMAND_WINDOWS = "windows"
 const val COMMAND_WINDOW = "window"
 const val COMMAND_DIALOG_CHOOSE = "dialogChoose"
 const val COMMAND_DIALOG_CANCEL = "dialogCancel"
+const val COMMAND_MENU = "menu"
+const val COMMAND_MENU_INVOKE = "menuInvoke"
 const val COMMAND_PROCESS = "process"
 const val COMMAND_STATE = "state"
 const val COMMAND_ROUTES = "routes"
@@ -61,6 +63,8 @@ val Command.wireName: String
             is Command.ChangeWindow -> COMMAND_WINDOW
             is Command.DialogChoose -> COMMAND_DIALOG_CHOOSE
             is Command.DialogCancel -> COMMAND_DIALOG_CANCEL
+            is Command.ListMenu -> COMMAND_MENU
+            is Command.InvokeMenu -> COMMAND_MENU_INVOKE
             is Command.ReadState -> COMMAND_STATE
             Command.ListRoutes -> COMMAND_ROUTES
             is Command.Open -> COMMAND_OPEN
