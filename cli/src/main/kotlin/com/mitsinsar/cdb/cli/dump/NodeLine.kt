@@ -8,6 +8,8 @@ import com.mitsinsar.cdb.protocol.tree.NodeState
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import com.mitsinsar.cdb.protocol.tree.WindowTree
 
+private const val IN_MENU_BAR_WORD = "in menu bar"
+
 internal fun windowLabel(index: Int): String = "window $index"
 
 internal fun windowHeader(window: WindowTree): String = "${windowLabel(window.index)} ${quoted(window.title)}"
@@ -29,5 +31,10 @@ private fun nonEmpty(text: String?): String? = text?.ifEmpty { null }
 private fun distinctDescription(node: UiNode): String? =
     nonEmpty(node.description)?.takeIf { description -> description != node.name }
 
-private fun statesOf(states: Set<NodeState>): String =
-    states.sorted().joinToString(" ") { state -> state.name.lowercase() }
+private fun statesOf(states: Set<NodeState>): String = states.sorted().joinToString(" ", transform = ::stateWord)
+
+private fun stateWord(state: NodeState): String =
+    when (state) {
+        NodeState.IN_MENU_BAR -> IN_MENU_BAR_WORD
+        else -> state.name.lowercase()
+    }

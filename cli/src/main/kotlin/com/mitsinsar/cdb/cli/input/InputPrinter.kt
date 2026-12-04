@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.input
 import com.mitsinsar.cdb.cli.ClearText
 import com.mitsinsar.cdb.cli.InputText
 import com.mitsinsar.cdb.cli.PasteText
+import com.mitsinsar.cdb.cli.menu.MenuText
 import com.mitsinsar.cdb.cli.text.roleAndName
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.tree.UiNode
@@ -36,8 +37,8 @@ internal fun pressedText(
     result: CommandResult.Pressed,
     specs: List<String>,
 ): String {
-    val elementText = elementTextOf(result.node) ?: return InputText.pressed(specs)
-    return InputText.pressedOn(specs, elementText)
+    val pressed = elementTextOf(result.node)?.let { elementText -> InputText.pressedOn(specs, elementText) }
+    return (listOf(pressed ?: InputText.pressed(specs)) + result.menuItems.map(MenuText::choseNote)).joinToString(" ")
 }
 
 private fun elementTextOf(node: UiNode?): String? = node?.let(::roleAndName)?.ifEmpty { null }

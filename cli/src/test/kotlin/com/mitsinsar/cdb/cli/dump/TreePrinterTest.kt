@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.tree.LayerKind
 import com.mitsinsar.cdb.protocol.tree.NodeLayer
+import com.mitsinsar.cdb.protocol.tree.NodeState
 import com.mitsinsar.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -39,6 +40,15 @@ class TreePrinterTest {
 
         val expected = "  push button \"Say \\\"hi\\\"\\tC:\\\\temp\" 10,20 100.5x40 enabled showing"
         assertEquals(expected, text.lines()[1])
+    }
+
+    @Test
+    fun `shows in menu bar in a dump`() {
+        val item = sampleNode(name = "View").copy(states = setOf(NodeState.ENABLED, NodeState.IN_MENU_BAR))
+
+        val text = printTree(sampleTree(item))
+
+        assertEquals("  push button \"View\" 10,20 100.5x40 enabled in menu bar", text.lines()[1])
     }
 
     @Test

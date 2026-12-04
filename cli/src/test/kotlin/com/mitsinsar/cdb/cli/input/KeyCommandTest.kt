@@ -95,6 +95,26 @@ class KeyCommandTest {
     }
 
     @Test
+    fun `says which menu item a key press chose`() {
+        writePortFile(home, notes)
+        val chose = CommandResult.Pressed(node = null, menuItems = listOf(listOf("View", "Work")))
+
+        val result = run(listOf("key", "meta+3")) { answered(chose) }
+
+        assertEquals("Pressed meta+3 (chose View > Work)\n", result.stdout)
+    }
+
+    @Test
+    fun `says every menu item the key presses chose`() {
+        writePortFile(home, notes)
+        val chose = CommandResult.Pressed(null, listOf(listOf("View", "Work"), listOf("Help", "About")))
+
+        val result = run(listOf("key", "meta+3", "meta+h")) { answered(chose) }
+
+        assertEquals("Pressed meta+3 meta+h (chose View > Work) (chose Help > About)\n", result.stdout)
+    }
+
+    @Test
     fun `prints the protocol result when json is asked`() {
         writePortFile(home, notes)
         val pressed = CommandResult.Pressed(search)

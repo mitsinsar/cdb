@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli
 
 import com.mitsinsar.cdb.cli.dialog.FileDialogText
+import com.mitsinsar.cdb.cli.menu.describeMissingMenu
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
@@ -8,7 +9,6 @@ import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.NotFoundReason
-import com.mitsinsar.cdb.protocol.response.describe
 
 internal fun describeNotFound(
     refusal: NotFoundRefusal,
@@ -52,7 +52,7 @@ private fun describeMissing(
         }
 
         MissingSubject.MENU -> {
-            refusal.error.describe()
+            describeMissingMenu(refusal)
         }
     }
 

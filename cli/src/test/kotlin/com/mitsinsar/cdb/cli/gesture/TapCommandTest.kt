@@ -261,6 +261,17 @@ class TapCommandTest {
     }
 
     @Test
+    fun `prints the tap refusal for a menu bar item`() {
+        writePortFile(home, notes)
+        val message = "\"Work\" is in the macOS menu bar; use cdb menu \"View\" \"Work\""
+
+        val result = run(listOf("tap", "Work")) { failed(AgentError.BadRequest(message)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, result.statusCode)
+        assertEquals("Notes (pid 101) rejected the request: $message\n", result.stderr)
+    }
+
+    @Test
     fun `words a missing tag as a tag`() {
         writePortFile(home, notes)
         val elementMiss = AgentError.NotFound(listOf("settings"), MissingSubject.ELEMENT)

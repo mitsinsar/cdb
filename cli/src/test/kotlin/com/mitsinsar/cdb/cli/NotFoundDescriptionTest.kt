@@ -57,6 +57,25 @@ class NotFoundDescriptionTest {
     }
 
     @Test
+    fun `names the path and the closest entries when a menu entry is missing`() {
+        val error = AgentError.NotFound(listOf("Work", "Export…"), MissingSubject.MENU)
+        val invoke = Command.InvokeMenu(null, listOf("View", "Wrk"))
+
+        val message = describeNotFound(NotFoundRefusal(notes, invoke, error), CLI_FLAG_NAMES)
+
+        assertEquals("No menu entry \"View > Wrk\" in Notes (pid 101). Closest: \"Work\", \"Export…\"", message)
+    }
+
+    @Test
+    fun `says there is no menu bar when no closest names come with a menu miss`() {
+        val error = AgentError.NotFound(emptyList(), MissingSubject.MENU)
+
+        val message = describeNotFound(NotFoundRefusal(notes, Command.ListMenu(null), error), CLI_FLAG_NAMES)
+
+        assertEquals("No menu bar in Notes (pid 101)", message)
+    }
+
+    @Test
     fun `adds no hint when the miss is not inside a file dialog`() {
         val error = AgentError.NotFound(emptyList())
 

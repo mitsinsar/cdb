@@ -36,6 +36,7 @@ import com.mitsinsar.cdb.cli.launch.LaunchCommand
 import com.mitsinsar.cdb.cli.logcat.LogcatCommand
 import com.mitsinsar.cdb.cli.marks.systemMarkStore
 import com.mitsinsar.cdb.cli.mcp.McpCommand
+import com.mitsinsar.cdb.cli.menu.MenuCommand
 import com.mitsinsar.cdb.cli.open.OpenCommand
 import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.cli.quit.QuitCommand
@@ -99,6 +100,7 @@ private fun appCommands(
         PasteCommand(cliRunner(directory), waitEnvironment),
         clipboardCommand(directory, terminals.isStdoutTerminal),
         dialogCommand(directory),
+        MenuCommand(cliRunner(directory)),
         windowCommand(directory, windowSetup(directory, terminals.isStderrTerminal)),
         ScreenshotCommand(cliRunner(directory), systemMarkStore(directory.home)),
         RecordCommand(systemRecordSetup(cliRunner(directory), terminals.isStderrTerminal)),
