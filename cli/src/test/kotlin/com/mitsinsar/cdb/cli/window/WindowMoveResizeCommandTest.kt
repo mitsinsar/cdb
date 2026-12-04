@@ -56,7 +56,7 @@ class WindowMoveResizeCommandTest {
         val json =
             "{\"name\":\"SampleAppKt\",\"pid\":4812,\"window\":{\"index\":0,\"title\":\"cdb sample\"," +
                 "\"kind\":\"frame\",\"bounds\":{\"x\":0,\"y\":25,\"width\":900,\"height\":400}," +
-                "\"scale\":2,\"states\":[],\"owner\":null}}\n"
+                "\"scale\":2,\"states\":[],\"owner\":null,\"fileDialog\":null}}\n"
         assertEquals(json, run.result.stdout)
         assertTrue(run.result.stderr.contains("is at 0,25, not -100,-100"), "Stderr: ${run.result.stderr}")
     }

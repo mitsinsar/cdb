@@ -35,7 +35,7 @@ internal class DumpCommand(
     override fun run() {
         checkUsage()
         val answer = answerOrExit<CommandResult.TreeResult>(runner.run(options.app, Command.Dump(window)))
-        dumpWarnings(answer.result).forEach { warning -> echo(warning, err = true) }
+        (dumpWarnings(answer.result) + fileDialogHints(answer.result)).forEach { note -> echo(note, err = true) }
         if (options.json) {
             echo(dumpJson(answer.result, filter).toJsonText())
             return

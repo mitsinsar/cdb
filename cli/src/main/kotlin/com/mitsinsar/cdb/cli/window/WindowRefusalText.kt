@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.window
 
+import com.mitsinsar.cdb.cli.dialog.FileDialogText
 import com.mitsinsar.cdb.cli.text.sentenceStart
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.request.WindowChange
@@ -20,7 +21,8 @@ internal object WindowRefusalText {
             WindowRefusal.NOT_A_FRAME -> notAFrame(window, subject, change)
             WindowRefusal.STATE_NOT_SUPPORTED -> stateNotSupported(subject)
             WindowRefusal.NOT_FOCUSABLE -> notFocusable(window, subject)
-            WindowRefusal.UNKNOWN, WindowRefusal.FILE_DIALOG -> unknownReason(subject)
+            WindowRefusal.FILE_DIALOG -> FileDialogText.cliHint(window.title)
+            WindowRefusal.UNKNOWN -> unknownReason(subject)
         }
     }
 

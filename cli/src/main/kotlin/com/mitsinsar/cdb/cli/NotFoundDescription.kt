@@ -1,9 +1,11 @@
 package com.mitsinsar.cdb.cli
 
+import com.mitsinsar.cdb.cli.dialog.FileDialogText
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WindowSelector
+import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.NotFoundReason
 
@@ -24,8 +26,12 @@ private fun describeMissing(
     flagNames: FlagNames,
 ): String =
     when (refusal.error.subject) {
-        MissingSubject.WINDOW, MissingSubject.FILE_DIALOG -> {
+        MissingSubject.WINDOW -> {
             describeMissingWindow(refusal.app, refusal.command.windowSelector(), refusal.error.closest)
+        }
+
+        MissingSubject.FILE_DIALOG -> {
+            FileDialogText.noFileDialog(labelOf(refusal.app), refusal.error.closest)
         }
 
         MissingSubject.ELEMENT -> {
@@ -46,6 +52,19 @@ private fun describeMissing(
     }
 
 private fun describeMissingElement(
+    refusal: NotFoundRefusal,
+    flagNames: FlagNames,
+): String = withFileDialogHint(describeMissedTarget(refusal, flagNames), refusal.error)
+
+private fun withFileDialogHint(
+    miss: String,
+    error: AgentError.NotFound,
+): String {
+    if (error.reason != NotFoundReason.IN_FILE_DIALOG) return miss
+    return "$miss\n${FileDialogText.cliUntitledHint()}"
+}
+
+private fun describeMissedTarget(
     refusal: NotFoundRefusal,
     flagNames: FlagNames,
 ): String {

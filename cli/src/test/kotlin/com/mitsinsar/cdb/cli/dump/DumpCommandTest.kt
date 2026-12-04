@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.cli.CdbCommand
 import com.mitsinsar.cdb.cli.CliText
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.RunnerSetup
+import com.mitsinsar.cdb.cli.dialog.FileDialogText
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
 import com.mitsinsar.cdb.client.allAliveAppDirectory
@@ -21,6 +22,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.Response
+import com.mitsinsar.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -128,6 +130,31 @@ class DumpCommandTest {
         val result = run(listOf("dump", "--json")) { answered(empty) }
 
         assertEquals(CommandResultCodec.encode(empty) + "\n", result.stdout)
+        assertEquals("", result.stderr)
+    }
+
+    @Test
+    fun `hints on stderr at the dialog commands for a file dialog and leaves stdout alone`() {
+        writePortFile(home, notes)
+        val dialogTree =
+            CommandResult.TreeResult(
+                listOf(WindowTree(0, "Open", sampleNode(), isFileDialog = true)),
+                true,
+            )
+
+        val result = run(listOf("dump")) { answered(dialogTree) }
+
+        val hint = FileDialogText.cliHint("Open")
+        assertEquals(printTree(dialogTree) + "\n", result.stdout)
+        assertEquals(hint + "\n", result.stderr)
+    }
+
+    @Test
+    fun `says nothing about file dialogs when none is showing`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("dump")) { answered(tree) }
+
         assertEquals("", result.stderr)
     }
 

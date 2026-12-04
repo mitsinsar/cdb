@@ -2,6 +2,8 @@ package com.mitsinsar.cdb.cli.window
 
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.protocol.json.toJsonText
+import com.mitsinsar.cdb.protocol.window.FileDialogInfo
+import com.mitsinsar.cdb.protocol.window.FileDialogMode
 import com.mitsinsar.cdb.protocol.window.WindowState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -53,7 +55,29 @@ class WindowsPrinterTest {
         val expected =
             "{\"name\":\"SampleAppKt\",\"pid\":4812,\"windows\":[{\"index\":0,\"title\":\"cdb sample\"," +
                 "\"kind\":\"frame\",\"bounds\":{\"x\":-20000,\"y\":-20000,\"width\":900,\"height\":400}," +
-                "\"scale\":2,\"states\":[],\"owner\":null}]}"
+                "\"scale\":2,\"states\":[],\"owner\":null,\"fileDialog\":null}]}"
         assertEquals(expected, json)
+    }
+
+    @Test
+    fun `shows the file dialog mode after the states`() {
+        val dialog = FileDialogInfo(FileDialogMode.SAVE, "/tmp", "notes.txt", allowsSeveral = false)
+
+        val lines = windowLines(listOf(SAVE_DIALOG.copy(fileDialog = dialog)))
+
+        val expected = "1  dialog  \"Save changes?\"  120,80 360x160  scale 2  focused modal  file-dialog save  owner 0"
+        assertEquals(listOf(expected), lines)
+    }
+
+    @Test
+    fun `writes the file dialog fields in the windows json`() {
+        val app = samplePortFile(pid = 4812, name = "SampleAppKt")
+        val dialog = FileDialogInfo(FileDialogMode.OPEN, "/tmp", null, allowsSeveral = true)
+
+        val json = WindowsPrinter.json(app, listOf(SAVE_DIALOG.copy(fileDialog = dialog))).toJsonText()
+
+        val expected =
+            "\"fileDialog\":{\"mode\":\"open\",\"directory\":\"/tmp\",\"file\":null,\"allowsSeveral\":true}}]}"
+        assertEquals(true, json.endsWith(expected))
     }
 }

@@ -53,4 +53,17 @@ class WindowRefusalTextTest {
 
         assertEquals("Window 2 of SampleAppKt (pid 4812) is a popup that cannot take keyboard focus.", message)
     }
+
+    @Test
+    fun `points at the dialog commands when the window is a file dialog`() {
+        val dialog = SAVE_DIALOG.copy(title = "Open \"file\" 開く")
+        val refused = CommandResult.WindowRefused(dialog, WindowRefusal.FILE_DIALOG)
+
+        val message = WindowRefusalText.refusal(refused, WindowChange.Minimise, SAMPLE_APP)
+
+        val expected =
+            "\"Open \\\"file\\\" 開く\" is a native file dialog; cdb cannot read inside it. " +
+                "Answer it with cdb dialog choose <path> or cdb dialog cancel."
+        assertEquals(expected, message)
+    }
 }

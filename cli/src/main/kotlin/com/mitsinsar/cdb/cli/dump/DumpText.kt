@@ -3,9 +3,11 @@ package com.mitsinsar.cdb.cli.dump
 import com.mitsinsar.cdb.cli.AppAnswer
 import com.mitsinsar.cdb.cli.CliText
 import com.mitsinsar.cdb.cli.MissText
+import com.mitsinsar.cdb.cli.dialog.FileDialogText
 import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec
+import com.mitsinsar.cdb.protocol.tree.WindowTree
 
 internal sealed interface DumpText {
     data class Printed(
@@ -22,6 +24,9 @@ internal fun dumpWarnings(tree: CommandResult.TreeResult): List<String> =
         CliText.TEST_TAGS_UNAVAILABLE.takeIf { lacksTestTags(tree) },
         CliText.PARTIAL_TREE.takeUnless { tree.isComplete },
     )
+
+internal fun fileDialogHints(tree: CommandResult.TreeResult): List<String> =
+    tree.windows.filter(WindowTree::isFileDialog).map { window -> FileDialogText.cliHint(window.title) }
 
 internal fun compactDumpText(
     answer: AppAnswer<CommandResult.TreeResult>,
