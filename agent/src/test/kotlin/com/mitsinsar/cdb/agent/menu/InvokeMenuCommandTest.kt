@@ -71,6 +71,14 @@ class InvokeMenuCommandTest {
     }
 
     @Test
+    fun `says a menu has no readable items when the path ends on an empty menu`() {
+        val outcome = command.handle(Command.InvokeMenu(window = null, listOf("Help")), ClientLink { false })
+
+        val message = "\"Help\" has no items cdb can read; menus the app fills only when opened can't be read"
+        assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
+    }
+
+    @Test
     fun `refuses a disabled item`() {
         val outcome = command.handle(Command.InvokeMenu(window = null, listOf("View", "Export")), ClientLink { false })
 
