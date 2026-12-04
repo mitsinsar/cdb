@@ -72,12 +72,18 @@ private fun describeMissedTarget(
     val (app, command, error) = refusal
     val closest = error.closest
     if (command is Command.Drag) return describeMissedDrag(command, refusal, flagNames)
+    if (command.sendsToFocusedElement()) return FocusMissText.noFocusedElement(labelOf(app))
     return when (val target = command.elementTarget()) {
         is TapTarget.ByText -> MissText.noElementWithText(target, labelOf(app), closest)
         is TapTarget.ByTag -> MissText.noElementTagged(target.tag, labelOf(app), closest)
         is TapTarget.ByMark -> MissText.markMoved(MarkMiss(target, labelOf(app), closest), flagNames.retakeMarks)
         is TapTarget.ByRole, is TapTarget.At, null -> MissText.noElementMatches(labelOf(app), closest)
     }
+}
+
+private fun Command.sendsToFocusedElement(): Boolean {
+    val takesKeys = this is Command.Key || this is Command.Type || this is Command.Paste
+    return takesKeys && elementTarget() == null
 }
 
 private fun describeMissedDrag(

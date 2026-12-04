@@ -2,6 +2,8 @@ package com.mitsinsar.cdb.cli
 
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.KeyName
+import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.TextMatch
 import com.mitsinsar.cdb.protocol.response.AgentError
@@ -31,6 +33,20 @@ class NotFoundDescriptionTest {
 
         val expected =
             "No element \"Save\" in Notes (pid 101).\n" +
+                "The window is a native file dialog; cdb cannot read inside it. " +
+                "Answer it with cdb dialog choose <path> or cdb dialog cancel."
+        assertEquals(expected, message)
+    }
+
+    @Test
+    fun `says no element has focus when keys with no element named meet a file dialog`() {
+        val error = AgentError.NotFound(emptyList(), reason = NotFoundReason.IN_FILE_DIALOG)
+        val pressEscape = Command.Key(listOf(KeyPress(KeyName.ESCAPE)), target = null, window = null)
+
+        val message = describeNotFound(NotFoundRefusal(notes, pressEscape, error), CLI_FLAG_NAMES)
+
+        val expected =
+            "No focused element in Notes (pid 101).\n" +
                 "The window is a native file dialog; cdb cannot read inside it. " +
                 "Answer it with cdb dialog choose <path> or cdb dialog cancel."
         assertEquals(expected, message)
