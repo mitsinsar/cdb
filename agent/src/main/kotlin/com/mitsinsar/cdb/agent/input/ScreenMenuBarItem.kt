@@ -19,7 +19,7 @@ internal fun screenMenuBarRefusal(
 ): AgentError? {
     val item =
         findHiddenMenuBarMatches(windows, target).firstOrNull { node ->
-            screenMenuBars.hasScreenMenuBar(node.windowIndex)
+            node.name != null && screenMenuBars.hasScreenMenuBar(node.windowIndex)
         } ?: return null
     return AgentError.BadRequest(screenMenuBarItemText(menuBarPathTo(windows, item)))
 }

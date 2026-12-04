@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.agent.input
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import com.mitsinsar.cdb.protocol.tree.NodeState
@@ -10,6 +11,8 @@ import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+
+private const val SEPARATOR_ROLE = "separator"
 
 class TapCommandTest {
     private val connected = ClientLink { false }
@@ -105,8 +108,38 @@ class TapCommandTest {
         assertTrue((outcome as Outcome.Failure).error is AgentError.NotFound, "Outcome: $outcome")
     }
 
+    @Test
+    fun `reports a nameless screen menu bar item as missing`() {
+        val separator = menuBarNode(null).copy(role = SEPARATOR_ROLE)
+        val treeReader = ScriptedTreeReader(listOf(completeReadOf(menuBarNode("View", separator))))
+        val command = TapCommand(edtTargetPointerOver(treeReader) { true })
+
+        val outcome =
+            command.handle(
+                Command.Tap(TapTarget.ByRole(SEPARATOR_ROLE, index = null), window = null),
+                connected,
+            )
+
+        assertTrue((outcome as Outcome.Failure).error is AgentError.NotFound, "Outcome: $outcome")
+    }
+
+    @Test
+    fun `reports a nameless item straight under the screen menu bar as missing`() {
+        val separator = menuBarNode(null).copy(role = SEPARATOR_ROLE)
+        val treeReader = ScriptedTreeReader(listOf(completeReadOf(separator)))
+        val command = TapCommand(edtTargetPointerOver(treeReader) { true })
+
+        val outcome =
+            command.handle(
+                Command.Tap(TapTarget.ByRole(SEPARATOR_ROLE, index = null), window = null),
+                connected,
+            )
+
+        assertTrue((outcome as Outcome.Failure).error is AgentError.NotFound, "Outcome: $outcome")
+    }
+
     private fun menuBarNode(
-        name: String,
+        name: String?,
         vararg children: UiNode,
     ): UiNode = namedNode(name, children.toList()).copy(states = setOf(NodeState.ENABLED, NodeState.IN_MENU_BAR))
 }
