@@ -76,7 +76,7 @@ internal class AwtWindowHandle(
     }
 
     override fun bringToFrontAndFocus() {
-        if (isMinimised) leaveMinimised()
+        if (isMinimised) window.leaveMinimised()
         requestAppForeground()
         window.toFront()
         window.requestFocus()
@@ -89,11 +89,11 @@ internal class AwtWindowHandle(
     override fun equals(other: Any?): Boolean = other is AwtWindowHandle && other.window === window
 
     override fun hashCode(): Int = System.identityHashCode(window)
+}
 
-    private fun leaveMinimised() {
-        val frame = window as? Frame ?: return
-        frame.extendedState = unminimisedState(frame.extendedState)
-    }
+private fun Window.leaveMinimised() {
+    val frame = this as? Frame ?: return
+    frame.extendedState = unminimisedState(frame.extendedState)
 }
 
 private fun Window.hasFrameState(state: Int): Boolean {
