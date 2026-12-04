@@ -7,11 +7,13 @@ import com.mitsinsar.cdb.agent.window.toAgentError
 import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.MissingSubject
+import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.WindowInfo
 
 internal sealed interface FileDialogChoice {
     data class Chosen(
         val window: DescribedWindow,
+        val dialog: FileDialogInfo,
     ) : FileDialogChoice
 
     sealed interface Miss : FileDialogChoice
@@ -54,15 +56,18 @@ internal fun FileDialogChoice.Miss.toAgentError(): AgentError =
     }
 
 private fun chooseOnlyFileDialog(described: List<DescribedWindow>): FileDialogChoice {
-    val dialogs = described.filter { window -> window.info.fileDialog != null }
+    val dialogs = described.mapNotNull(::chosenIfFileDialog)
     return when (dialogs.size) {
         0 -> FileDialogChoice.NoFileDialog(described.map { window -> window.info.title })
-        1 -> FileDialogChoice.Chosen(dialogs.single())
-        else -> FileDialogChoice.Several(dialogs.map { window -> window.info })
+        1 -> dialogs.single()
+        else -> FileDialogChoice.Several(dialogs.map { dialog -> dialog.window.info })
     }
 }
 
-private fun requireFileDialog(window: DescribedWindow): FileDialogChoice {
-    if (window.info.fileDialog == null) return FileDialogChoice.NotAFileDialog(window.info)
-    return FileDialogChoice.Chosen(window)
+private fun requireFileDialog(window: DescribedWindow): FileDialogChoice =
+    chosenIfFileDialog(window) ?: FileDialogChoice.NotAFileDialog(window.info)
+
+private fun chosenIfFileDialog(window: DescribedWindow): FileDialogChoice.Chosen? {
+    val dialog = window.info.fileDialog ?: return null
+    return FileDialogChoice.Chosen(window, dialog)
 }

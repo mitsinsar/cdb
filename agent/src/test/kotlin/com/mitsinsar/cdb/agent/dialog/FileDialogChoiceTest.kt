@@ -22,7 +22,7 @@ class FileDialogChoiceTest {
 
         val choice = chooseFileDialog(described, selector = null)
 
-        assertEquals(FileDialogChoice.Chosen(described[1]), choice)
+        assertEquals(FileDialogChoice.Chosen(described[1], info), choice)
     }
 
     @Test
@@ -58,7 +58,7 @@ class FileDialogChoiceTest {
 
         val choice = chooseFileDialog(described, WindowSelector.ByTitle("Save"))
 
-        assertEquals(FileDialogChoice.Chosen(described[2]), choice)
+        assertEquals(FileDialogChoice.Chosen(described[2], info), choice)
     }
 
     private fun fileDialog(title: String) =
