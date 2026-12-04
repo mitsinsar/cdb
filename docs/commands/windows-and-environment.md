@@ -189,6 +189,9 @@ cdb dialog cancel [-w <window>] [-a <app>] [--json]
 cdb dialog choose ~/notes.txt
 cdb dialog choose ./a.png ./b.png
 cdb dialog cancel -w "Save as"
+```
+
+```
 $ cdb dialog choose /tmp/report.pdf
 Chose /tmp/report.pdf in "Save as"
 $ cdb dialog cancel
