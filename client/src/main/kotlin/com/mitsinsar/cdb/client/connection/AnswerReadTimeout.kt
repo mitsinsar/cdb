@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import com.mitsinsar.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
+import com.mitsinsar.cdb.protocol.request.TargetWaiting
 import com.mitsinsar.cdb.protocol.request.WindowChange
 
 // The agent's last check before it answers a timed-out wait can take two of its 5 s UI-thread timeouts (finding
@@ -35,20 +36,7 @@ private const val NO_STEPS = 0
 fun readTimeoutOf(command: Command): Long = cappedSum(answerReadTimeout(command), targetWaitOf(command))
 
 @InternalCdbApi
-fun targetWaitOf(command: Command): Long =
-    when (command) {
-        is Command.Tap -> command.targetWaitMs
-        is Command.DoubleTap -> command.targetWaitMs
-        is Command.RightClick -> command.targetWaitMs
-        is Command.Hover -> command.targetWaitMs
-        is Command.LongPress -> command.targetWaitMs
-        is Command.Drag -> command.targetWaitMs
-        is Command.Scroll -> command.targetWaitMs
-        is Command.Type -> command.targetWaitMs
-        is Command.Key -> command.targetWaitMs
-        is Command.Paste -> command.targetWaitMs
-        else -> NO_TARGET_WAIT_MS
-    }
+fun targetWaitOf(command: Command): Long = (command as? TargetWaiting)?.targetWaitMs ?: NO_TARGET_WAIT_MS
 
 private fun answerReadTimeout(command: Command): Long =
     when (command) {

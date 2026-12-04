@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli
 import com.mitsinsar.cdb.client.connection.targetWaitOf
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
+import com.mitsinsar.cdb.protocol.request.TargetWaiting
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.canWaitFor
 import com.mitsinsar.cdb.protocol.response.isWaitableMiss
@@ -18,8 +19,9 @@ internal fun waitedMsOf(refusal: AgentRefusal): Long {
     return waitedMsOf(NotFoundRefusal(refusal.app, refusal.command, error))
 }
 
-internal fun withoutTargetWait(command: Command): Command =
-    when (command) {
+internal fun withoutTargetWait(command: Command): Command {
+    if (command !is TargetWaiting) return command
+    return when (command) {
         is Command.Tap -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.DoubleTap -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.RightClick -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
@@ -30,8 +32,8 @@ internal fun withoutTargetWait(command: Command): Command =
         is Command.Type -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.Key -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.Paste -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
-        else -> command
     }
+}
 
 private fun canWaitForTargetsOf(command: Command): Boolean {
     val targets = targetsOf(command)
