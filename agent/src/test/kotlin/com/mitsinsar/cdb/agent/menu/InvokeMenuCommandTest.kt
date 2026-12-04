@@ -15,8 +15,15 @@ import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.awt.AWTEvent
+import java.awt.EventQueue
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+private const val SHORT_EDT_TIMEOUT_MS = 200L
+private const val STEP_START_WAIT_MS = 5_000L
 
 class InvokeMenuCommandTest {
     private val postedEvents = mutableListOf<AWTEvent>()
@@ -68,6 +75,29 @@ class InvokeMenuCommandTest {
         val outcome = command.handle(Command.InvokeMenu(window = null, listOf("View", "Export")), ClientLink { false })
 
         assertEquals(Outcome.Failure(AgentError.BadRequest("\"Export…\" is disabled")), outcome)
+        assertEquals(emptyList<AWTEvent>(), postedEvents)
+    }
+
+    @Test
+    fun `posts no click when the step outlives its timeout`() {
+        val stepStarted = CountDownLatch(1)
+        val stepRelease = CountDownLatch(1)
+        val slowShowing = {
+            stepStarted.countDown()
+            stepRelease.await()
+            listOf(window)
+        }
+        val shortSetup = setup.copy(edtRunner = EdtRunner(SHORT_EDT_TIMEOUT_MS, System::nanoTime))
+
+        val outcome =
+            InvokeMenuCommand(shortSetup, slowShowing)
+                .handle(Command.InvokeMenu(window = null, listOf("View", "Work")), ClientLink { false })
+        stepRelease.countDown()
+        val hasStepStarted = stepStarted.await(STEP_START_WAIT_MS, TimeUnit.MILLISECONDS)
+        EventQueue.invokeAndWait {}
+
+        assertTrue(hasStepStarted)
+        assertTrue((outcome as Outcome.Failure).error is AgentError.Timeout)
         assertEquals(emptyList<AWTEvent>(), postedEvents)
     }
 }

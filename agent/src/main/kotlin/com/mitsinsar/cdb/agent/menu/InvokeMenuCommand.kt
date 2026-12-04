@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.agent.menu
 
+import com.mitsinsar.cdb.agent.edt.EdtRun
 import com.mitsinsar.cdb.agent.edt.toOutcome
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.server.CommandHandler
@@ -27,23 +28,29 @@ internal class InvokeMenuCommand(
     ): Outcome {
         val request = command as Command.InvokeMenu
         return setup.settle
-            .awaitAfter { edtRunner.run { invoke(request) } }
+            .awaitAfter { edtRunner.run { run -> invoke(request, run) } }
             .toOutcome(edtRunner.timeoutMessage) { outcome -> outcome }
     }
 
-    private fun invoke(request: Command.InvokeMenu): Outcome =
+    private fun invoke(
+        request: Command.InvokeMenu,
+        run: EdtRun,
+    ): Outcome =
         when (val choice = chooseMenuWindow(describeWindows(showing()), request.window)) {
-            is MenuWindowChoice.Chosen -> invokeIn(choice, request.path)
+            is MenuWindowChoice.Chosen -> invokeIn(choice, request.path, run)
             is MenuWindowChoice.Miss -> Outcome.Failure(choice.error)
         }
 
     private fun invokeIn(
         choice: MenuWindowChoice.Chosen,
         path: List<String>,
+        run: EdtRun,
     ): Outcome {
         val contents = readMenuBar(choice.menuBar)
         val match = matchMenuPath(contents.menus, path)
-        if (match is MenuPathMatch.Item) postClick(contents.itemAt(match.path))
+        if (match !is MenuPathMatch.Item) return answerFor(choice.window.info, match)
+        if (!run.tryCommit()) return Outcome.Failure(AgentError.Timeout(edtRunner.timeoutMessage))
+        postClick(contents.itemAt(match.path))
         return answerFor(choice.window.info, match)
     }
 
