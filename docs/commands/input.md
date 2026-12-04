@@ -14,7 +14,7 @@ Every command here selects its element with the shared selector described in [Co
 
 ## Waiting for the target
 
-A command that names an element first waits up to 2 seconds for it to appear, then acts in the same request, so `cdb tap "Get started"` followed straight away by `cdb tap "Continue"` works while the next screen is still coming in. `--wait <duration>` changes how long (at most `60s`); `--wait 0` fails at once. The wait covers a missing element and a missing window named with `-w`. It does not cover a numbered element (`--mark`): a number points into a past screenshot, so waiting cannot bring it back. Waits longer than a second show a `waiting for …` line on stderr when stderr is a terminal.
+A command that names an element first waits up to 2 seconds for it to appear, then acts in the same request, so `cdb tap "Get started"` followed straight away by `cdb tap "Continue"` works while the next screen is still coming in. `--wait <duration>` changes how long (at most `60s`); `--wait 0` fails at once. The wait covers a missing element, a missing window named with `-w`, and no window showing yet. It does not cover a numbered element (`--mark`): a number points into a past screenshot, so waiting cannot bring it back. Waits longer than a second show a `waiting for …` line on stderr when stderr is a terminal.
 
 `--wait` takes effect only when there is an element to wait for. `type`, `key` and `paste` without a target, and `scroll` without `--in` or with `--until` (which has its own `--timeout`), refuse a wait above 0 with exit 2, naming the flag to add. `--wait 0` is accepted everywhere, since it asks for no wait:
 
@@ -30,11 +30,11 @@ Error: --wait needs a target: add --into, --into-tag or --into-mark
 Tap an element by its text, its test tag or window coordinates.
 
 ```
-cdb tap <text> [--contains | --regex] [--role <role>] [--index <n>] [-w <window>]
-cdb tap --tag <tag> [--role <role>] [--index <n>] [-w <window>]
-cdb tap --role <role> [--index <n>] [-w <window>]
-cdb tap --at <x>,<y> [-w <window>]
-cdb tap --mark <n> [-w <window>]
+cdb tap <text> [--contains | --regex] [--role <role>] [--index <n>] [-w <window>] [--wait <duration>]
+cdb tap --tag <tag> [--role <role>] [--index <n>] [-w <window>] [--wait <duration>]
+cdb tap --role <role> [--index <n>] [-w <window>] [--wait <duration>]
+cdb tap --at <x>,<y> [-w <window>] [--wait <duration>]
+cdb tap --mark <n> [-w <window>] [--wait <duration>]
 ```
 
 ```bash
@@ -121,6 +121,10 @@ Coordinates outside the window, or an `--index` out of range, are refused with e
 
 The other single-point gestures. Same selector and flags as `tap`, including `--mark` and `--wait`.
 
+```
+cdb double-tap | right-click | hover <element, as for tap> [-w <window>] [--wait <duration>]
+```
+
 ```bash
 cdb double-tap "Item 3"
 cdb double-tap "^Row [0-9]+$" --regex --index 2
@@ -157,6 +161,10 @@ Hovered over unknown at 640,117
 
 Press and hold an element.
 
+```
+cdb long-press <element, as for tap> [--hold <duration>] [-w <window>] [--wait <duration>]
+```
+
 ```bash
 cdb long-press "Photo" --hold 2s
 cdb long-press "^Photo" --regex --role image
@@ -184,7 +192,7 @@ Long-pressed unknown at 640,60
 Scroll the window, or an element in it, by wheel steps, or until an element shows.
 
 ```
-cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>] [--steps <n>]
+cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>] [--steps <n>] [--wait <duration>]
 cdb scroll [direction] --until <text> | --until-tag <tag> [--max-steps <n>] [--timeout <duration>] [container flags]
 ```
 
@@ -251,6 +259,10 @@ A numbered container is named by its number: `Scrolled to the end of element 9 (
 
 Drag from an element or window coordinates to another, with the mouse button held down, optionally through points on the way.
 
+```
+cdb drag <start, as for tap> <end: --to <text> | --to-tag <tag> | --to-role <role> | --to-at <x>,<y> | --to-mark <n>> [--via <x>,<y>]... [--steps <n>] [--duration <duration>] [-w <window>] [--wait <duration>]
+```
+
 ```bash
 cdb drag "Card A" --to "Done column"
 cdb drag "Card A" --to-role list --to-index 1
@@ -303,7 +315,7 @@ When an end matches nothing, the message names both selectors, since the agent c
 Type text into the element that has keyboard focus, or into one you name.
 
 ```
-cdb type <text> [--into <text> [--contains | --regex] | --into-tag <tag> | --into-mark <n>] [--role <role>] [--index <n>] [--clear] [-w <window>]
+cdb type <text> [--into <text> [--contains | --regex] | --into-tag <tag> | --into-mark <n>] [--role <role>] [--index <n>] [--clear] [-w <window>] [--wait <duration>]
 ```
 
 ```bash
@@ -365,7 +377,7 @@ Without `--into`, clearing says `Cleared the focused element`. `--json` is the s
 Press keys in order on the element that has keyboard focus, or on one you name.
 
 ```
-cdb key <keys>... [--on <text> [--contains | --regex] | --on-tag <tag> | --on-mark <n>] [--role <role>] [--index <n>] [-w <window>]
+cdb key <keys>... [--on <text> [--contains | --regex] | --on-tag <tag> | --on-mark <n>] [--role <role>] [--index <n>] [-w <window>] [--wait <duration>]
 ```
 
 ```bash
@@ -408,6 +420,10 @@ Error: invalid value for <keys>: "foo" is not a key. Keys: a, b, c, …, f12, re
 ## `cdb paste`
 
 Paste text into the element that has keyboard focus, or into one you name, through the clipboard. The clipboard is put back afterwards.
+
+```
+cdb paste <text> [--into <text> [--contains | --regex] | --into-tag <tag> | --into-mark <n>] [--role <role>] [--index <n>] [--no-restore] [-w <window>] [--wait <duration>]
+```
 
 ```bash
 cdb paste "hello world" --into "Search"
