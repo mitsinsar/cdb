@@ -17,9 +17,12 @@ import com.mitsinsar.cdb.cli.draftWithOptional
 import com.mitsinsar.cdb.cli.duration.optionalDurationOption
 import com.mitsinsar.cdb.cli.input.InputTargetChoice
 import com.mitsinsar.cdb.cli.input.InputTargetOptions
+import com.mitsinsar.cdb.cli.input.TARGET_WAIT_FLAG
 import com.mitsinsar.cdb.cli.input.chooseInputTarget
 import com.mitsinsar.cdb.cli.input.draftOrUsageError
 import com.mitsinsar.cdb.cli.input.targetOrUsageError
+import com.mitsinsar.cdb.cli.input.targetWaitOption
+import com.mitsinsar.cdb.cli.input.targetWaitOrUsageError
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.selector.SelectorText

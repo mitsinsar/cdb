@@ -18,6 +18,8 @@ import com.mitsinsar.cdb.cli.duration.durationOption
 import com.mitsinsar.cdb.cli.input.InputTargetOptions
 import com.mitsinsar.cdb.cli.input.TargetFlags
 import com.mitsinsar.cdb.cli.input.draftOrUsageError
+import com.mitsinsar.cdb.cli.input.targetWaitOption
+import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
 import com.mitsinsar.cdb.cli.wait.WaitEnvironment

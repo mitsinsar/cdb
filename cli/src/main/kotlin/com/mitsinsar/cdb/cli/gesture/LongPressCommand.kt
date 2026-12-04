@@ -11,6 +11,8 @@ import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.GestureText
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.duration.durationOption
+import com.mitsinsar.cdb.cli.input.targetWaitOption
+import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
 import com.mitsinsar.cdb.cli.wait.WaitEnvironment

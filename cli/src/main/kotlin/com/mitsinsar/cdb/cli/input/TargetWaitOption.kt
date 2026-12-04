@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.cli.gesture
+package com.mitsinsar.cdb.cli.input
 
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.ParameterHolder
@@ -8,7 +8,6 @@ import com.github.ajalt.clikt.parameters.options.validate
 import com.mitsinsar.cdb.cli.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.duration.optionalDurationOption
-import com.mitsinsar.cdb.cli.input.InputTargetNames
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TARGET_WAIT_MAX_MS

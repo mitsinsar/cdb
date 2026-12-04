@@ -9,8 +9,6 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.InputText
 import com.mitsinsar.cdb.cli.draftWithOptional
-import com.mitsinsar.cdb.cli.gesture.targetWaitOption
-import com.mitsinsar.cdb.cli.gesture.targetWaitOrUsageError
 import com.mitsinsar.cdb.cli.wait.WaitEnvironment
 import com.mitsinsar.cdb.cli.wait.targetWaitProgress
 import com.mitsinsar.cdb.cli.window.windowOption
