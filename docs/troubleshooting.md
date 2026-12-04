@@ -40,10 +40,25 @@ Exit 1. A text matches the element's whole name, exactly and with case, by defau
 - Use `--contains` for part of a name, or `--regex` for a pattern.
 - Run `cdb dump --compact` or `cdb find --contains <part>` to see what the app exposes.
 - An element with no name shows up as `unknown`. Give it a `contentDescription` or `Modifier.testTag("…")` in your app, and select it with `--tag`.
-- The element may not exist yet. Use `cdb wait "<text>"` before acting on it.
+- The element may not exist yet. Commands wait up to 2 s for it; see below for longer waits.
 - A row scrolled out of its list is not showing, and commands skip it; in a lazy list, rows far from the viewport do not exist in the tree at all. Use `cdb scroll --until "<text>"`.
 
 When several elements match, cdb lists them with indexes. Add `--index <n>`, or narrow with `--role`.
+
+## "No element" right after a screen change
+
+```
+No element "Continue" in SampleAppKt (pid 59267) after waiting 2s. Closest: "Get started"
+```
+
+Exit 1. The previous step changed the screen, and the element did not appear within the command's wait. Element commands (`tap`, `double-tap`, `right-click`, `hover`, `long-press`, `drag`, `scroll --in`, and `type`, `key`, `paste` with a target) wait up to 2 s for their target before they give up.
+
+- If the next screen takes longer, give the command more time: `cdb tap Continue --wait 10s` (at most `60s`).
+- For a slow load you want to check on its own, use `cdb wait "Continue" --timeout 30s`, then the command.
+- If the closest matches show the old screen, the step before may not have done what you expected: read its output, or take a `cdb screenshot`.
+- A numbered element (`--mark`) never waits: take a new numbered screenshot after the screen changes.
+
+If the message has no "after waiting" and stderr adds `…'s agent cannot wait for elements; ran without waiting. Update cdb in the app to wait.`, the app runs an agent from an older cdb, which ignores the wait. Restart the app with the current cdb (see [The agent is too old](#the-agent-is-too-old)).
 
 ## The app was too busy
 

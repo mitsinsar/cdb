@@ -150,7 +150,7 @@ With `--json`, each step runs with `--json`. Its stdout is captured, its stderr 
 | `steps[].output` | Each line the step printed on stdout, parsed as JSON; a line that is not JSON is kept as a string. Most commands print one value; `logcat --json` prints one per log line |
 | `steps[].stderr` | Each line the step wrote to stderr: warnings, notes, its error message |
 
-A few warnings cdb writes straight to stderr (a port file it skipped, a launch record it could not write) are not in `steps[].stderr`; they still show on the real stderr. Inside a step, cdb acts as if stdout were a terminal and stderr were not, so a step's output is the same on a terminal and in CI: `clipboard get` always ends its line, `wait` shows no progress line, and notes such as `quit`'s "Waiting for … to exit" are left out.
+A few warnings cdb writes straight to stderr (a port file it skipped, a launch record it could not write) are not in `steps[].stderr`; they still show on the real stderr. Inside a step, cdb acts as if stdout were a terminal and stderr were not, so a step's output is the same on a terminal and in CI: `clipboard get` always ends its line, `wait`, and an element command waiting for its target (`tap --wait`), show no progress line, and notes such as `quit`'s "Waiting for … to exit" are left out.
 
 ### Failures before any step runs
 
