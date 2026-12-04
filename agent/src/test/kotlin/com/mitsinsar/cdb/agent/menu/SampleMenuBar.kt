@@ -12,6 +12,8 @@ import javax.swing.KeyStroke
 internal class SampleMenuBar {
     var workCount = 0
         private set
+    var exportCount = 0
+        private set
     val darkMode = JCheckBoxMenuItem("Dark mode", true)
     val menuBar = JMenuBar()
 
@@ -21,9 +23,16 @@ internal class SampleMenuBar {
         view.addSeparator()
         view.add(darkMode)
         view.add(JRadioButtonMenuItem("Compact", false))
-        view.add(JMenuItem("Export…").apply { isEnabled = false })
+        view.add(exportItem())
         menuBar.add(view)
         menuBar.add(JMenu("Help"))
+    }
+
+    private fun exportItem(): JMenuItem {
+        val export = JMenuItem("Export…")
+        export.isEnabled = false
+        export.addActionListener { exportCount += 1 }
+        return export
     }
 
     private fun workItem(): JMenuItem {

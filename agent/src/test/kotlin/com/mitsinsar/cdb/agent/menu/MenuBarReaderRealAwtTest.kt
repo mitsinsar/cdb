@@ -100,7 +100,7 @@ class MenuBarReaderRealAwtTest {
         val outcome = invoke("View", "Export…")
 
         assertTrue(outcome is Outcome.Failure)
-        assertEquals(0, sample.workCount)
+        assertEquals(0, sample.exportCount)
     }
 
     private fun readMenus(): List<MenuEntry> {
