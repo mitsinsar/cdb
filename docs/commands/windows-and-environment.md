@@ -224,12 +224,16 @@ No file dialog open in SampleAppKt (pid 4812). Showing: "cdb sample", "Dialog"
 
 ### Bad usage
 
-Exit 2. A path the app's dialog cannot take is refused with the agent's own message, for example a folder in a save dialog or several files in a dialog that allows one.
+Exit 2. A path the app's dialog cannot take is refused with the agent's message after the rejected-request prefix. The CLI makes paths absolute before sending, so the relative-path case only shows with an older or other client.
 
 | Case | Message |
 | --- | --- |
 | No path | `Error: missing argument '<paths>'` |
-| Refused path | the agent's message, for example `SampleAppKt (pid 4812) rejected the request: …` |
+| A relative path reaches the agent | `SampleAppKt (pid 4812) rejected the request: Paths must be absolute: notes.txt` |
+| Open dialog, the file is missing | `SampleAppKt (pid 4812) rejected the request: No file at /tmp/missing.txt` |
+| Save dialog, the folder is missing | `SampleAppKt (pid 4812) rejected the request: No folder /tmp/missing for "Save as"` |
+| Several paths for a single-file dialog | `SampleAppKt (pid 4812) rejected the request: "Open" takes one file; got 2` |
+| `-w` names a window that is not a file dialog | `SampleAppKt (pid 4812) rejected the request: Window 0 "cdb sample" is not a file dialog` |
 
 **Exit codes:** 0 answered; 1 no file dialog open, or several and none named; 2 bad usage or a refused path; 3 no app, not reachable, or agent too old; 4 agent error.
 

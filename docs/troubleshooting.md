@@ -253,7 +253,13 @@ Exit 1. The app's close logic ran and did not exit: it may show a dialog, or hid
 "Open" is a native file dialog; cdb cannot read inside it. Answer it with cdb dialog choose <path> or cdb dialog cancel.
 ```
 
-Exit 2. The app opened a native `FileDialog`. It is not part of the app's UI tree, so `dump`, `find` and `tap` find nothing in it, and `cdb windows` lists it with `file-dialog open` or `file-dialog save`. Answer it with `cdb dialog choose <path>` (several paths for a dialog that allows several) or `cdb dialog cancel`. On macOS the native panel stays on screen until the app quits; the app has its answer and cdb can keep driving it. Answering is verified on macOS only.
+The app opened a native `FileDialog`. It is not part of the app's UI tree, and `cdb windows` lists it with `file-dialog open` or `file-dialog save`. What each command does:
+
+- `dump` prints the hint on stderr and exits 0.
+- An element miss (`tap`, `find`, ...) prints the usual not-found message, then `The window is a native file dialog; cdb cannot read inside it. Answer it with cdb dialog choose <path> or cdb dialog cancel.`, with the miss's exit code (1).
+- `window close` on a file dialog is refused with the hint naming the dialog, as above, and exits 2.
+
+Answer it with `cdb dialog choose <path>` (several paths for a dialog that allows several) or `cdb dialog cancel`. On macOS the native panel stays on screen until the app quits; the app has its answer and cdb can keep driving it. Answering is verified on macOS only.
 
 ## A window does not take focus
 
