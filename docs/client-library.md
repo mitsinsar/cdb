@@ -87,7 +87,7 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 
 `send(command: Command): CommandResult` is a member of `CdbApp`: it sends any protocol command as it is and returns the agent's result, for what the typed functions do not cover. Waits poll every 100 ms and count the UI as idle after 300 ms without a change, as `cdb wait` does. Every function with defaults has Java overloads, and durations are `java.time.Duration`.
 
-`chooseFile` and `cancelFileDialog` throw `CdbException.Refused` with `AgentError.NotFound` when no file dialog is open, and `chooseFile` with `AgentError.BadRequest` for a path the agent refuses. On macOS the native panel stays on screen until the app quits; the library can keep driving the app.
+`chooseFile` and `cancelFileDialog` throw `CdbException.Refused` with `AgentError.NotFound` when no file dialog is open, with `AgentError.Ambiguous` when several are open and no window is named, and with `AgentError.BadRequest` when the named window is not a file dialog; `chooseFile` also throws `AgentError.BadRequest` for a path the agent refuses. On macOS the native panel stays on screen until the app quits; the library can keep driving the app.
 
 An unknown state or route, or no link handler, throws `CdbException.Refused` with `AgentError.NotFound`; a route or link handler that threw, `AgentError.HookFailed`. A state read right after `tap` can be stale until the app recomposes: `waitFor` the visible change first.
 

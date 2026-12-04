@@ -10,7 +10,8 @@ import java.nio.file.Path
 /**
  * Answers the open native file dialog by choosing [paths], sent as absolute normalized paths.
  * On macOS the native panel stays on screen until the app quits; the library can keep driving the app.
- * @throws CdbException.Refused with `NotFound` when no file dialog is open, or `BadRequest` when a path is refused.
+ * @throws CdbException.Refused with `NotFound` when no file dialog is open, `Ambiguous` when several are open and no
+ *   [window] is named, or `BadRequest` when a path is refused or the named window is not a file dialog.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
@@ -26,7 +27,8 @@ fun CdbApp.chooseFile(
 /**
  * Answers the open native file dialog by choosing [paths], sent as absolute normalized paths.
  * On macOS the native panel stays on screen until the app quits; the library can keep driving the app.
- * @throws CdbException.Refused with `NotFound` when no file dialog is open, or `BadRequest` when a path is refused.
+ * @throws CdbException.Refused with `NotFound` when no file dialog is open, `Ambiguous` when several are open, or
+ *   `BadRequest` when a path is refused.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
@@ -35,7 +37,8 @@ fun CdbApp.chooseFile(vararg paths: Path): CommandResult.FileDialogChosen = choo
 /**
  * Cancels the open native file dialog.
  * On macOS the native panel stays on screen until the app quits; the library can keep driving the app.
- * @throws CdbException.Refused with `NotFound` when no file dialog is open.
+ * @throws CdbException.Refused with `NotFound` when no file dialog is open, `Ambiguous` when several are open and no
+ *   [window] is named, or `BadRequest` when the named window is not a file dialog.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
