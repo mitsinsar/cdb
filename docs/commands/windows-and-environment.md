@@ -30,7 +30,7 @@ $ cdb windows
 A native file dialog shows `file-dialog open` or `file-dialog save` after the states, before `owner`:
 
 ```
-2  dialog  "Open"  120,80 360x160  scale 2  focused modal  file-dialog open  owner 0
+2  dialog  "Open"  0,30 0x0  scale 2  focused modal  file-dialog open  owner 0
 ```
 
 Columns, aligned: index, kind (`frame`, `dialog`, or `window` for a popup), the title in quotes (`""` when untitled), `x,y widthxheight` in screen points, `scale <n>`, then the states in the order `minimised`, `maximised`, `focused`, `resizable`, `modal`, `file-dialog <mode>` for a native file dialog, and `owner <index>` for a window another showing window owns.
@@ -178,7 +178,7 @@ Exit 2:
 
 ## `cdb dialog`
 
-Answer a native file dialog the app has open (a `java.awt.FileDialog`, which Compose Desktop's `FileDialog` wraps). cdb cannot read inside such a dialog, so it sets the answer for the app directly, as if the person had picked it.
+Answer a native file dialog the app has open (a `java.awt.FileDialog`, which Compose Desktop apps open directly or through `AwtWindow`; Compose has no file dialog of its own). cdb cannot read inside such a dialog, so it sets the answer for the app directly, as if the person had picked it.
 
 ```
 cdb dialog choose <path>... [-w <window>] [-a <app>] [--json]
@@ -207,7 +207,7 @@ When the app's `FileDialog.getFiles()` cannot be set, cdb also says `Apps that r
 `--json`:
 
 ```json
-{"name":"SampleAppKt","pid":4812,"window":{"index":1,"title":"Open","kind":"dialog","bounds":{"x":120,"y":80,"width":360,"height":160},"scale":2,"states":["focused","modal"],"owner":0,"fileDialog":{"mode":"open","directory":null,"file":null,"allowsSeveral":true}},"title":"Open","mode":"open","action":"chose","paths":["/tmp/report.pdf"],"filesSet":true}
+{"name":"SampleAppKt","pid":4812,"window":{"index":1,"title":"Open","kind":"dialog","bounds":{"x":0,"y":30,"width":0,"height":0},"scale":2,"states":["focused","modal"],"owner":0,"fileDialog":{"mode":"open","directory":null,"file":null,"allowsSeveral":true}},"title":"Open","mode":"open","action":"chose","paths":["/tmp/report.pdf"],"filesSet":true}
 ```
 
 `action` is `chose` or `cancelled`. `cancel` prints `"paths":[]` and has no `filesSet`.
