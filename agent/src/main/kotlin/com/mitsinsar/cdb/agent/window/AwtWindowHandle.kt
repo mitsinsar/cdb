@@ -1,12 +1,19 @@
 package com.mitsinsar.cdb.agent.window
 
+import com.mitsinsar.cdb.agent.dialog.FileDialogAnswer
+import com.mitsinsar.cdb.agent.dialog.FileDialogFiles
+import com.mitsinsar.cdb.agent.dialog.FilesUpdate
+import com.mitsinsar.cdb.agent.dialog.answerFileDialog
+import com.mitsinsar.cdb.agent.dialog.fileDialogFactsOf
 import com.mitsinsar.cdb.agent.screenshot.scaleOf
 import com.mitsinsar.cdb.agent.tree.indexShowingWindows
 import com.mitsinsar.cdb.agent.tree.titleOf
 import com.mitsinsar.cdb.protocol.tree.Bounds
+import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
 import java.awt.AWTEvent
 import java.awt.Dialog
+import java.awt.FileDialog
 import java.awt.Frame
 import java.awt.Toolkit
 import java.awt.Window
@@ -15,6 +22,7 @@ import java.awt.event.WindowEvent
 internal class AwtWindowHandle(
     private val window: Window,
     private val post: (AWTEvent) -> Unit,
+    private val fileDialogFiles: FileDialogFiles,
 ) : WindowHandle {
     override val title: String get() = titleOf(window)
 
@@ -47,7 +55,9 @@ internal class AwtWindowHandle(
     override val canMinimise: Boolean
         get() = window is Frame && Toolkit.getDefaultToolkit().isFrameStateSupported(Frame.ICONIFIED)
     override val isShowing: Boolean get() = window.isShowing
-    override val owner: WindowHandle? get() = window.owner?.let { owner -> AwtWindowHandle(owner, post) }
+    override val owner: WindowHandle?
+        get() = window.owner?.let { owner -> AwtWindowHandle(owner, post, fileDialogFiles) }
+    override val fileDialog: FileDialogInfo? get() = (window as? FileDialog)?.let(::fileDialogFactsOf)
 
     override fun moveTo(
         x: Int,
@@ -86,6 +96,11 @@ internal class AwtWindowHandle(
     // the command, and the app decides whether the window closes. The window is never disposed here.
     override fun askToClose() = post(WindowEvent(window, WindowEvent.WINDOW_CLOSING))
 
+    override fun answerFileDialog(answer: FileDialogAnswer): FilesUpdate {
+        val dialog = window as? FileDialog ?: return FilesUpdate.NOT_SET
+        return answerFileDialog(dialog, answer, fileDialogFiles)
+    }
+
     override fun equals(other: Any?): Boolean = other is AwtWindowHandle && other.window === window
 
     override fun hashCode(): Int = System.identityHashCode(window)
@@ -101,5 +116,10 @@ private fun Window.hasFrameState(state: Int): Boolean {
     return hasExtendedState(frame.extendedState, state)
 }
 
-internal fun showingWindowHandles(post: (AWTEvent) -> Unit): List<WindowHandle> =
-    indexShowingWindows(Window.getWindows().toList()).map { window -> AwtWindowHandle(window.value, post) }
+internal fun showingWindowHandles(
+    post: (AWTEvent) -> Unit,
+    fileDialogFiles: FileDialogFiles,
+): List<WindowHandle> =
+    indexShowingWindows(Window.getWindows().toList()).map { window ->
+        AwtWindowHandle(window.value, post, fileDialogFiles)
+    }

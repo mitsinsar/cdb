@@ -15,6 +15,7 @@ val javaReleaseByModule = mapOf("protocol" to 11, "client" to 11, "agent" to 11,
 val headlessTestProperty = "java.awt.headless" to "true"
 val hiddenTestProperty = "apple.awt.UIElement" to "true"
 val modulesNeedingRealAwt = setOf("integration-tests")
+val realAwtTestTaskName = "realAwtTest"
 val kotlinFloorModules = setOf("protocol", "client")
 val kotlinFloorVersion = KotlinVersion.KOTLIN_2_0
 val kotlinFloorLibrariesVersion = "2.0.21"
@@ -33,8 +34,9 @@ subprojects {
     }
 
     tasks.withType<Test>().configureEach {
-        val (name, value) = if (project.name in modulesNeedingRealAwt) hiddenTestProperty else headlessTestProperty
-        systemProperty(name, value)
+        val needsRealAwt = project.name in modulesNeedingRealAwt || name == realAwtTestTaskName
+        val (propertyName, propertyValue) = if (needsRealAwt) hiddenTestProperty else headlessTestProperty
+        systemProperty(propertyName, propertyValue)
     }
 }
 

@@ -19,6 +19,7 @@ internal fun describeWindow(
         scale = handle.scale,
         states = statesOf(handle),
         ownerIndex = ownerIndexOf(handle, showing),
+        fileDialog = handle.fileDialog,
     )
 
 private fun statesOf(handle: WindowHandle): List<WindowState> =

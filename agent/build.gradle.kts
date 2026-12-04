@@ -11,6 +11,7 @@ cdbPublishing {
 }
 
 val agentEntryPoint = "com.mitsinsar.cdb.agent.CdbAgent"
+val realAwtTag = "real-awt"
 
 val hooksJar =
     configurations.create("hooksJar") {
@@ -51,7 +52,9 @@ tasks.shadowJar {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags(realAwtTag)
+    }
     val agentJar = tasks.shadowJar.flatMap { shadowJar -> shadowJar.archiveFile }
     val hostClasses = sourceSets.test.flatMap { testSources -> testSources.java.classesDirectory }
     val agentVersion = project.version.toString()
@@ -65,4 +68,20 @@ tasks.test {
             "-Dcdb.agentVersion=$agentVersion",
         )
     }
+}
+
+val realAwtTest =
+    tasks.register<Test>("realAwtTest") {
+        description = "Runs the tests that need a real, never shown, AWT toolkit instead of a headless one."
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        val testSources = sourceSets.test.get()
+        testClassesDirs = testSources.output.classesDirs
+        classpath = testSources.runtimeClasspath
+        useJUnitPlatform {
+            includeTags(realAwtTag)
+        }
+    }
+
+tasks.check {
+    dependsOn(realAwtTest)
 }

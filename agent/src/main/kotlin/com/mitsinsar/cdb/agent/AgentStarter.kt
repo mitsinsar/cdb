@@ -70,6 +70,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_TYPE
 import com.mitsinsar.cdb.protocol.request.COMMAND_WAIT
 import com.mitsinsar.cdb.protocol.response.CaptureMethod
 import java.awt.Toolkit
+import java.lang.instrument.Instrumentation
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 
@@ -78,21 +79,27 @@ private const val ALREADY_RUNNING_LINE = "cdb: agent already running in this pro
 internal object AgentStarter {
     private val startClaim = StartClaim()
 
-    fun start(readConfig: () -> AgentConfig) {
+    fun start(
+        readConfig: () -> AgentConfig,
+        instrumentation: Instrumentation,
+    ) {
         if (!startClaim.claim()) {
             System.err.println(ALREADY_RUNNING_LINE)
             return
         }
-        runCatching { serve(readConfig()) }
+        runCatching { serve(readConfig(), instrumentation) }
             .onFailure { error ->
                 startClaim.release()
                 System.err.println("cdb: agent not started: $error")
             }
     }
 
-    private fun serve(config: AgentConfig) {
+    private fun serve(
+        config: AgentConfig,
+        instrumentation: Instrumentation,
+    ) {
         val token = TokenGenerator.generate()
-        val dispatcher = RequestDispatcher(token, commandHandlers(config))
+        val dispatcher = RequestDispatcher(token, commandHandlers(config, instrumentation))
         val server = AgentServer.bind(ConnectionHandler(dispatcher))
         runCatching {
             publishAndAccept(
@@ -104,12 +111,16 @@ internal object AgentStarter {
             .getOrThrow()
     }
 
-    private fun commandHandlers(config: AgentConfig): Map<String, CommandHandler> {
+    private fun commandHandlers(
+        config: AgentConfig,
+        instrumentation: Instrumentation,
+    ): Map<String, CommandHandler> {
         val gate = UiStartGate(AwtEventQueueThreadCheck)
         val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
         val recomposition = RecompositionSources(edtRunner)
         val contentHandlers = contentCommandHandlers(gate, edtRunner, recomposition)
-        val windowHandlers = windowCommandHandlers(gate, lazy { windowCommandSetup(edtRunner, recomposition) })
+        val windowSetup = lazy { windowCommandSetup(edtRunner, recomposition, instrumentation) }
+        val windowHandlers = windowCommandHandlers(gate, windowSetup)
         val appHandlers = appCommandHandlers(gate, edtRunner)
         val hookHandlers = hookCommandHandlers(gate, edtRunner, recomposition.recompositionWait)
         val commands =

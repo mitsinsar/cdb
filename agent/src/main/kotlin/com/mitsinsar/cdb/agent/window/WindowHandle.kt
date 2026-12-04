@@ -1,6 +1,9 @@
 package com.mitsinsar.cdb.agent.window
 
+import com.mitsinsar.cdb.agent.dialog.FileDialogAnswer
+import com.mitsinsar.cdb.agent.dialog.FilesUpdate
 import com.mitsinsar.cdb.protocol.tree.Bounds
+import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
 
 internal interface WindowHandle {
@@ -17,6 +20,7 @@ internal interface WindowHandle {
     val canMinimise: Boolean
     val isShowing: Boolean
     val owner: WindowHandle?
+    val fileDialog: FileDialogInfo?
 
     fun moveTo(
         x: Int,
@@ -37,4 +41,6 @@ internal interface WindowHandle {
     fun bringToFrontAndFocus()
 
     fun askToClose()
+
+    fun answerFileDialog(answer: FileDialogAnswer): FilesUpdate
 }

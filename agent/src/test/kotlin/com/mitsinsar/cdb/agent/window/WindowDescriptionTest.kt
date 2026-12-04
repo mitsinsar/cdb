@@ -1,6 +1,8 @@
 package com.mitsinsar.cdb.agent.window
 
 import com.mitsinsar.cdb.protocol.tree.Bounds
+import com.mitsinsar.cdb.protocol.window.FileDialogInfo
+import com.mitsinsar.cdb.protocol.window.FileDialogMode
 import com.mitsinsar.cdb.protocol.window.WindowInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
 import com.mitsinsar.cdb.protocol.window.WindowState
@@ -78,5 +80,24 @@ class WindowDescriptionTest {
         val indexes = describeWindows(windows).map { window -> window.info.index to window.info.title }
 
         assertEquals(listOf(0 to "first", 1 to "second", 2 to "third"), indexes)
+    }
+
+    @Test
+    fun `describes a file dialog window with its file dialog facts`() {
+        val facts = FileDialogInfo(FileDialogMode.OPEN, directory = "/tmp/", file = null, allowsSeveral = true)
+        val fileDialog = FakeWindowHandle(FakeWindowState(title = "Open", kind = WindowKind.DIALOG, fileDialog = facts))
+
+        val info = describeWindows(listOf(fileDialog)).single().info
+
+        assertEquals(facts, info.fileDialog)
+    }
+
+    @Test
+    fun `leaves file dialog facts empty for an ordinary window`() {
+        val frame = FakeWindowHandle()
+
+        val info = describeWindows(listOf(frame)).single().info
+
+        assertEquals(null, info.fileDialog)
     }
 }

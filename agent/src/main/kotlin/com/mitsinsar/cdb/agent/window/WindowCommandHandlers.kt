@@ -11,7 +11,7 @@ internal fun windowCommandHandlers(
     gate: UiStartGate,
     setup: Lazy<WindowCommandSetup>,
 ): Map<String, CommandHandler> {
-    val showing = { showingWindowHandles(setup.value.post) }
+    val showing = { showingWindowHandles(setup.value.post, setup.value.fileDialogFiles) }
     return mapOf(
         COMMAND_WINDOWS to gate.guard(noWindowsBeforeUiStart) { WindowsCommand(setup.value.edtRunner, showing) },
         COMMAND_WINDOW to gate.guard(noWindowBeforeUiStart) { ChangeWindowCommand(setup.value, showing) },

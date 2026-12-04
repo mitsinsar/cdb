@@ -1,6 +1,9 @@
 package com.mitsinsar.cdb.agent.window
 
+import com.mitsinsar.cdb.agent.dialog.FileDialogAnswer
+import com.mitsinsar.cdb.agent.dialog.FilesUpdate
 import com.mitsinsar.cdb.protocol.tree.Bounds
+import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
 import java.awt.Frame
 
@@ -21,6 +24,7 @@ internal data class FakeWindowState(
     val reportsMinimisedChange: Boolean = true,
     val checksBeforeMinimisedReport: Int = 0,
     val failsToMinimise: Boolean = false,
+    val fileDialog: FileDialogInfo? = null,
 )
 
 internal class FakeWindowHandle(
@@ -29,6 +33,7 @@ internal class FakeWindowHandle(
 ) : WindowHandle {
     val calls = mutableListOf<String>()
     val minimisedWatches = mutableListOf<FakeMinimisedWatch>()
+    val fileDialogAnswers = mutableListOf<FileDialogAnswer>()
 
     override val title: String get() = state.title
     override val kind: WindowKind get() = state.kind
@@ -42,6 +47,7 @@ internal class FakeWindowHandle(
     override val isFocusable: Boolean get() = state.isFocusable
     override val canMinimise: Boolean get() = state.canMinimise
     override val isShowing: Boolean get() = state.isShowing
+    override val fileDialog: FileDialogInfo? get() = state.fileDialog
 
     override fun moveTo(
         x: Int,
@@ -80,5 +86,11 @@ internal class FakeWindowHandle(
     override fun askToClose() {
         calls += "askToClose"
         state = state.copy(isShowing = !state.closesWhenAsked)
+    }
+
+    override fun answerFileDialog(answer: FileDialogAnswer): FilesUpdate {
+        fileDialogAnswers += answer
+        state = state.copy(isShowing = false)
+        return FilesUpdate.SET
     }
 }

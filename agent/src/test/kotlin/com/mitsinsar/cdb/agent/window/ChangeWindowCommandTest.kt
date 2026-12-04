@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.agent.window
 
+import com.mitsinsar.cdb.agent.dialog.FileDialogFiles
 import com.mitsinsar.cdb.agent.edt.EDT_TIMEOUT_MS
 import com.mitsinsar.cdb.agent.edt.EdtRunner
 import com.mitsinsar.cdb.agent.server.ClientLink
@@ -34,7 +35,13 @@ class ChangeWindowCommandTest {
             }
         }
     private val setup =
-        WindowCommandSetup(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), settle, clock.windowWaitClock, post = {})
+        WindowCommandSetup(
+            EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
+            settle,
+            clock.windowWaitClock,
+            post = {},
+            FileDialogFiles(instrumentation = null),
+        )
 
     @Test
     fun `moves the chosen window and describes it after settling`() {
