@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.agent.window.WindowWaitClock
 import com.mitsinsar.cdb.protocol.menu.MenuEntry
 import com.mitsinsar.cdb.protocol.menu.MenuEntryKind
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -84,6 +85,14 @@ class MenuBarReaderRealAwtTest {
         invoke("View", "Dark mode")
 
         assertFalse(sample.darkMode.isSelected)
+    }
+
+    @Test
+    fun `answers a check item's state after its click`() {
+        val outcome = invoke("View", "Dark mode")
+
+        val invoked = (outcome as Outcome.Success).result as CommandResult.MenuInvoked
+        assertEquals(false, invoked.item.isChecked)
     }
 
     @Test

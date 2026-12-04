@@ -100,4 +100,18 @@ class InvokeMenuCommandTest {
         assertTrue((outcome as Outcome.Failure).error is AgentError.Timeout)
         assertEquals(emptyList<AWTEvent>(), postedEvents)
     }
+
+    @Test
+    fun `answers the item read before the click when the app rebuilt its menu`() {
+        val sample = SampleMenuBar()
+        val rebuilding = setup.copy(post = { sample.menuBar.getMenu(0).removeAll() })
+        val rebuiltWindow = FakeWindowHandle(FakeWindowState(menuBar = sample.menuBar))
+
+        val outcome =
+            InvokeMenuCommand(rebuilding) { listOf(rebuiltWindow) }
+                .handle(Command.InvokeMenu(window = null, listOf("View", "Dark mode")), ClientLink { false })
+
+        val invoked = (outcome as Outcome.Success).result as CommandResult.MenuInvoked
+        assertEquals(true, invoked.item.isChecked)
+    }
 }
