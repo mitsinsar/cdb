@@ -26,8 +26,7 @@ internal class DialogChooseCommand(
         val outcome = runner.runIfSupported(options.app, Command.DialogChoose(window, absolutePaths))
         val answer = answerOrExit<CommandResult.FileDialogChosen>(outcome)
         echo(if (options.json) DialogPrinter.choseJson(answer.app, answer.result).toJsonText() else text(answer.result))
-        echo(panelNoteFor(environment.osName), err = true)
-        if (!answer.result.areFilesSet) echo(FILES_NOT_SET_NOTE, err = true)
+        chooseNotes(answer.result, environment.osName).forEach { note -> echo(note, err = true) }
     }
 
     private fun text(chosen: CommandResult.FileDialogChosen): String =
