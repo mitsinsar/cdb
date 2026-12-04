@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.agent.dialog
+package com.mitsinsar.cdb.agent.filedialog
 
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertFalse

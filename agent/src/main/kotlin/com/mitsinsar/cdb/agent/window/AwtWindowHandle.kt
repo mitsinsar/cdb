@@ -1,10 +1,10 @@
 package com.mitsinsar.cdb.agent.window
 
-import com.mitsinsar.cdb.agent.dialog.FileDialogAnswer
-import com.mitsinsar.cdb.agent.dialog.FileDialogFiles
-import com.mitsinsar.cdb.agent.dialog.FilesUpdate
-import com.mitsinsar.cdb.agent.dialog.answerFileDialog
-import com.mitsinsar.cdb.agent.dialog.fileDialogFactsOf
+import com.mitsinsar.cdb.agent.filedialog.FileDialogAnswer
+import com.mitsinsar.cdb.agent.filedialog.FileDialogFiles
+import com.mitsinsar.cdb.agent.filedialog.FilesUpdate
+import com.mitsinsar.cdb.agent.filedialog.answerFileDialog
+import com.mitsinsar.cdb.agent.filedialog.fileDialogFactsOf
 import com.mitsinsar.cdb.agent.screenshot.scaleOf
 import com.mitsinsar.cdb.agent.tree.indexShowingWindows
 import com.mitsinsar.cdb.agent.tree.titleOf

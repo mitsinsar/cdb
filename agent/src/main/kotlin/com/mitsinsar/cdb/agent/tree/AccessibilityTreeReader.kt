@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.agent.tree
 
-import com.mitsinsar.cdb.agent.dialog.isFileDialog
+import com.mitsinsar.cdb.agent.filedialog.fileDialogTree
+import com.mitsinsar.cdb.agent.filedialog.isFileDialog
 import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.tree.WindowTree
 import java.awt.Window

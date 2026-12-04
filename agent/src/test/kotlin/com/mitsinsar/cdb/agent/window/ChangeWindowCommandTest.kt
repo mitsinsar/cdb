@@ -1,8 +1,8 @@
 package com.mitsinsar.cdb.agent.window
 
-import com.mitsinsar.cdb.agent.dialog.FileDialogFiles
 import com.mitsinsar.cdb.agent.edt.EDT_TIMEOUT_MS
 import com.mitsinsar.cdb.agent.edt.EdtRunner
+import com.mitsinsar.cdb.agent.filedialog.FileDialogFiles
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.WindowChange

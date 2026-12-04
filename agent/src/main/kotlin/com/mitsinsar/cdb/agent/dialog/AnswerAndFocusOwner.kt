@@ -1,5 +1,7 @@
 package com.mitsinsar.cdb.agent.dialog
 
+import com.mitsinsar.cdb.agent.filedialog.FileDialogAnswer
+import com.mitsinsar.cdb.agent.filedialog.FilesUpdate
 import com.mitsinsar.cdb.agent.window.DescribedWindow
 
 internal fun answerAndFocusOwner(

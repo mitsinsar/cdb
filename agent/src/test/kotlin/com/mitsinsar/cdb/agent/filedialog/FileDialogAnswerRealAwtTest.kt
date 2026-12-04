@@ -1,6 +1,5 @@
-package com.mitsinsar.cdb.agent.dialog
+package com.mitsinsar.cdb.agent.filedialog
 
-import com.mitsinsar.cdb.agent.window.AwtWindowHandle
 import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.FileDialogMode
 import org.junit.jupiter.api.AfterEach
@@ -18,7 +17,7 @@ import java.io.File
 class FileDialogAnswerRealAwtTest {
     private val owner = Frame()
     private val dialog = FileDialog(owner)
-    private val handle = AwtWindowHandle(dialog, post = {}, FileDialogFiles(instrumentation = null))
+    private val files = FileDialogFiles(instrumentation = null)
 
     @AfterEach
     fun disposeWindows() {
@@ -71,7 +70,7 @@ class FileDialogAnswerRealAwtTest {
 
     private fun answerOnEventThread(answer: FileDialogAnswer): FilesUpdate {
         var update = FilesUpdate.NOT_SET
-        EventQueue.invokeAndWait { update = handle.answerFileDialog(answer) }
+        EventQueue.invokeAndWait { update = answerFileDialog(dialog, answer, files) }
         return update
     }
 }

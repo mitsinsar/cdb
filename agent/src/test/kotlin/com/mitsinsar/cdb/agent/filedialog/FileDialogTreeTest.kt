@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.agent.tree
+package com.mitsinsar.cdb.agent.filedialog
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue

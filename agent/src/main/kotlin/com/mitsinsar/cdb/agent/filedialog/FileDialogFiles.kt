@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.agent.dialog
+package com.mitsinsar.cdb.agent.filedialog
 
 import java.awt.FileDialog
 import java.io.File

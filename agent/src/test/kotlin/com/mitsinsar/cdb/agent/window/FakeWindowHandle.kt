@@ -1,7 +1,7 @@
 package com.mitsinsar.cdb.agent.window
 
-import com.mitsinsar.cdb.agent.dialog.FileDialogAnswer
-import com.mitsinsar.cdb.agent.dialog.FilesUpdate
+import com.mitsinsar.cdb.agent.filedialog.FileDialogAnswer
+import com.mitsinsar.cdb.agent.filedialog.FilesUpdate
 import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind

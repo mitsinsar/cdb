@@ -1,7 +1,7 @@
 package com.mitsinsar.cdb.agent.window
 
-import com.mitsinsar.cdb.agent.dialog.FileDialogFiles
 import com.mitsinsar.cdb.agent.edt.EdtRunner
+import com.mitsinsar.cdb.agent.filedialog.FileDialogFiles
 import java.awt.AWTEvent
 
 internal data class WindowCommandSetup(
@@ -11,3 +11,5 @@ internal data class WindowCommandSetup(
     val post: (AWTEvent) -> Unit,
     val fileDialogFiles: FileDialogFiles,
 )
+
+internal fun WindowCommandSetup.showingWindows(): List<WindowHandle> = showingWindowHandles(post, fileDialogFiles)

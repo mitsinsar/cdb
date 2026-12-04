@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.agent.tree
+package com.mitsinsar.cdb.agent.filedialog
 
 import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.tree.UiNode

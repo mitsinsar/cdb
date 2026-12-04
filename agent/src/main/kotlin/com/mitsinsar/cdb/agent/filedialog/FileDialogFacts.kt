@@ -1,4 +1,4 @@
-package com.mitsinsar.cdb.agent.dialog
+package com.mitsinsar.cdb.agent.filedialog
 
 import com.mitsinsar.cdb.protocol.window.FileDialogInfo
 import com.mitsinsar.cdb.protocol.window.FileDialogMode

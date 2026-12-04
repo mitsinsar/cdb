@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.agent.check.AssertCommand
 import com.mitsinsar.cdb.agent.check.FindCommand
 import com.mitsinsar.cdb.agent.clipboard.PasteKeys
 import com.mitsinsar.cdb.agent.clipboard.clipboardCommandHandlers
+import com.mitsinsar.cdb.agent.dialog.dialogCommandHandlers
 import com.mitsinsar.cdb.agent.discovery.PortFileWriter
 import com.mitsinsar.cdb.agent.edt.EDT_TIMEOUT_MS
 import com.mitsinsar.cdb.agent.edt.EdtRunner
@@ -121,16 +122,19 @@ internal object AgentStarter {
         val contentHandlers = contentCommandHandlers(gate, edtRunner, recomposition)
         val windowSetup = lazy { windowCommandSetup(edtRunner, recomposition, instrumentation) }
         val windowHandlers = windowCommandHandlers(gate, windowSetup)
+        val dialogHandlers = dialogCommandHandlers(gate, windowSetup)
         val appHandlers = appCommandHandlers(gate, edtRunner)
         val hookHandlers = hookCommandHandlers(gate, edtRunner, recomposition.recompositionWait)
         val commands =
-            listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + appHandlers.keys + hookHandlers.keys
+            listOf(COMMAND_INFO) + contentHandlers.keys + windowHandlers.keys + dialogHandlers.keys + appHandlers.keys +
+                hookHandlers.keys
         val announcement = InfoAnnouncement(config.agentVersion, commands)
         val infoHandler =
             gate.guard(infoBeforeUiStart(announcement)) {
                 InfoCommand(announcement, edtRunner)
             }
-        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + windowHandlers + appHandlers + hookHandlers
+        return mapOf(COMMAND_INFO to infoHandler) + contentHandlers + windowHandlers + dialogHandlers + appHandlers +
+            hookHandlers
     }
 
     private fun treeCommandHandlers(
