@@ -68,6 +68,13 @@ Test runs must not get in the way of the person running them:
   ```
 
   Run them when you can leave the machine alone for a minute. Window positions in tests stay off screen (`-19000,-19500`).
+- **No native file dialogs by default.** Tests that open a native file dialog are marked `@ShowsNativePanel` and run only when asked, because the dialog cannot be placed off screen and the macOS panel stays on screen until the sample quits:
+
+  ```bash
+  ./gradlew :integration-tests:test -PnativePanelTests --tests '*FileDialogTest*'
+  ```
+
+  The default run covers a Swing `JFileChooser` instead, which stays off screen.
 - **Seeing the windows.** To watch the sample windows while debugging a test, keep them on screen:
 
   ```bash
@@ -76,7 +83,7 @@ Test runs must not get in the way of the person running them:
 
 Other test rules: no fixed ports (use a free-port helper), no fixed sleeps (wait on a condition with a deadline), no reliance on real time, network or test order. Test names state the behaviour, as `` `reports closest matches when no element has the text` ``.
 
-The sample app reads a few system properties that tests use: `cdb.sample.uiDelayMs` (start the UI late), `cdb.sample.chatter` and `cdb.sample.chatterStartFile` (print and log on a timer), `cdb.sample.slowExitMs` (exit slowly), `cdb.sample.ignoreClose` (ignore a close request), `cdb.sample.printEnvironment` (print `cdb-sample: environment locale=<tag> zone=<id>` once).
+The sample app reads a few system properties that tests use: `cdb.sample.uiDelayMs` (start the UI late), `cdb.sample.chatter` and `cdb.sample.chatterStartFile` (print and log on a timer), `cdb.sample.slowExitMs` (exit slowly), `cdb.sample.ignoreClose` (ignore a close request), `cdb.sample.printEnvironment` (print `cdb-sample: environment locale=<tag> zone=<id>` once), `cdb.sample.fileDialog` (`open`, `save` or `openMany`: open a native file dialog and print `cdb-sample: file dialog answered directory=<dir> file=<file> files=<path,path>`), `cdb.sample.fileChooser` (open a Swing `JFileChooser`, in the folder `cdb.sample.fileChooserFolder` when set, and print `cdb-sample: file chooser answered <path|cancelled>`).
 
 ## Run a sample app by hand
 

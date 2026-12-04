@@ -10,6 +10,7 @@ val sampleInstallPath = "build/install/sample-app/lib"
 val composeVersionProperty = "composeVersion"
 val clipboardTestsProperty = "clipboardTests"
 val windowStateTestsProperty = "windowStateTests"
+val nativePanelTestsProperty = "nativePanelTests"
 val consumerTestsProperty = "consumerTests"
 val stagingRepository = rootProject.layout.buildDirectory.dir("release/maven")
 val distributableSampleName = "newest"
@@ -113,6 +114,8 @@ tasks.test {
     inputs.property(clipboardTestsProperty, runsClipboardTests)
     val runsWindowStateTests = project.hasProperty(windowStateTestsProperty)
     inputs.property(windowStateTestsProperty, runsWindowStateTests)
+    val runsNativePanelTests = project.hasProperty(nativePanelTestsProperty)
+    inputs.property(nativePanelTestsProperty, runsNativePanelTests)
     val runsConsumerTests = project.hasProperty(consumerTestsProperty)
     inputs.property(consumerTestsProperty, runsConsumerTests)
     jvmArgumentProviders.add {
@@ -126,6 +129,7 @@ tasks.test {
             "-Dcdb.showSampleWindows=true".takeIf { project.hasProperty("showSampleWindows") },
             "-Dcdb.$clipboardTestsProperty=true".takeIf { runsClipboardTests },
             "-Dcdb.$windowStateTestsProperty=true".takeIf { runsWindowStateTests },
+            "-Dcdb.$nativePanelTestsProperty=true".takeIf { runsNativePanelTests },
             "-Dcdb.$consumerTestsProperty=true".takeIf { runsConsumerTests },
             "-Dcdb.stagingRepository=${stagingRepository.get().asFile.absolutePath}",
         )

@@ -7,7 +7,10 @@ import com.mitsinsar.cdb.client.connection.AgentClient
 import com.mitsinsar.cdb.client.discovery.AppDirectory
 import com.mitsinsar.cdb.client.discovery.isProcessAlive
 import com.mitsinsar.cdb.protocol.discovery.PortFile
+import java.nio.file.Files
 import java.nio.file.Path
+
+private const val OUTPUT_LINE_TIMEOUT_MS = 10_000L
 
 data class SampleAppOptions(
     val systemProperties: Map<String, String> = emptyMap(),
@@ -24,6 +27,14 @@ class SampleAppProcess private constructor(
 
     fun awaitReady() {
         awaitSampleReady(process, stdoutFile, cdbHome.resolve(SAMPLE_STDERR_FILE_NAME))
+    }
+
+    fun awaitOutputLine(lineStart: String): String? =
+        awaitValue(OUTPUT_LINE_TIMEOUT_MS, keepWaiting = process::isAlive) { readOutputLine(lineStart) }
+
+    private fun readOutputLine(lineStart: String): String? {
+        if (!Files.exists(stdoutFile)) return null
+        return Files.readAllLines(stdoutFile).firstOrNull { line -> line.startsWith(lineStart) }
     }
 
     override fun close() {
