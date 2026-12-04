@@ -20,6 +20,7 @@ internal fun Command.Type.toTypeJson(): JsonObject =
         TARGET_FIELD to target?.toJsonObject(),
         WINDOW_FIELD to window?.toJsonObject(),
         CLEAR_FIELD to clear.takeIf { isCleared -> isCleared }?.toJson(),
+        TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
     )
 
 internal fun Command.Key.toKeyJson(): JsonObject =
@@ -28,6 +29,7 @@ internal fun Command.Key.toKeyJson(): JsonObject =
         KEYS_FIELD to keys.map { keyPress -> keyPress.toJsonObject() }.toJsonArray(),
         TARGET_FIELD to target?.toJsonObject(),
         WINDOW_FIELD to window?.toJsonObject(),
+        TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
     )
 
 internal fun FieldReader.readType(): Command.Type {
@@ -39,11 +41,17 @@ internal fun FieldReader.readType(): Command.Type {
         target = readOptionalElementTarget(),
         window = readOptionalWindow(),
         clear = clear,
+        targetWaitMs = readTargetWaitMs(),
     )
 }
 
 internal fun FieldReader.readKey(): Command.Key {
     val keys = children(KEYS_FIELD).map { reader -> reader.readKeyPress() }
     if (keys.isEmpty()) reject(KEYS_FIELD, "must not be empty")
-    return Command.Key(keys = keys, target = readOptionalElementTarget(), window = readOptionalWindow())
+    return Command.Key(
+        keys = keys,
+        target = readOptionalElementTarget(),
+        window = readOptionalWindow(),
+        targetWaitMs = readTargetWaitMs(),
+    )
 }

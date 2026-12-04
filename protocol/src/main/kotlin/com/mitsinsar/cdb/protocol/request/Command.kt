@@ -14,6 +14,7 @@ sealed interface Command {
     data class Tap(
         val target: TapTarget,
         val window: WindowSelector?,
+        val targetWaitMs: Long = 0,
     ) : Command
 
     data class Screenshot(
@@ -34,12 +35,14 @@ sealed interface Command {
         val target: TapTarget?,
         val window: WindowSelector?,
         val clear: Boolean = false,
+        val targetWaitMs: Long = 0,
     ) : Command
 
     data class Key(
         val keys: List<KeyPress>,
         val target: TapTarget?,
         val window: WindowSelector?,
+        val targetWaitMs: Long = 0,
     ) : Command
 
     data class Find(
@@ -75,27 +78,32 @@ sealed interface Command {
         val target: TapTarget?,
         val window: WindowSelector?,
         val restore: Boolean,
+        val targetWaitMs: Long = 0,
     ) : ClipboardCommand
 
     data class DoubleTap(
         val target: TapTarget,
         override val window: WindowSelector?,
+        val targetWaitMs: Long = 0,
     ) : GestureCommand
 
     data class RightClick(
         val target: TapTarget,
         override val window: WindowSelector?,
+        val targetWaitMs: Long = 0,
     ) : GestureCommand
 
     data class Hover(
         val target: TapTarget,
         override val window: WindowSelector?,
+        val targetWaitMs: Long = 0,
     ) : GestureCommand
 
     data class LongPress(
         val target: TapTarget,
         override val window: WindowSelector?,
         val holdMs: Long,
+        val targetWaitMs: Long = 0,
     ) : GestureCommand
 
     data class Scroll(
@@ -103,6 +111,7 @@ sealed interface Command {
         override val window: WindowSelector?,
         val direction: ScrollDirection,
         val steps: Int,
+        val targetWaitMs: Long = 0,
     ) : GestureCommand
 
     data class ScrollUntil(
@@ -121,6 +130,7 @@ sealed interface Command {
         val steps: Int,
         val durationMs: Long,
         val via: List<Point> = emptyList(),
+        val targetWaitMs: Long = 0,
     ) : GestureCommand
 
     data object ListWindows : WindowCommand

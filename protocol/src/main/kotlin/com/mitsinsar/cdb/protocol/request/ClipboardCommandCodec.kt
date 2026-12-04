@@ -35,6 +35,7 @@ private fun Command.Paste.toPasteJson(): JsonObject =
         TARGET_FIELD to target?.toJsonObject(),
         WINDOW_FIELD to window?.toJsonObject(),
         RESTORE_FIELD to restore.toJson(),
+        TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
     )
 
 private fun FieldReader.readClipboardSet(): Command.ClipboardSet = Command.ClipboardSet(string(TEXT_FIELD))
@@ -45,4 +46,5 @@ private fun FieldReader.readPaste(): Command.Paste =
         target = readOptionalElementTarget(),
         window = readOptionalWindow(),
         restore = boolean(RESTORE_FIELD),
+        targetWaitMs = readTargetWaitMs(),
     )

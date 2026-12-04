@@ -28,6 +28,7 @@ internal fun Command.LongPress.toLongPressJson(): JsonObject =
         TARGET_FIELD to target.toJsonObject(),
         WINDOW_FIELD to window?.toJsonObject(),
         HOLD_FIELD to holdMs.toJson(),
+        TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
     )
 
 internal fun Command.Drag.toDragJson(): JsonObject =
@@ -39,6 +40,7 @@ internal fun Command.Drag.toDragJson(): JsonObject =
         STEPS_FIELD to steps.toJson(),
         DURATION_FIELD to durationMs.toJson(),
         VIA_FIELD to viaJson(via),
+        TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
     )
 
 private fun viaJson(via: List<Point>): JsonValue? {
@@ -49,7 +51,7 @@ private fun viaJson(via: List<Point>): JsonValue? {
 private fun Point.toPointJson(): JsonObject = jsonObject(X_FIELD to x.toJson(), Y_FIELD to y.toJson())
 
 internal fun FieldReader.readLongPress(): Command.LongPress =
-    Command.LongPress(readPointerTarget(), readOptionalWindow(), long(HOLD_FIELD))
+    Command.LongPress(readPointerTarget(), readOptionalWindow(), long(HOLD_FIELD), readTargetWaitMs())
 
 internal fun FieldReader.readDrag(): Command.Drag =
     Command.Drag(
@@ -59,6 +61,7 @@ internal fun FieldReader.readDrag(): Command.Drag =
         steps = int(STEPS_FIELD),
         durationMs = long(DURATION_FIELD),
         via = optionalChildren(VIA_FIELD).map { point -> point.readPoint() },
+        targetWaitMs = readTargetWaitMs(),
     )
 
 private fun FieldReader.readPoint(): Point = Point(double(X_FIELD), double(Y_FIELD))

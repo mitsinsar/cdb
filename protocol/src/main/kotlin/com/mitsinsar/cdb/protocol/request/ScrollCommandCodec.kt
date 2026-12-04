@@ -22,6 +22,7 @@ internal fun Command.Scroll.toScrollJson(): JsonObject =
         WINDOW_FIELD to window?.toJsonObject(),
         DIRECTION_FIELD to direction.wireName().toJson(),
         STEPS_FIELD to steps.toJson(),
+        TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
     )
 
 internal fun Command.ScrollUntil.toScrollUntilJson(): JsonObject =
@@ -41,6 +42,7 @@ internal fun FieldReader.readScroll(): Command.Scroll =
         window = readOptionalWindow(),
         direction = enumChoice(DIRECTION_FIELD, ScrollDirection.DOWN),
         steps = int(STEPS_FIELD),
+        targetWaitMs = readTargetWaitMs(),
     )
 
 internal fun FieldReader.readScrollUntil(): Command.ScrollUntil =

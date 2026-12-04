@@ -35,7 +35,7 @@ internal fun FieldReader.readCommand(): Command =
     when (val name = string(COMMAND_FIELD)) {
         COMMAND_INFO -> Command.Info
         COMMAND_DUMP -> Command.Dump(readOptionalWindow())
-        COMMAND_TAP -> Command.Tap(child(TARGET_FIELD).readTapTarget(), readOptionalWindow())
+        COMMAND_TAP -> Command.Tap(child(TARGET_FIELD).readTapTarget(), readOptionalWindow(), readTargetWaitMs())
         COMMAND_SCREENSHOT -> readScreenshot()
         COMMAND_WAIT -> readWait()
         COMMAND_TYPE -> readType()
@@ -54,6 +54,7 @@ private fun Command.Tap.toTapJson(): JsonObject =
         COMMAND_FIELD to wireName.toJson(),
         TARGET_FIELD to target.toJsonObject(),
         WINDOW_FIELD to window?.toJsonObject(),
+        TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
     )
 
 private fun Command.Wait.toWaitJson(): JsonObject =
