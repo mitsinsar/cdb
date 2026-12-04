@@ -20,8 +20,6 @@ internal fun shortcutText(
     return (modifierTexts + keyText).joinToString(SPEC_SEPARATOR)
 }
 
-internal fun isRoutableShortcut(keyCode: Int): Boolean = keyNameOf(keyCode) != null
-
 internal fun shortcutKeyPress(
     keyCode: Int,
     modifiers: Int,

@@ -1,8 +1,10 @@
 package com.mitsinsar.cdb.agent.menu
 
+import com.mitsinsar.cdb.protocol.request.KeyModifier
+import com.mitsinsar.cdb.protocol.request.KeyName
+import com.mitsinsar.cdb.protocol.request.KeyPress
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
@@ -13,15 +15,27 @@ class MenuShortcutTest {
         val text = shortcutText(KeyEvent.VK_3, InputEvent.META_DOWN_MASK)
 
         assertEquals("meta+3", text)
-        assertTrue(isRoutableShortcut(KeyEvent.VK_3))
     }
 
     @Test
-    fun `writes meta+comma for command comma and marks it not routable`() {
+    fun `writes meta+comma for command comma`() {
         val text = shortcutText(KeyEvent.VK_COMMA, InputEvent.META_DOWN_MASK)
 
         assertEquals("meta+comma", text)
-        assertFalse(isRoutableShortcut(KeyEvent.VK_COMMA))
+    }
+
+    @Test
+    fun `reads command 3 as a key press cdb can send`() {
+        val keyPress = shortcutKeyPress(KeyEvent.VK_3, InputEvent.META_DOWN_MASK)
+
+        assertEquals(KeyPress(KeyName.DIGIT_3, setOf(KeyModifier.META)), keyPress)
+    }
+
+    @Test
+    fun `reads no key press for command comma`() {
+        val keyPress = shortcutKeyPress(KeyEvent.VK_COMMA, InputEvent.META_DOWN_MASK)
+
+        assertNull(keyPress)
     }
 
     @Test
