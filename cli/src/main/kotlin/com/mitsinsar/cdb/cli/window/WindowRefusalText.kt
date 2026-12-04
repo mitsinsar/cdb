@@ -1,6 +1,6 @@
 package com.mitsinsar.cdb.cli.window
 
-import com.mitsinsar.cdb.cli.dialog.FileDialogText
+import com.mitsinsar.cdb.cli.dialog.FileDialogNames
 import com.mitsinsar.cdb.cli.text.sentenceStart
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.request.WindowChange
@@ -9,19 +9,24 @@ import com.mitsinsar.cdb.protocol.response.WindowRefusal
 import com.mitsinsar.cdb.protocol.window.WindowInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
 
+internal data class RefusedApp(
+    val app: PortFile,
+    val dialogNames: FileDialogNames,
+)
+
 internal object WindowRefusalText {
     fun refusal(
         refused: CommandResult.WindowRefused,
         change: WindowChange,
-        app: PortFile,
+        refusedApp: RefusedApp,
     ): String {
         val window = refused.window
-        val subject = windowSubject(window, app)
+        val subject = windowSubject(window, refusedApp.app)
         return when (refused.reason) {
             WindowRefusal.NOT_A_FRAME -> notAFrame(window, subject, change)
             WindowRefusal.STATE_NOT_SUPPORTED -> stateNotSupported(subject)
             WindowRefusal.NOT_FOCUSABLE -> notFocusable(window, subject)
-            WindowRefusal.FILE_DIALOG -> FileDialogText.cliHint(window.title)
+            WindowRefusal.FILE_DIALOG -> refusedApp.dialogNames.hint(window.title)
             WindowRefusal.UNKNOWN -> unknownReason(subject)
         }
     }

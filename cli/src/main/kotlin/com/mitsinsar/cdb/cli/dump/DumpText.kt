@@ -3,7 +3,7 @@ package com.mitsinsar.cdb.cli.dump
 import com.mitsinsar.cdb.cli.AppAnswer
 import com.mitsinsar.cdb.cli.CliText
 import com.mitsinsar.cdb.cli.MissText
-import com.mitsinsar.cdb.cli.dialog.FileDialogText
+import com.mitsinsar.cdb.cli.dialog.FileDialogNames
 import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec
@@ -25,8 +25,10 @@ internal fun dumpWarnings(tree: CommandResult.TreeResult): List<String> =
         CliText.PARTIAL_TREE.takeUnless { tree.isComplete },
     )
 
-internal fun fileDialogHints(tree: CommandResult.TreeResult): List<String> =
-    tree.windows.filter(WindowTree::isFileDialog).map { window -> FileDialogText.cliHint(window.title) }
+internal fun fileDialogHints(
+    tree: CommandResult.TreeResult,
+    names: FileDialogNames,
+): List<String> = tree.windows.filter(WindowTree::isFileDialog).map { window -> names.hint(window.title) }
 
 internal fun compactDumpText(
     answer: AppAnswer<CommandResult.TreeResult>,

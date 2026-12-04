@@ -42,7 +42,7 @@ internal fun changeWindow(
     val change = changeOf(request)
     val outcome = runner.runIfSupported(request.app, Command.ChangeWindow(windowOf(request.window), change))
     return typedOutcomeOf<WindowResult>(outcome).toAnswer { answer ->
-        val checked = windowChangeOutcomeOf(answer, change)
+        val checked = windowChangeOutcomeOf(answer, change, MCP_FILE_DIALOG_NAMES)
         changeAnswer(withModalCause(checked, change) { app -> showingWindowsOf(runner, app) })
     }
 }

@@ -17,6 +17,7 @@ interface CdbTools :
     ClipboardTools,
     LifecycleTools,
     WindowTools,
+    DialogTools,
     RecordTools,
     HookTools {
     fun devices(): ToolAnswer

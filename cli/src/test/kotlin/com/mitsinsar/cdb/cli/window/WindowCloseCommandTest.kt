@@ -3,7 +3,7 @@ package com.mitsinsar.cdb.cli.window
 import com.github.ajalt.clikt.core.subcommands
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.ExitCode
-import com.mitsinsar.cdb.cli.dialog.FileDialogText
+import com.mitsinsar.cdb.cli.dialog.CLI_FILE_DIALOG_NAMES
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.protocol.request.Command
@@ -43,7 +43,7 @@ class WindowCloseCommandTest {
         val run = harness.run(listOf("window", "close", "-w", "Dialog")) { answered(refused) }
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
-        assertTrue(run.result.stderr.contains(FileDialogText.cliHint("Dialog")), "Stderr: ${run.result.stderr}")
+        assertTrue(run.result.stderr.contains(CLI_FILE_DIALOG_NAMES.hint("Dialog")), "Stderr: ${run.result.stderr}")
     }
 
     @Test

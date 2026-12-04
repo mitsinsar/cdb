@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.dialog.CLI_FILE_DIALOG_NAMES
 import com.mitsinsar.cdb.protocol.json.toJsonText
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.WindowChange
@@ -21,7 +22,7 @@ internal abstract class WindowChangeCommand(
         val change = change()
         val outcome = runner.runIfSupported(options.app, Command.ChangeWindow(window, change))
         val answer = answerOrExit<WindowResult>(outcome)
-        val checked = windowChangeOutcomeOf(answer, change)
+        val checked = windowChangeOutcomeOf(answer, change, CLI_FILE_DIALOG_NAMES)
         when (val changeOutcome = withModalCause(checked, change) { app -> showingWindowsOf(runner, app) }) {
             is WindowChangeOutcome.Changed -> reportChanged(changeOutcome)
             is WindowChangeOutcome.NotAsAsked -> reportNotAsAsked(changeOutcome)

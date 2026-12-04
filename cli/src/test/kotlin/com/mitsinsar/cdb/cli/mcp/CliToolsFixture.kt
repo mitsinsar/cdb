@@ -31,6 +31,7 @@ private val notAsked = ClientResult.Refused("not asked in these tests")
 private data class FixtureState(
     val hasExited: Boolean,
     val marks: MarkStore,
+    val osName: String = MAC_OS,
 )
 
 internal fun cliToolsAnswering(
@@ -38,6 +39,12 @@ internal fun cliToolsAnswering(
     hasExited: Boolean = true,
     send: (Command) -> ClientResult,
 ): CliCdbTools = cliToolsOf(home, FixtureState(hasExited, MemoryMarkStore()), send)
+
+internal fun cliToolsOnSystem(
+    home: Path,
+    osName: String,
+    send: (Command) -> ClientResult,
+): CliCdbTools = cliToolsOf(home, FixtureState(hasExited = true, MemoryMarkStore(), osName), send)
 
 internal fun cliToolsRemembering(
     home: Path,
@@ -97,7 +104,7 @@ private fun toolsSetupOf(
     val stopper = AppStopper({ 0L }, directory::removeStale)
     val noJvms = StubLaunchedJvmAttach(JvmPids.Listed(emptySet()))
     val environment =
-        LaunchEnvironment(emptyMap(), null, null, { 0L }, { _ -> }, { "launch-1" }, false, MAC_OS, noJvms)
+        LaunchEnvironment(emptyMap(), null, null, { 0L }, { _ -> }, { "launch-1" }, false, state.osName, noJvms)
     return CliToolsSetup(
         directory = directory,
         runner = runner,

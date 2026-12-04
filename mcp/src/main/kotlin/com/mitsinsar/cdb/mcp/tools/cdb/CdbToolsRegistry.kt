@@ -41,5 +41,7 @@ fun cdbToolRegistry(tools: CdbTools): ToolRegistry =
             pasteTool(tools).toDefinition(tools),
             windowsTool(tools).toDefinition(tools),
             windowTool(tools).toDefinition(tools),
+            dialogChooseTool(tools).toDefinition(tools),
+            dialogCancelTool(tools).toDefinition(tools),
         ),
     )

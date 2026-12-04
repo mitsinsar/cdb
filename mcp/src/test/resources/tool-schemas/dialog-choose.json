@@ -1,0 +1,19 @@
+{
+  "name": "dialog-choose",
+  "description": "Describes dialog-choose.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "dialog-choose app." },
+      "window": { "type": ["string", "integer"], "description": "dialog-choose window." },
+      "paths": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 1,
+        "description": "dialog-choose paths."
+      }
+    },
+    "required": ["paths"],
+    "additionalProperties": false
+  }
+}

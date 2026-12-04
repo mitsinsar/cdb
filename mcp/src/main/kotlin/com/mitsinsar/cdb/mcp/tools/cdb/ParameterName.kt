@@ -110,4 +110,5 @@ object ParameterName {
     const val ROUTE = "route"
     const val PARAMETERS = "parameters"
     const val LINK = "link"
+    const val PATHS = "paths"
 }

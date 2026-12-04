@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.window
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.options.validate
 import com.mitsinsar.cdb.cli.AppCommand
+import com.mitsinsar.cdb.cli.dialog.CLI_FILE_DIALOG_NAMES
 import com.mitsinsar.cdb.cli.duration.durationOption
 import com.mitsinsar.cdb.cli.labelOf
 import com.mitsinsar.cdb.client.discovery.AppDirectory
@@ -26,6 +27,7 @@ internal class WindowCloseCommand(
                 directory::hasPortFile,
                 directory::removeStale,
                 ::reportWaiting,
+                CLI_FILE_DIALOG_NAMES,
             ),
         )
     private val window by windowOption(WindowChangeText.WINDOW_OPTION_HELP)

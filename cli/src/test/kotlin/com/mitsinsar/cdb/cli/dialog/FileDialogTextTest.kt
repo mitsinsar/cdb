@@ -17,7 +17,7 @@ class FileDialogTextTest {
 
     @Test
     fun `prints a title with quotes and non-ASCII characters in the hint`() {
-        val hint = FileDialogText.cliHint("Ouvrir \"résumé\" 開く")
+        val hint = CLI_FILE_DIALOG_NAMES.hint("Ouvrir \"résumé\" 開く")
 
         assertEquals(true, hint.startsWith("\"Ouvrir \\\"résumé\\\" 開く\" is a native file dialog;"))
     }
@@ -27,7 +27,7 @@ class FileDialogTextTest {
         val expected =
             "The window is a native file dialog; cdb cannot read inside it. " +
                 "Answer it with cdb dialog choose <path> or cdb dialog cancel."
-        assertEquals(expected, FileDialogText.cliUntitledHint())
+        assertEquals(expected, CLI_FILE_DIALOG_NAMES.untitledHint())
     }
 
     @Test

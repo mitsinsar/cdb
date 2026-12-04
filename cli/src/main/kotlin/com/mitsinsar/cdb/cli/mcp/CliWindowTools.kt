@@ -30,6 +30,7 @@ internal fun cliWindowToolsOf(setup: CliToolsSetup): WindowTools {
             isPortFilePresent = directory::hasPortFile,
             removeStale = directory::removeStale,
             reportWaiting = {},
+            dialogNames = MCP_FILE_DIALOG_NAMES,
         )
     return CliWindowTools(setup.runner, WindowCloser(closeTools))
 }

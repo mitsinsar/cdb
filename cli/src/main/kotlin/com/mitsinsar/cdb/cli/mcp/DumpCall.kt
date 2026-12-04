@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.cli.dump.DumpText
 import com.mitsinsar.cdb.cli.dump.compactDumpText
 import com.mitsinsar.cdb.cli.dump.dumpJson
 import com.mitsinsar.cdb.cli.dump.dumpWarnings
+import com.mitsinsar.cdb.cli.dump.fileDialogHints
 import com.mitsinsar.cdb.cli.typedOutcomeOf
 import com.mitsinsar.cdb.mcp.tools.cdb.DumpRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
@@ -28,8 +29,9 @@ private fun dumpAnswer(
 ): ToolAnswer {
     val json = dumpJson(answer.result, options.filter)
     val warnings = dumpWarnings(answer.result)
+    val hints = fileDialogHints(answer.result, MCP_FILE_DIALOG_NAMES)
     return when (val text = compactDumpText(answer, options)) {
-        is DumpText.Printed -> succeeded(text.text, json, warnings)
-        is DumpText.Empty -> succeeded("", json, warnings + text.warning)
+        is DumpText.Printed -> succeeded(text.text, json, warnings + hints)
+        is DumpText.Empty -> succeeded("", json, warnings + text.warning + hints)
     }
 }

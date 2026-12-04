@@ -1,5 +1,7 @@
 package com.mitsinsar.cdb.cli
 
+import com.mitsinsar.cdb.cli.dialog.CLI_FILE_DIALOG_NAMES
+import com.mitsinsar.cdb.cli.dialog.FileDialogNames
 import com.mitsinsar.cdb.cli.gesture.DRAG_END_FLAGS
 import com.mitsinsar.cdb.cli.gesture.MARK_FLAG
 import com.mitsinsar.cdb.cli.gesture.SCROLL_FLAGS
@@ -33,6 +35,7 @@ internal data class FlagNames(
     val window: String,
     val clearField: String,
     val via: String,
+    val fileDialog: FileDialogNames,
 )
 
 internal val CLI_FLAG_NAMES =
@@ -49,6 +52,7 @@ internal val CLI_FLAG_NAMES =
         window = WINDOW_FLAG,
         clearField = CLEAR_FIELD_CLI_NAME,
         via = VIA_FLAG,
+        fileDialog = CLI_FILE_DIALOG_NAMES,
     )
 
 internal fun indexNameFor(

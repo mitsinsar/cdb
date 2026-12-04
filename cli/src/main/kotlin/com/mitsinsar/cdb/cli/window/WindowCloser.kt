@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.cli.window
 
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.RunOutcome
+import com.mitsinsar.cdb.cli.dialog.FileDialogNames
 import com.mitsinsar.cdb.cli.unexpectedResult
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.request.Command
@@ -15,6 +16,7 @@ internal data class WindowCloseTools(
     val isPortFilePresent: (PortFile) -> Boolean,
     val removeStale: (PortFile) -> Unit,
     val reportWaiting: (PortFile) -> Unit,
+    val dialogNames: FileDialogNames,
 )
 
 internal class WindowCloser(
@@ -48,7 +50,10 @@ internal class WindowCloser(
         refused: CommandResult.WindowRefused,
         app: PortFile,
         timeoutMs: Long,
-    ): WindowCloseOutcome = WindowCloseOutcome.Refused(refusedFailure(refused, WindowChange.Close(timeoutMs), app))
+    ): WindowCloseOutcome =
+        WindowCloseOutcome.Refused(
+            refusedFailure(refused, WindowChange.Close(timeoutMs), RefusedApp(app, tools.dialogNames)),
+        )
 
     private fun unanswered(
         outcome: RunOutcome.Failed,

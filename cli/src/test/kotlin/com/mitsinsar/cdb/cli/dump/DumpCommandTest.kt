@@ -8,7 +8,7 @@ import com.mitsinsar.cdb.cli.CdbCommand
 import com.mitsinsar.cdb.cli.CliText
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.RunnerSetup
-import com.mitsinsar.cdb.cli.dialog.FileDialogText
+import com.mitsinsar.cdb.cli.dialog.CLI_FILE_DIALOG_NAMES
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
 import com.mitsinsar.cdb.client.allAliveAppDirectory
@@ -144,7 +144,7 @@ class DumpCommandTest {
 
         val result = run(listOf("dump")) { answered(dialogTree) }
 
-        val hint = FileDialogText.cliHint("Open")
+        val hint = CLI_FILE_DIALOG_NAMES.hint("Open")
         assertEquals(printTree(dialogTree) + "\n", result.stdout)
         assertEquals(hint + "\n", result.stderr)
     }

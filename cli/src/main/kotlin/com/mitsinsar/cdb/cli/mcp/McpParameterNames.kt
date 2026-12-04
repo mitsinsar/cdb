@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.mcp
 import com.mitsinsar.cdb.cli.FlagNames
 import com.mitsinsar.cdb.cli.check.AssertCheckNames
 import com.mitsinsar.cdb.cli.check.CheckNames
+import com.mitsinsar.cdb.cli.dialog.FileDialogNames
 import com.mitsinsar.cdb.cli.environment.EnvironmentNames
 import com.mitsinsar.cdb.cli.gesture.DragPathNames
 import com.mitsinsar.cdb.cli.gesture.ScrollFlagNames
@@ -18,6 +19,7 @@ import com.mitsinsar.cdb.cli.text.ValueExample
 import com.mitsinsar.cdb.cli.text.quoted
 import com.mitsinsar.cdb.cli.wait.ConditionNames
 import com.mitsinsar.cdb.mcp.tools.cdb.ParameterName
+import com.mitsinsar.cdb.mcp.tools.cdb.ToolName
 
 private const val CHECKS_MCP_NAME = "the value and state parameters"
 private const val RETAKE_MARKS_MCP_HINT = "call screenshot with ${ParameterName.MARKS}: true"
@@ -202,6 +204,8 @@ internal val SCROLL_CONTAINER_PARAMETERS = InputTargetNames(SCROLL_PARAMETERS.co
 
 internal val DRAG_END_ELEMENT_PARAMETERS = InputTargetNames(DRAG_END_PARAMETERS.selector, quoted(ParameterName.TO_MARK))
 
+internal val MCP_FILE_DIALOG_NAMES = FileDialogNames(ToolName.DIALOG_CHOOSE, ToolName.DIALOG_CANCEL)
+
 internal val MCP_PARAMETER_NAMES =
     FlagNames(
         element = TAP_PARAMETERS.selector.index,
@@ -216,4 +220,5 @@ internal val MCP_PARAMETER_NAMES =
         window = quoted(ParameterName.WINDOW),
         clearField = "${quoted(ParameterName.CLEAR)} with an empty ${quoted(ParameterName.TEXT)}",
         via = quoted(ParameterName.VIA),
+        fileDialog = MCP_FILE_DIALOG_NAMES,
     )

@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.cli.CLI_FLAG_NAMES
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.RunnerSetup
+import com.mitsinsar.cdb.cli.dialog.CLI_FILE_DIALOG_NAMES
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
@@ -130,7 +131,15 @@ class WindowCloserTest {
             hasExited
         }
         val reportWaiting = { app: PortFile -> events += "waiting for ${app.pid}" }
-        val tools = WindowCloseTools(runner, awaitExit, { isPortFileLeft }, { app -> removed.add(app) }, reportWaiting)
+        val tools =
+            WindowCloseTools(
+                runner,
+                awaitExit,
+                { isPortFileLeft },
+                { app -> removed.add(app) },
+                reportWaiting,
+                CLI_FILE_DIALOG_NAMES,
+            )
         return WindowCloser(tools)
     }
 }

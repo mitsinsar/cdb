@@ -108,6 +108,7 @@ val describedParameters =
         "unchecked",
         "selected",
         "action",
+        "paths",
         "x",
         "y",
         "width",
@@ -196,6 +197,10 @@ class FakeCdbTools(
     override fun windows(request: WindowsRequest): ToolAnswer = remember(request)
 
     override fun window(request: WindowRequest): ToolAnswer = remember(request)
+
+    override fun dialogChoose(request: DialogChooseRequest): ToolAnswer = remember(request)
+
+    override fun dialogCancel(request: DialogCancelRequest): ToolAnswer = remember(request)
 
     override fun state(request: StateRequest): ToolAnswer = remember(request)
 

@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.window
 import com.mitsinsar.cdb.cli.AppAnswer
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.dialog.FileDialogNames
 import com.mitsinsar.cdb.cli.text.positionText
 import com.mitsinsar.cdb.cli.text.sizeText
 import com.mitsinsar.cdb.cli.unexpectedResult
@@ -33,11 +34,22 @@ internal sealed interface WindowChangeOutcome {
 internal fun windowChangeOutcomeOf(
     answer: AppAnswer<WindowResult>,
     change: WindowChange,
+    dialogNames: FileDialogNames,
 ): WindowChangeOutcome =
     when (val result = answer.result) {
-        is CommandResult.WindowChanged -> checkedOutcome(answer.app, change, result.window)
-        is CommandResult.WindowRefused -> WindowChangeOutcome.Failed(refusedFailure(result, change, answer.app))
-        else -> WindowChangeOutcome.Failed(unexpectedResult(answer.app))
+        is CommandResult.WindowChanged -> {
+            checkedOutcome(answer.app, change, result.window)
+        }
+
+        is CommandResult.WindowRefused -> {
+            WindowChangeOutcome.Failed(
+                refusedFailure(result, change, RefusedApp(answer.app, dialogNames)),
+            )
+        }
+
+        else -> {
+            WindowChangeOutcome.Failed(unexpectedResult(answer.app))
+        }
     }
 
 private fun checkedOutcome(
@@ -69,5 +81,5 @@ private fun changedText(
 internal fun refusedFailure(
     refused: CommandResult.WindowRefused,
     change: WindowChange,
-    app: PortFile,
-): CommandFailure = CommandFailure(ExitCode.BAD_USAGE, WindowRefusalText.refusal(refused, change, app))
+    refusedApp: RefusedApp,
+): CommandFailure = CommandFailure(ExitCode.BAD_USAGE, WindowRefusalText.refusal(refused, change, refusedApp))

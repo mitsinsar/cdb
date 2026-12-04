@@ -54,14 +54,15 @@ private fun describeMissing(
 private fun describeMissingElement(
     refusal: NotFoundRefusal,
     flagNames: FlagNames,
-): String = withFileDialogHint(describeMissedTarget(refusal, flagNames), refusal.error)
+): String = withFileDialogHint(describeMissedTarget(refusal, flagNames), refusal.error, flagNames)
 
 private fun withFileDialogHint(
     miss: String,
     error: AgentError.NotFound,
+    flagNames: FlagNames,
 ): String {
     if (error.reason != NotFoundReason.IN_FILE_DIALOG) return miss
-    return "$miss\n${FileDialogText.cliUntitledHint()}"
+    return "$miss\n${flagNames.fileDialog.untitledHint()}"
 }
 
 private fun describeMissedTarget(

@@ -17,6 +17,7 @@ import com.mitsinsar.cdb.mcp.tools.cdb.AttachRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.CdbTools
 import com.mitsinsar.cdb.mcp.tools.cdb.CheckTools
 import com.mitsinsar.cdb.mcp.tools.cdb.ClipboardTools
+import com.mitsinsar.cdb.mcp.tools.cdb.DialogTools
 import com.mitsinsar.cdb.mcp.tools.cdb.DumpRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.GestureTools
 import com.mitsinsar.cdb.mcp.tools.cdb.HookTools
@@ -59,6 +60,7 @@ internal class CliCdbTools private constructor(
     ClipboardTools by CliClipboardTools(setup.runner),
     LifecycleTools by cliLifecycleToolsOf(setup, storage),
     WindowTools by cliWindowToolsOf(setup),
+    DialogTools by CliDialogTools(setup.runner, setup.launcher.environment.osName),
     RecordTools by CliRecordTools(recorder),
     HookTools by CliHookTools(setup.runner) {
     constructor(setup: CliToolsSetup, recorder: McpRecorder) : this(setup, launchStorageOf(setup), recorder)

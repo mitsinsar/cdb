@@ -4,9 +4,6 @@ import com.mitsinsar.cdb.cli.text.quoted
 import com.mitsinsar.cdb.protocol.codec.wireName
 import com.mitsinsar.cdb.protocol.window.FileDialogMode
 
-internal const val CLI_CHOOSE_NAME = "cdb dialog choose <path>"
-internal const val CLI_CANCEL_NAME = "cdb dialog cancel"
-
 internal const val MAC_PANEL_NOTE = "The macOS panel stays on screen until the app quits; cdb can keep driving the app."
 internal const val OTHER_PANEL_NOTE = "The system's dialog may stay on screen until closed by hand."
 internal const val FILES_NOT_SET_NOTE =
@@ -39,10 +36,6 @@ internal object FileDialogText {
         chooseName: String,
         cancelName: String,
     ): String = "The window is a native file dialog; ${answerAdvice(chooseName, cancelName)}"
-
-    fun cliHint(title: String): String = hint(title, CLI_CHOOSE_NAME, CLI_CANCEL_NAME)
-
-    fun cliUntitledHint(): String = untitledHint(CLI_CHOOSE_NAME, CLI_CANCEL_NAME)
 
     fun noFileDialog(
         appLabel: String,

@@ -49,7 +49,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 ## Tools
 
-31 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
+33 tools. There is no tool for `cdb run`, `cdb shell` or `cdb inspect`. A model drives the app one tool call at a time; to replay a flow of steps, write them as a [`cdb run` script](commands/scripting.md).
 
 Every tool that acts on an app takes an optional `app` (name or pid), like `-a`; it can be left out when one app is running. Tools that act on elements take an optional `window` (title as a string, or index as an integer).
 
@@ -96,10 +96,13 @@ Unlike the CLI, `attach` without an `app` does not list the JVMs on the machine;
 | --- | --- | --- |
 | `windows` | `app` | [`cdb windows`](commands/windows-and-environment.md#cdb-windows) |
 | `window` | `app`, `window`, `action` (required: `focus`, `move`, `resize`, `minimise`, `restore`, `close`), `x` and `y` (both, `move` only), `width` and `height` (both, 1 to 16384, `resize` only), `timeoutMs` (0 to 60000, `close` only, default 5000) | [`cdb window`](commands/windows-and-environment.md#cdb-window) |
+| `dialog-choose` | `app`, `window`, `paths` (required: absolute paths) | [`cdb dialog choose`](commands/windows-and-environment.md#cdb-dialog) |
+| `dialog-cancel` | `app`, `window` | [`cdb dialog cancel`](commands/windows-and-environment.md#cdb-dialog) |
 
 - A parameter that does not go with the action, or one the action needs, is an invalid-arguments error: `"x" and "y" go with "action": "move" only.`, `"action": "resize" needs "width" and "height".`
 - A change that did not happen as asked, a refused change (such as minimising a dialog), several showing windows without `window`, and a window still open after `timeoutMs` are tool results with `isError: true` and the CLI's message. With several windows the message says `name one with "window"`.
 - `focus` is the only tool that takes keyboard focus from other apps.
+- `dialog-choose` and `dialog-cancel` answer the native file dialog an app has open. A relative path in `paths` is an invalid-arguments error: `"paths" must hold absolute paths; got notes.txt`. The answer names the dialog and the paths, with the panel note on its own line; the JSON is the CLI's. Messages that point at the dialog name these two tools, such as the refusal to close a file dialog and the hint `dump` adds to its text.
 
 ### Reading
 

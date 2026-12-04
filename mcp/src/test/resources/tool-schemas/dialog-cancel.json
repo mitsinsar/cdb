@@ -1,0 +1,12 @@
+{
+  "name": "dialog-cancel",
+  "description": "Describes dialog-cancel.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "app": { "type": "string", "description": "dialog-cancel app." },
+      "window": { "type": ["string", "integer"], "description": "dialog-cancel window." }
+    },
+    "additionalProperties": false
+  }
+}

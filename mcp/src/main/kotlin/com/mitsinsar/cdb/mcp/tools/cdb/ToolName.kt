@@ -32,4 +32,6 @@ object ToolName {
     const val PASTE = "paste"
     const val WINDOWS = "windows"
     const val WINDOW = "window"
+    const val DIALOG_CHOOSE = "dialog-choose"
+    const val DIALOG_CANCEL = "dialog-cancel"
 }
