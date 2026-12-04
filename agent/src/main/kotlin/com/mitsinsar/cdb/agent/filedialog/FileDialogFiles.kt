@@ -13,8 +13,9 @@ private const val SET_FILES = "setFiles"
 internal enum class FilesUpdate { SET, NOT_SET }
 
 // FileDialog.getFiles() has no public setter, so the chosen files reach it only through the JDK-internal
-// sun.awt.AWTAccessor.FileDialogAccessor, the way the platform's own dialog peers fill it. Its package is opened to
-// the agent with Instrumentation; this file is the only place that relies on it.
+// sun.awt.AWTAccessor.FileDialogAccessor, the way the platform's own dialog peers fill it. Instrumentation exports
+// its package to the module the agent is loaded in, the class path's unnamed module, so the app's own code on the
+// class path can reach it too; this file is the only place that relies on it.
 internal class FileDialogFiles(
     private val instrumentation: Instrumentation?,
 ) {
@@ -24,19 +25,19 @@ internal class FileDialogFiles(
     ): FilesUpdate {
         val instrumentation = instrumentation ?: return FilesUpdate.NOT_SET
         return runCatching {
-            openAccessorPackage(instrumentation)
+            exportAccessorPackage(instrumentation)
             setThroughAccessor(dialog, files)
         }.fold(onSuccess = { FilesUpdate.SET }, onFailure = { FilesUpdate.NOT_SET })
     }
 
-    private fun openAccessorPackage(instrumentation: Instrumentation) {
+    private fun exportAccessorPackage(instrumentation: Instrumentation) {
         val desktopModule = FileDialog::class.java.module
         val agentModule = FileDialogFiles::class.java.module
         instrumentation.redefineModule(
             desktopModule,
             emptySet(),
-            emptyMap(),
             mapOf(ACCESSOR_PACKAGE to setOf(agentModule)),
+            emptyMap(),
             emptySet(),
             emptyMap(),
         )
