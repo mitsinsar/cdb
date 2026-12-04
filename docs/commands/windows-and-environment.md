@@ -195,7 +195,7 @@ $ cdb dialog cancel
 Cancelled "Open"
 ```
 
-Relative paths are resolved against the directory cdb runs in, and `..` is normalised; symlinks are left as written. Several paths are printed joined by `, `. Without `-w`, the open file dialog is used; with several, name one with `-w`, as for other window commands. Several paths need a dialog that allows several files.
+Relative paths are resolved against the directory cdb runs in, and `..` is normalised; symlinks are left as written. Several paths are printed joined by `, `. Without `-w`, the open file dialog is used; with several, name one with `-w`, as for other window commands. Several paths need a dialog that allows several files. After answering, cdb brings the app forward and focuses the window that owns the dialog, so the app takes keyboard focus from the app you were using.
 
 After success, a note goes to stderr:
 

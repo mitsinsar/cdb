@@ -101,7 +101,7 @@ Unlike the CLI, `attach` without an `app` does not list the JVMs on the machine;
 
 - A parameter that does not go with the action, or one the action needs, is an invalid-arguments error: `"x" and "y" go with "action": "move" only.`, `"action": "resize" needs "width" and "height".`
 - A change that did not happen as asked, a refused change (such as minimising a dialog), several showing windows without `window`, and a window still open after `timeoutMs` are tool results with `isError: true` and the CLI's message. With several windows the message says `name one with "window"`.
-- `focus` is the only tool that takes keyboard focus from other apps.
+- `focus`, `dialog-choose` and `dialog-cancel` are the only tools that take keyboard focus from other apps: answering a file dialog focuses the window that owns it.
 - `dialog-choose` and `dialog-cancel` answer the native file dialog an app has open. A relative path in `paths` is an invalid-arguments error: `"paths" must hold absolute paths; got notes.txt`. The answer names the dialog and the paths, with the panel note on its own line; the JSON is the CLI's. Messages that point at the dialog name these two tools, such as the refusal to close a file dialog and the hint `dump` adds to its text.
 
 ### Reading
