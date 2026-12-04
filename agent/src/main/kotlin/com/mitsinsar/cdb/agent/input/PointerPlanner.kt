@@ -28,6 +28,7 @@ internal const val PARTIAL_TREE_MESSAGE =
 
 internal class PointerPlanner(
     private val treeReader: TreeReader,
+    private val screenMenuBars: ScreenMenuBars,
 ) {
     fun plan(
         target: TapTarget,
@@ -74,13 +75,13 @@ internal class PointerPlanner(
 
             is TapTarget.ByText -> {
                 planChosen(chooseNode(findMatches(windows, target), target.index)) {
-                    missingElement(windowRead) { closestIn(windows, target) }
+                    missingElement(windowRead, target)
                 }
             }
 
             is TapTarget.ByTag, is TapTarget.ByRole, is TapTarget.ByMark -> {
                 planChosen(chooseNode(findMatches(windows, target), indexOf(target))) {
-                    missingElement(windowRead) { closestIn(windows, target) }
+                    missingElement(windowRead, target)
                 }
             }
         }
@@ -136,11 +137,14 @@ internal class PointerPlanner(
 
     private fun missingElement(
         windowRead: WindowRead.Windows,
-        closest: () -> List<String>,
+        target: TapTarget,
     ): PointerPlan {
+        val windows = windowRead.windows
+        val menuBarRefusal = screenMenuBarRefusal(windows, target, screenMenuBars)
+        if (menuBarRefusal != null) return menuBarRefusal
         if (windowRead.isFocusBeingAnnounced) return PointerPlan.FocusBeingAnnounced
         if (!windowRead.isComplete) return PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
-        return PointerPlan.Refused(elementNotFound(closest(), windowRead.windows))
+        return PointerPlan.Refused(elementNotFound(closestIn(windows, target), windows))
     }
 }
 

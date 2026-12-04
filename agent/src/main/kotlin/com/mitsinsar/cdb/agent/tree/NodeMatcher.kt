@@ -16,6 +16,11 @@ internal fun findMatchesUnder(
     target: TapTarget,
 ): List<UiNode> = matchesAmong(flatten(root).filter(::isShowing), target)
 
+internal fun findHiddenMenuBarMatches(
+    windows: List<WindowTree>,
+    target: TapTarget,
+): List<UiNode> = matchesAmong(allNodes(windows).filter(::isHiddenMenuBarNode), target)
+
 internal fun showingNodes(windows: List<WindowTree>): List<UiNode> = allNodes(windows).filter(::isShowing)
 
 internal fun allNodes(windows: List<WindowTree>): List<UiNode> = windows.flatMap { window -> flatten(window.root) }
@@ -23,6 +28,8 @@ internal fun allNodes(windows: List<WindowTree>): List<UiNode> = windows.flatMap
 internal fun flatten(node: UiNode): List<UiNode> = listOf(node) + node.children.flatMap(::flatten)
 
 private fun isShowing(node: UiNode): Boolean = NodeState.SHOWING in node.states
+
+private fun isHiddenMenuBarNode(node: UiNode): Boolean = NodeState.IN_MENU_BAR in node.states && !isShowing(node)
 
 private fun matchesAmong(
     nodes: List<UiNode>,

@@ -29,6 +29,7 @@ import com.mitsinsar.cdb.agent.input.dispatchToComponent
 import com.mitsinsar.cdb.agent.input.osName
 import com.mitsinsar.cdb.agent.input.pasteChord
 import com.mitsinsar.cdb.agent.input.selectAllChord
+import com.mitsinsar.cdb.agent.menu.hasScreenMenuBar
 import com.mitsinsar.cdb.agent.menu.menuCommandHandlers
 import com.mitsinsar.cdb.agent.menu.menuShortcutRouter
 import com.mitsinsar.cdb.agent.screenshot.CaptureStep
@@ -165,11 +166,11 @@ internal object AgentStarter {
         val recompositionWait = recomposition.recompositionWait
         val announcementRetry = FocusAnnouncementRetry(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
         val targetWait = TargetWait(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
-        val pointingRetries = PointingRetries(announcementRetry, targetWait)
         val edtTargetPointer =
             lazy {
-                val targetPointer = TargetPointer(PointerPlanner(treeReader.value), pointerEvents.value)
-                EdtTargetPointer(edtRunner, targetPointer, pointingRetries)
+                val targetPointer =
+                    TargetPointer(PointerPlanner(treeReader.value, ::hasScreenMenuBar), pointerEvents.value)
+                EdtTargetPointer(edtRunner, targetPointer, PointingRetries(announcementRetry, targetWait))
             }
         val edtTreeReader = lazy { EdtTreeReader(edtRunner, treeReader.value, announcementRetry) }
         val treeCapture = lazy { TreeCapture(edtRunner, treeReader.value, announcementRetry) }

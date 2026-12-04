@@ -38,11 +38,16 @@ internal fun instantTargetWait(): TargetWait {
     return TargetWait(nanoTime = { nowNanos }, sleepNanos = { nanos -> nowNanos += nanos })
 }
 
-internal fun edtTargetPointerOver(treeReader: TreeReader): EdtTargetPointer {
+internal val noScreenMenuBars = ScreenMenuBars { false }
+
+internal fun edtTargetPointerOver(
+    treeReader: TreeReader,
+    screenMenuBars: ScreenMenuBars = noScreenMenuBars,
+): EdtTargetPointer {
     val events = PointerEvents({ EventQueue() }, nowMillis = { 0L })
     return EdtTargetPointer(
         EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
-        TargetPointer(PointerPlanner(treeReader), events),
+        TargetPointer(PointerPlanner(treeReader, screenMenuBars), events),
         PointingRetries(FocusAnnouncementRetry({ 0L }, { }), instantTargetWait()),
     )
 }

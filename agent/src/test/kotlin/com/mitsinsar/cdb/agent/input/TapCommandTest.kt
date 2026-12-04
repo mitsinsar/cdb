@@ -5,6 +5,8 @@ import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
+import com.mitsinsar.cdb.protocol.tree.NodeState
+import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -55,4 +57,30 @@ class TapCommandTest {
 
         assertEquals(1, treeReader.readCount)
     }
+
+    @Test
+    fun `refuses a tap on a screen menu bar item with the menu path`() {
+        val treeReader = ScriptedTreeReader(listOf(completeReadOf(menuBarNode("View", menuBarNode("Work")))))
+        val command = TapCommand(edtTargetPointerOver(treeReader) { true })
+
+        val outcome = command.handle(Command.Tap(exactText("Work"), window = null), connected)
+
+        val message = "\"Work\" is in the macOS menu bar; use cdb menu \"View\" \"Work\""
+        assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
+    }
+
+    @Test
+    fun `reports a hidden item of an in-window menu bar as missing`() {
+        val treeReader = ScriptedTreeReader(listOf(completeReadOf(menuBarNode("View", menuBarNode("Work")))))
+        val command = TapCommand(edtTargetPointerOver(treeReader))
+
+        val outcome = command.handle(Command.Tap(exactText("Work"), window = null), connected)
+
+        assertTrue((outcome as Outcome.Failure).error is AgentError.NotFound, "Outcome: $outcome")
+    }
+
+    private fun menuBarNode(
+        name: String,
+        vararg children: UiNode,
+    ): UiNode = namedNode(name, children.toList()).copy(states = setOf(NodeState.ENABLED, NodeState.IN_MENU_BAR))
 }
