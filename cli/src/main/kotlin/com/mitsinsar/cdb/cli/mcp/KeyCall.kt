@@ -4,7 +4,6 @@ import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.draftWithOptional
 import com.mitsinsar.cdb.cli.input.InputTargetInput
 import com.mitsinsar.cdb.cli.input.pressedText
-import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.typedOutcomeOf
 import com.mitsinsar.cdb.mcp.tools.cdb.KeyRequest
@@ -21,17 +20,18 @@ internal fun pressKeys(
     val selector =
         ElementSelector(request.on, request.contains, request.regex, request.onTag, request.role, request.index)
     val input = InputTargetInput(selector, request.onMark)
-    return sendToInputTarget(input, ON_TARGET_PARAMETERS) { target -> pressOn(request, target, runner) }
+    val requested = RequestedWait(ON_WAIT_PARAMETERS, request.waitMs)
+    return sendToWaitedTarget(input, requested) { target -> pressOn(request, target, runner) }
 }
 
 private fun pressOn(
     request: KeyRequest,
-    target: TargetDraft?,
+    target: WaitedTarget,
     runner: CommandRunner,
 ): ToolAnswer {
     val key =
-        draftWithOptional(target) { resolved ->
-            Command.Key(request.keys.map(RequestedKey::keyPress), resolved, windowOf(request.window))
+        draftWithOptional(target.draft) { resolved ->
+            Command.Key(request.keys.map(RequestedKey::keyPress), resolved, windowOf(request.window), target.waitMs)
         }
     return typedOutcomeOf<CommandResult.Pressed>(runner.runIfSupported(request.app, key)).toAnswer { answer ->
         val text = pressedText(answer.result, request.keys.map(RequestedKey::spec))

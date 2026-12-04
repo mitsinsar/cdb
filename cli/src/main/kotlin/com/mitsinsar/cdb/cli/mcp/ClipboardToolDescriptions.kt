@@ -10,7 +10,7 @@ internal fun clipboardSetParameters(): Map<String, String> =
     clipboardGetParameters() + mapOf(ParameterName.TEXT to McpToolText.CLIPBOARD_TEXT_HELP)
 
 internal fun pasteParameters(): Map<String, String> =
-    appParameters + selectorParameters +
+    appParameters + selectorParameters + targetWaitParameters +
         mapOf(
             ParameterName.TEXT to McpToolText.PASTED_TEXT_HELP,
             ParameterName.INTO to PasteText.intoHelp(ParameterName.CONTAINS),

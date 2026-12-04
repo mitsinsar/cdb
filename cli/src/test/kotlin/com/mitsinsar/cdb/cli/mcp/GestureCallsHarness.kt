@@ -11,6 +11,7 @@ import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.FEATURE_DRAG_VIA
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
+import com.mitsinsar.cdb.protocol.request.FEATURE_TARGET_WAIT
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec
@@ -25,7 +26,9 @@ internal val GESTURE_SETTINGS =
 internal val SEVERAL_MATCHES = AgentError.Ambiguous(listOf(GESTURE_SETTINGS, GESTURE_SETTINGS))
 
 private val SELECTOR_GESTURE_INFO =
-    GESTURE_INFO.copy(features = SELECTOR_FEATURES + FEATURE_SELECTOR_MARK + FEATURE_DRAG_VIA)
+    GESTURE_INFO.copy(
+        features = SELECTOR_FEATURES + FEATURE_SELECTOR_MARK + FEATURE_DRAG_VIA + FEATURE_TARGET_WAIT,
+    )
 
 internal class GestureCallsHarness(
     private val home: Path,

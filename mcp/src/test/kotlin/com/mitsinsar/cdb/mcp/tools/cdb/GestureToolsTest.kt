@@ -183,4 +183,20 @@ class GestureToolsTest {
 
         assertEquals("\"via\" must be an array of objects with numbers x and y.", invalidMessageOf(outcome))
     }
+
+    @Test
+    fun `reads how long to wait for the element of a scroll`() {
+        tools.call("scroll", """{"direction":"down","in":"List","waitMs":1500}""")
+
+        val expected = ScrollRequest(direction = ScrollDirection.DOWN, inText = "List", waitMs = 1_500)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `reads how long to wait for the start of a drag`() {
+        tools.call("drag", """{"text":"Card","toTag":"done","waitMs":2500}""")
+
+        val expected = DragRequest(PointerGestureRequest(text = "Card", waitMs = 2_500), toTag = "done")
+        assertEquals(listOf(expected), tools.requests)
+    }
 }

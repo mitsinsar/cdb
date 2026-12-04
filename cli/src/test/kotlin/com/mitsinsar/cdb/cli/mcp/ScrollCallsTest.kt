@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.cli.gesture.failed
 import com.mitsinsar.cdb.mcp.tools.cdb.ScrollRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_MAX_STEPS
 import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_DEFAULT_TIMEOUT_MS
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
@@ -117,5 +118,31 @@ class ScrollCallsTest {
         harness.toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(ScrollRequest(inMark = 12))
 
         assertEquals(TapTarget.ByMark(12, SAVE_ELEMENT), (harness.sent.single() as Command.Scroll).container)
+    }
+
+    @Test
+    fun `sends the default wait with a scroll container`() {
+        harness.toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(ScrollRequest(inTag = "rows"))
+
+        val sentWaits = harness.sent.map { command -> (command as Command.Scroll).targetWaitMs }
+        assertEquals(listOf(DEFAULT_TARGET_WAIT_MS), sentWaits)
+    }
+
+    @Test
+    fun `refuses waitMs on a scroll without a container`() {
+        val answer = harness.toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(ScrollRequest(waitMs = 5_000))
+
+        val expected = "\"waitMs\" needs a target: add \"in\", \"inTag\" or \"inMark\""
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `refuses waitMs on a scroll until`() {
+        val scroll = ScrollRequest(until = "Row 40", waitMs = 5_000)
+
+        val answer = harness.toolsAnswering(CommandResult.ScrolledTo(LATER_ROW, steps = 1)).scroll(scroll)
+
+        val expected = "\"waitMs\" does not go with \"until\"; \"until\" waits up to \"timeoutMs\" for its element."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 }

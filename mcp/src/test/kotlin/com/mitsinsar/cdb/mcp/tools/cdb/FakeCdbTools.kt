@@ -79,6 +79,7 @@ val describedParameters =
         "pollMs",
         "quietForMs",
         "holdMs",
+        "waitMs",
         "direction",
         "in",
         "inContains",

@@ -65,6 +65,7 @@ object ParameterName {
     const val POLL_MS = "pollMs"
     const val QUIET_FOR_MS = "quietForMs"
     const val HOLD_MS = "holdMs"
+    const val WAIT_MS = "waitMs"
     const val DIRECTION = "direction"
     const val IN = "in"
     const val IN_CONTAINS = "inContains"

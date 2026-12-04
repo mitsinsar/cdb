@@ -29,7 +29,7 @@ import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
 internal fun pointerGestureParameters(kind: PointerGestureKind): Map<String, String> = targetParameters(kind.name)
 
 private fun targetParameters(verb: String): Map<String, String> =
-    appParameters + selectorParameters +
+    appParameters + selectorParameters + targetWaitParameters +
         mapOf(
             ParameterName.TEXT to GestureText.textHelp(verb, ParameterName.CONTAINS),
             ParameterName.TAG to GestureText.tagHelp(verb),
@@ -49,7 +49,7 @@ internal fun longPressParameters(): Map<String, String> =
         )
 
 internal fun scrollParameters(): Map<String, String> =
-    appParameters +
+    appParameters + targetWaitParameters +
         mapOf(
             ParameterName.DIRECTION to ScrollText.DIRECTION_HELP,
             ParameterName.IN to ScrollText.inHelp(ParameterName.IN_CONTAINS),

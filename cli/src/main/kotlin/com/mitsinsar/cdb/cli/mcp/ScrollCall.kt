@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.CommandRunner
+import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.draftWithOptional
 import com.mitsinsar.cdb.cli.gesture.ScrollChoice
 import com.mitsinsar.cdb.cli.gesture.ScrollFlags
@@ -11,6 +12,7 @@ import com.mitsinsar.cdb.cli.gesture.scrolledToText
 import com.mitsinsar.cdb.cli.input.InputDraftChoice
 import com.mitsinsar.cdb.cli.input.InputTargetChoice
 import com.mitsinsar.cdb.cli.input.InputTargetInput
+import com.mitsinsar.cdb.cli.input.asksToWait
 import com.mitsinsar.cdb.cli.input.chooseInputDraft
 import com.mitsinsar.cdb.cli.input.chooseInputTarget
 import com.mitsinsar.cdb.cli.marks.TargetDraft
@@ -87,7 +89,17 @@ private fun scrollBySteps(
     call: ScrollCall,
     scroll: Command.Scroll,
 ): ToolAnswer {
-    val draft = draftWithOptional(call.container) { resolved -> scroll.copy(container = resolved) }
+    val requested = RequestedWait(SCROLL_WAIT_PARAMETERS, call.request.waitMs)
+    return sendWithTargetWait(requested, call.container) { target -> sendScroll(call, scroll, target.waitMs) }
+}
+
+private fun sendScroll(
+    call: ScrollCall,
+    scroll: Command.Scroll,
+    waitMs: Long,
+): ToolAnswer {
+    val draft =
+        draftWithOptional(call.container) { resolved -> scroll.copy(container = resolved, targetWaitMs = waitMs) }
     val outcome = call.runner.runIfSupported(call.request.app, draft)
     return typedOutcomeOf<CommandResult.Scrolled>(outcome).toAnswer { answer ->
         succeeded(scrolledText(answer.result, scroll.direction), CommandResultCodec.encodeObject(answer.result))
@@ -98,9 +110,13 @@ private fun scrollUntilShows(
     call: ScrollCall,
     scrollUntil: Command.ScrollUntil,
 ): ToolAnswer {
+    if (asksToWait(call.request.waitMs)) return ToolAnswer.InvalidArguments(waitWithUntil())
     val draft = draftWithOptional(call.container) { resolved -> scrollUntil.copy(container = resolved) }
     val outcome = call.runner.runIfSupported(call.request.app, draft)
     return typedOutcomeOf<CommandResult.ScrolledTo>(outcome).toAnswer { answer ->
         succeeded(scrolledToText(answer.result), CommandResultCodec.encodeObject(answer.result))
     }
 }
+
+private fun waitWithUntil(): String =
+    TargetWaitText.notWithUntil(TARGET_WAIT_PARAMETER, SCROLL_PARAMETERS.until.text, SCROLL_PARAMETERS.timeout)

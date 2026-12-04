@@ -12,6 +12,7 @@ import com.mitsinsar.cdb.cli.PasteText
 import com.mitsinsar.cdb.cli.ScreenshotText
 import com.mitsinsar.cdb.cli.ScrollText
 import com.mitsinsar.cdb.cli.TapText
+import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.WaitText
 import com.mitsinsar.cdb.cli.accessibility.AccessibilityText
 import com.mitsinsar.cdb.cli.attach.AttachText
@@ -30,10 +31,18 @@ import com.mitsinsar.cdb.client.wait.DEFAULT_WAIT_TIMEOUT_MS
 import com.mitsinsar.cdb.mcp.tools.cdb.ParameterName
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolName
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolTexts
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.DEFAULT_WAIT_POLL_MS
+import com.mitsinsar.cdb.protocol.request.TARGET_WAIT_MAX_MS
 
 internal val appParameters =
     mapOf(ParameterName.APP to CliText.APP_OPTION_HELP, ParameterName.WINDOW to CliText.WINDOW_OPTION_HELP)
+
+internal val targetWaitParameters =
+    mapOf(
+        ParameterName.WAIT_MS to
+            TargetWaitText.parameterHelp(DEFAULT_TARGET_WAIT_MS, TARGET_WAIT_MAX_MS, McpToolText.MILLISECONDS),
+    )
 
 internal val selectorParameters =
     mapOf(
@@ -129,7 +138,7 @@ private fun dumpParameters(): Map<String, String> =
         )
 
 private fun tapParameters(): Map<String, String> =
-    appParameters + selectorParameters +
+    appParameters + selectorParameters + targetWaitParameters +
         mapOf(
             ParameterName.TEXT to GestureText.textHelp(TAP_KIND.name, ParameterName.CONTAINS),
             ParameterName.TAG to TapText.TAG_OPTION_HELP,
@@ -138,7 +147,7 @@ private fun tapParameters(): Map<String, String> =
         )
 
 private fun typeParameters(): Map<String, String> =
-    appParameters + selectorParameters +
+    appParameters + selectorParameters + targetWaitParameters +
         mapOf(
             ParameterName.TEXT to McpToolText.TYPED_TEXT_HELP,
             ParameterName.INTO to InputText.intoHelp(ParameterName.CONTAINS),
@@ -148,7 +157,7 @@ private fun typeParameters(): Map<String, String> =
         )
 
 private fun keyParameters(): Map<String, String> =
-    appParameters + selectorParameters +
+    appParameters + selectorParameters + targetWaitParameters +
         mapOf(
             ParameterName.KEYS to InputText.KEYS_HELP,
             ParameterName.ON to InputText.onHelp(ParameterName.CONTAINS),

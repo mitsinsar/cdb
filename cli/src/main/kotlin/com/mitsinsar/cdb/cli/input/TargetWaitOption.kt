@@ -25,10 +25,10 @@ internal fun CliktCommand.targetWaitOrUsageError(
     requestedMs: Long?,
     target: TargetDraft?,
     names: InputTargetNames,
-): Long {
-    if (target != null) return targetWaitOrDefault(requestedMs)
-    if (!asksToWait(requestedMs)) return NO_TARGET_WAIT_MS
-    throw UsageError(TargetWaitText.needsTarget(TARGET_WAIT_FLAG, names)).apply { context = currentContext }
-}
+): Long =
+    when (val choice = chooseTargetWait(requestedMs, target, TargetWaitNames(TARGET_WAIT_FLAG, names))) {
+        is TargetWaitChoice.Chosen -> choice.waitMs
+        is TargetWaitChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
+    }
 
 internal fun asksToWait(requestedMs: Long?): Boolean = requestedMs != null && requestedMs > NO_TARGET_WAIT_MS

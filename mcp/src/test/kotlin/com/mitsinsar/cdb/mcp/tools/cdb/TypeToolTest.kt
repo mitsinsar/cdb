@@ -64,4 +64,11 @@ class TypeToolTest {
             invalidMessageOf(outcome),
         )
     }
+
+    @Test
+    fun `reads how long to wait for the element to type into`() {
+        tools.call("type", """{"text":"hi","into":"Search","waitMs":3000}""")
+
+        assertEquals(listOf(TypeRequest(text = "hi", into = "Search", waitMs = 3_000)), tools.requests)
+    }
 }

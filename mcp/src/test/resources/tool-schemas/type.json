@@ -14,7 +14,8 @@
       "role": { "type": "string", "description": "type role." },
       "regex": { "type": "boolean", "description": "type regex." },
       "intoMark": { "type": "integer", "minimum": 1, "description": "type intoMark." },
-      "clear": { "type": "boolean", "description": "type clear." }
+      "clear": { "type": "boolean", "description": "type clear." },
+      "waitMs": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "type waitMs." }
     },
     "required": ["text"],
     "additionalProperties": false

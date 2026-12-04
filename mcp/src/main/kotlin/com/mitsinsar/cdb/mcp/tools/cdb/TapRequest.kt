@@ -13,4 +13,5 @@ data class TapRequest(
     val role: String? = null,
     val regex: Boolean = false,
     val mark: Int? = null,
+    val waitMs: Long? = null,
 )

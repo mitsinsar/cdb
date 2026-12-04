@@ -124,4 +124,25 @@ class TapToolTest {
 
         assertEquals(listOf(TapRequest(text = "OK")), tools.requests)
     }
+
+    @Test
+    fun `reads how long to wait for the element`() {
+        tools.call("tap", """{"text":"OK","waitMs":5000}""")
+
+        assertEquals(listOf(TapRequest(text = "OK", waitMs = 5_000)), tools.requests)
+    }
+
+    @Test
+    fun `reads a wait of zero`() {
+        tools.call("tap", """{"text":"OK","waitMs":0}""")
+
+        assertEquals(listOf(TapRequest(text = "OK", waitMs = 0)), tools.requests)
+    }
+
+    @Test
+    fun `refuses waitMs above 60000`() {
+        val outcome = tools.call("tap", """{"text":"OK","waitMs":60001}""")
+
+        assertEquals("\"waitMs\" must be an integer from 0 to 60000.", invalidMessageOf(outcome))
+    }
 }

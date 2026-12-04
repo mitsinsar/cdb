@@ -15,6 +15,7 @@ private val pasteSchema =
             regexProperty,
             markProperty(ParameterName.INTO_MARK),
             booleanProperty(ParameterName.NO_RESTORE),
+            targetWaitProperty,
         ),
         required = listOf(ParameterName.TEXT),
     )
@@ -36,6 +37,7 @@ private fun readPasteRequest(arguments: ToolArguments): ArgumentRead<PasteReques
                 regex = arguments.regex(),
                 intoMark = arguments.mark(ParameterName.INTO_MARK),
                 noRestore = arguments.flag(ParameterName.NO_RESTORE),
+                waitMs = arguments.targetWait(),
             )
         }
     return arguments.checked(request)

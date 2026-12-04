@@ -1,7 +1,6 @@
 package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.CommandRunner
-import com.mitsinsar.cdb.cli.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.gesture.DOUBLE_TAP_KIND
 import com.mitsinsar.cdb.cli.gesture.HOVER_KIND
@@ -13,6 +12,7 @@ import com.mitsinsar.cdb.cli.gesture.TapTargetInput
 import com.mitsinsar.cdb.cli.gesture.chooseTapDraft
 import com.mitsinsar.cdb.cli.gesture.gestureText
 import com.mitsinsar.cdb.cli.gesture.pointerResultNode
+import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.typedOutcomeOf
@@ -71,8 +71,11 @@ private fun sendLongPress(
     runner: CommandRunner,
 ): ToolAnswer {
     val window = windowOf(request.target.window)
+    val waitMs = targetWaitOrDefault(request.target.waitMs)
     val longPress =
-        draftWith(target) { resolved -> Command.LongPress(resolved, window, request.holdMs ?: LONG_PRESS_DEFAULT_MS) }
+        draftWith(
+            target,
+        ) { resolved -> Command.LongPress(resolved, window, request.holdMs ?: LONG_PRESS_DEFAULT_MS, waitMs) }
     val outcome = runner.runIfSupported(request.target.app, longPress)
     return typedOutcomeOf<CommandResult.LongPressed>(outcome).toAnswer { answer ->
         val text = gestureText(LONG_PRESSED, answer.result.node, target)
@@ -91,7 +94,10 @@ private fun sendPointerGesture(
     runner: CommandRunner,
 ): ToolAnswer {
     val (request, target) = chosen
-    val draft = draftWith(target) { resolved -> kind.command(resolved, windowOf(request.window), NO_TARGET_WAIT_MS) }
+    val draft =
+        draftWith(
+            target,
+        ) { resolved -> kind.command(resolved, windowOf(request.window), targetWaitOrDefault(request.waitMs)) }
     val outcome = kind.send(runner, request.app, draft)
     return typedOutcomeOf<CommandResult>(outcome).toAnswer { answer ->
         if (!kind.expectedResult.isInstance(answer.result)) return@toAnswer failedWith(unexpectedResult(answer.app))

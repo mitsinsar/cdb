@@ -21,4 +21,5 @@ data class ScrollRequest(
     val regex: Boolean = false,
     val maxSteps: Int? = null,
     val timeoutMs: Long? = null,
+    val waitMs: Long? = null,
 )

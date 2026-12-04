@@ -6,6 +6,14 @@ internal object TargetWaitText {
     fun help(defaultMillis: Long): String =
         "Wait up to this long for the element to appear (default ${DurationText.of(defaultMillis)}; 0 to fail at once)"
 
+    fun parameterHelp(
+        defaultMillis: Long,
+        longestMillis: Long,
+        format: String,
+    ): String =
+        "How long to wait for the element to appear, $format, at most ${DurationText.of(longestMillis)}. " +
+            "Default: ${DurationText.of(defaultMillis)}; 0 fails at once."
+
     fun tooLong(
         waitName: String,
         longestMillis: Long,

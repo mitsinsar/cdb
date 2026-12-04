@@ -18,4 +18,5 @@ data class KeyRequest(
     val role: String? = null,
     val regex: Boolean = false,
     val onMark: Int? = null,
+    val waitMs: Long? = null,
 )

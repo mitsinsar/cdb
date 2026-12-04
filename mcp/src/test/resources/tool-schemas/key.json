@@ -18,7 +18,8 @@
       "index": { "type": "integer", "minimum": 0, "description": "key index." },
       "role": { "type": "string", "description": "key role." },
       "regex": { "type": "boolean", "description": "key regex." },
-      "onMark": { "type": "integer", "minimum": 1, "description": "key onMark." }
+      "onMark": { "type": "integer", "minimum": 1, "description": "key onMark." },
+      "waitMs": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "key waitMs." }
     },
     "required": ["keys"],
     "additionalProperties": false

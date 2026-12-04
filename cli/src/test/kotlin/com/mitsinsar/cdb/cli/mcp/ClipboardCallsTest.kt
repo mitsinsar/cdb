@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_CLIPBOARD_GET
 import com.mitsinsar.cdb.protocol.request.COMMAND_CLIPBOARD_SET
 import com.mitsinsar.cdb.protocol.request.COMMAND_PASTE
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.SLICE_ONE_COMMANDS
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.TextMatch
@@ -71,7 +72,12 @@ class ClipboardCallsTest {
         tools(CommandResult.Pasted(search, 2)).paste(request)
 
         val target = TapTarget.ByText("^Search", TextMatch.REGEX, index = null, role = "text")
-        assertEquals(listOf<Command>(Command.Paste("hi", target, window = null, restore = true)), sent)
+        assertEquals(
+            listOf<Command>(
+                Command.Paste("hi", target, window = null, restore = true, targetWaitMs = DEFAULT_TARGET_WAIT_MS),
+            ),
+            sent,
+        )
     }
 
     @Test

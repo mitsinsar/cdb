@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.cli.gesture.DragPathNames
 import com.mitsinsar.cdb.cli.gesture.ScrollFlagNames
 import com.mitsinsar.cdb.cli.gesture.TapTargetNames
 import com.mitsinsar.cdb.cli.input.InputTargetNames
+import com.mitsinsar.cdb.cli.input.TargetWaitNames
 import com.mitsinsar.cdb.cli.kill.KillNames
 import com.mitsinsar.cdb.cli.launch.LaunchTargetNames
 import com.mitsinsar.cdb.cli.record.RecordNames
@@ -201,6 +202,14 @@ internal val DRAG_END_PARAMETERS =
     )
 
 internal val SCROLL_CONTAINER_PARAMETERS = InputTargetNames(SCROLL_PARAMETERS.container, quoted(ParameterName.IN_MARK))
+
+internal val TARGET_WAIT_PARAMETER = quoted(ParameterName.WAIT_MS)
+
+internal val INTO_WAIT_PARAMETERS = TargetWaitNames(TARGET_WAIT_PARAMETER, INTO_TARGET_PARAMETERS)
+
+internal val ON_WAIT_PARAMETERS = TargetWaitNames(TARGET_WAIT_PARAMETER, ON_TARGET_PARAMETERS)
+
+internal val SCROLL_WAIT_PARAMETERS = TargetWaitNames(TARGET_WAIT_PARAMETER, SCROLL_CONTAINER_PARAMETERS)
 
 internal val DRAG_END_ELEMENT_PARAMETERS = InputTargetNames(DRAG_END_PARAMETERS.selector, quoted(ParameterName.TO_MARK))
 

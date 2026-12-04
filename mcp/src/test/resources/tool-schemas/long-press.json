@@ -63,6 +63,12 @@
         "minimum": 600,
         "maximum": 30000,
         "description": "long-press holdMs."
+      },
+      "waitMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60000,
+        "description": "long-press waitMs."
       }
     },
     "additionalProperties": false

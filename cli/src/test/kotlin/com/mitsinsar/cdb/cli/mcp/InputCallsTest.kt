@@ -16,6 +16,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_KEY
 import com.mitsinsar.cdb.protocol.request.COMMAND_TYPE
 import com.mitsinsar.cdb.protocol.request.COMMAND_WAIT
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.FEATURE_CLEAR_FIELD
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import com.mitsinsar.cdb.protocol.request.KeyName
@@ -48,7 +49,12 @@ class InputCallsTest {
         tools().type(request)
 
         val target = TapTarget.ByText("^Search", TextMatch.REGEX, index = null, role = "text")
-        assertEquals(listOf<Command>(Command.Type("hi", target, window = null, clear = false)), sent)
+        assertEquals(
+            listOf<Command>(
+                Command.Type("hi", target, window = null, clear = false, targetWaitMs = DEFAULT_TARGET_WAIT_MS),
+            ),
+            sent,
+        )
     }
 
     @Test
@@ -57,7 +63,13 @@ class InputCallsTest {
 
         tools().key(request)
 
-        val expected = Command.Key(listOf(KeyPress(KeyName.TAB)), TapTarget.ByRole("text", index = null), window = null)
+        val expected =
+            Command.Key(
+                listOf(KeyPress(KeyName.TAB)),
+                TapTarget.ByRole("text", index = null),
+                window = null,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
         assertEquals(listOf<Command>(expected), sent)
     }
 
@@ -92,7 +104,12 @@ class InputCallsTest {
         tools().type(TypeRequest(text = "hi", intoMark = 2))
 
         val target = TapTarget.ByMark(2, sampleMarkSet().marks[1].element)
-        assertEquals(listOf<Command>(Command.Type("hi", target, window = null, clear = false)), sent)
+        assertEquals(
+            listOf<Command>(
+                Command.Type("hi", target, window = null, clear = false, targetWaitMs = DEFAULT_TARGET_WAIT_MS),
+            ),
+            sent,
+        )
     }
 
     @Test
@@ -102,7 +119,17 @@ class InputCallsTest {
         tools().key(KeyRequest(keys = listOf(RequestedKey("tab", KeyPress(KeyName.TAB))), onMark = 1))
 
         val target = TapTarget.ByMark(1, sampleMarkSet().marks[0].element)
-        assertEquals(listOf<Command>(Command.Key(listOf(KeyPress(KeyName.TAB)), target, window = null)), sent)
+        assertEquals(
+            listOf<Command>(
+                Command.Key(
+                    listOf(KeyPress(KeyName.TAB)),
+                    target,
+                    window = null,
+                    targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+                ),
+            ),
+            sent,
+        )
     }
 
     @Test
@@ -123,7 +150,12 @@ class InputCallsTest {
 
         assertEquals("Cleared text \"Search\"", (answer as ToolAnswer.Succeeded).text)
         val target = TapTarget.ByText("Search", TextMatch.EXACT, index = null, role = null)
-        assertEquals(listOf<Command>(Command.Type("", target, window = null, clear = true)), sent)
+        assertEquals(
+            listOf<Command>(
+                Command.Type("", target, window = null, clear = true, targetWaitMs = DEFAULT_TARGET_WAIT_MS),
+            ),
+            sent,
+        )
     }
 
     private fun answered(result: CommandResult): ClientResult = ClientResult.Answered(Response.Outcome.Success(result))
@@ -138,5 +170,38 @@ class InputCallsTest {
             sent.add(command)
             answer
         }
+    }
+
+    @Test
+    fun `sends the requested wait with a type`() {
+        tools().type(TypeRequest(text = "hi", into = "Search", waitMs = 7_000))
+
+        assertEquals(listOf(7_000L), sent.map { command -> (command as Command.Type).targetWaitMs })
+    }
+
+    @Test
+    fun `refuses waitMs on type without a target`() {
+        val answer = tools().type(TypeRequest(text = "hi", waitMs = 5_000))
+
+        val expected = "\"waitMs\" needs a target: add \"into\", \"intoTag\" or \"intoMark\""
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+        assertEquals(emptyList<Command>(), sent)
+    }
+
+    @Test
+    fun `refuses waitMs on key without a target`() {
+        val keys = listOf(RequestedKey("tab", KeyPress(KeyName.TAB)))
+
+        val answer = tools().key(KeyRequest(keys = keys, waitMs = 5_000))
+
+        val expected = "\"waitMs\" needs a target: add \"on\", \"onTag\" or \"onMark\""
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `accepts a wait of zero on type without a target`() {
+        tools().type(TypeRequest(text = "hi", waitMs = 0))
+
+        assertEquals(listOf<Command>(Command.Type("hi", target = null, window = null, clear = false)), sent)
     }
 }

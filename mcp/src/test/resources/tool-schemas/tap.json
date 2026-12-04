@@ -19,7 +19,13 @@
       "index": { "type": "integer", "minimum": 0, "description": "tap index." },
       "role": { "type": "string", "description": "tap role." },
       "regex": { "type": "boolean", "description": "tap regex." },
-      "mark": { "type": "integer", "minimum": 1, "description": "tap mark." }
+      "mark": { "type": "integer", "minimum": 1, "description": "tap mark." },
+      "waitMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60000,
+        "description": "tap waitMs."
+      }
     },
     "additionalProperties": false
   }

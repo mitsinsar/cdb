@@ -31,6 +31,7 @@ private val scrollSchema =
             regexProperty,
             stepsProperty(ParameterName.MAX_STEPS, SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS),
             durationProperty(ParameterName.TIMEOUT_MS),
+            targetWaitProperty,
         ),
     )
 
@@ -58,6 +59,7 @@ private fun readScrollRequest(arguments: ToolArguments): ArgumentRead<ScrollRequ
             regex = arguments.regex(),
             maxSteps = arguments.steps(ParameterName.MAX_STEPS, SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS),
             timeoutMs = arguments.duration(ParameterName.TIMEOUT_MS),
+            waitMs = arguments.targetWait(),
         )
     return arguments.requestOf(request)
 }

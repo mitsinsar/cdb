@@ -14,7 +14,8 @@
       "role": { "type": "string", "description": "paste role." },
       "regex": { "type": "boolean", "description": "paste regex." },
       "intoMark": { "type": "integer", "minimum": 1, "description": "paste intoMark." },
-      "noRestore": { "type": "boolean", "description": "paste noRestore." }
+      "noRestore": { "type": "boolean", "description": "paste noRestore." },
+      "waitMs": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "paste waitMs." }
     },
     "required": ["text"],
     "additionalProperties": false

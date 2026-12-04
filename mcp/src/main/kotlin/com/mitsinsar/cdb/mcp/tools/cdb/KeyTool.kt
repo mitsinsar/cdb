@@ -14,6 +14,7 @@ private val keySchema =
             roleProperty,
             regexProperty,
             markProperty(ParameterName.ON_MARK),
+            targetWaitProperty,
         ),
         required = listOf(ParameterName.KEYS),
     )
@@ -38,6 +39,7 @@ private fun readKeyRequest(
                 role = arguments.role(),
                 regex = arguments.regex(),
                 onMark = arguments.mark(ParameterName.ON_MARK),
+                waitMs = arguments.targetWait(),
             )
         }
     return arguments.checked(request)

@@ -57,7 +57,13 @@
         "type": "boolean",
         "description": "double-tap regex."
       },
-      "mark": { "type": "integer", "minimum": 1, "description": "double-tap mark." }
+      "mark": { "type": "integer", "minimum": 1, "description": "double-tap mark." },
+      "waitMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60000,
+        "description": "double-tap waitMs."
+      }
     },
     "additionalProperties": false
   }

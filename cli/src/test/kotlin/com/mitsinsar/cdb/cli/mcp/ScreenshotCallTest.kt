@@ -18,6 +18,7 @@ import com.mitsinsar.cdb.protocol.json.JsonString
 import com.mitsinsar.cdb.protocol.request.COMMAND_FIND
 import com.mitsinsar.cdb.protocol.request.COMMAND_WINDOWS
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.FEATURE_SCREENSHOT_TREE
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
 import com.mitsinsar.cdb.protocol.request.MarkedElement
@@ -73,7 +74,10 @@ class ScreenshotCallTest {
         tools.tap(TapRequest(mark = 1))
 
         val element = MarkedElement("push button", "Save", null, 0, SAVE_BOUNDS)
-        assertEquals(Command.Tap(TapTarget.ByMark(1, element), window = null), sent.last())
+        assertEquals(
+            Command.Tap(TapTarget.ByMark(1, element), window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS),
+            sent.last(),
+        )
     }
 
     @Test

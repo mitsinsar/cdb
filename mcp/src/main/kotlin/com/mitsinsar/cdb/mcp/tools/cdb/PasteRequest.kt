@@ -12,4 +12,5 @@ data class PasteRequest(
     val regex: Boolean = false,
     val intoMark: Int? = null,
     val noRestore: Boolean = false,
+    val waitMs: Long? = null,
 )

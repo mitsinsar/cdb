@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.mcp.tools.cdb.PointerGestureRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.TapRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.LONG_PRESS_DEFAULT_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.TextMatch
@@ -32,7 +33,10 @@ class PointerCallsTest {
         val answer = harness.toolsAnswering(result).doubleTap(PointerGestureRequest(text = "Settings"))
 
         val target = TapTarget.ByText("Settings", TextMatch.EXACT, index = null)
-        assertEquals(listOf<Command>(Command.DoubleTap(target, window = null)), harness.sent)
+        assertEquals(
+            listOf<Command>(Command.DoubleTap(target, window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            harness.sent,
+        )
         assertEquals(ToolAnswer.Succeeded("Double-tapped ${summarize(GESTURE_SETTINGS)}", encoded(result)), answer)
     }
 
@@ -46,7 +50,10 @@ class PointerCallsTest {
             ).doubleTap(PointerGestureRequest(text = "^Set", role = "push button", regex = true))
 
         val target = TapTarget.ByText("^Set", TextMatch.REGEX, index = null, role = "push button")
-        assertEquals(listOf<Command>(Command.DoubleTap(target, window = null)), harness.sent)
+        assertEquals(
+            listOf<Command>(Command.DoubleTap(target, window = null, targetWaitMs = DEFAULT_TARGET_WAIT_MS)),
+            harness.sent,
+        )
     }
 
     @Test
@@ -85,7 +92,12 @@ class PointerCallsTest {
         val answer = harness.toolsAnswering(result).longPress(LongPressRequest(PointerGestureRequest(tag = "photo")))
 
         val target = TapTarget.ByTag("photo", index = null)
-        assertEquals(listOf<Command>(Command.LongPress(target, window = null, LONG_PRESS_DEFAULT_MS)), harness.sent)
+        assertEquals(
+            listOf<Command>(
+                Command.LongPress(target, window = null, LONG_PRESS_DEFAULT_MS, targetWaitMs = DEFAULT_TARGET_WAIT_MS),
+            ),
+            harness.sent,
+        )
         assertEquals(ToolAnswer.Succeeded("Long-pressed ${summarize(GESTURE_SETTINGS)}", encoded(result)), answer)
     }
 
@@ -118,5 +130,47 @@ class PointerCallsTest {
         val message = (answer as ToolAnswer.Failed).message
         assertTrue(message.startsWith("Element 12 (push button \"Save\") is no longer where"), message)
         assertTrue(message.endsWith("Take a new numbered screenshot: call screenshot with marks: true"), message)
+    }
+
+    @Test
+    fun `sends the default wait with a tap`() {
+        harness.toolsAnswering(CommandResult.Tapped(GESTURE_SETTINGS)).tap(TapRequest(text = "Settings"))
+
+        val target = TapTarget.ByText("Settings", TextMatch.EXACT, index = null)
+        assertEquals(listOf<Command>(Command.Tap(target, window = null, DEFAULT_TARGET_WAIT_MS)), harness.sent)
+    }
+
+    @Test
+    fun `sends the requested wait with a hover`() {
+        harness
+            .toolsAnswering(
+                CommandResult.Hovered(GESTURE_SETTINGS),
+            ).hover(PointerGestureRequest(tag = "a", waitMs = 0))
+
+        val sentWaits = harness.sent.map { command -> (command as Command.Hover).targetWaitMs }
+        assertEquals(listOf(0L), sentWaits)
+    }
+
+    @Test
+    fun `says it waited when the element is still missing`() {
+        val answer =
+            harness
+                .toolsAnswering(failed(AgentError.NotFound(listOf("Saved"))))
+                .tap(TapRequest(text = "Setings", waitMs = 5_000))
+
+        val message = (answer as ToolAnswer.Failed).message
+        assertTrue(message.contains("after waiting 5s"), message)
+    }
+
+    @Test
+    fun `leaves out the wait note when the agent can wait`() {
+        val answer =
+            harness
+                .toolsAnswering(
+                    failed(AgentError.NotFound(listOf("Saved"))),
+                ).tap(TapRequest(text = "Setings"))
+
+        val message = (answer as ToolAnswer.Failed).message
+        assertTrue(!message.contains("cannot wait"), message)
     }
 }

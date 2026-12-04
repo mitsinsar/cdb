@@ -15,6 +15,7 @@ import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.json.JsonParseResult
 import com.mitsinsar.cdb.protocol.json.parseJson
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DEFAULT_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_STEPS
 import com.mitsinsar.cdb.protocol.request.TapTarget
@@ -70,6 +71,7 @@ class DragCallsTest {
                 null,
                 DRAG_DEFAULT_STEPS,
                 DRAG_DEFAULT_DURATION_MS,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
             )
         assertEquals(listOf<Command>(expected), harness.sent)
         assertEquals(
@@ -147,4 +149,13 @@ class DragCallsTest {
     }
 
     private fun arguments(json: String): JsonObject = (parseJson(json) as JsonParseResult.Parsed).value as JsonObject
+
+    @Test
+    fun `sends the requested wait with a drag`() {
+        val request = DragRequest(PointerGestureRequest(text = "Settings", waitMs = 9_000), toTag = "done")
+
+        harness.toolsAnswering(CommandResult.Dragged(GESTURE_SETTINGS, LATER_ROW)).drag(request)
+
+        assertEquals(listOf(9_000L), harness.sent.map { command -> (command as Command.Drag).targetWaitMs })
+    }
 }

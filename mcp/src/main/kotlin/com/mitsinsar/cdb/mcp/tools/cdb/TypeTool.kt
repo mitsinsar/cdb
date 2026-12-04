@@ -15,6 +15,7 @@ private val typeSchema =
             regexProperty,
             markProperty(ParameterName.INTO_MARK),
             booleanProperty(ParameterName.CLEAR),
+            targetWaitProperty,
         ),
         required = listOf(ParameterName.TEXT),
     )
@@ -40,6 +41,7 @@ private fun readTypeRequest(arguments: ToolArguments): ArgumentRead<TypeRequest>
                     regex = arguments.regex(),
                     intoMark = arguments.mark(ParameterName.INTO_MARK),
                     clear = isClear,
+                    waitMs = arguments.targetWait(),
                 )
             }
     return arguments.checked(request)

@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.cli.gesture.draggedText
 import com.mitsinsar.cdb.cli.input.InputDraftChoice
 import com.mitsinsar.cdb.cli.input.InputTargetInput
 import com.mitsinsar.cdb.cli.input.chooseInputDraft
+import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.typedOutcomeOf
@@ -80,6 +81,7 @@ private fun dragDraftOf(
             request.steps ?: DRAG_DEFAULT_STEPS,
             request.durationMs ?: DRAG_DEFAULT_DURATION_MS,
             request.via.map { point -> Point(point.x, point.y) },
+            targetWaitOrDefault(request.from.waitMs),
         )
     }
 

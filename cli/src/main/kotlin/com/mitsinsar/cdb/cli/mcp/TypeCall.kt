@@ -4,7 +4,6 @@ import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.draftWithOptional
 import com.mitsinsar.cdb.cli.input.InputTargetInput
 import com.mitsinsar.cdb.cli.input.typeResultText
-import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.typedOutcomeOf
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
@@ -20,17 +19,18 @@ internal fun typeText(
     val selector =
         ElementSelector(request.into, request.contains, request.regex, request.intoTag, request.role, request.index)
     val input = InputTargetInput(selector, request.intoMark)
-    return sendToInputTarget(input, INTO_TARGET_PARAMETERS) { target -> typeInto(request, target, runner) }
+    val requested = RequestedWait(INTO_WAIT_PARAMETERS, request.waitMs)
+    return sendToWaitedTarget(input, requested) { target -> typeInto(request, target, runner) }
 }
 
 private fun typeInto(
     request: TypeRequest,
-    target: TargetDraft?,
+    target: WaitedTarget,
     runner: CommandRunner,
 ): ToolAnswer {
     val type =
-        draftWithOptional(target) { resolved ->
-            Command.Type(request.text, resolved, windowOf(request.window), request.clear)
+        draftWithOptional(target.draft) { resolved ->
+            Command.Type(request.text, resolved, windowOf(request.window), request.clear, target.waitMs)
         }
     return typedOutcomeOf<CommandResult.Typed>(runner.runIfSupported(request.app, type)).toAnswer { answer ->
         succeeded(typeResultText(request.text, answer.result), CommandResultCodec.encodeObject(answer.result))

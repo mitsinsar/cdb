@@ -4,7 +4,6 @@ import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.draftWithOptional
 import com.mitsinsar.cdb.cli.input.InputTargetInput
 import com.mitsinsar.cdb.cli.input.pastedText
-import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.ElementSelector
 import com.mitsinsar.cdb.cli.typedOutcomeOf
 import com.mitsinsar.cdb.mcp.tools.cdb.PasteRequest
@@ -20,17 +19,18 @@ internal fun pasteText(
     val selector =
         ElementSelector(request.into, request.contains, request.regex, request.intoTag, request.role, request.index)
     val input = InputTargetInput(selector, request.intoMark)
-    return sendToInputTarget(input, INTO_TARGET_PARAMETERS) { target -> pasteInto(request, target, runner) }
+    val requested = RequestedWait(INTO_WAIT_PARAMETERS, request.waitMs)
+    return sendToWaitedTarget(input, requested) { target -> pasteInto(request, target, runner) }
 }
 
 private fun pasteInto(
     request: PasteRequest,
-    target: TargetDraft?,
+    target: WaitedTarget,
     runner: CommandRunner,
 ): ToolAnswer {
     val paste =
-        draftWithOptional(target) { resolved ->
-            Command.Paste(request.text, resolved, windowOf(request.window), restore = !request.noRestore)
+        draftWithOptional(target.draft) { resolved ->
+            Command.Paste(request.text, resolved, windowOf(request.window), !request.noRestore, target.waitMs)
         }
     return typedOutcomeOf<CommandResult.Pasted>(runner.runIfSupported(request.app, paste)).toAnswer { answer ->
         succeeded(pastedText(answer.result), CommandResultCodec.encodeObject(answer.result))

@@ -57,7 +57,13 @@
         "type": "boolean",
         "description": "right-click regex."
       },
-      "mark": { "type": "integer", "minimum": 1, "description": "right-click mark." }
+      "mark": { "type": "integer", "minimum": 1, "description": "right-click mark." },
+      "waitMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60000,
+        "description": "right-click waitMs."
+      }
     },
     "additionalProperties": false
   }

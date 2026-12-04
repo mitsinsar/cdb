@@ -12,4 +12,5 @@ data class TypeRequest(
     val regex: Boolean = false,
     val intoMark: Int? = null,
     val clear: Boolean = false,
+    val waitMs: Long? = null,
 )

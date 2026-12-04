@@ -126,6 +126,12 @@
         "minimum": 0,
         "maximum": 30000,
         "description": "drag durationMs."
+      },
+      "waitMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 60000,
+        "description": "drag waitMs."
       }
     },
     "additionalProperties": false
