@@ -73,6 +73,8 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 | `quit()` | `CdbAppActions` | How many windows were asked to close. It does not wait for the app to exit |
 | `chooseFile(paths: List<Path>, window = null)`, `chooseFile(vararg paths: Path)` | `CdbAppFileDialogs` | The `CommandResult.FileDialogChosen`. Answers the open native file dialog with the paths, sent as absolute normalized paths |
 | `cancelFileDialog(window = null)` | `CdbAppFileDialogs` | The `CommandResult.FileDialogCancelled`. Cancels the open native file dialog |
+| `menus(window = null)` | `CdbAppMenus` | The menu bar of `window`, or of the focused window, as a list of `MenuEntry` trees |
+| `menu(vararg path: String)` | `CdbAppMenus` | The `MenuEntry` of the item chosen by its menu path, such as `menu("View", "Work")`. The menu is not opened |
 | `dump(window = null)` | `CdbAppReading` | The UI tree of `window`, or of every window |
 | `find(target, window = null)` | `CdbAppReading` | The matching elements; an empty list when none match |
 | `assertElement(target, check = ElementCheck.Exists, window = null)` | `CdbAppReading` | The element, when it passes `check` |
@@ -90,6 +92,8 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 `send(command: Command): CommandResult` is a member of `CdbApp`: it sends any protocol command as it is and returns the agent's result, for what the typed functions do not cover. Waits poll every 100 ms and count the UI as idle after 300 ms without a change, as `cdb wait` does. Every function with defaults has Java overloads, and durations are `java.time.Duration`.
 
 `chooseFile` and `cancelFileDialog` throw `CdbException.Refused` with `AgentError.NotFound` when no file dialog is open, with `AgentError.Ambiguous` when several are open and no window is named, and with `AgentError.BadRequest` when the named window is not a file dialog; `chooseFile` also throws `AgentError.BadRequest` for a path the agent refuses. On macOS the native panel stays on screen until the app quits; the library can keep driving the app.
+
+`menus` throws `CdbException.Refused` with `AgentError.NotFound` when the app has no menu bar. `menu` throws it with `AgentError.NotFound` (its `closest` names the nearest names) when no menu or item matches, and with `AgentError.BadRequest` when the item is disabled or the path ends on a menu.
 
 An unknown state or route, or no link handler, throws `CdbException.Refused` with `AgentError.NotFound`; a route or link handler that threw, `AgentError.HookFailed`. A state read right after `tap` can be stale until the app recomposes: `waitFor` the visible change first.
 
