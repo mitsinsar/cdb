@@ -98,4 +98,32 @@ class WindowCommandCodecTest {
 
         assertTrue("change.kind" in reason && "shake" in reason, reason)
     }
+
+    @Test
+    fun `round trips a dialog choose and a dialog cancel`() {
+        val window = WindowSelector.ByTitle("Open")
+
+        assertRoundTrips(Command.DialogChoose(window, listOf("/tmp/one.txt", "/tmp/two.txt")))
+        assertRoundTrips(Command.DialogChoose(window = null, paths = listOf("/tmp/one.txt")))
+        assertRoundTrips(Command.DialogCancel(window))
+        assertRoundTrips(Command.DialogCancel(window = null))
+    }
+
+    @Test
+    fun `rejects a dialog choose with no paths`() {
+        val result = RequestCodec.decode("""$ENVELOPE"command":"dialogChoose","paths":[]}""")
+
+        val reason = (result as DecodeResult.Rejected).reason
+        assertTrue("paths" in reason, reason)
+    }
+
+    @Test
+    fun `rejects a dialog choose with more than 1000 paths`() {
+        val paths = List(DIALOG_MAX_PATHS + 1) { index -> "\"/tmp/$index\"" }.joinToString(",")
+
+        val result = RequestCodec.decode("""$ENVELOPE"command":"dialogChoose","paths":[$paths]}""")
+
+        val reason = (result as DecodeResult.Rejected).reason
+        assertTrue("paths" in reason, reason)
+    }
 }

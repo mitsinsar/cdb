@@ -19,6 +19,7 @@ internal fun Command.elementTarget(): TapTarget? =
         is Command.Dump, is Command.Screenshot, Command.Info -> null
         Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> null
         Command.ListWindows, is Command.ChangeWindow, is Command.ProcessInfo -> null
+        is Command.DialogChoose, is Command.DialogCancel -> null
         is HookCommand -> null
     }
 

@@ -63,4 +63,22 @@ class WindowResultCodecTest {
         val expected = CommandResult.WindowRefused(window, WindowRefusal.UNKNOWN)
         assertEquals(DecodeResult.Decoded(expected), decodeResult(text))
     }
+
+    @Test
+    fun `round trips a chosen file dialog`() {
+        val paths = listOf("/tmp/one.txt", "/tmp/two.txt")
+
+        assertRoundTrips(CommandResult.FileDialogChosen(window, paths, areFilesSet = true))
+        assertRoundTrips(CommandResult.FileDialogChosen(window, listOf("/tmp/one.txt"), areFilesSet = false))
+    }
+
+    @Test
+    fun `round trips a cancelled file dialog`() {
+        assertRoundTrips(CommandResult.FileDialogCancelled(window))
+    }
+
+    @Test
+    fun `round trips the file dialog refusal`() {
+        assertRoundTrips(CommandResult.WindowRefused(window, WindowRefusal.FILE_DIALOG))
+    }
 }

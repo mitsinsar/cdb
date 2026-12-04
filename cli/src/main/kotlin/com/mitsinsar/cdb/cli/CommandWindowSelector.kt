@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.GestureCommand
 import com.mitsinsar.cdb.protocol.request.HookCommand
+import com.mitsinsar.cdb.protocol.request.WindowCommand
 import com.mitsinsar.cdb.protocol.request.WindowSelector
 
 internal fun Command.windowSelector(): WindowSelector? =
@@ -17,7 +18,15 @@ internal fun Command.windowSelector(): WindowSelector? =
         is Command.Key -> window
         is Command.Paste -> window
         is GestureCommand -> window
-        is Command.ChangeWindow -> window
+        is WindowCommand -> windowCommandSelector()
         Command.Info, Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> null
-        Command.ListWindows, is Command.ProcessInfo, is HookCommand -> null
+        is Command.ProcessInfo, is HookCommand -> null
+    }
+
+private fun WindowCommand.windowCommandSelector(): WindowSelector? =
+    when (this) {
+        Command.ListWindows -> null
+        is Command.ChangeWindow -> window
+        is Command.DialogChoose -> window
+        is Command.DialogCancel -> window
     }

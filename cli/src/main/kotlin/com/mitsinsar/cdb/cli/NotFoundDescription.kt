@@ -24,7 +24,7 @@ private fun describeMissing(
     flagNames: FlagNames,
 ): String =
     when (refusal.error.subject) {
-        MissingSubject.WINDOW -> {
+        MissingSubject.WINDOW, MissingSubject.FILE_DIALOG -> {
             describeMissingWindow(refusal.app, refusal.command.windowSelector(), refusal.error.closest)
         }
 

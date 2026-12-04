@@ -130,6 +130,15 @@ sealed interface Command {
         val change: WindowChange,
     ) : WindowCommand
 
+    data class DialogChoose(
+        val window: WindowSelector?,
+        val paths: List<String>,
+    ) : WindowCommand
+
+    data class DialogCancel(
+        val window: WindowSelector?,
+    ) : WindowCommand
+
     data class ReadState(
         val selection: StateSelection,
     ) : HookCommand

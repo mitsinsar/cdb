@@ -136,6 +136,16 @@ sealed interface CommandResult {
         val isClosed: Boolean,
     ) : WindowResult
 
+    data class FileDialogChosen(
+        val window: WindowInfo,
+        val paths: List<String>,
+        val areFilesSet: Boolean,
+    ) : WindowResult
+
+    data class FileDialogCancelled(
+        val window: WindowInfo,
+    ) : WindowResult
+
     data class WindowRefused(
         val window: WindowInfo,
         val reason: WindowRefusal,
@@ -165,6 +175,6 @@ sealed interface WindowResult : CommandResult
 
 sealed interface HookResult : CommandResult
 
-enum class WindowRefusal { NOT_A_FRAME, STATE_NOT_SUPPORTED, NOT_FOCUSABLE, UNKNOWN }
+enum class WindowRefusal { NOT_A_FRAME, STATE_NOT_SUPPORTED, NOT_FOCUSABLE, FILE_DIALOG, UNKNOWN }
 
 enum class CaptureMethod { SKIKO_SNAPSHOT, PAINT, SCREEN_CAPTURE, UNKNOWN }

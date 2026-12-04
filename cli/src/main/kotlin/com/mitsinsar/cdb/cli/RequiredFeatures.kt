@@ -36,6 +36,7 @@ private fun targetsOf(command: Command): List<TapTarget> =
         Command.Info, is Command.Dump, is Command.Screenshot -> emptyList()
         Command.ClipboardGet, is Command.ClipboardSet, is Command.Logs, Command.Quit -> emptyList()
         Command.ListWindows, is Command.ChangeWindow, is Command.ProcessInfo -> emptyList()
+        is Command.DialogChoose, is Command.DialogCancel -> emptyList()
         is HookCommand -> emptyList()
     }
 

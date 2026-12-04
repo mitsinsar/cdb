@@ -87,6 +87,6 @@ sealed interface AgentError {
     }
 }
 
-enum class MissingSubject { WINDOW, ELEMENT, STATE, ROUTE, LINK_HANDLER }
+enum class MissingSubject { WINDOW, ELEMENT, STATE, ROUTE, LINK_HANDLER, FILE_DIALOG }
 
-enum class NotFoundReason { END_OF_SCROLL }
+enum class NotFoundReason { END_OF_SCROLL, IN_FILE_DIALOG }

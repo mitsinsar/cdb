@@ -20,7 +20,7 @@ internal object WindowRefusalText {
             WindowRefusal.NOT_A_FRAME -> notAFrame(window, subject, change)
             WindowRefusal.STATE_NOT_SUPPORTED -> stateNotSupported(subject)
             WindowRefusal.NOT_FOCUSABLE -> notFocusable(window, subject)
-            WindowRefusal.UNKNOWN -> unknownReason(subject)
+            WindowRefusal.UNKNOWN, WindowRefusal.FILE_DIALOG -> unknownReason(subject)
         }
     }
 

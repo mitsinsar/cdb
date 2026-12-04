@@ -181,6 +181,19 @@ class AgentErrorWireTest {
         }
     }
 
+    @Test
+    fun `round-trips the file dialog subject and reason`() {
+        assertFailureRoundTrips(AgentError.NotFound(closest = emptyList(), subject = MissingSubject.FILE_DIALOG))
+        assertFailureRoundTrips(AgentError.NotFound(closest = emptyList(), reason = NotFoundReason.IN_FILE_DIALOG))
+    }
+
+    @Test
+    fun `describes a missing file dialog as no file dialog open`() {
+        val error = AgentError.NotFound(closest = emptyList(), subject = MissingSubject.FILE_DIALOG)
+
+        assertEquals("No file dialog open", error.describe())
+    }
+
     private fun assertFailureRoundTrips(error: AgentError) {
         val response = Response(id = 3L, outcome = Response.Outcome.Failure(error))
 
