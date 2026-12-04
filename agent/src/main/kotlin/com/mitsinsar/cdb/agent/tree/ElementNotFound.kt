@@ -11,6 +11,4 @@ internal fun elementNotFound(
 ): AgentError.NotFound = AgentError.NotFound(closest, MissingSubject.ELEMENT, reasonOfMiss(searchedWindows))
 
 private fun reasonOfMiss(searchedWindows: List<WindowTree>): NotFoundReason? =
-    NotFoundReason.IN_FILE_DIALOG.takeIf {
-        searchedWindows.isNotEmpty() && searchedWindows.all(WindowTree::isFileDialog)
-    }
+    NotFoundReason.IN_FILE_DIALOG.takeIf { searchedWindows.any(WindowTree::isFileDialog) }

@@ -10,10 +10,17 @@ class ElementNotFoundTest {
     private val fileDialog = windowOf().copy(isFileDialog = true)
 
     @Test
-    fun `gives no reason when a searched window is not a file dialog`() {
-        val error = elementNotFound(listOf("Settings"), listOf(fileDialog, ordinaryWindow))
+    fun `gives no reason when no searched window is a file dialog`() {
+        val error = elementNotFound(listOf("Settings"), listOf(ordinaryWindow))
 
         assertEquals(AgentError.NotFound(listOf("Settings")), error)
+    }
+
+    @Test
+    fun `blames the file dialog when it is searched beside its owner`() {
+        val error = elementNotFound(listOf("Settings"), listOf(ordinaryWindow, fileDialog))
+
+        assertEquals(NotFoundReason.IN_FILE_DIALOG, error.reason)
     }
 
     @Test

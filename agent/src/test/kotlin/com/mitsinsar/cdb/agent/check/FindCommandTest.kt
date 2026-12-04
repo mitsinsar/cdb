@@ -129,6 +129,17 @@ class FindCommandTest {
         assertEquals(Outcome.Failure(expected), outcome)
     }
 
+    @Test
+    fun `marks a miss when no window is named and a file dialog is among the windows`() {
+        val fileDialog = windowOf().copy(index = 1, isFileDialog = true)
+        windowRead = WindowRead.Windows(listOf(windowOf(other), fileDialog), false, true, false)
+
+        val outcome = find(regex("^Open$"))
+
+        val expected = AgentError.NotFound(listOf("Settings"), reason = NotFoundReason.IN_FILE_DIALOG)
+        assertEquals(Outcome.Failure(expected), outcome)
+    }
+
     private fun regex(pattern: String) = TapTarget.ByText(pattern, TextMatch.REGEX, index = null)
 
     private fun matches(vararg nodes: UiNode): Outcome = Outcome.Success(CommandResult.Matches(nodes.toList()))
