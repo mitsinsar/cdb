@@ -55,7 +55,8 @@ internal fun edtTargetPointerOver(
 internal fun settledClickOver(
     treeReader: TreeReader,
     recompositionWait: RecompositionWait,
-): SettledClick = SettledClick(edtTargetPointerOver(treeReader), recompositionWait, instantTargetWait())
+    screenMenuBars: ScreenMenuBars = noScreenMenuBars,
+): SettledClick = SettledClick(edtTargetPointerOver(treeReader, screenMenuBars), recompositionWait, instantTargetWait())
 
 internal fun focusOwnerOver(treeReader: TreeReader): FocusOwner {
     val recompositionWait = RecompositionWait({ RecomposerRead.Unavailable }, System::nanoTime, sleepNanos = {})

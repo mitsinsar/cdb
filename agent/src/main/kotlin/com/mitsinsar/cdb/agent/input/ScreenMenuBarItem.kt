@@ -16,12 +16,12 @@ internal fun screenMenuBarRefusal(
     windows: List<WindowTree>,
     target: TapTarget,
     screenMenuBars: ScreenMenuBars,
-): PointerPlan.Refused? {
+): AgentError? {
     val item =
         findHiddenMenuBarMatches(windows, target).firstOrNull { node ->
             screenMenuBars.hasScreenMenuBar(node.windowIndex)
         } ?: return null
-    return PointerPlan.Refused(AgentError.BadRequest(screenMenuBarItemText(menuBarPathTo(windows, item))))
+    return AgentError.BadRequest(screenMenuBarItemText(menuBarPathTo(windows, item)))
 }
 
 private fun screenMenuBarItemText(path: List<String>): String {

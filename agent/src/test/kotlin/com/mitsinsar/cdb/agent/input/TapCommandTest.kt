@@ -70,6 +70,32 @@ class TapCommandTest {
     }
 
     @Test
+    fun `refuses a screen menu bar item after the wait`() {
+        val treeReader = ScriptedTreeReader(listOf(completeReadOf(menuBarNode("View", menuBarNode("Work")))))
+        val command = TapCommand(edtTargetPointerOver(treeReader) { true })
+
+        val outcome = command.handle(Command.Tap(exactText("Work"), null, TEST_TARGET_WAIT_MS), connected)
+
+        val message = "\"Work\" is in the macOS menu bar; use cdb menu \"View\" \"Work\""
+        assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
+        assertTrue(treeReader.readCount > 2, "Reads: ${treeReader.readCount}")
+    }
+
+    @Test
+    fun `taps the element when it appears during the wait although a menu bar item has its name`() {
+        val menuBar = menuBarNode("File", menuBarNode("Continue"))
+        val withoutButton = completeReadOf(menuBar)
+        val withButtons = completeReadOf(menuBar, continueButton, continueButton)
+        val treeReader = ScriptedTreeReader(listOf(withoutButton, withoutButton, withButtons))
+        val command = TapCommand(edtTargetPointerOver(treeReader) { true })
+
+        val outcome = command.handle(Command.Tap(exactText("Continue"), null, TEST_TARGET_WAIT_MS), connected)
+
+        assertTrue((outcome as Outcome.Failure).error is AgentError.Ambiguous, "Outcome: $outcome")
+        assertEquals(3, treeReader.readCount)
+    }
+
+    @Test
     fun `reports a hidden item of an in-window menu bar as missing`() {
         val treeReader = ScriptedTreeReader(listOf(completeReadOf(menuBarNode("View", menuBarNode("Work")))))
         val command = TapCommand(edtTargetPointerOver(treeReader))

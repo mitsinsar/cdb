@@ -15,6 +15,7 @@ internal sealed interface PointerPlan {
 
     data class Refused(
         val error: AgentError,
+        val errorAfterWait: AgentError = error,
     ) : PointerPlan
 
     data object FocusBeingAnnounced : PointerPlan

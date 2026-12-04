@@ -31,8 +31,11 @@ internal sealed interface TargetPoint {
         val pointer: PointerTarget,
     ) : TargetPoint
 
+    // A miss can be waited out while its final answer differs: a screen menu bar item with the target's name is
+    // refused only once the wait is over, since the element itself may still appear until then.
     data class Refused(
         val error: AgentError,
+        val errorAfterWait: AgentError = error,
     ) : TargetPoint
 
     data object Abandoned : TargetPoint
@@ -89,7 +92,7 @@ internal class TargetPointer(
         run: EdtRun,
     ): TargetPoint =
         when (plan) {
-            is PointerPlan.Refused -> TargetPoint.Refused(plan.error)
+            is PointerPlan.Refused -> TargetPoint.Refused(plan.error, plan.errorAfterWait)
             is PointerPlan.Aimed -> pointAimed(plan, gesture, run)
             PointerPlan.FocusBeingAnnounced -> TargetPoint.FocusBeingAnnounced
         }

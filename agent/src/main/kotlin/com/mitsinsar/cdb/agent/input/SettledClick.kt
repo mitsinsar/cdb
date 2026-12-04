@@ -25,7 +25,7 @@ internal class SettledClick(
         val request = PointerRequest(target, window, TAP_GESTURE, targetWait.copy(waitMs = NO_TARGET_WAIT_MS))
         val attempt = attemptUntilFound(request, targetWait)
         if (attempt.click is TargetPoint.Pointed) recompositionWait.awaitRecompositionSince(attempt.mark)
-        return attempt.click
+        return answerAfterWait(attempt.click)
     }
 
     // Each attempt takes its own mark: the screen may recompose while the target is awaited, and a mark from before
@@ -46,7 +46,7 @@ internal class SettledClick(
     }
 
     private fun clickOnEdt(request: PointerRequest): TargetPoint =
-        when (val outcome = edtTargetPointer.point(request)) {
+        when (val outcome = edtTargetPointer.pointOnce(request)) {
             is EdtOutcome.Done -> outcome.value
             EdtOutcome.TimedOut -> TargetPoint.Abandoned
             is EdtOutcome.Failed -> TargetPoint.Refused(agentErrorOf(outcome.error))

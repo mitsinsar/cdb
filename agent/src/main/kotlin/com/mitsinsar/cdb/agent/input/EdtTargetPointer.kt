@@ -21,10 +21,15 @@ internal class EdtTargetPointer(
     val timeoutMessage: String get() = edtRunner.timeoutMessage
 
     fun point(request: PointerRequest): EdtOutcome<TargetPoint> {
-        val pointing = { pointOnEdt(TargetPoint.FocusBeingAnnounced) { run -> targetPointer.point(request, run) } }
+        val pointing = { pointOnce(request) }
         if (!canWaitFor(request.target)) return pointing()
-        return readUntilFound(request.targetWait, pointing, ::isWaitablePointMiss)
+        val outcome = readUntilFound(request.targetWait, pointing, ::isWaitablePointMiss)
+        if (outcome !is EdtOutcome.Done) return outcome
+        return EdtOutcome.Done(answerAfterWait(outcome.value))
     }
+
+    fun pointOnce(request: PointerRequest): EdtOutcome<TargetPoint> =
+        pointOnEdt(TargetPoint.FocusBeingAnnounced) { run -> targetPointer.point(request, run) }
 
     fun pointPair(request: PointerPairRequest): EdtOutcome<TargetPair> {
         val pointing = { pointOnEdt(TargetPair.FocusBeingAnnounced) { run -> targetPointer.pointPair(request, run) } }

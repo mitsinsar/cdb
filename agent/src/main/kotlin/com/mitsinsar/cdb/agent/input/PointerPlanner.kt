@@ -140,11 +140,10 @@ internal class PointerPlanner(
         target: TapTarget,
     ): PointerPlan {
         val windows = windowRead.windows
-        val menuBarRefusal = screenMenuBarRefusal(windows, target, screenMenuBars)
-        if (menuBarRefusal != null) return menuBarRefusal
         if (windowRead.isFocusBeingAnnounced) return PointerPlan.FocusBeingAnnounced
         if (!windowRead.isComplete) return PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
-        return PointerPlan.Refused(elementNotFound(closestIn(windows, target), windows))
+        val notFound = elementNotFound(closestIn(windows, target), windows)
+        return PointerPlan.Refused(notFound, screenMenuBarRefusal(windows, target, screenMenuBars) ?: notFound)
     }
 }
 
