@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.agent.edt.EdtRunner
 import com.mitsinsar.cdb.agent.tree.FocusAnnouncementRetry
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WindowSelector
+import com.mitsinsar.cdb.protocol.response.canWaitFor
 
 internal data class PointingRetries(
     val announcementRetry: FocusAnnouncementRetry,

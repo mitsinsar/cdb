@@ -2,16 +2,14 @@ package com.mitsinsar.cdb.cli
 
 import com.mitsinsar.cdb.client.connection.targetWaitOf
 import com.mitsinsar.cdb.protocol.request.Command
-import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.AgentError
-import com.mitsinsar.cdb.protocol.response.MissingSubject
+import com.mitsinsar.cdb.protocol.response.canWaitFor
+import com.mitsinsar.cdb.protocol.response.isWaitableMiss
 
 internal const val NO_TARGET_WAIT_MS = 0L
 
-private val waitableSubjects = setOf(MissingSubject.ELEMENT, MissingSubject.WINDOW)
-
 internal fun waitedMsOf(refusal: NotFoundRefusal): Long {
-    if (refusal.error.subject !in waitableSubjects) return NO_TARGET_WAIT_MS
+    if (!isWaitableMiss(refusal.error)) return NO_TARGET_WAIT_MS
     if (!canWaitForTargetsOf(refusal.command)) return NO_TARGET_WAIT_MS
     return targetWaitOf(refusal.command)
 }
@@ -36,8 +34,7 @@ internal fun withoutTargetWait(command: Command): Command =
         else -> command
     }
 
-// The agent answers a mark miss at once: a mark points into a past screenshot, so waiting cannot bring it back.
 private fun canWaitForTargetsOf(command: Command): Boolean {
     val targets = targetsOf(command)
-    return targets.isNotEmpty() && targets.none { target -> target is TapTarget.ByMark }
+    return targets.isNotEmpty() && targets.all(::canWaitFor)
 }

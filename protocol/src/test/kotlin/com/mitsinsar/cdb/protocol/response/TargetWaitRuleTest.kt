@@ -1,13 +1,14 @@
-package com.mitsinsar.cdb.agent.input
+package com.mitsinsar.cdb.protocol.response
 
-import com.mitsinsar.cdb.protocol.response.AgentError
-import com.mitsinsar.cdb.protocol.response.MissingSubject
-import com.mitsinsar.cdb.protocol.response.NotFoundReason
+import com.mitsinsar.cdb.protocol.request.MarkedElement
+import com.mitsinsar.cdb.protocol.request.TapTarget
+import com.mitsinsar.cdb.protocol.request.TextMatch
+import com.mitsinsar.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-class WaitableMissTest {
+class TargetWaitRuleTest {
     @Test
     fun `waits for a missing element`() {
         assertTrue(isWaitableMiss(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT)))
@@ -40,11 +41,23 @@ class WaitableMissTest {
 
     @Test
     fun `does not wait after a timeout`() {
-        assertFalse(isWaitableMiss(AgentError.Timeout(PARTIAL_TREE_MESSAGE)))
+        assertFalse(isWaitableMiss(AgentError.Timeout("The tree was read only in part")))
     }
 
     @Test
     fun `does not wait after an internal error`() {
         assertFalse(isWaitableMiss(AgentError.Internal("boom")))
+    }
+
+    @Test
+    fun `waits for an element named by its text`() {
+        assertTrue(canWaitFor(TapTarget.ByText("Save", TextMatch.EXACT, index = null)))
+    }
+
+    @Test
+    fun `does not wait for a numbered element`() {
+        val element = MarkedElement("push button", "Save", null, 0, Bounds(0.0, 0.0, 10.0, 10.0))
+
+        assertFalse(canWaitFor(TapTarget.ByMark(1, element)))
     }
 }
