@@ -6,6 +6,7 @@ Send pointer gestures, text and keys into the app, and use its clipboard.
 
 - Pointer: [`tap`](#cdb-tap), [`double-tap`, `right-click`, `hover`](#cdb-double-tap-cdb-right-click-cdb-hover), [`long-press`](#cdb-long-press), [`scroll`](#cdb-scroll), [`drag`](#cdb-drag)
 - Keyboard: [`type`](#cdb-type), [`key`](#cdb-key), [`paste`](#cdb-paste)
+- Menu bar: [`menu`](#cdb-menu)
 - Clipboard: [`clipboard get` and `clipboard set`](#cdb-clipboard)
 
 All of them send events into the app's windows from inside its process. Your real mouse does not move, and no window takes focus. The app does not need to be the active application.
@@ -407,13 +408,77 @@ $ cdb key cmd+a backspace --on Search
 Pressed cmd+a backspace on text "Search"
 ```
 
-`--json`: kind `pressed`, with `node` when `--on` was used.
+`--json`: kind `pressed`, with `node` when `--on` was used, and `menuItems`: the paths of the menu items the keys chose, in press order (empty when none).
+
+With the macOS screen menu bar, a key event sent to the window never reaches the native menu's shortcuts, so cdb chooses the enabled item that has that shortcut itself, and says so:
+
+```
+$ cdb key meta+3
+Pressed meta+3 (chose View > Work)
+```
+
+With a menu bar inside the window, keys are sent as usual and the app's own bindings act. A shortcut on a key `cdb key` has no name for, such as punctuation, is shown by `cdb menu` as `meta+comma` and is never chosen by `key`; use `cdb menu` for that item.
 
 An unknown name exits 2 and lists the valid ones:
 
 ```
 Error: invalid value for <keys>: "foo" is not a key. Keys: a, b, c, …, f12, return, esc.
 ```
+
+---
+
+## `cdb menu`
+
+List the app's menu bar, or choose an item by its menu path.
+
+```
+cdb menu [<name>...] [-w <window>]
+```
+
+```bash
+cdb menu
+cdb menu "View" "Work"
+cdb menu "File" "Export…" -w "Main"
+```
+
+With no names it lists the menu bar of the window that has one (`-w` picks the window). With names it chooses the item at that path: the menus by name, then the item. It works with the macOS screen menu bar, which `tap` cannot reach, and with a menu bar inside the window. The item runs as a click on it would run, once, on the app's UI thread. cdb never opens a menu, so menus an app fills only when opened list as empty and cannot be chosen from.
+
+A name matches exactly, or else ignoring case and a trailing `…`. The Java `java.awt.MenuBar` and the application menu macOS adds (About, Quit, Hide) are not covered.
+
+```
+$ cdb menu
+View
+  Work       meta+3
+  Export…            disabled
+  Dark mode  meta+d  checked
+Help
+  About
+
+$ cdb menu "View" "Work"
+Chose View > Work in SampleAppKt (pid 59267)
+```
+
+Each level is indented two spaces, and the shortcut and `disabled` or `checked` columns line up within a menu. A shortcut is written as `cdb key` takes it, so it can be passed on unchanged.
+
+`--json`, listing: `{"name", "pid", "window", "menus"}`; choosing: `{"name", "pid", "window", "path", "item"}`. Each entry has `name`, `kind` (`menu`, `item`, `check_item`, `radio_item`, `unknown`), `shortcut`, `isEnabled`, `isChecked` and `children`.
+
+### Failures
+
+```
+$ cdb menu "View" "Wrk"
+No menu entry "View > Wrk" in SampleAppKt (pid 59267). Closest: "Work", "Export…"
+
+$ cdb menu
+No menu bar in SampleAppKt (pid 59267)
+
+$ cdb menu "View" "Export…"
+SampleAppKt (pid 59267) rejected the request: "Export…" is disabled
+
+$ cdb menu "View"
+SampleAppKt (pid 59267) rejected the request: "View" is a menu; name one of its items: "Work", "Export…"
+```
+
+**Exit codes:** 0 done; 1 no such menu or item (with the closest names at the level that failed), or no menu bar; 2 a disabled item, a path that ends on a menu, or bad usage; 3 no app, or the agent is too old for `menu`; 4 agent error.
 
 ---
 

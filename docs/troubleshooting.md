@@ -277,6 +277,16 @@ The app opened a native `FileDialog`. It is not part of the app's UI tree, and `
 
 Answer it with `cdb dialog choose <path>` (several paths for a dialog that allows several) or `cdb dialog cancel`. On macOS the native panel stays on screen until the app quits; the app has its answer and cdb can keep driving it. Answering is verified on macOS only.
 
+## A menu item can't be tapped
+
+```
+SampleAppKt (pid 4812) rejected the request: "Work" is in the macOS menu bar; use cdb menu "View" "Work"
+```
+
+Exit 2. With the macOS screen menu bar, `cdb dump` lists the menu items (marked `in menu bar`), but they are not in the window, so a pointer command cannot reach them. Choose the item with `cdb menu "View" "Work"`; `cdb menu` lists what there is. `cdb key` with the item's shortcut works too. See [`cdb menu`](commands/input.md#cdb-menu).
+
+`cdb menu` exits 1 with `No menu bar` when no showing window has one, and cannot read a menu the app fills only when it is opened: such a menu lists as empty.
+
 ## A window does not take focus
 
 ```

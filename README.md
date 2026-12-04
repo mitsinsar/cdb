@@ -59,7 +59,7 @@ Other ways to load the agent: the Gradle plugin `com.mitsinsar.cdb` for `./gradl
 | Apps | `devices`, `info` (memory, threads, CPU, Java, and a thread dump), `launch`, `attach`, `quit`, `kill`, `restart`; launch in another locale, time zone or scale |
 | Windows | `windows`, `window focus`, `move`, `resize`, `minimise`, `restore`, `close`, `dialog choose`, `dialog cancel` (answer a native file dialog) |
 | Reading | `dump` (full or compact tree, filtered), `find` (also what is under a point), `screenshot` (also with numbered elements, of one element or of every window, or compared with a baseline for CI), `record` (GIF or PNG frames); popups, menus, tooltips and in-window dialogs included, each marked as its own layer |
-| Input | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll` (also until an element shows), `drag` (also along a path), `type` (also clearing a field), `key`, `paste`, `clipboard` |
+| Input | `tap`, `double-tap`, `right-click`, `long-press`, `hover`, `scroll` (also until an element shows), `drag` (also along a path), `type` (also clearing a field), `key`, `menu` (list the menu bar or choose an item), `paste`, `clipboard` |
 | Checking | `wait` (appears, gone, changes, a value or state, idle), `assert` |
 | Logs | `logcat`: output, `java.util.logging` and uncaught exceptions, filtered and followed; `--expect` and `--expect-none` to check the log |
 | Scripting | `run`: a file of cdb commands, checked up front and stopped at the first failure, with a JSON report for CI, and `${NAME}` variables from `--var` or the environment, with `--secret` values never printed; `shell`: a prompt against one app |

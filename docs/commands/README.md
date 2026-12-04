@@ -61,6 +61,7 @@ cdb [-a <name or pid>] [--json] <command> [<args>]
 | [`drag`](input.md#cdb-drag) | Drag from one element or point to another, optionally along a path |
 | [`type`](input.md#cdb-type) | Type text into the focused element, or into one you name |
 | [`key`](input.md#cdb-key) | Press keys and shortcuts |
+| [`menu`](input.md#cdb-menu) | List the app's menu bar, or choose an item by its menu path |
 | [`paste`](input.md#cdb-paste) | Paste text through the clipboard, then put the clipboard back |
 | [`clipboard get`, `clipboard set`](input.md#cdb-clipboard) | Read or write the clipboard |
 

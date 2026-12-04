@@ -57,7 +57,7 @@ window 0 "cdb sample"
                   text "Search" 0,65 280x56 enabled showing
 ```
 
-An element inside a scroll pane that the pane does not show, such as a row scrolled out of a list, is listed with `scrolled_out` instead of `showing`, and commands that look for elements skip it. An element that was not showing for another reason gets no `scrolled_out` ([Concepts](../concepts.md#elements-and-the-tree)). One the pane shows in part keeps `showing`.
+An element inside a scroll pane that the pane does not show, such as a row scrolled out of a list, is listed with `scrolled_out` instead of `showing`, and commands that look for elements skip it. An element that was not showing for another reason gets no `scrolled_out` ([Concepts](../concepts.md#elements-and-the-tree)). One the pane shows in part keeps `showing`. An element of the macOS screen menu bar is listed with `in menu bar`; it is not in the window, so `tap` refuses it and points at [`cdb menu`](input.md#cdb-menu).
 
 `--compact` skips nodes that have no name, tag or value and no named descendant, and folds the containers:
 
