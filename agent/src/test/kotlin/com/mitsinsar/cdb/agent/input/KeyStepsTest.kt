@@ -7,10 +7,8 @@ import com.mitsinsar.cdb.agent.wait.RecomposerRead
 import com.mitsinsar.cdb.protocol.response.AgentError
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.awt.Component
 
 class KeyStepsTest {
-    private val component = object : Component() {}
     private val keySteps =
         KeySteps(
             EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
@@ -20,7 +18,7 @@ class KeyStepsTest {
 
     @Test
     fun `stops sending keys when the client disconnects`() {
-        val sent = keySteps.send(component, listOf(recordingStep("first")), ClientLink { true })
+        val sent = keySteps.send(listOf(recordingStep("first")), ClientLink { true })
 
         assertEquals(KeysSent.Stopped(AgentError.Timeout(KEYS_CANCELLED_MESSAGE)), sent)
         assertEquals(emptyList<String>(), stepsRun)
@@ -30,7 +28,7 @@ class KeyStepsTest {
     fun `stops after a failed step`() {
         val failingStep: KeyStep = { error("The app refused the key") }
 
-        val sent = keySteps.send(component, listOf(failingStep, recordingStep("second")), ClientLink { false })
+        val sent = keySteps.send(listOf(failingStep, recordingStep("second")), ClientLink { false })
 
         assertEquals(
             KeysSent.Stopped(AgentError.Internal("Sending key events failed: java.lang.IllegalStateException")),

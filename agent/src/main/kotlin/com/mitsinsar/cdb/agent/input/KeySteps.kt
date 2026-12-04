@@ -1,14 +1,14 @@
 package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.edt.EdtOutcome
+import com.mitsinsar.cdb.agent.edt.EdtRun
 import com.mitsinsar.cdb.agent.edt.EdtRunner
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.protocol.response.AgentError
-import java.awt.Component
 
 internal const val KEYS_CANCELLED_MESSAGE = "The client disconnected before every key was sent"
 
-internal typealias KeyStep = (Component) -> Unit
+internal typealias KeyStep = (EdtRun) -> Unit
 
 internal sealed interface KeysSent {
     data object All : KeysSent
@@ -23,14 +23,13 @@ internal class KeySteps(
     private val recompositionWait: RecompositionWait,
 ) {
     fun send(
-        component: Component,
         steps: List<KeyStep>,
         client: ClientLink,
     ): KeysSent {
         steps.forEachIndexed { index, step ->
             if (client.hasDisconnected()) return KeysSent.Stopped(AgentError.Timeout(KEYS_CANCELLED_MESSAGE))
             val mark = recompositionWait.mark()
-            val sent = keysSentBy(edtRunner.run { step(component) })
+            val sent = keysSentBy(edtRunner.run(step))
             if (sent is KeysSent.Stopped) return sent
             if (index < steps.lastIndex) recompositionWait.awaitRecompositionSince(mark)
         }

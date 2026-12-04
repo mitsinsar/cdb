@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
+import java.awt.Component
 
 internal const val NO_FOCUS_TO_PRESS_MESSAGE = "No element has keyboard focus; name an element to press the keys on"
 
@@ -32,13 +33,16 @@ internal class KeyCommand(
         key: Command.Key,
         client: ClientLink,
     ): Outcome =
-        when (val sent = keySteps.send(focus.component, pressSteps(key), client)) {
+        when (val sent = keySteps.send(pressSteps(focus.component, key), client)) {
             KeysSent.All -> Outcome.Success(CommandResult.Pressed(focus.node))
             is KeysSent.Stopped -> Outcome.Failure(sent.error)
         }
 
-    private fun pressSteps(key: Command.Key): List<KeyStep> =
+    private fun pressSteps(
+        component: Component,
+        key: Command.Key,
+    ): List<KeyStep> =
         key.keys.map<KeyPress, KeyStep> { keyPress ->
-            { component -> keySender.press(component, keyPress) }
+            { keySender.press(component, keyPress) }
         }
 }

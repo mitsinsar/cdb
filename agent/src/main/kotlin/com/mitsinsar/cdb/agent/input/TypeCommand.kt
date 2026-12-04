@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
+import java.awt.Component
 
 internal const val MAX_TYPE_UNITS = 10_000
 internal const val NO_FOCUS_TO_TYPE_MESSAGE = "No element has keyboard focus; name an element to type into"
@@ -45,24 +46,27 @@ internal class TypeCommand(
         type: Command.Type,
         client: ClientLink,
     ): Outcome =
-        when (val sent = keySteps.send(focus.component, typingSteps(type), client)) {
+        when (val sent = keySteps.send(typingSteps(focus.component, type), client)) {
             KeysSent.All -> Outcome.Success(typedResult(type, focus))
             is KeysSent.Stopped -> Outcome.Failure(sent.error)
         }
 
-    private fun typingSteps(type: Command.Type): List<KeyStep> {
-        val clearSteps = if (type.clear) clearingSteps() else emptyList()
+    private fun typingSteps(
+        component: Component,
+        type: Command.Type,
+    ): List<KeyStep> {
+        val clearSteps = if (type.clear) clearingSteps(component) else emptyList()
         val textSteps =
             typingChunks(type.text, MAX_TYPED_UNITS_PER_STEP).map<String, KeyStep> { chunk ->
-                { component -> keySender.typeText(component, chunk) }
+                { keySender.typeText(component, chunk) }
             }
         return clearSteps + textSteps
     }
 
-    private fun clearingSteps(): List<KeyStep> =
+    private fun clearingSteps(component: Component): List<KeyStep> =
         listOf(
-            keySender::selectAll,
-            { component -> keySender.press(component, KeyPress(KeyName.BACKSPACE)) },
+            { keySender.selectAll(component) },
+            { keySender.press(component, KeyPress(KeyName.BACKSPACE)) },
         )
 
     private fun typedResult(

@@ -95,8 +95,8 @@ internal class PasteCommand(
         }
 
     private fun pressPasteChord(job: PasteJob): Outcome {
-        val pressChord: KeyStep = { component -> keys.keySender.press(component, keys.chord) }
-        return when (val sent = keys.keySteps.send(job.focus.component, listOf(pressChord), job.client)) {
+        val pressChord: KeyStep = { keys.keySender.press(job.focus.component, keys.chord) }
+        return when (val sent = keys.keySteps.send(listOf(pressChord), job.client)) {
             KeysSent.All -> Outcome.Success(pastedResult(job))
             is KeysSent.Stopped -> Outcome.Failure(sent.error)
         }
