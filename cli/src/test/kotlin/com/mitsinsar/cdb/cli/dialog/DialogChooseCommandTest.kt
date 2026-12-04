@@ -97,12 +97,12 @@ class DialogChooseCommandTest {
 
     @Test
     fun `exits 2 with the agent's message for a refused path`() {
-        val refused = AgentError.BadRequest("\"/a.txt\" is not a directory")
+        val refused = AgentError.BadRequest("No file at /a.txt")
 
         val run = harness.run(listOf("dialog", "choose", "/a.txt")) { failed(refused) }
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
-        assertTrue(run.result.stderr.contains("\"/a.txt\" is not a directory"), "Stderr: ${run.result.stderr}")
+        assertTrue(run.result.stderr.contains("No file at /a.txt"), "Stderr: ${run.result.stderr}")
     }
 
     @Test
