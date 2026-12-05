@@ -24,6 +24,8 @@ internal fun stateWord(check: ElementCheck.HasState): String =
     when (check.state) {
         NodeState.ENABLED -> if (check.isExpected) "enabled" else "disabled"
         NodeState.CHECKED -> if (check.isExpected) "checked" else "unchecked"
+        NodeState.UNCHECKED -> withNot(check.isExpected, "unchecked")
+        NodeState.MIXED -> withNot(check.isExpected, "mixed")
         NodeState.FOCUSED -> withNot(check.isExpected, "focused")
         NodeState.SELECTED -> withNot(check.isExpected, "selected")
         NodeState.SHOWING -> withNot(check.isExpected, "showing")

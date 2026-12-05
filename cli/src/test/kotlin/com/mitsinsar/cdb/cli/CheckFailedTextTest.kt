@@ -85,6 +85,16 @@ class CheckFailedTextTest {
     }
 
     @Test
+    fun `says an element is not mixed when it was expected mixed`() {
+        val error = AgentError.CheckFailed(ElementCheck.HasState(NodeState.MIXED, true), button)
+
+        assertEquals(
+            "Expected push button \"Save\" in $APP_LABEL to be mixed, but it is not mixed",
+            describeCheckFailed(APP_LABEL, error),
+        )
+    }
+
+    @Test
     fun `says an element is still there when it was expected gone`() {
         val error = AgentError.CheckFailed(ElementCheck.Gone, button)
 

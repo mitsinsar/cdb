@@ -52,6 +52,24 @@ class TreePrinterTest {
     }
 
     @Test
+    fun `shows unchecked in a dump`() {
+        val box = sampleNode().copy(states = setOf(NodeState.ENABLED, NodeState.UNCHECKED))
+
+        val text = printTree(sampleTree(box))
+
+        assertEquals("  push button \"Settings\" 10,20 100.5x40 enabled unchecked", text.lines()[1])
+    }
+
+    @Test
+    fun `shows mixed in a dump`() {
+        val box = sampleNode().copy(states = setOf(NodeState.ENABLED, NodeState.MIXED))
+
+        val text = printTree(sampleTree(box))
+
+        assertEquals("  push button \"Settings\" 10,20 100.5x40 enabled mixed", text.lines()[1])
+    }
+
+    @Test
     fun `omits empty parts`() {
         val bare = sampleNode(name = null).copy(role = "", states = emptySet(), bounds = Bounds(0.0, 0.0, 5.0, 6.0))
 
