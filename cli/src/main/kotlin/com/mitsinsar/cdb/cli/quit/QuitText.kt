@@ -53,11 +53,14 @@ internal object QuitText {
     }
 
     fun keptRunning(
-        appLabel: String,
+        app: PortFile,
         names: QuitNames,
-    ): String =
-        "All windows of $appLabel closed; the app keeps running " +
-            "(it may live in the menu bar, or still be shutting down). Use ${names.kill}, or ${names.force}."
+    ): String {
+        val target = names.target(app.pid)
+        return "All windows of ${labelOf(app)} closed; the app keeps running " +
+            "(it may live in the menu bar, or still be shutting down). " +
+            "Use ${names.kill}$target, or ${names.force}$target."
+    }
 
     fun waiting(appLabel: String): String = "Waiting for $appLabel to exit…"
 }

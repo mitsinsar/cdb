@@ -62,7 +62,8 @@ class QuitPrinterTest {
 
         val expected =
             "All windows of SampleAppKt (pid 4812) closed; the app keeps running " +
-                "(it may live in the menu bar, or still be shutting down). Use cdb kill, or cdb quit --force."
+                "(it may live in the menu bar, or still be shutting down). " +
+                "Use cdb kill -a 4812, or cdb quit --force -a 4812."
         assertEquals(expected, failure.message)
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
     }
@@ -73,7 +74,10 @@ class QuitPrinterTest {
 
         val failure = QuitPrinter.keptRunning(QuitOutcome.KeptRunning(app, closedWindows = 2), names)
 
-        assertTrue(failure.message.endsWith("Use the kill tool, or quit with force."), failure.message)
+        assertTrue(
+            failure.message.endsWith("Use the kill tool for 4812, or quit with force for 4812."),
+            failure.message,
+        )
     }
 
     @Test

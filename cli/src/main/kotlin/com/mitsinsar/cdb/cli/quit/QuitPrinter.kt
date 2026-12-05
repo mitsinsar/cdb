@@ -29,7 +29,7 @@ internal object QuitPrinter {
     fun keptRunning(
         outcome: QuitOutcome.KeptRunning,
         names: QuitNames,
-    ): CommandFailure = CommandFailure(ExitCode.CHECK_FAILED, QuitText.keptRunning(labelOf(outcome.app), names))
+    ): CommandFailure = CommandFailure(ExitCode.CHECK_FAILED, QuitText.keptRunning(outcome.app, names))
 
     fun noWindow(
         outcome: QuitOutcome.NoWindow,

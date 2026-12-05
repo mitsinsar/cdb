@@ -38,7 +38,7 @@ class QuitCallForceTest : QuitScenario() {
 
         val answer = quit(FORCED_REQUEST.copy(force = false))
 
-        assertEquals(ToolAnswer.Failed(QuitText.keptRunning(labelOf(app), MCP_QUIT_NAMES)), answer)
+        assertEquals(ToolAnswer.Failed(QuitText.keptRunning(app, MCP_QUIT_NAMES)), answer)
         assertEquals(emptyList<Any>(), stopped)
     }
 

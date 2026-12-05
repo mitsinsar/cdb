@@ -51,9 +51,9 @@ class QuitCallTest {
     fun `fails when the app keeps running after its windows closed`() {
         val answer = quit(KEPT_RUNNING_REQUEST, hasExited = false, windows = emptyList())
 
-        val message = QuitText.keptRunning(labelOf(app), MCP_QUIT_NAMES)
+        val message = QuitText.keptRunning(app, MCP_QUIT_NAMES)
         assertEquals(ToolAnswer.Failed(message), answer)
-        assertTrue(message.contains("the kill tool"), message)
+        assertTrue(message.contains("the kill tool for \"app\": \"4812\""), message)
     }
 
     private fun quit(

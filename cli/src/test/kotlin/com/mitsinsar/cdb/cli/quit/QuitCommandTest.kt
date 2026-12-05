@@ -35,7 +35,10 @@ class QuitCommandTest : QuitScenario() {
 
         assertEquals("", result.stdout)
         assertEquals(ExitCode.CHECK_FAILED.value, result.statusCode)
-        assertTrue(result.stderr.contains("Use cdb kill, or cdb quit --force."), "Stderr: ${result.stderr}")
+        assertTrue(
+            result.stderr.contains("Use cdb kill -a 4812, or cdb quit --force -a 4812."),
+            "Stderr: ${result.stderr}",
+        )
     }
 
     @Test
