@@ -51,7 +51,7 @@ When several elements match, cdb lists them with indexes. Add `--index <n>`, or 
 
 - Run `cdb dump` and check the element's scroll pane: a custom scroller that ignores the wheel cannot be driven.
 - Raise the limit with `cdb scroll --to "Save" --max-steps 200`, then act.
-- A numbered element (`--mark`) that has scrolled out is refused, since a number cannot follow scrolling. Use its text.
+- A numbered element (`--mark`) is never scrolled for: a scrolled-out one is a miss, and `scroll --to-mark` refuses one that is not fully in view. Use its text instead.
 - `--no-scroll` turns the scrolling off, for an app where the wheel does something else.
 
 ## "No element" right after a screen change
