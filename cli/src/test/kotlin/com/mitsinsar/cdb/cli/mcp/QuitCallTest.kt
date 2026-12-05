@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.labelOf
 import com.mitsinsar.cdb.cli.quit.QuitText
+import com.mitsinsar.cdb.cli.quit.sampleWindow
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
@@ -13,9 +14,7 @@ import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.SLICE_ONE_COMMANDS
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response
-import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.window.WindowInfo
-import com.mitsinsar.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -30,7 +29,7 @@ class QuitCallTest {
     lateinit var home: Path
 
     private val app = samplePortFile(pid = 4812L, name = "SampleAppKt")
-    private val window = WindowInfo(0, "Main", WindowKind.FRAME, Bounds(0.0, 0.0, 100.0, 100.0), 1.0, emptyList(), null)
+    private val window = sampleWindow(0)
 
     @Test
     fun `answers the quit`() {

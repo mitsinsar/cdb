@@ -22,9 +22,6 @@ import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.SLICE_ONE_COMMANDS
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response
-import com.mitsinsar.cdb.protocol.tree.Bounds
-import com.mitsinsar.cdb.protocol.window.WindowInfo
-import com.mitsinsar.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
@@ -77,7 +74,7 @@ abstract class QuitScenario {
         stopResult = StopResult.StillRunning
     }
 
-    protected fun windowList(count: Int): ClientResult = answered(CommandResult.WindowList(List(count, ::window)))
+    protected fun windowList(count: Int): ClientResult = answered(CommandResult.WindowList(List(count, ::sampleWindow)))
 
     protected fun answered(result: CommandResult): ClientResult =
         ClientResult.Answered(Response.Outcome.Success(result))
@@ -98,9 +95,6 @@ abstract class QuitScenario {
         nowMs += waitMs
         return exitAtMs?.let { atMs -> nowMs >= atMs } ?: false
     }
-
-    private fun window(index: Int): WindowInfo =
-        WindowInfo(index, "Main", WindowKind.FRAME, Bounds(0.0, 0.0, 100.0, 100.0), 1.0, emptyList(), null)
 
     private fun answer(
         command: Command,
