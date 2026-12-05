@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 private const val BELOW_PANE_Y = 300.0
+private const val INSIDE_PANE_Y = 50.0
 
 class SettledClickTest {
     private val missingRead = completeReadOf(namedNode("Continu"))
@@ -70,12 +71,28 @@ class SettledClickTest {
         assertEquals(TargetPoint.Refused(stillScrolledOutError(1)), click)
     }
 
-    private fun clickRequest(target: TapTarget): PointerRequest =
+    @Test
+    fun `answers that the client left when it leaves while the target scrolls into view`() {
+        val input = RecordedInput()
+        val reads = listOf(BELOW_PANE_Y, BELOW_PANE_Y, INSIDE_PANE_Y).map(::paneReadWithSaveAt)
+        val treeReader = ScriptedTreeReader(reads)
+        val inViewPointer = InViewPointer(edtTargetPointerOver(treeReader), scrollIntoViewOver(treeReader, input))
+        val settledClick = SettledClick(inViewPointer, recompositionWait, instantTargetWait())
+
+        val click = settledClick.click(clickRequest(exactText("Save"), ClientLink { input.wheelCount > 0 }))
+
+        assertEquals(TargetPoint.Refused(clientLeftScrollingError(1)), click)
+    }
+
+    private fun clickRequest(
+        target: TapTarget,
+        client: ClientLink = ClientLink { false },
+    ): PointerRequest =
         PointerRequest(
             target,
             window = null,
             TAP_GESTURE,
-            TargetWaitRequest(TEST_TARGET_WAIT_MS, ClientLink { false }),
+            TargetWaitRequest(TEST_TARGET_WAIT_MS, client),
             scrollIntoView = true,
         )
 

@@ -41,6 +41,14 @@ internal sealed interface IntoViewResult {
 internal fun stillScrolledOutError(steps: Int): AgentError.NotFound =
     AgentError.NotFound(emptyList(), MissingSubject.ELEMENT, NotFoundReason.STILL_SCROLLED_OUT, steps)
 
+internal fun clientLeftScrollingError(steps: Int): AgentError.Timeout =
+    AgentError.Timeout("The client disconnected after ${countSteps(steps)} of scrolling an element into view")
+
+internal fun hasClientLeftAfterScrolling(
+    inView: IntoViewResult.InView,
+    client: ClientLink,
+): Boolean = inView.steps > 0 && client.hasDisconnected()
+
 internal class ScrollIntoView(
     private val edtTreeReader: EdtTreeReader,
     private val paneAim: PaneAim,
@@ -117,15 +125,12 @@ internal class ScrollIntoView(
             }
 
             is WheelResult.ClientLeft -> {
-                answered(IntoViewResult.Stopped(AgentError.Timeout(clientLeftMessage(steps))))
+                answered(IntoViewResult.Stopped(clientLeftScrollingError(steps)))
             }
         }
     }
 
     private fun answered(result: IntoViewResult): IntoViewStep = IntoViewStep.Answered(result)
-
-    private fun clientLeftMessage(steps: Int): String =
-        "The client disconnected after ${countSteps(steps)} of scrolling an element into view"
 
     private data class StepsTaken(
         val previous: Bounds?,

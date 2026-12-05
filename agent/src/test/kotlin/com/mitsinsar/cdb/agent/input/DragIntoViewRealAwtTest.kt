@@ -53,6 +53,17 @@ class DragIntoViewRealAwtTest {
     }
 
     @Test
+    fun `presses nothing when the client leaves while a drag end scrolls into view`() {
+        val reads = listOf(BELOW_PANE_Y, BELOW_PANE_Y, INSIDE_PANE_Y).map(::saveAndBinRead)
+        val command = dragCommandOver(ScriptedTreeReader(reads))
+
+        val outcome = command.handle(dragFromSaveToBin(), ClientLink { input.wheelCount > 0 })
+
+        assertEquals(Outcome.Failure(clientLeftScrollingError(1)), outcome)
+        assertEquals(0, input.pressCount)
+    }
+
+    @Test
     fun `drags from the indexed match in tree order after earlier matches scroll out`() {
         val scrolledOut = completeReadOf(bin, scrollPane(paneViewport, *savesAt(110.0, 140.0, 170.0)))
         val scrolled = completeReadOf(bin, scrollPane(paneViewport, *savesAt(-30.0, 10.0, 40.0)))

@@ -35,7 +35,7 @@ internal class SettledClick(
     }
 
     private fun clickInView(request: PointerRequest): TargetPoint =
-        pointAfterScrolling(inViewPointer.scrollToTarget(request)) { pick ->
+        pointAfterScrolling(inViewPointer.scrollToTarget(request), request.targetWait.client) { pick ->
             val attempt = attemptClick(request.copy(pick = pick))
             awaitSettling(attempt)
             attempt.pointing

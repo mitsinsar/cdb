@@ -39,6 +39,17 @@ class TapIntoViewRealAwtTest {
     }
 
     @Test
+    fun `presses nothing when the client leaves while the target scrolls into view`() {
+        val reads = listOf(BELOW_PANE_Y, BELOW_PANE_Y, INSIDE_PANE_Y).map(::paneReadWithSaveAt)
+        val command = TapCommand(inViewPointerOn(frame, ScriptedTreeReader(reads), input))
+
+        val outcome = command.handle(Command.Tap(exactText("Save"), window = null), ClientLink { input.wheelCount > 0 })
+
+        assertEquals(Outcome.Failure(clientLeftScrollingError(1)), outcome)
+        assertEquals(0, input.pressCount)
+    }
+
+    @Test
     fun `taps the indexed match in tree order after earlier matches scroll out`() {
         val scrolledOut = paneReadWithSavesAt(110.0, 140.0, 170.0)
         val scrolled = paneReadWithSavesAt(-30.0, 10.0, 40.0)

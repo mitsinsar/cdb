@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.agentErrorOf
 import com.mitsinsar.cdb.agent.edt.EdtOutcome
+import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.SCROLL_TO_DEFAULT_MAX_STEPS
 import com.mitsinsar.cdb.protocol.request.WindowSelector
@@ -56,7 +57,9 @@ internal class InViewPointer(
             }
 
             Pointing.NeedsScroll -> {
-                pointAfterScrolling(scrollToTarget(request)) { pick -> pointOnce(request.copy(pick = pick)) }
+                pointAfterScrolling(scrollToTarget(request), request.targetWait.client) { pick ->
+                    pointOnce(request.copy(pick = pick))
+                }
             }
         }
 
@@ -81,8 +84,11 @@ internal class InViewPointer(
                 is IntoViewResult.StillScrolledOut -> return stillScrolledOutPair(scrolling.steps + result.steps)
                 is IntoViewResult.Stopped -> return TargetPair.Refused(result.error)
             }
-        val held = request.copy(ends = endsHolding(request.ends, scrolledOut.end, scrolled.pick))
         val steps = scrolling.steps + scrolled.steps
+        if (hasClientLeftAfterScrolling(scrolled, request.targetWait.client)) {
+            return TargetPair.Refused(clientLeftScrollingError(steps))
+        }
+        val held = request.copy(ends = endsHolding(request.ends, scrolledOut.end, scrolled.pick))
         return when (val pair = pairOnce(held)) {
             is PairPointing.Final -> {
                 pairWithScrolledSteps(pair.pair, steps)
@@ -128,13 +134,24 @@ internal class InViewPointer(
 
 internal fun pointAfterScrolling(
     scrolled: IntoViewResult,
+    client: ClientLink,
     point: (MatchPick) -> Pointing,
 ): TargetPoint =
     when (scrolled) {
-        is IntoViewResult.InView -> pointedAfterScrolling(point(scrolled.pick), scrolled.steps)
+        is IntoViewResult.InView -> pointInView(scrolled, client, point)
         is IntoViewResult.StillScrolledOut -> TargetPoint.Refused(stillScrolledOutError(scrolled.steps))
         is IntoViewResult.Stopped -> TargetPoint.Refused(scrolled.error)
     }
+
+// A slow scroll can outlive the client's read; pressing after it reported a timeout would act behind its back.
+private fun pointInView(
+    inView: IntoViewResult.InView,
+    client: ClientLink,
+    point: (MatchPick) -> Pointing,
+): TargetPoint {
+    if (hasClientLeftAfterScrolling(inView, client)) return TargetPoint.Refused(clientLeftScrollingError(inView.steps))
+    return pointedAfterScrolling(point(inView.pick), inView.steps)
+}
 
 private fun pointedAfterScrolling(
     pointing: Pointing,
