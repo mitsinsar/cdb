@@ -90,6 +90,17 @@ class AppQuitterTest : QuitScenario() {
     }
 
     @Test
+    fun `reports a quit when the app exits before the stop`() {
+        exitAtMs = null
+        windowsAnswer = { windowList(count = 0) }
+        exitBeforeTheStop()
+
+        val outcome = quitter().quitForced(null, TIMEOUT_MS)
+
+        assertEquals(QuitOutcome.Quit(app, closedWindows = 1), outcome)
+    }
+
+    @Test
     fun `reports a failed stop`() {
         exitAtMs = null
         windowsAnswer = { windowList(count = 0) }

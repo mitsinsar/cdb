@@ -39,6 +39,7 @@ abstract class QuitScenario {
     protected val removed = mutableListOf<PortFile>()
     protected val stopped = mutableListOf<PortFile>()
     private var stopResult: StopResult = StopResult.Graceful
+    private var hasExitedBeforeStop = false
     protected var quitAnswer: ClientResult = answered(CommandResult.QuitRequested(closedWindows = 1))
     protected var agentInfo = CommandResult.InfoResult("0.1.0", windowCount = 1, commands = quitCommands)
     protected var nowMs = 0L
@@ -68,6 +69,10 @@ abstract class QuitScenario {
         return QuitSetup(tools.runner, tools.awaitExit, tools.clock, isStderrTerminal = false, stop = tools.stop)
     }
 
+    protected fun exitBeforeTheStop() {
+        hasExitedBeforeStop = true
+    }
+
     protected fun failTheStop() {
         stopResult = StopResult.StillRunning
     }
@@ -79,8 +84,9 @@ abstract class QuitScenario {
 
     private fun stop(portFile: PortFile): KillReport {
         stopped += portFile
-        val verified = CheckedApp.Verified(VerifiedApp(portFile, ProcessHandle.current()))
         val plan = StopPlan(StopMode.GRACEFUL_THEN_FORCED, 0L)
+        if (hasExitedBeforeStop) return KillReport(listOf(CheckedApp.Gone(portFile)), emptyList(), plan)
+        val verified = CheckedApp.Verified(VerifiedApp(portFile, ProcessHandle.current()))
         return KillReport(listOf(verified), listOf(StoppedApp(portFile, stopResult)), plan)
     }
 

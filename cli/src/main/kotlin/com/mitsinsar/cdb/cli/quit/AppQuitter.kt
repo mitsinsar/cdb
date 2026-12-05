@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.quit
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.RunOutcome
+import com.mitsinsar.cdb.cli.kill.CheckedApp
 import com.mitsinsar.cdb.cli.kill.KillReport
 import com.mitsinsar.cdb.cli.kill.exitCode
 import com.mitsinsar.cdb.cli.unexpectedResult
@@ -47,6 +48,7 @@ internal class AppQuitter(
         closedWindows: Int?,
     ): QuitOutcome {
         val report = tools.stop(app)
+        if (report.hasExitedBeforeStop()) return QuitOutcome.Quit(app, closedWindows)
         if (report.exitCode() != ExitCode.DONE) return QuitOutcome.Failed(QuitPrinter.stopFailure(report))
         return QuitOutcome.Forced(app, closedWindows)
     }
@@ -87,3 +89,6 @@ internal class AppQuitter(
         return asked
     }
 }
+
+private fun KillReport.hasExitedBeforeStop(): Boolean =
+    stopped.isEmpty() && checked.all { app -> app is CheckedApp.Gone || app is CheckedApp.Stale }

@@ -60,6 +60,18 @@ class QuitCommandTest : QuitScenario() {
     }
 
     @Test
+    fun `reports a quit when the app exits before the stop`() {
+        keepRunningWithoutWindows()
+        exitBeforeTheStop()
+
+        val result = run(listOf("quit", "--force", "--json"))
+
+        val expected = """{"name":"SampleAppKt","pid":4812,"closedWindows":1,"keptRunning":false,"forced":false}"""
+        assertEquals(expected + "\n", result.stdout)
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+    }
+
+    @Test
     fun `exits one when the forced stop fails`() {
         keepRunningWithoutWindows()
         failTheStop()
