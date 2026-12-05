@@ -66,7 +66,8 @@ internal fun scrollParameters(): Map<String, String> =
             ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.ROLE to SelectorText.ROLE_OPTION_HELP,
             ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
-            ParameterName.TO to ScrollToText.help(ParameterName.CONTAINS),
+            ParameterName.TO to
+                ScrollToText.helpWithModifiers(ParameterName.CONTAINS, ParameterName.REGEX, ParameterName.ROLE),
             ParameterName.TO_TAG to ScrollToText.TAG_OPTION_HELP,
             ParameterName.TO_INDEX to ScrollToText.INDEX_OPTION_HELP,
             ParameterName.TO_MARK to McpMarkText.markParameterHelp("scroll to"),

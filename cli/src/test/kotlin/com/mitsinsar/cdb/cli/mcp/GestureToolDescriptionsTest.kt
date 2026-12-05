@@ -112,11 +112,12 @@ class GestureToolDescriptionsTest {
     }
 
     @Test
-    fun `names the contains parameter when describing the element a scroll goes to`() {
+    fun `names the parameters that narrow the element a scroll goes to`() {
         val description = describeTool(ToolName.SCROLL).parameters.getValue(ParameterName.TO)
 
         val expected =
-            "Scroll the element with this text into view: an exact match on its name, unless contains is given."
+            "Scroll the element with this text into view: an exact match on its name, unless contains is given. " +
+                "contains, regex and role apply to it."
         assertEquals(expected, description)
     }
 
