@@ -10,10 +10,14 @@ import com.mitsinsar.cdb.protocol.tree.NodeState
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import com.mitsinsar.cdb.protocol.tree.WindowTree
 
+// A mark is matched by its bounds, which scrolling moves, so it could not be found again after a step.
+internal fun canScrollTo(target: TapTarget): Boolean = target !is TapTarget.ByMark
+
 internal fun hasScrolledOutTarget(
     windows: List<WindowTree>,
     target: TapTarget,
 ): Boolean {
+    if (!canScrollTo(target)) return false
     val node = (chooseScrolledOut(windows, target) as? NodeChoice.Chosen)?.node ?: return false
     val windowTree = windowHolding(windows, node) ?: return false
     return nearestClippingPane(windowTree, node) != null

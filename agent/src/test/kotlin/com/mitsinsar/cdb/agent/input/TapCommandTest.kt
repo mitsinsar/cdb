@@ -170,6 +170,18 @@ class TapCommandTest {
     }
 
     @Test
+    fun `does not scroll for a marked target`() {
+        val treeReader = ScriptedTreeReader(listOf(paneReadWithSaveAt(BELOW_PANE_Y)))
+        val command = TapCommand(inViewPointerRecordedBy(treeReader, scrollIntoViewOver(treeReader, input)))
+
+        val outcome = command.handle(Command.Tap(markOn(saveRowAt(BELOW_PANE_Y)), window = null), connected)
+
+        val error = (outcome as Outcome.Failure).error as AgentError.NotFound
+        assertEquals(null, error.reason)
+        assertEquals(0, input.wheelCount)
+    }
+
+    @Test
     fun `answers still scrolled out when the pane cannot bring it into view`() {
         val treeReader = ScriptedTreeReader(listOf(paneReadWithSaveAt(BELOW_PANE_Y)))
         val command = TapCommand(inViewPointerRecordedBy(treeReader, scrollIntoViewOver(treeReader, input)))
