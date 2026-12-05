@@ -49,7 +49,7 @@ internal class ScrollToCommand(
         found: IntoViewSight,
     ): String? {
         if (target !is TapTarget.ByMark || found !is IntoViewSight.OutOfView) return null
-        return scrolledOutMarkMessage(target.number, found.node.name)
+        return markNotInViewMessage(target.number, found.node.name)
     }
 
     private fun answerFor(result: IntoViewResult): Outcome =
@@ -60,11 +60,11 @@ internal class ScrollToCommand(
         }
 }
 
-private fun scrolledOutMarkMessage(
+private fun markNotInViewMessage(
     number: Int,
     name: String?,
 ): String {
-    val refusal = "Marked element $number is scrolled out, and a mark can't be followed while scrolling."
+    val refusal = "Marked element $number is not fully in view, and a mark can't be followed while scrolling."
     if (name == null) return refusal
-    return "$refusal Use its text: cdb scroll --to \"$name\""
+    return "$refusal Use its text instead: ${doubleQuoted(name)}"
 }

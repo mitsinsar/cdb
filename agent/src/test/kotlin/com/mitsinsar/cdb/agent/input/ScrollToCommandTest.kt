@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test
 private const val BELOW_PANE_Y = 300.0
 private const val NEARER_BELOW_PANE_Y = 200.0
 private const val INSIDE_PANE_Y = 50.0
+private const val CLIPPED_BY_PANE_Y = 90.0
 
 class ScrollToCommandTest {
     private val connected = ClientLink { false }
@@ -89,16 +90,29 @@ class ScrollToCommandTest {
     }
 
     @Test
-    fun `refuses to scroll to a scrolled-out mark`() {
-        val command = commandOver(ScriptedTreeReader(listOf(paneReadWithSaveAt(BELOW_PANE_Y))))
+    fun `refuses to scroll to a partly clipped mark`() {
+        val command = commandOver(ScriptedTreeReader(listOf(paneReadWithSaveAt(CLIPPED_BY_PANE_Y))))
 
-        val outcome = command.handle(scrollTo(markOn(saveRowAt(BELOW_PANE_Y))), connected)
+        val outcome = command.handle(scrollTo(markOn(saveRowAt(CLIPPED_BY_PANE_Y))), connected)
 
         val message =
-            "Marked element 1 is scrolled out, and a mark can't be followed while scrolling. " +
-                "Use its text: cdb scroll --to \"Save\""
+            "Marked element 1 is not fully in view, and a mark can't be followed while scrolling. " +
+                "Use its text instead: \"Save\""
         assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
         assertEquals(0, input.wheelCount)
+    }
+
+    @Test
+    fun `escapes the name it quotes when refusing a partly clipped mark`() {
+        val row = saveRowAt(CLIPPED_BY_PANE_Y).copy(name = "Say \"hi\"")
+        val command = commandOver(ScriptedTreeReader(listOf(completeReadOf(scrollPane(paneViewport, row)))))
+
+        val outcome = command.handle(scrollTo(markOn(row)), connected)
+
+        val message =
+            "Marked element 1 is not fully in view, and a mark can't be followed while scrolling. " +
+                "Use its text instead: \"Say \\\"hi\\\"\""
+        assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
     }
 
     @Test
