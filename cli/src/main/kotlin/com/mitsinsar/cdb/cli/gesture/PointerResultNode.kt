@@ -12,3 +12,13 @@ internal fun pointerResultNode(result: CommandResult): UiNode? =
         is CommandResult.LongPressed -> result.node
         else -> null
     }
+
+internal fun pointerScrolledSteps(result: CommandResult): Int =
+    when (result) {
+        is CommandResult.Tapped -> result.scrolledSteps
+        is CommandResult.DoubleTapped -> result.scrolledSteps
+        is CommandResult.RightClicked -> result.scrolledSteps
+        is CommandResult.Hovered -> result.scrolledSteps
+        is CommandResult.LongPressed -> result.scrolledSteps
+        else -> 0
+    }

@@ -19,7 +19,10 @@ internal fun describeNotFound(
         val miss = ScrollMiss(command.target, command.container, error.steps)
         return ScrollMissText.endOfScroll(miss, labelOf(app), error.closest)
     }
-    return describeMissing(refusal, flagNames)
+    if (error.reason == NotFoundReason.STILL_SCROLLED_OUT) {
+        return describeStillScrolledOut(command, error)
+    }
+    return withLazyListHint(describeMissing(refusal, flagNames), refusal, flagNames)
 }
 
 private fun describeMissing(

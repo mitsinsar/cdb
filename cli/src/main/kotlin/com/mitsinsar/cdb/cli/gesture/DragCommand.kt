@@ -18,6 +18,7 @@ import com.mitsinsar.cdb.cli.duration.durationOption
 import com.mitsinsar.cdb.cli.input.InputTargetOptions
 import com.mitsinsar.cdb.cli.input.TargetFlags
 import com.mitsinsar.cdb.cli.input.draftOrUsageError
+import com.mitsinsar.cdb.cli.input.noScrollOption
 import com.mitsinsar.cdb.cli.input.targetWaitOption
 import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
 import com.mitsinsar.cdb.cli.input.targetWaitProgress
@@ -70,6 +71,7 @@ internal class DragCommand(
     ).validate { millis -> if (millis > DRAG_MAX_DURATION_MS) fail(DragText.durationTooLong(DRAG_MAX_DURATION_MS)) }
     private val window by windowOption()
     private val requestedWaitMs by targetWaitOption()
+    private val isNoScroll by noScrollOption()
     private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = DragText.HELP
@@ -96,7 +98,7 @@ internal class DragCommand(
         waitMs: Long,
     ): Command.Drag {
         val path = via.map { point -> Point(point.x, point.y) }
-        return Command.Drag(from, to, window, steps, durationMs, path, waitMs)
+        return Command.Drag(from, to, window, steps, durationMs, path, waitMs, !isNoScroll)
     }
 
     private fun render(

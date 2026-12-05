@@ -23,6 +23,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_HOVER
 import com.mitsinsar.cdb.protocol.request.COMMAND_LONG_PRESS
 import com.mitsinsar.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL
+import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL_TO
 import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_MARK
@@ -46,6 +47,7 @@ internal val GESTURE_INFO =
                 COMMAND_HOVER,
                 COMMAND_LONG_PRESS,
                 COMMAND_SCROLL,
+                COMMAND_SCROLL_TO,
                 COMMAND_SCROLL_UNTIL,
                 COMMAND_DRAG,
             ),

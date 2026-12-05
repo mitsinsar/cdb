@@ -9,8 +9,10 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.GestureText
+import com.mitsinsar.cdb.cli.ScrollIntoViewText
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.duration.durationOption
+import com.mitsinsar.cdb.cli.input.noScrollOption
 import com.mitsinsar.cdb.cli.input.targetWaitOption
 import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
 import com.mitsinsar.cdb.cli.input.targetWaitProgress
@@ -45,6 +47,7 @@ internal class LongPressCommand(
     }
     private val window by windowOption()
     private val requestedWaitMs by targetWaitOption()
+    private val isNoScroll by noScrollOption()
     private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = GestureText.LONG_PRESS_HELP
@@ -54,7 +57,8 @@ internal class LongPressCommand(
     override fun run() {
         val target = tapDraftOrUsageError(targetOptions.choice(text))
         val waitMs = targetWaitOrDefault(requestedWaitMs)
-        val longPress = draftWith(target) { resolved -> Command.LongPress(resolved, window, holdMs, waitMs) }
+        val longPress =
+            draftWith(target) { resolved -> Command.LongPress(resolved, window, holdMs, waitMs, !isNoScroll) }
         val outcome = progress.showWhile(listOf(target), waitMs) { runner.runIfSupported(options.app, longPress) }
         val answer = answerOrExit<CommandResult.LongPressed>(outcome)
         echo(render(answer.result, target))
@@ -65,6 +69,9 @@ internal class LongPressCommand(
         target: TargetDraft,
     ): String {
         if (options.json) return CommandResultCodec.encode(result)
-        return gestureText(LONG_PRESSED, result.node, target)
+        return ScrollIntoViewText.withScrolledSteps(
+            gestureText(LONG_PRESSED, result.node, target),
+            result.scrolledSteps,
+        )
     }
 }

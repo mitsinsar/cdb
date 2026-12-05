@@ -31,6 +31,7 @@ internal class PasteCommand(
     private val isNoRestore by option("--no-restore", help = PasteText.NO_RESTORE_OPTION_HELP).flag()
     private val window by windowOption()
     private val requestedWaitMs by targetWaitOption()
+    private val isNoScroll by noScrollOption()
     private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = PasteText.HELP
@@ -41,7 +42,9 @@ internal class PasteCommand(
         val target = draftOrUsageError(targetOptions.choice())
         val waitMs = targetWaitOrUsageError(requestedWaitMs, target, PASTE_FLAGS.targetNames)
         val paste =
-            draftWithOptional(target) { resolved -> Command.Paste(text, resolved, window, !isNoRestore, waitMs) }
+            draftWithOptional(
+                target,
+            ) { resolved -> Command.Paste(text, resolved, window, !isNoRestore, waitMs, !isNoScroll) }
         val outcome = progress.showWhile(listOfNotNull(target), waitMs) { runner.runIfSupported(options.app, paste) }
         val answer = answerOrExit<CommandResult.Pasted>(outcome)
         echo(if (options.json) CommandResultCodec.encode(answer.result) else pastedText(answer.result))

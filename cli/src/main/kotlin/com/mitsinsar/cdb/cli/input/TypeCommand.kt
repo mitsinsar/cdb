@@ -32,6 +32,7 @@ internal class TypeCommand(
     private val isClear by option("--clear", help = InputText.CLEAR_OPTION_HELP).flag()
     private val window by windowOption()
     private val requestedWaitMs by targetWaitOption()
+    private val isNoScroll by noScrollOption()
     private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = InputText.TYPE_HELP
@@ -41,7 +42,8 @@ internal class TypeCommand(
     override fun run() {
         val target = draftOrUsageError(targetOptions.choice())
         val waitMs = targetWaitOrUsageError(requestedWaitMs, target, INTO_FLAGS.targetNames)
-        val type = draftWithOptional(target) { resolved -> Command.Type(text, resolved, window, isClear, waitMs) }
+        val type =
+            draftWithOptional(target) { resolved -> Command.Type(text, resolved, window, isClear, waitMs, !isNoScroll) }
         val outcome = progress.showWhile(listOfNotNull(target), waitMs) { runner.runIfSupported(options.app, type) }
         val answer = answerOrExit<CommandResult.Typed>(outcome)
         echo(render(answer.result))

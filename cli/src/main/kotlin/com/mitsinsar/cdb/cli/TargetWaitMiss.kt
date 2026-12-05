@@ -29,6 +29,7 @@ internal fun withoutTargetWait(command: Command): Command {
         is Command.LongPress -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.Drag -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.Scroll -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
+        is Command.ScrollTo -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.Type -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.Key -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)
         is Command.Paste -> command.copy(targetWaitMs = NO_TARGET_WAIT_MS)

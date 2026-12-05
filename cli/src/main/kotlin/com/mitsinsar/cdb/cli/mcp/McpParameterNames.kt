@@ -171,6 +171,16 @@ internal val SCROLL_PARAMETERS =
                 quoted(ParameterName.ROLE),
                 quoted(ParameterName.REGEX),
             ),
+        to =
+            SelectorNames(
+                quoted(ParameterName.TO),
+                quoted(ParameterName.TO_TAG),
+                quoted(ParameterName.TO_CONTAINS),
+                quoted(ParameterName.TO_INDEX),
+                quoted(ParameterName.TO_ROLE),
+                quoted(ParameterName.TO_REGEX),
+            ),
+        direction = quoted(ParameterName.DIRECTION),
         container =
             SelectorNames(
                 quoted(ParameterName.IN),
@@ -229,5 +239,6 @@ internal val MCP_PARAMETER_NAMES =
         window = quoted(ParameterName.WINDOW),
         clearField = "${quoted(ParameterName.CLEAR)} with an empty ${quoted(ParameterName.TEXT)}",
         via = quoted(ParameterName.VIA),
+        scrollUntil = "the ${ToolName.SCROLL} tool with ${quoted(ParameterName.UNTIL)}",
         fileDialog = MCP_FILE_DIALOG_NAMES,
     )

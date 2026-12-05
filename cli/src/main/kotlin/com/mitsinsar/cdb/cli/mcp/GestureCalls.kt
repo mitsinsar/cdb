@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.gesture.DOUBLE_TAP_KIND
 import com.mitsinsar.cdb.cli.gesture.HOVER_KIND
 import com.mitsinsar.cdb.cli.gesture.LONG_PRESSED
+import com.mitsinsar.cdb.cli.gesture.PointerGestureAim
 import com.mitsinsar.cdb.cli.gesture.PointerGestureKind
 import com.mitsinsar.cdb.cli.gesture.RIGHT_CLICK_KIND
 import com.mitsinsar.cdb.cli.gesture.TapDraftChoice
@@ -97,7 +98,11 @@ private fun sendPointerGesture(
     val draft =
         draftWith(
             target,
-        ) { resolved -> kind.command(resolved, windowOf(request.window), targetWaitOrDefault(request.waitMs)) }
+        ) { resolved ->
+            kind.command(
+                PointerGestureAim(resolved, windowOf(request.window), targetWaitOrDefault(request.waitMs)),
+            )
+        }
     val outcome = kind.send(runner, request.app, draft)
     return typedOutcomeOf<CommandResult>(outcome).toAnswer { answer ->
         if (!kind.expectedResult.isInstance(answer.result)) return@toAnswer failedWith(unexpectedResult(answer.app))

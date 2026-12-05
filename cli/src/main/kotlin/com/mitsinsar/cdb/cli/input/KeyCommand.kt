@@ -35,6 +35,7 @@ internal class KeyCommand(
     private val targetOptions by InputTargetOptions(ON_FLAGS)
     private val window by windowOption()
     private val requestedWaitMs by targetWaitOption()
+    private val isNoScroll by noScrollOption()
     private val progress = targetWaitProgress(environment)
 
     override fun help(context: Context): String = InputText.KEY_HELP
@@ -45,7 +46,7 @@ internal class KeyCommand(
         val target = draftOrUsageError(targetOptions.choice())
         val presses = keys.map(RequestedKey::keyPress)
         val waitMs = targetWaitOrUsageError(requestedWaitMs, target, ON_FLAGS.targetNames)
-        val key = draftWithOptional(target) { resolved -> Command.Key(presses, resolved, window, waitMs) }
+        val key = draftWithOptional(target) { resolved -> Command.Key(presses, resolved, window, waitMs, !isNoScroll) }
         val outcome = progress.showWhile(listOfNotNull(target), waitMs) { runner.runIfSupported(options.app, key) }
         val answer = answerOrExit<CommandResult.Pressed>(outcome)
         echo(render(answer.result))

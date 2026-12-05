@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.input
 import com.mitsinsar.cdb.cli.ClearText
 import com.mitsinsar.cdb.cli.InputText
 import com.mitsinsar.cdb.cli.PasteText
+import com.mitsinsar.cdb.cli.ScrollIntoViewText
 import com.mitsinsar.cdb.cli.menu.MenuText
 import com.mitsinsar.cdb.cli.text.roleAndName
 import com.mitsinsar.cdb.protocol.response.CommandResult
@@ -12,8 +13,8 @@ internal fun typeResultText(
     text: String,
     result: CommandResult.Typed,
 ): String {
-    if (text.isEmpty()) return clearedText(result)
-    return typedText(result)
+    val described = if (text.isEmpty()) clearedText(result) else typedText(result)
+    return ScrollIntoViewText.withScrolledSteps(described, result.scrolledSteps)
 }
 
 private fun typedText(result: CommandResult.Typed): String {
@@ -29,8 +30,10 @@ private fun clearedText(result: CommandResult.Typed): String {
 
 internal fun pastedText(result: CommandResult.Pasted): String {
     val characterText = InputText.characters(result.characterCount)
-    val elementText = elementTextOf(result.node) ?: return PasteText.pasted(characterText)
-    return PasteText.pastedInto(characterText, elementText)
+    val elementText = elementTextOf(result.node)
+    val pasted =
+        if (elementText == null) PasteText.pasted(characterText) else PasteText.pastedInto(characterText, elementText)
+    return ScrollIntoViewText.withScrolledSteps(pasted, result.scrolledSteps)
 }
 
 internal fun pressedText(
@@ -38,7 +41,8 @@ internal fun pressedText(
     specs: List<String>,
 ): String {
     val pressed = elementTextOf(result.node)?.let { elementText -> InputText.pressedOn(specs, elementText) }
-    return (listOf(pressed ?: InputText.pressed(specs)) + result.menuItems.map(MenuText::choseNote)).joinToString(" ")
+    val pressedText = ScrollIntoViewText.withScrolledSteps(pressed ?: InputText.pressed(specs), result.scrolledSteps)
+    return (listOf(pressedText) + result.menuItems.map(MenuText::choseNote)).joinToString(" ")
 }
 
 private fun elementTextOf(node: UiNode?): String? = node?.let(::roleAndName)?.ifEmpty { null }

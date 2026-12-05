@@ -11,13 +11,20 @@ import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import kotlin.reflect.KClass
 
+internal data class PointerGestureAim(
+    val target: TapTarget,
+    val window: WindowSelector?,
+    val waitMs: Long,
+    val scrollIntoView: Boolean = true,
+)
+
 internal data class PointerGestureKind(
     val name: String,
     val help: String,
     val example: String,
     val verb: GestureVerb,
     val expectedResult: KClass<out CommandResult>,
-    val command: (TapTarget, WindowSelector?, Long) -> Command,
+    val command: (PointerGestureAim) -> Command,
     val send: CommandRunner.(String?, CommandDraft) -> RunOutcome,
 )
 
@@ -28,7 +35,7 @@ internal val TAP_KIND =
         TapText.EXAMPLE,
         GestureVerb("Tapped", "Tapped at"),
         CommandResult.Tapped::class,
-        Command::Tap,
+        { request -> Command.Tap(request.target, request.window, request.waitMs, request.scrollIntoView) },
         CommandRunner::run,
     )
 
@@ -39,7 +46,7 @@ internal val DOUBLE_TAP_KIND =
         GestureText.DOUBLE_TAP_EXAMPLE,
         GestureVerb("Double-tapped", "Double-tapped at"),
         CommandResult.DoubleTapped::class,
-        Command::DoubleTap,
+        { request -> Command.DoubleTap(request.target, request.window, request.waitMs, request.scrollIntoView) },
         CommandRunner::runIfSupported,
     )
 
@@ -50,7 +57,7 @@ internal val RIGHT_CLICK_KIND =
         GestureText.RIGHT_CLICK_EXAMPLE,
         GestureVerb("Right-clicked", "Right-clicked at"),
         CommandResult.RightClicked::class,
-        Command::RightClick,
+        { request -> Command.RightClick(request.target, request.window, request.waitMs, request.scrollIntoView) },
         CommandRunner::runIfSupported,
     )
 
@@ -61,6 +68,6 @@ internal val HOVER_KIND =
         GestureText.HOVER_EXAMPLE,
         GestureVerb("Hovered over", "Hovered over"),
         CommandResult.Hovered::class,
-        Command::Hover,
+        { request -> Command.Hover(request.target, request.window, request.waitMs, request.scrollIntoView) },
         CommandRunner::runIfSupported,
     )

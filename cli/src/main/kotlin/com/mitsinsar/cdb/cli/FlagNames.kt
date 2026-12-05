@@ -20,6 +20,7 @@ import com.mitsinsar.cdb.protocol.request.FEATURE_SELECTOR_ROLE
 internal const val CHECKS_CLI_NAME = "the value and state checks"
 private const val SCREENSHOT_TREE_CLI_NAME = "--marks or --mask-tag"
 private const val RETAKE_MARKS_CLI_HINT = "cdb screenshot --marks"
+private val SCROLL_UNTIL_CLI_NAME = "cdb scroll ${SCROLL_FLAGS.until.text}"
 private const val CLEAR_FIELD_CLI_NAME = "--clear with an empty text"
 
 internal data class FlagNames(
@@ -35,6 +36,7 @@ internal data class FlagNames(
     val window: String,
     val clearField: String,
     val via: String,
+    val scrollUntil: String,
     val fileDialog: FileDialogNames,
 )
 
@@ -52,6 +54,7 @@ internal val CLI_FLAG_NAMES =
         window = WINDOW_FLAG,
         clearField = CLEAR_FIELD_CLI_NAME,
         via = VIA_FLAG,
+        scrollUntil = SCROLL_UNTIL_CLI_NAME,
         fileDialog = CLI_FILE_DIALOG_NAMES,
     )
 

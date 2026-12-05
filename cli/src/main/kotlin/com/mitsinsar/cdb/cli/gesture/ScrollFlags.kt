@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.gesture
 
 import com.mitsinsar.cdb.cli.ScrollText
+import com.mitsinsar.cdb.cli.ScrollToText
 import com.mitsinsar.cdb.cli.input.TargetFlags
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
 import com.mitsinsar.cdb.cli.selector.INDEX_FLAG
@@ -17,6 +18,8 @@ import com.mitsinsar.cdb.protocol.request.WindowSelector
 
 internal data class ScrollFlagNames(
     val until: SelectorNames,
+    val to: SelectorNames,
+    val direction: String,
     val container: SelectorNames,
     val steps: String,
     val maxSteps: String,
@@ -26,6 +29,8 @@ internal data class ScrollFlagNames(
 internal val SCROLL_FLAGS =
     ScrollFlagNames(
         until = SelectorNames("--until", "--until-tag", CONTAINS_FLAG, INDEX_FLAG, ROLE_FLAG, REGEX_FLAG),
+        to = SelectorNames("--to", "--to-tag", "--to-contains", "--to-index", "--to-role", "--to-regex"),
+        direction = ScrollToText.DIRECTION_NAME,
         container = SelectorNames("--in", "--in-tag", "--in-contains", "--in-index", "--in-role", "--in-regex"),
         steps = "--steps",
         maxSteps = "--max-steps",
@@ -40,6 +45,16 @@ internal val IN_FLAGS =
         ScrollText.IN_INDEX_OPTION_HELP,
         "--in-mark",
         ScrollText.IN_MARK_OPTION_HELP,
+    )
+
+internal val SCROLL_TO_FLAGS =
+    TargetFlags(
+        SCROLL_FLAGS.to,
+        ScrollToText.help(SCROLL_FLAGS.to.contains),
+        ScrollToText.TAG_OPTION_HELP,
+        ScrollToText.INDEX_OPTION_HELP,
+        "--to-mark",
+        ScrollToText.MARK_OPTION_HELP,
     )
 
 internal val DEFAULT_SCROLL_DIRECTION = ScrollDirection.DOWN

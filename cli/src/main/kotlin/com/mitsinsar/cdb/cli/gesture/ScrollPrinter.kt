@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.gesture
 
 import com.mitsinsar.cdb.cli.GestureText
+import com.mitsinsar.cdb.cli.ScrollIntoViewText
 import com.mitsinsar.cdb.cli.ScrollText
 import com.mitsinsar.cdb.cli.text.quoted
 import com.mitsinsar.cdb.cli.text.roleAndName
@@ -21,6 +22,15 @@ internal fun scrolledText(
 internal fun scrolledToText(result: CommandResult.ScrolledTo): String {
     val nodeText = roleAndName(result.node).ifEmpty { summarize(result.node) }
     return ScrollText.scrolledTo(nodeText, GestureText.steps(result.steps))
+}
+
+internal fun scrolledIntoViewText(result: CommandResult.ScrolledTo): String {
+    val nodeText =
+        result.node.name
+            ?.ifEmpty { null }
+            ?.let(::quoted) ?: summarize(result.node)
+    if (result.steps == 0) return ScrollIntoViewText.alreadyInView(nodeText)
+    return ScrollIntoViewText.scrolledIntoView(nodeText, GestureText.steps(result.steps))
 }
 
 private fun containerTextOf(container: UiNode): String? {
