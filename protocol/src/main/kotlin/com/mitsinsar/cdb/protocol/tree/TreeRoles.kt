@@ -9,6 +9,7 @@ private val ACTIONABLE_ROLES =
         "push button",
         "toggle button",
         "check box",
+        "switch",
         "radio button",
         "text",
         "password text",

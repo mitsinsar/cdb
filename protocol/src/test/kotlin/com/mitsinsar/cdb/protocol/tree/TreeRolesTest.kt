@@ -11,6 +11,11 @@ class TreeRolesTest {
     }
 
     @Test
+    fun `treats a switch as actionable`() {
+        assertTrue(isActionableRole("switch"))
+    }
+
+    @Test
     fun `does not treat a label as actionable`() {
         assertFalse(isActionableRole("label"))
     }
