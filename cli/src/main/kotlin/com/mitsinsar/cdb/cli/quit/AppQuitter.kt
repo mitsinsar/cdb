@@ -10,6 +10,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResult
 internal data class QuitTools(
     val runner: CommandRunner,
     val awaitExit: (Long, Long) -> Boolean,
+    val clock: () -> Long,
     val removeStale: (PortFile) -> Unit,
     val isPortFilePresent: (PortFile) -> Boolean,
     val reportWaiting: (PortFile) -> Unit,
@@ -51,7 +52,14 @@ internal class AppQuitter(
         timeoutMs: Long,
     ): QuitOutcome {
         tools.reportWaiting(asked.app)
-        if (!tools.awaitExit(asked.app.pid, timeoutMs)) return QuitOutcome.StillRunning(asked.app, timeoutMs)
+        return when (QuitWatcher(tools).watch(asked.app, timeoutMs)) {
+            QuitWatchEnd.EXITED -> exited(asked)
+            QuitWatchEnd.KEPT_RUNNING -> QuitOutcome.KeptRunning(asked.app, asked.closedWindows)
+            QuitWatchEnd.TIMED_OUT -> QuitOutcome.StillRunning(asked.app, timeoutMs)
+        }
+    }
+
+    private fun exited(asked: QuitOutcome.Quit): QuitOutcome {
         if (tools.isPortFilePresent(asked.app)) tools.removeStale(asked.app)
         return asked
     }

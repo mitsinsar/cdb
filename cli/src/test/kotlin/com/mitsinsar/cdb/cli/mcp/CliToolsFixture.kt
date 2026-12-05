@@ -32,7 +32,13 @@ private data class FixtureState(
     val hasExited: Boolean,
     val marks: MarkStore,
     val osName: String = MAC_OS,
-)
+    val elapsedMs: AtomicLong = AtomicLong(),
+) {
+    fun waitForExit(waitMs: Long): Boolean {
+        elapsedMs.addAndGet(waitMs)
+        return hasExited
+    }
+}
 
 internal fun cliToolsAnswering(
     home: Path,
@@ -113,8 +119,8 @@ private fun toolsSetupOf(
         launcher = LauncherSetup(directory, { _, _ -> notAsked }, environment, ignoreWarning),
         attachTools = attachToolsOf(FakeJvmAttach(), FakeClock()),
         bundledAgent = null,
-        clock = { 0L },
-        lifecycle = LifecycleSetup({ true }, { _, _ -> state.hasExited }, ZoneId.of("UTC")),
+        clock = state.elapsedMs::get,
+        lifecycle = LifecycleSetup({ true }, { _, waitMs -> state.waitForExit(waitMs) }, ZoneId.of("UTC")),
         marks = state.marks,
     )
 }

@@ -40,8 +40,8 @@ import com.mitsinsar.cdb.cli.menu.MenuCommand
 import com.mitsinsar.cdb.cli.open.OpenCommand
 import com.mitsinsar.cdb.cli.progress.WaitEnvironment
 import com.mitsinsar.cdb.cli.quit.QuitCommand
-import com.mitsinsar.cdb.cli.quit.QuitSetup
 import com.mitsinsar.cdb.cli.quit.awaitProcessExit
+import com.mitsinsar.cdb.cli.quit.systemQuitSetup
 import com.mitsinsar.cdb.cli.record.RecordCommand
 import com.mitsinsar.cdb.cli.record.systemRecordSetup
 import com.mitsinsar.cdb.cli.restart.RestartCommand
@@ -118,7 +118,7 @@ private fun lifecycleCommands(
         LaunchCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal)),
         attachCommand(directory, terminals.isStderrTerminal),
         KillCommand(directory, killTools(directory)),
-        QuitCommand(directory, QuitSetup(cliRunner(directory), ::awaitProcessExit, terminals.isStderrTerminal)),
+        QuitCommand(directory, systemQuitSetup(cliRunner(directory), terminals.isStderrTerminal)),
         RestartCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal), killTools(directory)),
     )
 

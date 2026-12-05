@@ -11,10 +11,14 @@ import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.request.COMMAND_QUIT
+import com.mitsinsar.cdb.protocol.request.COMMAND_WINDOWS
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.SLICE_ONE_COMMANDS
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response
+import com.mitsinsar.cdb.protocol.tree.Bounds
+import com.mitsinsar.cdb.protocol.window.WindowInfo
+import com.mitsinsar.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -28,12 +32,20 @@ class AppQuitterTest {
     lateinit var home: Path
 
     private val app = samplePortFile(pid = 4812L, name = "SampleAppKt")
-    private val info = CommandResult.InfoResult("0.1.0", windowCount = 1, commands = SLICE_ONE_COMMANDS + COMMAND_QUIT)
+    private val info =
+        CommandResult.InfoResult(
+            "0.1.0",
+            windowCount = 1,
+            commands =
+                SLICE_ONE_COMMANDS + COMMAND_QUIT + COMMAND_WINDOWS,
+        )
     private val waits = mutableListOf<Pair<Long, Long>>()
     private val removed = mutableListOf<PortFile>()
     private var quitAnswer: ClientResult = answered(CommandResult.QuitRequested(closedWindows = 1))
     private var agentInfo = info
-    private var hasExited = true
+    private var nowMs = 0L
+    private var exitAtMs: Long? = 0L
+    private var windowsAnswer: () -> ClientResult = { windowList(count = 1) }
     private var isPortFileLeft = false
 
     @Test
@@ -54,12 +66,56 @@ class AppQuitterTest {
 
     @Test
     fun `reports an app still running at the timeout`() {
-        hasExited = false
+        exitAtMs = null
 
         val outcome = quitter().quit(null, TIMEOUT_MS)
 
         assertEquals(QuitOutcome.StillRunning(app, TIMEOUT_MS), outcome)
-        assertEquals(listOf(app.pid to TIMEOUT_MS), waits)
+        assertEquals(TIMEOUT_MS, waits.sumOf { wait -> wait.second })
+    }
+
+    @Test
+    fun `reports kept running a second after the windows are gone`() {
+        exitAtMs = null
+        windowsAnswer = { windowList(count = 0) }
+
+        val outcome = quitter().quit(null, TIMEOUT_MS)
+
+        assertEquals(QuitOutcome.KeptRunning(app, closedWindows = 1), outcome)
+        assertEquals(1_250L, nowMs)
+    }
+
+    @Test
+    fun `keeps waiting while a window shows`() {
+        exitAtMs = 5_000L
+
+        assertEquals(QuitOutcome.Quit(app, closedWindows = 1), quitter().quit(null, TIMEOUT_MS))
+        assertEquals(5_000L, nowMs)
+    }
+
+    @Test
+    fun `resets when a window reappears`() {
+        exitAtMs = 2_000L
+        windowsAnswer = { windowList(count = if (nowMs == 1_000L) 1 else 0) }
+
+        assertEquals(QuitOutcome.Quit(app, closedWindows = 1), quitter().quit(null, TIMEOUT_MS))
+    }
+
+    @Test
+    fun `reports quit when the process exits`() {
+        exitAtMs = 500L
+        windowsAnswer = { windowList(count = 0) }
+
+        assertEquals(QuitOutcome.Quit(app, closedWindows = 1), quitter().quit(null, TIMEOUT_MS))
+    }
+
+    @Test
+    fun `keeps waiting for the exit when the agent stops answering`() {
+        exitAtMs = 3_000L
+        windowsAnswer = { ClientResult.Unreachable("the agent closed the connection") }
+
+        assertEquals(QuitOutcome.Quit(app, closedWindows = 1), quitter().quit(null, TIMEOUT_MS))
+        assertEquals(3_000L, nowMs)
     }
 
     @Test
@@ -107,7 +163,8 @@ class AppQuitterTest {
         val tools =
             QuitTools(
                 runner = runner,
-                awaitExit = { pid, timeoutMs -> hasExited.also { waits += pid to timeoutMs } },
+                awaitExit = ::awaitExit,
+                clock = { nowMs },
                 removeStale = { portFile -> removed += portFile },
                 isPortFilePresent = { isPortFileLeft },
                 reportWaiting = {},
@@ -115,10 +172,25 @@ class AppQuitterTest {
         return AppQuitter(tools)
     }
 
+    private fun awaitExit(
+        pid: Long,
+        waitMs: Long,
+    ): Boolean {
+        waits += pid to waitMs
+        nowMs += waitMs
+        return exitAtMs?.let { atMs -> nowMs >= atMs } ?: false
+    }
+
+    private fun windowList(count: Int): ClientResult = answered(CommandResult.WindowList(List(count, ::window)))
+
+    private fun window(index: Int): WindowInfo =
+        WindowInfo(index, "Main", WindowKind.FRAME, Bounds(0.0, 0.0, 100.0, 100.0), 1.0, emptyList(), null)
+
     private fun answer(command: Command): ClientResult =
         when (command) {
             Command.Info -> answered(agentInfo)
             Command.Quit -> quitAnswer
+            Command.ListWindows -> windowsAnswer()
             else -> error("Unexpected command $command")
         }
 

@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.protocol.json.toJsonText
 internal data class QuitSetup(
     val runner: CommandRunner,
     val awaitExit: (Long, Long) -> Boolean,
+    val clock: () -> Long,
     val isStderrTerminal: Boolean,
 )
 
@@ -23,7 +24,14 @@ internal class QuitCommand(
     private val isStderrTerminal = setup.isStderrTerminal
     private val quitter =
         AppQuitter(
-            QuitTools(setup.runner, setup.awaitExit, directory::removeStale, directory::hasPortFile, ::reportWaiting),
+            QuitTools(
+                setup.runner,
+                setup.awaitExit,
+                setup.clock,
+                directory::removeStale,
+                directory::hasPortFile,
+                ::reportWaiting,
+            ),
         )
     private val timeoutMs by durationOption(
         QUIT_TIMEOUT_FLAG,
@@ -40,6 +48,7 @@ internal class QuitCommand(
             is QuitOutcome.Quit -> echo(render(outcome))
             is QuitOutcome.NoWindow -> exitWith(QuitPrinter.noWindow(outcome))
             is QuitOutcome.StillRunning -> exitWith(QuitPrinter.stillRunning(outcome))
+            is QuitOutcome.KeptRunning -> exitKeptRunning(outcome)
             is QuitOutcome.Failed -> exitWith(outcome.failure)
         }
     }
@@ -47,6 +56,11 @@ internal class QuitCommand(
     private fun render(quit: QuitOutcome.Quit): String {
         if (options.json) return QuitPrinter.json(quit).toJsonText()
         return QuitPrinter.text(quit)
+    }
+
+    private fun exitKeptRunning(outcome: QuitOutcome.KeptRunning): Nothing {
+        if (options.json) echo(QuitPrinter.keptRunningJson(outcome).toJsonText())
+        exitWith(QuitPrinter.keptRunning(outcome))
     }
 
     private fun reportWaiting(app: PortFile) {

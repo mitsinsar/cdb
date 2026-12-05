@@ -8,10 +8,14 @@ import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.mcp.tools.cdb.QuitRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
 import com.mitsinsar.cdb.protocol.request.COMMAND_QUIT
+import com.mitsinsar.cdb.protocol.request.COMMAND_WINDOWS
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.SLICE_ONE_COMMANDS
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response
+import com.mitsinsar.cdb.protocol.tree.Bounds
+import com.mitsinsar.cdb.protocol.window.WindowInfo
+import com.mitsinsar.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -24,6 +28,7 @@ class QuitCallTest {
     lateinit var home: Path
 
     private val app = samplePortFile(pid = 4812L, name = "SampleAppKt")
+    private val window = WindowInfo(0, "Main", WindowKind.FRAME, Bounds(0.0, 0.0, 100.0, 100.0), 1.0, emptyList(), null)
 
     @Test
     fun `answers the quit`() {
@@ -48,9 +53,27 @@ class QuitCallTest {
 
     private fun answer(command: Command): ClientResult =
         when (command) {
-            Command.Info -> answered(CommandResult.InfoResult("0.1.0", 1, SLICE_ONE_COMMANDS + COMMAND_QUIT))
-            Command.Quit -> answered(CommandResult.QuitRequested(closedWindows = 1))
-            else -> error("Unexpected command $command")
+            Command.Info -> {
+                answered(
+                    CommandResult.InfoResult(
+                        "0.1.0",
+                        1,
+                        SLICE_ONE_COMMANDS + COMMAND_QUIT + COMMAND_WINDOWS,
+                    ),
+                )
+            }
+
+            Command.Quit -> {
+                answered(CommandResult.QuitRequested(closedWindows = 1))
+            }
+
+            Command.ListWindows -> {
+                answered(CommandResult.WindowList(listOf(window)))
+            }
+
+            else -> {
+                error("Unexpected command $command")
+            }
         }
 
     private fun answered(result: CommandResult): ClientResult = ClientResult.Answered(Response.Outcome.Success(result))

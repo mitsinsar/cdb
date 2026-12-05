@@ -15,6 +15,7 @@ internal class QuitCall(
             is QuitOutcome.Quit -> succeeded(QuitPrinter.text(outcome), QuitPrinter.json(outcome))
             is QuitOutcome.NoWindow -> failedWith(QuitPrinter.noWindow(outcome))
             is QuitOutcome.StillRunning -> failedWith(QuitPrinter.stillRunning(outcome))
+            is QuitOutcome.KeptRunning -> failedWith(QuitPrinter.keptRunning(outcome))
             is QuitOutcome.Failed -> failedWith(outcome.failure)
         }
 }

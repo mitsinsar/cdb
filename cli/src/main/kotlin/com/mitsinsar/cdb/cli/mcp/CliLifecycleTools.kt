@@ -53,6 +53,7 @@ internal fun cliLifecycleToolsOf(
         QuitTools(
             runner = setup.runner,
             awaitExit = setup.lifecycle.awaitExit,
+            clock = setup.clock,
             removeStale = directory::removeStale,
             isPortFilePresent = directory::hasPortFile,
             reportWaiting = {},

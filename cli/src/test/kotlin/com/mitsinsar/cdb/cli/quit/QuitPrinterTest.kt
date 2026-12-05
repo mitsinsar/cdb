@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.quit
 
+import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -17,14 +18,17 @@ class QuitPrinterTest {
     fun `writes the windows it closed`() {
         val json = QuitPrinter.json(QuitOutcome.Quit(app, closedWindows = 1)).toJsonText()
 
-        assertEquals("""{"name":"SampleAppKt","pid":4812,"closedWindows":1}""", json)
+        assertEquals("""{"name":"SampleAppKt","pid":4812,"closedWindows":1,"keptRunning":false,"forced":false}""", json)
     }
 
     @Test
     fun `writes null windows when unknown`() {
         val json = QuitPrinter.json(QuitOutcome.Quit(app, closedWindows = null)).toJsonText()
 
-        assertEquals("""{"name":"SampleAppKt","pid":4812,"closedWindows":null}""", json)
+        assertEquals(
+            """{"name":"SampleAppKt","pid":4812,"closedWindows":null,"keptRunning":false,"forced":false}""",
+            json,
+        )
     }
 
     @Test
@@ -36,5 +40,26 @@ class QuitPrinterTest {
                 "It may be asking something, such as whether to save: run cdb dump -a 4812 to see. " +
                 "cdb kill -a 4812 stops it."
         assertEquals(expected, failure.message)
+    }
+
+    @Test
+    fun `prints kept running as json`() {
+        val json = QuitPrinter.keptRunningJson(QuitOutcome.KeptRunning(app, closedWindows = 2)).toJsonText()
+
+        assertEquals(
+            """{"name":"SampleAppKt","pid":4812,"closedWindows":2,"keptRunning":true,"forced":false}""",
+            json,
+        )
+    }
+
+    @Test
+    fun `explains an app that keeps running without windows`() {
+        val failure = QuitPrinter.keptRunning(QuitOutcome.KeptRunning(app, closedWindows = 2))
+
+        val expected =
+            "All windows of SampleAppKt (pid 4812) closed; the app keeps running (it may live in the menu bar). " +
+                "Use cdb kill, or cdb quit --force."
+        assertEquals(expected, failure.message)
+        assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
     }
 }

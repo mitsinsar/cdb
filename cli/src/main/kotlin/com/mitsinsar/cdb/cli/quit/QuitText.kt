@@ -31,5 +31,9 @@ internal object QuitText {
             "It may be asking something, such as whether to save: run cdb dump -a $pid to see. " +
             "cdb kill -a $pid stops it."
 
+    fun keptRunning(appLabel: String): String =
+        "All windows of $appLabel closed; the app keeps running (it may live in the menu bar). " +
+            "Use cdb kill, or cdb quit --force."
+
     fun waiting(appLabel: String): String = "Waiting for $appLabel to exit…"
 }
