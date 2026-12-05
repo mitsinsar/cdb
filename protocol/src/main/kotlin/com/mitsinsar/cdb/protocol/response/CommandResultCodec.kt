@@ -20,15 +20,12 @@ import com.mitsinsar.cdb.protocol.codec.wireName
 import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.json.JsonValue
 import com.mitsinsar.cdb.protocol.json.toJsonText
-import com.mitsinsar.cdb.protocol.tree.readUiNode
 import com.mitsinsar.cdb.protocol.tree.readWindowTree
 import com.mitsinsar.cdb.protocol.tree.toJsonObject
 
 private const val KIND_TREE = "tree"
-private const val KIND_TAPPED = "tapped"
 private const val KIND_SCREENSHOT = "screenshot"
 private const val KIND_WAITED = "waited"
-private const val KIND_TYPED = "typed"
 
 object CommandResultCodec {
     fun encode(result: CommandResult): String = result.toJsonObject().toJsonText()
@@ -42,7 +39,7 @@ internal fun CommandResult.toJsonObject(): JsonObject =
     when (this) {
         is CommandResult.InfoResult -> toInfoJson()
         is CommandResult.TreeResult -> toTreeJson()
-        is CommandResult.Tapped -> jsonObject(KIND_FIELD to KIND_TAPPED.toJson(), "node" to node?.toJsonObject())
+        is CommandResult.Tapped -> toTappedJson()
         is CommandResult.Typed -> toTypedJson()
         is CommandResult.Pressed -> toPressedJson()
         is CommandResult.Matches -> toFoundJson()
@@ -60,8 +57,8 @@ internal fun FieldReader.readCommandResult(): CommandResult =
         KIND_INFO -> readInfoResult()
         KIND_WAITED -> CommandResult.Waited(child("outcome").readWaitOutcome())
         KIND_TREE -> readTreeResult()
-        KIND_TAPPED -> CommandResult.Tapped(optionalChild("node")?.readUiNode())
-        KIND_TYPED -> CommandResult.Typed(optionalChild("node")?.readUiNode(), int("characterCount"))
+        KIND_TAPPED -> readTapped()
+        KIND_TYPED -> readTyped()
         KIND_PRESSED -> readPressed()
         KIND_FOUND_RESULT -> readMatches()
         KIND_ASSERTED_RESULT -> readAsserted()
@@ -75,13 +72,6 @@ private fun FieldReader.readGroupedResult(kind: String): CommandResult =
 
 private fun FieldReader.unknownResult(kind: String): CommandResult =
     CommandResult.Tapped(null).also { reject(KIND_FIELD, "has unknown result kind \"$kind\"") }
-
-private fun CommandResult.Typed.toTypedJson(): JsonObject =
-    jsonObject(
-        KIND_FIELD to KIND_TYPED.toJson(),
-        "node" to node?.toJsonObject(),
-        "characterCount" to characterCount.toJson(),
-    )
 
 private fun CommandResult.TreeResult.toTreeJson(): JsonObject =
     jsonObject(
