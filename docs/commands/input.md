@@ -408,7 +408,7 @@ $ cdb key cmd+a backspace --on Search
 Pressed cmd+a backspace on text "Search"
 ```
 
-`--json`: kind `pressed`, with `node` when `--on` was used, and `menuItems`: the paths of the menu items the keys chose, in press order (empty when none).
+`--json`: kind `pressed`, with `node` when `--on` was used, and `menuItems`, present only when the keys chose menu items: their paths, in press order.
 
 With the macOS screen menu bar, a key event sent to the window never reaches the native menu's shortcuts, so cdb chooses the enabled item that has that shortcut itself, and says so:
 
