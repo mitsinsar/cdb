@@ -51,6 +51,16 @@ class AppDirectoryTest {
     }
 
     @Test
+    fun `counts the port files it removes when their process is gone`() {
+        writePortFile(home, notes)
+        writePortFile(home, mail)
+
+        val swept = AppDirectory(home, isAlive = { pid -> pid != notes.pid }, warn = ignoreWarning).sweepApps()
+
+        assertEquals(SweptApps(live = listOf(mail), removedCount = 1), swept)
+    }
+
+    @Test
     fun `deletes the port file of a stale app`() {
         writePortFile(home, notes)
 

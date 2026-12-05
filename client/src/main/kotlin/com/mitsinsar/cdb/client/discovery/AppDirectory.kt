@@ -8,7 +8,7 @@ import com.mitsinsar.cdb.protocol.discovery.PortFileLocation
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** Thrown by [AppDirectory.readLiveApps] when the apps folder exists but cannot be listed. */
+/** Thrown by [AppDirectory.readLiveApps] and [AppDirectory.sweepApps] when the apps folder cannot be listed. */
 @InternalCdbApi
 class AppDirectoryException(
     override val message: String,
@@ -23,10 +23,13 @@ class AppDirectory(
 ) {
     private val appsDirectory: Path = PortFileLocation.appsDirectory(home)
 
-    fun readLiveApps(): List<PortFile> {
+    fun readLiveApps(): List<PortFile> = sweepApps().live
+
+    fun sweepApps(): SweptApps {
         val (live, gone) = readPortFiles().partition { portFile -> isAlive(portFile.pid) }
         gone.forEach(::removeStale)
-        return live.sortedBy { portFile -> portFile.pid }
+        val removedCount = gone.count { portFile -> !hasPortFile(portFile) }
+        return SweptApps(live.sortedBy { portFile -> portFile.pid }, removedCount)
     }
 
     fun hasPortFile(portFile: PortFile): Boolean = Files.exists(pathOf(portFile))
@@ -55,7 +58,7 @@ class AppDirectory(
         AppDirectoryException(DiscoveryText.cdbHomeUnreadable(home, listing.reason), listing.error)
 
     private fun decodePortFile(path: Path): DecodeResult<PortFile>? {
-        val text = readText(path) ?: return null
+        val text = runCatching { Files.readString(path) }.getOrNull() ?: return null
         return PortFileCodec.decode(text)
     }
 
@@ -65,6 +68,4 @@ class AppDirectory(
     ) {
         if (result is DecodeResult.Rejected) warn(DiscoveryText.undecodablePortFile(path, result.reason))
     }
-
-    private fun readText(path: Path): String? = runCatching { Files.readString(path) }.getOrNull()
 }
