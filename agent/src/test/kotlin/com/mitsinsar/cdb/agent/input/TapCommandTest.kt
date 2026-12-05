@@ -85,6 +85,18 @@ class TapCommandTest {
     }
 
     @Test
+    fun `refuses a marked screen menu bar item with the menu path`() {
+        val work = menuBarNode("Work")
+        val treeReader = ScriptedTreeReader(listOf(completeReadOf(menuBarNode("View", work))))
+        val command = TapCommand(edtTargetPointerOver(treeReader) { true })
+
+        val outcome = command.handle(Command.Tap(markOn(work), null, TEST_TARGET_WAIT_MS), connected)
+
+        val message = "\"Work\" is in the macOS menu bar; use cdb menu \"View\" \"Work\""
+        assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
+    }
+
+    @Test
     fun `taps the element when it appears during the wait although a menu bar item has its name`() {
         val menuBar = menuBarNode("File", menuBarNode("Continue"))
         val withoutButton = completeReadOf(menuBar)

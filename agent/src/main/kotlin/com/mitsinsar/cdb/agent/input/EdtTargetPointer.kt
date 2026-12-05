@@ -22,10 +22,8 @@ internal class EdtTargetPointer(
 
     fun point(request: PointerRequest): EdtOutcome<TargetPoint> {
         val pointing = { pointOnce(request) }
-        if (!canWaitFor(request.target)) return pointing()
-        val outcome = readUntilFound(request.targetWait, pointing, ::isWaitablePointMiss)
-        if (outcome !is EdtOutcome.Done) return outcome
-        return EdtOutcome.Done(answerAfterWait(outcome.value))
+        if (!canWaitFor(request.target)) return answeredAfterWait(pointing())
+        return answeredAfterWait(readUntilFound(request.targetWait, pointing, ::isWaitablePointMiss))
     }
 
     fun pointOnce(request: PointerRequest): EdtOutcome<TargetPoint> =
@@ -57,6 +55,11 @@ internal class EdtTargetPointer(
     ): EdtOutcome<TargetPoint> {
         if (container == null) return pointAtWindowCentre(window, POINT_ONLY_GESTURE, targetWait)
         return point(PointerRequest(container, window, POINT_ONLY_GESTURE, targetWait))
+    }
+
+    private fun answeredAfterWait(outcome: EdtOutcome<TargetPoint>): EdtOutcome<TargetPoint> {
+        if (outcome !is EdtOutcome.Done) return outcome
+        return EdtOutcome.Done(answerAfterWait(outcome.value))
     }
 
     private fun <T> readUntilFound(
