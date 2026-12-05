@@ -188,6 +188,13 @@ class AgentErrorWireTest {
     }
 
     @Test
+    fun `round-trips the still scrolled out reason`() {
+        assertFailureRoundTrips(
+            AgentError.NotFound(closest = emptyList(), reason = NotFoundReason.STILL_SCROLLED_OUT, steps = 50),
+        )
+    }
+
+    @Test
     fun `describes a missing file dialog as no file dialog open`() {
         val error = AgentError.NotFound(closest = emptyList(), subject = MissingSubject.FILE_DIALOG)
 

@@ -21,6 +21,7 @@ internal fun Command.Type.toTypeJson(): JsonObject =
         WINDOW_FIELD to window?.toJsonObject(),
         CLEAR_FIELD to clear.takeIf { isCleared -> isCleared }?.toJson(),
         TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
+        SCROLL_INTO_VIEW_FIELD to scrollIntoView.toScrollIntoViewJson(),
     )
 
 internal fun Command.Key.toKeyJson(): JsonObject =
@@ -30,6 +31,7 @@ internal fun Command.Key.toKeyJson(): JsonObject =
         TARGET_FIELD to target?.toJsonObject(),
         WINDOW_FIELD to window?.toJsonObject(),
         TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
+        SCROLL_INTO_VIEW_FIELD to scrollIntoView.toScrollIntoViewJson(),
     )
 
 internal fun FieldReader.readType(): Command.Type {
@@ -42,6 +44,7 @@ internal fun FieldReader.readType(): Command.Type {
         window = readOptionalWindow(),
         clear = clear,
         targetWaitMs = readTargetWaitMs(),
+        scrollIntoView = readScrollIntoView(),
     )
 }
 
@@ -53,5 +56,6 @@ internal fun FieldReader.readKey(): Command.Key {
         target = readOptionalElementTarget(),
         window = readOptionalWindow(),
         targetWaitMs = readTargetWaitMs(),
+        scrollIntoView = readScrollIntoView(),
     )
 }

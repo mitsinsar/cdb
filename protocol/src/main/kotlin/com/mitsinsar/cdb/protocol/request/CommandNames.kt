@@ -12,6 +12,7 @@ const val COMMAND_RIGHT_CLICK = "rightClick"
 const val COMMAND_HOVER = "hover"
 const val COMMAND_LONG_PRESS = "longPress"
 const val COMMAND_SCROLL = "scroll"
+const val COMMAND_SCROLL_TO = "scrollTo"
 const val COMMAND_SCROLL_UNTIL = "scrollUntil"
 const val COMMAND_DRAG = "drag"
 const val COMMAND_FIND = "find"
@@ -57,6 +58,7 @@ val Command.wireName: String
             is Command.Hover -> COMMAND_HOVER
             is Command.LongPress -> COMMAND_LONG_PRESS
             is Command.Scroll -> COMMAND_SCROLL
+            is Command.ScrollTo -> COMMAND_SCROLL_TO
             is Command.ScrollUntil -> COMMAND_SCROLL_UNTIL
             is Command.Drag -> COMMAND_DRAG
             Command.ListWindows -> COMMAND_WINDOWS

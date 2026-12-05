@@ -20,6 +20,11 @@ class TargetWaitRuleTest {
     }
 
     @Test
+    fun `does not wait for an element that is still scrolled out`() {
+        assertFalse(isWaitableMiss(AgentError.NotFound(listOf("Save"), reason = NotFoundReason.STILL_SCROLLED_OUT)))
+    }
+
+    @Test
     fun `waits for a missing window`() {
         assertTrue(isWaitableMiss(AgentError.NotFound(listOf("Settings"), MissingSubject.WINDOW)))
     }

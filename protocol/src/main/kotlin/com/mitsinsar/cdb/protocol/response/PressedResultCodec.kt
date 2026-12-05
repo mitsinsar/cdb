@@ -22,7 +22,12 @@ internal fun CommandResult.Pressed.toPressedJson(): JsonObject =
         "node" to node?.toJsonObject(),
         MENU_ITEMS_FIELD to
             menuItems.takeIf { paths -> paths.isNotEmpty() }?.map { path -> path.toJsonStrings() }?.toJsonArray(),
+        SCROLLED_STEPS_FIELD to scrolledSteps.toScrolledStepsJson(),
     )
 
 internal fun FieldReader.readPressed(): CommandResult.Pressed =
-    CommandResult.Pressed(optionalChild("node")?.readUiNode(), optionalStringLists(MENU_ITEMS_FIELD) ?: emptyList())
+    CommandResult.Pressed(
+        node = optionalChild("node")?.readUiNode(),
+        menuItems = optionalStringLists(MENU_ITEMS_FIELD) ?: emptyList(),
+        scrolledSteps = readScrolledSteps(),
+    )

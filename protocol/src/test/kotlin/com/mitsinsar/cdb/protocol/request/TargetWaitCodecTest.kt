@@ -23,6 +23,7 @@ class TargetWaitCodecTest {
             "longPress" to { waitMs -> Command.LongPress(save, null, holdMs = 1_000L, targetWaitMs = waitMs) },
             "drag" to { waitMs -> Command.Drag(save, list, null, 10, 300L, targetWaitMs = waitMs) },
             "scroll" to { waitMs -> Command.Scroll(list, null, ScrollDirection.DOWN, 3, targetWaitMs = waitMs) },
+            "scrollTo" to { waitMs -> Command.ScrollTo(save, window = null, targetWaitMs = waitMs) },
             "type" to { waitMs -> Command.Type("text", save, window = null, targetWaitMs = waitMs) },
             "key" to { waitMs -> Command.Key(keys, save, window = null, targetWaitMs = waitMs) },
             "paste" to { waitMs -> Command.Paste("text", save, null, restore = true, targetWaitMs = waitMs) },

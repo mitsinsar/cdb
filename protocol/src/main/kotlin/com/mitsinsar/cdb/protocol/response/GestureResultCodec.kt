@@ -28,10 +28,10 @@ private const val NODE_FIELD = "node"
 
 internal fun GestureResult.toGestureJson(): JsonObject =
     when (this) {
-        is CommandResult.DoubleTapped -> nodeResultJson(KIND_DOUBLE_TAPPED, node)
-        is CommandResult.RightClicked -> nodeResultJson(KIND_RIGHT_CLICKED, node)
-        is CommandResult.Hovered -> nodeResultJson(KIND_HOVERED, node)
-        is CommandResult.LongPressed -> nodeResultJson(KIND_LONG_PRESSED, node)
+        is CommandResult.DoubleTapped -> nodeResultJson(KIND_DOUBLE_TAPPED, node, scrolledSteps)
+        is CommandResult.RightClicked -> nodeResultJson(KIND_RIGHT_CLICKED, node, scrolledSteps)
+        is CommandResult.Hovered -> nodeResultJson(KIND_HOVERED, node, scrolledSteps)
+        is CommandResult.LongPressed -> nodeResultJson(KIND_LONG_PRESSED, node, scrolledSteps)
         is CommandResult.Scrolled -> toScrolledJson()
         is CommandResult.ScrolledTo -> toScrolledToJson()
         is CommandResult.Dragged -> toDraggedJson()
@@ -39,10 +39,10 @@ internal fun GestureResult.toGestureJson(): JsonObject =
 
 internal fun FieldReader.readGestureResult(kind: String): GestureResult? =
     when (kind) {
-        KIND_DOUBLE_TAPPED -> CommandResult.DoubleTapped(readOptionalNode())
-        KIND_RIGHT_CLICKED -> CommandResult.RightClicked(readOptionalNode())
-        KIND_HOVERED -> CommandResult.Hovered(readOptionalNode())
-        KIND_LONG_PRESSED -> CommandResult.LongPressed(readOptionalNode())
+        KIND_DOUBLE_TAPPED -> CommandResult.DoubleTapped(readOptionalNode(), readScrolledSteps())
+        KIND_RIGHT_CLICKED -> CommandResult.RightClicked(readOptionalNode(), readScrolledSteps())
+        KIND_HOVERED -> CommandResult.Hovered(readOptionalNode(), readScrolledSteps())
+        KIND_LONG_PRESSED -> CommandResult.LongPressed(readOptionalNode(), readScrolledSteps())
         KIND_SCROLLED -> readScrolled()
         KIND_SCROLLED_TO -> readScrolledTo()
         KIND_DRAGGED -> readDragged()
@@ -68,6 +68,7 @@ private fun CommandResult.Dragged.toDraggedJson(): JsonObject =
         KIND_FIELD to KIND_DRAGGED.toJson(),
         FROM_FIELD to from?.toJsonObject(),
         TO_FIELD to to?.toJsonObject(),
+        SCROLLED_STEPS_FIELD to scrolledSteps.toScrolledStepsJson(),
     )
 
 private fun FieldReader.readScrolled(): CommandResult.Scrolled =
@@ -77,11 +78,21 @@ private fun FieldReader.readScrolledTo(): CommandResult.ScrolledTo =
     CommandResult.ScrolledTo(child(NODE_FIELD).readUiNode(), int(STEPS_FIELD))
 
 private fun FieldReader.readDragged(): CommandResult.Dragged =
-    CommandResult.Dragged(optionalChild(FROM_FIELD)?.readUiNode(), optionalChild(TO_FIELD)?.readUiNode())
+    CommandResult.Dragged(
+        from = optionalChild(FROM_FIELD)?.readUiNode(),
+        to = optionalChild(TO_FIELD)?.readUiNode(),
+        scrolledSteps = readScrolledSteps(),
+    )
 
 private fun FieldReader.readOptionalNode(): UiNode? = optionalChild(NODE_FIELD)?.readUiNode()
 
 private fun nodeResultJson(
     kind: String,
     node: UiNode?,
-): JsonObject = jsonObject(KIND_FIELD to kind.toJson(), NODE_FIELD to node?.toJsonObject())
+    scrolledSteps: Int,
+): JsonObject =
+    jsonObject(
+        KIND_FIELD to kind.toJson(),
+        NODE_FIELD to node?.toJsonObject(),
+        SCROLLED_STEPS_FIELD to scrolledSteps.toScrolledStepsJson(),
+    )

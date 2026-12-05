@@ -30,6 +30,7 @@ private fun GestureCommand.gestureTarget(): TapTarget? =
         is Command.Hover -> target
         is Command.LongPress -> target
         is Command.Scroll -> container
+        is Command.ScrollTo -> target
         is Command.ScrollUntil -> target
         is Command.Drag -> null
     }

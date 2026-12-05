@@ -47,6 +47,7 @@ private fun gestureTargets(command: GestureCommand): List<TapTarget> =
         is Command.Hover -> listOf(command.target)
         is Command.LongPress -> listOf(command.target)
         is Command.Scroll -> listOfNotNull(command.container)
+        is Command.ScrollTo -> listOf(command.target)
         is Command.ScrollUntil -> listOfNotNull(command.target, command.container)
         is Command.Drag -> listOf(command.from, command.to)
     }

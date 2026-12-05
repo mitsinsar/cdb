@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.protocol.codec.enumChoice
 import com.mitsinsar.cdb.protocol.codec.int
 import com.mitsinsar.cdb.protocol.codec.jsonObject
 import com.mitsinsar.cdb.protocol.codec.long
+import com.mitsinsar.cdb.protocol.codec.optionalInt
 import com.mitsinsar.cdb.protocol.codec.toJson
 import com.mitsinsar.cdb.protocol.codec.wireName
 import com.mitsinsar.cdb.protocol.json.JsonObject
@@ -22,6 +23,15 @@ internal fun Command.Scroll.toScrollJson(): JsonObject =
         WINDOW_FIELD to window?.toJsonObject(),
         DIRECTION_FIELD to direction.wireName().toJson(),
         STEPS_FIELD to steps.toJson(),
+        TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
+    )
+
+internal fun Command.ScrollTo.toScrollToJson(): JsonObject =
+    jsonObject(
+        COMMAND_FIELD to wireName.toJson(),
+        TARGET_FIELD to target.toJsonObject(),
+        WINDOW_FIELD to window?.toJsonObject(),
+        MAX_STEPS_FIELD to maxSteps.toJson(),
         TARGET_WAIT_FIELD to targetWaitMs.toTargetWaitJson(),
     )
 
@@ -44,6 +54,21 @@ internal fun FieldReader.readScroll(): Command.Scroll =
         steps = int(STEPS_FIELD),
         targetWaitMs = readTargetWaitMs(),
     )
+
+internal fun FieldReader.readScrollTo(): Command.ScrollTo =
+    Command.ScrollTo(
+        target = readElementTarget(),
+        window = readOptionalWindow(),
+        maxSteps = readScrollToMaxSteps(),
+        targetWaitMs = readTargetWaitMs(),
+    )
+
+private fun FieldReader.readScrollToMaxSteps(): Int {
+    val maxSteps = optionalInt(MAX_STEPS_FIELD) ?: return SCROLL_TO_DEFAULT_MAX_STEPS
+    if (maxSteps in SCROLL_TO_MIN_STEPS..SCROLL_TO_MAX_STEPS) return maxSteps
+    reject(MAX_STEPS_FIELD, "must be between $SCROLL_TO_MIN_STEPS and $SCROLL_TO_MAX_STEPS")
+    return SCROLL_TO_DEFAULT_MAX_STEPS
+}
 
 internal fun FieldReader.readScrollUntil(): Command.ScrollUntil =
     Command.ScrollUntil(

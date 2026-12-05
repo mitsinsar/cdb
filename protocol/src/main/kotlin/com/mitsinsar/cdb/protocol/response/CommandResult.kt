@@ -29,32 +29,39 @@ sealed interface CommandResult {
 
     data class Tapped(
         val node: UiNode?,
+        val scrolledSteps: Int = 0,
     ) : CommandResult
 
     data class Typed(
         val node: UiNode?,
         val characterCount: Int,
+        val scrolledSteps: Int = 0,
     ) : CommandResult
 
     data class Pressed(
         val node: UiNode?,
         val menuItems: List<List<String>> = emptyList(),
+        val scrolledSteps: Int = 0,
     ) : CommandResult
 
     data class DoubleTapped(
         val node: UiNode?,
+        val scrolledSteps: Int = 0,
     ) : GestureResult
 
     data class RightClicked(
         val node: UiNode?,
+        val scrolledSteps: Int = 0,
     ) : GestureResult
 
     data class Hovered(
         val node: UiNode?,
+        val scrolledSteps: Int = 0,
     ) : GestureResult
 
     data class LongPressed(
         val node: UiNode?,
+        val scrolledSteps: Int = 0,
     ) : GestureResult
 
     data class Scrolled(
@@ -70,6 +77,7 @@ sealed interface CommandResult {
     data class Dragged(
         val from: UiNode?,
         val to: UiNode?,
+        val scrolledSteps: Int = 0,
     ) : GestureResult
 
     data class Matches(
@@ -89,6 +97,7 @@ sealed interface CommandResult {
     data class Pasted(
         val node: UiNode?,
         val characterCount: Int,
+        val scrolledSteps: Int = 0,
     ) : ClipboardResult
 
     data class LogBatch(

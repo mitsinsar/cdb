@@ -36,12 +36,20 @@ private fun CommandResult.Pasted.toPastedJson(): JsonObject =
         KIND_FIELD to KIND_PASTED.toJson(),
         NODE_FIELD to node?.toJsonObject(),
         CHARACTER_COUNT_FIELD to characterCount.toJson(),
+        SCROLLED_STEPS_FIELD to scrolledSteps.toScrolledStepsJson(),
     )
 
 internal fun FieldReader.readClipboardResult(kind: String): ClipboardResult? =
     when (kind) {
         KIND_CLIPBOARD -> CommandResult.ClipboardText(optionalString(TEXT_FIELD))
         KIND_CLIPBOARD_SET -> CommandResult.ClipboardWritten
-        KIND_PASTED -> CommandResult.Pasted(optionalChild(NODE_FIELD)?.readUiNode(), int(CHARACTER_COUNT_FIELD))
+        KIND_PASTED -> readPasted()
         else -> null
     }
+
+private fun FieldReader.readPasted(): CommandResult.Pasted =
+    CommandResult.Pasted(
+        node = optionalChild(NODE_FIELD)?.readUiNode(),
+        characterCount = int(CHARACTER_COUNT_FIELD),
+        scrolledSteps = readScrolledSteps(),
+    )
