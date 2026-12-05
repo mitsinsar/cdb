@@ -45,7 +45,8 @@ internal class KeyCommand(
     override fun run() {
         val target = draftOrUsageError(targetOptions.choice())
         val presses = keys.map(RequestedKey::keyPress)
-        val waitMs = targetWaitOrUsageError(requestedWaitMs, target, ON_FLAGS.targetNames)
+        val waitMs =
+            targetWaitOrUsageError(requestedWaitMs, target, TargetWaitNames(TARGET_WAIT_FLAG, ON_FLAGS.targetNames))
         val key = draftWithOptional(target) { resolved -> Command.Key(presses, resolved, window, waitMs, !isNoScroll) }
         val outcome = progress.showWhile(listOfNotNull(target), waitMs) { runner.runIfSupported(options.app, key) }
         val answer = answerOrExit<CommandResult.Pressed>(outcome)

@@ -1,6 +1,6 @@
 package com.mitsinsar.cdb.cli
 
-import com.mitsinsar.cdb.cli.input.InputTargetNames
+import com.mitsinsar.cdb.cli.text.joinedWithOr
 
 internal object TargetWaitText {
     fun help(defaultMillis: Long): String =
@@ -14,11 +14,8 @@ internal object TargetWaitText {
         "How long to wait for the element to appear, $format, at most ${DurationText.of(longestMillis)}. " +
             "Default: ${DurationText.of(defaultMillis)}; 0 fails at once."
 
-    fun needsTargetHelp(
-        text: String,
-        tag: String,
-        mark: String,
-    ): String = "A value above 0 needs a target: $text, $tag or $mark."
+    fun needsTargetHelp(targetNames: List<String>): String =
+        "A value above 0 needs a target: ${joinedWithOr(targetNames)}."
 
     fun tooLong(
         waitName: String,
@@ -27,8 +24,8 @@ internal object TargetWaitText {
 
     fun needsTarget(
         waitName: String,
-        names: InputTargetNames,
-    ): String = "$waitName needs a target: add ${names.selector.text}, ${names.selector.tag} or ${names.mark}"
+        targetNames: List<String>,
+    ): String = "$waitName needs a target: add ${joinedWithOr(targetNames)}"
 
     fun notWithUntil(
         waitName: String,

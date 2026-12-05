@@ -113,11 +113,14 @@ class ScrollToCommandTest {
     }
 
     @Test
-    fun `refuses --wait without a container or --to and names --to`() {
+    fun `names the --to targets when refusing --wait without a container or --to`() {
         val run = harness.run(listOf("scroll", "--wait", "5s")) { error("No request expected") }
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
-        assertTrue(run.result.stderr.contains("add --in, --in-tag, --in-mark or --to"), run.result.stderr)
+        assertTrue(
+            run.result.stderr.contains("add --in, --in-tag, --in-mark, --to, --to-tag or --to-mark"),
+            run.result.stderr,
+        )
     }
 
     @Test

@@ -40,7 +40,8 @@ internal class PasteCommand(
 
     override fun run() {
         val target = draftOrUsageError(targetOptions.choice())
-        val waitMs = targetWaitOrUsageError(requestedWaitMs, target, PASTE_FLAGS.targetNames)
+        val waitMs =
+            targetWaitOrUsageError(requestedWaitMs, target, TargetWaitNames(TARGET_WAIT_FLAG, PASTE_FLAGS.targetNames))
         val paste =
             draftWithOptional(
                 target,

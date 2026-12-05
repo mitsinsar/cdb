@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 internal data class TargetWaitNames(
     val wait: String,
     val targets: InputTargetNames,
+    val otherTargets: List<InputTargetNames> = emptyList(),
 )
 
 internal sealed interface TargetWaitChoice {
@@ -26,5 +27,10 @@ internal fun chooseTargetWait(
 ): TargetWaitChoice {
     if (target != null) return TargetWaitChoice.Chosen(targetWaitOrDefault(requestedMs))
     if (!asksToWait(requestedMs)) return TargetWaitChoice.Chosen(NO_TARGET_WAIT_MS)
-    return TargetWaitChoice.Invalid(TargetWaitText.needsTarget(names.wait, names.targets))
+    return TargetWaitChoice.Invalid(TargetWaitText.needsTarget(names.wait, targetNamesOf(names)))
 }
+
+private fun targetNamesOf(names: TargetWaitNames): List<String> =
+    (listOf(names.targets) + names.otherTargets).flatMap { targets ->
+        listOf(targets.selector.text, targets.selector.tag, targets.mark)
+    }

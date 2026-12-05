@@ -2,7 +2,9 @@ package com.mitsinsar.cdb.cli.gesture
 
 import com.mitsinsar.cdb.cli.ScrollText
 import com.mitsinsar.cdb.cli.ScrollToText
+import com.mitsinsar.cdb.cli.input.TARGET_WAIT_FLAG
 import com.mitsinsar.cdb.cli.input.TargetFlags
+import com.mitsinsar.cdb.cli.input.TargetWaitNames
 import com.mitsinsar.cdb.cli.selector.CONTAINS_FLAG
 import com.mitsinsar.cdb.cli.selector.INDEX_FLAG
 import com.mitsinsar.cdb.cli.selector.REGEX_FLAG
@@ -56,6 +58,9 @@ internal val SCROLL_TO_FLAGS =
         "--to-mark",
         ScrollToText.MARK_OPTION_HELP,
     )
+
+internal val SCROLL_WAIT_FLAGS =
+    TargetWaitNames(TARGET_WAIT_FLAG, IN_FLAGS.targetNames, listOf(SCROLL_TO_FLAGS.targetNames))
 
 internal val DEFAULT_SCROLL_DIRECTION = ScrollDirection.DOWN
 

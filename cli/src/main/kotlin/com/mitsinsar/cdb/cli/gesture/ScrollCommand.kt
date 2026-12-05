@@ -12,7 +12,6 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.ScrollText
-import com.mitsinsar.cdb.cli.ScrollToText
 import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.draftWithOptional
@@ -134,12 +133,7 @@ internal class ScrollCommand(
         scroll: Command.Scroll,
         container: TargetDraft?,
     ) {
-        if (container == null &&
-            asksToWait(requestedWaitMs)
-        ) {
-            throw UsageError(waitNeedsTarget()).apply { context = currentContext }
-        }
-        val waitMs = targetWaitOrUsageError(requestedWaitMs, container, IN_FLAGS.targetNames)
+        val waitMs = targetWaitOrUsageError(requestedWaitMs, container, SCROLL_WAIT_FLAGS)
         val draft =
             draftWithOptional(container) { resolved -> scroll.copy(container = resolved, targetWaitMs = waitMs) }
         val outcome = progress.showWhile(listOfNotNull(container), waitMs) { runner.runIfSupported(options.app, draft) }
@@ -179,9 +173,6 @@ internal class ScrollCommand(
         return chooseInputTarget(selector, SCROLL_FLAGS.until)
     }
 }
-
-private fun waitNeedsTarget(): String =
-    ScrollToText.waitNeedsTarget(TARGET_WAIT_FLAG, IN_FLAGS.targetNames, SCROLL_FLAGS.to.text)
 
 private fun waitWithUntilText(): String =
     TargetWaitText.notWithUntil(TARGET_WAIT_FLAG, SCROLL_FLAGS.until.text, SCROLL_FLAGS.timeout)

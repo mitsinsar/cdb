@@ -41,7 +41,8 @@ internal class TypeCommand(
 
     override fun run() {
         val target = draftOrUsageError(targetOptions.choice())
-        val waitMs = targetWaitOrUsageError(requestedWaitMs, target, INTO_FLAGS.targetNames)
+        val waitMs =
+            targetWaitOrUsageError(requestedWaitMs, target, TargetWaitNames(TARGET_WAIT_FLAG, INTO_FLAGS.targetNames))
         val type =
             draftWithOptional(target) { resolved -> Command.Type(text, resolved, window, isClear, waitMs, !isNoScroll) }
         val outcome = progress.showWhile(listOfNotNull(target), waitMs) { runner.runIfSupported(options.app, type) }

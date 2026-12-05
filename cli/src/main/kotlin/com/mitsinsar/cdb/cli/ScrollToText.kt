@@ -1,6 +1,5 @@
 package com.mitsinsar.cdb.cli
 
-import com.mitsinsar.cdb.cli.input.InputTargetNames
 import com.mitsinsar.cdb.cli.selector.SelectorText
 
 internal object ScrollToText {
@@ -28,10 +27,4 @@ internal object ScrollToText {
         toName: String,
         toForm: String,
     ): String = "$flagName does not go with $toName; use $toForm."
-
-    fun waitNeedsTarget(
-        waitName: String,
-        names: InputTargetNames,
-        toName: String,
-    ): String = "$waitName needs a target: add ${names.selector.text}, ${names.selector.tag}, ${names.mark} or $toName"
 }

@@ -84,7 +84,9 @@ class ScrollCommandTest {
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
         assertTrue(
-            run.result.stderr.contains("--wait needs a target: add --in, --in-tag, --in-mark or --to"),
+            run.result.stderr.contains(
+                "--wait needs a target: add --in, --in-tag, --in-mark, --to, --to-tag or --to-mark",
+            ),
             run.result.stderr,
         )
     }

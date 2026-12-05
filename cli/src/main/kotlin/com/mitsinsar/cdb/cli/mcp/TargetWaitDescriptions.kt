@@ -10,9 +10,5 @@ private val targetWaitHelp =
 
 internal val targetWaitParameters = mapOf(ParameterName.WAIT_MS to targetWaitHelp)
 
-internal fun optionalTargetWaitParameters(
-    text: String,
-    tag: String,
-    mark: String,
-): Map<String, String> =
-    mapOf(ParameterName.WAIT_MS to "$targetWaitHelp ${TargetWaitText.needsTargetHelp(text, tag, mark)}")
+internal fun optionalTargetWaitParameters(vararg targetNames: String): Map<String, String> =
+    mapOf(ParameterName.WAIT_MS to "$targetWaitHelp ${TargetWaitText.needsTargetHelp(targetNames.toList())}")

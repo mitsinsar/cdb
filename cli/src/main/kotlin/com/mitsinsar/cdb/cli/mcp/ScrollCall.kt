@@ -1,7 +1,6 @@
 package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.CommandRunner
-import com.mitsinsar.cdb.cli.ScrollToText
 import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.draftWithOptional
 import com.mitsinsar.cdb.cli.gesture.ScrollChoice
@@ -98,7 +97,6 @@ private fun scrollBySteps(
     call: ScrollCall,
     scroll: Command.Scroll,
 ): ToolAnswer {
-    if (call.container == null && asksToWait(call.request.waitMs)) return ToolAnswer.InvalidArguments(waitNeedsTarget())
     val requested = RequestedWait(SCROLL_WAIT_PARAMETERS, call.request.waitMs)
     return sendWithTargetWait(requested, call.container) { target -> sendScroll(call, scroll, target.waitMs) }
 }
@@ -130,6 +128,3 @@ private fun scrollUntilShows(
 
 private fun waitWithUntil(): String =
     TargetWaitText.notWithUntil(TARGET_WAIT_PARAMETER, SCROLL_PARAMETERS.until.text, SCROLL_PARAMETERS.timeout)
-
-private fun waitNeedsTarget(): String =
-    ScrollToText.waitNeedsTarget(TARGET_WAIT_PARAMETER, SCROLL_CONTAINER_PARAMETERS, SCROLL_PARAMETERS.to.text)

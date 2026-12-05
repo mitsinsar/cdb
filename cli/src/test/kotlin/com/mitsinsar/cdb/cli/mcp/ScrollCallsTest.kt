@@ -140,7 +140,7 @@ class ScrollCallsTest {
     fun `refuses waitMs on a scroll without a container`() {
         val answer = harness.toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(ScrollRequest(waitMs = 5_000))
 
-        val expected = "\"waitMs\" needs a target: add \"in\", \"inTag\", \"inMark\" or \"to\""
+        val expected = "\"waitMs\" needs a target: add \"in\", \"inTag\", \"inMark\", \"to\", \"toTag\" or \"toMark\""
         assertEquals(ToolAnswer.InvalidArguments(expected), answer)
     }
 

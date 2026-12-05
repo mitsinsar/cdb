@@ -106,7 +106,7 @@ class GestureToolDescriptionsTest {
                 ToolName.TYPE to "A value above 0 needs a target: into, intoTag or intoMark.",
                 ToolName.PASTE to "A value above 0 needs a target: into, intoTag or intoMark.",
                 ToolName.KEY to "A value above 0 needs a target: on, onTag or onMark.",
-                ToolName.SCROLL to "A value above 0 needs a target: in, inTag or inMark.",
+                ToolName.SCROLL to "A value above 0 needs a target: in, inTag, inMark, to, toTag or toMark.",
             )
         assertEquals(expected, clauses)
     }

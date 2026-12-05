@@ -50,7 +50,7 @@ internal fun longPressParameters(): Map<String, String> =
         )
 
 internal fun scrollParameters(): Map<String, String> =
-    appParameters + optionalTargetWaitParameters(ParameterName.IN, ParameterName.IN_TAG, ParameterName.IN_MARK) +
+    appParameters + scrollWaitParameters() +
         mapOf(
             ParameterName.DIRECTION to ScrollText.DIRECTION_HELP,
             ParameterName.IN to ScrollText.inHelp(ParameterName.IN_CONTAINS),
@@ -80,6 +80,16 @@ internal fun scrollParameters(): Map<String, String> =
             ParameterName.TIMEOUT_MS to
                 ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, McpToolText.MILLISECONDS, ParameterName.UNTIL),
         )
+
+private fun scrollWaitParameters(): Map<String, String> =
+    optionalTargetWaitParameters(
+        ParameterName.IN,
+        ParameterName.IN_TAG,
+        ParameterName.IN_MARK,
+        ParameterName.TO,
+        ParameterName.TO_TAG,
+        ParameterName.TO_MARK,
+    )
 
 internal fun dragParameters(): Map<String, String> =
     targetParameters(DRAG_NAME) +
