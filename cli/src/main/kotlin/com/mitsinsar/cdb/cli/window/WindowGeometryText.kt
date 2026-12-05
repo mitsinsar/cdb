@@ -5,9 +5,6 @@ import com.mitsinsar.cdb.protocol.request.WINDOW_MAX_COORDINATE
 import com.mitsinsar.cdb.protocol.request.WINDOW_MAX_SIZE
 
 internal object WindowGeometryText {
-    const val POSITION_HELP =
-        "Where to put the window's top-left corner, as x,y in screen points. Put -- before a negative position."
-    const val SIZE_HELP = "The window's new size, as widthxheight in screen points."
     private const val MISSING_POSITION = "Give the position as x,y or x y in screen points, such as 100,80."
     private const val MISSING_SIZE = "Give the size as widthxheight or width height in screen points, such as 1280x800."
     const val POSITION_ARGUMENT_HELP =
