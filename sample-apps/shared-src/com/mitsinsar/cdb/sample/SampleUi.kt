@@ -52,6 +52,9 @@ private val checkTargetsOffsetY = 220.dp
 private val layerTargetsOffset = 770.dp
 // Below the layer targets, which end 140dp down.
 private val lateTargetsOffsetY = 200.dp
+// Drawn over the other targets, on its own background, so a click always reaches the toggles.
+private val toggleTargetsOffsetX = 0.dp
+private val toggleTargetsOffsetY = 150.dp
 private val searchedLabelOffset = 300.dp
 private val searchedLabelWidth = 100.dp
 
@@ -116,6 +119,7 @@ private fun SampleContent(
         LayerTargets(Modifier.offset(layerTargetsOffset, 0.dp))
         LateTargets(Modifier.offset(layerTargetsOffset, lateTargetsOffsetY))
         RedSquare()
+        ToggleTargets(Modifier.offset(toggleTargetsOffsetX, toggleTargetsOffsetY))
         searchedText?.let { query -> SearchedLabel(query) }
     }
 }
