@@ -59,7 +59,7 @@ val app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30
 
 ## Commands
 
-The typed commands are Kotlin extension functions on `CdbApp`, so they need an import each (`import com.mitsinsar.cdb.client.tap`). From Java they are static methods in four classes, with the app as the first argument: `CdbAppActions.tap(app, Select.text("Save"))`.
+The typed commands are Kotlin extension functions on `CdbApp`, so they need an import each (`import com.mitsinsar.cdb.client.tap`). From Java they are static methods in five classes, with the app as the first argument: `CdbAppActions.tap(app, Select.text("Save"))`.
 
 `tap`, `type` and `clear` wait for their element (`type` always for 2 seconds, with no parameter): one that is not there yet is waited for up to `targetWaitMs` milliseconds (2 seconds by default; 0 fails at once), and the command throws `CdbException.Refused` with `AgentError.NotFound` only after the wait. The call can take that long longer, and its read timeout grows by the same amount. An agent older than this library ignores the wait and fails at once; the library does not check.
 
