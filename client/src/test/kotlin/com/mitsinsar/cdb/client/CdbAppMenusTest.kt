@@ -44,6 +44,15 @@ class CdbAppMenusTest {
     }
 
     @Test
+    fun `sends a path of one menu name`() {
+        val ending = AgentError.BadRequest("\"View\" is a menu; name one of its items: \"Work\"")
+
+        assertThrows<CdbException.Refused> { appFailing(ending).menu("View") }
+
+        assertEquals(listOf<Command>(Command.InvokeMenu(window = null, path = listOf("View"))), sent)
+    }
+
+    @Test
     fun `throws refused for a missing item`() {
         val missing = AgentError.NotFound(listOf("Work"), MissingSubject.MENU)
 

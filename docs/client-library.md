@@ -74,7 +74,7 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 | `chooseFile(paths: List<Path>, window = null)`, `chooseFile(vararg paths: Path)` | `CdbAppFileDialogs` | The `CommandResult.FileDialogChosen`. Answers the open native file dialog with the paths, sent as absolute normalized paths |
 | `cancelFileDialog(window = null)` | `CdbAppFileDialogs` | The `CommandResult.FileDialogCancelled`. Cancels the open native file dialog |
 | `menus(window = null)` | `CdbAppMenus` | The menu bar of `window` as a list of `MenuEntry` trees. Default: the only window that has a menu bar. |
-| `menu(vararg path: String)` | `CdbAppMenus` | The `MenuEntry` of the item chosen by its menu path, such as `menu("View", "Work")`. The menu is not opened |
+| `menu(topMenu: String, vararg pathBelow: String)` | `CdbAppMenus` | The `MenuEntry` of the item chosen by its menu path, such as `menu("View", "Work")`. The menu is not opened |
 | `dump(window = null)` | `CdbAppReading` | The UI tree of `window`, or of every window |
 | `find(target, window = null)` | `CdbAppReading` | The matching elements; an empty list when none match |
 | `assertElement(target, check = ElementCheck.Exists, window = null)` | `CdbAppReading` | The element, when it passes `check` |

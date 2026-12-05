@@ -19,12 +19,15 @@ fun CdbApp.menus(window: WindowSelector? = null): List<MenuEntry> =
     sendExpecting<CommandResult.MenuList>(Command.ListMenu(window)).menus
 
 /**
- * Chooses the menu item at [path], such as `menu("View", "Work")`, and returns that item.
- * The menu is not opened, and the app's menu listeners do not run.
- * @throws CdbException.Refused with `NotFound` when no menu or item has a name in [path] (its `closest` names the
- *   nearest ones), or `BadRequest` when the item is disabled or [path] ends on a menu.
+ * Chooses the menu item at the path that starts with the menu [topMenu] and goes on with [pathBelow], such as
+ * `menu("View", "Work")`, and returns that item. The menu is not opened, and the app's menu listeners do not run.
+ * @throws CdbException.Refused with `NotFound` when no menu or item has a name in the path (its `closest` names the
+ *   nearest ones), or `BadRequest` when the item is disabled or the path ends on a menu.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
-fun CdbApp.menu(vararg path: String): MenuEntry =
-    sendExpecting<CommandResult.MenuInvoked>(Command.InvokeMenu(window = null, path = path.toList())).item
+fun CdbApp.menu(
+    topMenu: String,
+    vararg pathBelow: String,
+): MenuEntry =
+    sendExpecting<CommandResult.MenuInvoked>(Command.InvokeMenu(window = null, path = listOf(topMenu) + pathBelow)).item
