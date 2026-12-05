@@ -121,7 +121,7 @@ Every command that acts on an element finds it with the same selector:
 
 | You give | It matches | Example |
 | --- | --- | --- |
-| A text | Elements whose name is exactly that text | `cdb tap "Settings"` |
+| A text | Elements whose name is exactly that text. When none is, the one element whose name starts with that text and `, ` (a merged row such as `From a link, GitHub, …`); the CLI then says `Matched "From a link" to "…"` on stderr | `cdb tap "Settings"` |
 | A text and `--contains` | Names that contain the text (case-sensitive) | `cdb tap "Sett" --contains` |
 | A text and `--regex` | Names in which the pattern occurs anywhere | `cdb tap "^Save" --regex` |
 | `--tag <tag>` | Elements with that test tag | `cdb tap --tag increment` |

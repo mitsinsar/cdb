@@ -59,7 +59,7 @@ The tools marked *selector* below take these, as the CLI's selector does:
 
 | Parameter | Type | Meaning |
 | --- | --- | --- |
-| `text` | string | Text of the element: an exact match on its name, unless `contains` |
+| `text` | string | Text of the element: an exact match on its name, unless `contains`. When no name matches exactly, the one element whose name starts with the text and `, ` matches |
 | `contains` | boolean | Match the text anywhere in the name |
 | `regex` | boolean | Read the text as a regular expression that may match anywhere in the name |
 | `tag` | string | Test tag of the element |

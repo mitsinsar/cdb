@@ -67,7 +67,7 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 
 | Function | Java class | Returns |
 | --- | --- | --- |
-| `tap(text: String, targetWaitMs = 2000)` | `CdbAppActions` | The tapped element. Taps the element whose text is exactly `text` |
+| `tap(text: String, targetWaitMs = 2000)` | `CdbAppActions` | The tapped element. Taps the element whose text is exactly `text`, or when none is, the one whose name starts with `text` and `, ` |
 | `tap(target, window = null, targetWaitMs = 2000)` | `CdbAppActions` | The tapped element, or `null` when `target` is a point in the window (`TapTarget.At`) |
 | `scrollTo(target, window = null)` | `CdbAppActions` | The `CommandResult.ScrolledTo` (the element and the wheel steps taken, 0 when it was already in view). Scrolls the nearest scroll pane around the element until it is fully inside |
 | `type(text, into = null, window = null)` | `CdbAppActions` | Characters typed. Types into `into`, or into the focused element |
@@ -108,7 +108,7 @@ An unknown state or route, or no link handler, throws `CdbException.Refused` wit
 
 | Function | Matches |
 | --- | --- |
-| `Select.text("Sign in")` | Elements whose text is exactly `Sign in` |
+| `Select.text("Sign in")` | Elements whose text is exactly `Sign in`; when none is, the one element whose name starts with `Sign in, ` |
 | `Select.textContaining("Sign")` | Elements whose text contains `Sign` |
 | `Select.tag("submit")` | The element with the test tag `submit` |
 | `Select.role("push button")` | Elements with the role `push button`, as `cdb dump` prints it |
