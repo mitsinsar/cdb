@@ -4,11 +4,11 @@ import com.mitsinsar.cdb.agent.input.FocusFinder
 import com.mitsinsar.cdb.agent.input.FocusLookup
 import com.mitsinsar.cdb.agent.input.FocusRequest
 import com.mitsinsar.cdb.agent.input.KeySender
-import com.mitsinsar.cdb.agent.input.KeyStep
 import com.mitsinsar.cdb.agent.input.KeySteps
 import com.mitsinsar.cdb.agent.input.KeysSent
 import com.mitsinsar.cdb.agent.input.MAX_TYPE_UNITS
 import com.mitsinsar.cdb.agent.input.TargetWaitRequest
+import com.mitsinsar.cdb.agent.input.pressStep
 import com.mitsinsar.cdb.agent.input.tooLongMessage
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.server.CommandHandler
@@ -95,7 +95,7 @@ internal class PasteCommand(
         }
 
     private fun pressPasteChord(job: PasteJob): Outcome {
-        val pressChord: KeyStep = { keys.keySender.press(job.focus.component, keys.chord) }
+        val pressChord = pressStep { keys.keySender.press(job.focus.component, keys.chord) }
         return when (val sent = keys.keySteps.send(listOf(pressChord), job.client)) {
             KeysSent.All -> Outcome.Success(pastedResult(job))
             is KeysSent.Stopped -> Outcome.Failure(sent.error)

@@ -84,11 +84,15 @@ internal class KeyCommand(
     ): KeyStep =
         when (route) {
             is KeyRoute.ToMenuItem -> menuItemStep(route)
-            is KeyRoute.ToFocusedElement -> { _ -> keyInput.keySender.press(component, route.keyPress) }
+            is KeyRoute.ToFocusedElement -> pressStep { keyInput.keySender.press(component, route.keyPress) }
         }
 
     // A step that runs after its UI-thread timeout has already been answered as timed out, so it must click nothing.
-    private fun menuItemStep(route: KeyRoute.ToMenuItem): KeyStep = { run -> if (run.tryCommit()) route.click() }
+    private fun menuItemStep(route: KeyRoute.ToMenuItem): KeyStep =
+        { run ->
+            if (run.tryCommit()) route.click()
+            KeyStepResult.Sent
+        }
 
     private fun focusRequest(
         key: Command.Key,

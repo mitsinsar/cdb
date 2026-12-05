@@ -26,7 +26,7 @@ class KeyStepsTest {
 
     @Test
     fun `stops after a failed step`() {
-        val failingStep: KeyStep = { error("The app refused the key") }
+        val failingStep: KeyStep = { _ -> error("The app refused the key") }
 
         val sent = keySteps.send(listOf(failingStep, recordingStep("second")), ClientLink { false })
 
@@ -37,5 +37,16 @@ class KeyStepsTest {
         assertEquals(emptyList<String>(), stepsRun)
     }
 
-    private fun recordingStep(name: String): KeyStep = { stepsRun.add(name) }
+    @Test
+    fun `stops with the error of a refused step`() {
+        val refusal = AgentError.BadRequest("\"Work\" is disabled")
+        val refusingStep: KeyStep = { _ -> KeyStepResult.Refused(refusal) }
+
+        val sent = keySteps.send(listOf(refusingStep, recordingStep("second")), ClientLink { false })
+
+        assertEquals(KeysSent.Stopped(refusal), sent)
+        assertEquals(emptyList<String>(), stepsRun)
+    }
+
+    private fun recordingStep(name: String): KeyStep = pressStep { stepsRun.add(name) }
 }

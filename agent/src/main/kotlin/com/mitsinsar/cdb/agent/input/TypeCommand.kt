@@ -57,16 +57,16 @@ internal class TypeCommand(
     ): List<KeyStep> {
         val clearSteps = if (type.clear) clearingSteps(component) else emptyList()
         val textSteps =
-            typingChunks(type.text, MAX_TYPED_UNITS_PER_STEP).map<String, KeyStep> { chunk ->
-                { keySender.typeText(component, chunk) }
+            typingChunks(type.text, MAX_TYPED_UNITS_PER_STEP).map { chunk ->
+                pressStep { keySender.typeText(component, chunk) }
             }
         return clearSteps + textSteps
     }
 
     private fun clearingSteps(component: Component): List<KeyStep> =
         listOf(
-            { keySender.selectAll(component) },
-            { keySender.press(component, KeyPress(KeyName.BACKSPACE)) },
+            pressStep { keySender.selectAll(component) },
+            pressStep { keySender.press(component, KeyPress(KeyName.BACKSPACE)) },
         )
 
     private fun typedResult(
