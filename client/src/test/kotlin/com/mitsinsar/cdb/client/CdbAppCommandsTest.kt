@@ -16,6 +16,7 @@ import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CaptureMethod
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.MissingSubject
+import com.mitsinsar.cdb.protocol.response.NotFoundReason
 import com.mitsinsar.cdb.protocol.response.Response
 import com.mitsinsar.cdb.protocol.response.WaitOutcome
 import com.mitsinsar.cdb.protocol.tree.Bounds
@@ -114,6 +115,38 @@ class CdbAppCommandsTest {
         val tapped = appAnswering(CommandResult.Tapped(node)).tap(save, firstWindow)
 
         assertSent(Command.Tap(save, firstWindow, DEFAULT_TARGET_WAIT_MS), node, tapped)
+    }
+
+    @Test
+    fun `sends scroll to`() {
+        val answer = CommandResult.ScrolledTo(node, steps = 6)
+
+        val scrolled = appAnswering(answer).scrollTo(save)
+
+        assertSent(Command.ScrollTo(save, window = null), answer, scrolled)
+    }
+
+    @Test
+    fun `sends the window with scroll to`() {
+        appAnswering(CommandResult.ScrolledTo(node, steps = 0)).scrollTo(save, firstWindow)
+
+        assertEquals(listOf<Command>(Command.ScrollTo(save, firstWindow)), sent)
+    }
+
+    @Test
+    fun `waits the default time for the element of scroll to`() {
+        appAnswering(CommandResult.ScrolledTo(node, steps = 1)).scrollTo(save)
+
+        assertEquals(DEFAULT_TARGET_WAIT_MS, (sent.single() as Command.ScrollTo).targetWaitMs)
+    }
+
+    @Test
+    fun `throws refused when the element stays scrolled out`() {
+        val stuck = AgentError.NotFound(emptyList(), MissingSubject.ELEMENT, NotFoundReason.STILL_SCROLLED_OUT, 50)
+
+        val refusal = assertThrows<CdbException.Refused> { appFailing(stuck).scrollTo(save) }
+
+        assertEquals(stuck, refusal.error)
     }
 
     @Test

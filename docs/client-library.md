@@ -61,12 +61,15 @@ val app = Cdb.connect("Demo", ConnectOptions().withTimeout(Duration.ofSeconds(30
 
 The typed commands are Kotlin extension functions on `CdbApp`, so they need an import each (`import com.mitsinsar.cdb.client.tap`). From Java they are static methods in five classes, with the app as the first argument: `CdbAppActions.tap(app, Select.text("Save"))`.
 
+`tap`, `type` and `clear` also scroll a scrolled-out element into view before they act, with no parameter to turn it off; `scrollTo` does only the scrolling. `scrollTo` waits up to 2 seconds for its element and throws `CdbException.Refused` with `AgentError.NotFound` when none matches or when it stays scrolled out after 50 steps (`reason` is `STILL_SCROLLED_OUT`). An element that is not in the tree, as in a lazy list far from the viewport, cannot be reached this way.
+
 `tap`, `type` and `clear` wait for their element (`type` always for 2 seconds, with no parameter): one that is not there yet is waited for up to `targetWaitMs` milliseconds (2 seconds by default; 0 fails at once), and the command throws `CdbException.Refused` with `AgentError.NotFound` only after the wait. The call can take that long longer, and its read timeout grows by the same amount. An agent older than this library ignores the wait and fails at once; the library does not check.
 
 | Function | Java class | Returns |
 | --- | --- | --- |
 | `tap(text: String, targetWaitMs = 2000)` | `CdbAppActions` | The tapped element. Taps the element whose text is exactly `text` |
 | `tap(target, window = null, targetWaitMs = 2000)` | `CdbAppActions` | The tapped element, or `null` when `target` is a point in the window (`TapTarget.At`) |
+| `scrollTo(target, window = null)` | `CdbAppActions` | The `CommandResult.ScrolledTo` (the element and the wheel steps taken, 0 when it was already in view). Scrolls the nearest scroll pane around the element until it is fully inside |
 | `type(text, into = null, window = null)` | `CdbAppActions` | Characters typed. Types into `into`, or into the focused element |
 | `clear(field = null, window = null, targetWaitMs = 2000)` | `CdbAppActions` | Nothing. Empties `field`, or the focused element, without typing |
 | `key(vararg keys: KeyPress)` | `CdbAppActions` | Nothing. Presses the keys in order on the focused element |

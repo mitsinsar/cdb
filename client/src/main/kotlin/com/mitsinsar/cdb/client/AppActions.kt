@@ -40,6 +40,24 @@ fun CdbApp.tap(
 ): UiNode? = sendExpecting<CommandResult.Tapped>(Command.Tap(target, window, targetWaitMs)).node
 
 /**
+ * Scrolls the nearest scroll pane around the element matching [target] until the element is fully inside it, and
+ * returns the element with the wheel steps taken (0 when it was already in view). The other actions do this by
+ * themselves for a scrolled-out element; use this to bring it into view without acting on it.
+ * Waits up to 2 seconds for an element that is not there yet. An element that is not in the tree at all, as in a lazy
+ * list far from the viewport, cannot be reached this way.
+ * @throws CdbException.Refused with `NotFound` when no element matches or it stays scrolled out after 50 steps (its
+ *   `reason` is `STILL_SCROLLED_OUT`), `Ambiguous` when several match, or `BadRequest` when the agent is older than
+ *   this library.
+ * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
+ * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
+ */
+@JvmOverloads
+fun CdbApp.scrollTo(
+    target: TapTarget,
+    window: WindowSelector? = null,
+): CommandResult.ScrolledTo = sendExpecting<CommandResult.ScrolledTo>(Command.ScrollTo(target, window))
+
+/**
  * Types [text] into [into], or into the focused element, and returns the characters typed.
  * Waits up to 2 seconds for [into] when it is not there yet. An older agent ignores the wait.
  * @throws CdbException.Refused with `NotFound` once the wait is over.
