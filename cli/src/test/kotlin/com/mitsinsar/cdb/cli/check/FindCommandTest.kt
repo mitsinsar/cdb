@@ -24,6 +24,7 @@ import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec
 import com.mitsinsar.cdb.protocol.response.MissingSubject
+import com.mitsinsar.cdb.protocol.response.NotFoundReason
 import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.tree.Point
 import com.mitsinsar.cdb.protocol.tree.UiNode
@@ -111,6 +112,28 @@ class FindCommandTest {
         assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
         assertEquals("", run.result.stdout)
         assertEquals("No element \"Rw\" in Notes (pid 101). Closest: \"Row 1\", \"Row 2\"\n", run.result.stderr)
+    }
+
+    @Test
+    fun `hints at scroll --to when find matches only scrolled-out elements`() {
+        val miss = AgentError.NotFound(emptyList(), reason = NotFoundReason.ONLY_SCROLLED_OUT, count = 3)
+
+        val run = find(listOf("find", "Save")) { failed(miss) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        val expected =
+            "No element \"Save\" in Notes (pid 101).\n" +
+                "3 matches are scrolled out of view; bring one in with cdb scroll --to \"Save\"\n"
+        assertEquals(expected, run.result.stderr)
+    }
+
+    @Test
+    fun `says one match is scrolled out when only one is`() {
+        val miss = AgentError.NotFound(emptyList(), reason = NotFoundReason.ONLY_SCROLLED_OUT, count = 1)
+
+        val run = find(listOf("find", "Save")) { failed(miss) }
+
+        assertTrue(run.result.stderr.contains("1 match is scrolled out of view;"), run.result.stderr)
     }
 
     @Test

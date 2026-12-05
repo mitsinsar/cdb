@@ -166,7 +166,7 @@ cdb find --at 56,24
 | `--value` | Print only each match's value, one per line, empty when it has none. Not with `--json` |
 | `-w`, `--window` | Window to search. All windows by default |
 
-`find` returns every match in tree order, across the selected windows, and never complains that several match. A match inside a popup or dialog shows its [layer](../concepts.md#layers): `window 0 label "Rename" [popup layer 1] 770,56 112x48 enabled showing`. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)). Give one of a text, `--tag`, `--role`, `--mark` or `--at`.
+`find` returns every match in tree order, across the selected windows, and never complains that several match. A match inside a popup or dialog shows its [layer](../concepts.md#layers): `window 0 label "Rename" [popup layer 1] 770,56 112x48 enabled showing`. It sees only elements that are showing, so a row scrolled out of its list is not found ([Concepts](../concepts.md#elements-and-the-tree)). When an exact text matches no showing element but matches elements scrolled out of a scroll pane, the miss adds a line saying how many: `3 matches are scrolled out of view; bring one in with cdb scroll --to "Save"`. Give one of a text, `--tag`, `--role`, `--mark` or `--at`.
 
 ### What is at a point: `--at`
 

@@ -33,4 +33,12 @@ internal object ScrollIntoViewText {
         scrollUntilName: String,
         text: String,
     ): String = "If it is in a lazy list, try $scrollUntilName ${quoted(text)}"
+
+    fun onlyScrolledOutHint(
+        count: Int,
+        scrollToName: String,
+        text: String,
+    ): String = "${scrolledOutCount(count)} scrolled out of view; bring one in with $scrollToName ${quoted(text)}"
+
+    private fun scrolledOutCount(count: Int): String = if (count == 1) "1 match is" else "$count matches are"
 }

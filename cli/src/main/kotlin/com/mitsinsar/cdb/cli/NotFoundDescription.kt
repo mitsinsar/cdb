@@ -62,7 +62,10 @@ private fun describeMissing(
 private fun describeMissingElement(
     refusal: NotFoundRefusal,
     flagNames: FlagNames,
-): String = withFileDialogHint(describeMissedTarget(refusal, flagNames), refusal.error, flagNames)
+): String {
+    val miss = withFileDialogHint(describeMissedTarget(refusal, flagNames), refusal.error, flagNames)
+    return withScrolledOutHint(miss, refusal, flagNames)
+}
 
 private fun withFileDialogHint(
     miss: String,

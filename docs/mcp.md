@@ -68,7 +68,7 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | `at` | `{x, y}` | Window coordinates (pointer tools, and `find`, which lists every showing element under the point, topmost first: an open popup's or dialog's elements before what is beneath) |
 | `mark` | integer ≥ 1 | Number of the element in the last `screenshot` with `marks` (pointer tools, `find`, `assert`, `wait` and `screenshot`). Not with any other of these |
 
-A selector matches only elements that are showing, so a row scrolled out of its list is not found by `find` or `assert` ([Concepts](concepts.md#elements-and-the-tree)). The tools that act on an element scroll it into view first, as the next section says.
+A selector matches only elements that are showing, so a row scrolled out of its list is not found by `find` or `assert` ([Concepts](concepts.md#elements-and-the-tree)). A `find` whose exact `text` matches only elements scrolled out of a scroll pane says how many and adds `bring one in with the scroll tool with "to" "Save"`. The tools that act on an element scroll it into view first, as the next section says.
 
 ### Scrolling the target into view
 

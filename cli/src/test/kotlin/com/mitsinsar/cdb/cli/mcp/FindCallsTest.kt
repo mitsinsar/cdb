@@ -10,6 +10,7 @@ import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
+import com.mitsinsar.cdb.protocol.response.NotFoundReason
 import com.mitsinsar.cdb.protocol.tree.WindowTree
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -56,6 +57,17 @@ class FindCallsTest {
 
         assertTrue(answer is ToolAnswer.Failed, "Answer: $answer")
         assertTrue((answer as ToolAnswer.Failed).message.contains("Closest: \"Volume\""), "Answer: $answer")
+    }
+
+    @Test
+    fun `hints at the scroll tool's to when find matches only scrolled-out elements`() {
+        val miss = AgentError.NotFound(emptyList(), reason = NotFoundReason.ONLY_SCROLLED_OUT, count = 2)
+
+        val answer = harness.tools(miss).find(FindRequest(text = "Volume"))
+
+        val message = (answer as ToolAnswer.Failed).message
+        val hint = "2 matches are scrolled out of view; bring one in with the scroll tool with \"to\" \"Volume\""
+        assertTrue(message.contains(hint), message)
     }
 
     @Test

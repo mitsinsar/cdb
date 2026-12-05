@@ -253,5 +253,6 @@ internal val MCP_PARAMETER_NAMES =
         clearField = "${quoted(ParameterName.CLEAR)} with an empty ${quoted(ParameterName.TEXT)}",
         via = quoted(ParameterName.VIA),
         scrollUntil = "the ${ToolName.SCROLL} tool with ${quoted(ParameterName.UNTIL)}",
+        scrollTo = "the ${ToolName.SCROLL} tool with ${quoted(ParameterName.TO)}",
         fileDialog = MCP_FILE_DIALOG_NAMES,
     )
