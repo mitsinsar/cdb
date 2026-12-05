@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class QuitPrinterTest {
@@ -33,7 +34,7 @@ class QuitPrinterTest {
 
     @Test
     fun `explains a still running app`() {
-        val failure = QuitPrinter.stillRunning(QuitOutcome.StillRunning(app, 10_000L))
+        val failure = QuitPrinter.stillRunning(QuitOutcome.StillRunning(app, 10_000L, closedWindows = 1))
 
         val expected =
             "SampleAppKt (pid 4812) is still running 10s after its windows were asked to close. " +
@@ -54,12 +55,35 @@ class QuitPrinterTest {
 
     @Test
     fun `explains an app that keeps running without windows`() {
-        val failure = QuitPrinter.keptRunning(QuitOutcome.KeptRunning(app, closedWindows = 2))
+        val failure = QuitPrinter.keptRunning(QuitOutcome.KeptRunning(app, closedWindows = 2), CLI_QUIT_NAMES)
 
         val expected =
-            "All windows of SampleAppKt (pid 4812) closed; the app keeps running (it may live in the menu bar). " +
-                "Use cdb kill, or cdb quit --force."
+            "All windows of SampleAppKt (pid 4812) closed; the app keeps running " +
+                "(it may live in the menu bar, or still be shutting down). Use cdb kill, or cdb quit --force."
         assertEquals(expected, failure.message)
         assertEquals(ExitCode.CHECK_FAILED, failure.exitCode)
+    }
+
+    @Test
+    fun `names the tools of another front end`() {
+        val names = QuitNames(kill = "the kill tool", force = "quit with force")
+
+        val failure = QuitPrinter.keptRunning(QuitOutcome.KeptRunning(app, closedWindows = 2), names)
+
+        assertTrue(failure.message.endsWith("Use the kill tool, or quit with force."), failure.message)
+    }
+
+    @Test
+    fun `says how many windows it closed before stopping the app`() {
+        val text = QuitPrinter.forcedText(QuitOutcome.Forced(app, closedWindows = 2))
+
+        assertEquals("Closed 2 windows of SampleAppKt (pid 4812); it kept running, so cdb stopped it.", text)
+    }
+
+    @Test
+    fun `says the windows it closed when their number is unknown`() {
+        val text = QuitPrinter.forcedText(QuitOutcome.Forced(app, closedWindows = null))
+
+        assertEquals("Closed the windows of SampleAppKt (pid 4812); it kept running, so cdb stopped it.", text)
     }
 }

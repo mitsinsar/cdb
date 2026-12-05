@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.mcp
 
+import com.mitsinsar.cdb.cli.kill.AppKiller
 import com.mitsinsar.cdb.cli.kill.IdentityCheck
 import com.mitsinsar.cdb.cli.launch.LaunchStorage
 import com.mitsinsar.cdb.cli.launch.launcherFor
@@ -7,6 +8,7 @@ import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.logcat.LogcatSetup
 import com.mitsinsar.cdb.cli.quit.AppQuitter
 import com.mitsinsar.cdb.cli.quit.QuitTools
+import com.mitsinsar.cdb.cli.quit.killStopOf
 import com.mitsinsar.cdb.cli.restart.RestartTools
 import com.mitsinsar.cdb.cli.restart.restartContextOf
 import com.mitsinsar.cdb.mcp.tools.cdb.InfoRequest
@@ -57,6 +59,7 @@ internal fun cliLifecycleToolsOf(
             removeStale = directory::removeStale,
             isPortFilePresent = directory::hasPortFile,
             reportWaiting = {},
+            stop = killStopOf(AppKiller(directory, setup.killTools)),
         )
     val restartCall =
         RestartCall(directory, records) { warn ->

@@ -3,25 +3,37 @@ package com.mitsinsar.cdb.cli.quit
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.kill.KillPrinter
+import com.mitsinsar.cdb.cli.kill.KillReport
+import com.mitsinsar.cdb.cli.kill.exitCode
 import com.mitsinsar.cdb.cli.labelOf
 import com.mitsinsar.cdb.cli.output.jsonNumber
 import com.mitsinsar.cdb.cli.output.jsonNumberOrNull
 import com.mitsinsar.cdb.cli.output.jsonObjectOf
+import com.mitsinsar.cdb.cli.text.LINE_BREAK
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.json.JsonBoolean
 import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.json.JsonString
 
+private enum class QuitEnd { QUIT, KEPT_RUNNING, FORCED }
+
 internal object QuitPrinter {
     fun text(quit: QuitOutcome.Quit): String = QuitText.quit(labelOf(quit.app))
 
-    fun json(quit: QuitOutcome.Quit): JsonObject = jsonOf(quit.app, quit.closedWindows, isKeptRunning = false)
+    fun json(quit: QuitOutcome.Quit): JsonObject = jsonOf(quit.app, quit.closedWindows, QuitEnd.QUIT)
+
+    fun forcedText(outcome: QuitOutcome.Forced): String = QuitText.forced(labelOf(outcome.app), outcome.closedWindows)
+
+    fun forcedJson(outcome: QuitOutcome.Forced): JsonObject = jsonOf(outcome.app, outcome.closedWindows, QuitEnd.FORCED)
 
     fun keptRunningJson(outcome: QuitOutcome.KeptRunning): JsonObject =
-        jsonOf(outcome.app, outcome.closedWindows, isKeptRunning = true)
+        jsonOf(outcome.app, outcome.closedWindows, QuitEnd.KEPT_RUNNING)
 
-    fun keptRunning(outcome: QuitOutcome.KeptRunning): CommandFailure =
-        CommandFailure(ExitCode.CHECK_FAILED, QuitText.keptRunning(labelOf(outcome.app)))
+    fun keptRunning(
+        outcome: QuitOutcome.KeptRunning,
+        names: QuitNames,
+    ): CommandFailure = CommandFailure(ExitCode.CHECK_FAILED, QuitText.keptRunning(labelOf(outcome.app), names))
 
     fun noWindow(outcome: QuitOutcome.NoWindow): CommandFailure =
         CommandFailure(ExitCode.CHECK_FAILED, QuitText.noWindow(labelOf(outcome.app), outcome.app.pid))
@@ -30,17 +42,22 @@ internal object QuitPrinter {
         val message = QuitText.stillRunning(labelOf(outcome.app), outcome.app.pid, DurationText.of(outcome.timeoutMs))
         return CommandFailure(ExitCode.CHECK_FAILED, message)
     }
+
+    fun stopFailure(report: KillReport): CommandFailure {
+        val problems = KillPrinter.problems(report.checked, report.stopped, report.plan)
+        return CommandFailure(report.exitCode(), problems.joinToString(LINE_BREAK))
+    }
 }
 
 private fun jsonOf(
     app: PortFile,
     closedWindows: Int?,
-    isKeptRunning: Boolean,
+    end: QuitEnd,
 ): JsonObject =
     jsonObjectOf(
         "name" to JsonString(app.name),
         "pid" to jsonNumber(app.pid),
         "closedWindows" to jsonNumberOrNull(closedWindows?.toLong()),
-        "keptRunning" to JsonBoolean(isKeptRunning),
-        "forced" to JsonBoolean(false),
+        "keptRunning" to JsonBoolean(end != QuitEnd.QUIT),
+        "forced" to JsonBoolean(end == QuitEnd.FORCED),
     )

@@ -12,6 +12,7 @@ import com.mitsinsar.cdb.cli.input.InputTargetNames
 import com.mitsinsar.cdb.cli.input.TargetWaitNames
 import com.mitsinsar.cdb.cli.kill.KillNames
 import com.mitsinsar.cdb.cli.launch.LaunchTargetNames
+import com.mitsinsar.cdb.cli.quit.QuitNames
 import com.mitsinsar.cdb.cli.record.RecordNames
 import com.mitsinsar.cdb.cli.screenshot.ScreenshotModeNames
 import com.mitsinsar.cdb.cli.screenshot.compare.CompareOptionNames
@@ -150,6 +151,9 @@ internal val LAUNCH_PARAMETERS =
         inject = null,
         environment = MCP_ENVIRONMENT_NAMES,
     )
+
+internal val MCP_QUIT_NAMES =
+    QuitNames(kill = "the ${ToolName.KILL} tool", force = "${ToolName.QUIT} with ${quoted(ParameterName.FORCE)}")
 
 internal val KILL_PARAMETERS =
     KillNames(

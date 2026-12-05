@@ -17,11 +17,13 @@ import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.window.WindowInfo
 import com.mitsinsar.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 private const val TIMEOUT_MS = 1_000L
+private val KEPT_RUNNING_REQUEST = QuitRequest(timeoutMs = 5_000L)
 
 class QuitCallTest {
     @TempDir
@@ -32,26 +34,42 @@ class QuitCallTest {
 
     @Test
     fun `answers the quit`() {
-        val answer = quit(hasExited = true) as ToolAnswer.Succeeded
+        val answer = quit(QuitRequest(timeoutMs = TIMEOUT_MS), hasExited = true) as ToolAnswer.Succeeded
 
         assertEquals(QuitText.quit(labelOf(app)), answer.text)
     }
 
     @Test
     fun `fails when the app is still running`() {
-        val answer = quit(hasExited = false)
+        val answer = quit(QuitRequest(timeoutMs = TIMEOUT_MS), hasExited = false)
 
         val message = QuitText.stillRunning(labelOf(app), app.pid, "1s")
         assertEquals(ToolAnswer.Failed(message), answer)
     }
 
-    private fun quit(hasExited: Boolean): ToolAnswer {
-        writePortFile(home, app)
-        val tools = cliToolsAnswering(home, hasExited) { command -> answer(command) }
-        return tools.quit(QuitRequest(timeoutMs = TIMEOUT_MS))
+    @Test
+    fun `fails when the app keeps running after its windows closed`() {
+        val answer = quit(KEPT_RUNNING_REQUEST, hasExited = false, windows = emptyList())
+
+        val message = QuitText.keptRunning(labelOf(app), MCP_QUIT_NAMES)
+        assertEquals(ToolAnswer.Failed(message), answer)
+        assertTrue(message.contains("the kill tool"), message)
     }
 
-    private fun answer(command: Command): ClientResult =
+    private fun quit(
+        request: QuitRequest,
+        hasExited: Boolean,
+        windows: List<WindowInfo> = listOf(window),
+    ): ToolAnswer {
+        writePortFile(home, app)
+        val tools = cliToolsAnswering(home, hasExited) { command -> answer(command, windows) }
+        return tools.quit(request)
+    }
+
+    private fun answer(
+        command: Command,
+        windows: List<WindowInfo>,
+    ): ClientResult =
         when (command) {
             Command.Info -> {
                 answered(
@@ -68,7 +86,7 @@ class QuitCallTest {
             }
 
             Command.ListWindows -> {
-                answered(CommandResult.WindowList(listOf(window)))
+                answered(CommandResult.WindowList(windows))
             }
 
             else -> {

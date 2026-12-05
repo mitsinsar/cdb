@@ -1,7 +1,10 @@
 package com.mitsinsar.cdb.cli.quit
 
 import com.mitsinsar.cdb.cli.CommandRunner
+import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.RunOutcome
+import com.mitsinsar.cdb.cli.kill.KillReport
+import com.mitsinsar.cdb.cli.kill.exitCode
 import com.mitsinsar.cdb.cli.unexpectedResult
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.request.Command
@@ -14,6 +17,7 @@ internal data class QuitTools(
     val removeStale: (PortFile) -> Unit,
     val isPortFilePresent: (PortFile) -> Boolean,
     val reportWaiting: (PortFile) -> Unit,
+    val stop: (PortFile) -> KillReport,
 )
 
 internal class AppQuitter(
@@ -27,6 +31,25 @@ internal class AppQuitter(
             is RunOutcome.Succeeded -> answered(outcome, timeoutMs)
             is RunOutcome.Failed -> unanswered(outcome, timeoutMs)
         }
+
+    fun quitForced(
+        appQuery: String?,
+        timeoutMs: Long,
+    ): QuitOutcome =
+        when (val outcome = quit(appQuery, timeoutMs)) {
+            is QuitOutcome.KeptRunning -> stopSurvivor(outcome.app, outcome.closedWindows)
+            is QuitOutcome.StillRunning -> stopSurvivor(outcome.app, outcome.closedWindows)
+            else -> outcome
+        }
+
+    private fun stopSurvivor(
+        app: PortFile,
+        closedWindows: Int?,
+    ): QuitOutcome {
+        val report = tools.stop(app)
+        if (report.exitCode() != ExitCode.DONE) return QuitOutcome.Failed(QuitPrinter.stopFailure(report))
+        return QuitOutcome.Forced(app, closedWindows)
+    }
 
     private fun answered(
         outcome: RunOutcome.Succeeded,
@@ -55,7 +78,7 @@ internal class AppQuitter(
         return when (QuitWatcher(tools).watch(asked.app, timeoutMs)) {
             QuitWatchEnd.EXITED -> exited(asked)
             QuitWatchEnd.KEPT_RUNNING -> QuitOutcome.KeptRunning(asked.app, asked.closedWindows)
-            QuitWatchEnd.TIMED_OUT -> QuitOutcome.StillRunning(asked.app, timeoutMs)
+            QuitWatchEnd.TIMED_OUT -> QuitOutcome.StillRunning(asked.app, timeoutMs, asked.closedWindows)
         }
     }
 

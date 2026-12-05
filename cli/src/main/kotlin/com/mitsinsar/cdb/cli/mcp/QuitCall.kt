@@ -11,11 +11,15 @@ internal class QuitCall(
     private val quitter: AppQuitter,
 ) {
     fun quit(request: QuitRequest): ToolAnswer =
-        when (val outcome = quitter.quit(request.app, request.timeoutMs ?: DEFAULT_QUIT_TIMEOUT_MS)) {
+        answerOf(quitter.quit(request.app, request.timeoutMs ?: DEFAULT_QUIT_TIMEOUT_MS))
+
+    private fun answerOf(outcome: QuitOutcome): ToolAnswer =
+        when (outcome) {
             is QuitOutcome.Quit -> succeeded(QuitPrinter.text(outcome), QuitPrinter.json(outcome))
+            is QuitOutcome.Forced -> succeeded(QuitPrinter.forcedText(outcome), QuitPrinter.forcedJson(outcome))
             is QuitOutcome.NoWindow -> failedWith(QuitPrinter.noWindow(outcome))
             is QuitOutcome.StillRunning -> failedWith(QuitPrinter.stillRunning(outcome))
-            is QuitOutcome.KeptRunning -> failedWith(QuitPrinter.keptRunning(outcome))
+            is QuitOutcome.KeptRunning -> failedWith(QuitPrinter.keptRunning(outcome, MCP_QUIT_NAMES))
             is QuitOutcome.Failed -> failedWith(outcome.failure)
         }
 }

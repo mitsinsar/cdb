@@ -31,6 +31,7 @@ import com.mitsinsar.cdb.cli.input.KeyCommand
 import com.mitsinsar.cdb.cli.input.PasteCommand
 import com.mitsinsar.cdb.cli.input.TypeCommand
 import com.mitsinsar.cdb.cli.inspect.InspectCommand
+import com.mitsinsar.cdb.cli.kill.AppKiller
 import com.mitsinsar.cdb.cli.kill.KillCommand
 import com.mitsinsar.cdb.cli.launch.LaunchCommand
 import com.mitsinsar.cdb.cli.logcat.LogcatCommand
@@ -118,7 +119,14 @@ private fun lifecycleCommands(
         LaunchCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal)),
         attachCommand(directory, terminals.isStderrTerminal),
         KillCommand(directory, killTools(directory)),
-        QuitCommand(directory, systemQuitSetup(cliRunner(directory), terminals.isStderrTerminal)),
+        QuitCommand(
+            directory,
+            systemQuitSetup(
+                cliRunner(directory),
+                AppKiller(directory, killTools(directory)),
+                terminals.isStderrTerminal,
+            ),
+        ),
         RestartCommand(directory, launchCommandSetup(directory, terminals.isStderrTerminal), killTools(directory)),
     )
 

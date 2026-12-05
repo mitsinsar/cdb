@@ -1,10 +1,13 @@
 package com.mitsinsar.cdb.cli.quit
 
 import com.github.ajalt.clikt.core.Context
+import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.option
 import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.duration.durationOption
+import com.mitsinsar.cdb.cli.kill.KillReport
 import com.mitsinsar.cdb.cli.labelOf
 import com.mitsinsar.cdb.client.discovery.AppDirectory
 import com.mitsinsar.cdb.protocol.discovery.PortFile
@@ -15,6 +18,7 @@ internal data class QuitSetup(
     val awaitExit: (Long, Long) -> Boolean,
     val clock: () -> Long,
     val isStderrTerminal: Boolean,
+    val stop: (PortFile) -> KillReport,
 )
 
 internal class QuitCommand(
@@ -31,6 +35,7 @@ internal class QuitCommand(
                 directory::removeStale,
                 directory::hasPortFile,
                 ::reportWaiting,
+                setup.stop,
             ),
         )
     private val timeoutMs by durationOption(
@@ -39,18 +44,31 @@ internal class QuitCommand(
         DEFAULT_QUIT_TIMEOUT_MS,
     )
 
+    private val isForced by option(QUIT_FORCE_FLAG, help = QuitText.FORCE_HELP).flag()
+
     override fun help(context: Context): String = QuitText.HELP
 
     override fun helpEpilog(context: Context): String = QuitText.EXAMPLE
 
     override fun run() {
-        when (val outcome = quitter.quit(options.app, timeoutMs)) {
+        when (val outcome = quitOutcome()) {
             is QuitOutcome.Quit -> echo(render(outcome))
+            is QuitOutcome.Forced -> echo(renderForced(outcome))
             is QuitOutcome.NoWindow -> exitWith(QuitPrinter.noWindow(outcome))
             is QuitOutcome.StillRunning -> exitWith(QuitPrinter.stillRunning(outcome))
             is QuitOutcome.KeptRunning -> exitKeptRunning(outcome)
             is QuitOutcome.Failed -> exitWith(outcome.failure)
         }
+    }
+
+    private fun quitOutcome(): QuitOutcome {
+        if (isForced) return quitter.quitForced(options.app, timeoutMs)
+        return quitter.quit(options.app, timeoutMs)
+    }
+
+    private fun renderForced(forced: QuitOutcome.Forced): String {
+        if (options.json) return QuitPrinter.forcedJson(forced).toJsonText()
+        return QuitPrinter.forcedText(forced)
     }
 
     private fun render(quit: QuitOutcome.Quit): String {
@@ -60,7 +78,7 @@ internal class QuitCommand(
 
     private fun exitKeptRunning(outcome: QuitOutcome.KeptRunning): Nothing {
         if (options.json) echo(QuitPrinter.keptRunningJson(outcome).toJsonText())
-        exitWith(QuitPrinter.keptRunning(outcome))
+        exitWith(QuitPrinter.keptRunning(outcome, CLI_QUIT_NAMES))
     }
 
     private fun reportWaiting(app: PortFile) {
