@@ -59,5 +59,8 @@ internal fun indexOf(target: TapTarget): Int? =
         is TapTarget.ByMark -> 0
     }
 
+internal fun ambiguousError(choice: NodeChoice.Ambiguous): AgentError.Ambiguous =
+    AgentError.Ambiguous(choice.matches.map(::maskPasswords))
+
 internal fun outOfRangeError(choice: NodeChoice.IndexOutOfRange): AgentError.BadRequest =
     AgentError.BadRequest("Index ${choice.index} is out of range; ${choice.matchCount} elements match")

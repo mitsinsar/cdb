@@ -3,10 +3,9 @@ package com.mitsinsar.cdb.agent.input
 import com.mitsinsar.cdb.agent.tree.NodeChoice
 import com.mitsinsar.cdb.agent.tree.TreeReader
 import com.mitsinsar.cdb.agent.tree.WindowRead
+import com.mitsinsar.cdb.agent.tree.ambiguousError
 import com.mitsinsar.cdb.agent.tree.chooseNode
-import com.mitsinsar.cdb.agent.tree.closestIn
 import com.mitsinsar.cdb.agent.tree.closestWindowTitles
-import com.mitsinsar.cdb.agent.tree.elementNotFound
 import com.mitsinsar.cdb.agent.tree.findMatches
 import com.mitsinsar.cdb.agent.tree.indexOf
 import com.mitsinsar.cdb.agent.tree.maskPasswords
@@ -101,7 +100,7 @@ internal class PointerPlanner(
             }
 
             is NodeChoice.Ambiguous -> {
-                PointerPlan.Refused(AgentError.Ambiguous(choice.matches.map(::maskPasswords)))
+                PointerPlan.Refused(ambiguousError(choice))
             }
 
             is NodeChoice.IndexOutOfRange -> {
@@ -141,9 +140,9 @@ internal class PointerPlanner(
     ): PointerPlan {
         val windows = windowRead.windows
         if (windowRead.isFocusBeingAnnounced) return PointerPlan.FocusBeingAnnounced
-        if (!windowRead.isComplete) return PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
-        val notFound = elementNotFound(closestIn(windows, target), windows)
-        val miss = PointerPlan.Refused(notFound, screenMenuBarRefusal(windows, target, screenMenuBars) ?: notFound)
+        val missing = missingElementError(windowRead, target)
+        if (!windowRead.isComplete) return PointerPlan.Refused(missing)
+        val miss = PointerPlan.Refused(missing, screenMenuBarRefusal(windows, target, screenMenuBars) ?: missing)
         if (!hasScrolledOutTarget(windows, target)) return miss
         return PointerPlan.ScrolledOut(miss)
     }

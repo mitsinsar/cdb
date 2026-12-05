@@ -3,13 +3,11 @@ package com.mitsinsar.cdb.agent.input
 import com.mitsinsar.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import com.mitsinsar.cdb.agent.tree.NodeChoice
 import com.mitsinsar.cdb.agent.tree.WindowRead
+import com.mitsinsar.cdb.agent.tree.ambiguousError
 import com.mitsinsar.cdb.agent.tree.chooseNode
-import com.mitsinsar.cdb.agent.tree.closestIn
 import com.mitsinsar.cdb.agent.tree.closestWindowTitles
-import com.mitsinsar.cdb.agent.tree.elementNotFound
 import com.mitsinsar.cdb.agent.tree.findMatches
 import com.mitsinsar.cdb.agent.tree.indexOf
-import com.mitsinsar.cdb.agent.tree.maskPasswords
 import com.mitsinsar.cdb.agent.tree.outOfRangeError
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.request.TapTarget
@@ -69,7 +67,7 @@ private fun sightIn(
     when (val choice = chooseTarget(windowRead.windows, target)) {
         is NodeChoice.Chosen -> sightOfNode(windowRead.windows, choice.node)
         NodeChoice.NoMatch -> IntoViewSight.Lost(missingTargetError(windowRead, target))
-        is NodeChoice.Ambiguous -> IntoViewSight.Lost(AgentError.Ambiguous(choice.matches.map(::maskPasswords)))
+        is NodeChoice.Ambiguous -> IntoViewSight.Lost(ambiguousError(choice))
         is NodeChoice.IndexOutOfRange -> IntoViewSight.Lost(outOfRangeError(choice))
     }
 
@@ -103,6 +101,5 @@ private fun missingTargetError(
     target: TapTarget,
 ): AgentError {
     if (windowRead.isFocusBeingAnnounced) return AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE)
-    if (!windowRead.isComplete) return AgentError.Timeout(PARTIAL_TREE_MESSAGE)
-    return elementNotFound(closestIn(windowRead.windows, target), windowRead.windows)
+    return missingElementError(windowRead, target)
 }
