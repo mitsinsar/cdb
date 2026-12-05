@@ -16,6 +16,7 @@ import com.mitsinsar.cdb.protocol.tree.isScrolledOut
 import java.awt.AWTEvent
 import java.awt.Component
 import java.awt.EventQueue
+import java.awt.Window
 import java.awt.event.MouseEvent
 import java.awt.event.MouseWheelEvent
 import java.awt.Point as AwtPoint
@@ -61,3 +62,20 @@ internal fun saveRowAt(rowY: Double): UiNode {
 }
 
 internal fun paneReadWithSaveAt(rowY: Double): WindowRead = completeReadOf(scrollPane(paneViewport, saveRowAt(rowY)))
+
+internal fun inViewPointerOn(
+    window: Window,
+    treeReader: TreeReader,
+    input: RecordedInput,
+): InViewPointer = InViewPointer(edtTargetPointerOn(window, treeReader, input), scrollIntoViewOver(treeReader, input))
+
+private fun edtTargetPointerOn(
+    window: Window,
+    treeReader: TreeReader,
+    input: RecordedInput,
+): EdtTargetPointer =
+    EdtTargetPointer(
+        EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
+        TargetPointer(PointerPlanner(treeReader, noScreenMenuBars) { window }, input.events),
+        PointingRetries(FocusAnnouncementRetry({ 0L }, { }), instantTargetWait()),
+    )
