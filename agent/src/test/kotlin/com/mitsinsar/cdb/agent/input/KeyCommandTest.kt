@@ -12,9 +12,16 @@ import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.awt.Component
+import java.awt.EventQueue
 import java.awt.event.KeyEvent
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+private const val SHORT_EDT_TIMEOUT_MS = 200L
+private const val STEP_START_WAIT_MS = 5_000L
 
 private val workShortcut = KeyPress(KeyName.DIGIT_3, setOf(KeyModifier.META))
 private val saveShortcut = KeyPress(KeyName.S, setOf(KeyModifier.META))
@@ -25,11 +32,8 @@ private val savePath = listOf("File", "Save")
 class KeyCommandTest {
     private val component = object : Component() {}
     private val connectedClient = ClientLink { false }
-    private val keySteps =
-        KeySteps(
-            EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
-            RecompositionWait({ RecomposerRead.Unavailable }, System::nanoTime, sleepNanos = {}),
-        )
+    private val recompositionWait = RecompositionWait({ RecomposerRead.Unavailable }, System::nanoTime, sleepNanos = {})
+    private val keySteps = KeySteps(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), recompositionWait)
     private val sentEvents = mutableListOf<KeyEvent>()
     private val keySender = KeySender(sentEvents::add, selectAll)
     private val actions = mutableListOf<String>()
@@ -68,6 +72,32 @@ class KeyCommandTest {
         val outcome = command.handle(keyCommand(workShortcut), connectedClient)
 
         assertEquals(Outcome.Failure(disabledRefusalOf(workPath)), outcome)
+        assertEquals(emptyList<String>(), actions)
+    }
+
+    @Test
+    fun `clicks no menu item when the step outlives its timeout`() {
+        val stepStarted = CountDownLatch(1)
+        val stepRelease = CountDownLatch(1)
+        val blockingWork =
+            menuRoute(workPath) {
+                stepStarted.countDown()
+                stepRelease.await()
+                true
+            }
+        val router = ShortcutRouter { _, _ -> KeyRouting.Routed(listOf(blockingWork)) }
+        val shortSteps = KeySteps(EdtRunner(SHORT_EDT_TIMEOUT_MS, System::nanoTime), recompositionWait)
+        EventQueue.invokeAndWait {}
+
+        val outcome =
+            KeyCommand(nothingFocused, shortSteps, KeyInput(keySender, router))
+                .handle(keyCommand(workShortcut), connectedClient)
+        stepRelease.countDown()
+        val hasStepStarted = stepStarted.await(STEP_START_WAIT_MS, TimeUnit.MILLISECONDS)
+        EventQueue.invokeAndWait {}
+
+        assertTrue(hasStepStarted)
+        assertTrue((outcome as Outcome.Failure).error is AgentError.Timeout, "Outcome: $outcome")
         assertEquals(emptyList<String>(), actions)
     }
 
