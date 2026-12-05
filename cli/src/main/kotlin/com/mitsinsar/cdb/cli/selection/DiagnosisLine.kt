@@ -1,12 +1,10 @@
 package com.mitsinsar.cdb.cli.selection
 
-internal enum class DiagnosisKind(
-    val wireName: String,
-) {
-    FAILED_LAUNCH("failedLaunch"),
-    WITHOUT_AGENT("withoutAgent"),
-    STALE_PORT_FILES("stalePortFiles"),
-    NOTHING_RUNNING("nothingRunning"),
+internal enum class DiagnosisKind {
+    FAILED_LAUNCH,
+    WITHOUT_AGENT,
+    STALE_PORT_FILES,
+    NOTHING_RUNNING,
 }
 
 internal data class DiagnosisLine(
