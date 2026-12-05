@@ -49,6 +49,7 @@ class McpRecorderTest {
     private val nowMs = AtomicLong()
     private val requestCount = AtomicInteger()
     private val released = CountDownLatch(1)
+    private val paused = CountDownLatch(1)
     private val threads = mutableListOf<Thread>()
     private val gif by lazy { outputFolder.resolve("flow.gif") }
     private val settings by lazy { RecordSettings(RecordOutput.Gif(gif), window = null, FPS, LONG_TIMEOUT_MS) }
@@ -157,6 +158,8 @@ class McpRecorderTest {
     fun `answers failed when the stop times out`() {
         val recorder = recorder(::changingFrame, finishWaitMs = 0L)
         recorder.start(null, settings)
+        // A stop that reaches the recording before its first pause finishes it at once, within any wait.
+        paused.await()
 
         val stop = recorder.stop()
 
@@ -222,6 +225,7 @@ class McpRecorderTest {
 
     private fun pause(pauseMs: Long) {
         nowMs.addAndGet(pauseMs)
+        paused.countDown()
         released.await()
     }
 
