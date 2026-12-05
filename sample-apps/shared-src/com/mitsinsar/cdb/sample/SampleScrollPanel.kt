@@ -20,7 +20,6 @@ private const val SCROLL_PANEL_PROPERTY = "cdb.sample.scrollPanel"
 private const val PANEL_ROW_COUNT = 40
 private const val DEEP_BUTTON_TEXT = "Deep button"
 private const val PANEL_TAG = "scroll-panel"
-private const val DEEP_BUTTON_TAG = "deep-button"
 private const val NEAR_BUTTON_TEXT = "Near button"
 private const val DEEP_BUTTON_LINE = "cdb-sample: deep button tapped"
 private val panelWidth = 140.dp
@@ -48,9 +47,7 @@ private fun DeepPanel() {
             .verticalScroll(rememberScrollState()),
     ) {
         repeat(PANEL_ROW_COUNT) { index -> Text("Panel row ${index + 1}") }
-        Button(onClick = { println(DEEP_BUTTON_LINE) }, modifier = Modifier.testTag(DEEP_BUTTON_TAG)) {
-            Text(DEEP_BUTTON_TEXT)
-        }
+        Button(onClick = { println(DEEP_BUTTON_LINE) }) { Text(DEEP_BUTTON_TEXT) }
     }
 }
 
