@@ -41,7 +41,20 @@ internal fun windowHolding(
 internal fun chooseScrolledOut(
     windows: List<WindowTree>,
     target: TapTarget,
-): NodeChoice {
+): NodeChoice = chooseNode(scrolledOutMatches(windows, target), indexOf(target))
+
+internal fun countScrolledOutMatches(
+    windows: List<WindowTree>,
+    target: TapTarget,
+): Int {
+    if (!canScrollTo(target)) return 0
+    return scrolledOutMatches(windows, target).count { node -> isInClippingPane(windows, node) }
+}
+
+private fun scrolledOutMatches(
+    windows: List<WindowTree>,
+    target: TapTarget,
+): List<UiNode> {
     val scrolledOutNodes = allNodes(windows).filter { node -> NodeState.SCROLLED_OUT in node.states }
-    return chooseNode(matchesAmong(scrolledOutNodes, target), indexOf(target))
+    return matchesAmong(scrolledOutNodes, target)
 }

@@ -10,5 +10,11 @@ internal fun elementNotFound(
     searchedWindows: List<WindowTree>,
 ): AgentError.NotFound = AgentError.NotFound(closest, MissingSubject.ELEMENT, reasonOfMiss(searchedWindows))
 
+internal fun elementOnlyScrolledOut(
+    closest: List<String>,
+    scrolledOutCount: Int,
+): AgentError.NotFound =
+    AgentError.NotFound(closest, MissingSubject.ELEMENT, NotFoundReason.ONLY_SCROLLED_OUT, count = scrolledOutCount)
+
 private fun reasonOfMiss(searchedWindows: List<WindowTree>): NotFoundReason? =
     NotFoundReason.IN_FILE_DIALOG.takeIf { searchedWindows.any(WindowTree::isFileDialog) }

@@ -2,6 +2,8 @@ package com.mitsinsar.cdb.agent.check
 
 import com.mitsinsar.cdb.agent.edt.EdtRunner
 import com.mitsinsar.cdb.agent.input.PARTIAL_TREE_MESSAGE
+import com.mitsinsar.cdb.agent.input.paneReadWithSavesAt
+import com.mitsinsar.cdb.agent.input.saveRowAt
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.tree.EdtTreeReader
 import com.mitsinsar.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
@@ -27,6 +29,8 @@ import org.junit.jupiter.api.Test
 
 private const val TIMEOUT_MS = 1_000L
 private const val PASSWORD_ROLE = "password text"
+private const val SCROLLED_OUT_Y = 300.0
+private const val FURTHER_SCROLLED_OUT_Y = 400.0
 
 class FindCommandTest {
     private var nowNanos = 0L
@@ -132,6 +136,25 @@ class FindCommandTest {
         val outcome = find(TapTarget.ByText("Settings", TextMatch.EXACT, index = null))
 
         assertEquals(Outcome.Failure(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE)), outcome)
+    }
+
+    @Test
+    fun `answers only scrolled out for find`() {
+        windowRead = paneReadWithSavesAt(SCROLLED_OUT_Y, FURTHER_SCROLLED_OUT_Y)
+
+        val outcome = find(TapTarget.ByText("Save", TextMatch.EXACT, index = null))
+
+        val expected = AgentError.NotFound(listOf("Pane"), reason = NotFoundReason.ONLY_SCROLLED_OUT, count = 2)
+        assertEquals(Outcome.Failure(expected), outcome)
+    }
+
+    @Test
+    fun `answers a plain miss when the scrolled out match is in no scroll pane`() {
+        windowRead = readOf(saveRowAt(SCROLLED_OUT_Y))
+
+        val outcome = find(TapTarget.ByText("Save", TextMatch.EXACT, index = null))
+
+        assertEquals(Outcome.Failure(AgentError.NotFound(emptyList())), outcome)
     }
 
     private fun find(target: TapTarget): Outcome =
