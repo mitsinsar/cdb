@@ -31,6 +31,13 @@ internal object WindowGeometryText {
     fun notASize(text: String): String =
         "Give the size as widthxheight in screen points, such as 1280x800, not ${quoted(text)}."
 
+    fun notAPositionWords(text: String): String =
+        "Give the position as [window] x,y or [window] x y in screen points, such as 100,80, not ${quoted(text)}."
+
+    fun notASizeWords(text: String): String =
+        "Give the size as [window] widthxheight or [window] width height in screen points, " +
+            "such as 1280x800, not ${quoted(text)}."
+
     fun positionOutOfRange(
         x: Long,
         y: Long,

@@ -25,10 +25,10 @@ private class GeometryFormat(
 )
 
 private val POSITION_FORMAT =
-    GeometryFormat(POSITION_SEPARATOR, ::parseWindowPosition, WindowGeometryText::notAPosition)
+    GeometryFormat(POSITION_SEPARATOR, ::parseWindowPosition, WindowGeometryText::notAPositionWords)
 
 private val SIZE_FORMAT =
-    GeometryFormat(SIZE_SEPARATOR, ::parseWindowSize, WindowGeometryText::notASize)
+    GeometryFormat(SIZE_SEPARATOR, ::parseWindowSize, WindowGeometryText::notASizeWords)
 
 internal fun readWindowArguments(
     words: List<String>,

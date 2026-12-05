@@ -57,7 +57,9 @@ class WindowArgumentsTest {
     fun `refuses resize 800x600 600`() {
         val read = readWindowArguments(listOf("800x600", "600"), GeometryShape.SIZE)
 
-        val expected = "Give the size as widthxheight in screen points, such as 1280x800, not \"800x600 600\"."
+        val expected =
+            "Give the size as [window] widthxheight or [window] width height in screen points, " +
+                "such as 1280x800, not \"800x600 600\"."
         assertEquals(WindowArgumentsRead.Refused(expected), read)
     }
 
