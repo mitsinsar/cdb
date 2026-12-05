@@ -37,6 +37,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResultCodec
 import com.mitsinsar.cdb.protocol.response.Response
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -122,6 +123,25 @@ class KeyCommandTest {
         val result = run(listOf("key", "tab", "--json")) { answered(pressed) }
 
         assertEquals(CommandResultCodec.encode(pressed) + "\n", result.stdout)
+    }
+
+    @Test
+    fun `carries the chosen menu items in json when a key chose one`() {
+        writePortFile(home, notes)
+        val chose = CommandResult.Pressed(node = null, menuItems = listOf(listOf("View", "Work")))
+
+        val result = run(listOf("key", "meta+3", "--json")) { answered(chose) }
+
+        assertTrue(result.stdout.contains("\"menuItems\":[[\"View\",\"Work\"]]"), result.stdout)
+    }
+
+    @Test
+    fun `leaves menu items out of json when no key chose one`() {
+        writePortFile(home, notes)
+
+        val result = run(listOf("key", "tab", "--json")) { answered(CommandResult.Pressed(search)) }
+
+        assertFalse(result.stdout.contains("menuItems"), result.stdout)
     }
 
     @Test
