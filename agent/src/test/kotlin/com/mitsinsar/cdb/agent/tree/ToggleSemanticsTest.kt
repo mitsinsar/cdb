@@ -40,6 +40,13 @@ class ToggleSemanticsTest {
     }
 
     @Test
+    fun `reports a compose switch that accessibility calls a check box as a switch`() {
+        val semantics = toggleRead(ToggleRead.ON, roleName = "Switch")
+
+        assertEquals("switch", nodeRoleNameOf("check box", semantics))
+    }
+
+    @Test
     fun `gives an unknown compose node its toggle role`() {
         val semantics = toggleRead(ToggleRead.ON, roleName = "Switch")
 

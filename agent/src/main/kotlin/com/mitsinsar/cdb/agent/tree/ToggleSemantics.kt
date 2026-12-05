@@ -5,11 +5,12 @@ import com.mitsinsar.cdb.protocol.tree.UiNode
 
 private const val CHECK_BOX_ROLE = "check box"
 private const val RADIO_BUTTON_ROLE = "radio button"
+private const val SWITCH_ROLE = "switch"
 
 private val cdbRoleByComposeRole =
     mapOf(
         "Checkbox" to CHECK_BOX_ROLE,
-        "Switch" to "switch",
+        "Switch" to SWITCH_ROLE,
         "RadioButton" to RADIO_BUTTON_ROLE,
         "Tab" to "page tab",
         "Button" to "push button",
@@ -52,9 +53,18 @@ internal fun nodeRoleNameOf(
     accessibleRoleName: String,
     semantics: NodeSemantics.Read?,
 ): String {
-    if (semantics == null || accessibleRoleName !in genericRoles) return accessibleRoleName
-    return toggleRoleOf(semantics.roleName, semantics.toggleState != null) ?: accessibleRoleName
+    if (semantics == null) return accessibleRoleName
+    val toggleRole = toggleRoleOf(semantics.roleName, semantics.toggleState != null) ?: return accessibleRoleName
+    if (accessibleRoleName in genericRoles || isSwitchCalledCheckBox(accessibleRoleName, toggleRole)) return toggleRole
+    return accessibleRoleName
 }
+
+// Compose 1.12's ComposeAccessible.computeAccessibleRole reports both Role.Checkbox and Role.Switch as
+// AccessibleRole.CHECK_BOX, where Compose 1.5 reports a Switch as UNKNOWN.
+private fun isSwitchCalledCheckBox(
+    accessibleRoleName: String,
+    toggleRole: String,
+): Boolean = accessibleRoleName == CHECK_BOX_ROLE && toggleRole == SWITCH_ROLE
 
 internal fun composeCheckStatesOf(semantics: NodeSemantics.Read?): Set<NodeState> {
     if (semantics == null) return emptySet()
