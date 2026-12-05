@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.protocol.discovery.PortFile
 sealed interface RunningApps {
     data class Listed(
         val apps: List<PortFile>,
+        val removedCount: Int,
     ) : RunningApps
 
     data class Unreadable(
@@ -17,7 +18,9 @@ sealed interface RunningApps {
 @InternalCdbApi
 fun readRunningApps(directory: AppDirectory): RunningApps =
     try {
-        RunningApps.Listed(directory.readLiveApps())
+        listedOf(directory.sweepApps())
     } catch (error: AppDirectoryException) {
         RunningApps.Unreadable(error.message)
     }
+
+private fun listedOf(swept: SweptApps): RunningApps.Listed = RunningApps.Listed(swept.live, swept.removedCount)

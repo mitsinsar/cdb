@@ -16,7 +16,7 @@ class ShellAppChoiceTest {
 
     @Test
     fun `uses the only running app's name`() {
-        val choice = chooseShellApp(RunningApps.Listed(listOf(notes)), query = null, home)
+        val choice = chooseShellApp(RunningApps.Listed(listOf(notes), removedCount = 0), query = null, home)
 
         assertEquals(ShellAppChoice.Chosen("Notes", isRunning = true), choice)
     }
@@ -25,8 +25,8 @@ class ShellAppChoiceTest {
     fun `uses the given app even when it is not running`() {
         val choices =
             listOf(
-                chooseShellApp(RunningApps.Listed(listOf(notes)), query = "Demo", home),
-                chooseShellApp(RunningApps.Listed(listOf(notes)), query = "101", home),
+                chooseShellApp(RunningApps.Listed(listOf(notes), removedCount = 0), query = "Demo", home),
+                chooseShellApp(RunningApps.Listed(listOf(notes), removedCount = 0), query = "101", home),
             )
 
         assertEquals(listOf(ShellAppChoice.Chosen("Demo", false), ShellAppChoice.Chosen("101", true)), choices)
@@ -34,14 +34,14 @@ class ShellAppChoiceTest {
 
     @Test
     fun `fails with the existing text when no app runs`() {
-        val choice = chooseShellApp(RunningApps.Listed(emptyList()), query = null, home)
+        val choice = chooseShellApp(RunningApps.Listed(emptyList(), removedCount = 0), query = null, home)
 
         assertEquals(ShellAppChoice.Failed(CommandFailure(ExitCode.NO_APP, DiscoveryText.noAppRunning(home))), choice)
     }
 
     @Test
     fun `fails with the existing text when several run`() {
-        val choice = chooseShellApp(RunningApps.Listed(listOf(notes, mail)), query = null, home)
+        val choice = chooseShellApp(RunningApps.Listed(listOf(notes, mail), removedCount = 0), query = null, home)
 
         val message = "Several apps are running: Notes (pid 101), Mail (pid 202). Pick one with -a <name or pid>."
         assertEquals(ShellAppChoice.Failed(CommandFailure(ExitCode.NO_APP, message)), choice)
