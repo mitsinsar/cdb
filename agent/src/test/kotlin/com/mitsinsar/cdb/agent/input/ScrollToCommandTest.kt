@@ -73,6 +73,19 @@ class ScrollToCommandTest {
     }
 
     @Test
+    fun `refuses to scroll to a scrolled-out mark`() {
+        val command = commandOver(ScriptedTreeReader(listOf(paneReadWithSaveAt(BELOW_PANE_Y))))
+
+        val outcome = command.handle(scrollTo(markOn(saveRowAt(BELOW_PANE_Y))), connected)
+
+        val message =
+            "Marked element 1 is scrolled out, and a mark can't be followed while scrolling. " +
+                "Use its text: cdb scroll --to \"Save\""
+        assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
+        assertEquals(0, input.wheelCount)
+    }
+
+    @Test
     fun `refuses window coordinates before reading the tree`() {
         val command = commandOver { _, _ -> error("The tree must not be read for a refused scroll") }
 

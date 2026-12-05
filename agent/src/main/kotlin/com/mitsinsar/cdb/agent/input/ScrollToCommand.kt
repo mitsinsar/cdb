@@ -24,7 +24,9 @@ internal class ScrollToCommand(
         val scrollTo = command as Command.ScrollTo
         refusalOf(scrollTo)?.let { message -> return Outcome.Failure(AgentError.BadRequest(message)) }
         val request = ScrollIntoViewRequest(scrollTo.target, scrollTo.window, scrollTo.maxSteps, client)
-        return answerFor(scrollIntoView.scrollFrom(request, findTarget(request, scrollTo.targetWaitMs)))
+        val found = findTarget(request, scrollTo.targetWaitMs)
+        markRefusal(scrollTo.target, found)?.let { message -> return Outcome.Failure(AgentError.BadRequest(message)) }
+        return answerFor(scrollIntoView.scrollFrom(request, found))
     }
 
     private fun findTarget(
@@ -42,10 +44,27 @@ internal class ScrollToCommand(
         return maxStepsOutOfRangeMessage(scrollTo.maxSteps)
     }
 
+    private fun markRefusal(
+        target: TapTarget,
+        found: IntoViewSight,
+    ): String? {
+        if (target !is TapTarget.ByMark || found !is IntoViewSight.OutOfView) return null
+        return scrolledOutMarkMessage(target.number, found.node.name)
+    }
+
     private fun answerFor(result: IntoViewResult): Outcome =
         when (result) {
             is IntoViewResult.InView -> scrolledToAnswer(result.node, result.steps)
             is IntoViewResult.StillScrolledOut -> Outcome.Failure(stillScrolledOutError(result.steps))
             is IntoViewResult.Stopped -> Outcome.Failure(result.error)
         }
+}
+
+private fun scrolledOutMarkMessage(
+    number: Int,
+    name: String?,
+): String {
+    val refusal = "Marked element $number is scrolled out, and a mark can't be followed while scrolling."
+    if (name == null) return refusal
+    return "$refusal Use its text: cdb scroll --to \"$name\""
 }
