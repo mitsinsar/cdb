@@ -22,28 +22,46 @@ internal sealed interface PointerPairPlan {
         val error: AgentError,
     ) : PointerPairPlan
 
+    data class ScrolledOut(
+        val end: TapTarget,
+        val miss: AgentError,
+    ) : PointerPairPlan
+
     data object FocusBeingAnnounced : PointerPairPlan
 }
 
+internal data class PlannedEnds(
+    val from: PointerPlan,
+    val to: PointerPlan,
+)
+
 internal fun pairOf(
-    from: PointerPlan,
-    to: PointerPlan,
+    ends: PointerEnds,
+    planned: PlannedEnds,
 ): PointerPairPlan =
-    when (from) {
-        is PointerPlan.Aimed -> pairWith(from, to)
+    when (val from = planned.from) {
+        is PointerPlan.Aimed -> pairWith(from, ends.to, planned.to)
         is PointerPlan.Refused -> PointerPairPlan.Refused(from.error)
+        is PointerPlan.ScrolledOut -> scrolledOutEnd(ends.from, from)
         PointerPlan.FocusBeingAnnounced -> PointerPairPlan.FocusBeingAnnounced
     }
 
 private fun pairWith(
     from: PointerPlan.Aimed,
+    toEnd: TapTarget,
     to: PointerPlan,
 ): PointerPairPlan =
     when (to) {
         is PointerPlan.Aimed -> pairAimed(from, to)
         is PointerPlan.Refused -> PointerPairPlan.Refused(to.error)
+        is PointerPlan.ScrolledOut -> scrolledOutEnd(toEnd, to)
         PointerPlan.FocusBeingAnnounced -> PointerPairPlan.FocusBeingAnnounced
     }
+
+private fun scrolledOutEnd(
+    end: TapTarget,
+    plan: PointerPlan.ScrolledOut,
+): PointerPairPlan = PointerPairPlan.ScrolledOut(end, plan.miss.error)
 
 private fun pairAimed(
     from: PointerPlan.Aimed,

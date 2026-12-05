@@ -6,7 +6,6 @@ import com.mitsinsar.cdb.agent.server.CommandHandler
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
-import com.mitsinsar.cdb.protocol.tree.UiNode
 import java.awt.Component
 
 internal const val NO_FOCUS_TO_PRESS_MESSAGE = "No element has keyboard focus; name an element to press the keys on"
@@ -41,7 +40,7 @@ internal class KeyCommand(
     ): Outcome =
         when (val routing = keyInput.shortcutRouter.route(key.keys, key.window)) {
             is KeyRouting.Refused -> Outcome.Failure(routing.error)
-            is KeyRouting.Routed -> press(PressPlan(routing.routes, focus.component, focus.node), client)
+            is KeyRouting.Routed -> press(PressPlan(routing.routes, focus), client)
         }
 
     private fun pressWithoutTarget(
@@ -62,21 +61,26 @@ internal class KeyCommand(
         if (menuRoutes.size == routes.size) return pressMenuItems(menuRoutes, client)
         return when (val focus = focusFinder.find(focusRequest(key, client))) {
             is FocusLookup.Refused -> Outcome.Failure(focus.error)
-            is FocusLookup.Found -> press(PressPlan(routes, focus.component, focus.node), client)
+            is FocusLookup.Found -> press(PressPlan(routes, focus), client)
         }
     }
 
     private fun pressMenuItems(
         menuRoutes: List<KeyRoute.ToMenuItem>,
         client: ClientLink,
-    ): Outcome = answerFor(keySteps.send(menuRoutes.map(::menuItemStep), client), node = null, menuRoutes)
+    ): Outcome {
+        val pressed = CommandResult.Pressed(node = null, menuPathsOf(menuRoutes))
+        return answerFor(keySteps.send(menuRoutes.map(::menuItemStep), client), pressed)
+    }
 
     private fun press(
         plan: PressPlan,
         client: ClientLink,
     ): Outcome {
-        val steps = plan.routes.map { route -> stepFor(route, plan.component) }
-        return answerFor(keySteps.send(steps, client), plan.node, plan.routes)
+        val focus = plan.focus
+        val steps = plan.routes.map { route -> stepFor(route, focus.component) }
+        val pressed = CommandResult.Pressed(focus.node, menuPathsOf(plan.routes), focus.scrolledSteps)
+        return answerFor(keySteps.send(steps, client), pressed)
     }
 
     private fun stepFor(
@@ -94,12 +98,17 @@ internal class KeyCommand(
         key: Command.Key,
         client: ClientLink,
     ): FocusRequest =
-        FocusRequest(key.target, key.window, NO_FOCUS_TO_PRESS_MESSAGE, TargetWaitRequest(key.targetWaitMs, client))
+        FocusRequest(
+            key.target,
+            key.window,
+            NO_FOCUS_TO_PRESS_MESSAGE,
+            TargetWaitRequest(key.targetWaitMs, client),
+            key.scrollIntoView,
+        )
 
     private data class PressPlan(
         val routes: List<KeyRoute>,
-        val component: Component,
-        val node: UiNode?,
+        val focus: FocusLookup.Found,
     )
 }
 
@@ -116,11 +125,10 @@ private fun chooseMenuItem(
 
 private fun answerFor(
     sent: KeysSent,
-    node: UiNode?,
-    routes: List<KeyRoute>,
+    pressed: CommandResult.Pressed,
 ): Outcome =
     when (sent) {
-        KeysSent.All -> Outcome.Success(CommandResult.Pressed(node, menuPathsOf(routes)))
+        KeysSent.All -> Outcome.Success(pressed)
         is KeysSent.Stopped -> Outcome.Failure(sent.error)
     }
 

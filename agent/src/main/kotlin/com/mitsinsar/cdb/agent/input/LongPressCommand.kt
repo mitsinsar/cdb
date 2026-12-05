@@ -14,7 +14,7 @@ internal const val LONG_PRESS_CANCELLED_MESSAGE =
     "The client disconnected before the press was released; it was released early"
 
 internal class LongPressCommand(
-    private val edtTargetPointer: EdtTargetPointer,
+    private val inViewPointer: InViewPointer,
     private val heldPress: HeldPress,
 ) : CommandHandler {
     override fun handle(
@@ -31,8 +31,9 @@ internal class LongPressCommand(
                 longPress.window,
                 PRESS_GESTURE,
                 TargetWaitRequest(longPress.targetWaitMs, client),
+                longPress.scrollIntoView,
             )
-        return edtTargetPointer.point(request).toOutcome(edtTargetPointer.timeoutMessage) { point ->
+        return inViewPointer.point(request).toOutcome(inViewPointer.timeoutMessage) { point ->
             answerAfterHold(point, longPress.holdMs, client)
         }
     }
@@ -43,10 +44,10 @@ internal class LongPressCommand(
         client: ClientLink,
     ): Outcome {
         if (point !is TargetPoint.Pointed) {
-            return answerForPoint(point, edtTargetPointer.timeoutMessage, CommandResult::LongPressed)
+            return answerForPoint(point, inViewPointer.timeoutMessage, CommandResult::LongPressed)
         }
         return when (heldPress.holdThenRelease(point.pointer, holdMs, client)) {
-            HoldResult.Released -> Outcome.Success(CommandResult.LongPressed(point.node))
+            HoldResult.Released -> Outcome.Success(CommandResult.LongPressed(point.node, point.scrolledSteps))
             HoldResult.ClientLeft -> Outcome.Failure(AgentError.Timeout(LONG_PRESS_CANCELLED_MESSAGE))
         }
     }

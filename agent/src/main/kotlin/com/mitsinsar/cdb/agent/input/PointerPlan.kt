@@ -18,5 +18,9 @@ internal sealed interface PointerPlan {
         val errorAfterWait: AgentError = error,
     ) : PointerPlan
 
+    data class ScrolledOut(
+        val miss: Refused,
+    ) : PointerPlan
+
     data object FocusBeingAnnounced : PointerPlan
 }

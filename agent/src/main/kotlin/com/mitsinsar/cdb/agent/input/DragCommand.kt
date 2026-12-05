@@ -18,7 +18,7 @@ internal const val DRAG_CANCELLED_MESSAGE =
     "The client disconnected before the drag ended; the button was released early"
 
 internal class DragCommand(
-    private val edtTargetPointer: EdtTargetPointer,
+    private val inViewPointer: InViewPointer,
     private val dragSteps: DragSteps,
 ) : CommandHandler {
     override fun handle(
@@ -35,8 +35,8 @@ internal class DragCommand(
         pathRefusal(drag)?.let { message -> return Outcome.Failure(AgentError.BadRequest(message)) }
         val ends = PointerEnds(drag.from, drag.to)
         val targetWait = TargetWaitRequest(drag.targetWaitMs, client)
-        val request = PointerPairRequest(ends, drag.window, PRESS_GESTURE, drag.via, targetWait)
-        return edtTargetPointer.pointPair(request).toOutcome(edtTargetPointer.timeoutMessage) { pair ->
+        val request = PointerPairRequest(ends, drag.window, PRESS_GESTURE, drag.via, targetWait, drag.scrollIntoView)
+        return inViewPointer.pointPair(request).toOutcome(inViewPointer.timeoutMessage) { pair ->
             answerForPair(pair, drag, client)
         }
     }
@@ -49,7 +49,8 @@ internal class DragCommand(
         when (pair) {
             is TargetPair.Pointed -> answerAfterDrag(pair, drag, client)
             is TargetPair.Refused -> Outcome.Failure(pair.error)
-            TargetPair.Abandoned -> Outcome.Failure(AgentError.Timeout(edtTargetPointer.timeoutMessage))
+            is TargetPair.ScrolledOut -> Outcome.Failure(stillScrolledOutError(0))
+            TargetPair.Abandoned -> Outcome.Failure(AgentError.Timeout(inViewPointer.timeoutMessage))
             TargetPair.FocusBeingAnnounced -> Outcome.Failure(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }
 
@@ -60,7 +61,7 @@ internal class DragCommand(
     ): Outcome {
         val motion = DragMotion(pair.viaLocations + pair.endLocation, drag.steps, drag.durationMs)
         return when (dragSteps.dragThenRelease(pair.pressed, motion, client)) {
-            DragResult.Dropped -> Outcome.Success(CommandResult.Dragged(pair.from, pair.to))
+            DragResult.Dropped -> Outcome.Success(CommandResult.Dragged(pair.from, pair.to, pair.scrolledSteps))
             DragResult.ClientLeft -> Outcome.Failure(AgentError.Timeout(DRAG_CANCELLED_MESSAGE))
         }
     }

@@ -4,12 +4,15 @@ import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.agent.wait.RecomposerRead
 import com.mitsinsar.cdb.agent.wait.RecomposerState
+import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.tree.NodeState
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+
+private const val BELOW_PANE_Y = 300.0
 
 class SettledClickTest {
     private val missingRead = completeReadOf(namedNode("Continu"))
@@ -27,7 +30,7 @@ class SettledClickTest {
             ScriptedTreeReader(listOf(missingRead, missingRead, completeReadOf(continueButton, continueButton)))
         val settledClick = settledClickOver(treeReader, recompositionWait)
 
-        settledClick.click(exactText("Continue"), null, TargetWaitRequest(TEST_TARGET_WAIT_MS, ClientLink { false }))
+        settledClick.click(clickRequest(exactText("Continue")))
 
         assertEquals(3, markCount)
     }
@@ -37,7 +40,7 @@ class SettledClickTest {
         val treeReader = ScriptedTreeReader(listOf(missingRead))
         val settledClick = settledClickOver(treeReader, recompositionWait)
 
-        settledClick.click(markOn(continueButton), null, TargetWaitRequest(TEST_TARGET_WAIT_MS, ClientLink { false }))
+        settledClick.click(clickRequest(markOn(continueButton)))
 
         assertEquals(1, treeReader.readCount)
     }
@@ -52,20 +55,29 @@ class SettledClickTest {
             )
         val settledClick = settledClickOver(treeReader, recompositionWait, ScreenMenuBars { true })
 
-        val click =
-            settledClick.click(
-                exactText("Continue"),
-                null,
-                TargetWaitRequest(
-                    TEST_TARGET_WAIT_MS,
-                    ClientLink {
-                        false
-                    },
-                ),
-            )
+        val click = settledClick.click(clickRequest(exactText("Continue")))
 
         assertTrue((click as TargetPoint.Refused).error is AgentError.Ambiguous, "Click: $click")
     }
+
+    @Test
+    fun `answers still scrolled out without clicking when the pane cannot bring it into view`() {
+        val treeReader = ScriptedTreeReader(listOf(paneReadWithSaveAt(BELOW_PANE_Y)))
+        val settledClick = settledClickOver(treeReader, recompositionWait)
+
+        val click = settledClick.click(clickRequest(exactText("Save")))
+
+        assertEquals(TargetPoint.Refused(stillScrolledOutError(1)), click)
+    }
+
+    private fun clickRequest(target: TapTarget): PointerRequest =
+        PointerRequest(
+            target,
+            window = null,
+            TAP_GESTURE,
+            TargetWaitRequest(TEST_TARGET_WAIT_MS, ClientLink { false }),
+            scrollIntoView = true,
+        )
 
     private fun menuBarItem(
         name: String,

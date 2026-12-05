@@ -8,7 +8,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 
 internal class RightClickCommand(
-    private val edtTargetPointer: EdtTargetPointer,
+    private val inViewPointer: InViewPointer,
     private val gesture: PointerGesture,
 ) : CommandHandler {
     override fun handle(
@@ -22,9 +22,10 @@ internal class RightClickCommand(
                 rightClick.window,
                 gesture,
                 TargetWaitRequest(rightClick.targetWaitMs, client),
+                rightClick.scrollIntoView,
             )
-        val timeoutMessage = edtTargetPointer.timeoutMessage
-        return edtTargetPointer.point(request).toOutcome(timeoutMessage) { point ->
+        val timeoutMessage = inViewPointer.timeoutMessage
+        return inViewPointer.point(request).toOutcome(timeoutMessage) { point ->
             answerForPoint(point, timeoutMessage, CommandResult::RightClicked)
         }
     }

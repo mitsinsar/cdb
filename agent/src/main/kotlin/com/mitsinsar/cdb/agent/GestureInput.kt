@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.agent
 
 import com.mitsinsar.cdb.agent.input.EdtTargetPointer
+import com.mitsinsar.cdb.agent.input.InViewPointer
 import com.mitsinsar.cdb.agent.input.PointerEvents
 import com.mitsinsar.cdb.agent.input.RecompositionWait
 import com.mitsinsar.cdb.agent.input.ScrollIntoView
@@ -12,4 +13,5 @@ internal data class GestureInput(
     val recompositionWait: Lazy<RecompositionWait>,
     val edtTreeReader: Lazy<EdtTreeReader>,
     val scrollIntoView: Lazy<ScrollIntoView>,
+    val inViewPointer: Lazy<InViewPointer>,
 )

@@ -34,6 +34,7 @@ internal class TypeCommand(
                 type.window,
                 NO_FOCUS_TO_TYPE_MESSAGE,
                 TargetWaitRequest(type.targetWaitMs, client),
+                type.scrollIntoView,
             )
         return when (val focus = focusFinder.find(focusRequest)) {
             is FocusLookup.Refused -> Outcome.Failure(focus.error)
@@ -72,5 +73,6 @@ internal class TypeCommand(
     private fun typedResult(
         type: Command.Type,
         focus: FocusLookup.Found,
-    ): CommandResult = CommandResult.Typed(focus.node, type.text.codePointCount(0, type.text.length))
+    ): CommandResult =
+        CommandResult.Typed(focus.node, type.text.codePointCount(0, type.text.length), focus.scrolledSteps)
 }

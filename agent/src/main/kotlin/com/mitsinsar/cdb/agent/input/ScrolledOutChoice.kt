@@ -7,7 +7,22 @@ import com.mitsinsar.cdb.agent.tree.indexOf
 import com.mitsinsar.cdb.agent.tree.matchesAmong
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.tree.NodeState
+import com.mitsinsar.cdb.protocol.tree.UiNode
 import com.mitsinsar.cdb.protocol.tree.WindowTree
+
+internal fun hasScrolledOutTarget(
+    windows: List<WindowTree>,
+    target: TapTarget,
+): Boolean {
+    val node = (chooseScrolledOut(windows, target) as? NodeChoice.Chosen)?.node ?: return false
+    val windowTree = windowHolding(windows, node) ?: return false
+    return nearestClippingPane(windowTree, node) != null
+}
+
+internal fun windowHolding(
+    windows: List<WindowTree>,
+    node: UiNode,
+): WindowTree? = windows.firstOrNull { window -> window.index == node.windowIndex }
 
 internal fun chooseScrolledOut(
     windows: List<WindowTree>,

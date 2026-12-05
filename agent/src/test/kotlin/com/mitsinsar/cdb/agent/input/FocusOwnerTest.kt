@@ -54,8 +54,8 @@ class FocusOwnerTest {
     @Test
     fun `does not wait for the focused element when no element is named`() {
         val treeReader = ScriptedTreeReader(listOf(WindowRead.NoWindowMatches(listOf("Settings"))))
-        val request =
-            FocusRequest(null, null, NO_FOCUS_TO_TYPE_MESSAGE, TargetWaitRequest(TEST_TARGET_WAIT_MS, connected))
+        val targetWait = TargetWaitRequest(TEST_TARGET_WAIT_MS, connected)
+        val request = FocusRequest(null, null, NO_FOCUS_TO_TYPE_MESSAGE, targetWait, scrollIntoView = true)
 
         focusOwnerOver(treeReader).find(request)
 
@@ -63,5 +63,11 @@ class FocusOwnerTest {
     }
 
     private fun focusRequestWithoutTarget(noFocusMessage: String) =
-        FocusRequest(target = null, window = null, noFocusMessage, TargetWaitRequest(NO_TARGET_WAIT_MS, connected))
+        FocusRequest(
+            target = null,
+            window = null,
+            noFocusMessage,
+            TargetWaitRequest(NO_TARGET_WAIT_MS, connected),
+            scrollIntoView = true,
+        )
 }

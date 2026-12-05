@@ -47,7 +47,7 @@ internal class PointerPlanner(
         val windowRead = treeReader.readWindows(window, answerDeadlineNanos)
         val fromPlan = planInRead(windowRead, window) { windows -> planIn(windows, ends.from) }
         val toPlan = planInRead(windowRead, window) { windows -> planIn(windows, ends.to) }
-        return pairOf(fromPlan, toPlan)
+        return pairOf(ends, PlannedEnds(fromPlan, toPlan))
     }
 
     fun planWindowCentre(
@@ -143,7 +143,9 @@ internal class PointerPlanner(
         if (windowRead.isFocusBeingAnnounced) return PointerPlan.FocusBeingAnnounced
         if (!windowRead.isComplete) return PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
         val notFound = elementNotFound(closestIn(windows, target), windows)
-        return PointerPlan.Refused(notFound, screenMenuBarRefusal(windows, target, screenMenuBars) ?: notFound)
+        val miss = PointerPlan.Refused(notFound, screenMenuBarRefusal(windows, target, screenMenuBars) ?: notFound)
+        if (!hasScrolledOutTarget(windows, target)) return miss
+        return PointerPlan.ScrolledOut(miss)
     }
 }
 

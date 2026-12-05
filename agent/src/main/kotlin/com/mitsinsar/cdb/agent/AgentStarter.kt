@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.agent.info.InfoAnnouncement
 import com.mitsinsar.cdb.agent.info.InfoCommand
 import com.mitsinsar.cdb.agent.input.EdtTargetPointer
 import com.mitsinsar.cdb.agent.input.FocusOwner
+import com.mitsinsar.cdb.agent.input.InViewPointer
 import com.mitsinsar.cdb.agent.input.KeyCommand
 import com.mitsinsar.cdb.agent.input.KeyInput
 import com.mitsinsar.cdb.agent.input.KeySender
@@ -20,10 +21,8 @@ import com.mitsinsar.cdb.agent.input.KeySteps
 import com.mitsinsar.cdb.agent.input.PointerEvents
 import com.mitsinsar.cdb.agent.input.PointerPlanner
 import com.mitsinsar.cdb.agent.input.PointingRetries
-import com.mitsinsar.cdb.agent.input.SettledClick
 import com.mitsinsar.cdb.agent.input.TapCommand
 import com.mitsinsar.cdb.agent.input.TargetPointer
-import com.mitsinsar.cdb.agent.input.TargetWait
 import com.mitsinsar.cdb.agent.input.TypeCommand
 import com.mitsinsar.cdb.agent.input.dispatchToComponent
 import com.mitsinsar.cdb.agent.input.osName
@@ -165,26 +164,19 @@ internal object AgentStarter {
         val (edtRunner, recomposition) = sources
         val treeReader = lazy { AccessibilityTreeReader(ComposeSemanticsReader(), System::nanoTime) }
         val pointerEvents = lazy(::systemQueuePointerEvents)
-        val recompositionWait = recomposition.recompositionWait
         val announcementRetry = FocusAnnouncementRetry(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
-        val targetWait = TargetWait(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
+        val retries = PointingRetries(announcementRetry, systemTargetWait())
         val edtTargetPointer =
-            lazy {
-                val targetPointer = targetPointerOf(treeReader.value, pointerEvents.value)
-                EdtTargetPointer(edtRunner, targetPointer, PointingRetries(announcementRetry, targetWait))
-            }
+            lazy { EdtTargetPointer(edtRunner, targetPointerOf(treeReader.value, pointerEvents.value), retries) }
         val edtTreeReader = lazy { EdtTreeReader(edtRunner, treeReader.value, announcementRetry) }
         val treeCapture = lazy { TreeCapture(edtRunner, treeReader.value, announcementRetry) }
         val scrollIntoView = lazy { scrollIntoViewOf(sources, edtTreeReader.value, pointerEvents.value) }
-        val focusOwner =
-            lazy {
-                val settledClick = SettledClick(edtTargetPointer.value, recompositionWait.value, targetWait)
-                FocusOwner(edtRunner, treeReader.value, settledClick)
-            }
+        val inViewPointer = lazy { InViewPointer(edtTargetPointer.value, scrollIntoView.value) }
+        val focusOwner = lazy { focusOwnerOf(sources, treeReader.value, inViewPointer.value) }
         return treeCommandHandlers(gate, edtTreeReader) +
             mapOf(
                 COMMAND_TAP to
-                    gate.guard(noWindowBeforeUiStart) { TapCommand(edtTargetPointer.value) },
+                    gate.guard(noWindowBeforeUiStart) { TapCommand(inViewPointer.value) },
                 COMMAND_SCREENSHOT to
                     gate.guard(noWindowBeforeUiStart) { screenshotCommand(treeCapture.value) },
                 COMMAND_WAIT to
@@ -197,7 +189,14 @@ internal object AgentStarter {
             textInputCommandHandlers(gate, focusOwner, sources) +
             gestureCommandHandlers(
                 gate,
-                GestureInput(edtTargetPointer, pointerEvents, recompositionWait, edtTreeReader, scrollIntoView),
+                GestureInput(
+                    edtTargetPointer,
+                    pointerEvents,
+                    recomposition.recompositionWait,
+                    edtTreeReader,
+                    scrollIntoView,
+                    inViewPointer,
+                ),
             )
     }
 

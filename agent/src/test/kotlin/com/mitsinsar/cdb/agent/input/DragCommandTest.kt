@@ -19,6 +19,8 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import java.awt.EventQueue
 
+private const val BELOW_PANE_Y = 300.0
+
 class DragCommandTest {
     private var hasReadTree = false
     private val treeReader =
@@ -27,7 +29,7 @@ class DragCommandTest {
             error("The tree must not be read for a refused drag")
         }
     private val events = PointerEvents({ EventQueue() }, { 0L })
-    private val command = DragCommand(edtTargetPointerOver(treeReader), DragSteps(events) { })
+    private val command = DragCommand(inViewPointerOver(treeReader), DragSteps(events) { })
     private val missingEndRead = completeReadOf(namedNode("Car"))
 
     @Test
@@ -72,7 +74,7 @@ class DragCommandTest {
     @Test
     fun `waits once for both drag ends`() {
         val reader = ScriptedTreeReader(listOf(missingEndRead))
-        val waitingCommand = DragCommand(edtTargetPointerOver(reader), DragSteps(events) { })
+        val waitingCommand = DragCommand(inViewPointerOver(reader), DragSteps(events) { })
 
         val outcome = waitingCommand.handle(dragBetween(exactText("Card"), exactText("Bin")), ClientLink { false })
 
@@ -83,11 +85,21 @@ class DragCommandTest {
     @Test
     fun `does not wait when a drag end is a marked element`() {
         val reader = ScriptedTreeReader(listOf(missingEndRead))
-        val waitingCommand = DragCommand(edtTargetPointerOver(reader), DragSteps(events) { })
+        val waitingCommand = DragCommand(inViewPointerOver(reader), DragSteps(events) { })
 
         waitingCommand.handle(dragBetween(exactText("Card"), markOn(continueButton)), ClientLink { false })
 
         assertEquals(1, reader.readCount)
+    }
+
+    @Test
+    fun `answers still scrolled out when a drag end cannot be brought into view`() {
+        val read = completeReadOf(namedNode("Bin"), scrollPane(paneViewport, saveRowAt(BELOW_PANE_Y)))
+        val command = DragCommand(inViewPointerOver(ScriptedTreeReader(listOf(read))), DragSteps(events) { })
+
+        val outcome = command.handle(dragBetween(exactText("Save"), exactText("Bin")), ClientLink { false })
+
+        assertEquals(Outcome.Failure(stillScrolledOutError(1)), outcome)
     }
 
     private fun dragBetween(

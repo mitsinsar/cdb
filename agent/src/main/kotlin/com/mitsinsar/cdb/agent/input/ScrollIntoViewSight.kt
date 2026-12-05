@@ -86,7 +86,7 @@ private fun sightOfNode(
     windows: List<WindowTree>,
     node: UiNode,
 ): IntoViewSight {
-    val windowTree = windows.firstOrNull { window -> window.index == node.windowIndex } ?: return IntoViewSight.Stuck
+    val windowTree = windowHolding(windows, node) ?: return IntoViewSight.Stuck
     val pane = nearestClippingPane(windowTree, node) ?: return sightWithoutPane(node)
     val viewport = paneViewport(windowTree, pane) ?: return IntoViewSight.Stuck
     val direction = scrollDirectionToward(node.bounds, viewport) ?: return IntoViewSight.InView(node)

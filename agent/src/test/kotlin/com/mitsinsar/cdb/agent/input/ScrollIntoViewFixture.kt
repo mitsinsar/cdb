@@ -16,6 +16,7 @@ import com.mitsinsar.cdb.protocol.tree.isScrolledOut
 import java.awt.AWTEvent
 import java.awt.Component
 import java.awt.EventQueue
+import java.awt.event.MouseEvent
 import java.awt.event.MouseWheelEvent
 import java.awt.Point as AwtPoint
 
@@ -36,6 +37,8 @@ internal class RecordedInput {
     val events = PointerEvents({ queue }, nowMillis = { 0L })
 
     val wheelCount: Int get() = posted.count { event -> event is MouseWheelEvent }
+
+    val pressCount: Int get() = posted.count { event -> event.id == MouseEvent.MOUSE_PRESSED }
 }
 
 internal val paneAimAtComponent = PaneAim { EdtOutcome.Done(PointerTarget(object : Component() {}, AwtPoint(0, 0))) }
@@ -43,8 +46,8 @@ internal val paneAimAtComponent = PaneAim { EdtOutcome.Done(PointerTarget(object
 internal fun scrollIntoViewOver(
     treeReader: TreeReader,
     input: RecordedInput,
+    edtRunner: EdtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
 ): ScrollIntoView {
-    val edtRunner = EdtRunner(EDT_TIMEOUT_MS, System::nanoTime)
     val edtTreeReader = EdtTreeReader(edtRunner, treeReader, FocusAnnouncementRetry({ 0L }, { }))
     val recompositionWait = RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { })
     return ScrollIntoView(edtTreeReader, paneAimAtComponent, WheelSteps(input.events, recompositionWait, 1))

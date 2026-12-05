@@ -44,7 +44,8 @@ internal class PasteCommand(
             return Outcome.Failure(AgentError.BadRequest(tooLongMessage(paste.text)))
         }
         val targetWait = TargetWaitRequest(paste.targetWaitMs, client)
-        val focusRequest = FocusRequest(paste.target, paste.window, NO_FOCUS_TO_PASTE_MESSAGE, targetWait)
+        val focusRequest =
+            FocusRequest(paste.target, paste.window, NO_FOCUS_TO_PASTE_MESSAGE, targetWait, paste.scrollIntoView)
         return when (val focus = focusFinder.find(focusRequest)) {
             is FocusLookup.Refused -> Outcome.Failure(focus.error)
             is FocusLookup.Found -> pasteFocused(PasteJob(paste, focus, client))
@@ -103,7 +104,11 @@ internal class PasteCommand(
     }
 
     private fun pastedResult(job: PasteJob): CommandResult =
-        CommandResult.Pasted(job.focus.node, job.paste.text.codePointCount(0, job.paste.text.length))
+        CommandResult.Pasted(
+            job.focus.node,
+            job.paste.text.codePointCount(0, job.paste.text.length),
+            job.focus.scrolledSteps,
+        )
 
     private data class PasteJob(
         val paste: Command.Paste,

@@ -54,7 +54,7 @@ internal class EdtTargetPointer(
         targetWait: TargetWaitRequest,
     ): EdtOutcome<TargetPoint> {
         if (container == null) return pointAtWindowCentre(window, POINT_ONLY_GESTURE, targetWait)
-        return point(PointerRequest(container, window, POINT_ONLY_GESTURE, targetWait))
+        return point(PointerRequest(container, window, POINT_ONLY_GESTURE, targetWait, scrollIntoView = false))
     }
 
     private fun answeredAfterWait(outcome: EdtOutcome<TargetPoint>): EdtOutcome<TargetPoint> {

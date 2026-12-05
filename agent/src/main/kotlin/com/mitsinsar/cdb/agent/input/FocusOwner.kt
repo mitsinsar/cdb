@@ -25,12 +25,14 @@ internal data class FocusRequest(
     val window: WindowSelector?,
     val noFocusMessage: String,
     val targetWait: TargetWaitRequest,
+    val scrollIntoView: Boolean,
 )
 
 internal sealed interface FocusLookup {
     data class Found(
         val component: Component,
         val node: UiNode?,
+        val scrolledSteps: Int = 0,
     ) : FocusLookup
 
     data class Refused(
@@ -52,9 +54,11 @@ internal class FocusOwner(
 ) : FocusFinder {
     override fun find(request: FocusRequest): FocusLookup {
         val target = request.target ?: return onEdt { run -> findFocusedElement(request, run) }
-        return when (val click = settledClick.click(target, request.window, request.targetWait)) {
-            is TargetPoint.Pointed -> onEdt { run -> receiverAfterClick(click, run) }
-            is TargetPoint.Refused -> FocusLookup.Refused(click.error)
+        val click = PointerRequest(target, request.window, TAP_GESTURE, request.targetWait, request.scrollIntoView)
+        return when (val clicked = settledClick.click(click)) {
+            is TargetPoint.Pointed -> onEdt { run -> receiverAfterClick(clicked, run) }
+            is TargetPoint.Refused -> FocusLookup.Refused(clicked.error)
+            TargetPoint.ScrolledOut -> FocusLookup.Refused(stillScrolledOutError(0))
             TargetPoint.Abandoned -> timedOut()
             TargetPoint.FocusBeingAnnounced -> FocusLookup.Refused(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }
@@ -128,7 +132,7 @@ internal class FocusOwner(
         val receiver =
             click.window.mostRecentFocusOwner
                 ?: return FocusLookup.Refused(AgentError.BadRequest("The window has no component that takes keys"))
-        return FocusLookup.Found(receiver, click.node)
+        return FocusLookup.Found(receiver, click.node, click.scrolledSteps)
     }
 
     private fun onEdt(block: (EdtRun) -> FocusLookup): FocusLookup =

@@ -14,6 +14,7 @@ internal data class PointerRequest(
     val window: WindowSelector?,
     val gesture: PointerGesture,
     val targetWait: TargetWaitRequest,
+    val scrollIntoView: Boolean,
 )
 
 internal data class PointerPairRequest(
@@ -22,6 +23,7 @@ internal data class PointerPairRequest(
     val gesture: PointerGesture,
     val via: List<Point>,
     val targetWait: TargetWaitRequest,
+    val scrollIntoView: Boolean,
 )
 
 internal sealed interface TargetPoint {
@@ -29,6 +31,7 @@ internal sealed interface TargetPoint {
         val window: Window,
         val node: UiNode?,
         val pointer: PointerTarget,
+        val scrolledSteps: Int = 0,
     ) : TargetPoint
 
     // A miss can be waited out while its final answer differs: a screen menu bar item with the target's name is
@@ -37,6 +40,8 @@ internal sealed interface TargetPoint {
         val error: AgentError,
         val errorAfterWait: AgentError = error,
     ) : TargetPoint
+
+    data object ScrolledOut : TargetPoint
 
     data object Abandoned : TargetPoint
 
@@ -50,10 +55,15 @@ internal sealed interface TargetPair {
         val pressed: PointerTarget,
         val endLocation: AwtPoint,
         val viaLocations: List<AwtPoint>,
+        val scrolledSteps: Int = 0,
     ) : TargetPair
 
     data class Refused(
         val error: AgentError,
+    ) : TargetPair
+
+    data class ScrolledOut(
+        val end: TapTarget,
     ) : TargetPair
 
     data object Abandoned : TargetPair
@@ -68,7 +78,11 @@ internal class TargetPointer(
     fun point(
         request: PointerRequest,
         run: EdtRun,
-    ): TargetPoint = pointPlanned(planner.plan(request.target, request.window, run.deadlineNanos), request.gesture, run)
+    ): TargetPoint {
+        val plan = planner.plan(request.target, request.window, run.deadlineNanos)
+        if (plan is PointerPlan.ScrolledOut && request.scrollIntoView) return TargetPoint.ScrolledOut
+        return pointPlanned(plan, request.gesture, run)
+    }
 
     fun pointAtWindowCentre(
         window: WindowSelector?,
@@ -83,6 +97,7 @@ internal class TargetPointer(
         when (val plan = planner.planPair(request.ends, request.window, run.deadlineNanos)) {
             is PointerPairPlan.Refused -> TargetPair.Refused(plan.error)
             is PointerPairPlan.Points -> pointBoth(plan, request, run)
+            is PointerPairPlan.ScrolledOut -> scrolledOutPair(plan, request)
             PointerPairPlan.FocusBeingAnnounced -> TargetPair.FocusBeingAnnounced
         }
 
@@ -94,8 +109,17 @@ internal class TargetPointer(
         when (plan) {
             is PointerPlan.Refused -> TargetPoint.Refused(plan.error, plan.errorAfterWait)
             is PointerPlan.Aimed -> pointAimed(plan, gesture, run)
+            is PointerPlan.ScrolledOut -> TargetPoint.Refused(plan.miss.error, plan.miss.errorAfterWait)
             PointerPlan.FocusBeingAnnounced -> TargetPoint.FocusBeingAnnounced
         }
+
+    private fun scrolledOutPair(
+        plan: PointerPairPlan.ScrolledOut,
+        request: PointerPairRequest,
+    ): TargetPair {
+        if (!request.scrollIntoView) return TargetPair.Refused(plan.miss)
+        return TargetPair.ScrolledOut(plan.end)
+    }
 
     private fun pointAimed(
         plan: PointerPlan.Aimed,
