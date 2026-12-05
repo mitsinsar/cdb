@@ -8,7 +8,7 @@ internal const val MINIMISE_NAME = "minimise"
 
 internal class WindowMinimiseCommand(
     runner: CommandRunner,
-) : WindowChangeCommand(MINIMISE_NAME, runner) {
+) : WindowChangeCommand(MINIMISE_NAME, GeometryShape.NONE, runner) {
     override fun help(context: Context): String = WindowChangeText.MINIMISE_HELP
 
     override fun helpEpilog(context: Context): String = WindowChangeText.MINIMISE_EXAMPLE
@@ -18,7 +18,7 @@ internal class WindowMinimiseCommand(
 
 internal class WindowRestoreCommand(
     runner: CommandRunner,
-) : WindowChangeCommand("restore", runner) {
+) : WindowChangeCommand("restore", GeometryShape.NONE, runner) {
     override fun help(context: Context): String = WindowChangeText.RESTORE_HELP
 
     override fun helpEpilog(context: Context): String = WindowChangeText.RESTORE_EXAMPLE
@@ -28,7 +28,7 @@ internal class WindowRestoreCommand(
 
 internal class WindowFocusCommand(
     runner: CommandRunner,
-) : WindowChangeCommand("focus", runner) {
+) : WindowChangeCommand("focus", GeometryShape.NONE, runner) {
     override fun help(context: Context): String = WindowChangeText.FOCUS_HELP
 
     override fun helpEpilog(context: Context): String = WindowChangeText.FOCUS_EXAMPLE

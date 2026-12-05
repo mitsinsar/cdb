@@ -47,6 +47,30 @@ class WindowMoveResizeCommandTest {
     }
 
     @Test
+    fun `moves the positional window to two numbers`() {
+        val run = harness.run(listOf("window", "move", "1", "100", "80")) { answered(changed(dialog)) }
+
+        val expected = Command.ChangeWindow(WindowSelector.ByIndex(1), WindowChange.Move(100, 80))
+        assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `resizes the positional window to two numbers`() {
+        val run = harness.run(listOf("window", "resize", "1", "800", "600")) { answered(changed(dialog)) }
+
+        val expected = Command.ChangeWindow(WindowSelector.ByIndex(1), WindowChange.Resize(800, 600))
+        assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `exits 2 when resize gets a size and a stray number`() {
+        val run = harness.run(listOf("window", "resize", "800x600", "600")) { answered(changed(dialog)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertEquals(emptyList<Command>(), run.sent)
+    }
+
+    @Test
     fun `exits 1 when the window is elsewhere and prints json anyway`() {
         val kept = MAIN_WINDOW.copy(bounds = Bounds(0.0, 25.0, 900.0, 400.0))
 

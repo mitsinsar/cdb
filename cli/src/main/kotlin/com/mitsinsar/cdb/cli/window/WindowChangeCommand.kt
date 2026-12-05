@@ -1,6 +1,5 @@
 package com.mitsinsar.cdb.cli.window
 
-import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.ExitCode
@@ -12,10 +11,9 @@ import com.mitsinsar.cdb.protocol.response.WindowResult
 
 internal abstract class WindowChangeCommand(
     name: String,
+    shape: GeometryShape,
     private val runner: CommandRunner,
-) : AppCommand(name = name) {
-    private val window by windowOption(WindowChangeText.WINDOW_OPTION_HELP)
-
+) : WindowTargetCommand(name, shape) {
     protected abstract fun change(): WindowChange
 
     override fun run() {

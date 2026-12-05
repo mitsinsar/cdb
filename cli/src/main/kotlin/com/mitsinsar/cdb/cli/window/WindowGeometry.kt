@@ -4,8 +4,8 @@ import com.mitsinsar.cdb.protocol.request.WINDOW_MAX_COORDINATE
 import com.mitsinsar.cdb.protocol.request.WINDOW_MAX_SIZE
 import com.mitsinsar.cdb.protocol.request.WindowChange
 
-private const val POSITION_SEPARATOR = ','
-private const val SIZE_SEPARATOR = 'x'
+internal const val POSITION_SEPARATOR = ','
+internal const val SIZE_SEPARATOR = 'x'
 private const val MIN_SIZE = 1L
 
 internal fun parseWindowPosition(text: String): GeometryRead<WindowChange.Move> {

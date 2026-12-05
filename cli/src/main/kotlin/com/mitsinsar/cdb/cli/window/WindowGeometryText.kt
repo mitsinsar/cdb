@@ -8,6 +8,25 @@ internal object WindowGeometryText {
     const val POSITION_HELP =
         "Where to put the window's top-left corner, as x,y in screen points. Put -- before a negative position."
     const val SIZE_HELP = "The window's new size, as widthxheight in screen points."
+    private const val MISSING_POSITION = "Give the position as x,y or x y in screen points, such as 100,80."
+    private const val MISSING_SIZE = "Give the size as widthxheight or width height in screen points, such as 1280x800."
+    const val POSITION_ARGUMENT_HELP =
+        "An optional window (title or index), then the position as x,y or x y. " +
+            "Put -- before a negative position."
+    const val SIZE_ARGUMENT_HELP = "An optional window (title or index), then the size as widthxheight or width height."
+    const val WINDOW_ARGUMENT_HELP =
+        "The window to change, by title or by index. A number is an index. Not needed when the app shows one window."
+
+    fun missingGeometry(shape: GeometryShape): String =
+        if (shape == GeometryShape.POSITION) MISSING_POSITION else MISSING_SIZE
+
+    fun tooManyWords(words: List<String>): String =
+        "Too many arguments: ${words.joinToString(" ") { word -> quoted(word) }}."
+
+    fun windowGivenTwice(
+        argument: String,
+        flag: String,
+    ): String = "The window is given twice: $argument as an argument and $flag with $WINDOW_FLAG. Give it once."
 
     fun notAPosition(text: String): String =
         "Give the position as x,y in screen points, such as 100,80, not ${quoted(text)}."

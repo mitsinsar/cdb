@@ -2,7 +2,6 @@ package com.mitsinsar.cdb.cli.window
 
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.options.validate
-import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.dialog.CLI_FILE_DIALOG_NAMES
 import com.mitsinsar.cdb.cli.duration.durationOption
 import com.mitsinsar.cdb.cli.labelOf
@@ -17,7 +16,7 @@ internal const val WINDOW_CLOSE_TIMEOUT_FLAG = "--timeout"
 internal class WindowCloseCommand(
     directory: AppDirectory,
     setup: WindowCommandSetup,
-) : AppCommand(name = "close") {
+) : WindowTargetCommand("close", GeometryShape.NONE) {
     private val isStderrTerminal = setup.isStderrTerminal
     private val closer =
         WindowCloser(
@@ -30,7 +29,6 @@ internal class WindowCloseCommand(
                 CLI_FILE_DIALOG_NAMES,
             ),
         )
-    private val window by windowOption(WindowChangeText.WINDOW_OPTION_HELP)
     private val timeoutMs by durationOption(
         WINDOW_CLOSE_TIMEOUT_FLAG,
         WindowCloseText.timeoutHelp(DEFAULT_WINDOW_CLOSE_TIMEOUT_MS),

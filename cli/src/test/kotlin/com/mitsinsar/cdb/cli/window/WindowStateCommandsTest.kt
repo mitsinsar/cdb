@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.WindowChange
+import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.WindowRefusal
 import com.mitsinsar.cdb.protocol.window.WindowState
@@ -54,6 +55,28 @@ class WindowStateCommandsTest {
 
         assertEquals("Focused window 0 \"cdb sample\" of SampleAppKt (pid 4812).\n", run.result.stdout)
         assertEquals(listOf<Command>(Command.ChangeWindow(null, WindowChange.Focus)), run.sent)
+    }
+
+    @Test
+    fun `focuses the positional window by title`() {
+        val run = harness.run(listOf("window", "focus", "Settings")) { answered(CommandResult.WindowChanged(focused)) }
+
+        val expected = Command.ChangeWindow(WindowSelector.ByTitle("Settings"), WindowChange.Focus)
+        assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `exits 2 naming both when the window is given as an argument and with -w`() {
+        val run =
+            harness.run(listOf("window", "focus", "Settings", "-w", "1")) {
+                answered(CommandResult.WindowChanged(focused))
+            }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        val expected =
+            "The window is given twice: window \"Settings\" as an argument and window 1 with -w. Give it once."
+        assertTrue(run.result.stderr.contains(expected), "Stderr: ${run.result.stderr}")
+        assertEquals(emptyList<Command>(), run.sent)
     }
 
     @Test

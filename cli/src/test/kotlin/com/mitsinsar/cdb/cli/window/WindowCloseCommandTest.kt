@@ -37,6 +37,15 @@ class WindowCloseCommandTest {
     }
 
     @Test
+    fun `closes the positional window`() {
+        val run = harness.run(listOf("window", "close", "1")) { answered(closed(isClosed = true)) }
+
+        assertEquals("Closed window 1 \"Dialog\" of SampleAppKt (pid 4812).\n", run.result.stdout)
+        val expected = Command.ChangeWindow(WindowSelector.ByIndex(1), WindowChange.Close(5_000L))
+        assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
     fun `window close on a file dialog exits 2 with the file dialog hint`() {
         val refused = CommandResult.WindowRefused(dialog, WindowRefusal.FILE_DIALOG)
 

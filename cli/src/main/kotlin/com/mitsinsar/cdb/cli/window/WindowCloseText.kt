@@ -5,7 +5,7 @@ import com.mitsinsar.cdb.protocol.request.WINDOW_CLOSE_MAX_TIMEOUT_MS
 
 internal object WindowCloseText {
     const val CLOSE_HELP = "Ask a window to close, as its close button does, and wait until it is gone."
-    const val CLOSE_EXAMPLE = "Example: cdb window close -w \"Save changes?\""
+    const val CLOSE_EXAMPLE = "Example: cdb window close \"Save changes?\""
     const val ONLY_WINDOW = "the only window"
 
     fun timeoutHelp(defaultMillis: Long): String =
