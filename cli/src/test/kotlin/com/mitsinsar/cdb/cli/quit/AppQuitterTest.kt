@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 private const val TIMEOUT_MS = 10_000L
+private const val SHORT_TIMEOUT_MS = 1_100L
 
 class AppQuitterTest : QuitScenario() {
     @Test
@@ -143,6 +144,20 @@ class AppQuitterTest : QuitScenario() {
 
         assertEquals(QuitOutcome.Quit(app, closedWindows = 1), quitter().quit(null, TIMEOUT_MS))
         assertEquals(3_000L, nowMs)
+    }
+
+    @Test
+    fun `ends at the timeout when the window poll is slow to answer`() {
+        exitAtMs = null
+        windowsAnswer = { readTimeoutMs ->
+            nowMs += readTimeoutMs
+            ClientResult.Unreachable("no answer in ${readTimeoutMs}ms")
+        }
+
+        val outcome = quitter().quit(null, SHORT_TIMEOUT_MS)
+
+        assertEquals(QuitOutcome.StillRunning(app, SHORT_TIMEOUT_MS, closedWindows = 1), outcome)
+        assertEquals(SHORT_TIMEOUT_MS, nowMs)
     }
 
     @Test

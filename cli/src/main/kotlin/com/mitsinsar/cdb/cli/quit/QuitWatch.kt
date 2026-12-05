@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.cli.quit
 
 internal const val QUIT_POLL_MS = 250L
 internal const val KEPT_RUNNING_AFTER_MS = 1_000L
+internal const val POLL_READ_TIMEOUT_MS = 1_000L
 
 internal sealed interface QuitSample {
     data object Exited : QuitSample

@@ -44,7 +44,7 @@ abstract class QuitScenario {
     protected var agentInfo = CommandResult.InfoResult("0.1.0", windowCount = 1, commands = quitCommands)
     protected var nowMs = 0L
     protected var exitAtMs: Long? = 0L
-    protected var windowsAnswer: () -> ClientResult = { windowList(count = 1) }
+    protected var windowsAnswer: (Long) -> ClientResult = { windowList(count = 1) }
     protected var isPortFileLeft = false
 
     internal fun quitTools(): QuitTools {
@@ -52,7 +52,7 @@ abstract class QuitScenario {
         val runner =
             CommandRunner(
                 RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
-            ) { _, command, _ -> answer(command) }
+            ) { _, command, readTimeoutMs -> answer(command, readTimeoutMs) }
         return QuitTools(
             runner = runner,
             awaitExit = ::awaitExit,
@@ -102,11 +102,14 @@ abstract class QuitScenario {
     private fun window(index: Int): WindowInfo =
         WindowInfo(index, "Main", WindowKind.FRAME, Bounds(0.0, 0.0, 100.0, 100.0), 1.0, emptyList(), null)
 
-    private fun answer(command: Command): ClientResult =
+    private fun answer(
+        command: Command,
+        readTimeoutMs: Long,
+    ): ClientResult =
         when (command) {
             Command.Info -> answered(agentInfo)
             Command.Quit -> quitAnswer
-            Command.ListWindows -> windowsAnswer()
+            Command.ListWindows -> windowsAnswer(readTimeoutMs)
             else -> error("Unexpected command $command")
         }
 }

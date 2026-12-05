@@ -19,7 +19,7 @@ internal class QuitWatcher(
         while (state is QuitWatchState.Waiting) {
             val waitMs = minOf(QUIT_POLL_MS, deadlineMs - tools.clock())
             if (waitMs <= 0) return QuitWatchEnd.TIMED_OUT
-            state = nextQuitState(state, sampleOf(app, waitMs), tools.clock())
+            state = nextQuitState(state, sampleOf(app, waitMs, deadlineMs), tools.clock())
         }
         return if (state is QuitWatchState.Exited) QuitWatchEnd.EXITED else QuitWatchEnd.KEPT_RUNNING
     }
@@ -27,13 +27,19 @@ internal class QuitWatcher(
     private fun sampleOf(
         app: PortFile,
         waitMs: Long,
+        deadlineMs: Long,
     ): QuitSample {
         if (tools.awaitExit(app.pid, waitMs)) return QuitSample.Exited
-        return windowsSampleOf(app)
+        val readTimeoutMs = minOf(deadlineMs - tools.clock(), POLL_READ_TIMEOUT_MS)
+        if (readTimeoutMs <= 0) return QuitSample.AgentGone
+        return windowsSampleOf(app, readTimeoutMs)
     }
 
-    private fun windowsSampleOf(app: PortFile): QuitSample {
-        val outcome = tools.runner.runIfSupportedOn(app, Command.ListWindows)
+    private fun windowsSampleOf(
+        app: PortFile,
+        readTimeoutMs: Long,
+    ): QuitSample {
+        val outcome = tools.runner.runIfSupportedWithin(app, Command.ListWindows, readTimeoutMs)
         if (outcome !is RunOutcome.Succeeded) return QuitSample.AgentGone
         val list = outcome.result as? CommandResult.WindowList ?: return QuitSample.AgentGone
         return QuitSample.Windows(list.windows.size)
