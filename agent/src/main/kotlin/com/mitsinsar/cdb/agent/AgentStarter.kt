@@ -53,6 +53,8 @@ import com.mitsinsar.cdb.agent.tree.ComposeSemanticsReader
 import com.mitsinsar.cdb.agent.tree.DumpCommand
 import com.mitsinsar.cdb.agent.tree.EdtTreeReader
 import com.mitsinsar.cdb.agent.tree.FocusAnnouncementRetry
+import com.mitsinsar.cdb.agent.tree.TreeReader
+import com.mitsinsar.cdb.agent.tree.findShowingWindow
 import com.mitsinsar.cdb.agent.wait.EdtWaitWindowReader
 import com.mitsinsar.cdb.agent.wait.MAX_CONCURRENT_WAITS
 import com.mitsinsar.cdb.agent.wait.RecomposerState
@@ -168,8 +170,7 @@ internal object AgentStarter {
         val targetWait = TargetWait(System::nanoTime, TimeUnit.NANOSECONDS::sleep)
         val edtTargetPointer =
             lazy {
-                val targetPointer =
-                    TargetPointer(PointerPlanner(treeReader.value, ::hasScreenMenuBar), pointerEvents.value)
+                val targetPointer = targetPointerOf(treeReader.value, pointerEvents.value)
                 EdtTargetPointer(edtRunner, targetPointer, PointingRetries(announcementRetry, targetWait))
             }
         val edtTreeReader = lazy { EdtTreeReader(edtRunner, treeReader.value, announcementRetry) }
@@ -198,6 +199,11 @@ internal object AgentStarter {
                 GestureInput(edtTargetPointer, pointerEvents, recompositionWait, edtTreeReader),
             )
     }
+
+    private fun targetPointerOf(
+        treeReader: TreeReader,
+        pointerEvents: PointerEvents,
+    ): TargetPointer = TargetPointer(PointerPlanner(treeReader, ::hasScreenMenuBar, ::findShowingWindow), pointerEvents)
 
     private fun textInputCommandHandlers(
         gate: UiStartGate,

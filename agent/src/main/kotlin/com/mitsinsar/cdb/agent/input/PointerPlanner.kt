@@ -8,7 +8,6 @@ import com.mitsinsar.cdb.agent.tree.closestIn
 import com.mitsinsar.cdb.agent.tree.closestWindowTitles
 import com.mitsinsar.cdb.agent.tree.elementNotFound
 import com.mitsinsar.cdb.agent.tree.findMatches
-import com.mitsinsar.cdb.agent.tree.findShowingWindow
 import com.mitsinsar.cdb.agent.tree.indexOf
 import com.mitsinsar.cdb.agent.tree.maskPasswords
 import com.mitsinsar.cdb.agent.tree.outOfRangeError
@@ -29,6 +28,7 @@ internal const val PARTIAL_TREE_MESSAGE =
 internal class PointerPlanner(
     private val treeReader: TreeReader,
     private val screenMenuBars: ScreenMenuBars,
+    private val showingWindows: ShowingWindows,
 ) {
     fun plan(
         target: TapTarget,
@@ -110,7 +110,7 @@ internal class PointerPlanner(
         }
 
     private fun planNode(node: UiNode): PointerPlan {
-        val window = findShowingWindow(node.windowIndex) ?: return windowMissing(emptyList())
+        val window = showingWindows.showingWindow(node.windowIndex) ?: return windowMissing(emptyList())
         val center = node.bounds.center
         val outsideMessage = "The element's centre ${pointText(center)} is outside its window"
         return PointerPlan.Aimed(window, center, node, outsideMessage)
@@ -130,7 +130,7 @@ internal class PointerPlanner(
         windowTree: WindowTree,
         point: Point,
     ): PointerPlan {
-        val window = findShowingWindow(windowTree.index) ?: return windowMissing(emptyList())
+        val window = showingWindows.showingWindow(windowTree.index) ?: return windowMissing(emptyList())
         val outsideMessage = outsideWindowMessage(POINT_NAME, point, windowTree.title)
         return PointerPlan.Aimed(window, point, node = null, outsideMessage)
     }
