@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import com.mitsinsar.cdb.protocol.response.canWaitFor
+import com.mitsinsar.cdb.protocol.text.doubleQuoted
 
 internal const val SCROLL_TO_POINT_REFUSED_MESSAGE =
     "Scrolling an element into view needs an element, not window coordinates"

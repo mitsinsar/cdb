@@ -1,7 +1,8 @@
 package com.mitsinsar.cdb.cli.text
 
-private val escapes = mapOf('\\' to "\\\\", '"' to "\\\"", '\t' to "\\t", '\r' to "\\r", '\n' to "\\n")
+import com.mitsinsar.cdb.protocol.text.doubleQuoted
+import com.mitsinsar.cdb.protocol.text.escapedForDoubleQuotes
 
-internal fun quoted(text: String): String = "\"${escaped(text)}\""
+internal fun quoted(text: String): String = doubleQuoted(text)
 
-internal fun escaped(text: String): String = buildString { text.forEach { char -> append(escapes[char] ?: char) } }
+internal fun escaped(text: String): String = escapedForDoubleQuotes(text)
