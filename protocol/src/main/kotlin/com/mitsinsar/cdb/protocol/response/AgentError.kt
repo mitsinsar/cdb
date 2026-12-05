@@ -41,6 +41,7 @@ sealed interface AgentError {
         val subject: MissingSubject = MissingSubject.ELEMENT,
         val reason: NotFoundReason? = null,
         val steps: Int? = null,
+        val count: Int? = null,
     ) : AgentError {
         override val code: String = ErrorCode.NOT_FOUND
     }
@@ -89,4 +90,4 @@ sealed interface AgentError {
 
 enum class MissingSubject { WINDOW, ELEMENT, STATE, ROUTE, LINK_HANDLER, FILE_DIALOG, MENU }
 
-enum class NotFoundReason { END_OF_SCROLL, IN_FILE_DIALOG, STILL_SCROLLED_OUT }
+enum class NotFoundReason { END_OF_SCROLL, IN_FILE_DIALOG, STILL_SCROLLED_OUT, ONLY_SCROLLED_OUT }

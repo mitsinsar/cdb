@@ -24,6 +24,7 @@ import com.mitsinsar.cdb.protocol.tree.toJsonObject
 
 private const val IS_WAIT_EXPIRED_FIELD = "isWaitExpired"
 private const val REASON_FIELD = "reason"
+private const val COUNT_FIELD = "count"
 
 internal fun AgentError.toJsonObject(): JsonObject {
     val base = jsonObject("code" to code.toJson(), "message" to describe().toJson())
@@ -65,6 +66,7 @@ private fun AgentError.NotFound.notFoundDetails(): JsonObject =
         "subject" to subject.wireName().toJson(),
         REASON_FIELD to reason?.wireName()?.toJson(),
         STEPS_FIELD to steps?.toJson(),
+        COUNT_FIELD to count?.toJson(),
     )
 
 private fun FieldReader.readNotFound(): AgentError.NotFound =
@@ -73,6 +75,7 @@ private fun FieldReader.readNotFound(): AgentError.NotFound =
         subject = subjectNamed(optionalString("subject")),
         reason = wireNameOptions<NotFoundReason>()[optionalString(REASON_FIELD)],
         steps = optionalInt(STEPS_FIELD),
+        count = optionalInt(COUNT_FIELD),
     )
 
 private fun subjectNamed(text: String?): MissingSubject =

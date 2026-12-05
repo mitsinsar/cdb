@@ -195,6 +195,32 @@ class AgentErrorWireTest {
     }
 
     @Test
+    fun `round-trips the only scrolled out reason with its count`() {
+        assertFailureRoundTrips(
+            AgentError.NotFound(closest = emptyList(), reason = NotFoundReason.ONLY_SCROLLED_OUT, count = 3),
+        )
+    }
+
+    @Test
+    fun `writes no count when a miss has none`() {
+        val encoded = encodedFailure(AgentError.NotFound(closest = emptyList()))
+
+        assertFalse(encoded.contains("\"count\""), encoded)
+    }
+
+    @Test
+    fun `reads an unknown not found reason as no reason`() {
+        val encoded =
+            """{"id":3,"error":{"code":"not_found","message":"No element matches","closest":[],""" +
+                """"reason":"some_future_reason","count":2}}"""
+
+        val decoded = ResponseCodec.decode(encoded)
+
+        val expected = Response(3L, Response.Outcome.Failure(AgentError.NotFound(closest = emptyList(), count = 2)))
+        assertEquals(DecodeResult.Decoded(expected), decoded)
+    }
+
+    @Test
     fun `describes a missing file dialog as no file dialog open`() {
         val error = AgentError.NotFound(closest = emptyList(), subject = MissingSubject.FILE_DIALOG)
 
