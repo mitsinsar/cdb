@@ -42,8 +42,19 @@ internal fun pairOf(
     when (val from = planned.from) {
         is PointerPlan.Aimed -> pairWith(from, ends.to, planned.to)
         is PointerPlan.Refused -> PointerPairPlan.Refused(from.error)
-        is PointerPlan.ScrolledOut -> scrolledOutEnd(ends.from, from)
+        is PointerPlan.ScrolledOut -> scrolledOutUnlessMissing(scrolledOutEnd(ends.from, from), planned.to)
         PointerPlan.FocusBeingAnnounced -> PointerPairPlan.FocusBeingAnnounced
+    }
+
+// A miss at the other end is answered first: it may be waited out, and scrolling cannot bring that end in.
+private fun scrolledOutUnlessMissing(
+    scrolledOut: PointerPairPlan.ScrolledOut,
+    other: PointerPlan,
+): PointerPairPlan =
+    when (other) {
+        is PointerPlan.Refused -> PointerPairPlan.Refused(other.error)
+        PointerPlan.FocusBeingAnnounced -> PointerPairPlan.FocusBeingAnnounced
+        is PointerPlan.Aimed, is PointerPlan.ScrolledOut -> scrolledOut
     }
 
 private fun pairWith(
@@ -61,7 +72,7 @@ private fun pairWith(
 private fun scrolledOutEnd(
     end: TapTarget,
     plan: PointerPlan.ScrolledOut,
-): PointerPairPlan = PointerPairPlan.ScrolledOut(end, plan.miss.error)
+): PointerPairPlan.ScrolledOut = PointerPairPlan.ScrolledOut(end, plan.miss.error)
 
 private fun pairAimed(
     from: PointerPlan.Aimed,

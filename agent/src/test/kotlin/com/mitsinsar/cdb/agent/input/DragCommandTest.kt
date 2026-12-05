@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test
 import java.awt.EventQueue
 
 private const val BELOW_PANE_Y = 300.0
+private const val FURTHER_BELOW_PANE_Y = 400.0
 
 class DragCommandTest {
     private var hasReadTree = false
@@ -94,7 +95,8 @@ class DragCommandTest {
 
     @Test
     fun `answers still scrolled out when a drag end cannot be brought into view`() {
-        val read = completeReadOf(namedNode("Bin"), scrollPane(paneViewport, saveRowAt(BELOW_PANE_Y)))
+        val scrolledOutBin = saveRowAt(FURTHER_BELOW_PANE_Y).copy(name = "Bin")
+        val read = completeReadOf(scrollPane(paneViewport, saveRowAt(BELOW_PANE_Y), scrolledOutBin))
         val command = DragCommand(inViewPointerOver(ScriptedTreeReader(listOf(read))), DragSteps(events) { })
 
         val outcome = command.handle(dragBetween(exactText("Save"), exactText("Bin")), ClientLink { false })
