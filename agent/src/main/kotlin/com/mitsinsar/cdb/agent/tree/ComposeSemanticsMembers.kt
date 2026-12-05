@@ -25,12 +25,13 @@ internal class ConfigAccess(
 )
 
 internal class SemanticsKeys(
-    val testTag: Any,
-    val names: NameKeys,
+    val identity: IdentityKeys,
     val layers: LayerKeys,
+    val toggles: ToggleKeys,
 )
 
-internal class NameKeys(
+internal class IdentityKeys(
+    val testTag: Any,
     val contentDescription: Any,
     val text: Any,
 )
@@ -38,4 +39,10 @@ internal class NameKeys(
 internal class LayerKeys(
     val isPopup: Any,
     val isDialog: Any,
+)
+
+internal class ToggleKeys(
+    val toggleableState: Any?,
+    val selected: Any?,
+    val role: Any?,
 )

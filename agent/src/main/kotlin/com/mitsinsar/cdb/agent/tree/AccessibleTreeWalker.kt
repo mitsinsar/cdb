@@ -71,16 +71,18 @@ internal class AccessibleTreeWalker(
         if (isAnnouncingFocus(accessible, context)) hasSeenFocusAnnouncement = true
         val role = context.accessibleRole
         val semantics = semanticsReader.read(accessible)
+        val semanticsRead = semantics as? NodeSemantics.Read
+        val roleName = nodeRoleNameOf(roleNameOf(role), semanticsRead)
         val layer = enterLayer(semantics, position.layer)
         val target = position.target
         return UiNode(
-            role = roleNameOf(role),
+            role = roleName,
             name = nameOf(semantics, context.accessibleName, role),
             description = context.accessibleDescription,
-            states = nodeStatesOf(context.accessibleStateSet) + menuBarStatesOf(position),
+            states = readStates(context, semanticsRead, roleName) + menuBarStatesOf(position),
             value = readValue(context, role),
             bounds = readBounds(context, target.windowOrigin),
-            testTag = (semantics as? NodeSemantics.Read)?.testTag,
+            testTag = semanticsRead?.testTag,
             windowIndex = target.windowIndex,
             children = readChildren(context, childPosition(accessible, position, layer)),
             layer = layer,
@@ -95,6 +97,12 @@ internal class AccessibleTreeWalker(
         val isInMenuBar = position.isInMenuBar || accessible is JMenuBar
         return WalkPosition(position.target, position.depth + 1, layer, isInMenuBar)
     }
+
+    private fun readStates(
+        context: AccessibleContext,
+        semantics: NodeSemantics.Read?,
+        roleName: String,
+    ): Set<NodeState> = nodeStatesWithToggle(nodeStatesOf(context.accessibleStateSet), semantics, roleName)
 
     private fun menuBarStatesOf(position: WalkPosition): Set<NodeState> {
         if (!position.isInMenuBar) return emptySet()
@@ -124,7 +132,7 @@ internal class AccessibleTreeWalker(
                 .map { child -> child?.let { present -> readNodeOrSkip(present, position) } }
                 .toList()
         if (childReads.size < childCount) isCutShort = true
-        return childReads.filterNotNull()
+        return withToggleLabels(childReads.filterNotNull())
     }
 
     private fun readValue(

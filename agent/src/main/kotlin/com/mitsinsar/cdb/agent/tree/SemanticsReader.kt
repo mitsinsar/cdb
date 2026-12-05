@@ -19,5 +19,8 @@ internal sealed interface NodeSemantics {
         val texts: List<String>?,
         val testTag: String?,
         val layerKind: LayerKind?,
+        val toggleState: ToggleRead? = null,
+        val isSelected: Boolean? = null,
+        val roleName: String? = null,
     ) : NodeSemantics
 }

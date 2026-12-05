@@ -23,6 +23,11 @@ private const val CONTENT_DESCRIPTION_KEY_METHOD = "getContentDescription"
 private const val TEXT_KEY_METHOD = "getText"
 private const val IS_POPUP_KEY_METHOD = "getIsPopup"
 private const val IS_DIALOG_KEY_METHOD = "getIsDialog"
+private const val TOGGLEABLE_STATE_KEY_METHOD = "getToggleableState"
+private const val SELECTED_KEY_METHOD = "getSelected"
+private const val ROLE_KEY_METHOD = "getRole"
+private val toggleReadByComposeName =
+    mapOf("On" to ToggleRead.ON, "Off" to ToggleRead.OFF, "Indeterminate" to ToggleRead.INDETERMINATE)
 
 // Compose internal API: ComposeAccessible is Kotlin-internal, in androidx.compose.ui.platform.a11y from 1.6 and in
 // androidx.compose.ui.platform before, so it is reached by reflection. Its merged semantics configuration comes from
@@ -30,9 +35,10 @@ private const val IS_DIALOG_KEY_METHOD = "getIsDialog"
 // private, so the same configuration is built through ComposeAccessible.getSemanticsNode() and
 // SemanticsNode.getConfig(), public on every version. Values are read with SemanticsConfiguration.contains and get and
 // the public SemanticsProperties.TestTag, ContentDescription, Text, IsPopup and IsDialog keys (Compose's skiko Popup
-// and in-window Dialog set the last two). Checked against Compose Desktop 1.5.12, 1.6.11 and 1.12.2. Reflection by
-// name also keeps the agent's relocated Kotlin types out of every call. Any exception or LinkageError means
-// "unreadable", never an error in the tree walk.
+// and in-window Dialog set the last two), and the ToggleableState, Selected and Role keys, read by the enum constant's
+// name and the Role value's toString(). A missing toggle key leaves only its value unread. Checked against Compose
+// Desktop 1.5.12, 1.6.11 and 1.12.2. Reflection by name also keeps the agent's relocated Kotlin types out of every
+// call. Any exception or LinkageError means "unreadable", never an error in the tree walk.
 internal object ComposeSemantics {
     fun isComposeNode(accessible: Accessible): Boolean = accessible.javaClass.name in composeAccessibleClasses
 
@@ -78,10 +84,13 @@ internal object ComposeSemantics {
     ): NodeSemantics.Read? {
         val config = readConfig(members.configReading, accessible) ?: return null
         return NodeSemantics.Read(
-            contentDescriptions = readStrings(members, config, members.keys.names.contentDescription),
-            texts = readStrings(members, config, members.keys.names.text),
-            testTag = readValue(members, config, members.keys.testTag) as? String,
+            contentDescriptions = readStrings(members, config, members.keys.identity.contentDescription),
+            texts = readStrings(members, config, members.keys.identity.text),
+            testTag = readValue(members, config, members.keys.identity.testTag) as? String,
             layerKind = readLayerKind(members, config),
+            toggleState = toggleReadOf(readValue(members, config, members.keys.toggles.toggleableState)),
+            isSelected = readValue(members, config, members.keys.toggles.selected) as? Boolean,
+            roleName = readValue(members, config, members.keys.toggles.role)?.toString(),
         )
     }
 
@@ -106,9 +115,9 @@ internal object ComposeSemantics {
     private fun readValue(
         members: SemanticsMembers,
         config: Any,
-        key: Any,
+        key: Any?,
     ): Any? {
-        if (!hasKey(members, config, key)) return null
+        if (key == null || !hasKey(members, config, key)) return null
         return members.configAccess.readValue.invoke(config, key)
     }
 }
@@ -118,6 +127,11 @@ private fun hasKey(
     config: Any,
     key: Any,
 ): Boolean = members.configAccess.containsKey.invoke(config, key) == true
+
+private fun toggleReadOf(toggleableState: Any?): ToggleRead? {
+    val state = toggleableState as? Enum<*> ?: return null
+    return toggleReadByComposeName[state.name]
+}
 
 private object MemberLookup {
     fun lookUp(composeAccessibleClass: Class<*>): SemanticsMembers {
@@ -156,13 +170,37 @@ private object MemberLookup {
         val properties = propertiesClass.getField(KOTLIN_OBJECT_INSTANCE_FIELD).get(null)
         val readKey = { getterName: String -> keyClass.cast(propertiesClass.getMethod(getterName).invoke(properties)) }
         return SemanticsKeys(
-            testTag = readKey(TEST_TAG_KEY_METHOD),
-            names =
-                NameKeys(
+            identity =
+                IdentityKeys(
+                    testTag = readKey(TEST_TAG_KEY_METHOD),
                     contentDescription = readKey(CONTENT_DESCRIPTION_KEY_METHOD),
                     text = readKey(TEXT_KEY_METHOD),
                 ),
             layers = LayerKeys(isPopup = readKey(IS_POPUP_KEY_METHOD), isDialog = readKey(IS_DIALOG_KEY_METHOD)),
+            toggles = lookUpToggleKeys(propertiesClass, readKey),
         )
+    }
+
+    private fun lookUpToggleKeys(
+        propertiesClass: Class<*>,
+        readKey: (String) -> Any,
+    ): ToggleKeys =
+        ToggleKeys(
+            toggleableState = readOptionalKey(propertiesClass, TOGGLEABLE_STATE_KEY_METHOD, readKey),
+            selected = readOptionalKey(propertiesClass, SELECTED_KEY_METHOD, readKey),
+            role = readOptionalKey(propertiesClass, ROLE_KEY_METHOD, readKey),
+        )
+
+    private fun readOptionalKey(
+        propertiesClass: Class<*>,
+        getterName: String,
+        readKey: (String) -> Any,
+    ): Any? {
+        val hasGetter =
+            propertiesClass.methods.any { method ->
+                method.name == getterName && method.parameterCount == 0
+            }
+        if (!hasGetter) return null
+        return readKey(getterName)
     }
 }
