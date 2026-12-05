@@ -417,6 +417,8 @@ $ cdb key meta+3
 Pressed meta+3 (chose View > Work)
 ```
 
+An item an earlier key disabled is not chosen: that key is refused with `"Work" is disabled` and exits 2; the keys before it have already been pressed.
+
 With a menu bar inside the window, keys are sent as usual and the app's own bindings act. A shortcut on a key `cdb key` has no name for, such as punctuation, is shown by `cdb menu` as `meta+comma` and is never chosen by `key`; use `cdb menu` for that item.
 
 An unknown name exits 2 and lists the valid ones:
