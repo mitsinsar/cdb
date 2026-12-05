@@ -2,17 +2,15 @@ package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.tree.Point
-import com.mitsinsar.cdb.protocol.tree.UiNode
 
 // AWT reports an element's location and size as whole points, each rounded on its own, so an edge can be one point
 // past the container that holds it.
 private const val ROUNDING_POINTS = 1.0
 
 internal fun isShown(
-    node: UiNode,
+    bounds: Bounds,
     viewport: Bounds,
 ): Boolean {
-    val bounds = node.bounds
     val isLargerThanViewport = bounds.width > viewport.width || bounds.height > viewport.height
     if (isLargerThanViewport) return contains(viewport, bounds.center)
     return contains(viewport, bounds)

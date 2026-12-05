@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.protocol.tree.UiNode
 import com.mitsinsar.cdb.protocol.tree.WindowTree
 import com.mitsinsar.cdb.protocol.tree.clipInside
 import com.mitsinsar.cdb.protocol.tree.hasArea
+import com.mitsinsar.cdb.protocol.tree.isSamePlace
 import com.mitsinsar.cdb.protocol.tree.isScrollPaneRole
 import com.mitsinsar.cdb.protocol.tree.shownPart
 
@@ -30,12 +31,29 @@ internal fun paneViewport(
 internal fun scrollDirectionToward(
     node: Bounds,
     viewport: Bounds,
+): ScrollDirection? {
+    if (isShown(node, viewport)) return null
+    return directionOutOf(pointToReach(node, viewport), viewport)
+}
+
+private fun pointToReach(
+    node: Bounds,
+    viewport: Bounds,
+): Bounds {
+    val isLargerThanViewport = node.width > viewport.width || node.height > viewport.height
+    if (!isLargerThanViewport) return node
+    return Bounds(x = node.center.x, y = node.center.y, width = 0.0, height = 0.0)
+}
+
+private fun directionOutOf(
+    reach: Bounds,
+    viewport: Bounds,
 ): ScrollDirection? =
     when {
-        node.y < viewport.y -> ScrollDirection.UP
-        node.y + node.height > viewport.y + viewport.height -> ScrollDirection.DOWN
-        node.x < viewport.x -> ScrollDirection.LEFT
-        node.x + node.width > viewport.x + viewport.width -> ScrollDirection.RIGHT
+        reach.y < viewport.y -> ScrollDirection.UP
+        reach.y + reach.height > viewport.y + viewport.height -> ScrollDirection.DOWN
+        reach.x < viewport.x -> ScrollDirection.LEFT
+        reach.x + reach.width > viewport.x + viewport.width -> ScrollDirection.RIGHT
         else -> null
     }
 
@@ -48,7 +66,12 @@ internal fun shouldKeepScrolling(
     movement: NodeMovement,
     steps: Int,
     maxSteps: Int,
-): Boolean = steps < maxSteps && movement.previous != movement.current
+): Boolean = steps < maxSteps && !hasStayedPut(movement)
+
+private fun hasStayedPut(movement: NodeMovement): Boolean {
+    val previous = movement.previous ?: return false
+    return isSamePlace(previous, movement.current)
+}
 
 private fun isClippingPane(
     step: ClippedStep,
@@ -56,7 +79,7 @@ private fun isClippingPane(
 ): Boolean {
     val viewport = step.clip ?: return false
     if (!isScrollPaneRole(step.node.role) || !hasArea(viewport)) return false
-    return shownPart(nodeBounds, step.node.bounds) != nodeBounds
+    return !isSamePlace(shownPart(nodeBounds, step.node.bounds), nodeBounds)
 }
 
 private fun stepsDownTo(

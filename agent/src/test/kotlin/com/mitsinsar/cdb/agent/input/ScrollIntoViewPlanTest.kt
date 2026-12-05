@@ -75,9 +75,9 @@ class ScrollIntoViewPlanTest {
         val inner = scrollPane(Bounds(x = 100.0, y = 250.0, width = 200.0, height = 200.0), row)
         val outer = scrollPane(viewport, inner)
 
-        val paneViewport = paneViewport(windowOf(outer), inner)
+        val innerViewport = paneViewport(windowOf(outer), inner)
 
-        assertEquals(Bounds(x = 100.0, y = 250.0, width = 200.0, height = 50.0), paneViewport)
+        assertEquals(Bounds(x = 100.0, y = 250.0, width = 200.0, height = 50.0), innerViewport)
     }
 
     @Test
@@ -128,6 +128,44 @@ class ScrollIntoViewPlanTest {
     }
 
     @Test
+    fun `treats a node within a rounding point of the edge as in view`() {
+        val node = Bounds(x = 150.0, y = 280.5, width = 50.0, height = 20.0)
+
+        assertNull(scrollDirectionToward(node, viewport))
+    }
+
+    @Test
+    fun `treats a node larger than the viewport as in view once its centre is inside`() {
+        val node = Bounds(x = 150.0, y = 50.0, width = 50.0, height = 400.0)
+
+        assertNull(scrollDirectionToward(node, viewport))
+    }
+
+    @Test
+    fun `scrolls toward a node larger than the viewport while its centre is outside`() {
+        val node = Bounds(x = 150.0, y = 250.0, width = 50.0, height = 400.0)
+
+        assertEquals(ScrollDirection.DOWN, scrollDirectionToward(node, viewport))
+    }
+
+    @Test
+    fun `scrolls sideways toward a tall node whose centre is beside the viewport`() {
+        val node = Bounds(x = 500.0, y = 50.0, width = 50.0, height = 400.0)
+
+        assertEquals(ScrollDirection.RIGHT, scrollDirectionToward(node, viewport))
+    }
+
+    @Test
+    fun `scrolls toward a node the tree reports as showing but the pane only partly shows`() {
+        val row = namedNode("Row").withBounds(Bounds(x = 150.0, y = 250.0, width = 50.0, height = 60.0))
+        val pane = scrollPane(viewport, row)
+
+        val direction = scrollDirectionToward(row.bounds, paneViewport(windowOf(pane), pane) ?: viewport)
+
+        assertEquals(ScrollDirection.DOWN, direction)
+    }
+
+    @Test
     fun `keeps scrolling when the node moved and steps remain`() {
         val before = Bounds(x = 150.0, y = 400.0, width = 50.0, height = 20.0)
         val after = before.copy(y = 380.0)
@@ -149,6 +187,14 @@ class ScrollIntoViewPlanTest {
         val movement = NodeMovement(previous = current, current = current)
 
         assertFalse(shouldKeepScrolling(movement, steps = 3, maxSteps = MAX_STEPS))
+    }
+
+    @Test
+    fun `stops when the node only jittered by a sub point`() {
+        val before = Bounds(x = 150.0, y = 400.0, width = 50.0, height = 20.0)
+        val after = before.copy(y = 400.4)
+
+        assertFalse(shouldKeepScrolling(NodeMovement(before, after), steps = 3, maxSteps = MAX_STEPS))
     }
 
     @Test

@@ -30,7 +30,7 @@ internal fun observeScroll(
 ): ScrollObservation {
     val viewport = scrolled.bounds
     val matches = findMatchesUnder(scrolled, target)
-    val shownMatch = matches.firstOrNull { match -> isShown(match, viewport) }
+    val shownMatch = matches.firstOrNull { match -> isShown(match.bounds, viewport) }
     val content = scrolled.children.flatMap(::flatten)
     return ScrollObservation(shownMatch ?: matches.firstOrNull(), viewport, content.map(UiNode::bounds))
 }
@@ -40,7 +40,7 @@ internal fun decideScroll(
     previous: List<ScrollObservation>,
 ): ScrollDecision {
     val target = current.target
-    if (target != null && isShown(target, current.viewport)) return ScrollDecision.Shown(target)
+    if (target != null && isShown(target.bounds, current.viewport)) return ScrollDecision.Shown(target)
     if (hasStoppedMoving(current, previous)) return ScrollDecision.EndReached
     return ScrollDecision.Scroll
 }
