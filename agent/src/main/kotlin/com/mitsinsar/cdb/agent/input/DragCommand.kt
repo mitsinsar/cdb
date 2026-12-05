@@ -49,7 +49,6 @@ internal class DragCommand(
         when (pair) {
             is TargetPair.Pointed -> answerAfterDrag(pair, drag, client)
             is TargetPair.Refused -> Outcome.Failure(pair.error)
-            is TargetPair.ScrolledOut -> Outcome.Failure(stillScrolledOutError(0))
             TargetPair.Abandoned -> Outcome.Failure(AgentError.Timeout(inViewPointer.timeoutMessage))
             TargetPair.FocusBeingAnnounced -> Outcome.Failure(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }

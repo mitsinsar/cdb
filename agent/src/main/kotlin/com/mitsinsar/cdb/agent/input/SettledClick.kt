@@ -5,7 +5,7 @@ import com.mitsinsar.cdb.protocol.response.canWaitFor
 
 private data class ClickAttempt(
     val mark: RecompositionMark,
-    val click: TargetPoint,
+    val pointing: Pointing,
 )
 
 internal class SettledClick(
@@ -15,9 +15,9 @@ internal class SettledClick(
 ) {
     fun click(request: PointerRequest): TargetPoint {
         val clickRequest = request.copy(targetWait = request.targetWait.copy(waitMs = NO_TARGET_WAIT_MS))
-        val attempt = attemptUntilFound(clickRequest, request.targetWait)
-        if (attempt.click == TargetPoint.ScrolledOut) return clickInView(clickRequest)
-        return answerAfterWait(settled(attempt))
+        val pointing = settled(attemptUntilFound(clickRequest, request.targetWait))
+        if (pointing !is Pointing.Final) return clickInView(clickRequest)
+        return answerAfterWait(pointing.point)
     }
 
     // Each attempt takes its own mark: the screen may recompose while the target is awaited, and a mark from before
@@ -28,7 +28,7 @@ internal class SettledClick(
     ): ClickAttempt {
         if (!canWaitFor(request.target)) return attemptClick(request)
         return targetWait.readUntilFound(wait, { attemptClick(request) }) { attempt ->
-            isWaitablePointMiss(attempt.click)
+            isWaitablePointingMiss(attempt.pointing)
         }
     }
 
@@ -40,8 +40,11 @@ internal class SettledClick(
         return ClickAttempt(mark, inViewPointer.pointOnce(request))
     }
 
-    private fun settled(attempt: ClickAttempt): TargetPoint {
-        if (attempt.click is TargetPoint.Pointed) recompositionWait.awaitRecompositionSince(attempt.mark)
-        return attempt.click
+    private fun settled(attempt: ClickAttempt): Pointing {
+        val pointing = attempt.pointing
+        if (pointing is Pointing.Final && pointing.point is TargetPoint.Pointed) {
+            recompositionWait.awaitRecompositionSince(attempt.mark)
+        }
+        return pointing
     }
 }

@@ -29,6 +29,25 @@ internal class EdtTargetPointer(
     fun pointOnce(request: PointerRequest): EdtOutcome<TargetPoint> =
         pointOnEdt(TargetPoint.FocusBeingAnnounced) { run -> targetPointer.point(request, run) }
 
+    fun pointOrScroll(request: PointerRequest): EdtOutcome<Pointing> {
+        val pointing = { pointOnceOrScroll(request) }
+        if (!canWaitFor(request.target)) return pointingAfterWait(pointing())
+        return pointingAfterWait(readUntilFound(request.targetWait, pointing, ::isWaitablePointingMiss))
+    }
+
+    fun pointOnceOrScroll(request: PointerRequest): EdtOutcome<Pointing> =
+        pointOnEdt(Pointing.Final(TargetPoint.FocusBeingAnnounced)) { run -> targetPointer.pointOrScroll(request, run) }
+
+    fun pointPairOrScroll(request: PointerPairRequest): EdtOutcome<PairPointing> {
+        val pointing = {
+            pointOnEdt(PairPointing.Final(TargetPair.FocusBeingAnnounced)) { run ->
+                targetPointer.pointPairOrScroll(request, run)
+            }
+        }
+        if (!canWaitFor(request.ends.from) || !canWaitFor(request.ends.to)) return pointing()
+        return readUntilFound(request.targetWait, pointing, ::isWaitablePairPointingMiss)
+    }
+
     fun pointPair(request: PointerPairRequest): EdtOutcome<TargetPair> {
         val pointing = { pointOnEdt(TargetPair.FocusBeingAnnounced) { run -> targetPointer.pointPair(request, run) } }
         if (!canWaitFor(request.ends.from) || !canWaitFor(request.ends.to)) return pointing()
@@ -55,11 +74,6 @@ internal class EdtTargetPointer(
     ): EdtOutcome<TargetPoint> {
         if (container == null) return pointAtWindowCentre(window, POINT_ONLY_GESTURE, targetWait)
         return point(PointerRequest(container, window, POINT_ONLY_GESTURE, targetWait, scrollIntoView = false))
-    }
-
-    private fun answeredAfterWait(outcome: EdtOutcome<TargetPoint>): EdtOutcome<TargetPoint> {
-        if (outcome !is EdtOutcome.Done) return outcome
-        return EdtOutcome.Done(answerAfterWait(outcome.value))
     }
 
     private fun <T> readUntilFound(

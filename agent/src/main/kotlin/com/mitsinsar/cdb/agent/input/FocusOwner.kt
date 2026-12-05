@@ -58,7 +58,6 @@ internal class FocusOwner(
         return when (val clicked = settledClick.click(click)) {
             is TargetPoint.Pointed -> onEdt { run -> receiverAfterClick(clicked, run) }
             is TargetPoint.Refused -> FocusLookup.Refused(clicked.error)
-            TargetPoint.ScrolledOut -> FocusLookup.Refused(stillScrolledOutError(0))
             TargetPoint.Abandoned -> timedOut()
             TargetPoint.FocusBeingAnnounced -> FocusLookup.Refused(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }

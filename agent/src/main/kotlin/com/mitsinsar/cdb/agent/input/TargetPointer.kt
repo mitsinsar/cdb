@@ -41,8 +41,6 @@ internal sealed interface TargetPoint {
         val errorAfterWait: AgentError = error,
     ) : TargetPoint
 
-    data object ScrolledOut : TargetPoint
-
     data object Abandoned : TargetPoint
 
     data object FocusBeingAnnounced : TargetPoint
@@ -62,10 +60,6 @@ internal sealed interface TargetPair {
         val error: AgentError,
     ) : TargetPair
 
-    data class ScrolledOut(
-        val end: TapTarget,
-    ) : TargetPair
-
     data object Abandoned : TargetPair
 
     data object FocusBeingAnnounced : TargetPair
@@ -78,10 +72,15 @@ internal class TargetPointer(
     fun point(
         request: PointerRequest,
         run: EdtRun,
-    ): TargetPoint {
+    ): TargetPoint = pointPlanned(planner.plan(request.target, request.window, run.deadlineNanos), request.gesture, run)
+
+    fun pointOrScroll(
+        request: PointerRequest,
+        run: EdtRun,
+    ): Pointing {
         val plan = planner.plan(request.target, request.window, run.deadlineNanos)
-        if (plan is PointerPlan.ScrolledOut && request.scrollIntoView) return TargetPoint.ScrolledOut
-        return pointPlanned(plan, request.gesture, run)
+        if (plan is PointerPlan.ScrolledOut) return Pointing.NeedsScroll
+        return Pointing.Final(pointPlanned(plan, request.gesture, run))
     }
 
     fun pointAtWindowCentre(
@@ -93,11 +92,26 @@ internal class TargetPointer(
     fun pointPair(
         request: PointerPairRequest,
         run: EdtRun,
+    ): TargetPair = pointPairPlanned(planner.planPair(request.ends, request.window, run.deadlineNanos), request, run)
+
+    fun pointPairOrScroll(
+        request: PointerPairRequest,
+        run: EdtRun,
+    ): PairPointing {
+        val plan = planner.planPair(request.ends, request.window, run.deadlineNanos)
+        if (plan is PointerPairPlan.ScrolledOut) return PairPointing.NeedsScroll(plan.end)
+        return PairPointing.Final(pointPairPlanned(plan, request, run))
+    }
+
+    private fun pointPairPlanned(
+        plan: PointerPairPlan,
+        request: PointerPairRequest,
+        run: EdtRun,
     ): TargetPair =
-        when (val plan = planner.planPair(request.ends, request.window, run.deadlineNanos)) {
+        when (plan) {
             is PointerPairPlan.Refused -> TargetPair.Refused(plan.error)
             is PointerPairPlan.Points -> pointBoth(plan, request, run)
-            is PointerPairPlan.ScrolledOut -> scrolledOutPair(plan, request)
+            is PointerPairPlan.ScrolledOut -> TargetPair.Refused(plan.miss)
             PointerPairPlan.FocusBeingAnnounced -> TargetPair.FocusBeingAnnounced
         }
 
@@ -112,14 +126,6 @@ internal class TargetPointer(
             is PointerPlan.ScrolledOut -> TargetPoint.Refused(plan.miss.error, plan.miss.errorAfterWait)
             PointerPlan.FocusBeingAnnounced -> TargetPoint.FocusBeingAnnounced
         }
-
-    private fun scrolledOutPair(
-        plan: PointerPairPlan.ScrolledOut,
-        request: PointerPairRequest,
-    ): TargetPair {
-        if (!request.scrollIntoView) return TargetPair.Refused(plan.miss)
-        return TargetPair.ScrolledOut(plan.end)
-    }
 
     private fun pointAimed(
         plan: PointerPlan.Aimed,
