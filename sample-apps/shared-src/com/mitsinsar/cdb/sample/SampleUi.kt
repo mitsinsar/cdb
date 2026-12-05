@@ -56,7 +56,7 @@ private val lateTargetsOffsetY = 200.dp
 // Drawn over the other targets, on its own background, so a click always reaches the toggles.
 private val toggleTargetsOffsetX = 0.dp
 private val toggleTargetsOffsetY = 150.dp
-// Drawn over the toggles' place, on its own background; a test turns on only one of them.
+// Drawn over the toggles' place, on its own background; a test turns on only one of them, the merged row included.
 private val scrollPanelOffsetY = 150.dp
 private val searchedLabelOffset = 300.dp
 private val searchedLabelWidth = 100.dp
@@ -132,6 +132,7 @@ private fun SampleContent(
         RedSquare()
         ToggleTargets(Modifier.offset(toggleTargetsOffsetX, toggleTargetsOffsetY))
         ScrollPanels(Modifier.offset(toggleTargetsOffsetX, scrollPanelOffsetY))
+        MergedRow(Modifier.offset(toggleTargetsOffsetX, scrollPanelOffsetY))
         searchedText?.let { query -> SearchedLabel(query) }
     }
 }
