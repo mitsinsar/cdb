@@ -57,7 +57,7 @@ internal class AppKiller(
             is RunningApps.Unreadable -> KillSelection.Failed(appsUnreadable(apps))
         }
 
-    private fun stop(
+    fun stop(
         apps: List<PortFile>,
         plan: StopPlan,
     ): KillReport {
