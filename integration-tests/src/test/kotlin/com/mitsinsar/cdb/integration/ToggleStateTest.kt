@@ -18,12 +18,15 @@ import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 private const val TOGGLES_PROPERTY = "cdb.sample.toggles"
 private const val CHECKBOX_LABEL = "Stay signed in"
@@ -33,6 +36,7 @@ private const val SMALL_LABEL = "Small"
 private const val LARGE_LABEL = "Large"
 private const val CHECKBOX_CHECKED_LINE = "cdb-sample: toggle Stay signed in checked"
 private const val TOGGLE_TIMEOUT_MS = 10_000L
+private const val WAIT_STARTED_MS = 500L
 
 private data class ToggleSpec(
     val role: String,
@@ -91,10 +95,14 @@ class ToggleStateTest {
     ) {
         val result =
             withToggles(sample, cdbHome) { app ->
-                awaitToggle(app, SWITCH_LABEL)
+                val switch = awaitToggle(app, SWITCH_LABEL)
+                assertTrue(NodeState.CHECKED in switch.states, "The switch started off: ${switch.states}")
                 AgentClient(app.portFile).use { waitingClient ->
                     val condition = WaitCondition.Holds(byText(SWITCH_LABEL), isNotCheckedCheck)
                     val pending = CompletableFuture.supplyAsync { waitingClient.send(waitFor(condition)) }
+                    assertThrows(TimeoutException::class.java, {
+                        pending.get(WAIT_STARTED_MS, TimeUnit.MILLISECONDS)
+                    }, "The wait ended while the switch was still on")
                     app.client.send(tapText(SWITCH_LABEL))
                     pending.get(WAIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 }
