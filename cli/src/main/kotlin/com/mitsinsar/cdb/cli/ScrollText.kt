@@ -4,9 +4,11 @@ import com.mitsinsar.cdb.cli.selector.SelectorNames
 import com.mitsinsar.cdb.cli.selector.SelectorText
 
 internal object ScrollText {
-    const val HELP = "Scroll the window, or an element in it, by wheel steps, or until an element shows."
+    const val HELP =
+        "Scroll the window, an element in it, or what is under a point, by wheel steps, or until an element shows."
     const val EXAMPLE =
         "Example: cdb scroll --to \"Save\"\n\n" +
+            "Example: cdb scroll up --at 400,300\n\n" +
             "Example: cdb scroll --until \"Item 80\" --in-tag results\n\n" +
             "Example: cdb scroll --until \"^Item 8[0-9]$\" --regex --in-role list"
     const val DIRECTION_HELP = "Which way to scroll: up, down, left or right. Default: down."
@@ -14,6 +16,8 @@ internal object ScrollText {
     const val IN_INDEX_OPTION_HELP = "Which match to scroll inside when several match, counting from 0."
     const val IN_MARK_OPTION_HELP = "Number of the element to scroll inside, ${SelectorText.MARK_SOURCE}."
     const val UNTIL_TAG_OPTION_HELP = "Scroll until the element with this test tag shows."
+
+    val AT_HELP = GestureText.atHelp("scroll at")
 
     fun inHelp(containsName: String): String =
         "Text of the element to scroll inside: an exact match on its name, unless $containsName is given. " +

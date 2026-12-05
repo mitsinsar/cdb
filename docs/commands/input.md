@@ -201,10 +201,11 @@ Long-pressed unknown at 640,60
 
 ## `cdb scroll`
 
-Scroll the window, or an element in it, by wheel steps, until an element shows, or to bring one into view.
+Scroll the window, an element in it, or what is under a point, by wheel steps, until an element shows, or to bring one into view.
 
 ```
 cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>] [--steps <n>] [--wait <duration>]
+cdb scroll [up|down|left|right] --at <x,y> [--steps <n>] [-w <window>]
 cdb scroll --to <text> [--to-contains | --to-regex] | --to-tag <tag> | --to-role <role> | --to-mark <n> [--to-index <n>] [--max-steps <n>] [-w <window>] [--wait <duration>]
 cdb scroll [direction] --until <text> | --until-tag <tag> [--max-steps <n>] [--timeout <duration>] [container flags]
 ```
@@ -216,6 +217,7 @@ The container flags include `--in-mark <n>`, also with `--until`: `cdb scroll --
 ```bash
 cdb scroll --to "Save"
 cdb scroll down --in-tag results --steps 5
+cdb scroll up --at 400,300
 cdb scroll --until "Item 80" --in-tag results
 cdb scroll --until "^Item 8[0-9]$" --regex --in-role list
 cdb scroll right --in-tag columns
@@ -230,6 +232,7 @@ cdb scroll right --in-tag columns
 | `--in-role <role>` | Role of the element to scroll inside, or narrows `--in`/`--in-tag` | |
 | `--in-index <n>` | Which container when several match | |
 | `--in-mark <n>` | Number of the element to scroll inside, from the last numbered screenshot | |
+| `--at <x,y>` | Window point to scroll at, whatever is under it. Does not go with `--in…`, `--to…` or `--until…`; each exits 2 naming the flag as typed | |
 | `--steps <n>` | Wheel steps to scroll, 1 to 100 | `3` |
 | `--until <text>` | Scroll until the element with this text shows: exact, unless `--contains` | |
 | `--contains`, `--regex` | How `--until` matches | |

@@ -199,6 +199,7 @@ internal val SCROLL_PARAMETERS =
                 quoted(ParameterName.IN_ROLE),
                 quoted(ParameterName.IN_REGEX),
             ),
+        at = quoted(ParameterName.AT),
         steps = quoted(ParameterName.STEPS),
         maxSteps = quoted(ParameterName.MAX_STEPS),
         timeout = quoted(ParameterName.TIMEOUT_MS),

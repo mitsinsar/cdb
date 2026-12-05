@@ -16,7 +16,6 @@ import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.draftWithOptional
 import com.mitsinsar.cdb.cli.duration.optionalDurationOption
-import com.mitsinsar.cdb.cli.input.InputTargetChoice
 import com.mitsinsar.cdb.cli.input.InputTargetOptions
 import com.mitsinsar.cdb.cli.input.TARGET_WAIT_FLAG
 import com.mitsinsar.cdb.cli.input.asksToWait
@@ -54,6 +53,7 @@ internal class ScrollCommand(
         .enum<ScrollDirection> { direction -> scrollDirectionName(direction) }
         .optional()
     private val containerOptions by InputTargetOptions(IN_FLAGS)
+    private val at by tapPointOption(SCROLL_FLAGS.at, ScrollText.AT_HELP)
     private val steps by stepsOption(
         SCROLL_FLAGS.steps,
         ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
@@ -90,7 +90,7 @@ internal class ScrollCommand(
     override fun helpEpilog(context: Context): String = ScrollText.EXAMPLE
 
     override fun run() {
-        val container = draftOrUsageError(containerOptions.choice())
+        val container = containerDraft()
         val to = draftOrUsageError(toOptions.choice())
         if (to != null) return scrollTo(ScrollToRequest(to, typedFlags(), maxSteps))
         when (val choice = chooseScroll(requestedFlags(), SCROLL_FLAGS)) {
@@ -98,6 +98,20 @@ internal class ScrollCommand(
             is ScrollChoice.Until -> scrollUntil(choice.scrollUntil, container)
             is ScrollChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
         }
+    }
+
+    private fun containerDraft(): TargetDraft? {
+        val point = at ?: return draftOrUsageError(containerOptions.choice())
+        val otherTargetFlags =
+            listOfNotNull(
+                containerOptions.givenFlagName(),
+                toOptions.givenFlagName(),
+                SCROLL_FLAGS.until.text.takeIf { untilText != null },
+                SCROLL_FLAGS.until.tag.takeIf { untilTag != null },
+            )
+        val problem = scrollAtProblem(SCROLL_FLAGS.at, otherTargetFlags)
+        if (problem != null) throw UsageError(problem).apply { context = currentContext }
+        return TargetDraft.Given(point)
     }
 
     private fun scrollTo(request: ScrollToRequest) {
@@ -159,18 +173,15 @@ internal class ScrollCommand(
         return text()
     }
 
-    private fun requestedFlags(): ScrollFlags =
-        ScrollFlags(
+    private fun requestedFlags(): ScrollFlags {
+        val selector =
+            ElementSelector(untilText, isUntilSubstringMatch, isUntilRegex, untilTag, untilRole, index = null)
+        return ScrollFlags(
             direction = direction,
-            until = targetOrUsageError(untilChoice()),
+            until = targetOrUsageError(chooseInputTarget(selector, SCROLL_FLAGS.until)),
             window = window,
             limits = ScrollLimits(steps, maxSteps, timeoutMs),
         )
-
-    private fun untilChoice(): InputTargetChoice {
-        val selector =
-            ElementSelector(untilText, isUntilSubstringMatch, isUntilRegex, untilTag, untilRole, index = null)
-        return chooseInputTarget(selector, SCROLL_FLAGS.until)
     }
 }
 

@@ -281,4 +281,55 @@ class ScrollCommandTest {
             )
         assertEquals(listOf<Command>(expected), run.sent)
     }
+
+    @Test
+    fun `scrolls at a point`() {
+        val run =
+            harness.run(
+                listOf("scroll", "up", "--at", "40,60"),
+            ) { answered(CommandResult.Scrolled(null, steps = 3)) }
+
+        val expected =
+            Command.Scroll(
+                TapTarget.At(40.0, 60.0),
+                window = null,
+                ScrollDirection.UP,
+                steps = 3,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
+        assertEquals(listOf<Command>(expected), run.sent)
+    }
+
+    @Test
+    fun `refuses --at with --in`() {
+        val run = harness.run(listOf("scroll", "--at", "40,60", "--in", "Rows")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(
+            run.result.stderr.contains("--at scrolls what is under a point, so it does not go with --in"),
+            run.result.stderr,
+        )
+    }
+
+    @Test
+    fun `refuses --at with --to`() {
+        val run = harness.run(listOf("scroll", "--at", "40,60", "--to", "Save")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(
+            run.result.stderr.contains("--at scrolls what is under a point, so it does not go with --to"),
+            run.result.stderr,
+        )
+    }
+
+    @Test
+    fun `refuses --at with --until`() {
+        val run = harness.run(listOf("scroll", "--at", "40,60", "--until", "Row 40")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(
+            run.result.stderr.contains("--at scrolls what is under a point, so it does not go with --until"),
+            run.result.stderr,
+        )
+    }
 }
