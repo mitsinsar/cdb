@@ -8,8 +8,9 @@ import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.CommandResult
 
 /**
- * Lists the menu bar of [window], or of the focused window, as a tree of menus and items.
- * @throws CdbException.Refused with `NotFound` when the app has no menu bar or no window matches.
+ * Lists the menu bar of [window] as a tree of menus and items. Default: the only window that has a menu bar.
+ * @throws CdbException.Refused with `NotFound` when the app has no menu bar or no window matches, or `Ambiguous`
+ *   when [window] is null and several windows have a menu bar.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */
