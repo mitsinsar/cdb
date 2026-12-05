@@ -26,6 +26,8 @@ Run one Gradle build at a time. Integration tests start real sample apps, and tw
 
 This runs ktlint, detekt, the unit tests of every module, the `build-logic` checks, and the integration tests, including `PublishedArtifactsTest`, which stages every artifact into `build/release/maven` and checks the POMs and jars. The integration tests build the CLI and both sample apps first (Compose 1.5.12 and 1.12.2, each a separate Gradle build under `sample-apps/`), then run every test against both. The integration tests and the agent's `realAwtTest`, both part of `check` and `:agent:check`, need a display: they do not run on a headless machine.
 
+CI (`.github/workflows/ci.yml`) runs `./gradlew check`, the release dry run and the consumer build tests on macOS for every push to `main` and every pull request. It also runs `check` on Linux (under Xvfb) and Windows; those two jobs are experimental and never fail the run.
+
 The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `hooks`, `gradle-plugin` and `integration-tests`, and the included build `build-logic` (see [Architecture](architecture.md#modules)); `protocol` and `client` are the two shared ones. While working on one, run only its checks, and the full `./gradlew check` before you finish:
 
 ```bash
