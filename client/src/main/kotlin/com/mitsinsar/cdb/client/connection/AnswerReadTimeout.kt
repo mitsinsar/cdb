@@ -4,7 +4,6 @@ import com.mitsinsar.cdb.client.InternalCdbApi
 import com.mitsinsar.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.HookCommand
-import com.mitsinsar.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import com.mitsinsar.cdb.protocol.request.MAX_TYPED_UNITS_PER_STEP
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.TapTarget
@@ -63,9 +62,6 @@ private fun cappedSum(
     if (millis > Long.MAX_VALUE - extraMillis) return Long.MAX_VALUE
     return millis + extraMillis
 }
-
-private fun inputReadTimeout(stepCount: Int): Long =
-    REQUEST_TIMEOUT_MS + stepCount * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
 
 private fun pasteReadTimeout(paste: Command.Paste): Long =
     inputReadTimeout(PASTE_CHORD_STEPS + targetClickSteps(paste.target)) + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS
