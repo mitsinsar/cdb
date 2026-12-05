@@ -101,7 +101,7 @@ The agent listens on `127.0.0.1` only, so nothing on the network can reach it. A
 - **tag:** the element's `Modifier.testTag`.
 - **layer:** shown only for an element inside a popup or a dialog, such as `[popup layer 1]` (see [Layers](#layers)).
 - **bounds:** in logical points, relative to the window's top-left corner (on macOS that includes the title bar). `tap --at` takes the same coordinates, so numbers copied from `dump` work as they are. The accessibility API gives whole logical points, so at a display scale of 2 or 3 an element placed at a fraction of a point, such as 96.5, reads as 96 or 97: marks and inspector outlines can sit one physical pixel off the element.
-- **states:** any of `enabled`, `focused`, `selected`, `checked`, `showing`, `scrolled_out`.
+- **states:** any of `enabled`, `focused`, `selected`, `checked`, `unchecked`, `mixed`, `showing`, `scrolled_out`. A Compose check box, switch, tri-state box and radio button shows exactly one of `checked`, `unchecked` and `mixed`. Their roles are `check box`, `switch`, `radio button`, `page tab`, `push button` and `combo box`, as Compose gives them.
 
 **Commands see only what shows.** An element that is not showing stays in the tree without `showing`. That includes an element inside a scroll pane that the pane does not show at all, such as a row scrolled out of a list; it is marked `scrolled_out` instead. Every command that looks for an element skips it: input commands, `find`, `assert`, `wait` (so `--gone` passes once a row is scrolled out), `scroll --until` and numbered screenshots. Bring a row into view with [`scroll --until`](commands/input.md#cdb-scroll) before acting on it. Only [`cdb accessibility`](commands/inspecting.md#cdb-accessibility) still checks elements scrolled out of view.
 
@@ -131,6 +131,7 @@ Every command that acts on an element finds it with the same selector:
 | `--mark n` | The element numbered n in the last numbered screenshot, while it is still there (input commands, `find`, `assert`, `wait` and an element `screenshot`; see [the validity rule](commands/reading.md#numbered-screenshots)) | `cdb tap --mark 12` |
 
 - A role is compared without regard to case with the role `dump` prints.
+- A toggle without a name of its own is named after the label on its row. When a text matches both the toggle and that label, the toggle is the one chosen, so `cdb tap "Remember me"` toggles the check box. `cdb find` still lists both.
 - A regular expression finds a match anywhere in the name, as `grep` does. Anchor it with `^` and `$` to match the whole name. A pattern is at most 1,000 characters, and one lookup may read at most 10,000,000 characters while matching; a pattern that needs more is refused as too expensive, so a bad pattern cannot freeze the app.
 - Some commands have a second selector with its own flag names: `type --into`, `key --on`, `paste --into`, `scroll --in` and `--until`, and `drag --to`. They work the same way. The command pages list them. The mark flag of each is `--into-mark`, `--on-mark`, `--in-mark` and `--to-mark`.
 - A mark replaces the whole selector: it does not go with a text, `--tag`, `--role`, `--at`, `--contains`, `--regex` or `--index`. Numbers count from 1, unlike `--index`.

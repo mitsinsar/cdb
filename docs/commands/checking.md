@@ -18,7 +18,7 @@ Both take the shared selector from [Concepts: Selectors](../concepts.md#selector
 | `--value-regex <pattern>` | The pattern occurs anywhere in the element's value |
 | `--enabled` / `--disabled` | The element is enabled / disabled |
 | `--focused` | The element has keyboard focus |
-| `--checked` / `--unchecked` | The element is checked / not checked |
+| `--checked` / `--unchecked` | The element is checked / not checked. Covers Compose check boxes, switches, tri-state boxes and radio buttons. A tri-state box in its mixed state is not checked, so `--unchecked` passes on it |
 | `--selected` | The element is selected |
 
 Checks see only elements that are showing ([Concepts](../concepts.md#elements-and-the-tree)): scroll a row into view with `scroll --until` before checking it. Give at most one check. `--contains` and `--regex` apply to the selector, never to the value: the value has its own flags. A value or state check needs exactly one element, so with several matches give `--index`.
