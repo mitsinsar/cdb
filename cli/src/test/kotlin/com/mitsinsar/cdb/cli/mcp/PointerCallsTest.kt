@@ -102,6 +102,26 @@ class PointerCallsTest {
     }
 
     @Test
+    fun `says how many steps a tap scrolled before it`() {
+        val result = CommandResult.Tapped(GESTURE_SETTINGS, scrolledSteps = 4)
+
+        val answer = harness.toolsAnswering(result).tap(TapRequest(text = "Settings"))
+
+        val expected = "Tapped ${summarize(GESTURE_SETTINGS)} after scrolling 4 steps"
+        assertEquals(ToolAnswer.Succeeded(expected, encoded(result)), answer)
+    }
+
+    @Test
+    fun `says how many steps a long press scrolled before it`() {
+        val result = CommandResult.LongPressed(GESTURE_SETTINGS, scrolledSteps = 2)
+
+        val answer = harness.toolsAnswering(result).longPress(LongPressRequest(PointerGestureRequest(tag = "photo")))
+
+        val expected = "Long-pressed ${summarize(GESTURE_SETTINGS)} after scrolling 2 steps"
+        assertEquals(ToolAnswer.Succeeded(expected, encoded(result)), answer)
+    }
+
+    @Test
     fun `names the index parameter when several elements match a gesture`() {
         val answer = harness.toolsAnswering(failed(SEVERAL_MATCHES)).doubleTap(PointerGestureRequest(text = "Settings"))
 

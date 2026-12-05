@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.CommandRunner
+import com.mitsinsar.cdb.cli.ScrollIntoViewText
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.gesture.DOUBLE_TAP_KIND
 import com.mitsinsar.cdb.cli.gesture.HOVER_KIND
@@ -13,6 +14,7 @@ import com.mitsinsar.cdb.cli.gesture.TapTargetInput
 import com.mitsinsar.cdb.cli.gesture.chooseTapDraft
 import com.mitsinsar.cdb.cli.gesture.gestureText
 import com.mitsinsar.cdb.cli.gesture.pointerResultNode
+import com.mitsinsar.cdb.cli.gesture.pointerScrolledSteps
 import com.mitsinsar.cdb.cli.input.targetWaitOrDefault
 import com.mitsinsar.cdb.cli.marks.TargetDraft
 import com.mitsinsar.cdb.cli.selector.ElementSelector
@@ -80,7 +82,10 @@ private fun sendLongPress(
     val outcome = runner.runIfSupported(request.target.app, longPress)
     return typedOutcomeOf<CommandResult.LongPressed>(outcome).toAnswer { answer ->
         val text = gestureText(LONG_PRESSED, answer.result.node, target)
-        succeeded(text, CommandResultCodec.encodeObject(answer.result))
+        succeeded(
+            ScrollIntoViewText.withScrolledSteps(text, answer.result.scrolledSteps),
+            CommandResultCodec.encodeObject(answer.result),
+        )
     }
 }
 
@@ -107,6 +112,9 @@ private fun sendPointerGesture(
     return typedOutcomeOf<CommandResult>(outcome).toAnswer { answer ->
         if (!kind.expectedResult.isInstance(answer.result)) return@toAnswer failedWith(unexpectedResult(answer.app))
         val text = gestureText(kind.verb, pointerResultNode(answer.result), target)
-        succeeded(text, CommandResultCodec.encodeObject(answer.result))
+        succeeded(
+            ScrollIntoViewText.withScrolledSteps(text, pointerScrolledSteps(answer.result)),
+            CommandResultCodec.encodeObject(answer.result),
+        )
     }
 }
