@@ -74,8 +74,8 @@ cdb window close -w "Save changes?"
 | Subcommand | What it does |
 | --- | --- |
 | `focus` | Bring a window to the front and give it keyboard focus. This is the only cdb command that takes focus from other apps |
-| `move <x>,<y>` | Move a window so its top-left corner is at x,y in screen points |
-| `resize <width>x<height>` | Resize a window to width x height in screen points |
+| `move [<window>] <x>,<y>` or `<x> <y>` | Move a window so its top-left corner is at x,y in screen points |
+| `resize [<window>] <width>x<height>` or `<width> <height>` | Resize a window to width x height in screen points |
 | `minimise` (or `minimize`) | Minimise a window to the Dock or taskbar |
 | `restore` | Restore a minimised or maximised window to its normal size |
 | `close` | Ask a window to close, as its close button does, and wait until it is gone |
