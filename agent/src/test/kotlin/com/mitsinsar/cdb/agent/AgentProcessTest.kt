@@ -25,6 +25,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import com.mitsinsar.cdb.protocol.request.COMMAND_ROUTES
 import com.mitsinsar.cdb.protocol.request.COMMAND_SCREENSHOT
 import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL
+import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL_TO
 import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import com.mitsinsar.cdb.protocol.request.COMMAND_STATE
 import com.mitsinsar.cdb.protocol.request.COMMAND_TAP
@@ -81,6 +82,7 @@ class AgentProcessTest {
                     COMMAND_HOVER,
                     COMMAND_LONG_PRESS,
                     COMMAND_SCROLL,
+                    COMMAND_SCROLL_TO,
                     COMMAND_SCROLL_UNTIL,
                     COMMAND_DRAG,
                     COMMAND_WINDOWS,

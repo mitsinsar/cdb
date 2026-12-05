@@ -12,13 +12,14 @@ import com.mitsinsar.cdb.agent.input.LongPressCommand
 import com.mitsinsar.cdb.agent.input.PointerEvents
 import com.mitsinsar.cdb.agent.input.RightClickCommand
 import com.mitsinsar.cdb.agent.input.ScrollCommand
+import com.mitsinsar.cdb.agent.input.ScrollToCommand
 import com.mitsinsar.cdb.agent.input.ScrollUntilCommand
 import com.mitsinsar.cdb.agent.input.ScrollUntilLoop
+import com.mitsinsar.cdb.agent.input.TargetWait
 import com.mitsinsar.cdb.agent.input.WheelSteps
 import com.mitsinsar.cdb.agent.input.osName
 import com.mitsinsar.cdb.agent.input.popupTriggerOf
 import com.mitsinsar.cdb.agent.input.rightClickGesture
-import com.mitsinsar.cdb.agent.input.wheelRotationPerStep
 import com.mitsinsar.cdb.agent.server.CommandHandler
 import com.mitsinsar.cdb.agent.startup.UiStartGate
 import com.mitsinsar.cdb.agent.startup.noWindowBeforeUiStart
@@ -28,6 +29,7 @@ import com.mitsinsar.cdb.protocol.request.COMMAND_HOVER
 import com.mitsinsar.cdb.protocol.request.COMMAND_LONG_PRESS
 import com.mitsinsar.cdb.protocol.request.COMMAND_RIGHT_CLICK
 import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL
+import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL_TO
 import com.mitsinsar.cdb.protocol.request.COMMAND_SCROLL_UNTIL
 import java.util.concurrent.TimeUnit
 
@@ -44,6 +46,7 @@ internal fun gestureCommandHandlers(
         COMMAND_LONG_PRESS to
             gate.guard(noWindowBeforeUiStart) { longPressCommand(edtTargetPointer.value, input.pointerEvents.value) },
         COMMAND_SCROLL to gate.guard(noWindowBeforeUiStart) { scrollCommand(input) },
+        COMMAND_SCROLL_TO to gate.guard(noWindowBeforeUiStart) { scrollToCommand(input) },
         COMMAND_SCROLL_UNTIL to gate.guard(noWindowBeforeUiStart) { scrollUntilCommand(input) },
         COMMAND_DRAG to gate.guard(noWindowBeforeUiStart) { dragCommand(input) },
     )
@@ -64,13 +67,14 @@ private fun scrollUntilCommand(input: GestureInput): ScrollUntilCommand =
         System::nanoTime,
     )
 
+private fun scrollToCommand(input: GestureInput): ScrollToCommand =
+    ScrollToCommand(input.scrollIntoView.value, TargetWait(System::nanoTime, TimeUnit.NANOSECONDS::sleep))
+
 private fun dragCommand(input: GestureInput): DragCommand =
     DragCommand(input.edtTargetPointer.value, DragSteps(input.pointerEvents.value, TimeUnit.MILLISECONDS::sleep))
 
-private fun wheelStepsOf(input: GestureInput): WheelSteps {
-    val rotationPerStep = wheelRotationPerStep(osName())
-    return WheelSteps(input.pointerEvents.value, input.recompositionWait.value, rotationPerStep)
-}
+private fun wheelStepsOf(input: GestureInput): WheelSteps =
+    systemWheelSteps(input.pointerEvents.value, input.recompositionWait.value)
 
 private fun longPressCommand(
     edtTargetPointer: EdtTargetPointer,

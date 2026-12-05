@@ -31,7 +31,7 @@ private fun isShowing(node: UiNode): Boolean = NodeState.SHOWING in node.states
 
 private fun isHiddenMenuBarNode(node: UiNode): Boolean = NodeState.IN_MENU_BAR in node.states && !isShowing(node)
 
-private fun matchesAmong(
+internal fun matchesAmong(
     nodes: List<UiNode>,
     target: TapTarget,
 ): List<UiNode> =

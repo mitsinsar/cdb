@@ -175,6 +175,7 @@ internal object AgentStarter {
             }
         val edtTreeReader = lazy { EdtTreeReader(edtRunner, treeReader.value, announcementRetry) }
         val treeCapture = lazy { TreeCapture(edtRunner, treeReader.value, announcementRetry) }
+        val scrollIntoView = lazy { scrollIntoViewOf(sources, edtTreeReader.value, pointerEvents.value) }
         val focusOwner =
             lazy {
                 val settledClick = SettledClick(edtTargetPointer.value, recompositionWait.value, targetWait)
@@ -196,7 +197,7 @@ internal object AgentStarter {
             textInputCommandHandlers(gate, focusOwner, sources) +
             gestureCommandHandlers(
                 gate,
-                GestureInput(edtTargetPointer, pointerEvents, recompositionWait, edtTreeReader),
+                GestureInput(edtTargetPointer, pointerEvents, recompositionWait, edtTreeReader, scrollIntoView),
             )
     }
 

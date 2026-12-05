@@ -1,0 +1,89 @@
+package com.mitsinsar.cdb.agent.input
+
+import com.mitsinsar.cdb.agent.server.ClientLink
+import com.mitsinsar.cdb.agent.tree.TreeReader
+import com.mitsinsar.cdb.agent.tree.namedNode
+import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.TapTarget
+import com.mitsinsar.cdb.protocol.response.AgentError
+import com.mitsinsar.cdb.protocol.response.CommandResult
+import com.mitsinsar.cdb.protocol.response.Response.Outcome
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+private const val BELOW_PANE_Y = 300.0
+private const val NEARER_BELOW_PANE_Y = 200.0
+private const val INSIDE_PANE_Y = 50.0
+
+class ScrollToCommandTest {
+    private val connected = ClientLink { false }
+    private val input = RecordedInput()
+
+    @Test
+    fun `scrolls the pane until the element is in view`() {
+        val reads = listOf(BELOW_PANE_Y, NEARER_BELOW_PANE_Y, INSIDE_PANE_Y).map(::paneReadWithSaveAt)
+        val command = commandOver(ScriptedTreeReader(reads))
+
+        val outcome = command.handle(scrollTo(exactText("Save")), connected)
+
+        assertEquals(Outcome.Success(CommandResult.ScrolledTo(saveRowAt(INSIDE_PANE_Y), 2)), outcome)
+        assertEquals(2, input.wheelCount)
+    }
+
+    @Test
+    fun `answers zero steps for an element already in view`() {
+        val command = commandOver(ScriptedTreeReader(listOf(paneReadWithSaveAt(INSIDE_PANE_Y))))
+
+        val outcome = command.handle(scrollTo(exactText("Save")), connected)
+
+        assertEquals(Outcome.Success(CommandResult.ScrolledTo(saveRowAt(INSIDE_PANE_Y), 0)), outcome)
+        assertEquals(0, input.wheelCount)
+    }
+
+    @Test
+    fun `answers still scrolled out when the pane cannot bring it into view`() {
+        val command = commandOver(ScriptedTreeReader(listOf(paneReadWithSaveAt(BELOW_PANE_Y))))
+
+        val outcome = command.handle(scrollTo(exactText("Save")), connected)
+
+        assertEquals(Outcome.Failure(stillScrolledOutError(1)), outcome)
+    }
+
+    @Test
+    fun `stops scrolling when the client disconnects`() {
+        val command = commandOver(ScriptedTreeReader(listOf(paneReadWithSaveAt(BELOW_PANE_Y))))
+
+        val outcome = command.handle(scrollTo(exactText("Save")), ClientLink { true })
+
+        val message = "The client disconnected after 0 steps of scrolling an element into view"
+        assertEquals(Outcome.Failure(AgentError.Timeout(message)), outcome)
+        assertEquals(0, input.wheelCount)
+    }
+
+    @Test
+    fun `waits for the element to appear`() {
+        val missing = completeReadOf(namedNode("Cancel"))
+        val treeReader = ScriptedTreeReader(listOf(missing, missing, paneReadWithSaveAt(INSIDE_PANE_Y)))
+        val command = commandOver(treeReader)
+
+        val outcome = command.handle(scrollTo(exactText("Save")), connected)
+
+        assertEquals(Outcome.Success(CommandResult.ScrolledTo(saveRowAt(INSIDE_PANE_Y), 0)), outcome)
+        assertEquals(3, treeReader.readCount)
+    }
+
+    @Test
+    fun `refuses window coordinates before reading the tree`() {
+        val command = commandOver { _, _ -> error("The tree must not be read for a refused scroll") }
+
+        val outcome = command.handle(scrollTo(TapTarget.At(1.0, 2.0)), connected)
+
+        assertEquals(Outcome.Failure(AgentError.BadRequest(SCROLL_TO_POINT_REFUSED_MESSAGE)), outcome)
+    }
+
+    private fun commandOver(treeReader: TreeReader): ScrollToCommand =
+        ScrollToCommand(scrollIntoViewOver(treeReader, input), instantTargetWait())
+
+    private fun scrollTo(target: TapTarget): Command.ScrollTo =
+        Command.ScrollTo(target, window = null, targetWaitMs = TEST_TARGET_WAIT_MS)
+}

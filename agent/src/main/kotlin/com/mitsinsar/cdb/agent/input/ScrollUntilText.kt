@@ -24,7 +24,7 @@ internal fun notFoundAfterStepsMessage(
 internal fun scrollUntilClientLeftMessage(steps: Int): String =
     "The client disconnected after ${countSteps(steps)} of scrolling until an element shows"
 
-private fun countSteps(steps: Int): String {
+internal fun countSteps(steps: Int): String {
     if (steps == 1) return "1 step"
     return "$steps steps"
 }
