@@ -88,7 +88,7 @@ The tools that act on an element (`tap`, `double-tap`, `right-click`, `hover`, `
 | `info` | `app`, `threads` | [`cdb info`](commands/apps-and-lifecycle.md#cdb-info) |
 | `launch` | `jar`, or `classpath` and `main`, or `command` (array of words), or `bundle` (a packaged app), or `gradle` (boolean); `task`, `gradleArgs` (array), `args` (array), `jvmArgs` (array), `env` (object of strings), `cwd`, `name`, `dataDir`, `until` (`agent` or `window`), `timeoutMs`, `keepOnFailure`, `ownRuntime` and `copy` (booleans, with `bundle`), `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb launch`](commands/apps-and-lifecycle.md#cdb-launch) |
 | `attach` | `app` (required), `name`, `timeoutMs` | [`cdb attach`](commands/apps-and-lifecycle.md#cdb-attach) |
-| `quit` | `app`, `timeoutMs` | [`cdb quit`](commands/apps-and-lifecycle.md#cdb-quit) |
+| `quit` | `app`, `timeoutMs`, `force` | [`cdb quit`](commands/apps-and-lifecycle.md#cdb-quit) |
 | `kill` | `app`, `all`, `timeoutMs`, `force`, `noForce` | [`cdb kill`](commands/apps-and-lifecycle.md#cdb-kill) |
 | `restart` | `app`, `env` (object of strings), `stopTimeoutMs`, `timeoutMs`, `locale`, `timeZone`, `scale` (number, or `"system"`) | [`cdb restart`](commands/apps-and-lifecycle.md#cdb-restart) |
 
