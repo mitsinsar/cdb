@@ -15,7 +15,9 @@ internal class SettledClick(
 ) {
     fun click(request: PointerRequest): TargetPoint {
         val clickRequest = request.copy(targetWait = request.targetWait.copy(waitMs = NO_TARGET_WAIT_MS))
-        val pointing = settled(attemptUntilFound(clickRequest, request.targetWait))
+        val attempt = attemptUntilFound(clickRequest, request.targetWait)
+        awaitSettling(attempt)
+        val pointing = attempt.pointing
         if (pointing !is Pointing.Final) return clickInView(clickRequest)
         return answerAfterWait(pointing.point)
     }
@@ -33,18 +35,20 @@ internal class SettledClick(
     }
 
     private fun clickInView(request: PointerRequest): TargetPoint =
-        pointAfterScrolling(inViewPointer.scrollToTarget(request)) { settled(attemptClick(request)) }
+        pointAfterScrolling(inViewPointer.scrollToTarget(request)) {
+            val attempt = attemptClick(request)
+            awaitSettling(attempt)
+            attempt.pointing
+        }
 
     private fun attemptClick(request: PointerRequest): ClickAttempt {
         val mark = recompositionWait.mark()
         return ClickAttempt(mark, inViewPointer.pointOnce(request))
     }
 
-    private fun settled(attempt: ClickAttempt): Pointing {
+    private fun awaitSettling(attempt: ClickAttempt) {
         val pointing = attempt.pointing
-        if (pointing is Pointing.Final && pointing.point is TargetPoint.Pointed) {
-            recompositionWait.awaitRecompositionSince(attempt.mark)
-        }
-        return pointing
+        if (pointing !is Pointing.Final || pointing.point !is TargetPoint.Pointed) return
+        recompositionWait.awaitRecompositionSince(attempt.mark)
     }
 }
