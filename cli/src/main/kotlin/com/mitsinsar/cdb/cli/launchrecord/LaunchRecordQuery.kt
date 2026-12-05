@@ -6,11 +6,13 @@ import java.time.format.DateTimeParseException
 internal fun newestFirst(records: List<LaunchRecord>): List<LaunchRecord> =
     records.sortedByDescending { record -> startedInstantOf(record) }
 
-private fun startedInstantOf(record: LaunchRecord): Instant =
+private fun startedInstantOf(record: LaunchRecord): Instant = startedInstantOrNull(record) ?: Instant.MIN
+
+internal fun startedInstantOrNull(record: LaunchRecord): Instant? =
     try {
         Instant.parse(record.startedAt)
     } catch (ignoredUnreadableTime: DateTimeParseException) {
-        Instant.MIN
+        null
     }
 
 internal fun findRecord(

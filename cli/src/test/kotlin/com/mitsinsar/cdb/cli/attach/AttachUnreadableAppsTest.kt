@@ -32,7 +32,7 @@ internal class AttachUnreadableAppsTest {
     fun `fails with the apps folder named when it becomes unreadable after the load`() {
         Files.createDirectories(apps)
         val jvmAttach =
-            FakeJvmAttach(listOf(AttachableJvm(NOTES_PID, "Notes"))) {
+            FakeJvmAttach(listOf(attachableJvmOf(NOTES_PID, "com.example.Notes"))) {
                 makeAppsUnreadable()
                 LoadOutcome.Loaded
             }
@@ -46,7 +46,7 @@ internal class AttachUnreadableAppsTest {
     fun `fails with the apps folder named when it becomes unreadable while waiting for the agent`() {
         Files.createDirectories(apps)
         val jvmAttach =
-            FakeJvmAttach(listOf(AttachableJvm(NOTES_PID, "Notes"))) {
+            FakeJvmAttach(listOf(attachableJvmOf(NOTES_PID, "com.example.Notes"))) {
                 writePortFile(home, notes)
                 LoadOutcome.Loaded
             }

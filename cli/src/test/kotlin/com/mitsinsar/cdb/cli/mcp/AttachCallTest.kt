@@ -3,12 +3,12 @@ package com.mitsinsar.cdb.cli.mcp
 import com.mitsinsar.cdb.cli.attach.AttachPrinter
 import com.mitsinsar.cdb.cli.attach.AttachRefusal
 import com.mitsinsar.cdb.cli.attach.AttachRefusalText
-import com.mitsinsar.cdb.cli.attach.AttachableJvm
 import com.mitsinsar.cdb.cli.attach.Attacher
 import com.mitsinsar.cdb.cli.attach.FakeClock
 import com.mitsinsar.cdb.cli.attach.FakeJvmAttach
 import com.mitsinsar.cdb.cli.attach.LoadOutcome
 import com.mitsinsar.cdb.cli.attach.attachToolsOf
+import com.mitsinsar.cdb.cli.attach.attachableJvmOf
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
@@ -27,7 +27,7 @@ class AttachCallTest {
     lateinit var home: Path
 
     private val notes = samplePortFile(pid = NOTES_PID, name = "Notes")
-    private val notesJvm = AttachableJvm(NOTES_PID, "Notes")
+    private val notesJvm = attachableJvmOf(NOTES_PID, "com.example.Notes")
 
     @Test
     fun `answers the attached app as text and json`() {

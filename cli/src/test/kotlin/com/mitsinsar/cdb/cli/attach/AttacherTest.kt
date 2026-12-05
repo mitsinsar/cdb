@@ -36,8 +36,8 @@ internal class AttacherTest {
 
     private val clock = FakeClock()
     private val notes = samplePortFile(pid = NOTES_PID, name = "Notes")
-    private val notesJvm = AttachableJvm(NOTES_PID, "Notes")
-    private val mailJvm = AttachableJvm(MAIL_PID, "Mail")
+    private val notesJvm = attachableJvmOf(NOTES_PID, "com.example.Notes")
+    private val mailJvm = attachableJvmOf(MAIL_PID, "com.example.Mail")
     private val spec = AttachSpec("Notes", Path.of("/nonexistent/cdb-agent.jar"), "{}", TIMEOUT_MS)
     private val notesLabel = CliText.appLabel("Notes", NOTES_PID)
 

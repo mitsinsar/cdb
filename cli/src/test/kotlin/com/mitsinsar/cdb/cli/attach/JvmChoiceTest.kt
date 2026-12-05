@@ -6,9 +6,9 @@ import org.junit.jupiter.api.Test
 private const val OWN_PID = 1L
 
 class JvmChoiceTest {
-    private val notes = AttachableJvm(pid = 30, name = "Notes")
-    private val mail = AttachableJvm(pid = 20, name = "Mail")
-    private val otherMail = AttachableJvm(pid = 10, name = "Mail")
+    private val notes = attachableJvmOf(pid = 30, displayName = "com.example.Notes")
+    private val mail = attachableJvmOf(pid = 20, displayName = "com.example.Mail")
+    private val otherMail = attachableJvmOf(pid = 10, displayName = "com.example.Mail")
 
     @Test
     fun `chooses a listed JVM by pid`() {
@@ -47,7 +47,7 @@ class JvmChoiceTest {
 
     @Test
     fun `never chooses its own process`() {
-        val own = AttachableJvm(pid = OWN_PID, name = "Cdb")
+        val own = attachableJvmOf(pid = OWN_PID, displayName = "com.example.Cdb")
 
         val choice = chooseJvm(listOf(own, notes), query = "Cdb", ownPid = OWN_PID)
 

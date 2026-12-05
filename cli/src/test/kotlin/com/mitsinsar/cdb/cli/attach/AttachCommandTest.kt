@@ -27,7 +27,7 @@ internal class AttachCommandTest {
 
     private val notes = samplePortFile(pid = NOTES_PID, name = "Notes")
     private val notesLabel = CliText.appLabel("Notes", NOTES_PID)
-    private val notesJvm = AttachableJvm(NOTES_PID, "Notes")
+    private val notesJvm = attachableJvmOf(NOTES_PID, "com.example.Notes")
 
     @Test
     fun `prints the attached app`() {
@@ -74,7 +74,7 @@ internal class AttachCommandTest {
 
     @Test
     fun `lists attachable JVMs when no app is given`() {
-        val jvms = listOf(notesJvm, AttachableJvm(pid = 202, name = "Mail"))
+        val jvms = listOf(notesJvm, attachableJvmOf(pid = 202, displayName = "com.example.Mail"))
 
         val result = run(listOf("attach"), FakeJvmAttach(jvms))
 

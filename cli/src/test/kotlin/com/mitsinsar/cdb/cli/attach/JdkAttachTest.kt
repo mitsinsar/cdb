@@ -28,7 +28,10 @@ class JdkAttachTest {
         SleepingJvmProcess.start().use { jvm ->
             val listed = jvmsOrEmpty(attach.listJvms())
 
-            assertTrue(AttachableJvm(jvm.pid, "SleepingJvmKt") in listed, "Listed: $listed")
+            assertTrue(
+                listed.any { listedJvm -> listedJvm.pid == jvm.pid && listedJvm.name == "SleepingJvmKt" },
+                "Listed: $listed",
+            )
         }
     }
 

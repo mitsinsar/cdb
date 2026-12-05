@@ -20,7 +20,10 @@ class LaunchAttachTest {
 
     @Test
     fun `lists the pids of the attachable jvms`() {
-        val jvmAttach = FakeJvmAttach(listOf(AttachableJvm(APP_PID, "MainKt"), AttachableJvm(7L, "Other")))
+        val jvmAttach =
+            FakeJvmAttach(
+                listOf(attachableJvmOf(APP_PID, "com.example.MainKt"), attachableJvmOf(7L, "com.example.Other")),
+            )
 
         assertEquals(JvmPids.Listed(setOf(APP_PID, 7L)), LaunchAttach(jvmAttach).listJvmPids())
     }
