@@ -22,7 +22,8 @@ fun CdbApp.menus(window: WindowSelector? = null): List<MenuEntry> =
  * Chooses the menu item at the path that starts with the menu [topMenu] and goes on with [pathBelow], such as
  * `menu("View", "Work")`, and returns that item. The menu is not opened, and the app's menu listeners do not run.
  * @throws CdbException.Refused with `NotFound` when no menu or item has a name in the path (its `closest` names the
- *   nearest ones), or `BadRequest` when the item is disabled or the path ends on a menu.
+ *   nearest ones), or `BadRequest` when the item is disabled, the path ends on a menu, or it goes on past an item or
+ *   a menu cdb cannot read.
  * @throws CdbException.Unreachable when the agent cannot be reached or does not answer in time.
  * @throws CdbException.UnexpectedResult when the agent answers with another kind of result.
  */

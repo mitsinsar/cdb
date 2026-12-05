@@ -93,7 +93,7 @@ The typed commands are Kotlin extension functions on `CdbApp`, so they need an i
 
 `chooseFile` and `cancelFileDialog` throw `CdbException.Refused` with `AgentError.NotFound` when no file dialog is open, with `AgentError.Ambiguous` when several are open and no window is named, and with `AgentError.BadRequest` when the named window is not a file dialog; `chooseFile` also throws `AgentError.BadRequest` for a path the agent refuses. On macOS the native panel stays on screen until the app quits; the library can keep driving the app.
 
-`menus` throws `CdbException.Refused` with `AgentError.NotFound` when the app has no menu bar. `menu` throws it with `AgentError.NotFound` (its `closest` names the nearest names) when no menu or item matches, and with `AgentError.BadRequest` when the item is disabled or the path ends on a menu.
+`menus` throws `CdbException.Refused` with `AgentError.NotFound` when the app has no menu bar. `menu` throws it with `AgentError.NotFound` (its `closest` names the nearest names) when no menu or item matches, and with `AgentError.BadRequest` when the item is disabled, the path ends on a menu, or it goes on past an item or a menu cdb cannot read.
 
 An unknown state or route, or no link handler, throws `CdbException.Refused` with `AgentError.NotFound`; a route or link handler that threw, `AgentError.HookFailed`. A state read right after `tap` can be stale until the app recomposes: `waitFor` the visible change first.
 

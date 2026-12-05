@@ -476,9 +476,14 @@ SampleAppKt (pid 59267) rejected the request: "Export…" is disabled
 
 $ cdb menu "View"
 SampleAppKt (pid 59267) rejected the request: "View" is a menu; name one of its items: "Work", "Export…"
+
+$ cdb menu "View" "Work" "Now"
+SampleAppKt (pid 59267) rejected the request: "Work" is an item, not a menu
 ```
 
-**Exit codes:** 0 done; 1 no such menu or item (with the closest names at the level that failed), or no menu bar; 2 a disabled item, a path that ends on a menu, or bad usage; 3 no app, or the agent is too old for `menu`; 4 agent error.
+A name below a menu cdb cannot read, one the app fills only when opened, is refused the same way: `"Help" has no items cdb can read; menus the app fills only when opened can't be read`.
+
+**Exit codes:** 0 done; 1 no such menu or item (with the closest names at the level that failed), or no menu bar; 2 a disabled item, a path that ends on a menu or goes on past an item or an unreadable menu, or bad usage; 3 no app, or the agent is too old for `menu`; 4 agent error.
 
 ---
 
