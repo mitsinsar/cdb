@@ -10,8 +10,13 @@ import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
 internal class QuitCall(
     private val quitter: AppQuitter,
 ) {
-    fun quit(request: QuitRequest): ToolAnswer =
-        answerOf(quitter.quit(request.app, request.timeoutMs ?: DEFAULT_QUIT_TIMEOUT_MS))
+    fun quit(request: QuitRequest): ToolAnswer = answerOf(outcomeOf(request))
+
+    private fun outcomeOf(request: QuitRequest): QuitOutcome {
+        val timeoutMs = request.timeoutMs ?: DEFAULT_QUIT_TIMEOUT_MS
+        if (request.force) return quitter.quitForced(request.app, timeoutMs)
+        return quitter.quit(request.app, timeoutMs)
+    }
 
     private fun answerOf(outcome: QuitOutcome): ToolAnswer =
         when (outcome) {

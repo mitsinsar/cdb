@@ -61,6 +61,7 @@ internal val quitTexts =
         mapOf(
             ParameterName.APP to CliText.APP_OPTION_HELP,
             ParameterName.TIMEOUT_MS to QuitText.timeoutHelp(DEFAULT_QUIT_TIMEOUT_MS, McpToolText.MILLISECONDS),
+            ParameterName.FORCE to QuitText.FORCE_HELP,
         ),
     )
 

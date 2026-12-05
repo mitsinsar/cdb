@@ -5,7 +5,8 @@
     "type": "object",
     "properties": {
       "app": { "type": "string", "description": "quit app." },
-      "timeoutMs": { "type": "integer", "minimum": 0, "description": "quit timeoutMs." }
+      "timeoutMs": { "type": "integer", "minimum": 0, "description": "quit timeoutMs." },
+      "force": { "type": "boolean", "description": "quit force." }
     },
     "additionalProperties": false
   }

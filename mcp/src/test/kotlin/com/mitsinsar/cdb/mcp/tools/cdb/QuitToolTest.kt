@@ -12,4 +12,11 @@ class QuitToolTest {
 
         assertEquals(listOf(QuitRequest("Notes", 500)), tools.requests)
     }
+
+    @Test
+    fun `passes force`() {
+        tools.call("quit", """{"force":true}""")
+
+        assertEquals(listOf(QuitRequest(force = true)), tools.requests)
+    }
 }

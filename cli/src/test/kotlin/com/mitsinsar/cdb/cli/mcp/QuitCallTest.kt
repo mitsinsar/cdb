@@ -56,6 +56,14 @@ class QuitCallTest {
         assertTrue(message.contains("the kill tool"), message)
     }
 
+    @Test
+    fun `tries to stop a kept-running app with force`() {
+        val answer = quit(KEPT_RUNNING_REQUEST.copy(force = true), hasExited = false, windows = emptyList())
+
+        val message = (answer as ToolAnswer.Failed).message
+        assertTrue(message.contains("no process with pid ${app.pid}"), message)
+    }
+
     private fun quit(
         request: QuitRequest,
         hasExited: Boolean,
