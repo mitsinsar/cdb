@@ -118,7 +118,7 @@ class AnswerReadTimeoutTest {
     }
 
     @Test
-    fun `waits one request for a double tap, a right click and a hover`() {
+    fun `waits one request and the scroll allowance for a double tap, a right click and a hover`() {
         val commands =
             listOf(Command.DoubleTap(point, null), Command.RightClick(point, null), Command.Hover(point, null))
 
