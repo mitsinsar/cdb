@@ -32,6 +32,7 @@ import java.awt.event.KeyEvent
 private const val PASTED_TEXT = "hunter2"
 private const val USER_TEXT = "the user's own text"
 private const val TIMEOUT_MS = 2_000L
+private const val SCROLLED_STEPS = 3
 private val selectAll = KeyPress(KeyName.A, setOf(KeyModifier.META))
 
 class PasteCommandTest {
@@ -81,6 +82,16 @@ class PasteCommandTest {
         assertEquals(Outcome.Success(CommandResult.Pasted(node = null, PASTED_TEXT.length)), outcome)
         assertEquals(listOf(PASTED_TEXT, USER_TEXT), clipboard.replaced)
         assertTrue(sentEvents.any { event -> event.keyCode == KeyEvent.VK_V && event.isMetaDown }, "$sentEvents")
+    }
+
+    @Test
+    fun `reports the steps scrolled to reach the element`() {
+        val scrolledTo = FocusFinder { FocusLookup.Found(component, node = null, SCROLLED_STEPS) }
+        val access = ClipboardAccess(FakeClipboard(StringSelection(USER_TEXT)), TimedClipboardWait(TIMEOUT_MS))
+
+        val outcome = PasteCommand(scrolledTo, workingKeys, access).handle(paste(), connectedClient)
+
+        assertEquals(Outcome.Success(CommandResult.Pasted(node = null, PASTED_TEXT.length, SCROLLED_STEPS)), outcome)
     }
 
     @Test

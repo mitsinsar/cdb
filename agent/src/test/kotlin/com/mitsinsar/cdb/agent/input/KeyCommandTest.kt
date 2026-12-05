@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit
 
 private const val SHORT_EDT_TIMEOUT_MS = 200L
 private const val STEP_START_WAIT_MS = 5_000L
+private const val SCROLLED_STEPS = 3
 
 private val workShortcut = KeyPress(KeyName.DIGIT_3, setOf(KeyModifier.META))
 private val saveShortcut = KeyPress(KeyName.S, setOf(KeyModifier.META))
@@ -112,6 +113,17 @@ class KeyCommandTest {
         assertEquals(Outcome.Success(CommandResult.Pressed(node = null)), outcome)
         val pressedKeyCodes = sentEvents.filter { event -> event.id == KeyEvent.KEY_PRESSED }.map(KeyEvent::getKeyCode)
         assertEquals(listOf(KeyEvent.VK_META, KeyEvent.VK_S), pressedKeyCodes)
+    }
+
+    @Test
+    fun `reports the steps scrolled to reach the element`() {
+        val router = ShortcutRouter { _, _ -> KeyRouting.Routed(listOf(toFocus(saveShortcut))) }
+        val scrolledTo = FocusFinder { FocusLookup.Found(component, node = null, SCROLLED_STEPS) }
+        val command = KeyCommand(scrolledTo, keySteps, KeyInput(keySender, router))
+
+        val outcome = command.handle(keyCommand(saveShortcut), connectedClient)
+
+        assertEquals(Outcome.Success(CommandResult.Pressed(node = null, scrolledSteps = SCROLLED_STEPS)), outcome)
     }
 
     @Test

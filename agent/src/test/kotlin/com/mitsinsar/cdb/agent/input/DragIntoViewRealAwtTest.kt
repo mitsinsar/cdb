@@ -39,6 +39,17 @@ class DragIntoViewRealAwtTest {
         assertEquals(Outcome.Success(CommandResult.Dragged(saveRowAt(INSIDE_PANE_Y), bin, 1)), outcome)
     }
 
+    @Test
+    fun `drags after scrolling a drag end into view`() {
+        val reads = listOf(BELOW_PANE_Y, BELOW_PANE_Y, INSIDE_PANE_Y).map(::saveAndBinRead)
+        val command = dragCommandOver(ScriptedTreeReader(reads))
+
+        val outcome = command.handle(dragFromSaveToBin(), ClientLink { false })
+
+        assertEquals(Outcome.Success(CommandResult.Dragged(saveRowAt(INSIDE_PANE_Y), bin, 1)), outcome)
+        assertEquals(1, input.pressCount)
+    }
+
     private fun saveAndBinRead(saveY: Double) = completeReadOf(bin, scrollPane(paneViewport, saveRowAt(saveY)))
 
     private fun dragCommandOver(treeReader: ScriptedTreeReader): DragCommand =

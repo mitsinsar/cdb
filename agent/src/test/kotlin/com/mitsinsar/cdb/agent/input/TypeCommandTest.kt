@@ -20,6 +20,7 @@ import java.awt.Component
 import java.awt.event.KeyEvent
 
 private const val SECRET_TEXT = "hunter2"
+private const val SCROLLED_STEPS = 3
 private val selectAll = KeyPress(KeyName.A, setOf(KeyModifier.META))
 
 class TypeCommandTest {
@@ -43,6 +44,16 @@ class TypeCommandTest {
 
         val error = (outcome as Outcome.Failure).error
         assertFalse(error.toString().contains(SECRET_TEXT), "Error: $error")
+    }
+
+    @Test
+    fun `reports the steps scrolled to reach the element`() {
+        val scrolledToComponent = FocusFinder { FocusLookup.Found(component, node = null, SCROLLED_STEPS) }
+        val command = TypeCommand(scrolledToComponent, keySteps, KeySender({ }, selectAll))
+
+        val outcome = command.handle(Command.Type("ab", target = null, window = null), connectedClient)
+
+        assertEquals(Outcome.Success(CommandResult.Typed(node = null, 2, SCROLLED_STEPS)), outcome)
     }
 
     @Test
