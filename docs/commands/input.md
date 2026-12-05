@@ -205,7 +205,7 @@ Scroll the window, an element in it, or what is under a point, by wheel steps, u
 
 ```
 cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>] [--steps <n>] [--wait <duration>]
-cdb scroll [up|down|left|right] --at <x,y> [--steps <n>] [-w <window>]
+cdb scroll [up|down|left|right] --at <x,y> [--steps <n>] [-w <window>] [--wait <duration>]
 cdb scroll --to <text> [--to-contains | --to-regex] | --to-tag <tag> | --to-role <role> | --to-mark <n> [--to-index <n>] [--max-steps <n>] [-w <window>] [--wait <duration>]
 cdb scroll [direction] --until <text> | --until-tag <tag> [--max-steps <n>] [--timeout <duration>] [container flags]
 ```
@@ -242,7 +242,7 @@ cdb scroll right --in-tag columns
 | `--max-steps <n>` | Most wheel steps with `--until` or `--to`, 1 to 500 | `50` |
 | `--timeout <duration>` | Give up `--until` after this long | `10s` |
 | `-w`, `--window` | Window to act on | all windows |
-| `--wait <duration>` | Wait up to this long for the `--in` or `--to` element to appear; `0` fails at once. Above 0, needs a container or `--to` and does not go with `--until` | `2s` |
+| `--wait <duration>` | Wait up to this long for the `--in` or `--to` element to appear; `0` fails at once. Above 0, needs a container, `--at` or `--to` and does not go with `--until` | `2s` |
 
 - One step is one wheel event: 5 wheel notches on macOS, about 50 points, and 1 notch elsewhere (not measured off macOS). `left` and `right` are wheel events with Shift held, which Compose reads as horizontal.
 - With `--until`, cdb reads the tree, and scrolls one step at a time until the element is shown inside the container (or the window). "Shown" means its bounds lie inside the container's, give or take one point, so an element that exists but is off screen in a long column does not count. It stops at the first shown match; `--index` is not accepted.
