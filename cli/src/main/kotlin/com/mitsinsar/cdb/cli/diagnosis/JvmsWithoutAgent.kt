@@ -10,6 +10,7 @@ private val TOOL_COMMAND_PREFIXES =
         "worker.org.gradle.",
         "com.intellij.",
         "org.jetbrains.idea",
+        "org.jetbrains.jps.",
         "org.jetbrains.kotlin.",
     )
 

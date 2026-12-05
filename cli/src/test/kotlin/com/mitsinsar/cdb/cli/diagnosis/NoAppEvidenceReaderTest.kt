@@ -51,6 +51,7 @@ class NoAppEvidenceReaderTest {
                 attachableJvmOf(4, "com.intellij.idea.Main"),
                 attachableJvmOf(5, "org.jetbrains.idea.maven.server.RemoteMavenServer36"),
                 attachableJvmOf(6, "org.jetbrains.kotlin.daemon.KotlinCompileDaemon --daemon-runFilesPath"),
+                attachableJvmOf(8, "org.jetbrains.jps.cmdline.Launcher /idea/lib/jps-builders.jar"),
                 attachableJvmOf(OWN_PID, "/apps/Other.jar"),
             )
 
