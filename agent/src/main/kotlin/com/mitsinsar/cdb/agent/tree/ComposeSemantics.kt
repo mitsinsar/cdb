@@ -36,7 +36,8 @@ private val toggleReadByComposeName =
 // SemanticsNode.getConfig(), public on every version. Values are read with SemanticsConfiguration.contains and get and
 // the public SemanticsProperties.TestTag, ContentDescription, Text, IsPopup and IsDialog keys (Compose's skiko Popup
 // and in-window Dialog set the last two), and the ToggleableState, Selected and Role keys, read by the enum constant's
-// name and the Role value's toString(). A missing toggle key leaves only its value unread. Checked against Compose
+// name and the Role value's toString(). A toggle key that is missing or is not a
+// SemanticsPropertyKey leaves only its value unread. Checked against Compose
 // Desktop 1.5.12, 1.6.11 and 1.12.2. Reflection by name also keeps the agent's relocated Kotlin types out of every
 // call. Any exception or LinkageError means "unreadable", never an error in the tree walk.
 internal object ComposeSemantics {
@@ -51,15 +52,6 @@ internal object ComposeSemantics {
         members: SemanticsMembers,
         accessible: Accessible,
     ): NodeSemantics.Read? = nullOnFailure { readOrNull(members, accessible) }
-
-    private inline fun <T> nullOnFailure(readFromCompose: () -> T): T? =
-        try {
-            readFromCompose()
-        } catch (ignoredChangedApi: Exception) {
-            null
-        } catch (ignoredMissingApi: LinkageError) {
-            null
-        }
 
     private fun readConfig(
         configReading: ConfigReading,
@@ -121,6 +113,15 @@ internal object ComposeSemantics {
         return members.configAccess.readValue.invoke(config, key)
     }
 }
+
+private inline fun <T> nullOnFailure(readFromCompose: () -> T): T? =
+    try {
+        readFromCompose()
+    } catch (ignoredChangedApi: Exception) {
+        null
+    } catch (ignoredMissingApi: LinkageError) {
+        null
+    }
 
 private fun hasKey(
     members: SemanticsMembers,
@@ -190,17 +191,17 @@ private object MemberLookup {
             selected = readOptionalKey(propertiesClass, SELECTED_KEY_METHOD, readKey),
             role = readOptionalKey(propertiesClass, ROLE_KEY_METHOD, readKey),
         )
+}
 
-    private fun readOptionalKey(
-        propertiesClass: Class<*>,
-        getterName: String,
-        readKey: (String) -> Any,
-    ): Any? {
-        val hasGetter =
-            propertiesClass.methods.any { method ->
-                method.name == getterName && method.parameterCount == 0
-            }
-        if (!hasGetter) return null
-        return readKey(getterName)
-    }
+internal fun readOptionalKey(
+    propertiesClass: Class<*>,
+    getterName: String,
+    readKey: (String) -> Any,
+): Any? {
+    val hasGetter =
+        propertiesClass.methods.any { method ->
+            method.name == getterName && method.parameterCount == 0
+        }
+    if (!hasGetter) return null
+    return nullOnFailure { readKey(getterName) }
 }

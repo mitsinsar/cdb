@@ -3,7 +3,9 @@ package com.mitsinsar.cdb.agent.tree
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import javax.accessibility.Accessible
 import javax.accessibility.AccessibleContext
@@ -46,5 +48,24 @@ class ComposeSemanticsTest {
                 roleName = "RadioButton",
             )
         assertEquals(expected, semantics)
+    }
+
+    @Test
+    fun `leaves a key unread when its getter returns something that is not a key`() {
+        val propertiesClass = PropertiesWithWrongKey::class.java
+        val key =
+            readOptionalKey(propertiesClass, "getRole") { getterName ->
+                SemanticsPropertyKey::class.java.cast(
+                    propertiesClass.getMethod(getterName).invoke(PropertiesWithWrongKey()),
+                )
+            }
+
+        assertNull(key)
+    }
+
+    class PropertiesWithWrongKey(
+        private val role: String = "not a key",
+    ) {
+        fun getRole(): String = role
     }
 }
