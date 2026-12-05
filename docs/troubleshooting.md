@@ -266,10 +266,10 @@ Exit 4. The app runs on a trimmed runtime, usually a packaged app built with `jl
 ## `cdb quit` does not quit
 
 ```
-SampleAppKt (pid 4812) is still running 10s after its windows were asked to close. It may be asking something, such as whether to save: run cdb dump -a 4812 to see. cdb kill -a 4812 stops it.
+SampleAppKt (pid 4812) is still running 10s after its windows were asked to close. It may be asking something, such as whether to save: run cdb dump -a 4812 to see. cdb kill -a 4812 stops it, and so does cdb quit --force, even then.
 ```
 
-Exit 1. The app's close logic ran and did not exit: it may show a dialog, or hide its window on close. Look with `cdb dump`, answer the dialog with `cdb tap`, or stop the process with `cdb kill`.
+Exit 1. The app's close logic ran and did not exit: it may show a dialog, or hide its window on close. Look with `cdb dump`, answer the dialog with `cdb tap`, or stop the process with `cdb kill` or `cdb quit --force`, which stop it even while it asks to save.
 
 ## `cdb quit` says the app keeps running
 

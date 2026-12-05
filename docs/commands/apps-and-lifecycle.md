@@ -410,7 +410,7 @@ SampleAppKt (pid 60038) quit.
 
 While it waits, cdb watches the app's windows. When every window has been gone for a second and the process is still alive, the app is not shutting down the way a window-closing app does: it may live in the menu bar or the tray. cdb stops waiting then, and says so, instead of waiting out the timeout. An app that is slow to exit also looks like this for a moment, so the message says that too.
 
-With `--force`, an app that keeps running after its windows closed, or that is still running at the timeout, is stopped with the same steps as `cdb kill`: it is asked to quit, then forced after `kill`'s default timeout. An app that quit on its own is left alone. Without `--force`, nothing is ever stopped.
+With `--force`, an app that keeps running after its windows closed, or that is still running at the timeout, is stopped with the same steps as `cdb kill`: it is asked to quit, then forced after `kill`'s default timeout. An app that quit on its own is left alone, and one that is waiting on an unsaved-changes prompt is stopped anyway, without saving. Without `--force`, nothing is ever stopped.
 
 ```
 $ cdb quit --force
@@ -422,7 +422,7 @@ Closed 1 window of SampleAppKt (pid 60038); it kept running, so cdb stopped it.
 | Case | Message | Exit |
 | --- | --- | --- |
 | Windows closed, app keeps running | `All windows of SampleAppKt (pid 4812) closed; the app keeps running (it may live in the menu bar, or still be shutting down). Use cdb kill, or cdb quit --force.` | 1 |
-| Still running at the timeout | `SampleAppKt (pid 4812) is still running 10s after its windows were asked to close. It may be asking something, such as whether to save: run cdb dump -a 4812 to see. cdb kill -a 4812 stops it.` | 1 |
+| Still running at the timeout | `SampleAppKt (pid 4812) is still running 10s after its windows were asked to close. It may be asking something, such as whether to save: run cdb dump -a 4812 to see. cdb kill -a 4812 stops it, and so does cdb quit --force, even then.` | 1 |
 | No window to close | `SampleAppKt (pid 4812) has no open window to close, so it cannot be asked to quit the way a user would. Stop it with cdb kill -a 4812.` | 1 |
 
 **Exit codes:** 0 the app exited, or `--force` stopped it; 1 it did not exit in time, kept running, had no window, or `--force` could not stop it; 2 bad usage; 3 no app, not reachable, or agent too old; 4 agent error.
