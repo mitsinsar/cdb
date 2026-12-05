@@ -141,8 +141,17 @@ private fun outcomeOfAnswer(
     flagNames: FlagNames,
 ): RunOutcome =
     when (outcome) {
-        is Response.Outcome.Success -> RunOutcome.Succeeded(sent.app, outcome.result)
-        is Response.Outcome.Failure -> agentRefused(sent, outcome, flagNames)
+        is Response.Outcome.Success -> {
+            RunOutcome.Succeeded(
+                sent.app,
+                outcome.result,
+                textMatchNoteOf(sent.command, outcome.result),
+            )
+        }
+
+        is Response.Outcome.Failure -> {
+            agentRefused(sent, outcome, flagNames)
+        }
     }
 
 private fun agentRefused(

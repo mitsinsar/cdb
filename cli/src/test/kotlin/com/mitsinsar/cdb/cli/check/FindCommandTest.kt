@@ -262,6 +262,42 @@ class FindCommandTest {
         assertEquals(expected, run.result.stderr)
     }
 
+    @Test
+    fun `notes a first-segment match`() {
+        val merged = CommandResult.Matches(listOf(sampleNode(name = "Save, Ctrl+S")))
+
+        val run = find(listOf("find", "Save")) { answered(merged) }
+
+        assertEquals("Matched \"Save\" to \"Save, Ctrl+S\"\n", run.result.stderr)
+    }
+
+    @Test
+    fun `notes nothing for an exact match`() {
+        val exact = CommandResult.Matches(listOf(sampleNode(name = "Save")))
+
+        val run = find(listOf("find", "Save")) { answered(exact) }
+
+        assertEquals("", run.result.stderr)
+    }
+
+    @Test
+    fun `cuts a long matched name in the note`() {
+        val long = "Save, " + "x".repeat(80)
+
+        val run = find(listOf("find", "Save")) { answered(CommandResult.Matches(listOf(sampleNode(name = long)))) }
+
+        assertEquals("Matched \"Save\" to \"${long.take(60)}…\"\n", run.result.stderr)
+    }
+
+    @Test
+    fun `notes nothing for a contains match`() {
+        val merged = CommandResult.Matches(listOf(sampleNode(name = "Save, Ctrl+S")))
+
+        val run = find(listOf("find", "Save", "--contains")) { answered(merged) }
+
+        assertEquals("", run.result.stderr)
+    }
+
     private fun findNumbered(
         arguments: List<String>,
         answer: (Command) -> ClientResult,

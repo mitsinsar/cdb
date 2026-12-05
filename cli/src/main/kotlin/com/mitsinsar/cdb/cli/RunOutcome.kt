@@ -9,6 +9,7 @@ internal sealed interface RunOutcome {
     data class Succeeded(
         val app: PortFile,
         val result: CommandResult,
+        val note: String? = null,
     ) : RunOutcome
 
     data class Failed(

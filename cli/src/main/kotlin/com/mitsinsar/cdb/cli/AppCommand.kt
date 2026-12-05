@@ -34,7 +34,17 @@ internal abstract class AppCommand(
 
     protected fun <T : CommandResult> answerOrExit(outcome: TypedOutcome<T>): AppAnswer<T> =
         when (outcome) {
-            is TypedOutcome.Answered -> outcome.answer
-            is TypedOutcome.Failed -> exitWith(outcome.failure)
+            is TypedOutcome.Answered -> {
+                echoNote(outcome.answer)
+                outcome.answer
+            }
+
+            is TypedOutcome.Failed -> {
+                exitWith(outcome.failure)
+            }
         }
+
+    private fun echoNote(answer: AppAnswer<*>) {
+        answer.note?.let { note -> echo(note, err = true) }
+    }
 }

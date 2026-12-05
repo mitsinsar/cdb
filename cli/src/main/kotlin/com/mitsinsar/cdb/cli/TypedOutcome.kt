@@ -20,5 +20,5 @@ internal inline fun <reified T : CommandResult> typedOutcomeOf(outcome: RunOutco
 
 internal inline fun <reified T : CommandResult> typedOutcomeOfSuccess(outcome: RunOutcome.Succeeded): TypedOutcome<T> {
     val result = outcome.result as? T ?: return TypedOutcome.Failed(unexpectedResult(outcome.app))
-    return TypedOutcome.Answered(AppAnswer(outcome.app, result))
+    return TypedOutcome.Answered(AppAnswer(outcome.app, result, outcome.note))
 }
