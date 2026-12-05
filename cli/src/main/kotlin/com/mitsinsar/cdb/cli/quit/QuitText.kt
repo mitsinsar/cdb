@@ -1,7 +1,9 @@
 package com.mitsinsar.cdb.cli.quit
 
 import com.mitsinsar.cdb.cli.DurationText
+import com.mitsinsar.cdb.cli.labelOf
 import com.mitsinsar.cdb.cli.text.countText
+import com.mitsinsar.cdb.protocol.discovery.PortFile
 
 internal object QuitText {
     const val HELP =
@@ -28,20 +30,22 @@ internal object QuitText {
     }
 
     fun noWindow(
-        appLabel: String,
-        pid: Long,
+        app: PortFile,
+        names: QuitNames,
     ): String =
-        "$appLabel has no open window to close, so it cannot be asked to quit the way a user would. " +
-            "Stop it with cdb kill -a $pid."
+        "${labelOf(app)} has no open window to close, so it cannot be asked to quit the way a user would. " +
+            "Stop it with ${names.kill}${names.target(app.pid)}."
 
     fun stillRunning(
-        appLabel: String,
-        pid: Long,
+        app: PortFile,
         timeoutText: String,
-    ): String =
-        "$appLabel is still running $timeoutText after its windows were asked to close. " +
-            "It may be asking something, such as whether to save: run cdb dump -a $pid to see. " +
-            "cdb kill -a $pid stops it."
+        names: QuitNames,
+    ): String {
+        val target = names.target(app.pid)
+        return "${labelOf(app)} is still running $timeoutText after its windows were asked to close. " +
+            "It may be asking something, such as whether to save: run ${names.dump}$target to see. " +
+            "${names.kill}$target stops it, and so does ${names.force}, even then."
+    }
 
     fun keptRunning(
         appLabel: String,

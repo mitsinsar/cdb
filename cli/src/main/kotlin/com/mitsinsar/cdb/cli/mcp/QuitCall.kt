@@ -22,8 +22,8 @@ internal class QuitCall(
         when (outcome) {
             is QuitOutcome.Quit -> succeeded(QuitPrinter.text(outcome), QuitPrinter.json(outcome))
             is QuitOutcome.Forced -> succeeded(QuitPrinter.forcedText(outcome), QuitPrinter.forcedJson(outcome))
-            is QuitOutcome.NoWindow -> failedWith(QuitPrinter.noWindow(outcome))
-            is QuitOutcome.StillRunning -> failedWith(QuitPrinter.stillRunning(outcome))
+            is QuitOutcome.NoWindow -> failedWith(QuitPrinter.noWindow(outcome, MCP_QUIT_NAMES))
+            is QuitOutcome.StillRunning -> failedWith(QuitPrinter.stillRunning(outcome, MCP_QUIT_NAMES))
             is QuitOutcome.KeptRunning -> failedWith(QuitPrinter.keptRunning(outcome, MCP_QUIT_NAMES))
             is QuitOutcome.Failed -> failedWith(outcome.failure)
         }

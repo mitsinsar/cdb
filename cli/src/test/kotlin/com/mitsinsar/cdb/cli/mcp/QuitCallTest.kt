@@ -43,7 +43,7 @@ class QuitCallTest {
     fun `fails when the app is still running`() {
         val answer = quit(QuitRequest(timeoutMs = TIMEOUT_MS), hasExited = false)
 
-        val message = QuitText.stillRunning(labelOf(app), app.pid, "1s")
+        val message = QuitText.stillRunning(app, "1s", MCP_QUIT_NAMES)
         assertEquals(ToolAnswer.Failed(message), answer)
     }
 

@@ -35,11 +35,17 @@ internal object QuitPrinter {
         names: QuitNames,
     ): CommandFailure = CommandFailure(ExitCode.CHECK_FAILED, QuitText.keptRunning(labelOf(outcome.app), names))
 
-    fun noWindow(outcome: QuitOutcome.NoWindow): CommandFailure =
-        CommandFailure(ExitCode.CHECK_FAILED, QuitText.noWindow(labelOf(outcome.app), outcome.app.pid))
+    fun noWindow(
+        outcome: QuitOutcome.NoWindow,
+        names: QuitNames,
+    ): CommandFailure = CommandFailure(ExitCode.CHECK_FAILED, QuitText.noWindow(outcome.app, names))
 
-    fun stillRunning(outcome: QuitOutcome.StillRunning): CommandFailure {
-        val message = QuitText.stillRunning(labelOf(outcome.app), outcome.app.pid, DurationText.of(outcome.timeoutMs))
+    fun stillRunning(
+        outcome: QuitOutcome.StillRunning,
+        names: QuitNames,
+    ): CommandFailure {
+        val timeoutText = DurationText.of(outcome.timeoutMs)
+        val message = QuitText.stillRunning(outcome.app, timeoutText, names)
         return CommandFailure(ExitCode.CHECK_FAILED, message)
     }
 

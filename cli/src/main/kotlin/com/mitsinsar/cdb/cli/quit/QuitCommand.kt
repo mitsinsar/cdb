@@ -54,8 +54,8 @@ internal class QuitCommand(
         when (val outcome = quitOutcome()) {
             is QuitOutcome.Quit -> echo(render(outcome))
             is QuitOutcome.Forced -> echo(renderForced(outcome))
-            is QuitOutcome.NoWindow -> exitWith(QuitPrinter.noWindow(outcome))
-            is QuitOutcome.StillRunning -> exitWith(QuitPrinter.stillRunning(outcome))
+            is QuitOutcome.NoWindow -> exitWith(QuitPrinter.noWindow(outcome, CLI_QUIT_NAMES))
+            is QuitOutcome.StillRunning -> exitWith(QuitPrinter.stillRunning(outcome, CLI_QUIT_NAMES))
             is QuitOutcome.KeptRunning -> exitKeptRunning(outcome)
             is QuitOutcome.Failed -> exitWith(outcome.failure)
         }

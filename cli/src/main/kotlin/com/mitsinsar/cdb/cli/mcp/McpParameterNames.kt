@@ -153,7 +153,12 @@ internal val LAUNCH_PARAMETERS =
     )
 
 internal val MCP_QUIT_NAMES =
-    QuitNames(kill = "the ${ToolName.KILL} tool", force = "${ToolName.QUIT} with ${quoted(ParameterName.FORCE)}")
+    QuitNames(
+        kill = "the ${ToolName.KILL} tool",
+        force = "${ToolName.QUIT} with ${quoted(ParameterName.FORCE)}",
+        dump = "the ${ToolName.DUMP} tool",
+        target = { pid -> " for ${quoted(ParameterName.APP)}: ${quoted(pid.toString())}" },
+    )
 
 internal val KILL_PARAMETERS =
     KillNames(
