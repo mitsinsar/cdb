@@ -26,6 +26,17 @@ internal class InputTargetOptions(
     private val index by option(flags.names.index, help = flags.indexHelp).int().restrictTo(min = 0)
     private val mark by markOption(flags.mark, flags.markHelp)
 
+    fun givenFlagName(): String? =
+        listOfNotNull(
+            flags.names.text.takeIf { text != null },
+            flags.names.contains.takeIf { isSubstringMatch },
+            flags.names.regex.takeIf { isRegex },
+            flags.names.tag.takeIf { tag != null },
+            flags.names.role.takeIf { role != null },
+            flags.names.index.takeIf { index != null },
+            flags.mark.takeIf { mark != null },
+        ).firstOrNull()
+
     fun choice(): InputDraftChoice {
         val selector = ElementSelector(text, isSubstringMatch, isRegex, tag, role, index)
         return chooseInputDraft(InputTargetInput(selector, mark), flags.targetNames)

@@ -12,6 +12,7 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.DurationText
 import com.mitsinsar.cdb.cli.ScrollText
+import com.mitsinsar.cdb.cli.ScrollToText
 import com.mitsinsar.cdb.cli.TargetWaitText
 import com.mitsinsar.cdb.cli.draftWith
 import com.mitsinsar.cdb.cli.draftWithOptional
@@ -92,7 +93,7 @@ internal class ScrollCommand(
     override fun run() {
         val container = draftOrUsageError(containerOptions.choice())
         val to = draftOrUsageError(toOptions.choice())
-        if (to != null) return scrollTo(ScrollToRequest(to, container, requestedFlags()))
+        if (to != null) return scrollTo(ScrollToRequest(to, typedFlags(), maxSteps))
         when (val choice = chooseScroll(requestedFlags(), SCROLL_FLAGS)) {
             is ScrollChoice.Steps -> scrollSteps(choice.scroll, container)
             is ScrollChoice.Until -> scrollUntil(choice.scrollUntil, container)
@@ -101,13 +102,11 @@ internal class ScrollCommand(
     }
 
     private fun scrollTo(request: ScrollToRequest) {
-        when (val choice = chooseScrollTo(request, SCROLL_FLAGS)) {
-            is ScrollToChoice.Chosen -> scrollToChosen(choice)
-            is ScrollToChoice.Invalid -> throw UsageError(choice.problem).apply { context = currentContext }
-        }
-    }
-
-    private fun scrollToChosen(choice: ScrollToChoice.Chosen) {
+        val choice =
+            when (val chosen = chooseScrollTo(request, SCROLL_FLAGS.to.text)) {
+                is ScrollToChoice.Chosen -> chosen
+                is ScrollToChoice.Invalid -> throw UsageError(chosen.problem).apply { context = currentContext }
+            }
         val waitMs = targetWaitOrDefault(requestedWaitMs)
         val draft = draftWith(choice.target) { resolved -> Command.ScrollTo(resolved, window, choice.maxSteps, waitMs) }
         val outcome =
@@ -116,10 +115,30 @@ internal class ScrollCommand(
         echo(render(answer.result) { scrolledIntoViewText(answer.result) })
     }
 
+    private fun typedFlags(): List<TypedScrollFlag> {
+        val values =
+            ScrollOptionValues(
+                direction != null,
+                untilText != null,
+                untilTag != null,
+                isUntilSubstringMatch,
+                isUntilRegex,
+                untilRole != null,
+                steps != null,
+                timeoutMs != null,
+            )
+        return typedScrollFlags(values, containerOptions.givenFlagName(), SCROLL_FLAGS)
+    }
+
     private fun scrollSteps(
         scroll: Command.Scroll,
         container: TargetDraft?,
     ) {
+        if (container == null &&
+            asksToWait(requestedWaitMs)
+        ) {
+            throw UsageError(waitNeedsTarget()).apply { context = currentContext }
+        }
         val waitMs = targetWaitOrUsageError(requestedWaitMs, container, IN_FLAGS.targetNames)
         val draft =
             draftWithOptional(container) { resolved -> scroll.copy(container = resolved, targetWaitMs = waitMs) }
@@ -160,6 +179,9 @@ internal class ScrollCommand(
         return chooseInputTarget(selector, SCROLL_FLAGS.until)
     }
 }
+
+private fun waitNeedsTarget(): String =
+    ScrollToText.waitNeedsTarget(TARGET_WAIT_FLAG, IN_FLAGS.targetNames, SCROLL_FLAGS.to.text)
 
 private fun waitWithUntilText(): String =
     TargetWaitText.notWithUntil(TARGET_WAIT_FLAG, SCROLL_FLAGS.until.text, SCROLL_FLAGS.timeout)

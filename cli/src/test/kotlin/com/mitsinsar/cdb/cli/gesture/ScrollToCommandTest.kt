@@ -85,7 +85,39 @@ class ScrollToCommandTest {
         val run = harness.run(listOf("scroll", "--to", "Save", "--in-tag", "panel")) { error("No request expected") }
 
         assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
-        assertTrue(run.result.stderr.contains("--in"), run.result.stderr)
+        assertTrue(run.result.stderr.contains("does not go with --in-tag"), run.result.stderr)
+    }
+
+    @Test
+    fun `refuses --to with a bare --role and names --to-role`() {
+        val run = harness.run(listOf("scroll", "--to", "Save", "--role", "button")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--role does not go with --to; use --to-role"), run.result.stderr)
+    }
+
+    @Test
+    fun `refuses --to with a bare --contains and names --to-contains`() {
+        val run = harness.run(listOf("scroll", "--to", "Save", "--contains")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--contains does not go with --to; use --to-contains"), run.result.stderr)
+    }
+
+    @Test
+    fun `refuses --to with a bare --regex and names --to-regex`() {
+        val run = harness.run(listOf("scroll", "--to", "Save", "--regex")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("--regex does not go with --to; use --to-regex"), run.result.stderr)
+    }
+
+    @Test
+    fun `refuses --wait without a container or --to and names --to`() {
+        val run = harness.run(listOf("scroll", "--wait", "5s")) { error("No request expected") }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains("add --in, --in-tag, --in-mark or --to"), run.result.stderr)
     }
 
     @Test
