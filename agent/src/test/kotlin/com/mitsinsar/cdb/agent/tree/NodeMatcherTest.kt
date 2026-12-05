@@ -176,7 +176,7 @@ class NodeMatcherTest {
     }
 
     @Test
-    fun `does not match a first segment for contains or regex`() {
+    fun `does not match a first segment for a regex`() {
         val merged = listOf(windowOf(namedNode("Save, Ctrl+S")))
 
         val regex = findMatches(merged, TapTarget.ByText("^Save$", TextMatch.REGEX, index = null))
