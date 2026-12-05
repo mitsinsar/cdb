@@ -88,7 +88,9 @@ class NoAppEvidenceReaderTest {
         val release = CountDownLatch(1)
         val blocking =
             sources.copy(
-                listJvms = { JvmListing.Listed(listOf(notes)).also { release.await() } },
+                listJvms = {
+                    JvmListing.Listed(listOf(notes)).also { release.await(GENEROUS_MS, TimeUnit.MILLISECONDS) }
+                },
                 listingTimeoutMs = BRIEF_MS,
             )
 
