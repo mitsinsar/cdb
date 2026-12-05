@@ -1,8 +1,6 @@
 package com.mitsinsar.cdb.cli
 
-import com.mitsinsar.cdb.cli.marks.AppMarks
 import com.mitsinsar.cdb.cli.marks.MarkStore
-import com.mitsinsar.cdb.cli.marks.markWindowChecked
 import com.mitsinsar.cdb.cli.selection.appsUnreadable
 import com.mitsinsar.cdb.cli.selection.selectionFailure
 import com.mitsinsar.cdb.client.connection.ClientResult
@@ -40,7 +38,9 @@ internal class CommandRunner(
         appQuery: String?,
         draft: CommandDraft,
     ): RunOutcome =
-        runOnFound(findApp(appQuery)) { app -> sendDrafted(app, draft) { command -> sendChecked(app, command) } }
+        runOnFound(
+            findApp(appQuery),
+        ) { app -> sendDrafted(DraftedSend(setup, app, draft)) { command -> sendChecked(app, command) } }
 
     fun runIfSupported(
         appQuery: String?,
@@ -52,7 +52,9 @@ internal class CommandRunner(
         appQuery: String?,
         draft: CommandDraft,
     ): RunOutcome =
-        runOnFound(findApp(appQuery)) { app -> sendDrafted(app, draft) { command -> sendAccepted(app, command) } }
+        runOnFound(
+            findApp(appQuery),
+        ) { app -> sendDrafted(DraftedSend(setup, app, draft)) { command -> sendAccepted(app, command) } }
 
     fun runIfSupportedOn(
         app: PortFile,
@@ -65,18 +67,6 @@ internal class CommandRunner(
             is RunningApps.Listed -> foundAppOf(selectApp(running.apps, appQuery), directory)
             is RunningApps.Unreadable -> FoundApp.Failed(appsUnreadable(running))
         }
-
-    private fun sendDrafted(
-        app: PortFile,
-        draft: CommandDraft,
-        sendCommand: (Command) -> RunOutcome,
-    ): RunOutcome {
-        val drafted = draft.commandWith(AppMarks(app, { setup.marks.load(app) }, flagNames))
-        return when (val outcome = markWindowChecked(drafted, flagNames.window)) {
-            is DraftOutcome.Ready -> sendCommand(outcome.command)
-            is DraftOutcome.Refused -> failed(outcome.failure)
-        }
-    }
 
     private fun sendChecked(
         app: PortFile,
