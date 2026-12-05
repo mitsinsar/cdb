@@ -19,8 +19,9 @@ internal object AssertText {
     const val ENABLED_OPTION_HELP = "Pass when the element is enabled."
     const val DISABLED_OPTION_HELP = "Pass when the element is disabled."
     const val FOCUSED_OPTION_HELP = "Pass when the element has focus."
-    const val CHECKED_OPTION_HELP = "Pass when the element is checked."
-    const val UNCHECKED_OPTION_HELP = "Pass when the element is not checked."
+    private const val TOGGLES_HELP = "Covers Compose check boxes, switches, tri-state boxes and radio buttons."
+    const val CHECKED_OPTION_HELP = "Pass when the element is checked. $TOGGLES_HELP"
+    const val UNCHECKED_OPTION_HELP = "Pass when the element is not checked. $TOGGLES_HELP"
     const val SELECTED_OPTION_HELP = "Pass when the element is selected."
 
     fun textHelp(containsName: String): String = GestureText.textHelp(VERB, containsName)
