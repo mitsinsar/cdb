@@ -32,7 +32,8 @@ private const val TARGET_CLICK_STEPS = 1
 private const val NO_STEPS = 0
 
 @InternalCdbApi
-fun readTimeoutOf(command: Command): Long = cappedSum(answerReadTimeout(command), targetWaitOf(command))
+fun readTimeoutOf(command: Command): Long =
+    cappedSum(cappedSum(answerReadTimeout(command), scrollIntoViewAllowance(command)), targetWaitOf(command))
 
 @InternalCdbApi
 fun targetWaitOf(command: Command): Long = (command as? TargetWaiting)?.targetWaitMs ?: NO_TARGET_WAIT_MS
@@ -45,6 +46,7 @@ private fun answerReadTimeout(command: Command): Long =
         is Command.Paste -> pasteReadTimeout(command)
         is Command.LongPress -> cappedSum(REQUEST_TIMEOUT_MS, command.holdMs)
         is Command.Scroll -> inputReadTimeout(command.steps)
+        is Command.ScrollTo -> inputReadTimeout(command.maxSteps)
         is Command.ScrollUntil -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
         is Command.Drag -> cappedSum(REQUEST_TIMEOUT_MS, command.durationMs)
         is Command.ChangeWindow -> windowReadTimeout(command.change)

@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.protocol.request.KeyName
 import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
+import com.mitsinsar.cdb.protocol.request.SCROLL_TO_DEFAULT_MAX_STEPS
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.request.StateSelection
 import com.mitsinsar.cdb.protocol.request.TapTarget
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test
 private val point = TapTarget.At(10.0, 20.0)
 private val rows = TapTarget.ByTag("rows", index = null)
 private const val TARGET_WAIT_MS = 3_000L
+private const val SCROLL_ALLOWANCE_MS = SCROLL_TO_DEFAULT_MAX_STEPS * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
 private val commandsWithTargetWait: List<(Long) -> Command> =
     listOf(
         { waitMs -> Command.Tap(point, window = null, waitMs) },
@@ -36,7 +38,7 @@ class AnswerReadTimeoutTest {
     fun `waits the hold longer than a request for a long press`() {
         val longPress = Command.LongPress(point, window = null, holdMs = 2_500L)
 
-        assertEquals(REQUEST_TIMEOUT_MS + 2_500L, readTimeoutOf(longPress))
+        assertEquals(REQUEST_TIMEOUT_MS + 2_500L + SCROLL_ALLOWANCE_MS, readTimeoutOf(longPress))
     }
 
     @Test
@@ -44,6 +46,27 @@ class AnswerReadTimeoutTest {
         val scroll = Command.Scroll(rows, window = null, ScrollDirection.DOWN, steps = 7)
 
         assertEquals(REQUEST_TIMEOUT_MS + 7 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS), readTimeoutOf(scroll))
+    }
+
+    @Test
+    fun `allows scroll to its steps`() {
+        val scrollTo = Command.ScrollTo(rows, window = null, maxSteps = 9, targetWaitMs = NO_TARGET_WAIT_MS)
+
+        assertEquals(REQUEST_TIMEOUT_MS + 9 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS), readTimeoutOf(scrollTo))
+    }
+
+    @Test
+    fun `allows an element command its scroll into view`() {
+        val tap = Command.Tap(point, window = null, NO_TARGET_WAIT_MS, scrollIntoView = true)
+
+        assertEquals(REQUEST_TIMEOUT_MS + SCROLL_ALLOWANCE_MS, readTimeoutOf(tap))
+    }
+
+    @Test
+    fun `adds no scroll allowance with scrollIntoView off`() {
+        val tap = Command.Tap(point, window = null, NO_TARGET_WAIT_MS, scrollIntoView = false)
+
+        assertEquals(REQUEST_TIMEOUT_MS, readTimeoutOf(tap))
     }
 
     @Test
@@ -57,14 +80,14 @@ class AnswerReadTimeoutTest {
     fun `adds the target wait to a tap's read timeout`() {
         val tap = Command.Tap(point, window = null, targetWaitMs = 3_000L)
 
-        assertEquals(REQUEST_TIMEOUT_MS + 3_000L, readTimeoutOf(tap))
+        assertEquals(REQUEST_TIMEOUT_MS + 3_000L + SCROLL_ALLOWANCE_MS, readTimeoutOf(tap))
     }
 
     @Test
     fun `adds the target wait to a drag's read timeout`() {
         val drag = Command.Drag(point, rows, window = null, steps = 10, durationMs = 1_200L, targetWaitMs = 3_000L)
 
-        assertEquals(REQUEST_TIMEOUT_MS + 1_200L + 3_000L, readTimeoutOf(drag))
+        assertEquals(REQUEST_TIMEOUT_MS + 1_200L + 3_000L + SCROLL_ALLOWANCE_MS, readTimeoutOf(drag))
     }
 
     @Test
@@ -72,7 +95,7 @@ class AnswerReadTimeoutTest {
         val type = Command.Type("hi", rows, window = null, targetWaitMs = 3_000L)
 
         val inputSteps = 2 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
-        assertEquals(REQUEST_TIMEOUT_MS + inputSteps + 3_000L, readTimeoutOf(type))
+        assertEquals(REQUEST_TIMEOUT_MS + inputSteps + 3_000L + SCROLL_ALLOWANCE_MS, readTimeoutOf(type))
     }
 
     @Test
@@ -91,7 +114,7 @@ class AnswerReadTimeoutTest {
     fun `waits the duration longer than a request for a drag`() {
         val drag = Command.Drag(point, rows, window = null, steps = 10, durationMs = 1_200L)
 
-        assertEquals(REQUEST_TIMEOUT_MS + 1_200L, readTimeoutOf(drag))
+        assertEquals(REQUEST_TIMEOUT_MS + 1_200L + SCROLL_ALLOWANCE_MS, readTimeoutOf(drag))
     }
 
     @Test
@@ -99,7 +122,7 @@ class AnswerReadTimeoutTest {
         val commands =
             listOf(Command.DoubleTap(point, null), Command.RightClick(point, null), Command.Hover(point, null))
 
-        assertEquals(List(commands.size) { REQUEST_TIMEOUT_MS }, commands.map(::readTimeoutOf))
+        assertEquals(List(commands.size) { REQUEST_TIMEOUT_MS + SCROLL_ALLOWANCE_MS }, commands.map(::readTimeoutOf))
     }
 
     @Test
@@ -108,7 +131,7 @@ class AnswerReadTimeoutTest {
 
         val expected =
             REQUEST_TIMEOUT_MS + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS +
-                2 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
+                2 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS) + SCROLL_ALLOWANCE_MS
         assertEquals(expected, readTimeoutOf(paste))
     }
 
@@ -118,7 +141,7 @@ class AnswerReadTimeoutTest {
 
         val expected =
             REQUEST_TIMEOUT_MS + PASTE_CLIPBOARD_WAITS * CLIPBOARD_TIMEOUT_MS + LONGEST_STEP_SETTLE_MS +
-                INPUT_STEP_SENDING_MS
+                INPUT_STEP_SENDING_MS + SCROLL_ALLOWANCE_MS
         assertEquals(expected, readTimeoutOf(paste))
     }
 
