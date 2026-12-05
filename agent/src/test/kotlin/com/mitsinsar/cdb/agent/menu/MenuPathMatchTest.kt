@@ -54,6 +54,20 @@ class MenuPathMatchTest {
     }
 
     @Test
+    fun `reports an unreadable menu when a name follows a menu without items`() {
+        val match = matchMenuPath(menus, listOf("File", "New"))
+
+        assertEquals(MenuPathMatch.Unreadable(menus[0]), match)
+    }
+
+    @Test
+    fun `reports an item when a name follows it`() {
+        val match = matchMenuPath(menus, listOf("View", "Work", "Now"))
+
+        assertEquals(MenuPathMatch.PastItem(work), match)
+    }
+
+    @Test
     fun `picks the first of two items with the same name`() {
         val first = item("Same")
         val twins = listOf(menu("Menu", first, item("Same", isEnabled = false)))

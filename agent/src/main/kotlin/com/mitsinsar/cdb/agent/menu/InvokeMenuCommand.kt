@@ -87,4 +87,6 @@ private fun answerFor(
         is MenuPathMatch.Missing -> Outcome.Failure(AgentError.NotFound(match.closest, MissingSubject.MENU))
         is MenuPathMatch.EndsOnMenu -> Outcome.Failure(AgentError.BadRequest(pathEndsOnMenuText(match.menu)))
         is MenuPathMatch.Disabled -> Outcome.Failure(AgentError.BadRequest(disabledItemText(match.entry.name)))
+        is MenuPathMatch.Unreadable -> Outcome.Failure(AgentError.BadRequest(unreadableMenuText(match.menu.name)))
+        is MenuPathMatch.PastItem -> Outcome.Failure(AgentError.BadRequest(itemNotMenuText(match.item.name)))
     }

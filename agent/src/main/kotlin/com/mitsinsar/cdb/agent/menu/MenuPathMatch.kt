@@ -26,6 +26,14 @@ internal sealed interface MenuPathMatch {
     data class Disabled(
         val entry: MenuEntry,
     ) : MenuPathMatch
+
+    data class Unreadable(
+        val menu: MenuEntry,
+    ) : MenuPathMatch
+
+    data class PastItem(
+        val item: MenuEntry,
+    ) : MenuPathMatch
 }
 
 internal fun matchMenuPath(
@@ -42,6 +50,8 @@ private tailrec fun matchFrom(
     matched: List<MenuEntry>,
 ): MenuPathMatch {
     val wanted = path.getOrNull(matched.size) ?: return finishMatch(matched)
+    val parent = matched.lastOrNull()
+    if (level.isEmpty() && parent != null) return matchBelow(parent)
     val entry = findEntry(level, wanted) ?: return missingAt(matched.size, level, wanted)
     return matchFrom(entry.children, path, matched + entry)
 }
@@ -54,6 +64,12 @@ private fun finishMatch(matched: List<MenuEntry>): MenuPathMatch {
         else -> MenuPathMatch.Item(matched.map { step -> step.name }, entry)
     }
 }
+
+private fun matchBelow(parent: MenuEntry): MenuPathMatch =
+    when (parent.kind) {
+        MenuEntryKind.MENU -> MenuPathMatch.Unreadable(parent)
+        else -> MenuPathMatch.PastItem(parent)
+    }
 
 private fun missingAt(
     index: Int,
