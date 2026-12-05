@@ -95,6 +95,27 @@ class CheckFailedTextTest {
     }
 
     @Test
+    fun `says a mixed box is mixed when it was expected checked`() {
+        val mixedBox = sampleNode(name = "Select all").copy(role = "check box", states = setOf(NodeState.MIXED))
+        val error = AgentError.CheckFailed(ElementCheck.HasState(NodeState.CHECKED, true), mixedBox)
+
+        assertEquals(
+            "Expected check box \"Select all\" in $APP_LABEL to be checked, but it is mixed",
+            describeCheckFailed(APP_LABEL, error),
+        )
+    }
+
+    @Test
+    fun `says an element is not unchecked when it was expected unchecked`() {
+        val error = AgentError.CheckFailed(ElementCheck.HasState(NodeState.UNCHECKED, true), button)
+
+        assertEquals(
+            "Expected push button \"Save\" in $APP_LABEL to be unchecked, but it is not unchecked",
+            describeCheckFailed(APP_LABEL, error),
+        )
+    }
+
+    @Test
     fun `says an element is still there when it was expected gone`() {
         val error = AgentError.CheckFailed(ElementCheck.Gone, button)
 

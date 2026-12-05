@@ -6,6 +6,7 @@ import com.mitsinsar.cdb.cli.text.roleAndName
 import com.mitsinsar.cdb.cli.text.stateWord
 import com.mitsinsar.cdb.protocol.request.ElementCheck
 import com.mitsinsar.cdb.protocol.response.AgentError
+import com.mitsinsar.cdb.protocol.tree.NodeState
 import com.mitsinsar.cdb.protocol.tree.UiNode
 
 internal fun describeCheckFailed(
@@ -24,8 +25,21 @@ private fun foundInstead(
         ElementCheck.Exists -> ""
         ElementCheck.Gone -> ", but it is still there"
         is ElementCheck.HasValue -> foundValue(node.value)
-        is ElementCheck.HasState -> ", but it is ${stateWord(check.copy(isExpected = !check.isExpected))}"
+        is ElementCheck.HasState -> foundState(check, node)
     }
+
+private fun foundState(
+    check: ElementCheck.HasState,
+    node: UiNode,
+): String {
+    if (isCheckedExpectedOnMixed(check, node)) return ", but it is mixed"
+    return ", but it is ${stateWord(check.copy(isExpected = !check.isExpected))}"
+}
+
+private fun isCheckedExpectedOnMixed(
+    check: ElementCheck.HasState,
+    node: UiNode,
+): Boolean = check.state == NodeState.CHECKED && check.isExpected && NodeState.MIXED in node.states
 
 private fun foundValue(value: String?): String {
     if (value == null) return ", but it has no value"
