@@ -18,6 +18,7 @@ import java.util.concurrent.CountDownLatch
 
 private const val SEPARATOR_ROLE = "separator"
 private const val BELOW_PANE_Y = 300.0
+private const val INSIDE_PANE_Y = 50.0
 private const val SHORTEST_EDT_TIMEOUT_MS = 1L
 
 class TapCommandTest {
@@ -190,6 +191,21 @@ class TapCommandTest {
 
         assertEquals(Outcome.Failure(stillScrolledOutError(1)), outcome)
         assertEquals(1, input.wheelCount)
+    }
+
+    @Test
+    fun `refuses a screen menu bar item when the target is gone after scrolling`() {
+        val menuBar = menuBarNode("View", menuBarNode("Save"))
+        val scrolledOut = completeReadOf(menuBar, scrollPane(paneViewport, saveRowAt(BELOW_PANE_Y)))
+        val inView = completeReadOf(menuBar, scrollPane(paneViewport, saveRowAt(INSIDE_PANE_Y)))
+        val treeReader = ScriptedTreeReader(listOf(scrolledOut, scrolledOut, inView, completeReadOf(menuBar)))
+        val inViewPointer =
+            InViewPointer(edtTargetPointerOver(treeReader) { true }, scrollIntoViewOver(treeReader, input))
+
+        val outcome = TapCommand(inViewPointer).handle(Command.Tap(exactText("Save"), window = null), connected)
+
+        val message = "\"Save\" is in the macOS menu bar; use cdb menu \"View\" \"Save\""
+        assertEquals(Outcome.Failure(AgentError.BadRequest(message)), outcome)
     }
 
     @Test

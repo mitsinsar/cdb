@@ -128,7 +128,7 @@ private fun pointedAfterScrolling(
     steps: Int,
 ): TargetPoint =
     when (pointing) {
-        is Pointing.Final -> pointWithScrolledSteps(pointing.point, steps)
+        is Pointing.Final -> pointWithScrolledSteps(answerAfterWait(pointing.point), steps)
         Pointing.NeedsScroll -> TargetPoint.Refused(stillScrolledOutError(steps))
     }
 
