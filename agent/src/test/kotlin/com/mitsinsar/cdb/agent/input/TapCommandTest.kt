@@ -194,6 +194,19 @@ class TapCommandTest {
     }
 
     @Test
+    fun `answers ambiguous without scrolling when several scrolled out elements match`() {
+        val read = paneReadWithSavesAt(BELOW_PANE_Y, BELOW_PANE_Y + 30.0)
+        val treeReader = ScriptedTreeReader(listOf(read))
+        val command = TapCommand(inViewPointerRecordedBy(treeReader, scrollIntoViewOver(treeReader, input)))
+
+        val outcome = command.handle(Command.Tap(exactText("Save"), window = null), connected)
+
+        val matches = listOf(saveRowAt(BELOW_PANE_Y), saveRowAt(BELOW_PANE_Y + 30.0))
+        assertEquals(Outcome.Failure(AgentError.Ambiguous(matches)), outcome)
+        assertEquals(0, input.wheelCount)
+    }
+
+    @Test
     fun `refuses a screen menu bar item when the target is gone after scrolling`() {
         val menuBar = menuBarNode("View", menuBarNode("Save"))
         val scrolledOut = completeReadOf(menuBar, scrollPane(paneViewport, saveRowAt(BELOW_PANE_Y)))

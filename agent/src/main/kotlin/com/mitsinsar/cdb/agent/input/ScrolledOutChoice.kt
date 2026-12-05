@@ -18,7 +18,17 @@ internal fun hasScrolledOutTarget(
     target: TapTarget,
 ): Boolean {
     if (!canScrollTo(target)) return false
-    val node = (chooseScrolledOut(windows, target) as? NodeChoice.Chosen)?.node ?: return false
+    return when (val choice = chooseScrolledOut(windows, target)) {
+        is NodeChoice.Chosen -> isInClippingPane(windows, choice.node)
+        is NodeChoice.Ambiguous -> choice.matches.any { node -> isInClippingPane(windows, node) }
+        NodeChoice.NoMatch, is NodeChoice.IndexOutOfRange -> false
+    }
+}
+
+private fun isInClippingPane(
+    windows: List<WindowTree>,
+    node: UiNode,
+): Boolean {
     val windowTree = windowHolding(windows, node) ?: return false
     return nearestClippingPane(windowTree, node) != null
 }
