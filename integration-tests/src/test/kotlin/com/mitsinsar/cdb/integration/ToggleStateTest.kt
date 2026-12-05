@@ -10,7 +10,10 @@ import com.mitsinsar.cdb.protocol.request.ElementCheck
 import com.mitsinsar.cdb.protocol.request.WaitCondition
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.WaitOutcome
+import com.mitsinsar.cdb.protocol.tree.CHECK_BOX_ROLE
 import com.mitsinsar.cdb.protocol.tree.NodeState
+import com.mitsinsar.cdb.protocol.tree.RADIO_BUTTON_ROLE
+import com.mitsinsar.cdb.protocol.tree.SWITCH_ROLE
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -23,9 +26,6 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 private const val TOGGLES_PROPERTY = "cdb.sample.toggles"
-private const val CHECK_BOX_ROLE = "check box"
-private const val SWITCH_ROLE = "switch"
-private const val RADIO_BUTTON_ROLE = "radio button"
 private const val CHECKBOX_LABEL = "Stay signed in"
 private const val SWITCH_LABEL = "Wi-Fi"
 private const val TRI_STATE_LABEL = "Select all"
