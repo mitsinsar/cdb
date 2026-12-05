@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -68,6 +69,27 @@ class MenuCommandTest {
 
         assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
         assertEquals("No menu bar in SampleAppKt (pid 4812)\n", run.result.stderr)
+    }
+
+    @Test
+    fun `says no menu bar when choosing an item in an app without one`() {
+        val error = AgentError.NotFound(emptyList(), MissingSubject.MENU)
+
+        val run = harness.run(listOf("menu", "View", "Work")) { failed(error) }
+
+        assertEquals(ExitCode.CHECK_FAILED.value, run.result.statusCode)
+        assertEquals("No menu bar in SampleAppKt (pid 4812)\n", run.result.stderr)
+    }
+
+    @Test
+    fun `exits 2 with the agent's reason when a name follows an item`() {
+        val message = "\"Work\" is an item, not a menu"
+
+        val run = harness.run(listOf("menu", "View", "Work", "Now")) { failed(AgentError.BadRequest(message)) }
+
+        assertEquals(ExitCode.BAD_USAGE.value, run.result.statusCode)
+        assertTrue(run.result.stderr.contains(message), "Stderr: ${run.result.stderr}")
+        assertFalse(run.result.stderr.contains("No menu bar"), "Stderr: ${run.result.stderr}")
     }
 
     @Test
