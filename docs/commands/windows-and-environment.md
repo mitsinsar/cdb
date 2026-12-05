@@ -52,18 +52,19 @@ Columns, aligned: index, kind (`frame`, `dialog`, or `window` for a popup), the 
 Change one of the app's windows.
 
 ```
-cdb window focus    [-w <window>] [-a <app>] [--json]
-cdb window move     [-w <window>] [-a <app>] [--json] [--] <x>,<y>
-cdb window resize   <width>x<height> [-w <window>] [-a <app>] [--json]
-cdb window minimise [-w <window>] [-a <app>] [--json]
-cdb window restore  [-w <window>] [-a <app>] [--json]
-cdb window close    [-w <window>] [--timeout <duration>] [-a <app>] [--json]
+cdb window focus    [<window>] [-w <window>] [-a <app>] [--json]
+cdb window move     [<window>] <x>,<y> | <x> <y> [-w <window>] [-a <app>] [--json]
+cdb window resize   [<window>] <width>x<height> | <width> <height> [-w <window>] [-a <app>] [--json]
+cdb window minimise [<window>] [-w <window>] [-a <app>] [--json]
+cdb window restore  [<window>] [-w <window>] [-a <app>] [--json]
+cdb window close    [<window>] [-w <window>] [--timeout <duration>] [-a <app>] [--json]
 ```
 
 ```bash
-cdb window move 100,80 -w 0
+cdb window move 0 100,80
 cdb window move -w Dialog -- -19000,-19500
 cdb window resize 1280x800
+cdb window resize 1 1600 1000
 cdb window minimise -w Settings
 cdb window restore -w Settings
 cdb window focus -w Settings
@@ -83,13 +84,15 @@ cdb window close -w "Save changes?"
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
-| `-w`, `--window <title or index>` | Window to change. A number is an index | the app's only showing window |
+| `-w`, `--window <title or index>` | Window to change, the same as the positional `<window>`. A number is an index | the app's only showing window |
 | `--timeout <duration>` | `close` only: how long to wait for the window to go, at most `1m` | `5s` |
 | `-a <app>` | App to act on, by name or pid | the only running app |
 | `--json` | Print the result as JSON | |
 
+- **The window** can be the first argument or `-w`, with the same meaning: `cdb window close 1` is `cdb window close -w 1`. A word of digits is an index, so a window titled with a number only is not reachable by title. Giving it both ways exits 2, naming both.
+- **Two numbers.** `move` and `resize` also take the numbers apart: `cdb window resize 1600 1000`, `cdb window resize 1 1600 1000` (window 1), `cdb window move Dialog 100 80`. With two words, the second one holding `,` (move) or `x` (resize) is the geometry and the first is the window; otherwise both are numbers. `cdb window resize 800x600 600` exits 2.
 - **Positions and sizes** are integers in screen points, written as `dump` writes bounds: `100,80` and `1280x800`. A position is within 100000 points of `0,0`; a size is from `1x1` to `16384x16384`.
-- **A negative position** must come after `--`, and everything after `--` is read as the position, so `-w` goes before it: `cdb window move -w Dialog -- -19000,-19500`.
+- **A negative position** must come after `--`, and everything after `--` is read as the position, so `-w` goes before it: `cdb window move -w Dialog -- -19000,-19500`, or `cdb window move Dialog -- -19000 -19500`.
 - **Read back.** Every change is read back once the app has settled, and the command reports the window as it is afterwards. `minimise` and `restore` also wait, up to 2 seconds, until the system reports the change: macOS minimises and restores at the end of its animation, so a `restore` sent right after `minimise` still works. When the window did not end up as asked, the command says what it is now and exits 1.
 - **Focus** is the only command that raises a window or activates the app. It asks the system to bring the app forward first, because macOS does not let a window of an inactive app take focus otherwise. `move`, `resize`, `minimise`, `restore` and `close` never do.
 - **Close** posts the same event as the window's close button, so a Compose `onCloseRequest` runs and the app can save, ask or refuse. cdb never disposes a window. While it waits, cdb prints `Waiting for window "Dialog" of SampleAppKt (pid 4812) to close…` on stderr when stderr is a terminal.
