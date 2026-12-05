@@ -53,12 +53,10 @@ internal fun nodeRoleNameOf(
     return toggleRoleOf(semantics.roleName, semantics.toggleState != null) ?: accessibleRoleName
 }
 
-internal fun composeCheckStatesOf(
-    semantics: NodeSemantics.Read?,
-    roleName: String,
-): Set<NodeState> {
+internal fun composeCheckStatesOf(semantics: NodeSemantics.Read?): Set<NodeState> {
     if (semantics == null) return emptySet()
-    return toggleStatesOf(semantics.toggleState, semantics.isSelected, roleName)
+    val composeToggleRole = toggleRoleOf(semantics.roleName, semantics.toggleState != null)
+    return toggleStatesOf(semantics.toggleState, semantics.isSelected, composeToggleRole)
 }
 
 internal fun withCheckStates(

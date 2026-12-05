@@ -53,6 +53,24 @@ class ToggleSemanticsTest {
         assertEquals(setOf(NodeState.ENABLED, NodeState.MIXED), states)
     }
 
+    @Test
+    fun `checks a selected compose radio button that accessibility reports as a label`() {
+        val states = composeCheckStatesOf(selectedRadioButton())
+
+        assertEquals(setOf(NodeState.CHECKED), states)
+    }
+
+    private fun selectedRadioButton(): NodeSemantics.Read =
+        NodeSemantics.Read(
+            contentDescriptions = null,
+            texts = listOf("Small"),
+            testTag = null,
+            layerKind = null,
+            toggleState = null,
+            isSelected = true,
+            roleName = "RadioButton",
+        )
+
     private fun toggleRead(
         toggle: ToggleRead,
         roleName: String,

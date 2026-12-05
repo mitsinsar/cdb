@@ -81,7 +81,7 @@ internal class AccessibleTreeWalker(
         val semantics = semanticsReader.read(accessible)
         val semanticsRead = semantics as? NodeSemantics.Read
         val roleName = nodeRoleNameOf(roleNameOf(role), semanticsRead)
-        val composeCheckStates = composeCheckStatesOf(semanticsRead, roleName)
+        val composeCheckStates = composeCheckStatesOf(semanticsRead)
         val layer = enterLayer(semantics, position.layer)
         val target = position.target
         val node =
