@@ -199,4 +199,21 @@ class GestureToolsTest {
         val expected = DragRequest(PointerGestureRequest(text = "Card", waitMs = 2_500), toTag = "done")
         assertEquals(listOf(expected), tools.requests)
     }
+
+    @Test
+    fun `reads a scroll to call`() {
+        tools.call("scroll", """{"to":"Save","contains":true,"role":"push button","toIndex":1,"maxSteps":9}""")
+
+        val expected = ScrollRequest(to = "Save", contains = true, role = "push button", toIndex = 1, maxSteps = 9)
+        assertEquals(listOf(expected), tools.requests)
+    }
+
+    @Test
+    fun `reads the tag and the mark of the element a scroll goes to`() {
+        tools.call("scroll", """{"toTag":"save"}""")
+        tools.call("scroll", """{"toMark":6,"waitMs":500}""")
+
+        val expected = listOf(ScrollRequest(toTag = "save"), ScrollRequest(toMark = 6, waitMs = 500))
+        assertEquals(expected, tools.requests)
+    }
 }

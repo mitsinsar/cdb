@@ -19,6 +19,7 @@ private fun readTapRequest(arguments: ToolArguments): ArgumentRead<TapRequest> {
             regex = gesture.regex,
             mark = gesture.mark,
             waitMs = gesture.waitMs,
+            noScroll = gesture.noScroll,
         )
     return arguments.requestOf(request)
 }

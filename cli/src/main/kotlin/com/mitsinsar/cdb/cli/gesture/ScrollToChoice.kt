@@ -57,10 +57,16 @@ internal fun typedScrollFlags(
         TypedScrollFlag(names.direction).takeIf { values.direction },
         TypedScrollFlag(names.until.text).takeIf { values.untilText },
         TypedScrollFlag(names.until.tag).takeIf { values.untilTag },
-        TypedScrollFlag(names.until.contains, names.to.contains).takeIf { values.isContains },
-        TypedScrollFlag(names.until.regex, names.to.regex).takeIf { values.isRegex },
-        TypedScrollFlag(names.until.role, names.to.role).takeIf { values.hasRole },
+        modifierFlag(names.until.contains, names.to.contains, values.isContains),
+        modifierFlag(names.until.regex, names.to.regex, values.isRegex),
+        modifierFlag(names.until.role, names.to.role, values.hasRole),
         containerFlag?.let { flag -> TypedScrollFlag(flag) },
         TypedScrollFlag(names.steps).takeIf { values.hasSteps },
         TypedScrollFlag(names.timeout).takeIf { values.hasTimeout },
     )
+
+private fun modifierFlag(
+    untilName: String,
+    toName: String,
+    isGiven: Boolean,
+): TypedScrollFlag? = TypedScrollFlag(untilName, toName).takeIf { isGiven && untilName != toName }

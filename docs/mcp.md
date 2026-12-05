@@ -68,13 +68,17 @@ The tools marked *selector* below take these, as the CLI's selector does:
 | `at` | `{x, y}` | Window coordinates (pointer tools, and `find`, which lists every showing element under the point, topmost first: an open popup's or dialog's elements before what is beneath) |
 | `mark` | integer ≥ 1 | Number of the element in the last `screenshot` with `marks` (pointer tools, `find`, `assert`, `wait` and `screenshot`). Not with any other of these |
 
-A selector matches only elements that are showing, so a row scrolled out of its list is not found ([Concepts](concepts.md#elements-and-the-tree)).
+A selector matches only elements that are showing, so a row scrolled out of its list is not found by `find` or `assert` ([Concepts](concepts.md#elements-and-the-tree)). The tools that act on an element scroll it into view first, as the next section says.
+
+### Scrolling the target into view
+
+`tap`, `double-tap`, `right-click`, `hover`, `long-press`, `drag` (both ends), and `type`, `key` and `paste` with a target scroll a scrolled-out element's nearest scroll pane first, then act on it in the same call, as the CLI does ([Scrolling the target into view](commands/input.md#scrolling-the-target-into-view)). The text ends with `after scrolling 6 steps` and the JSON gains `scrolledSteps` (only when above 0). Pass `noScroll: true` to act where the element is, which for an element that is not showing is a miss. An element that stays scrolled out fails with `"Save" is scrolled out and 50 steps did not bring it into view`, and nothing is pressed. A numbered element (`mark`) is never scrolled for.
 
 ### Waiting for the element
 
 The tools that act on an element (`tap`, `double-tap`, `right-click`, `hover`, `long-press`, `drag`, `scroll`, `type`, `key` and `paste`) take `waitMs`, an integer from 0 to 60000, like the CLI's `--wait`. When the element or the window is missing, the tool waits up to `waitMs` (default 2000) for it to show, then acts in the same call. `waitMs: 0` fails at once. A numbered element (`mark`) is not waited for. A call that still finds nothing says how long it waited, for example `after waiting 2s`.
 
-`waitMs` above 0 needs an element to wait for: `type`, `key` and `paste` need `into`, `intoTag` or `intoMark` (`on`, `onTag` or `onMark` for `key`), and `scroll` needs `in`, `inTag` or `inMark` and does not go with `until`, which has its own `timeoutMs`. Otherwise the call is invalid params. For `drag`, `waitMs` waits until both ends are there; a drag with a numbered (`mark` or `toMark`) end does not wait. `waitMs: 0` is always accepted. If the app's agent is too old to wait, the tool runs without waiting and the result ends with a note to update cdb in the app.
+`waitMs` above 0 needs an element to wait for: `type`, `key` and `paste` need `into`, `intoTag` or `intoMark` (`on`, `onTag` or `onMark` for `key`), and `scroll` needs `in`, `inTag`, `inMark` or `to`, and does not go with `until`, which has its own `timeoutMs`. Otherwise the call is invalid params. For `drag`, `waitMs` waits until both ends are there; a drag with a numbered (`mark` or `toMark`) end does not wait. `waitMs: 0` is always accepted. If the app's agent is too old to wait, the tool runs without waiting and the result ends with a note to update cdb in the app.
 
 ### Apps and lifecycle
 
@@ -148,16 +152,18 @@ Unlike the CLI, `attach` without an `app` does not list the JVMs on the machine;
 
 | Tool | Parameters | Like |
 | --- | --- | --- |
-| `tap`, `double-tap`, `right-click`, `hover` | selector, `waitMs` | [`cdb tap`](commands/input.md#cdb-tap) and [friends](commands/input.md#cdb-double-tap-cdb-right-click-cdb-hover) |
-| `long-press` | selector, `holdMs` (600 to 30000), `waitMs` | [`cdb long-press`](commands/input.md#cdb-long-press) |
-| `scroll` | `app`, `window`, `direction` (`up`, `down`, `left`, `right`), `in`, `inContains`, `inRegex`, `inTag`, `inRole`, `inIndex`, `inMark`, `steps` (1 to 100), `until`, `untilTag`, `contains`, `regex`, `role`, `maxSteps` (1 to 500), `timeoutMs`, `waitMs` | [`cdb scroll`](commands/input.md#cdb-scroll) |
-| `drag` | selector for the start; `to`, `toContains`, `toRegex`, `toTag`, `toRole`, `toIndex`, `toAt`, `toMark` for the end; `via` (array of up to 20 `{x, y}` window points to pass through); `steps` (1 to 200), `durationMs` (0 to 30000), `waitMs` | [`cdb drag`](commands/input.md#cdb-drag) |
-| `type` | `app`, `window`, `text` (required; empty with `clear: true` only clears the field), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `clear`, `waitMs` | [`cdb type`](commands/input.md#cdb-type) |
-| `key` | `app`, `window`, `keys` (required, array of key specs such as `"cmd+a"`), `on`, `onTag`, `onMark`, `contains`, `regex`, `role`, `index`, `waitMs` | [`cdb key`](commands/input.md#cdb-key) |
-| `paste` | `app`, `window`, `text` (required), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `noRestore`, `waitMs` | [`cdb paste`](commands/input.md#cdb-paste) |
+| `tap`, `double-tap`, `right-click`, `hover` | selector, `waitMs`, `noScroll` | [`cdb tap`](commands/input.md#cdb-tap) and [friends](commands/input.md#cdb-double-tap-cdb-right-click-cdb-hover) |
+| `long-press` | selector, `holdMs` (600 to 30000), `waitMs`, `noScroll` | [`cdb long-press`](commands/input.md#cdb-long-press) |
+| `scroll` | `app`, `window`, `direction` (`up`, `down`, `left`, `right`), `in`, `inContains`, `inRegex`, `inTag`, `inRole`, `inIndex`, `inMark`, `steps` (1 to 100), `until`, `untilTag`, `to`, `toTag`, `toIndex`, `toMark`, `contains`, `regex`, `role` (for `until` or `to`), `maxSteps` (1 to 500), `timeoutMs`, `waitMs` | [`cdb scroll`](commands/input.md#cdb-scroll) |
+| `drag` | selector for the start; `to`, `toContains`, `toRegex`, `toTag`, `toRole`, `toIndex`, `toAt`, `toMark` for the end; `via` (array of up to 20 `{x, y}` window points to pass through); `steps` (1 to 200), `durationMs` (0 to 30000), `waitMs`, `noScroll` | [`cdb drag`](commands/input.md#cdb-drag) |
+| `type` | `app`, `window`, `text` (required; empty with `clear: true` only clears the field), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `clear`, `waitMs`, `noScroll` | [`cdb type`](commands/input.md#cdb-type) |
+| `key` | `app`, `window`, `keys` (required, array of key specs such as `"cmd+a"`), `on`, `onTag`, `onMark`, `contains`, `regex`, `role`, `index`, `waitMs`, `noScroll` | [`cdb key`](commands/input.md#cdb-key) |
+| `paste` | `app`, `window`, `text` (required), `into`, `intoTag`, `intoMark`, `contains`, `regex`, `role`, `index`, `noRestore`, `waitMs`, `noScroll` | [`cdb paste`](commands/input.md#cdb-paste) |
 | `menu` | `app`, `window`, `path` (array of menu names; empty or left out lists the menu bar) | [`cdb menu`](commands/input.md#cdb-menu) |
 | `clipboard-get` | `app` | [`cdb clipboard get`](commands/input.md#cdb-clipboard) |
 | `clipboard-set` | `app`, `text` (required) | [`cdb clipboard set`](commands/input.md#cdb-clipboard) |
+
+`scroll` with `to` scrolls the nearest scroll pane around that element until the element is fully inside it, as [`cdb scroll --to`](commands/input.md#cdb-scroll) does. The text is `Scrolled "Save" into view (6 steps)`, or `"Save" was already in view`. `to`, `toTag` and `toMark` pick the element; `contains`, `regex` and `role` narrow it (the same parameters narrow `until`), `toIndex` picks among several matches, `maxSteps` limits the wheel steps (default 50), and `waitMs` waits for the element. `to` does not go with `direction`, `until`, `untilTag`, `steps`, `timeoutMs` or any `in` parameter; the call is invalid params naming the parameter as given. When no element matches, the result is the usual not-found text with `If it is in a lazy list, try the scroll tool with "until" "Save"`. A scrolled-out `toMark` is refused, since a number cannot follow scrolling.
 
 `menu` lists the menu bar when `path` is empty or left out, and chooses the item at `path` otherwise, as [`cdb menu`](commands/input.md#cdb-menu) does. A `path` with an empty name is an invalid-arguments error: `"path" must not hold an empty name.` A missing menu bar, menu or item (with the closest names), a disabled item and a path that ends on a menu are tool results with `isError: true` and the CLI's message. The success text is the CLI's; the JSON is the CLI's `--json`.
 
@@ -198,7 +204,7 @@ The notes the CLI prints on stderr (nothing to number, more than 150, a partial 
 
 Numbers follow the CLI's order: the topmost [layer](concepts.md#layers) first, then tree order. While a menu or dialog is open its elements come first, elements it covers wholly or at their centre get no number, and an open in-window dialog leaves only its own elements numbered ([Numbered screenshots](commands/reading.md#numbered-screenshots)).
 
-Then pass a number to an input tool: `mark` for `tap`, `double-tap`, `right-click`, `hover`, `long-press` and the start of `drag`; `toMark` for the end of `drag`; `inMark` for `scroll`; `intoMark` for `type` and `paste`; `onMark` for `key`. `find`, `assert`, `wait` and `screenshot` take `mark` too. A mark replaces the rest of that selector.
+Then pass a number to an input tool: `mark` for `tap`, `double-tap`, `right-click`, `hover`, `long-press` and the start of `drag`; `toMark` for the end of `drag`; `inMark` and `toMark` for `scroll`; `intoMark` for `type` and `paste`; `onMark` for `key`. `find`, `assert`, `wait` and `screenshot` take `mark` too. A mark replaces the rest of that selector.
 
 ```json
 {"name":"tap","arguments":{"mark":1}}

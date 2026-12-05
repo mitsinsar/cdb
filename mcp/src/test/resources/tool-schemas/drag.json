@@ -132,6 +132,10 @@
         "minimum": 0,
         "maximum": 60000,
         "description": "drag waitMs."
+      },
+      "noScroll": {
+        "type": "boolean",
+        "description": "drag noScroll."
       }
     },
     "additionalProperties": false

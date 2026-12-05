@@ -10,6 +10,8 @@ internal val roleProperty: SchemaProperty = stringProperty(ParameterName.ROLE)
 
 internal val regexProperty: SchemaProperty = booleanProperty(ParameterName.REGEX)
 
+internal val noScrollProperty: SchemaProperty = booleanProperty(ParameterName.NO_SCROLL)
+
 internal val indexProperty: SchemaProperty = integerProperty(ParameterName.INDEX, FIRST_INDEX.toLong())
 
 internal val elementProperties: List<SchemaProperty> =
@@ -25,6 +27,8 @@ internal val elementProperties: List<SchemaProperty> =
     )
 
 internal fun ToolArguments.contains(): Boolean = flag(ParameterName.CONTAINS)
+
+internal fun ToolArguments.noScroll(): Boolean = flag(ParameterName.NO_SCROLL)
 
 internal fun ToolArguments.index(): Int? = int(ParameterName.INDEX, FIRST_INDEX)
 

@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.mcp
 import com.mitsinsar.cdb.cli.DragText
 import com.mitsinsar.cdb.cli.GestureText
 import com.mitsinsar.cdb.cli.ScrollText
+import com.mitsinsar.cdb.cli.ScrollToText
 import com.mitsinsar.cdb.cli.gesture.DRAG_NAME
 import com.mitsinsar.cdb.cli.gesture.DRAG_TO_VERB
 import com.mitsinsar.cdb.cli.gesture.LONG_PRESS_NAME
@@ -29,7 +30,7 @@ import com.mitsinsar.cdb.protocol.request.SCROLL_UNTIL_MIN_STEPS
 internal fun pointerGestureParameters(kind: PointerGestureKind): Map<String, String> = targetParameters(kind.name)
 
 private fun targetParameters(verb: String): Map<String, String> =
-    appParameters + selectorParameters + targetWaitParameters +
+    appParameters + selectorParameters + targetWaitParameters + noScrollParameters +
         mapOf(
             ParameterName.TEXT to GestureText.textHelp(verb, ParameterName.CONTAINS),
             ParameterName.TAG to GestureText.tagHelp(verb),
@@ -65,11 +66,15 @@ internal fun scrollParameters(): Map<String, String> =
             ParameterName.CONTAINS to SelectorText.CONTAINS_OPTION_HELP,
             ParameterName.ROLE to SelectorText.ROLE_OPTION_HELP,
             ParameterName.REGEX to SelectorText.REGEX_OPTION_HELP,
+            ParameterName.TO to ScrollToText.help(ParameterName.CONTAINS),
+            ParameterName.TO_TAG to ScrollToText.TAG_OPTION_HELP,
+            ParameterName.TO_INDEX to ScrollToText.INDEX_OPTION_HELP,
+            ParameterName.TO_MARK to McpMarkText.markParameterHelp("scroll to"),
             ParameterName.MAX_STEPS to
                 ScrollText.maxStepsHelp(
                     SCROLL_UNTIL_MIN_STEPS..SCROLL_UNTIL_MAX_STEPS,
                     SCROLL_UNTIL_DEFAULT_MAX_STEPS,
-                    ParameterName.UNTIL,
+                    "${ParameterName.UNTIL} or ${ParameterName.TO}",
                 ),
             ParameterName.TIMEOUT_MS to
                 ScrollText.timeoutHelp(SCROLL_UNTIL_DEFAULT_TIMEOUT_MS, McpToolText.MILLISECONDS, ParameterName.UNTIL),

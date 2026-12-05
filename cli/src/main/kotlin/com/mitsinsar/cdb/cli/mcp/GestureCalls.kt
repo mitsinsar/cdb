@@ -78,7 +78,15 @@ private fun sendLongPress(
     val longPress =
         draftWith(
             target,
-        ) { resolved -> Command.LongPress(resolved, window, request.holdMs ?: LONG_PRESS_DEFAULT_MS, waitMs) }
+        ) { resolved ->
+            Command.LongPress(
+                resolved,
+                window,
+                request.holdMs ?: LONG_PRESS_DEFAULT_MS,
+                waitMs,
+                !request.target.noScroll,
+            )
+        }
     val outcome = runner.runIfSupported(request.target.app, longPress)
     return typedOutcomeOf<CommandResult.LongPressed>(outcome).toAnswer { answer ->
         val text = gestureText(LONG_PRESSED, answer.result.node, target)
@@ -105,7 +113,12 @@ private fun sendPointerGesture(
             target,
         ) { resolved ->
             kind.command(
-                PointerGestureAim(resolved, windowOf(request.window), targetWaitOrDefault(request.waitMs)),
+                PointerGestureAim(
+                    resolved,
+                    windowOf(request.window),
+                    targetWaitOrDefault(request.waitMs),
+                    !request.noScroll,
+                ),
             )
         }
     val outcome = kind.send(runner, request.app, draft)

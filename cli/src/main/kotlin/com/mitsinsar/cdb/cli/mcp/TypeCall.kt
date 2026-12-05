@@ -30,7 +30,14 @@ private fun typeInto(
 ): ToolAnswer {
     val type =
         draftWithOptional(target.draft) { resolved ->
-            Command.Type(request.text, resolved, windowOf(request.window), request.clear, target.waitMs)
+            Command.Type(
+                request.text,
+                resolved,
+                windowOf(request.window),
+                request.clear,
+                target.waitMs,
+                !request.noScroll,
+            )
         }
     return typedOutcomeOf<CommandResult.Typed>(runner.runIfSupported(request.app, type)).toAnswer { answer ->
         succeeded(typeResultText(request.text, answer.result), CommandResultCodec.encodeObject(answer.result))

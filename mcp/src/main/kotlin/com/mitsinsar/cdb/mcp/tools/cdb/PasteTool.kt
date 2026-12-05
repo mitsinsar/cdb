@@ -16,6 +16,7 @@ private val pasteSchema =
             markProperty(ParameterName.INTO_MARK),
             booleanProperty(ParameterName.NO_RESTORE),
             targetWaitProperty,
+            noScrollProperty,
         ),
         required = listOf(ParameterName.TEXT),
     )
@@ -38,6 +39,7 @@ private fun readPasteRequest(arguments: ToolArguments): ArgumentRead<PasteReques
                 intoMark = arguments.mark(ParameterName.INTO_MARK),
                 noRestore = arguments.flag(ParameterName.NO_RESTORE),
                 waitMs = arguments.targetWait(),
+                noScroll = arguments.noScroll(),
             )
         }
     return arguments.checked(request)

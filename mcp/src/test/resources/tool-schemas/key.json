@@ -19,7 +19,8 @@
       "role": { "type": "string", "description": "key role." },
       "regex": { "type": "boolean", "description": "key regex." },
       "onMark": { "type": "integer", "minimum": 1, "description": "key onMark." },
-      "waitMs": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "key waitMs." }
+      "waitMs": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "key waitMs." },
+      "noScroll": { "type": "boolean", "description": "key noScroll." }
     },
     "required": ["keys"],
     "additionalProperties": false

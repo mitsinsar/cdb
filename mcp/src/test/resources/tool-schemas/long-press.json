@@ -69,6 +69,10 @@
         "minimum": 0,
         "maximum": 60000,
         "description": "long-press waitMs."
+      },
+      "noScroll": {
+        "type": "boolean",
+        "description": "long-press noScroll."
       }
     },
     "additionalProperties": false

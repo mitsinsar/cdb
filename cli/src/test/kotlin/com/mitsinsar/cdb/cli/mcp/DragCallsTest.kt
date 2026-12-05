@@ -158,4 +158,13 @@ class DragCallsTest {
 
         assertEquals(listOf(9_000L), harness.sent.map { command -> (command as Command.Drag).targetWaitMs })
     }
+
+    @Test
+    fun `sends noScroll with a drag`() {
+        val request = DragRequest(PointerGestureRequest(tag = "card", noScroll = true), toTag = "done")
+
+        harness.toolsAnswering(CommandResult.Dragged(GESTURE_SETTINGS, LATER_ROW)).drag(request)
+
+        assertEquals(listOf(false), harness.sent.map { command -> (command as Command.Drag).scrollIntoView })
+    }
 }

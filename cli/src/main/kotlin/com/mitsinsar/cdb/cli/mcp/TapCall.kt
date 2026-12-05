@@ -12,4 +12,4 @@ internal fun tapElement(
 ): ToolAnswer = pointerGesture(TAP_KIND, request.asPointerGesture(), runner)
 
 private fun TapRequest.asPointerGesture(): PointerGestureRequest =
-    PointerGestureRequest(app, window, text, tag, at, contains, index, role, regex, mark, waitMs)
+    PointerGestureRequest(app, window, text, tag, at, contains, index, role, regex, mark, waitMs, noScroll)

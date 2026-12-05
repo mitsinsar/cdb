@@ -13,4 +13,5 @@ data class TypeRequest(
     val intoMark: Int? = null,
     val clear: Boolean = false,
     val waitMs: Long? = null,
+    val noScroll: Boolean = false,
 )

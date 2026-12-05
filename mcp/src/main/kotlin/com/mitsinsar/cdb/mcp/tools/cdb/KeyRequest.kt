@@ -19,4 +19,5 @@ data class KeyRequest(
     val regex: Boolean = false,
     val onMark: Int? = null,
     val waitMs: Long? = null,
+    val noScroll: Boolean = false,
 )

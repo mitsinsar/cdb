@@ -31,7 +31,13 @@ private fun pressOn(
 ): ToolAnswer {
     val key =
         draftWithOptional(target.draft) { resolved ->
-            Command.Key(request.keys.map(RequestedKey::keyPress), resolved, windowOf(request.window), target.waitMs)
+            Command.Key(
+                request.keys.map(RequestedKey::keyPress),
+                resolved,
+                windowOf(request.window),
+                target.waitMs,
+                !request.noScroll,
+            )
         }
     return typedOutcomeOf<CommandResult.Pressed>(runner.runIfSupported(request.app, key)).toAnswer { answer ->
         val text = pressedText(answer.result, request.keys.map(RequestedKey::spec))

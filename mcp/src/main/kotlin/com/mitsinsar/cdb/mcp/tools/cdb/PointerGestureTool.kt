@@ -13,6 +13,7 @@ internal fun pointerGestureProperties(): List<SchemaProperty> =
         regexProperty,
         markProperty(ParameterName.MARK),
         targetWaitProperty,
+        noScrollProperty,
     )
 
 internal fun pointerGestureSchema(tool: String): ToolSchema = ToolSchema(tool, pointerGestureProperties())
@@ -45,4 +46,5 @@ internal fun ToolArguments.pointerGesture(): PointerGestureRequest =
         regex = regex(),
         mark = mark(ParameterName.MARK),
         waitMs = targetWait(),
+        noScroll = noScroll(),
     )

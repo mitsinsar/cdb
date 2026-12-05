@@ -15,7 +15,8 @@
       "regex": { "type": "boolean", "description": "paste regex." },
       "intoMark": { "type": "integer", "minimum": 1, "description": "paste intoMark." },
       "noRestore": { "type": "boolean", "description": "paste noRestore." },
-      "waitMs": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "paste waitMs." }
+      "waitMs": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "paste waitMs." },
+      "noScroll": { "type": "boolean", "description": "paste noScroll." }
     },
     "required": ["text"],
     "additionalProperties": false

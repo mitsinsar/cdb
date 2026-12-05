@@ -71,10 +71,10 @@ class GestureToolDescriptionsTest {
     }
 
     @Test
-    fun `names the until parameter when describing the most steps of a scroll`() {
+    fun `names the until and to parameters when describing the most steps of a scroll`() {
         val description = describeTool(ToolName.SCROLL).parameters.getValue(ParameterName.MAX_STEPS)
 
-        assertEquals("Most wheel steps to take with until, from 1 to 500. Default: 50.", description)
+        assertEquals("Most wheel steps to take with until or to, from 1 to 500. Default: 50.", description)
     }
 
     @Test
@@ -109,5 +109,34 @@ class GestureToolDescriptionsTest {
                 ToolName.SCROLL to "A value above 0 needs a target: in, inTag or inMark.",
             )
         assertEquals(expected, clauses)
+    }
+
+    @Test
+    fun `names the contains parameter when describing the element a scroll goes to`() {
+        val description = describeTool(ToolName.SCROLL).parameters.getValue(ParameterName.TO)
+
+        val expected =
+            "Scroll the element with this text into view: an exact match on its name, unless contains is given."
+        assertEquals(expected, description)
+    }
+
+    @Test
+    fun `describes noScroll for every tool that scrolls an element into view`() {
+        val tools =
+            listOf(
+                ToolName.TAP,
+                ToolName.DOUBLE_TAP,
+                ToolName.RIGHT_CLICK,
+                ToolName.HOVER,
+                ToolName.LONG_PRESS,
+                ToolName.DRAG,
+                ToolName.TYPE,
+                ToolName.KEY,
+                ToolName.PASTE,
+            )
+
+        val described = tools.filter { tool -> ParameterName.NO_SCROLL in describeTool(tool).parameters }
+
+        assertEquals(tools, described)
     }
 }

@@ -16,6 +16,7 @@ private val typeSchema =
             markProperty(ParameterName.INTO_MARK),
             booleanProperty(ParameterName.CLEAR),
             targetWaitProperty,
+            noScrollProperty,
         ),
         required = listOf(ParameterName.TEXT),
     )
@@ -42,6 +43,7 @@ private fun readTypeRequest(arguments: ToolArguments): ArgumentRead<TypeRequest>
                     intoMark = arguments.mark(ParameterName.INTO_MARK),
                     clear = isClear,
                     waitMs = arguments.targetWait(),
+                    noScroll = arguments.noScroll(),
                 )
             }
     return arguments.checked(request)

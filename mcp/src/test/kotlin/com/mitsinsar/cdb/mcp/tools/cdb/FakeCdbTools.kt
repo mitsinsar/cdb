@@ -80,6 +80,7 @@ val describedParameters =
         "quietForMs",
         "holdMs",
         "waitMs",
+        "noScroll",
         "direction",
         "in",
         "inContains",

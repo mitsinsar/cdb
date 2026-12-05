@@ -30,7 +30,14 @@ private fun pasteInto(
 ): ToolAnswer {
     val paste =
         draftWithOptional(target.draft) { resolved ->
-            Command.Paste(request.text, resolved, windowOf(request.window), !request.noRestore, target.waitMs)
+            Command.Paste(
+                request.text,
+                resolved,
+                windowOf(request.window),
+                !request.noRestore,
+                target.waitMs,
+                !request.noScroll,
+            )
         }
     return typedOutcomeOf<CommandResult.Pasted>(runner.runIfSupported(request.app, paste)).toAnswer { answer ->
         succeeded(pastedText(answer.result), CommandResultCodec.encodeObject(answer.result))

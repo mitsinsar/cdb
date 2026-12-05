@@ -63,6 +63,10 @@
         "minimum": 0,
         "maximum": 60000,
         "description": "hover waitMs."
+      },
+      "noScroll": {
+        "type": "boolean",
+        "description": "hover noScroll."
       }
     },
     "additionalProperties": false

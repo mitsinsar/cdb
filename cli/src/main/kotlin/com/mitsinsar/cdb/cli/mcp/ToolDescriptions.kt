@@ -130,7 +130,7 @@ private fun dumpParameters(): Map<String, String> =
         )
 
 private fun tapParameters(): Map<String, String> =
-    appParameters + selectorParameters + targetWaitParameters +
+    appParameters + selectorParameters + targetWaitParameters + noScrollParameters +
         mapOf(
             ParameterName.TEXT to GestureText.textHelp(TAP_KIND.name, ParameterName.CONTAINS),
             ParameterName.TAG to TapText.TAG_OPTION_HELP,
@@ -139,7 +139,7 @@ private fun tapParameters(): Map<String, String> =
         )
 
 private fun typeParameters(): Map<String, String> =
-    appParameters + selectorParameters +
+    appParameters + selectorParameters + noScrollParameters +
         optionalTargetWaitParameters(ParameterName.INTO, ParameterName.INTO_TAG, ParameterName.INTO_MARK) +
         mapOf(
             ParameterName.TEXT to McpToolText.TYPED_TEXT_HELP,
@@ -150,7 +150,7 @@ private fun typeParameters(): Map<String, String> =
         )
 
 private fun keyParameters(): Map<String, String> =
-    appParameters + selectorParameters +
+    appParameters + selectorParameters + noScrollParameters +
         optionalTargetWaitParameters(ParameterName.ON, ParameterName.ON_TAG, ParameterName.ON_MARK) +
         mapOf(
             ParameterName.KEYS to InputText.KEYS_HELP,

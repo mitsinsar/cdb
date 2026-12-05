@@ -193,4 +193,41 @@ class PointerCallsTest {
         val message = (answer as ToolAnswer.Failed).message
         assertTrue(!message.contains("cannot wait"), message)
     }
+
+    @Test
+    fun `sends noScroll with a tap`() {
+        harness
+            .toolsAnswering(
+                CommandResult.Tapped(GESTURE_SETTINGS),
+            ).tap(TapRequest(text = "Settings", noScroll = true))
+
+        val target = TapTarget.ByText("Settings", TextMatch.EXACT, index = null)
+        val expected = Command.Tap(target, window = null, DEFAULT_TARGET_WAIT_MS, scrollIntoView = false)
+        assertEquals(listOf<Command>(expected), harness.sent)
+    }
+
+    @Test
+    fun `sends noScroll with a hover`() {
+        val request = PointerGestureRequest(tag = "a", noScroll = true)
+
+        harness.toolsAnswering(CommandResult.Hovered(GESTURE_SETTINGS)).hover(request)
+
+        assertEquals(listOf(false), harness.sent.map { command -> (command as Command.Hover).scrollIntoView })
+    }
+
+    @Test
+    fun `sends noScroll with a long press`() {
+        val request = LongPressRequest(PointerGestureRequest(tag = "photo", noScroll = true))
+
+        harness.toolsAnswering(CommandResult.LongPressed(GESTURE_SETTINGS)).longPress(request)
+
+        assertEquals(listOf(false), harness.sent.map { command -> (command as Command.LongPress).scrollIntoView })
+    }
+
+    @Test
+    fun `scrolls into view by default`() {
+        harness.toolsAnswering(CommandResult.Tapped(GESTURE_SETTINGS)).tap(TapRequest(text = "Settings"))
+
+        assertEquals(listOf(true), harness.sent.map { command -> (command as Command.Tap).scrollIntoView })
+    }
 }

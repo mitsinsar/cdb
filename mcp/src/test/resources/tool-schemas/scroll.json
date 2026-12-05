@@ -77,6 +77,20 @@
         "type": "boolean",
         "description": "scroll regex."
       },
+      "to": {
+        "type": "string",
+        "description": "scroll to."
+      },
+      "toTag": {
+        "type": "string",
+        "description": "scroll toTag."
+      },
+      "toIndex": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "scroll toIndex."
+      },
+      "toMark": { "type": "integer", "minimum": 1, "description": "scroll toMark." },
       "maxSteps": {
         "type": "integer",
         "minimum": 1,

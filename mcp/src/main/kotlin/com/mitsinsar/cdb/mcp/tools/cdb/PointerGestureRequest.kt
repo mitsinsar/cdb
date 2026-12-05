@@ -14,4 +14,5 @@ data class PointerGestureRequest(
     val regex: Boolean = false,
     val mark: Int? = null,
     val waitMs: Long? = null,
+    val noScroll: Boolean = false,
 )

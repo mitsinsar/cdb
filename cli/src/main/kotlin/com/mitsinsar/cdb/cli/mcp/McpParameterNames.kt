@@ -175,10 +175,10 @@ internal val SCROLL_PARAMETERS =
             SelectorNames(
                 quoted(ParameterName.TO),
                 quoted(ParameterName.TO_TAG),
-                quoted(ParameterName.TO_CONTAINS),
+                quoted(ParameterName.CONTAINS),
                 quoted(ParameterName.TO_INDEX),
-                quoted(ParameterName.TO_ROLE),
-                quoted(ParameterName.TO_REGEX),
+                quoted(ParameterName.ROLE),
+                quoted(ParameterName.REGEX),
             ),
         direction = quoted(ParameterName.DIRECTION),
         container =
@@ -212,6 +212,8 @@ internal val DRAG_END_PARAMETERS =
     )
 
 internal val SCROLL_CONTAINER_PARAMETERS = InputTargetNames(SCROLL_PARAMETERS.container, quoted(ParameterName.IN_MARK))
+
+internal val SCROLL_TO_PARAMETERS = InputTargetNames(SCROLL_PARAMETERS.to, quoted(ParameterName.TO_MARK))
 
 internal val TARGET_WAIT_PARAMETER = quoted(ParameterName.WAIT_MS)
 

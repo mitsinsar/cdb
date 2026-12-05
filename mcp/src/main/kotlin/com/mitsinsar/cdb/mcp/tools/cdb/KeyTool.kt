@@ -15,6 +15,7 @@ private val keySchema =
             regexProperty,
             markProperty(ParameterName.ON_MARK),
             targetWaitProperty,
+            noScrollProperty,
         ),
         required = listOf(ParameterName.KEYS),
     )
@@ -40,6 +41,7 @@ private fun readKeyRequest(
                 regex = arguments.regex(),
                 onMark = arguments.mark(ParameterName.ON_MARK),
                 waitMs = arguments.targetWait(),
+                noScroll = arguments.noScroll(),
             )
         }
     return arguments.checked(request)

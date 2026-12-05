@@ -25,6 +25,10 @@
         "minimum": 0,
         "maximum": 60000,
         "description": "tap waitMs."
+      },
+      "noScroll": {
+        "type": "boolean",
+        "description": "tap noScroll."
       }
     },
     "additionalProperties": false

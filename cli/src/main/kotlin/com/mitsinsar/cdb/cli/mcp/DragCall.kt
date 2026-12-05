@@ -82,6 +82,7 @@ private fun dragDraftOf(
             request.durationMs ?: DRAG_DEFAULT_DURATION_MS,
             request.via.map { point -> Point(point.x, point.y) },
             targetWaitOrDefault(request.from.waitMs),
+            !request.from.noScroll,
         )
     }
 

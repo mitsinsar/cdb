@@ -204,4 +204,20 @@ class InputCallsTest {
 
         assertEquals(listOf<Command>(Command.Type("hi", target = null, window = null, clear = false)), sent)
     }
+
+    @Test
+    fun `sends noScroll with a type`() {
+        tools().type(TypeRequest(text = "hi", into = "Search", noScroll = true))
+
+        assertEquals(listOf(false), sent.map { command -> (command as Command.Type).scrollIntoView })
+    }
+
+    @Test
+    fun `sends noScroll with a key`() {
+        val keys = listOf(RequestedKey("tab", KeyPress(KeyName.TAB)))
+
+        tools().key(KeyRequest(keys = keys, on = "Search", noScroll = true))
+
+        assertEquals(listOf(false), sent.map { command -> (command as Command.Key).scrollIntoView })
+    }
 }

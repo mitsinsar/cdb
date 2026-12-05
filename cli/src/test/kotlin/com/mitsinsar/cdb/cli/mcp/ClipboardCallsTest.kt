@@ -144,4 +144,11 @@ class ClipboardCallsTest {
     }
 
     private fun answered(outcome: Response.Outcome) = ClientResult.Answered(outcome)
+
+    @Test
+    fun `sends noScroll with a paste`() {
+        tools(CommandResult.Pasted(search, 2)).paste(PasteRequest(text = "hi", into = "Search", noScroll = true))
+
+        assertEquals(listOf(false), sent.map { command -> (command as Command.Paste).scrollIntoView })
+    }
 }
