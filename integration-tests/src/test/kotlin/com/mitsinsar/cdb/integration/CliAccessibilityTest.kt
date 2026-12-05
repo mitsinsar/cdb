@@ -1,9 +1,12 @@
 package com.mitsinsar.cdb.integration
 
+import com.github.ajalt.clikt.testing.CliktCommandTestResult
 import com.mitsinsar.cdb.protocol.json.JsonArray
 import com.mitsinsar.cdb.protocol.json.JsonNumber
 import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.json.JsonString
+import com.mitsinsar.cdb.protocol.tree.Bounds
+import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
@@ -21,17 +24,17 @@ private const val FLOOR_COMPOSE_VERSION = "1.5.12"
 class CliAccessibilityTest {
     private val sharedUnnamedElements =
         listOf(
-            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "logo", "0,169 24x24"),
-            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, null, "0,193 40x40"),
-            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "spinner", "300,209 24x24"),
-            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "double-target", "620,0 40x40"),
-            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "long-target", "620,40 40x40"),
-            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "hover-target", "620,97 40x40"),
-            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "lines-end", "620,648 40x40"),
-            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "card", "620,233 40x40"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "logo", "24x24"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, null, "40x40"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "spinner", "24x24"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "double-target", "40x40"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "long-target", "40x40"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "hover-target", "40x40"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "lines-end", "40x40"),
+            ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, "card", "40x40"),
         )
-    private val redSquare = ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, null, "400,250 100x100")
-    private val dialogIconButton = ReportedFinding(UNLABELLED_CONTROL, PUSH_BUTTON_ROLE, null, "12,77 24x24")
+    private val redSquare = ReportedFinding(UNNAMED_ELEMENT, UNKNOWN_ROLE, null, "100x100")
+    private val dialogIconButton = ReportedFinding(UNLABELLED_CONTROL, PUSH_BUTTON_ROLE, null, "24x24")
 
     @ParameterizedTest
     @MethodSource(SAMPLE_APPS_SOURCE)
@@ -39,10 +42,14 @@ class CliAccessibilityTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val result = withSearchField(sample, cdbHome) { runCli(cdbHome, listOf("accessibility", "--json", "-w", "0")) }
+        val audit =
+            withSearchField(sample, cdbHome) { app ->
+                auditOf(app, runCli(cdbHome, listOf("accessibility", "--json", "-w", "0")))
+            }
 
-        assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
-        assertEquals(expectedUnnamedElements(sample), reportedFindingsOf(parseObject(result.stdout.trim())))
+        assertEquals(0, audit.result.statusCode, "Stderr: ${audit.result.stderr}")
+        assertEquals(expectedUnnamedElements(sample), reportedFindingsOf(audit.findings))
+        assertFoundNodesAreDumped(audit)
     }
 
     @ParameterizedTest
@@ -51,53 +58,87 @@ class CliAccessibilityTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val result =
-            withSearchField(sample, cdbHome) {
+        val audit =
+            withSearchField(sample, cdbHome) { app ->
                 openDialog(cdbHome)
                 val waited = runCli(cdbHome, listOf("wait", "-w", DIALOG_TITLE, DIALOG_CLOSE_BUTTON))
                 assertEquals(0, waited.statusCode, "Stderr: ${waited.stderr}")
-                runCli(cdbHome, listOf("accessibility", "--json", "-w", DIALOG_TITLE))
+                auditOf(app, runCli(cdbHome, listOf("accessibility", "--json", "-w", DIALOG_TITLE)))
             }
 
+        val result = audit.result
         assertEquals(CHECK_FAILED_EXIT_CODE, result.statusCode, "Stdout: ${result.stdout} Stderr: ${result.stderr}")
-        assertEquals(listOf(dialogIconButton), reportedFindingsOf(parseObject(result.stdout.trim())))
+        assertEquals(listOf(dialogIconButton), reportedFindingsOf(audit.findings))
+        assertFoundNodesAreDumped(audit)
+    }
+
+    private fun auditOf(
+        app: SampleAppProcess,
+        result: CliktCommandTestResult,
+    ): Audit = Audit(result, findingsOf(result), dumpNodes(app))
+
+    private fun findingsOf(result: CliktCommandTestResult): List<JsonObject> {
+        if (result.stdout.isBlank()) return emptyList()
+        val windows = parseObject(result.stdout.trim()).fields["windows"] as JsonArray
+        return windows.items.flatMap { window ->
+            ((window as JsonObject).fields["findings"] as JsonArray).items.map { finding -> finding as JsonObject }
+        }
+    }
+
+    // Positions depend on the fonts and display of the machine, so a found node is checked against the dump instead.
+    private fun assertFoundNodesAreDumped(audit: Audit) {
+        val dumpedNodes = audit.dumpedNodes.map(::placedNodeOf).toSet()
+        val foundNodes = audit.findings.map { finding -> placedNodeOf(finding.fields["node"] as JsonObject) }
+        val undumpedNodes = foundNodes.filterNot { node -> node in dumpedNodes }
+        assertEquals(emptyList<PlacedNode>(), undumpedNodes, "Found nodes the dump does not have")
     }
 
     // On Compose 1.5.12 the red square (a box with only a background) has no node of its own.
     private fun expectedUnnamedElements(sample: SampleAppBuild): List<ReportedFinding> =
         if (sample.composeVersion == FLOOR_COMPOSE_VERSION) sharedUnnamedElements else sharedUnnamedElements + redSquare
 
-    private fun reportedFindingsOf(report: JsonObject): List<ReportedFinding> =
-        (report.fields["windows"] as JsonArray).items.flatMap { window ->
-            ((window as JsonObject).fields["findings"] as JsonArray).items.map { finding ->
-                reportedFindingOf(finding as JsonObject)
-            }
+    private fun reportedFindingsOf(findings: List<JsonObject>): List<ReportedFinding> =
+        findings.map { finding ->
+            val node = placedNodeOf(finding.fields["node"] as JsonObject)
+            val problem = (finding.fields["problem"] as JsonString).value
+            ReportedFinding(problem, node.role, node.testTag, sizeOf(node.bounds))
         }
 
-    private fun reportedFindingOf(finding: JsonObject): ReportedFinding {
-        val node = finding.fields["node"] as JsonObject
-        return ReportedFinding(
-            problem = (finding.fields["problem"] as JsonString).value,
+    private fun placedNodeOf(node: JsonObject): PlacedNode =
+        PlacedNode(
             role = (node.fields["role"] as JsonString).value,
             testTag = (node.fields["testTag"] as? JsonString)?.value,
-            bounds = boundsTextOf(node.fields["bounds"] as JsonObject),
+            bounds = boundsOf(node.fields["bounds"] as JsonObject),
         )
-    }
 
-    private fun boundsTextOf(bounds: JsonObject): String {
-        val position = "${pointsOf(bounds, "x")},${pointsOf(bounds, "y")}"
-        return "$position ${pointsOf(bounds, "width")}x${pointsOf(bounds, "height")}"
-    }
+    private fun placedNodeOf(node: UiNode): PlacedNode = PlacedNode(node.role, node.testTag, node.bounds)
+
+    private fun boundsOf(bounds: JsonObject): Bounds =
+        Bounds(pointsOf(bounds, "x"), pointsOf(bounds, "y"), pointsOf(bounds, "width"), pointsOf(bounds, "height"))
 
     private fun pointsOf(
         bounds: JsonObject,
         field: String,
-    ): Int = (bounds.fields[field] as JsonNumber).value.toInt()
+    ): Double = (bounds.fields[field] as JsonNumber).value
+
+    private fun sizeOf(bounds: Bounds): String = "${bounds.width.toInt()}x${bounds.height.toInt()}"
+
+    private data class Audit(
+        val result: CliktCommandTestResult,
+        val findings: List<JsonObject>,
+        val dumpedNodes: List<UiNode>,
+    )
+
+    private data class PlacedNode(
+        val role: String,
+        val testTag: String?,
+        val bounds: Bounds,
+    )
 
     private data class ReportedFinding(
         val problem: String,
         val role: String,
         val testTag: String?,
-        val bounds: String,
+        val size: String,
     )
 }
