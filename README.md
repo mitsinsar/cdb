@@ -94,6 +94,7 @@ cdb is early and unreleased: nothing is published yet, so build it from source.
 | [App hooks](docs/hooks.md) | Expose state, routes and deep links with `cdb-hooks` |
 | [Client library](docs/client-library.md) | Drive an app from a Kotlin or Java test |
 | [MCP server](docs/mcp.md) | Set up `cdb mcp` and every tool |
+| [Usage tips for AI agents](docs/agents.md) | A block to paste into an agent's instructions |
 | [Gradle plugin](docs/gradle-plugin.md) | Apply `com.mitsinsar.cdb` and configure it |
 | [Troubleshooting](docs/troubleshooting.md) | Common failures and what to do |
 | [Architecture](docs/architecture.md) | Modules, protocol, safety, history |

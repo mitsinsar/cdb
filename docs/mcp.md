@@ -30,6 +30,7 @@ Then load the agent into your app (or let the model call `launch` or `attach`), 
 
 ## How it behaves
 
+- **Usage tips:** the `initialize` result carries `instructions`, a short list of habits for driving cdb. [Usage tips for AI agents](agents.md) has the same text to paste into other agents.
 - **Transport:** stdio, one JSON-RPC 2.0 message per line, UTF-8. stdout carries only MCP messages; anything else goes to stderr. The server exits when stdin closes.
 - **Protocol:** MCP `2025-06-18`. It handles `initialize`, `notifications/initialized`, `ping`, `tools/list` and `tools/call`. It offers tools only, no resources or prompts.
 - **One call at a time.** Long calls such as `wait` and `launch` block until they finish. The one exception is `record`, which records in the background between its `start` and `stop` calls (see [Recording](#recording)).

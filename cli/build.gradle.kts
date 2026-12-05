@@ -70,10 +70,12 @@ tasks.test {
     useJUnitPlatform()
     val testClasses = sourceSets.test.flatMap { testSources -> testSources.kotlin.classesDirectory }
     inputs.files(agentJar)
+    inputs.file(rootProject.file("docs/agents.md")).withPathSensitivity(PathSensitivity.NONE)
     jvmArgumentProviders.add {
         listOf(
             "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
             "-Dcdb.testClasses=${testClasses.get().asFile.absolutePath}",
+            "-Dcdb.repositoryRoot=${rootProject.projectDir.absolutePath}",
         )
     }
 }

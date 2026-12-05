@@ -26,6 +26,7 @@ cdb is an adb-like tool for Compose Desktop apps: inspect and drive a running ap
 | [Scripting](commands/scripting.md) | `run` for a file of steps, `shell` for a prompt against one app |
 | [Inspecting](commands/inspecting.md) | `inspect` for a live inspector in the browser, `accessibility` for missing labels |
 | [App hooks](hooks.md) | Adding `cdb-hooks` to an app to expose state, routes and deep links |
+| [Usage tips for AI agents](agents.md) | A block to paste into an agent's instructions, and what `cdb mcp` sends on its own |
 | [Client library](client-library.md) | Driving an app from a Kotlin or Java test in another JVM |
 | [MCP server](mcp.md) | Setting up `cdb mcp` for Claude Code and other clients, and every tool |
 | [Gradle plugin](gradle-plugin.md) | Applying `com.mitsinsar.cdb`, the `cdb { }` block, and what it changes |
