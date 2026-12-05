@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.agent.window.WindowWaitClock
 import com.mitsinsar.cdb.protocol.request.KeyModifier
 import com.mitsinsar.cdb.protocol.request.KeyName
 import com.mitsinsar.cdb.protocol.request.KeyPress
+import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.window.WindowKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -55,6 +56,17 @@ class ShortcutRoutingTest {
         postedEvents.forEach { event -> (event as InvocationEvent).dispatch() }
 
         assertEquals(1, sample.workCount)
+    }
+
+    @Test
+    fun `reads the item as disabled once the app disables it after routing`() {
+        val route = routesWith(isScreenMenuBar = { true }, listOf(workShortcut)).single() as KeyRoute.ToMenuItem
+        val work = sample.menuBar.getMenu(0).getItem(0)
+
+        work.isEnabled = false
+
+        assertEquals(false, route.isEnabled())
+        assertEquals(AgentError.BadRequest("\"Work\" is disabled"), route.disabledRefusal)
     }
 
     @Test

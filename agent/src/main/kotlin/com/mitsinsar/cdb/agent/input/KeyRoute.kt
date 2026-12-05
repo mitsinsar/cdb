@@ -5,10 +5,14 @@ import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.AgentError
 
 internal sealed interface KeyRoute {
-    class ToMenuItem(
-        val path: List<String>,
-        val click: () -> Unit,
-    ) : KeyRoute
+    interface ToMenuItem : KeyRoute {
+        val path: List<String>
+        val disabledRefusal: AgentError
+
+        fun isEnabled(): Boolean
+
+        fun click()
+    }
 
     data class ToFocusedElement(
         val keyPress: KeyPress,

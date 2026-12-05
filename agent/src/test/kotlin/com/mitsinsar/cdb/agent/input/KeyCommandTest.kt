@@ -60,6 +60,18 @@ class KeyCommandTest {
     }
 
     @Test
+    fun `refuses a routed key whose item was disabled after routing without clicking it`() {
+        val disabledWork = menuRoute(workPath, isItemEnabled = { false })
+        val router = ShortcutRouter { _, _ -> KeyRouting.Routed(listOf(disabledWork)) }
+        val command = KeyCommand(nothingFocused, keySteps, KeyInput(keySender, router))
+
+        val outcome = command.handle(keyCommand(workShortcut), connectedClient)
+
+        assertEquals(Outcome.Failure(disabledRefusalOf(workPath)), outcome)
+        assertEquals(emptyList<String>(), actions)
+    }
+
+    @Test
     fun `presses an unrouted key on the focused element`() {
         val router = ShortcutRouter { _, _ -> KeyRouting.Routed(listOf(toFocus(saveShortcut))) }
         val focused = FocusFinder { FocusLookup.Found(component, node = null) }
@@ -94,8 +106,23 @@ class KeyCommandTest {
     private fun keyCommand(vararg keys: KeyPress): Command.Key =
         Command.Key(keys.toList(), target = null, window = null)
 
-    private fun menuRoute(path: List<String>): KeyRoute =
-        KeyRoute.ToMenuItem(path) { actions += "click ${path.joinToString(" > ")}" }
+    private fun menuRoute(
+        path: List<String>,
+        isItemEnabled: () -> Boolean = { true },
+    ): KeyRoute =
+        object : KeyRoute.ToMenuItem {
+            override val path = path
+            override val disabledRefusal = disabledRefusalOf(path)
+
+            override fun isEnabled(): Boolean = isItemEnabled()
+
+            override fun click() {
+                actions += "click ${path.joinToString(" > ")}"
+            }
+        }
+
+    private fun disabledRefusalOf(path: List<String>): AgentError =
+        AgentError.BadRequest("\"${path.last()}\" is disabled")
 
     private fun toFocus(keyPress: KeyPress): KeyRoute = KeyRoute.ToFocusedElement(keyPress)
 }

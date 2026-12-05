@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.agent.input
 
+import com.mitsinsar.cdb.agent.edt.EdtRun
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.server.CommandHandler
 import com.mitsinsar.cdb.protocol.request.Command
@@ -87,12 +88,7 @@ internal class KeyCommand(
             is KeyRoute.ToFocusedElement -> pressStep { keyInput.keySender.press(component, route.keyPress) }
         }
 
-    // A step that runs after its UI-thread timeout has already been answered as timed out, so it must click nothing.
-    private fun menuItemStep(route: KeyRoute.ToMenuItem): KeyStep =
-        { run ->
-            if (run.tryCommit()) route.click()
-            KeyStepResult.Sent
-        }
+    private fun menuItemStep(route: KeyRoute.ToMenuItem): KeyStep = { run -> chooseMenuItem(route, run) }
 
     private fun focusRequest(
         key: Command.Key,
@@ -105,6 +101,17 @@ internal class KeyCommand(
         val component: Component,
         val node: UiNode?,
     )
+}
+
+// The item is checked again in the click's own step: an earlier key may have disabled it since routing. A step that
+// runs after its UI-thread timeout has already been answered as timed out, so it must click nothing.
+private fun chooseMenuItem(
+    route: KeyRoute.ToMenuItem,
+    run: EdtRun,
+): KeyStepResult {
+    if (!route.isEnabled()) return KeyStepResult.Refused(route.disabledRefusal)
+    if (run.tryCommit()) route.click()
+    return KeyStepResult.Sent
 }
 
 private fun answerFor(
