@@ -38,6 +38,7 @@ import java.awt.EventQueue
 private const val WINDOW_TITLE = "cdb sample"
 private const val HIDDEN_PROPERTY = "cdb.sample.hidden"
 private const val IGNORE_CLOSE_PROPERTY = "cdb.sample.ignoreClose"
+private const val KEEP_RUNNING_PROPERTY = "cdb.sample.keepRunningWithoutWindow"
 private const val PREFILLED_PASSWORD = "hunter2"
 private const val READY_LINE = "cdb-sample: ready"
 private val windowSize = DpSize(900.dp, 400.dp)
@@ -63,13 +64,21 @@ private val searchedLabelWidth = 100.dp
 fun runSampleUi() {
     val isHidden = System.getProperty(HIDDEN_PROPERTY).toBoolean()
     val ignoresClose = System.getProperty(IGNORE_CLOSE_PROPERTY).toBoolean()
+    val keepsRunning = System.getProperty(KEEP_RUNNING_PROPERTY).toBoolean()
     application {
+        var isWindowShown by remember { mutableStateOf(true) }
         var isDialogOpen by remember { mutableStateOf(false) }
         var count by remember { mutableStateOf(0) }
         var lastLink by remember { mutableStateOf<String?>(null) }
+        val isVisible = !isHidden && isWindowShown
         SampleWindow(
-            spec = SampleWindowSpec(WINDOW_TITLE, windowSize, isResizable = false, isVisible = !isHidden),
-            onCloseRequest = { if (!ignoresClose) exitApplication() },
+            spec = SampleWindowSpec(WINDOW_TITLE, windowSize, isResizable = false, isVisible = isVisible),
+            onCloseRequest = {
+                when {
+                    keepsRunning -> isWindowShown = false
+                    !ignoresClose -> exitApplication()
+                }
+            },
         ) {
             SampleContent(count, onIncrement = { count += 1 }, onOpenDialog = { isDialogOpen = true })
             SampleEnvironment()
