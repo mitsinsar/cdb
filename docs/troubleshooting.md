@@ -12,6 +12,17 @@ No app with the cdb agent is running. Looked in /Users/me/.cdb/apps. Start the a
 
 Exit 3. cdb found no port file of a running app.
 
+Under the message, cdb adds a line for each likely cause it finds:
+
+```
+The last launch of <name> (<HH:mm>) exited: see its log <path>
+<name> (pid <pid>) is running without the agent: cdb attach <pid>
+Removed <n> port files of apps that are gone.
+Start an app with cdb launch, or add the Gradle plugin.
+```
+
+The first appears when the last `cdb launch`, in the past ten minutes, has exited; the line after it is the last error in its log, if there is one. The second names each Java app running without the agent. The third counts the port files cdb removed because their app had quit. The last appears when cdb finds neither a failed launch nor an app without the agent. These lines go to stderr, and into the text of an MCP tool's failure.
+
 - **The agent is not loaded.** Start the app with `cdb launch`, the Gradle plugin, `cdb attach`, or `-javaagent` ([four ways](getting-started.md#load-the-agent-into-your-app)).
 - **The agent did not start.** It prints one line to the app's stderr, starting with `cdb:`. Look in the app's output, or in `cdb logcat` for a launched app.
 - **Different cdb homes.** The CLI reads `CDB_HOME`; the agent reads the system property `cdb.home`. If you set `CDB_HOME` and added `-javaagent` by hand, also pass `-Dcdb.home=<same folder>` to the app. `cdb launch`, `cdb attach` and the Gradle plugin do this for you.
