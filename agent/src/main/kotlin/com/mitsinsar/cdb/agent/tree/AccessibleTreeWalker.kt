@@ -44,13 +44,13 @@ internal class AccessibleTreeWalker(
         return readNodeOrSkip(
             target.root,
             WalkPosition(target, depth = 0, layer = null, isInMenuBar = false),
-        )?.let(::inDrawingOrder)
+        )?.node?.let(::inDrawingOrder)
     }
 
     private fun readNodeOrSkip(
         accessible: Accessible,
         position: WalkPosition,
-    ): UiNode? =
+    ): ReadNode? =
         try {
             readNode(accessible, position)
         } catch (ignoredUnreadableNode: RuntimeException) {
@@ -60,7 +60,7 @@ internal class AccessibleTreeWalker(
     private fun readNode(
         accessible: Accessible,
         position: WalkPosition,
-    ): UiNode? {
+    ): ReadNode? {
         val context = accessible.accessibleContext ?: return null
         if (budget.isSpent()) {
             isCutShort = true
@@ -69,24 +69,37 @@ internal class AccessibleTreeWalker(
         if (budget.hasVisited(context)) return null
         budget.markVisited(context)
         if (isAnnouncingFocus(accessible, context)) hasSeenFocusAnnouncement = true
+        return readVisitedNode(accessible, context, position)
+    }
+
+    private fun readVisitedNode(
+        accessible: Accessible,
+        context: AccessibleContext,
+        position: WalkPosition,
+    ): ReadNode {
         val role = context.accessibleRole
         val semantics = semanticsReader.read(accessible)
         val semanticsRead = semantics as? NodeSemantics.Read
         val roleName = nodeRoleNameOf(roleNameOf(role), semanticsRead)
+        val composeCheckStates = composeCheckStatesOf(semanticsRead, roleName)
         val layer = enterLayer(semantics, position.layer)
         val target = position.target
-        return UiNode(
-            role = roleName,
-            name = nameOf(semantics, context.accessibleName, role),
-            description = context.accessibleDescription,
-            states = readStates(context, semanticsRead, roleName) + menuBarStatesOf(position),
-            value = readValue(context, role),
-            bounds = readBounds(context, target.windowOrigin),
-            testTag = semanticsRead?.testTag,
-            windowIndex = target.windowIndex,
-            children = readChildren(context, childPosition(accessible, position, layer)),
-            layer = layer,
-        )
+        val node =
+            UiNode(
+                role = roleName,
+                name = nameOf(semantics, context.accessibleName, role),
+                description = context.accessibleDescription,
+                states =
+                    withCheckStates(nodeStatesOf(context.accessibleStateSet), composeCheckStates) +
+                        menuBarStatesOf(position),
+                value = readValue(context, role),
+                bounds = readBounds(context, target.windowOrigin),
+                testTag = semanticsRead?.testTag,
+                windowIndex = target.windowIndex,
+                children = readChildren(context, childPosition(accessible, position, layer)),
+                layer = layer,
+            )
+        return ReadNode(node, hasComposeCheckState = composeCheckStates.isNotEmpty())
     }
 
     private fun childPosition(
@@ -97,12 +110,6 @@ internal class AccessibleTreeWalker(
         val isInMenuBar = position.isInMenuBar || accessible is JMenuBar
         return WalkPosition(position.target, position.depth + 1, layer, isInMenuBar)
     }
-
-    private fun readStates(
-        context: AccessibleContext,
-        semantics: NodeSemantics.Read?,
-        roleName: String,
-    ): Set<NodeState> = nodeStatesWithToggle(nodeStatesOf(context.accessibleStateSet), semantics, roleName)
 
     private fun menuBarStatesOf(position: WalkPosition): Set<NodeState> {
         if (!position.isInMenuBar) return emptySet()

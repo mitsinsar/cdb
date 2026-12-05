@@ -48,9 +48,7 @@ class ToggleSemanticsTest {
 
     @Test
     fun `replaces the accessibility check state with the compose one`() {
-        val semantics = toggleRead(ToggleRead.INDETERMINATE, roleName = "Checkbox")
-
-        val states = nodeStatesWithToggle(setOf(NodeState.ENABLED, NodeState.CHECKED), semantics, "check box")
+        val states = withCheckStates(setOf(NodeState.ENABLED, NodeState.CHECKED), setOf(NodeState.MIXED))
 
         assertEquals(setOf(NodeState.ENABLED, NodeState.MIXED), states)
     }

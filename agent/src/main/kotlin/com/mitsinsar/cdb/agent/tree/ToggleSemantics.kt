@@ -24,7 +24,7 @@ private val checkStateByToggle =
         ToggleRead.INDETERMINATE to NodeState.MIXED,
     )
 
-internal val checkStates: Set<NodeState> = checkStateByToggle.values.toSet()
+private val checkStates: Set<NodeState> = checkStateByToggle.values.toSet()
 
 internal fun toggleRoleOf(
     composeRole: String?,
@@ -53,14 +53,20 @@ internal fun nodeRoleNameOf(
     return toggleRoleOf(semantics.roleName, semantics.toggleState != null) ?: accessibleRoleName
 }
 
-internal fun nodeStatesWithToggle(
-    accessibleStates: Set<NodeState>,
+internal fun composeCheckStatesOf(
     semantics: NodeSemantics.Read?,
     roleName: String,
 ): Set<NodeState> {
-    val toggleStates = toggleStatesOf(semantics?.toggleState, semantics?.isSelected, roleName)
-    if (toggleStates.isEmpty()) return accessibleStates
-    return accessibleStates - checkStates + toggleStates
+    if (semantics == null) return emptySet()
+    return toggleStatesOf(semantics.toggleState, semantics.isSelected, roleName)
+}
+
+internal fun withCheckStates(
+    accessibleStates: Set<NodeState>,
+    composeCheckStates: Set<NodeState>,
+): Set<NodeState> {
+    if (composeCheckStates.isEmpty()) return accessibleStates
+    return accessibleStates - checkStates + composeCheckStates
 }
 
 private fun selectionCheckStateOf(isSelected: Boolean): NodeState {

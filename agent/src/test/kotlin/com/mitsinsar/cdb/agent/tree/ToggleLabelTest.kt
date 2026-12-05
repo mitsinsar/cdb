@@ -33,7 +33,7 @@ class ToggleLabelTest {
     fun `does not name a toggle across parents`() {
         val row = namedNode(name = null, children = listOf(toggleAt(FIRST_ROW_Y)), role = "panel")
 
-        val labelled = withToggleLabels(listOf(row, labelAt("Remember me", FIRST_ROW_Y)))
+        val labelled = withToggleLabels(listOf(read(row), read(labelAt("Remember me", FIRST_ROW_Y))))
 
         assertNull(
             labelled
@@ -56,10 +56,10 @@ class ToggleLabelTest {
     fun `gives two toggles on one row their own labels`() {
         val siblings =
             listOf(
-                toggleAt(FIRST_ROW_Y),
-                labelAt("Bold", FIRST_ROW_Y),
-                toggleAt(FIRST_ROW_Y),
-                labelAt("Italic", FIRST_ROW_Y),
+                composeToggle(toggleAt(FIRST_ROW_Y)),
+                read(labelAt("Bold", FIRST_ROW_Y)),
+                composeToggle(toggleAt(FIRST_ROW_Y)),
+                read(labelAt("Italic", FIRST_ROW_Y)),
             )
 
         val labelled = withToggleLabels(siblings)
@@ -72,10 +72,23 @@ class ToggleLabelTest {
         val states = setOf(NodeState.ENABLED) + toggleStatesOf(ToggleRead.ON, isSelected = null, "check box")
         val row = toggleAt(FIRST_ROW_Y).copy(name = "Remember me", states = states)
 
-        val labelled = withToggleLabels(listOf(row, labelAt("Forgot password", FIRST_ROW_Y)))
+        val labelled = withToggleLabels(listOf(composeToggle(row), read(labelAt("Forgot password", FIRST_ROW_Y))))
 
         assertEquals(row, labelled.first())
     }
+
+    @Test
+    fun `does not name a checked swing check box after a label`() {
+        val swingCheckBox = toggleAt(FIRST_ROW_Y).copy(states = setOf(NodeState.ENABLED, NodeState.CHECKED))
+
+        val labelled = withToggleLabels(listOf(read(swingCheckBox), read(labelAt("Remember me", FIRST_ROW_Y))))
+
+        assertNull(labelled.first().name)
+    }
+
+    private fun composeToggle(node: UiNode): ReadNode = ReadNode(node, hasComposeCheckState = true)
+
+    private fun read(node: UiNode): ReadNode = ReadNode(node, hasComposeCheckState = false)
 
     private fun toggleAt(rowY: Double): UiNode =
         namedNode(name = null, role = "check box").copy(states = setOf(NodeState.UNCHECKED), bounds = rowBounds(rowY))
