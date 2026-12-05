@@ -6,7 +6,7 @@ import com.mitsinsar.cdb.agent.server.CommandHandler
 import com.mitsinsar.cdb.agent.tree.EdtTreeReader
 import com.mitsinsar.cdb.agent.tree.NodeChoice
 import com.mitsinsar.cdb.agent.tree.WindowRead
-import com.mitsinsar.cdb.agent.tree.chooseNode
+import com.mitsinsar.cdb.agent.tree.chooseMatchByIndex
 import com.mitsinsar.cdb.agent.tree.closestIn
 import com.mitsinsar.cdb.agent.tree.findMatches
 import com.mitsinsar.cdb.agent.tree.indexOf
@@ -50,7 +50,7 @@ internal class FindCommand(
         target: TapTarget,
     ): Outcome {
         val matches = findMatches(windowRead.windows, target)
-        return when (val choice = chooseNode(matches, indexOf(target))) {
+        return when (val choice = chooseMatchByIndex(matches, indexOf(target))) {
             is NodeChoice.Chosen -> found(listOf(choice.node))
             is NodeChoice.Ambiguous -> found(choice.matches)
             is NodeChoice.IndexOutOfRange -> Outcome.Failure(outOfRangeError(choice))

@@ -1,12 +1,16 @@
 package com.mitsinsar.cdb.agent.tree
 
 import com.mitsinsar.cdb.protocol.response.AgentError
+import com.mitsinsar.cdb.protocol.tree.NodeState
+import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class NodeChoiceTest {
     private val save = namedNode("Save")
     private val saveAs = namedNode("Save as")
+    private val rememberMe = toggle(NodeState.CHECKED)
+    private val rememberMeLabel = namedNode("Remember me", role = "label")
 
     @Test
     fun `reports no match when nothing matches`() {
@@ -56,4 +60,32 @@ class NodeChoiceTest {
 
         assertEquals(AgentError.BadRequest("Index 5 is out of range; 2 elements match"), error)
     }
+
+    @Test
+    fun `chooses the toggle over its label`() {
+        val choice = chooseNode(listOf(rememberMeLabel, rememberMe), index = null)
+
+        assertEquals(NodeChoice.Chosen(rememberMe), choice)
+    }
+
+    @Test
+    fun `stays ambiguous between two toggles`() {
+        val other = toggle(NodeState.UNCHECKED)
+
+        val choice = chooseNode(listOf(rememberMe, other), index = null)
+
+        assertEquals(NodeChoice.Ambiguous(listOf(rememberMe, other)), choice)
+    }
+
+    @Test
+    fun `stays ambiguous between a toggle and a button`() {
+        val button = namedNode("Remember me")
+
+        val choice = chooseNode(listOf(rememberMe, button), index = null)
+
+        assertEquals(NodeChoice.Ambiguous(listOf(rememberMe, button)), choice)
+    }
+
+    private fun toggle(checkState: NodeState): UiNode =
+        namedNode("Remember me", role = "check box").copy(states = setOf(NodeState.ENABLED, checkState))
 }

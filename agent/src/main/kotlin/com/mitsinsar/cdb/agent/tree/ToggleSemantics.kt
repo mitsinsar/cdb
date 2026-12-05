@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.agent.tree
 
 import com.mitsinsar.cdb.protocol.tree.NodeState
+import com.mitsinsar.cdb.protocol.tree.UiNode
 
 private const val CHECK_BOX_ROLE = "check box"
 private const val RADIO_BUTTON_ROLE = "radio button"
@@ -25,6 +26,8 @@ private val checkStateByToggle =
     )
 
 private val checkStates: Set<NodeState> = checkStateByToggle.values.toSet()
+
+internal fun hasCheckState(node: UiNode): Boolean = node.states.any { state -> state in checkStates }
 
 internal fun toggleRoleOf(
     composeRole: String?,

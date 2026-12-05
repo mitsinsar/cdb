@@ -20,6 +20,7 @@ import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.NotFoundReason
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
+import com.mitsinsar.cdb.protocol.tree.NodeState
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -47,6 +48,23 @@ class FindCommandTest {
         val outcome = find(regex("^Row"))
 
         assertEquals(matches(first, second), outcome)
+    }
+
+    @Test
+    fun `lists a toggle and its label when both match`() {
+        val toggle =
+            namedNode("Remember me", role = "check box").let { node ->
+                node.copy(
+                    states =
+                        node.states + NodeState.CHECKED,
+                )
+            }
+        val label = namedNode("Remember me", role = "label")
+        windowRead = readOf(toggle, label)
+
+        val outcome = find(regex("^Remember me\$"))
+
+        assertEquals(matches(toggle, label), outcome)
     }
 
     @Test
