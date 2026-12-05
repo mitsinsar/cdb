@@ -1,6 +1,5 @@
 package com.mitsinsar.cdb.cli
 
-import com.mitsinsar.cdb.cli.gesture.TypedScrollFlag
 import com.mitsinsar.cdb.cli.input.InputTargetNames
 import com.mitsinsar.cdb.cli.selector.SelectorText
 
@@ -15,12 +14,14 @@ internal object ScrollToText {
 
     fun conflict(
         toName: String,
-        flag: TypedScrollFlag,
-    ): String {
-        val toForm =
-            flag.toForm ?: return "$toName scrolls to one element by itself, so it does not go with ${flag.name}."
-        return "${flag.name} does not go with $toName; use $toForm."
-    }
+        flagName: String,
+    ): String = "$toName scrolls to one element by itself, so it does not go with $flagName."
+
+    fun conflictWithToForm(
+        flagName: String,
+        toName: String,
+        toForm: String,
+    ): String = "$flagName does not go with $toName; use $toForm."
 
     fun waitNeedsTarget(
         waitName: String,

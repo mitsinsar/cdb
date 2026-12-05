@@ -31,7 +31,15 @@ internal fun chooseScrollTo(
     toName: String,
 ): ScrollToChoice {
     val conflict = request.typedFlags.firstOrNull() ?: return chosen(request)
-    return ScrollToChoice.Invalid(ScrollToText.conflict(toName, conflict))
+    return ScrollToChoice.Invalid(conflictText(toName, conflict))
+}
+
+private fun conflictText(
+    toName: String,
+    flag: TypedScrollFlag,
+): String {
+    val toForm = flag.toForm ?: return ScrollToText.conflict(toName, flag.name)
+    return ScrollToText.conflictWithToForm(flag.name, toName, toForm)
 }
 
 private fun chosen(request: ScrollToRequest): ScrollToChoice =
