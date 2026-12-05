@@ -155,6 +155,13 @@ class GestureToolsTest {
     }
 
     @Test
+    fun `reads at as a point for a scroll`() {
+        tools.call("scroll", """{"at":{"x":12.5,"y":40}}""")
+
+        assertEquals(listOf(ScrollRequest(at = TapTarget.At(12.5, 40.0))), tools.requests)
+    }
+
+    @Test
     fun `reads a mark for a long press`() {
         tools.call("long-press", """{"mark":5}""")
 

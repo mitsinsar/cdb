@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.cli.gesture.ScrollChoice
 import com.mitsinsar.cdb.cli.gesture.ScrollFlags
 import com.mitsinsar.cdb.cli.gesture.ScrollLimits
 import com.mitsinsar.cdb.cli.gesture.chooseScroll
+import com.mitsinsar.cdb.cli.gesture.scrollAtProblem
 import com.mitsinsar.cdb.cli.gesture.scrolledText
 import com.mitsinsar.cdb.cli.gesture.scrolledToText
 import com.mitsinsar.cdb.cli.input.InputDraftChoice
@@ -26,6 +27,16 @@ import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.CommandResultCodec
 
 internal fun scrollElement(
+    request: ScrollRequest,
+    runner: CommandRunner,
+): ToolAnswer {
+    val point = request.at ?: return scrollInContainer(request, runner)
+    val problem = scrollAtProblem(SCROLL_PARAMETERS.at, otherScrollTargetParameters(request))
+    if (problem != null) return ToolAnswer.InvalidArguments(problem)
+    return scrollWithTargets(ScrollCall(request, TargetDraft.Given(point), runner))
+}
+
+private fun scrollInContainer(
     request: ScrollRequest,
     runner: CommandRunner,
 ): ToolAnswer {

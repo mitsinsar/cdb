@@ -56,7 +56,7 @@ private fun typedScrollParameters(request: ScrollRequest): List<TypedScrollFlag>
     return typedScrollFlags(values, givenContainerParameter(request), SCROLL_PARAMETERS)
 }
 
-private fun givenContainerParameter(request: ScrollRequest): String? {
+internal fun givenContainerParameter(request: ScrollRequest): String? {
     val names = SCROLL_CONTAINER_PARAMETERS
     return listOfNotNull(
         names.selector.text.takeIf { request.inText != null },

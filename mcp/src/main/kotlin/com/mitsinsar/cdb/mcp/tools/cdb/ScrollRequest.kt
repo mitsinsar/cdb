@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.mcp.tools.cdb
 
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
+import com.mitsinsar.cdb.protocol.request.TapTarget
 
 data class ScrollRequest(
     val app: String? = null,
@@ -13,6 +14,7 @@ data class ScrollRequest(
     val inRole: String? = null,
     val inRegex: Boolean = false,
     val inMark: Int? = null,
+    val at: TapTarget.At? = null,
     val steps: Int? = null,
     val until: String? = null,
     val untilTag: String? = null,

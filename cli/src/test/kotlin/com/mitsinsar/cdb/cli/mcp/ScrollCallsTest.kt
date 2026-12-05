@@ -270,4 +270,54 @@ class ScrollCallsTest {
         val message = (answer as ToolAnswer.Failed).message
         assertTrue(message.contains("If it is in a lazy list, try the scroll tool with \"until\" \"Save\""), message)
     }
+
+    @Test
+    fun `scrolls at a point`() {
+        val result = CommandResult.Scrolled(container = null, steps = 3)
+
+        harness
+            .toolsAnswering(
+                result,
+            ).scroll(ScrollRequest(direction = ScrollDirection.UP, at = TapTarget.At(40.0, 60.0)))
+
+        val expected =
+            Command.Scroll(
+                TapTarget.At(40.0, 60.0),
+                null,
+                ScrollDirection.UP,
+                steps = 3,
+                targetWaitMs = DEFAULT_TARGET_WAIT_MS,
+            )
+        assertEquals(listOf<Command>(expected), harness.sent)
+    }
+
+    @Test
+    fun `names in when a scroll gives at with a container`() {
+        val request = ScrollRequest(at = TapTarget.At(40.0, 60.0), inTag = "rows")
+
+        val answer = harness.toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(request)
+
+        val expected = "\"at\" scrolls what is under a point, so it does not go with \"inTag\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `names to when a scroll gives at with to`() {
+        val request = ScrollRequest(at = TapTarget.At(40.0, 60.0), to = "Save")
+
+        val answer = harness.toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(request)
+
+        val expected = "\"at\" scrolls what is under a point, so it does not go with \"to\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
+
+    @Test
+    fun `names until when a scroll gives at with until`() {
+        val request = ScrollRequest(at = TapTarget.At(40.0, 60.0), until = "Row 40")
+
+        val answer = harness.toolsAnswering(CommandResult.Scrolled(null, 3)).scroll(request)
+
+        val expected = "\"at\" scrolls what is under a point, so it does not go with \"until\"."
+        assertEquals(ToolAnswer.InvalidArguments(expected), answer)
+    }
 }

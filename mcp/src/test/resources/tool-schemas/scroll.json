@@ -51,6 +51,13 @@
         "description": "scroll inRegex."
       },
       "inMark": { "type": "integer", "minimum": 1, "description": "scroll inMark." },
+      "at": {
+        "type": "object",
+        "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+        "required": ["x", "y"],
+        "additionalProperties": false,
+        "description": "scroll at."
+      },
       "steps": {
         "type": "integer",
         "minimum": 1,

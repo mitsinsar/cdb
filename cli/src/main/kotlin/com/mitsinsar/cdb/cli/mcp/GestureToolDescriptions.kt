@@ -60,6 +60,7 @@ internal fun scrollParameters(): Map<String, String> =
             ParameterName.IN_ROLE to SelectorText.ROLE_OPTION_HELP,
             ParameterName.IN_REGEX to SelectorText.REGEX_OPTION_HELP,
             ParameterName.IN_MARK to McpMarkText.markParameterHelp("scroll inside"),
+            ParameterName.AT to McpToolText.pointHelp(GestureText.atMeaning("scroll at")),
             ParameterName.STEPS to ScrollText.stepsHelp(SCROLL_MIN_STEPS, SCROLL_MAX_STEPS, SCROLL_DEFAULT_STEPS),
             ParameterName.UNTIL to ScrollText.untilHelp(ParameterName.CONTAINS),
             ParameterName.UNTIL_TAG to ScrollText.UNTIL_TAG_OPTION_HELP,
