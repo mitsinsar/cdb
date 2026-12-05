@@ -11,10 +11,14 @@ internal fun isShown(
     bounds: Bounds,
     viewport: Bounds,
 ): Boolean {
-    val isLargerThanViewport = bounds.width > viewport.width || bounds.height > viewport.height
-    if (isLargerThanViewport) return contains(viewport, bounds.center)
+    if (isLargerThan(bounds, viewport)) return contains(viewport, bounds.center)
     return contains(viewport, bounds)
 }
+
+internal fun isLargerThan(
+    bounds: Bounds,
+    viewport: Bounds,
+): Boolean = bounds.width > viewport.width || bounds.height > viewport.height
 
 private fun contains(
     outer: Bounds,

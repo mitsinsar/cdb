@@ -40,8 +40,7 @@ private fun pointToReach(
     node: Bounds,
     viewport: Bounds,
 ): Bounds {
-    val isLargerThanViewport = node.width > viewport.width || node.height > viewport.height
-    if (!isLargerThanViewport) return node
+    if (!isLargerThan(node, viewport)) return node
     return Bounds(x = node.center.x, y = node.center.y, width = 0.0, height = 0.0)
 }
 
