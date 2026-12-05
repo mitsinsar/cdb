@@ -4,8 +4,6 @@ import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.agent.tree.windowOf
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.tree.Bounds
-import com.mitsinsar.cdb.protocol.tree.SCROLL_PANE_ROLE
-import com.mitsinsar.cdb.protocol.tree.UiNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -205,10 +203,3 @@ class ScrollIntoViewPlanTest {
         assertFalse(shouldKeepScrolling(NodeMovement(before, after), steps = MAX_STEPS, maxSteps = MAX_STEPS))
     }
 }
-
-private fun scrollPane(
-    bounds: Bounds,
-    vararg children: UiNode,
-): UiNode = namedNode("Pane", children.toList(), role = SCROLL_PANE_ROLE).withBounds(bounds)
-
-private fun UiNode.withBounds(bounds: Bounds): UiNode = copy(bounds = bounds)
