@@ -42,10 +42,10 @@ Tap an element by its text, its test tag or window coordinates.
 
 ```
 cdb tap <text> [--contains | --regex] [--role <role>] [--index <n>] [-w <window>] [--wait <duration>] [--no-scroll]
-cdb tap --tag <tag> [--role <role>] [--index <n>] [-w <window>] [--wait <duration>]
-cdb tap --role <role> [--index <n>] [-w <window>] [--wait <duration>]
+cdb tap --tag <tag> [--role <role>] [--index <n>] [-w <window>] [--wait <duration>] [--no-scroll]
+cdb tap --role <role> [--index <n>] [-w <window>] [--wait <duration>] [--no-scroll]
 cdb tap --at <x>,<y> [-w <window>] [--wait <duration>]
-cdb tap --mark <n> [-w <window>] [--wait <duration>]
+cdb tap --mark <n> [-w <window>] [--wait <duration>] [--no-scroll]
 ```
 
 ```bash
@@ -125,7 +125,7 @@ cdb asks only after a miss, so a command that succeeds costs no extra request.
 
 Coordinates outside the window, or an `--index` out of range, are refused with exit 2.
 
-**Exit codes, for all pointer commands:** 0 done; 1 no match, several matches, a numbered element that changed, or the app was too busy; 2 bad usage, including a `--wait` above 0 with nothing to wait for, or above `60s`, a number when the app has no numbers, a number outside the last numbered screenshot, `-w` naming another window than the number's, or an unreadable mark file; 3 no app, or the agent is too old for the command; 4 agent error. The `--mark` refusals and their messages are listed under [Numbered screenshots](reading.md#numbered-screenshots).
+**Exit codes, for all pointer commands:** 0 done; 1 no match, several matches, a numbered element that changed, an element still scrolled out after scrolling, or the app was too busy; 2 bad usage, including a `--wait` above 0 with nothing to wait for, or above `60s`, a number when the app has no numbers, a number outside the last numbered screenshot, `-w` naming another window than the number's, or an unreadable mark file; 3 no app, or the agent is too old for the command; 4 agent error. The `--mark` refusals and their messages are listed under [Numbered screenshots](reading.md#numbered-screenshots).
 
 ---
 
@@ -205,13 +205,13 @@ Scroll the window, or an element in it, by wheel steps, until an element shows, 
 
 ```
 cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>] [--steps <n>] [--wait <duration>]
-cdb scroll --to <text> | --to-tag <tag> | --to-role <role> | --to-mark <n> [--to-index <n>] [--max-steps <n>] [--wait <duration>]
+cdb scroll --to <text> [--to-contains | --to-regex] | --to-tag <tag> | --to-role <role> | --to-mark <n> [--to-role <role>] [--to-index <n>] [--max-steps <n>] [-w <window>] [--wait <duration>]
 cdb scroll [direction] --until <text> | --until-tag <tag> [--max-steps <n>] [--timeout <duration>] [container flags]
 ```
 
 The container flags include `--in-mark <n>`, also with `--until`: `cdb scroll --until "Row 40" --in-mark 7` scrolls inside the element numbered 7 until `Row 40` shows. The element to scroll to takes no number: scrolling moves it, so after one step it would no longer be where the picture showed it.
 
-`--to` finds the element, finds the nearest scroll pane around it, and wheels that pane, vertically first and then horizontally, until the element is fully inside the pane. No container needs naming. It takes no direction, `--until`, `--in…`, `--steps` or `--timeout`; each exits 2 naming the flag. `--to-contains`, `--to-regex`, `--to-role` and `--to-index` narrow it as the `--in…` flags do. `--to-index` counts among the scrolled-out matches when none show. A scrolled-out `--to-mark` is refused with `Marked element <n> is scrolled out, and a mark can't be followed while scrolling. Use its text: cdb scroll --to "<name>"`.
+`--to` finds the element, finds the nearest scroll pane around it, and wheels that pane, vertically first and then horizontally, until the element is fully inside the pane. No container needs naming. It takes no direction, `--until`, `--until-tag`, `--in…`, `--steps` or `--timeout`; each exits 2 naming the flag as typed. The bare `--contains`, `--regex` and `--role` belong to `--until`, so with `--to` they exit 2 and point to the `--to-` form: `--role does not go with --to; use --to-role`. `--to-contains`, `--to-regex`, `--to-role` and `--to-index` narrow it as the `--in…` flags do. `--to-index` counts among the scrolled-out matches when none show. A scrolled-out `--to-mark` is refused with `Marked element <n> is scrolled out, and a mark can't be followed while scrolling. Use its text: cdb scroll --to "<name>"`.
 
 ```bash
 cdb scroll --to "Save"
