@@ -3,7 +3,9 @@ package com.mitsinsar.cdb.cli.mcp
 import com.mitsinsar.cdb.cli.screenshot.markedScreenshotOf
 import com.mitsinsar.cdb.cli.screenshot.pngBytesOf
 import com.mitsinsar.cdb.cli.screenshot.sampleWindow
+import com.mitsinsar.cdb.cli.selection.START_AN_APP
 import com.mitsinsar.cdb.client.connection.ClientResult
+import com.mitsinsar.cdb.client.discovery.DiscoveryText
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.mcp.tools.cdb.CompareArguments
@@ -59,6 +61,16 @@ class ComparedScreenshotCallTest {
         assertEquals(JsonBoolean(false), compareFieldsOf(answer)["matches"])
         val diff = Base64.getEncoder().encodeToString(Files.readAllBytes(folder.resolve("now-diff.png")))
         assertEquals(listOf(screenshot.pngBase64, diff), answer.images)
+    }
+
+    @Test
+    fun `includes the diagnosis when no app is running`() {
+        Files.write(baseline, Base64.getDecoder().decode(screenshot.pngBase64))
+        val tools = cliToolsDiagnosing(home, listOf(START_AN_APP)) { _ -> error("No app should be asked") }
+
+        val answer = tools.screenshot(comparedRequest())
+
+        assertEquals(ToolAnswer.Failed(DiscoveryText.noAppRunning(home) + "\n" + START_AN_APP.message), answer)
     }
 
     @Test

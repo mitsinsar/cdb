@@ -5,8 +5,12 @@ import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.RunnerSetup
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
+import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
+import com.mitsinsar.cdb.cli.selection.noDiagnosis
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
+import com.mitsinsar.cdb.client.discovery.SweptApps
+import com.mitsinsar.cdb.client.portFilePath
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.request.Command
@@ -20,6 +24,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
 
@@ -81,10 +86,31 @@ class ScreenshotFrameSourceTest {
         assertEquals(ExitCode.NO_APP, (read as FrameRead.AppGone).failure.exitCode)
     }
 
-    private fun sourceAnswering(send: (Command) -> ClientResult): ScreenshotFrameSource {
+    @Test
+    fun `does not diagnose when the app quits during the recording`() {
+        writePortFile(home, notes)
+        val diagnosed = mutableListOf<SweptApps>()
+        val recordSweep: DiagnoseNoApp = { swept ->
+            diagnosed.add(swept)
+            emptyList()
+        }
+        val source = sourceAnswering(recordSweep) { ClientResult.Answered(Response.Outcome.Success(screenshot)) }
+        source.next()
+        Files.delete(portFilePath(home, notes))
+
+        val read = source.next()
+
+        assertTrue(read is FrameRead.AppGone, "Read: $read")
+        assertEquals(emptyList<SweptApps>(), diagnosed)
+    }
+
+    private fun sourceAnswering(
+        diagnoseNoApp: DiagnoseNoApp = noDiagnosis,
+        send: (Command) -> ClientResult,
+    ): ScreenshotFrameSource {
         val runner =
             CommandRunner(
-                RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()),
+                RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore(), diagnoseNoApp),
             ) { _, command, _ -> send(command) }
         return ScreenshotFrameSource(runner, app = null, window = null)
     }

@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.cli.launchrecord.LaunchSearch
 import com.mitsinsar.cdb.cli.launchrecord.findRecord
 import com.mitsinsar.cdb.cli.launchrecord.launchRecordPath
 import com.mitsinsar.cdb.cli.launchrecord.noAppOrLaunchMatches
+import com.mitsinsar.cdb.cli.selection.NoAppContext
 import com.mitsinsar.cdb.cli.selection.selectionFailure
 import com.mitsinsar.cdb.client.selection.AppSelection
 import com.mitsinsar.cdb.client.selection.selectApp
@@ -36,12 +37,12 @@ internal sealed interface RestartTarget {
 
 internal fun chooseRestartTarget(
     search: LaunchSearch,
-    cdbHome: Path,
+    noAppContext: NoAppContext,
 ): RestartTarget =
     when (val selection = selectApp(search.running, search.query)) {
-        is AppSelection.Selected -> runningTarget(selection.app, search, cdbHome)
-        is AppSelection.SeveralRunning -> RestartTarget.NotFound(selectionFailure(selection, cdbHome))
-        is AppSelection.NoMatch, AppSelection.NoneRunning -> recordedTarget(search, cdbHome)
+        is AppSelection.Selected -> runningTarget(selection.app, search, noAppContext.cdbHome)
+        is AppSelection.SeveralRunning -> RestartTarget.NotFound(selectionFailure(selection, noAppContext))
+        is AppSelection.NoMatch, AppSelection.NoneRunning -> recordedTarget(search, noAppContext)
     }
 
 private fun runningTarget(
@@ -61,12 +62,12 @@ private fun runningTarget(
 
 private fun recordedTarget(
     search: LaunchSearch,
-    cdbHome: Path,
+    noAppContext: NoAppContext,
 ): RestartTarget {
     val record = findRecord(search.records, search.query)
-    if (record == null) return RestartTarget.NotFound(noAppOrLaunchMatches(search, cdbHome))
+    if (record == null) return RestartTarget.NotFound(noAppOrLaunchMatches(search, noAppContext))
     val runningApp = search.running.firstOrNull { app -> app.launchId == record.launchId }
-    if (runningApp != null) return runningTarget(runningApp, search, cdbHome)
+    if (runningApp != null) return runningTarget(runningApp, search, noAppContext.cdbHome)
     return RestartTarget.Stopped(record)
 }
 

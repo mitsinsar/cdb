@@ -22,7 +22,7 @@ internal abstract class AppCommand(
         get() = ResolvedOptions(app = ownOptions.app ?: rootOptions.app, json = ownOptions.json || rootOptions.json)
 
     protected fun exitWith(failure: CommandFailure): Nothing {
-        echo(failure.message, err = true)
+        echo(failureText(failure), err = true)
         throw ProgramResult(failure.exitCode.value)
     }
 

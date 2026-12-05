@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.cli.attach.LaunchAttach
 import com.mitsinsar.cdb.cli.attach.jvmAttachForThisRuntime
 import com.mitsinsar.cdb.cli.attach.systemAttachTools
 import com.mitsinsar.cdb.cli.devices.probeApp
+import com.mitsinsar.cdb.cli.diagnosis.systemDiagnoseNoApp
 import com.mitsinsar.cdb.cli.inspect.BrowserOpener
 import com.mitsinsar.cdb.cli.inspect.InspectSetup
 import com.mitsinsar.cdb.cli.inspect.awaitCtrlC
@@ -40,8 +41,10 @@ import java.util.UUID
 
 private const val OS_NAME_PROPERTY = "os.name"
 
-internal fun cliRunner(directory: AppDirectory): CommandRunner =
-    CommandRunner(RunnerSetup(directory, CLI_FLAG_NAMES, systemMarkStore(directory.home)), ::sendOnce)
+internal fun cliRunner(directory: AppDirectory): CommandRunner {
+    val setup = RunnerSetup(directory, CLI_FLAG_NAMES, systemMarkStore(directory.home), systemDiagnoseNoApp(directory))
+    return CommandRunner(setup, ::sendOnce)
+}
 
 internal fun cliToolsSetup(
     directory: AppDirectory,
@@ -49,7 +52,11 @@ internal fun cliToolsSetup(
 ): CliToolsSetup =
     CliToolsSetup(
         directory = directory,
-        runner = CommandRunner(RunnerSetup(directory, MCP_PARAMETER_NAMES, marks), ::sendOnce),
+        runner =
+            CommandRunner(
+                RunnerSetup(directory, MCP_PARAMETER_NAMES, marks, systemDiagnoseNoApp(directory)),
+                ::sendOnce,
+            ),
         probe = ::probeApp,
         killTools = killTools(directory),
         launcher =
@@ -59,6 +66,7 @@ internal fun cliToolsSetup(
         clock = ::monotonicMillis,
         lifecycle = LifecycleSetup(::isProcessAlive, ::awaitProcessExit, ZoneId.systemDefault()),
         marks = marks,
+        diagnoseNoApp = systemDiagnoseNoApp(directory),
     )
 
 internal fun mcpToolsSession(directory: AppDirectory): McpToolsSession {
@@ -81,6 +89,7 @@ internal fun logcatSetup(directory: AppDirectory): LogcatSetup =
         clock = ::monotonicMillis,
         pause = Thread::sleep,
         zone = ZoneId.systemDefault(),
+        diagnoseNoApp = systemDiagnoseNoApp(directory),
     )
 
 internal fun launchCommandSetup(
@@ -91,6 +100,7 @@ internal fun launchCommandSetup(
         ::askLaunchedInfo,
         launchEnvironment(isStderrTerminal),
         LaunchRecordStore(directory.home, System.err::println),
+        systemDiagnoseNoApp(directory),
     )
 
 internal fun askLaunchedInfo(
@@ -103,6 +113,7 @@ internal fun killTools(directory: AppDirectory): KillTools =
         stopper = AppStopper(::monotonicMillis, directory::removeStale),
         findProcess = { pid -> ProcessHandle.of(pid).orElse(null) },
         askInfo = { app -> sendOnce(app, Command.Info) },
+        diagnoseNoApp = systemDiagnoseNoApp(directory),
     )
 
 internal fun launchEnvironment(isStderrTerminal: Boolean): LaunchEnvironment =

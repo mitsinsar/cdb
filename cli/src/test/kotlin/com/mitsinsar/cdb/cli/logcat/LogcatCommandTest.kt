@@ -14,6 +14,7 @@ import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordText
 import com.mitsinsar.cdb.cli.launchrecord.sampleRecord
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
+import com.mitsinsar.cdb.cli.selection.noDiagnosis
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.ignoreWarning
@@ -384,6 +385,7 @@ class LogcatCommandTest {
                 clock = { nowMs },
                 pause = ::pause,
                 zone = ZoneId.of("UTC"),
+                diagnoseNoApp = noDiagnosis,
             )
         val command = CdbCommand().subcommands(LogcatCommand(directory, setup))
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }

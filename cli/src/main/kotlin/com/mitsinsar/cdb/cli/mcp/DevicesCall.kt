@@ -5,22 +5,15 @@ import com.mitsinsar.cdb.cli.devices.DevicesPrinter
 import com.mitsinsar.cdb.cli.devices.unresponsiveWarning
 import com.mitsinsar.cdb.cli.selection.noAppRunning
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
-import java.nio.file.Path
 
-internal fun devicesAnswer(
-    listing: DeviceListing,
-    cdbHome: Path,
-): ToolAnswer =
+internal fun devicesAnswer(listing: DeviceListing): ToolAnswer =
     when (listing) {
         is DeviceListing.Unreadable -> failedWith(listing.failure)
-        is DeviceListing.Listed -> listedAnswer(listing, cdbHome)
+        is DeviceListing.Listed -> listedAnswer(listing)
     }
 
-private fun listedAnswer(
-    listed: DeviceListing.Listed,
-    cdbHome: Path,
-): ToolAnswer {
-    if (listed.apps.isEmpty()) return failedWith(noAppRunning(cdbHome))
+private fun listedAnswer(listed: DeviceListing.Listed): ToolAnswer {
+    if (listed.apps.isEmpty()) return failedWith(noAppRunning(listed.noAppContext))
     val warnings = listed.unresponsive.map(::unresponsiveWarning)
     return succeeded(DevicesPrinter.text(listed.apps), DevicesPrinter.json(listed.apps), warnings)
 }

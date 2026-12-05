@@ -1,7 +1,7 @@
 package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.kill.DEFAULT_KILL_TIMEOUT_MS
-import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
+import com.mitsinsar.cdb.cli.launchrecord.LaunchLookup
 import com.mitsinsar.cdb.cli.restart.RestartOutcome
 import com.mitsinsar.cdb.cli.restart.RestartPrinter
 import com.mitsinsar.cdb.cli.restart.RestartSettings
@@ -9,17 +9,14 @@ import com.mitsinsar.cdb.cli.restart.RestartTarget
 import com.mitsinsar.cdb.cli.restart.RestartTools
 import com.mitsinsar.cdb.cli.restart.Restarter
 import com.mitsinsar.cdb.cli.restart.restartTargetFor
-import com.mitsinsar.cdb.client.discovery.AppDirectory
 import com.mitsinsar.cdb.mcp.tools.cdb.RestartRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
 
 internal class RestartCall(
-    private val directory: AppDirectory,
-    private val records: LaunchRecordStore,
+    private val lookup: LaunchLookup,
     private val toolsFor: ((String) -> Unit) -> RestartTools,
 ) {
-    fun restart(request: RestartRequest): ToolAnswer =
-        restartTarget(restartTargetFor(directory, records, request.app), request)
+    fun restart(request: RestartRequest): ToolAnswer = restartTarget(restartTargetFor(lookup, request.app), request)
 
     private fun restartTarget(
         target: RestartTarget,

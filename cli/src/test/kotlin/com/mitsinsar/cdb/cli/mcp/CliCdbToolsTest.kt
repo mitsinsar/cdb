@@ -15,6 +15,7 @@ import com.mitsinsar.cdb.cli.info.InfoJson
 import com.mitsinsar.cdb.cli.info.InfoPrinter
 import com.mitsinsar.cdb.cli.info.SAMPLE_REPORT
 import com.mitsinsar.cdb.cli.info.processViewOf
+import com.mitsinsar.cdb.cli.selection.START_AN_APP
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.discovery.DiscoveryText
 import com.mitsinsar.cdb.client.samplePortFile
@@ -51,6 +52,24 @@ class CliCdbToolsTest {
         val answer = cliToolsAnswering(home) { answered(tree) }.tap(TapRequest(text = "Settings"))
 
         assertEquals(ToolAnswer.Failed(DiscoveryText.noAppRunning(home)), answer)
+    }
+
+    @Test
+    fun `includes the diagnosis in an mcp failure`() {
+        val answer =
+            cliToolsDiagnosing(
+                home,
+                listOf(START_AN_APP),
+            ) { answered(tree) }.tap(TapRequest(text = "Settings"))
+
+        assertEquals(ToolAnswer.Failed(DiscoveryText.noAppRunning(home) + "\n" + START_AN_APP.message), answer)
+    }
+
+    @Test
+    fun `includes the diagnosis when devices finds no app`() {
+        val answer = cliToolsDiagnosing(home, listOf(START_AN_APP)) { answered(tree) }.devices()
+
+        assertEquals(ToolAnswer.Failed(DiscoveryText.noAppRunning(home) + "\n" + START_AN_APP.message), answer)
     }
 
     @Test

@@ -1,12 +1,12 @@
 package com.mitsinsar.cdb.cli.kill
 
 import com.mitsinsar.cdb.cli.CommandFailure
+import com.mitsinsar.cdb.cli.selection.NoAppContext
 import com.mitsinsar.cdb.cli.selection.noAppRunning
 import com.mitsinsar.cdb.cli.selection.selectionFailure
 import com.mitsinsar.cdb.client.selection.AppSelection
 import com.mitsinsar.cdb.client.selection.selectApp
 import com.mitsinsar.cdb.protocol.discovery.PortFile
-import java.nio.file.Path
 
 internal data class KillQuery(
     val app: String?,
@@ -26,18 +26,18 @@ internal sealed interface KillSelection {
 internal fun selectAppsToKill(
     running: List<PortFile>,
     query: KillQuery,
-    cdbHome: Path,
+    noAppContext: NoAppContext,
 ): KillSelection {
-    if (running.isEmpty()) return KillSelection.Failed(noAppRunning(cdbHome))
+    if (running.isEmpty()) return KillSelection.Failed(noAppRunning(noAppContext))
     if (query.isAll) return KillSelection.Selected(running)
-    return selectionOf(selectApp(running, query.app), cdbHome)
+    return selectionOf(selectApp(running, query.app), noAppContext)
 }
 
 private fun selectionOf(
     selection: AppSelection,
-    cdbHome: Path,
+    noAppContext: NoAppContext,
 ): KillSelection =
     when (selection) {
         is AppSelection.Selected -> KillSelection.Selected(listOf(selection.app))
-        is AppSelection.NotSelected -> KillSelection.Failed(selectionFailure(selection, cdbHome))
+        is AppSelection.NotSelected -> KillSelection.Failed(selectionFailure(selection, noAppContext))
     }

@@ -1,7 +1,10 @@
 package com.mitsinsar.cdb.cli
 
 import com.mitsinsar.cdb.cli.marks.MarkStore
+import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
+import com.mitsinsar.cdb.cli.selection.NoAppContext
 import com.mitsinsar.cdb.cli.selection.appsUnreadable
+import com.mitsinsar.cdb.cli.selection.noAppContextOf
 import com.mitsinsar.cdb.cli.selection.selectionFailure
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.connection.readTimeoutOf
@@ -20,6 +23,7 @@ internal data class RunnerSetup(
     val directory: AppDirectory,
     val flagNames: FlagNames,
     val marks: MarkStore,
+    val diagnoseNoApp: DiagnoseNoApp = { emptyList() },
 )
 
 internal class CommandRunner(
@@ -71,8 +75,13 @@ internal class CommandRunner(
 
     fun findApp(appQuery: String?): FoundApp =
         when (val running = readRunningApps(directory)) {
-            is RunningApps.Listed -> foundAppOf(selectApp(running.apps, appQuery), directory)
-            is RunningApps.Unreadable -> FoundApp.Failed(appsUnreadable(running))
+            is RunningApps.Listed -> {
+                foundAppOf(selectApp(running.apps, appQuery), noAppContextOf(directory, running, setup.diagnoseNoApp))
+            }
+
+            is RunningApps.Unreadable -> {
+                FoundApp.Failed(appsUnreadable(running))
+            }
         }
 
     private fun sendChecked(
@@ -112,11 +121,11 @@ private fun runOnFound(
 
 private fun foundAppOf(
     selection: AppSelection,
-    directory: AppDirectory,
+    noAppContext: NoAppContext,
 ): FoundApp =
     when (selection) {
         is AppSelection.Selected -> FoundApp.Found(selection.app)
-        is AppSelection.NotSelected -> FoundApp.Failed(selectionFailure(selection, directory.home))
+        is AppSelection.NotSelected -> FoundApp.Failed(selectionFailure(selection, noAppContext))
     }
 
 private data class SentCommand(

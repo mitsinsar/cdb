@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import com.mitsinsar.cdb.cli.launchrecord.LaunchSearch
 import com.mitsinsar.cdb.cli.launchrecord.findRecord
 import com.mitsinsar.cdb.cli.launchrecord.noAppOrLaunchMatches
+import com.mitsinsar.cdb.cli.selection.NoAppContext
 import com.mitsinsar.cdb.cli.selection.selectionFailure
 import com.mitsinsar.cdb.client.selection.AppSelection
 import com.mitsinsar.cdb.client.selection.selectApp
@@ -41,14 +42,14 @@ internal data class SourceInputs(
     val running: List<PortFile>,
     val records: List<LaunchRecord>,
     val query: String?,
-    val cdbHome: Path,
+    val noAppContext: NoAppContext,
     val logExists: (Path) -> Boolean,
 )
 
 internal fun chooseLogSource(inputs: SourceInputs): LogSourceChoice =
     when (val selection = selectApp(inputs.running, inputs.query)) {
         is AppSelection.Selected -> runningSource(selection.app, inputs)
-        is AppSelection.SeveralRunning -> LogSourceChoice.Failed(selectionFailure(selection, inputs.cdbHome))
+        is AppSelection.SeveralRunning -> LogSourceChoice.Failed(selectionFailure(selection, inputs.noAppContext))
         is AppSelection.NoMatch, AppSelection.NoneRunning -> recordedSource(inputs)
     }
 
@@ -58,7 +59,7 @@ private fun runningSource(
 ): LogSourceChoice {
     val launchId = app.launchId ?: return LogSourceChoice.Agent(app)
     val record = inputs.records.firstOrNull { record -> record.launchId == launchId }
-    val path = logPathOf(record, launchId, inputs.cdbHome) ?: return LogSourceChoice.Agent(app)
+    val path = logPathOf(record, launchId, inputs.noAppContext.cdbHome) ?: return LogSourceChoice.Agent(app)
     if (!inputs.logExists(path)) return LogSourceChoice.Agent(app)
     return LogSourceChoice.LaunchLog(path, app.name, app.pid, isRunning = true, launchId = launchId)
 }
@@ -67,7 +68,7 @@ private fun recordedSource(inputs: SourceInputs): LogSourceChoice {
     val record = findRecord(inputs.records, inputs.query) ?: return LogSourceChoice.Failed(nothingMatches(inputs))
     val runningApp = inputs.running.firstOrNull { app -> app.launchId == record.launchId }
     if (runningApp != null) return runningSource(runningApp, inputs)
-    val path = logPathOf(record, record.launchId, inputs.cdbHome) ?: return attachedWithoutLog(record)
+    val path = logPathOf(record, record.launchId, inputs.noAppContext.cdbHome) ?: return attachedWithoutLog(record)
     return LogSourceChoice.LaunchLog(path, record.name, record.pid, isRunning = false, launchId = record.launchId)
 }
 
@@ -84,4 +85,4 @@ private fun attachedWithoutLog(record: LaunchRecord): LogSourceChoice =
     LogSourceChoice.Failed(CommandFailure(ExitCode.NO_APP, LogcatText.noLaunchLog(record.name, record.launchId)))
 
 private fun nothingMatches(inputs: SourceInputs): CommandFailure =
-    noAppOrLaunchMatches(LaunchSearch(inputs.running, inputs.records, inputs.query), inputs.cdbHome)
+    noAppOrLaunchMatches(LaunchSearch(inputs.running, inputs.records, inputs.query), inputs.noAppContext)

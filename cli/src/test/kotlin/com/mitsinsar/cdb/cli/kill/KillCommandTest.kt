@@ -9,9 +9,13 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.KillRefusalText
 import com.mitsinsar.cdb.cli.KillText
 import com.mitsinsar.cdb.cli.parseWithExitCodes
+import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
+import com.mitsinsar.cdb.cli.selection.START_AN_APP
+import com.mitsinsar.cdb.cli.selection.noDiagnosis
 import com.mitsinsar.cdb.cli.stop.AppStopper
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
+import com.mitsinsar.cdb.client.discovery.DiscoveryText
 import com.mitsinsar.cdb.client.portFilePath
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
@@ -68,6 +72,13 @@ class KillCommandTest {
     }
 
     @Test
+    fun `prints the diagnosis when no app is running`() {
+        val result = run(listOf("kill", "--all"), diagnoseNoApp = { _ -> listOf(START_AN_APP) })
+
+        assertEquals(DiscoveryText.noAppRunning(home) + "\n" + START_AN_APP.message + "\n", result.stderr)
+    }
+
+    @Test
     fun `removes the port file without signalling when the process started after it`() {
         writePortFile(home, notes.copy(startedAt = LONG_AGO))
 
@@ -112,9 +123,16 @@ class KillCommandTest {
     private fun run(
         arguments: List<String>,
         findProcess: (Long) -> ProcessHandle? = { null },
+        diagnoseNoApp: DiagnoseNoApp = noDiagnosis,
     ): CliktCommandTestResult {
         val directory = allAliveAppDirectory(home)
-        val tools = KillTools(AppStopper(clock = { 0L }, removePortFile = directory::removeStale), findProcess, noAgent)
+        val tools =
+            KillTools(
+                AppStopper(clock = { 0L }, removePortFile = directory::removeStale),
+                findProcess,
+                noAgent,
+                diagnoseNoApp,
+            )
         val command = CdbCommand().subcommands(KillCommand(directory, tools))
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }
     }

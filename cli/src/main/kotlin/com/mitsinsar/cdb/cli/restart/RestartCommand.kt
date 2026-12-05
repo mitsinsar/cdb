@@ -10,6 +10,7 @@ import com.mitsinsar.cdb.cli.launch.LaunchCommandSetup
 import com.mitsinsar.cdb.cli.launch.LaunchContext
 import com.mitsinsar.cdb.cli.launch.LauncherSetup
 import com.mitsinsar.cdb.cli.launch.stageReportingLauncherFor
+import com.mitsinsar.cdb.cli.launchrecord.LaunchLookup
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import com.mitsinsar.cdb.client.discovery.AppDirectory
 import com.mitsinsar.cdb.protocol.json.toJsonText
@@ -33,7 +34,10 @@ internal class RestartCommand(
         }
     }
 
-    private fun target(): RestartTarget = restartTargetFor(directory, launchSetup.records, options.app)
+    private fun target(): RestartTarget {
+        val lookup = LaunchLookup(directory, launchSetup.records, launchSetup.diagnoseNoApp)
+        return restartTargetFor(lookup, options.app)
+    }
 
     private fun restartTools(): RestartTools {
         val launcherSetup = LauncherSetup(directory, launchSetup.askInfo, launchSetup.environment, ::warn)

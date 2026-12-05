@@ -17,6 +17,7 @@ import com.mitsinsar.cdb.cli.launch.gradle.gradleInitScriptFile
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecord
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
+import com.mitsinsar.cdb.cli.selection.noDiagnosis
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.samplePortFile
@@ -453,7 +454,7 @@ class LaunchCommandTest {
                 launchedJvmAttach = launchedJvmAttach,
             )
         val setup =
-            LaunchCommandSetup({ _, _ -> ClientResult.Refused("unused") }, environment, records)
+            LaunchCommandSetup({ _, _ -> ClientResult.Refused("unused") }, environment, records, noDiagnosis)
         val launch = LaunchCommand(allAliveAppDirectory(home), setup)
         val command = CdbCommand().subcommands(launch)
         return command.test(arguments) { argv -> command.parseWithExitCodes(argv) }

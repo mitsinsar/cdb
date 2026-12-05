@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.mcp
 import com.mitsinsar.cdb.cli.AppAnswer
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.TypedOutcome
+import com.mitsinsar.cdb.cli.failureText
 import com.mitsinsar.cdb.cli.text.LINE_BREAK
 import com.mitsinsar.cdb.cli.window.parseWindowSelector
 import com.mitsinsar.cdb.mcp.tools.cdb.ToolAnswer
@@ -10,7 +11,7 @@ import com.mitsinsar.cdb.protocol.json.JsonValue
 import com.mitsinsar.cdb.protocol.request.WindowSelector
 import com.mitsinsar.cdb.protocol.response.CommandResult
 
-internal fun failedWith(failure: CommandFailure): ToolAnswer = ToolAnswer.Failed(failure.message)
+internal fun failedWith(failure: CommandFailure): ToolAnswer = ToolAnswer.Failed(failureText(failure))
 
 internal fun succeeded(
     text: String,

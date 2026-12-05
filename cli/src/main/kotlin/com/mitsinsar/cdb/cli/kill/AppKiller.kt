@@ -2,7 +2,10 @@ package com.mitsinsar.cdb.cli.kill
 
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
+import com.mitsinsar.cdb.cli.selection.NoAppContext
 import com.mitsinsar.cdb.cli.selection.appsUnreadable
+import com.mitsinsar.cdb.cli.selection.noAppContextOf
 import com.mitsinsar.cdb.cli.stop.AppStopper
 import com.mitsinsar.cdb.cli.stop.StopPlan
 import com.mitsinsar.cdb.cli.stop.StopResult
@@ -20,6 +23,7 @@ internal data class KillTools(
     val stopper: AppStopper,
     val findProcess: (Long) -> ProcessHandle?,
     val askInfo: (PortFile) -> ClientResult,
+    val diagnoseNoApp: DiagnoseNoApp,
 )
 
 internal data class KillReport(
@@ -53,9 +57,12 @@ internal class AppKiller(
 
     private fun selectApps(query: KillQuery): KillSelection =
         when (val apps = readRunningApps(directory)) {
-            is RunningApps.Listed -> selectAppsToKill(apps.apps, query, directory.home)
+            is RunningApps.Listed -> selectAppsToKill(apps.apps, query, noAppContextIn(apps))
             is RunningApps.Unreadable -> KillSelection.Failed(appsUnreadable(apps))
         }
+
+    private fun noAppContextIn(running: RunningApps.Listed): NoAppContext =
+        noAppContextOf(directory, running, tools.diagnoseNoApp)
 
     fun stop(
         apps: List<PortFile>,

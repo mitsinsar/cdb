@@ -13,6 +13,7 @@ import com.mitsinsar.cdb.cli.clipboard.ClipboardGetCommand
 import com.mitsinsar.cdb.cli.clipboard.ClipboardSetCommand
 import com.mitsinsar.cdb.cli.devices.DevicesCommand
 import com.mitsinsar.cdb.cli.devices.probeApp
+import com.mitsinsar.cdb.cli.diagnosis.systemDiagnoseNoApp
 import com.mitsinsar.cdb.cli.dialog.DialogCancelCommand
 import com.mitsinsar.cdb.cli.dialog.DialogChooseCommand
 import com.mitsinsar.cdb.cli.dialog.DialogCommand
@@ -80,7 +81,7 @@ private fun appCommands(
 ): List<CliktCommand> {
     val waitEnvironment = WaitEnvironment(::monotonicMillis, terminals.isStderrTerminal)
     return listOf(
-        DevicesCommand(directory, ::probeApp),
+        DevicesCommand(directory, ::probeApp, systemDiagnoseNoApp(directory)),
         InfoCommand(cliRunner(directory)),
         WindowsCommand(cliRunner(directory)),
         DumpCommand(cliRunner(directory)),
@@ -141,7 +142,13 @@ private fun toolCommands(
         ),
         ShellCommand(
             directory,
-            ShellSetup({ stepCommand(directory) }, systemLineSource(), terminals.isStderrTerminal, ::monotonicMillis),
+            ShellSetup(
+                { stepCommand(directory) },
+                systemLineSource(),
+                terminals.isStderrTerminal,
+                ::monotonicMillis,
+                systemDiagnoseNoApp(directory),
+            ),
         ),
     )
 

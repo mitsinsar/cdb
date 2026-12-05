@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.mcp
 
+import com.mitsinsar.cdb.cli.failureText
 import com.mitsinsar.cdb.cli.output.jsonNumber
 import com.mitsinsar.cdb.cli.record.RECORD_DEFAULT_FPS
 import com.mitsinsar.cdb.cli.record.RECORD_DEFAULT_TIMEOUT_MS
@@ -97,7 +98,7 @@ private fun earlierJson(earlier: RecordingStop): Map<String, JsonValue> {
 private fun earlierNote(earlier: RecordingStop): String? =
     when (earlier) {
         is RecordingStop.Finished -> McpRecordText.earlierStopped(recordedText(earlier.recorded))
-        is RecordingStop.Failed -> McpRecordText.earlierStopped(earlier.failure.message)
+        is RecordingStop.Failed -> McpRecordText.earlierStopped(failureText(earlier.failure))
         RecordingStop.NothingRecorded -> null
     }
 

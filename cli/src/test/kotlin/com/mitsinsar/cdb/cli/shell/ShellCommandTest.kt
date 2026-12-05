@@ -12,6 +12,7 @@ import com.mitsinsar.cdb.cli.gesture.PointerGestureCommand
 import com.mitsinsar.cdb.cli.gesture.TAP_KIND
 import com.mitsinsar.cdb.cli.input.TypeCommand
 import com.mitsinsar.cdb.cli.parseWithExitCodes
+import com.mitsinsar.cdb.cli.selection.noDiagnosis
 import com.mitsinsar.cdb.cli.step.BrokenValidatorCommand
 import com.mitsinsar.cdb.cli.step.FakeStepAgent
 import com.mitsinsar.cdb.cli.step.MISSPELLED_SAVE
@@ -289,7 +290,7 @@ class ShellCommandTest {
                 readCount += 1
                 remaining.removeFirstOrNull()
             }
-        val setup = ShellSetup(::stepTree, source, isTerminal, ::advanceClock)
+        val setup = ShellSetup(::stepTree, source, isTerminal, ::advanceClock, noDiagnosis)
         val command = CdbCommand().subcommands(ShellCommand(allAliveAppDirectory(home), setup))
         return command.test(listOf("shell") + options) { argv -> command.parseWithExitCodes(argv) }
     }

@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.mcp
 
+import com.mitsinsar.cdb.cli.launchrecord.LaunchLookup
 import com.mitsinsar.cdb.cli.logcat.AgentLogReader
 import com.mitsinsar.cdb.cli.logcat.AgentLogSender
 import com.mitsinsar.cdb.cli.logcat.FilterOutcome
@@ -48,7 +49,13 @@ internal class LogsCall(
         }
 
     private fun readLogs(asked: AskedLogs): ToolAnswer =
-        when (val source = logSourceFor(directory, setup.records, asked.request.app)) {
+        when (
+            val source =
+                logSourceFor(
+                    LaunchLookup(directory, setup.records, setup.diagnoseNoApp),
+                    asked.request.app,
+                )
+        ) {
             is LogSourceChoice.Failed -> failedWith(source.failure)
             is LogSourceChoice.LaunchLog -> answer(asked, launchSourceOf(source))
             is LogSourceChoice.Agent -> answer(asked, agentSourceOf(source))

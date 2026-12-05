@@ -7,7 +7,9 @@ import com.mitsinsar.cdb.cli.AppCommand
 import com.mitsinsar.cdb.cli.CliText
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.CommandRunner
+import com.mitsinsar.cdb.cli.launchrecord.LaunchLookup
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
+import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
 import com.mitsinsar.cdb.client.discovery.AppDirectory
 import java.time.ZoneId
 
@@ -19,6 +21,7 @@ internal data class LogcatSetup(
     val clock: () -> Long,
     val pause: (Long) -> Unit,
     val zone: ZoneId,
+    val diagnoseNoApp: DiagnoseNoApp,
 )
 
 private data class OpenedLog(
@@ -44,7 +47,7 @@ internal class LogcatCommand(
     override fun run() {
         val startMs = setup.clock()
         val chosen = chosenOrUsageError()
-        val source = logSourceFor(directory, setup.records, options.app)
+        val source = logSourceFor(LaunchLookup(directory, setup.records, setup.diagnoseNoApp), options.app)
         val log = openedLogFor(source, timeLeftOf(setup.clock, startMs, chosen.follow?.timeoutMs))
         val check = ExpectationCheck(chosen.expectation, subjectOf(chosen, log))
         val printer = printerFor(chosen)

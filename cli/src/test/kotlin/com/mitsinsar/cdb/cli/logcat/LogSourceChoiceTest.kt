@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.launch.defaultLogFile
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordText
 import com.mitsinsar.cdb.cli.launchrecord.sampleRecord
+import com.mitsinsar.cdb.cli.selection.noAppContextIn
 import com.mitsinsar.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -17,7 +18,7 @@ class LogSourceChoiceTest {
     private val launched = samplePortFile(pid = 4812L, name = "SampleAppKt").copy(launchId = "launch-1")
     private val attached = samplePortFile(pid = 500L, name = "Notes").copy(isAttached = true)
     private val recordLog = Path.of("/home/me/.cdb/logs/launch-1.log")
-    private val everyLogExists = SourceInputs(emptyList(), emptyList(), null, home) { true }
+    private val everyLogExists = SourceInputs(emptyList(), emptyList(), null, noAppContextIn(home)) { true }
 
     @Test
     fun `reads a launched app from its launch log`() {

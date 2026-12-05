@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.CommandRunner
+import com.mitsinsar.cdb.cli.failureText
 import com.mitsinsar.cdb.cli.screenshot.ShotRequest
 import com.mitsinsar.cdb.cli.screenshot.compare.CompareOutcome
 import com.mitsinsar.cdb.cli.screenshot.compare.CompareSettings
@@ -22,7 +23,7 @@ internal fun comparedAnswer(
     val output = request.output ?: return ToolAnswer.InvalidArguments(McpCompareText.NEEDS_OUTPUT)
     val shot = ShotRequest(request.app, windowOf(request.window), Path.of(output))
     return when (val compared = takeComparedShot(shot, settings, runner)) {
-        is ComparedSave.Failed -> ToolAnswer.Failed(withWarnings(compared.failure.message, compared.notes))
+        is ComparedSave.Failed -> ToolAnswer.Failed(withWarnings(failureText(compared.failure), compared.notes))
         is ComparedSave.Finished -> finishedAnswer(compared.compared)
     }
 }

@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.cli.launch.LaunchedApp
 import com.mitsinsar.cdb.cli.launch.RunningLaunch
 import com.mitsinsar.cdb.cli.launch.RunningProcess
 import com.mitsinsar.cdb.cli.launch.StartedLaunch
+import com.mitsinsar.cdb.cli.launchrecord.LaunchLookup
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.launchrecord.sampleRecord
 import com.mitsinsar.cdb.cli.restart.PreviousStop
@@ -16,6 +17,7 @@ import com.mitsinsar.cdb.cli.restart.RestartOutcome
 import com.mitsinsar.cdb.cli.restart.RestartPrinter
 import com.mitsinsar.cdb.cli.restart.RestartRefusalText
 import com.mitsinsar.cdb.cli.restart.RestartTools
+import com.mitsinsar.cdb.cli.selection.noDiagnosis
 import com.mitsinsar.cdb.cli.stop.StopPlan
 import com.mitsinsar.cdb.cli.stop.StopResult
 import com.mitsinsar.cdb.cli.stop.StoppedApp
@@ -47,7 +49,8 @@ class RestartCallTest {
         val store = LaunchRecordStore(home) {}
         store.write(sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString()))
         writePortFile(home, oldApp)
-        val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
+        val call =
+            RestartCall(LaunchLookup(allAliveAppDirectory(home), store, noDiagnosis)) { warn -> fakeTools(store, warn) }
 
         val answer = call.restart(RestartRequest()) as ToolAnswer.Succeeded
 
@@ -66,7 +69,8 @@ class RestartCallTest {
         val store = LaunchRecordStore(home) {}
         store.write(sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString()))
         writePortFile(home, oldApp)
-        val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
+        val call =
+            RestartCall(LaunchLookup(allAliveAppDirectory(home), store, noDiagnosis)) { warn -> fakeTools(store, warn) }
 
         call.restart(RestartRequest(locale = "fr-FR", scale = ScaleSetting.Value(3.0)))
 
@@ -82,7 +86,8 @@ class RestartCallTest {
             sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString(), launch = recordedScale),
         )
         writePortFile(home, oldApp)
-        val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
+        val call =
+            RestartCall(LaunchLookup(allAliveAppDirectory(home), store, noDiagnosis)) { warn -> fakeTools(store, warn) }
 
         call.restart(RestartRequest(scale = ScaleSetting.Text("system")))
 
@@ -100,7 +105,8 @@ class RestartCallTest {
         val store = LaunchRecordStore(home) {}
         store.write(sampleRecord(launchId = OLD_LAUNCH).copy(workingDirectory = home.toString()))
         writePortFile(home, oldApp)
-        val call = RestartCall(allAliveAppDirectory(home), store) { warn -> fakeTools(store, warn) }
+        val call =
+            RestartCall(LaunchLookup(allAliveAppDirectory(home), store, noDiagnosis)) { warn -> fakeTools(store, warn) }
 
         val answer = call.restart(RestartRequest(timeZone = "CET+1"))
 

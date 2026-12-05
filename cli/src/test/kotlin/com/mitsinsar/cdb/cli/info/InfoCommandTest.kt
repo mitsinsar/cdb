@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.cli.ExitCode
 import com.mitsinsar.cdb.cli.RunnerSetup
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.parseWithExitCodes
+import com.mitsinsar.cdb.cli.selection.START_AN_APP
 import com.mitsinsar.cdb.cli.window.CommandTestHarness
 import com.mitsinsar.cdb.cli.window.SAMPLE_APP
 import com.mitsinsar.cdb.cli.window.WINDOW_INFO
@@ -97,6 +98,20 @@ class InfoCommandTest {
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode)
         assertEquals(DiscoveryText.noAppRunning(home) + "\n", result.stderr)
+    }
+
+    @Test
+    fun `prints the diagnosis after no app found`() {
+        val setup =
+            RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore()) { _ -> listOf(START_AN_APP) }
+        val runner = CommandRunner(setup) { _, _, _ -> error("No app should be asked") }
+        val root = CdbCommand().subcommands(InfoCommand(runner))
+
+        val result = root.test(listOf("info")) { argv -> root.parseWithExitCodes(argv) }
+
+        assertEquals(ExitCode.NO_APP.value, result.statusCode)
+        assertEquals(DiscoveryText.noAppRunning(home) + "\n" + START_AN_APP.message + "\n", result.stderr)
+        assertEquals("", result.stdout)
     }
 
     @Test

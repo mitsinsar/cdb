@@ -1,14 +1,21 @@
 package com.mitsinsar.cdb.cli.inspect
 
+import com.mitsinsar.cdb.cli.CLI_FLAG_NAMES
+import com.mitsinsar.cdb.cli.CommandRunner
 import com.mitsinsar.cdb.cli.RunOutcome
+import com.mitsinsar.cdb.cli.RunnerSetup
 import com.mitsinsar.cdb.cli.ScreenshotText
+import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.screenshot.markedScreenshotOf
 import com.mitsinsar.cdb.cli.screenshot.sampleElement
 import com.mitsinsar.cdb.cli.screenshot.sampleWindow
+import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
 import com.mitsinsar.cdb.cli.window.MAIN_WINDOW
 import com.mitsinsar.cdb.cli.window.SAVE_DIALOG
+import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.discovery.DiscoveryText
+import com.mitsinsar.cdb.client.discovery.SweptApps
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.inspector.Capture
@@ -88,6 +95,21 @@ class RunnerSnapshotSourceTest {
         val capture = sourceAnswering { answered(screenshot) }.capture(null)
 
         assertEquals(Capture.Failed(DiscoveryText.noAppRunning(home)), capture)
+    }
+
+    @Test
+    fun `does not diagnose when no app is running`() {
+        val diagnosed = mutableListOf<SweptApps>()
+        val recordSweep: DiagnoseNoApp = { swept ->
+            diagnosed.add(swept)
+            emptyList()
+        }
+        val setup = RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, MemoryMarkStore(), recordSweep)
+        val runner = CommandRunner(setup) { _, _, _ -> answered(screenshot) }
+
+        RunnerSnapshotSource(runner, "Notes").capture(null)
+
+        assertEquals(emptyList<SweptApps>(), diagnosed)
     }
 
     @Test

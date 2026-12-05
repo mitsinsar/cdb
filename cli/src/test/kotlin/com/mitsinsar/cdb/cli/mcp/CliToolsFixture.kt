@@ -14,6 +14,8 @@ import com.mitsinsar.cdb.cli.launch.StubLaunchedJvmAttach
 import com.mitsinsar.cdb.cli.launch.bundle.JvmPids
 import com.mitsinsar.cdb.cli.marks.MarkStore
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
+import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
+import com.mitsinsar.cdb.cli.selection.DiagnosisLine
 import com.mitsinsar.cdb.cli.stop.AppStopper
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
@@ -33,11 +35,14 @@ private data class FixtureState(
     val marks: MarkStore,
     val osName: String = MAC_OS,
     val elapsedMs: AtomicLong = AtomicLong(),
+    val diagnosis: List<DiagnosisLine> = emptyList(),
 ) {
     fun waitForExit(waitMs: Long): Boolean {
         elapsedMs.addAndGet(waitMs)
         return hasExited
     }
+
+    val diagnoseNoApp: DiagnoseNoApp = { _ -> diagnosis }
 }
 
 internal fun cliToolsAnswering(
@@ -45,6 +50,12 @@ internal fun cliToolsAnswering(
     hasExited: Boolean = true,
     send: (Command) -> ClientResult,
 ): CliCdbTools = cliToolsOf(home, FixtureState(hasExited, MemoryMarkStore()), send)
+
+internal fun cliToolsDiagnosing(
+    home: Path,
+    diagnosis: List<DiagnosisLine>,
+    send: (Command) -> ClientResult,
+): CliCdbTools = cliToolsOf(home, FixtureState(hasExited = true, MemoryMarkStore(), diagnosis = diagnosis), send)
 
 internal fun cliToolsOnSystem(
     home: Path,
@@ -87,7 +98,9 @@ private fun fixtureOf(
 ): RecordingFixture {
     val directory = allAliveAppDirectory(home)
     val runner =
-        CommandRunner(RunnerSetup(directory, MCP_PARAMETER_NAMES, state.marks)) { _, command, _ -> send(command) }
+        CommandRunner(RunnerSetup(directory, MCP_PARAMETER_NAMES, state.marks, state.diagnoseNoApp)) { _, command, _ ->
+            send(command)
+        }
     val recorder = McpRecorder(fakeTimeRecorderSetup(runner))
     return RecordingFixture(CliCdbTools(toolsSetupOf(directory, runner, state), recorder), recorder)
 }
@@ -115,12 +128,13 @@ private fun toolsSetupOf(
         directory = directory,
         runner = runner,
         probe = { portFile -> ProbeResult.Stale(portFile) },
-        killTools = KillTools(stopper, { _ -> null }, { _ -> notAsked }),
+        killTools = KillTools(stopper, { _ -> null }, { _ -> notAsked }, state.diagnoseNoApp),
         launcher = LauncherSetup(directory, { _, _ -> notAsked }, environment, ignoreWarning),
         attachTools = attachToolsOf(FakeJvmAttach(), FakeClock()),
         bundledAgent = null,
         clock = state.elapsedMs::get,
         lifecycle = LifecycleSetup({ true }, { _, waitMs -> state.waitForExit(waitMs) }, ZoneId.of("UTC")),
         marks = state.marks,
+        diagnoseNoApp = state.diagnoseNoApp,
     )
 }

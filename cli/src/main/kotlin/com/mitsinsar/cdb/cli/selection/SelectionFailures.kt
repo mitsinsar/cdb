@@ -7,20 +7,19 @@ import com.mitsinsar.cdb.client.discovery.DiscoveryText
 import com.mitsinsar.cdb.client.discovery.RunningApps
 import com.mitsinsar.cdb.client.selection.AppSelection
 import com.mitsinsar.cdb.protocol.discovery.PortFile
-import java.nio.file.Path
 
-internal fun noAppRunning(cdbHome: Path): CommandFailure =
-    CommandFailure(ExitCode.NO_APP, DiscoveryText.noAppRunning(cdbHome))
+internal fun noAppRunning(context: NoAppContext): CommandFailure =
+    CommandFailure(ExitCode.NO_APP, DiscoveryText.noAppRunning(context.cdbHome), PendingDiagnosis(context.diagnose))
 
 internal fun appsUnreadable(running: RunningApps.Unreadable): CommandFailure =
     CommandFailure(ExitCode.NO_APP, running.message)
 
 internal fun selectionFailure(
     selection: AppSelection.NotSelected,
-    cdbHome: Path,
+    context: NoAppContext,
 ): CommandFailure =
     when (selection) {
-        AppSelection.NoneRunning -> noAppRunning(cdbHome)
+        AppSelection.NoneRunning -> noAppRunning(context)
         is AppSelection.NoMatch -> noMatchingApp(selection)
         is AppSelection.SeveralRunning -> severalAppsRunning(selection)
     }

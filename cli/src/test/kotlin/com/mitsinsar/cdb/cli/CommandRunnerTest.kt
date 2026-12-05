@@ -5,11 +5,16 @@ import com.mitsinsar.cdb.cli.marks.MarkSet
 import com.mitsinsar.cdb.cli.marks.MarkStore
 import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.marks.TargetDraft
+import com.mitsinsar.cdb.cli.selection.DiagnosisLine
+import com.mitsinsar.cdb.cli.selection.START_AN_APP
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.connection.ConnectionText
 import com.mitsinsar.cdb.client.connection.REQUEST_TIMEOUT_MS
+import com.mitsinsar.cdb.client.discovery.AppDirectory
 import com.mitsinsar.cdb.client.discovery.DiscoveryText
+import com.mitsinsar.cdb.client.discovery.SweptApps
+import com.mitsinsar.cdb.client.ignoreWarning
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.ProtocolVersion
@@ -66,6 +71,40 @@ class CommandRunnerTest {
 
         assertEquals(ExitCode.NO_APP, failure.exitCode)
         assertEquals(DiscoveryText.noAppRunning(home), failure.message)
+    }
+
+    @Test
+    fun `prints nothing extra when an app is found`() {
+        writePortFile(home, notes)
+        val diagnosed = mutableListOf<SweptApps>()
+
+        val outcome = runnerDiagnosingInto(diagnosed).run(null, Command.Info)
+
+        assertEquals(RunOutcome.Succeeded(notes, info), outcome)
+        assertEquals(emptyList<SweptApps>(), diagnosed)
+    }
+
+    @Test
+    fun `does not diagnose when no app matches`() {
+        writePortFile(home, notes)
+        val diagnosed = mutableListOf<SweptApps>()
+
+        val failure = failureOf(runnerDiagnosingInto(diagnosed).run("Calendar", Command.Info))
+
+        assertEquals(emptyList<DiagnosisLine>(), failure.diagnosis.lines)
+        assertEquals(emptyList<SweptApps>(), diagnosed)
+    }
+
+    @Test
+    fun `adds the diagnosis of the removed port files when no app is running`() {
+        writePortFile(home, notes)
+        val directory = AppDirectory(home, isAlive = { false }, warn = ignoreWarning)
+        val diagnosed = mutableListOf<SweptApps>()
+
+        val failure = failureOf(runnerDiagnosingInto(diagnosed, directory).run(null, Command.Info))
+
+        assertEquals(listOf(START_AN_APP), failure.diagnosis.lines)
+        assertEquals(listOf(SweptApps(emptyList(), removedCount = 1)), diagnosed)
     }
 
     @Test
@@ -386,6 +425,18 @@ class CommandRunnerTest {
     ) = CommandRunner(
         RunnerSetup(allAliveAppDirectory(home), CLI_FLAG_NAMES, marks),
     ) { app, command, _ -> send(app, command) }
+
+    private fun runnerDiagnosingInto(
+        diagnosed: MutableList<SweptApps>,
+        directory: AppDirectory = allAliveAppDirectory(home),
+    ): CommandRunner {
+        val setup =
+            RunnerSetup(directory, CLI_FLAG_NAMES, MemoryMarkStore()) { swept ->
+                diagnosed.add(swept)
+                listOf(START_AN_APP)
+            }
+        return CommandRunner(setup) { _, _, _ -> answered(info) }
+    }
 
     private fun answered(result: CommandResult) = ClientResult.Answered(Response.Outcome.Success(result))
 

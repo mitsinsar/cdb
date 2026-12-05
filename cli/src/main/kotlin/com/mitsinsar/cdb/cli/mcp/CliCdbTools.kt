@@ -12,6 +12,7 @@ import com.mitsinsar.cdb.cli.launch.LauncherSetup
 import com.mitsinsar.cdb.cli.launch.launcherFor
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.marks.MarkStore
+import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
 import com.mitsinsar.cdb.client.discovery.AppDirectory
 import com.mitsinsar.cdb.mcp.tools.cdb.AttachRequest
 import com.mitsinsar.cdb.mcp.tools.cdb.CdbTools
@@ -48,6 +49,7 @@ internal data class CliToolsSetup(
     val clock: () -> Long,
     val lifecycle: LifecycleSetup,
     val marks: MarkStore,
+    val diagnoseNoApp: DiagnoseNoApp,
 )
 
 internal class CliCdbTools private constructor(
@@ -67,7 +69,7 @@ internal class CliCdbTools private constructor(
     HookTools by CliHookTools(setup.runner) {
     constructor(setup: CliToolsSetup, recorder: McpRecorder) : this(setup, launchStorageOf(setup), recorder)
 
-    private val lister = DeviceLister(setup.directory, setup.probe)
+    private val lister = DeviceLister(setup.directory, setup.probe, setup.diagnoseNoApp)
     private val killer = AppKiller(setup.directory, setup.killTools)
     private val launchCall =
         LaunchCall(launcherFor(setup.launcher) {}::launch, setup.launcher.environment, storage)
@@ -75,7 +77,7 @@ internal class CliCdbTools private constructor(
         AttachCall(Attacher(setup.directory, setup.attachTools) {}, setup.bundledAgent, setup.directory.home)
     private val waitCall = WaitCall(setup.runner, setup.clock)
 
-    override fun devices(): ToolAnswer = devicesAnswer(lister.list(), setup.directory.home)
+    override fun devices(): ToolAnswer = devicesAnswer(lister.list())
 
     override fun launch(request: LaunchRequest): ToolAnswer = launchCall.launch(request)
 

@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.cli.kill.AppKiller
 import com.mitsinsar.cdb.cli.kill.IdentityCheck
 import com.mitsinsar.cdb.cli.launch.LaunchStorage
 import com.mitsinsar.cdb.cli.launch.launcherFor
+import com.mitsinsar.cdb.cli.launchrecord.LaunchLookup
 import com.mitsinsar.cdb.cli.launchrecord.LaunchRecordStore
 import com.mitsinsar.cdb.cli.logcat.LogcatSetup
 import com.mitsinsar.cdb.cli.quit.AppQuitter
@@ -62,7 +63,7 @@ internal fun cliLifecycleToolsOf(
             stop = killStopOf(AppKiller(directory, setup.killTools)),
         )
     val restartCall =
-        RestartCall(directory, records) { warn ->
+        RestartCall(LaunchLookup(directory, records, setup.diagnoseNoApp)) { warn ->
             RestartTools(
                 identityCheck = IdentityCheck(setup.killTools.findProcess, setup.killTools.askInfo)::check,
                 stop = setup.killTools.stopper::stopVerified,
@@ -89,4 +90,5 @@ private fun logcatSetupOf(
         clock = setup.clock,
         pause = { _ -> },
         zone = setup.lifecycle.zone,
+        diagnoseNoApp = setup.diagnoseNoApp,
     )
