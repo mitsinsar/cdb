@@ -23,10 +23,6 @@ internal object QuitPrinter {
 
     fun json(quit: QuitOutcome.Quit): JsonObject = jsonOf(quit.app, quit.closedWindows, QuitEnd.QUIT)
 
-    fun forcedText(outcome: QuitOutcome.Forced): String = QuitText.forced(labelOf(outcome.app), outcome.closedWindows)
-
-    fun forcedJson(outcome: QuitOutcome.Forced): JsonObject = jsonOf(outcome.app, outcome.closedWindows, QuitEnd.FORCED)
-
     fun keptRunningJson(outcome: QuitOutcome.KeptRunning): JsonObject =
         jsonOf(outcome.app, outcome.closedWindows, QuitEnd.KEPT_RUNNING)
 
@@ -53,6 +49,12 @@ internal object QuitPrinter {
         val problems = KillPrinter.problems(report.checked, report.stopped, report.plan)
         return CommandFailure(report.exitCode(), problems.joinToString(LINE_BREAK))
     }
+}
+
+internal object ForcedQuitPrinter {
+    fun text(outcome: QuitOutcome.Forced): String = QuitText.forced(labelOf(outcome.app), outcome.closedWindows)
+
+    fun json(outcome: QuitOutcome.Forced): JsonObject = jsonOf(outcome.app, outcome.closedWindows, QuitEnd.FORCED)
 }
 
 private fun jsonOf(

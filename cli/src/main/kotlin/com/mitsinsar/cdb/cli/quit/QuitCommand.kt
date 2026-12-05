@@ -67,8 +67,8 @@ internal class QuitCommand(
     }
 
     private fun renderForced(forced: QuitOutcome.Forced): String {
-        if (options.json) return QuitPrinter.forcedJson(forced).toJsonText()
-        return QuitPrinter.forcedText(forced)
+        if (options.json) return ForcedQuitPrinter.json(forced).toJsonText()
+        return ForcedQuitPrinter.text(forced)
     }
 
     private fun render(quit: QuitOutcome.Quit): String {

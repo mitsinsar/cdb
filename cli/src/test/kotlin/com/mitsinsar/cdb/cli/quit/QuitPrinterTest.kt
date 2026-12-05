@@ -78,14 +78,14 @@ class QuitPrinterTest {
 
     @Test
     fun `says how many windows it closed before stopping the app`() {
-        val text = QuitPrinter.forcedText(QuitOutcome.Forced(app, closedWindows = 2))
+        val text = ForcedQuitPrinter.text(QuitOutcome.Forced(app, closedWindows = 2))
 
         assertEquals("Closed 2 windows of SampleAppKt (pid 4812); it kept running, so cdb stopped it.", text)
     }
 
     @Test
     fun `says the windows it closed when their number is unknown`() {
-        val text = QuitPrinter.forcedText(QuitOutcome.Forced(app, closedWindows = null))
+        val text = ForcedQuitPrinter.text(QuitOutcome.Forced(app, closedWindows = null))
 
         assertEquals("Closed the windows of SampleAppKt (pid 4812); it kept running, so cdb stopped it.", text)
     }

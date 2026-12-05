@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.cli.mcp
 
 import com.mitsinsar.cdb.cli.quit.AppQuitter
 import com.mitsinsar.cdb.cli.quit.DEFAULT_QUIT_TIMEOUT_MS
+import com.mitsinsar.cdb.cli.quit.ForcedQuitPrinter
 import com.mitsinsar.cdb.cli.quit.QuitOutcome
 import com.mitsinsar.cdb.cli.quit.QuitPrinter
 import com.mitsinsar.cdb.mcp.tools.cdb.QuitRequest
@@ -21,7 +22,7 @@ internal class QuitCall(
     private fun answerOf(outcome: QuitOutcome): ToolAnswer =
         when (outcome) {
             is QuitOutcome.Quit -> succeeded(QuitPrinter.text(outcome), QuitPrinter.json(outcome))
-            is QuitOutcome.Forced -> succeeded(QuitPrinter.forcedText(outcome), QuitPrinter.forcedJson(outcome))
+            is QuitOutcome.Forced -> succeeded(ForcedQuitPrinter.text(outcome), ForcedQuitPrinter.json(outcome))
             is QuitOutcome.NoWindow -> failedWith(QuitPrinter.noWindow(outcome, MCP_QUIT_NAMES))
             is QuitOutcome.StillRunning -> failedWith(QuitPrinter.stillRunning(outcome, MCP_QUIT_NAMES))
             is QuitOutcome.KeptRunning -> failedWith(QuitPrinter.keptRunning(outcome, MCP_QUIT_NAMES))
