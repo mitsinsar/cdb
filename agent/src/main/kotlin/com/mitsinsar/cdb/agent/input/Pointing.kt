@@ -1,7 +1,6 @@
 package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.edt.EdtOutcome
-import com.mitsinsar.cdb.protocol.request.TapTarget
 
 internal sealed interface Pointing {
     data class Final(
@@ -17,7 +16,7 @@ internal sealed interface PairPointing {
     ) : PairPointing
 
     data class NeedsScroll(
-        val end: TapTarget,
+        val end: PickedTarget,
     ) : PairPointing
 }
 

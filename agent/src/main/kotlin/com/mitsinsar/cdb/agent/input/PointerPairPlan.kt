@@ -1,14 +1,13 @@
 package com.mitsinsar.cdb.agent.input
 
-import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.AgentError
 import java.awt.Window
 
 internal const val SPLIT_WINDOWS_MESSAGE = "Both ends of a drag must be in one window"
 
 internal data class PointerEnds(
-    val from: TapTarget,
-    val to: TapTarget,
+    val from: PickedTarget,
+    val to: PickedTarget,
 )
 
 internal sealed interface PointerPairPlan {
@@ -23,7 +22,7 @@ internal sealed interface PointerPairPlan {
     ) : PointerPairPlan
 
     data class ScrolledOut(
-        val end: TapTarget,
+        val end: PickedTarget,
         val miss: AgentError,
     ) : PointerPairPlan
 
@@ -59,7 +58,7 @@ private fun scrolledOutUnlessMissing(
 
 private fun pairWith(
     from: PointerPlan.Aimed,
-    toEnd: TapTarget,
+    toEnd: PickedTarget,
     to: PointerPlan,
 ): PointerPairPlan =
     when (to) {
@@ -70,7 +69,7 @@ private fun pairWith(
     }
 
 private fun scrolledOutEnd(
-    end: TapTarget,
+    end: PickedTarget,
     plan: PointerPlan.ScrolledOut,
 ): PointerPairPlan.ScrolledOut = PointerPairPlan.ScrolledOut(end, plan.miss.error)
 

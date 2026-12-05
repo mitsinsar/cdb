@@ -27,12 +27,14 @@ internal data class PanePoint(
 internal sealed interface IntoViewSight {
     data class InView(
         val node: UiNode,
+        val pick: MatchPick,
     ) : IntoViewSight
 
     data class OutOfView(
         val node: UiNode,
         val direction: ScrollDirection,
         val panePoint: PanePoint,
+        val pick: MatchPick,
     ) : IntoViewSight
 
     data object Stuck : IntoViewSight
@@ -51,7 +53,7 @@ internal fun intoViewSightOf(
 ): IntoViewSight =
     when (windowRead) {
         is WindowRead.Windows -> {
-            sightIn(windowRead, request.target)
+            sightIn(windowRead, request)
         }
 
         is WindowRead.NoWindowMatches -> {
@@ -62,16 +64,27 @@ internal fun intoViewSightOf(
 
 private fun sightIn(
     windowRead: WindowRead.Windows,
-    target: TapTarget,
-): IntoViewSight =
-    when (val choice = chooseTarget(windowRead.windows, target)) {
-        is NodeChoice.Chosen -> sightOfNode(windowRead.windows, choice.node)
-        NodeChoice.NoMatch -> IntoViewSight.Lost(missingTargetError(windowRead, target))
+    request: ScrollIntoViewRequest,
+): IntoViewSight {
+    val windows = windowRead.windows
+    return when (val choice = chooseTarget(windows, PickedTarget(request.target, request.pick))) {
+        is NodeChoice.Chosen -> sightOfNode(windows, choice.node, positionOf(windows, request.target, choice.node))
+        NodeChoice.NoMatch -> IntoViewSight.Lost(missingTargetError(windowRead, request.target))
         is NodeChoice.Ambiguous -> IntoViewSight.Lost(ambiguousError(choice))
         is NodeChoice.IndexOutOfRange -> IntoViewSight.Lost(outOfRangeError(choice))
     }
+}
 
 private fun chooseTarget(
+    windows: List<WindowTree>,
+    picked: PickedTarget,
+): NodeChoice =
+    when (val pick = picked.pick) {
+        MatchPick.ByIndex -> chooseByIndex(windows, picked.target)
+        is MatchPick.AtPosition -> chooseAtPosition(windows, picked.target, pick.position)
+    }
+
+private fun chooseByIndex(
     windows: List<WindowTree>,
     target: TapTarget,
 ): NodeChoice {
@@ -80,20 +93,33 @@ private fun chooseTarget(
     return chooseScrolledOut(windows, target)
 }
 
+private fun chooseAtPosition(
+    windows: List<WindowTree>,
+    target: TapTarget,
+    position: Int,
+): NodeChoice {
+    val node = matchAtPosition(windows, target, position) ?: return NodeChoice.NoMatch
+    return NodeChoice.Chosen(node)
+}
+
 private fun sightOfNode(
     windows: List<WindowTree>,
     node: UiNode,
+    pick: MatchPick,
 ): IntoViewSight {
     val windowTree = windowHolding(windows, node) ?: return IntoViewSight.Stuck
-    val pane = nearestClippingPane(windowTree, node) ?: return sightWithoutPane(node)
+    val pane = nearestClippingPane(windowTree, node) ?: return sightWithoutPane(node, pick)
     val viewport = paneViewport(windowTree, pane) ?: return IntoViewSight.Stuck
-    val direction = scrollDirectionToward(node.bounds, viewport) ?: return IntoViewSight.InView(node)
-    return IntoViewSight.OutOfView(node, direction, PanePoint(windowTree.index, viewport.center))
+    val direction = scrollDirectionToward(node.bounds, viewport) ?: return IntoViewSight.InView(node, pick)
+    return IntoViewSight.OutOfView(node, direction, PanePoint(windowTree.index, viewport.center), pick)
 }
 
-private fun sightWithoutPane(node: UiNode): IntoViewSight {
+private fun sightWithoutPane(
+    node: UiNode,
+    pick: MatchPick,
+): IntoViewSight {
     if (NodeState.SCROLLED_OUT in node.states) return IntoViewSight.Stuck
-    return IntoViewSight.InView(node)
+    return IntoViewSight.InView(node, pick)
 }
 
 private fun missingTargetError(

@@ -19,12 +19,14 @@ internal data class ScrollIntoViewRequest(
     val window: WindowSelector?,
     val maxSteps: Int,
     val client: ClientLink,
+    val pick: MatchPick = MatchPick.ByIndex,
 )
 
 internal sealed interface IntoViewResult {
     data class InView(
         val node: UiNode,
         val steps: Int,
+        val pick: MatchPick,
     ) : IntoViewResult
 
     data class StillScrolledOut(
@@ -63,8 +65,14 @@ internal class ScrollIntoView(
         seen: SeenStep,
     ): IntoViewResult =
         when (val step = stepFrom(seen, request)) {
-            is IntoViewStep.Answered -> step.result
-            is IntoViewStep.Continued -> scrollOn(request, SeenStep(look(request), step.taken))
+            is IntoViewStep.Answered -> {
+                step.result
+            }
+
+            is IntoViewStep.Continued -> {
+                val held = request.copy(pick = step.pick)
+                scrollOn(held, SeenStep(look(held), step.taken))
+            }
         }
 
     private fun stepFrom(
@@ -73,7 +81,7 @@ internal class ScrollIntoView(
     ): IntoViewStep {
         val taken = seen.taken
         return when (val sight = seen.sight) {
-            is IntoViewSight.InView -> answered(IntoViewResult.InView(sight.node, taken.steps))
+            is IntoViewSight.InView -> answered(IntoViewResult.InView(sight.node, taken.steps, sight.pick))
             IntoViewSight.Stuck -> answered(IntoViewResult.StillScrolledOut(taken.steps))
             is IntoViewSight.Lost -> answered(IntoViewResult.Stopped(sight.error))
             is IntoViewSight.OutOfView -> stepToward(sight, taken, request)
@@ -104,8 +112,13 @@ internal class ScrollIntoView(
         val steps = turn.taken.steps
         if (pointer == null) return answered(IntoViewResult.StillScrolledOut(steps))
         return when (wheelSteps.scroll(pointer, WheelScroll(sight.direction, STEPS_PER_WHEEL), turn.client)) {
-            is WheelResult.Scrolled -> IntoViewStep.Continued(StepsTaken(sight.node.bounds, steps + STEPS_PER_WHEEL))
-            is WheelResult.ClientLeft -> answered(IntoViewResult.Stopped(AgentError.Timeout(clientLeftMessage(steps))))
+            is WheelResult.Scrolled -> {
+                IntoViewStep.Continued(StepsTaken(sight.node.bounds, steps + STEPS_PER_WHEEL), sight.pick)
+            }
+
+            is WheelResult.ClientLeft -> {
+                answered(IntoViewResult.Stopped(AgentError.Timeout(clientLeftMessage(steps))))
+            }
         }
     }
 
@@ -136,6 +149,7 @@ internal class ScrollIntoView(
 
         data class Continued(
             val taken: StepsTaken,
+            val pick: MatchPick,
         ) : IntoViewStep
     }
 }

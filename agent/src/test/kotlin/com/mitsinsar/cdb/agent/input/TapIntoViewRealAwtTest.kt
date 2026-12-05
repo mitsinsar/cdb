@@ -2,6 +2,8 @@ package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.TapTarget
+import com.mitsinsar.cdb.protocol.request.TextMatch
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import org.junit.jupiter.api.AfterEach
@@ -33,6 +35,20 @@ class TapIntoViewRealAwtTest {
         val outcome = command.handle(Command.Tap(exactText("Save"), window = null), ClientLink { false })
 
         assertEquals(Outcome.Success(CommandResult.Tapped(saveRowAt(INSIDE_PANE_Y), 1)), outcome)
+        assertEquals(1, input.pressCount)
+    }
+
+    @Test
+    fun `taps the indexed match in tree order after earlier matches scroll out`() {
+        val scrolledOut = paneReadWithSavesAt(110.0, 140.0, 170.0)
+        val scrolled = paneReadWithSavesAt(-30.0, 10.0, 40.0)
+        val treeReader = ScriptedTreeReader(listOf(scrolledOut, scrolledOut, scrolled))
+        val command = TapCommand(inViewPointerOn(frame, treeReader, input))
+        val secondSave = TapTarget.ByText("Save", TextMatch.EXACT, index = 1)
+
+        val outcome = command.handle(Command.Tap(secondSave, window = null), ClientLink { false })
+
+        assertEquals(Outcome.Success(CommandResult.Tapped(saveRowAt(10.0), 1)), outcome)
         assertEquals(1, input.pressCount)
     }
 }

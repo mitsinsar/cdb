@@ -4,10 +4,7 @@ import com.mitsinsar.cdb.agent.tree.NodeChoice
 import com.mitsinsar.cdb.agent.tree.TreeReader
 import com.mitsinsar.cdb.agent.tree.WindowRead
 import com.mitsinsar.cdb.agent.tree.ambiguousError
-import com.mitsinsar.cdb.agent.tree.chooseNode
 import com.mitsinsar.cdb.agent.tree.closestWindowTitles
-import com.mitsinsar.cdb.agent.tree.findMatches
-import com.mitsinsar.cdb.agent.tree.indexOf
 import com.mitsinsar.cdb.agent.tree.maskPasswords
 import com.mitsinsar.cdb.agent.tree.outOfRangeError
 import com.mitsinsar.cdb.protocol.request.TapTarget
@@ -30,7 +27,7 @@ internal class PointerPlanner(
     private val showingWindows: ShowingWindows,
 ) {
     fun plan(
-        target: TapTarget,
+        target: PickedTarget,
         window: WindowSelector?,
         answerDeadlineNanos: Long,
     ): PointerPlan =
@@ -64,27 +61,17 @@ internal class PointerPlanner(
 
     private fun planIn(
         windowRead: WindowRead.Windows,
-        target: TapTarget,
-    ): PointerPlan {
-        val windows = windowRead.windows
-        return when (target) {
+        picked: PickedTarget,
+    ): PointerPlan =
+        when (val target = picked.target) {
             is TapTarget.At -> {
-                planAt(windows, target)
+                planAt(windowRead.windows, target)
             }
 
-            is TapTarget.ByText -> {
-                planChosen(chooseNode(findMatches(windows, target), target.index)) {
-                    missingElement(windowRead, target)
-                }
-            }
-
-            is TapTarget.ByTag, is TapTarget.ByRole, is TapTarget.ByMark -> {
-                planChosen(chooseNode(findMatches(windows, target), indexOf(target))) {
-                    missingElement(windowRead, target)
-                }
+            is TapTarget.ByText, is TapTarget.ByTag, is TapTarget.ByRole, is TapTarget.ByMark -> {
+                planChosen(chooseShowing(windowRead.windows, picked)) { missingElement(windowRead, target) }
             }
         }
-    }
 
     private fun planChosen(
         choice: NodeChoice,

@@ -15,6 +15,7 @@ internal data class PointerRequest(
     val gesture: PointerGesture,
     val targetWait: TargetWaitRequest,
     val scrollIntoView: Boolean,
+    val pick: MatchPick = MatchPick.ByIndex,
 )
 
 internal data class PointerPairRequest(
@@ -72,13 +73,13 @@ internal class TargetPointer(
     fun point(
         request: PointerRequest,
         run: EdtRun,
-    ): TargetPoint = pointPlanned(planner.plan(request.target, request.window, run.deadlineNanos), request.gesture, run)
+    ): TargetPoint = pointPlanned(planFor(request, run), request.gesture, run)
 
     fun pointOrScroll(
         request: PointerRequest,
         run: EdtRun,
     ): Pointing {
-        val plan = planner.plan(request.target, request.window, run.deadlineNanos)
+        val plan = planFor(request, run)
         if (plan is PointerPlan.ScrolledOut) return Pointing.NeedsScroll
         return Pointing.Final(pointPlanned(plan, request.gesture, run))
     }
@@ -102,6 +103,11 @@ internal class TargetPointer(
         if (plan is PointerPairPlan.ScrolledOut) return PairPointing.NeedsScroll(plan.end)
         return PairPointing.Final(pointPairPlanned(plan, request, run))
     }
+
+    private fun planFor(
+        request: PointerRequest,
+        run: EdtRun,
+    ): PointerPlan = planner.plan(PickedTarget(request.target, request.pick), request.window, run.deadlineNanos)
 
     private fun pointPairPlanned(
         plan: PointerPairPlan,

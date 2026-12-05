@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.agent.tree.TreeReader
 import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.TapTarget
+import com.mitsinsar.cdb.protocol.request.TextMatch
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
@@ -28,6 +29,21 @@ class ScrollToCommandTest {
 
         assertEquals(Outcome.Success(CommandResult.ScrolledTo(saveRowAt(INSIDE_PANE_Y), 2)), outcome)
         assertEquals(2, input.wheelCount)
+    }
+
+    @Test
+    fun `keeps to the indexed match in tree order while earlier matches scroll in`() {
+        val reads =
+            listOf(
+                paneReadWithSavesAt(110.0, 140.0, 170.0),
+                paneReadWithSavesAt(80.0, 110.0, 140.0),
+                paneReadWithSavesAt(30.0, 60.0, 90.0),
+            )
+        val command = commandOver(ScriptedTreeReader(reads))
+
+        val outcome = command.handle(scrollTo(TapTarget.ByText("Save", TextMatch.EXACT, index = 1)), connected)
+
+        assertEquals(Outcome.Success(CommandResult.ScrolledTo(saveRowAt(60.0), 2)), outcome)
     }
 
     @Test

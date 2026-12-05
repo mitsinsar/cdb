@@ -44,13 +44,13 @@ internal class EdtTargetPointer(
                 targetPointer.pointPairOrScroll(request, run)
             }
         }
-        if (!canWaitFor(request.ends.from) || !canWaitFor(request.ends.to)) return pointing()
+        if (!canWaitForBoth(request.ends)) return pointing()
         return readUntilFound(request.targetWait, pointing, ::isWaitablePairPointingMiss)
     }
 
     fun pointPair(request: PointerPairRequest): EdtOutcome<TargetPair> {
         val pointing = { pointOnEdt(TargetPair.FocusBeingAnnounced) { run -> targetPointer.pointPair(request, run) } }
-        if (!canWaitFor(request.ends.from) || !canWaitFor(request.ends.to)) return pointing()
+        if (!canWaitForBoth(request.ends)) return pointing()
         return readUntilFound(request.targetWait, pointing, ::isWaitablePairMiss)
     }
 
@@ -93,3 +93,5 @@ internal class EdtTargetPointer(
             (outcome as? EdtOutcome.Done)?.value == announcing
         }
 }
+
+private fun canWaitForBoth(ends: PointerEnds): Boolean = canWaitFor(ends.from.target) && canWaitFor(ends.to.target)

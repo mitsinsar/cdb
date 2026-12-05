@@ -5,6 +5,8 @@ import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_DURATION_MS
 import com.mitsinsar.cdb.protocol.request.DRAG_DEFAULT_STEPS
+import com.mitsinsar.cdb.protocol.request.TapTarget
+import com.mitsinsar.cdb.protocol.request.TextMatch
 import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import org.junit.jupiter.api.AfterEach
@@ -49,6 +51,20 @@ class DragIntoViewRealAwtTest {
         assertEquals(Outcome.Success(CommandResult.Dragged(saveRowAt(INSIDE_PANE_Y), bin, 1)), outcome)
         assertEquals(1, input.pressCount)
     }
+
+    @Test
+    fun `drags from the indexed match in tree order after earlier matches scroll out`() {
+        val scrolledOut = completeReadOf(bin, scrollPane(paneViewport, *savesAt(110.0, 140.0, 170.0)))
+        val scrolled = completeReadOf(bin, scrollPane(paneViewport, *savesAt(-30.0, 10.0, 40.0)))
+        val command = dragCommandOver(ScriptedTreeReader(listOf(scrolledOut, scrolledOut, scrolled)))
+        val fromSecondSave = dragFromSaveToBin().copy(from = TapTarget.ByText("Save", TextMatch.EXACT, index = 1))
+
+        val outcome = command.handle(fromSecondSave, ClientLink { false })
+
+        assertEquals(Outcome.Success(CommandResult.Dragged(saveRowAt(10.0), bin, 1)), outcome)
+    }
+
+    private fun savesAt(vararg rowYs: Double) = rowYs.map(::saveRowAt).toTypedArray()
 
     private fun saveAndBinRead(saveY: Double) = completeReadOf(bin, scrollPane(paneViewport, saveRowAt(saveY)))
 

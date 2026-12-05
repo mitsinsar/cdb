@@ -63,6 +63,9 @@ internal fun saveRowAt(rowY: Double): UiNode {
 
 internal fun paneReadWithSaveAt(rowY: Double): WindowRead = completeReadOf(scrollPane(paneViewport, saveRowAt(rowY)))
 
+internal fun paneReadWithSavesAt(vararg rowYs: Double): WindowRead =
+    completeReadOf(scrollPane(paneViewport, *rowYs.map(::saveRowAt).toTypedArray()))
+
 internal fun inViewPointerOn(
     window: Window,
     treeReader: TreeReader,

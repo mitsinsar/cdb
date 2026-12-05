@@ -33,7 +33,7 @@ internal class DragCommand(
             return Outcome.Failure(AgentError.BadRequest(durationOutOfRangeMessage(drag.durationMs)))
         }
         pathRefusal(drag)?.let { message -> return Outcome.Failure(AgentError.BadRequest(message)) }
-        val ends = PointerEnds(drag.from, drag.to)
+        val ends = PointerEnds(PickedTarget(drag.from), PickedTarget(drag.to))
         val targetWait = TargetWaitRequest(drag.targetWaitMs, client)
         val request = PointerPairRequest(ends, drag.window, PRESS_GESTURE, drag.via, targetWait, drag.scrollIntoView)
         return inViewPointer.pointPair(request).toOutcome(inViewPointer.timeoutMessage) { pair ->

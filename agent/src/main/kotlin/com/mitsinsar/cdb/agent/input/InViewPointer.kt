@@ -4,7 +4,6 @@ import com.mitsinsar.cdb.agent.agentErrorOf
 import com.mitsinsar.cdb.agent.edt.EdtOutcome
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.SCROLL_TO_DEFAULT_MAX_STEPS
-import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.WindowSelector
 
 private const val ENDS_OF_A_PAIR = 2
@@ -34,7 +33,9 @@ internal class InViewPointer(
     }
 
     fun scrollToTarget(request: PointerRequest): IntoViewResult =
-        scrollIntoView.scroll(intoViewRequest(request.target, request.window, request.targetWait))
+        scrollIntoView.scroll(
+            intoViewRequest(PickedTarget(request.target, request.pick), request.window, request.targetWait),
+        )
 
     fun pointPair(request: PointerPairRequest): EdtOutcome<TargetPair> {
         if (!request.scrollIntoView) return edtTargetPointer.pointPair(request)
@@ -50,8 +51,13 @@ internal class InViewPointer(
         request: PointerRequest,
     ): TargetPoint =
         when (pointing) {
-            is Pointing.Final -> pointing.point
-            Pointing.NeedsScroll -> pointAfterScrolling(scrollToTarget(request)) { pointOnce(request) }
+            is Pointing.Final -> {
+                pointing.point
+            }
+
+            Pointing.NeedsScroll -> {
+                pointAfterScrolling(scrollToTarget(request)) { pick -> pointOnce(request.copy(pick = pick)) }
+            }
         }
 
     private fun pairFound(
@@ -69,21 +75,22 @@ internal class InViewPointer(
         scrolling: PairScrolling,
     ): TargetPair {
         if (scrolling.scrolledEnds == ENDS_OF_A_PAIR) return stillScrolledOutPair(scrolling.steps)
-        val scrolled = scrollIntoView.scroll(intoViewRequest(scrolledOut.end, request.window, request.targetWait))
-        val steps =
-            when (scrolled) {
-                is IntoViewResult.InView -> scrolling.steps + scrolled.steps
-                is IntoViewResult.StillScrolledOut -> return stillScrolledOutPair(scrolling.steps + scrolled.steps)
-                is IntoViewResult.Stopped -> return TargetPair.Refused(scrolled.error)
+        val scrolled =
+            when (val result = scrollEnd(request, scrolledOut.end)) {
+                is IntoViewResult.InView -> result
+                is IntoViewResult.StillScrolledOut -> return stillScrolledOutPair(scrolling.steps + result.steps)
+                is IntoViewResult.Stopped -> return TargetPair.Refused(result.error)
             }
-        return when (val pair = pairOnce(request)) {
+        val held = request.copy(ends = endsHolding(request.ends, scrolledOut.end, scrolled.pick))
+        val steps = scrolling.steps + scrolled.steps
+        return when (val pair = pairOnce(held)) {
             is PairPointing.Final -> {
                 pairWithScrolledSteps(pair.pair, steps)
             }
 
             is PairPointing.NeedsScroll -> {
                 pairAfterScrolling(
-                    request,
+                    held,
                     pair,
                     PairScrolling(
                         steps,
@@ -94,6 +101,11 @@ internal class InViewPointer(
         }
     }
 
+    private fun scrollEnd(
+        request: PointerPairRequest,
+        end: PickedTarget,
+    ): IntoViewResult = scrollIntoView.scroll(intoViewRequest(end, request.window, request.targetWait))
+
     private fun pairOnce(request: PointerPairRequest): PairPointing =
         when (val outcome = edtTargetPointer.pointPairOrScroll(request)) {
             is EdtOutcome.Done -> outcome.value
@@ -102,10 +114,11 @@ internal class InViewPointer(
         }
 
     private fun intoViewRequest(
-        target: TapTarget,
+        target: PickedTarget,
         window: WindowSelector?,
         targetWait: TargetWaitRequest,
-    ): ScrollIntoViewRequest = ScrollIntoViewRequest(target, window, SCROLL_TO_DEFAULT_MAX_STEPS, targetWait.client)
+    ): ScrollIntoViewRequest =
+        ScrollIntoViewRequest(target.target, window, SCROLL_TO_DEFAULT_MAX_STEPS, targetWait.client, target.pick)
 
     private data class PairScrolling(
         val steps: Int = 0,
@@ -115,10 +128,10 @@ internal class InViewPointer(
 
 internal fun pointAfterScrolling(
     scrolled: IntoViewResult,
-    point: () -> Pointing,
+    point: (MatchPick) -> Pointing,
 ): TargetPoint =
     when (scrolled) {
-        is IntoViewResult.InView -> pointedAfterScrolling(point(), scrolled.steps)
+        is IntoViewResult.InView -> pointedAfterScrolling(point(scrolled.pick), scrolled.steps)
         is IntoViewResult.StillScrolledOut -> TargetPoint.Refused(stillScrolledOutError(scrolled.steps))
         is IntoViewResult.Stopped -> TargetPoint.Refused(scrolled.error)
     }
@@ -159,3 +172,18 @@ private fun stillScrolledOutPair(steps: Int): TargetPair = TargetPair.Refused(st
 
 private fun withoutWait(request: PointerPairRequest): PointerPairRequest =
     request.copy(targetWait = request.targetWait.copy(waitMs = NO_TARGET_WAIT_MS))
+
+private fun endsHolding(
+    ends: PointerEnds,
+    scrolledEnd: PickedTarget,
+    pick: MatchPick,
+): PointerEnds = PointerEnds(heldIfScrolled(ends.from, scrolledEnd, pick), heldIfScrolled(ends.to, scrolledEnd, pick))
+
+private fun heldIfScrolled(
+    end: PickedTarget,
+    scrolledEnd: PickedTarget,
+    pick: MatchPick,
+): PickedTarget {
+    if (end != scrolledEnd) return end
+    return end.copy(pick = pick)
+}

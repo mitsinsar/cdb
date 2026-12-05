@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test
 private const val MAX_STEPS = 50
 private const val BELOW_PANE_Y = 300.0
 
+private val firstMatch = MatchPick.AtPosition(0)
+
 class ScrollIntoViewSightTest {
     private val request = ScrollIntoViewRequest(exactText("Save"), window = null, MAX_STEPS, client = { false })
 
@@ -18,7 +20,10 @@ class ScrollIntoViewSightTest {
         val sight = intoViewSightOf(paneReadWithSaveAt(BELOW_PANE_Y), request)
 
         val panePoint = PanePoint(windowIndex = 0, Point(x = 50.0, y = 50.0))
-        assertEquals(IntoViewSight.OutOfView(saveRowAt(BELOW_PANE_Y), ScrollDirection.DOWN, panePoint), sight)
+        assertEquals(
+            IntoViewSight.OutOfView(saveRowAt(BELOW_PANE_Y), ScrollDirection.DOWN, panePoint, firstMatch),
+            sight,
+        )
     }
 
     @Test
@@ -28,7 +33,7 @@ class ScrollIntoViewSightTest {
 
         val sight = intoViewSightOf(read, request)
 
-        assertEquals(IntoViewSight.InView(showing), sight)
+        assertEquals(IntoViewSight.InView(showing, firstMatch), sight)
     }
 
     @Test

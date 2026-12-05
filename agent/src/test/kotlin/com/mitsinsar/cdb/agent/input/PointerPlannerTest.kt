@@ -30,7 +30,7 @@ class PointerPlannerTest {
     fun `refuses with a timeout when no element matches in a walk that was cut short`() {
         val planner = PointerPlanner(readerOf(cutShortRead), noScreenMenuBars, noShowingWindows)
 
-        val plan = planner.plan(textTarget("Settings"), window = null, ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(PickedTarget(textTarget("Settings")), window = null, ANSWER_DEADLINE_NANOS)
 
         assertEquals(PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE)), plan)
     }
@@ -39,7 +39,7 @@ class PointerPlannerTest {
     fun `refuses with the closest names when no element matches in a complete walk`() {
         val planner = PointerPlanner(readerOf(completeRead), noScreenMenuBars, noShowingWindows)
 
-        val plan = planner.plan(textTarget("Sav"), window = null, ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(PickedTarget(textTarget("Sav")), window = null, ANSWER_DEADLINE_NANOS)
 
         assertEquals(PointerPlan.Refused(AgentError.NotFound(listOf("Save"), MissingSubject.ELEMENT)), plan)
     }
@@ -49,7 +49,7 @@ class PointerPlannerTest {
         val planner = PointerPlanner(readerOf(cutShortRead), noScreenMenuBars, noShowingWindows)
         val target = TapTarget.ByTag("save", index = null)
 
-        val plan = planner.plan(target, window = null, ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(PickedTarget(target), window = null, ANSWER_DEADLINE_NANOS)
 
         assertEquals(PointerPlan.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE)), plan)
     }
@@ -63,7 +63,7 @@ class PointerPlannerTest {
                 noShowingWindows,
             )
 
-        val plan = planner.plan(textTarget("Settings"), window = null, ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(PickedTarget(textTarget("Settings")), window = null, ANSWER_DEADLINE_NANOS)
 
         assertEquals(PointerPlan.FocusBeingAnnounced, plan)
     }
@@ -73,7 +73,7 @@ class PointerPlannerTest {
         val twoWindows = completeRead.copy(windows = listOf(windowOf(namedNode("Save")), windowOf(namedNode("Open"))))
         val planner = PointerPlanner(readerOf(twoWindows), noScreenMenuBars, noShowingWindows)
 
-        val plan = planner.plan(TapTarget.At(1.0, 2.0), window = null, ANSWER_DEADLINE_NANOS)
+        val plan = planner.plan(PickedTarget(TapTarget.At(1.0, 2.0)), window = null, ANSWER_DEADLINE_NANOS)
 
         val message = ((plan as PointerPlan.Refused).error as AgentError.BadRequest).message
         assertTrue(message.startsWith("Pointing at 1,2 needs"), message)
@@ -92,7 +92,7 @@ class PointerPlannerTest {
     @Test
     fun `refuses with the closest names when the start of a pair has no match`() {
         val planner = PointerPlanner(readerOf(completeRead), noScreenMenuBars, noShowingWindows)
-        val ends = PointerEnds(textTarget("Sav"), TapTarget.At(1.0, 2.0))
+        val ends = PointerEnds(PickedTarget(textTarget("Sav")), PickedTarget(TapTarget.At(1.0, 2.0)))
 
         val plan = planner.planPair(ends, window = null, ANSWER_DEADLINE_NANOS)
 
