@@ -4,9 +4,12 @@ package com.mitsinsar.cdb.integration
 
 import com.mitsinsar.cdb.client.InternalCdbApi
 import com.mitsinsar.cdb.client.connection.AgentClient
+import com.mitsinsar.cdb.client.connection.ClientResult
+import com.mitsinsar.cdb.client.connection.readTimeoutOf
 import com.mitsinsar.cdb.client.discovery.AppDirectory
 import com.mitsinsar.cdb.client.discovery.isProcessAlive
 import com.mitsinsar.cdb.protocol.discovery.PortFile
+import com.mitsinsar.cdb.protocol.request.Command
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -24,6 +27,8 @@ class SampleAppProcess private constructor(
 ) : AutoCloseable {
     val client: AgentClient = AgentClient(portFile)
     val stdoutFile: Path = cdbHome.resolve(SAMPLE_STDOUT_FILE_NAME)
+
+    fun sendWithReadAllowance(command: Command): ClientResult = client.send(command, readTimeoutOf(command))
 
     fun awaitReady() {
         awaitSampleReady(process, stdoutFile, cdbHome.resolve(SAMPLE_STDERR_FILE_NAME))

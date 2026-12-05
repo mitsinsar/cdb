@@ -82,12 +82,14 @@ class ScrollTest {
         @TempDir cdbHome: Path,
     ) {
         val rows = TapTarget.ByTag(ROWS_TAG, index = null)
+        val farDown = Command.Scroll(rows, window = null, ScrollDirection.DOWN, FAR_STEPS)
+        val backUp = Command.Scroll(rows, window = null, ScrollDirection.UP, SCROLL_STEPS)
 
         val nodes =
             SampleAppProcess.start(sample, cdbHome).use { app ->
                 awaitNamedNode(app, FIRST_ROW_TEXT)
-                assertScrolled(app.client.send(Command.Scroll(rows, window = null, ScrollDirection.DOWN, FAR_STEPS)))
-                assertScrolled(app.client.send(Command.Scroll(rows, window = null, ScrollDirection.UP, SCROLL_STEPS)))
+                assertScrolled(app.sendWithReadAllowance(farDown))
+                assertScrolled(app.sendWithReadAllowance(backUp))
                 dumpNodes(app)
             }
 
@@ -149,7 +151,7 @@ class ScrollTest {
             awaitNamedNode(app, list.itemPrefix + FIRST_ITEM_NUMBER)
             val shownBefore = shownItemNumbers(dumpNodes(app), list)
             val command = Command.Scroll(scroll.container, window = null, list.direction, SCROLL_STEPS)
-            val answer = app.client.send(command)
+            val answer = app.sendWithReadAllowance(command)
             val hasShownLaterItems =
                 awaitCondition(SCROLLED_TIMEOUT_MS) {
                     showsLaterItems(shownBefore, shownItemNumbers(dumpNodes(app), list))

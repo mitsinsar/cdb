@@ -36,7 +36,7 @@ class ScrollToTest {
     ) {
         val sight =
             withScrollPanel(sample, cdbHome) { app ->
-                val answer = app.client.send(Command.ScrollTo(byText(DEEP_BUTTON_TEXT), window = null))
+                val answer = app.sendWithReadAllowance(Command.ScrollTo(byText(DEEP_BUTTON_TEXT), window = null))
                 ScrollSight(answer, dumpNodes(app))
             }
 
@@ -55,7 +55,7 @@ class ScrollToTest {
         @TempDir cdbHome: Path,
     ) {
         withScrollPanel(sample, cdbHome) { app ->
-            val result = app.client.send(tapText(DEEP_BUTTON_TEXT))
+            val result = app.sendWithReadAllowance(tapText(DEEP_BUTTON_TEXT))
 
             val tapped = successOf(result) as? CommandResult.Tapped
             assertNotNull(tapped, "Tap answered $result")
@@ -90,7 +90,7 @@ class ScrollToTest {
     ) {
         val answer =
             withScrollPanel(sample, cdbHome) { app ->
-                app.client.send(Command.ScrollTo(byText(NEAR_BUTTON_TEXT), window = null))
+                app.sendWithReadAllowance(Command.ScrollTo(byText(NEAR_BUTTON_TEXT), window = null))
             }
 
         val scrolledTo = successOf(answer) as? CommandResult.ScrolledTo

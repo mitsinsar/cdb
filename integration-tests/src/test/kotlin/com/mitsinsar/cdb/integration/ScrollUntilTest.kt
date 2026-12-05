@@ -123,7 +123,7 @@ class ScrollUntilTest {
     ): ScrollSight =
         SampleAppProcess.start(sample, cdbHome).use { app ->
             awaitNamedNode(app, search.readyText)
-            val answer = app.client.send(scrollUntilOf(search))
+            val answer = app.sendWithReadAllowance(scrollUntilOf(search))
             val nodesAfter = dumpNodes(app)
             val container = nodesAfter.first { node -> node.testTag == search.containerTag }
             ScrollSight(answer, container.bounds, nodesAfter)
