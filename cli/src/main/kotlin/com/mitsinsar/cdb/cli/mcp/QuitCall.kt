@@ -21,11 +21,35 @@ internal class QuitCall(
 
     private fun answerOf(outcome: QuitOutcome): ToolAnswer =
         when (outcome) {
-            is QuitOutcome.Quit -> succeeded(QuitPrinter.text(outcome), QuitPrinter.json(outcome))
-            is QuitOutcome.Forced -> succeeded(ForcedQuitPrinter.text(outcome), ForcedQuitPrinter.json(outcome))
-            is QuitOutcome.NoWindow -> failedWith(QuitPrinter.noWindow(outcome, MCP_QUIT_NAMES))
-            is QuitOutcome.StillRunning -> failedWith(QuitPrinter.stillRunning(outcome, MCP_QUIT_NAMES))
-            is QuitOutcome.KeptRunning -> failedWith(QuitPrinter.keptRunning(outcome, MCP_QUIT_NAMES))
-            is QuitOutcome.Failed -> failedWith(outcome.failure)
+            is QuitOutcome.Quit -> {
+                succeeded(QuitPrinter.text(outcome), QuitPrinter.json(outcome))
+            }
+
+            is QuitOutcome.Forced -> {
+                succeeded(ForcedQuitPrinter.text(outcome), ForcedQuitPrinter.json(outcome))
+            }
+
+            is QuitOutcome.ForcedAtTimeout -> {
+                succeeded(
+                    ForcedQuitPrinter.timeoutText(outcome),
+                    ForcedQuitPrinter.timeoutJson(outcome),
+                )
+            }
+
+            is QuitOutcome.NoWindow -> {
+                failedWith(QuitPrinter.noWindow(outcome, MCP_QUIT_NAMES))
+            }
+
+            is QuitOutcome.StillRunning -> {
+                failedWith(QuitPrinter.stillRunning(outcome, MCP_QUIT_NAMES))
+            }
+
+            is QuitOutcome.KeptRunning -> {
+                failedWith(QuitPrinter.keptRunning(outcome, MCP_QUIT_NAMES))
+            }
+
+            is QuitOutcome.Failed -> {
+                failedWith(outcome.failure)
+            }
         }
 }

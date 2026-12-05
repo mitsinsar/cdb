@@ -29,6 +29,11 @@ internal object QuitText {
         return "Closed $windows of $appLabel; it kept running, so cdb stopped it."
     }
 
+    fun forcedAtTimeout(
+        appLabel: String,
+        timeoutText: String,
+    ): String = "$appLabel was still running after $timeoutText, so cdb stopped it."
+
     fun noWindow(
         app: PortFile,
         names: QuitNames,

@@ -16,7 +16,7 @@ import com.mitsinsar.cdb.protocol.json.JsonBoolean
 import com.mitsinsar.cdb.protocol.json.JsonObject
 import com.mitsinsar.cdb.protocol.json.JsonString
 
-private enum class QuitEnd { QUIT, KEPT_RUNNING, FORCED }
+private enum class QuitEnd { QUIT, KEPT_RUNNING, FORCED, FORCED_AT_TIMEOUT }
 
 internal object QuitPrinter {
     fun text(quit: QuitOutcome.Quit): String = QuitText.quit(labelOf(quit.app))
@@ -55,6 +55,12 @@ internal object ForcedQuitPrinter {
     fun text(outcome: QuitOutcome.Forced): String = QuitText.forced(labelOf(outcome.app), outcome.closedWindows)
 
     fun json(outcome: QuitOutcome.Forced): JsonObject = jsonOf(outcome.app, outcome.closedWindows, QuitEnd.FORCED)
+
+    fun timeoutText(outcome: QuitOutcome.ForcedAtTimeout): String =
+        QuitText.forcedAtTimeout(labelOf(outcome.app), DurationText.of(outcome.timeoutMs))
+
+    fun timeoutJson(outcome: QuitOutcome.ForcedAtTimeout): JsonObject =
+        jsonOf(outcome.app, outcome.closedWindows, QuitEnd.FORCED_AT_TIMEOUT)
 }
 
 private fun jsonOf(
@@ -66,6 +72,6 @@ private fun jsonOf(
         "name" to JsonString(app.name),
         "pid" to jsonNumber(app.pid),
         "closedWindows" to jsonNumberOrNull(closedWindows?.toLong()),
-        "keptRunning" to JsonBoolean(end != QuitEnd.QUIT),
-        "forced" to JsonBoolean(end == QuitEnd.FORCED),
+        "keptRunning" to JsonBoolean(end == QuitEnd.KEPT_RUNNING || end == QuitEnd.FORCED),
+        "forced" to JsonBoolean(end == QuitEnd.FORCED || end == QuitEnd.FORCED_AT_TIMEOUT),
     )

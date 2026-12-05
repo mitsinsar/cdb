@@ -29,6 +29,12 @@ internal sealed interface QuitOutcome {
         val closedWindows: Int?,
     ) : QuitOutcome
 
+    data class ForcedAtTimeout(
+        val app: PortFile,
+        val timeoutMs: Long,
+        val closedWindows: Int?,
+    ) : QuitOutcome
+
     data class Failed(
         val failure: CommandFailure,
     ) : QuitOutcome

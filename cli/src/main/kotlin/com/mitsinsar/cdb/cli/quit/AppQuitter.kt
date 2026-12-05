@@ -39,9 +39,15 @@ internal class AppQuitter(
     ): QuitOutcome =
         when (val outcome = quit(appQuery, timeoutMs)) {
             is QuitOutcome.KeptRunning -> stopSurvivor(outcome.app, outcome.closedWindows)
-            is QuitOutcome.StillRunning -> stopSurvivor(outcome.app, outcome.closedWindows)
+            is QuitOutcome.StillRunning -> stopLate(outcome)
             else -> outcome
         }
+
+    private fun stopLate(late: QuitOutcome.StillRunning): QuitOutcome {
+        val stopped = stopSurvivor(late.app, late.closedWindows)
+        if (stopped !is QuitOutcome.Forced) return stopped
+        return QuitOutcome.ForcedAtTimeout(late.app, late.timeoutMs, late.closedWindows)
+    }
 
     private fun stopSurvivor(
         app: PortFile,

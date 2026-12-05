@@ -91,6 +91,13 @@ class QuitPrinterTest {
     }
 
     @Test
+    fun `says the app was still running at the timeout when it stopped it`() {
+        val text = ForcedQuitPrinter.timeoutText(QuitOutcome.ForcedAtTimeout(app, 10_000L, closedWindows = 2))
+
+        assertEquals("SampleAppKt (pid 4812) was still running after 10s, so cdb stopped it.", text)
+    }
+
+    @Test
     fun `explains a still running app in the words of another front end`() {
         val outcome = QuitOutcome.StillRunning(app, 10_000L, closedWindows = 1)
 

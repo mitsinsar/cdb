@@ -60,6 +60,27 @@ class QuitCommandTest : QuitScenario() {
     }
 
     @Test
+    fun `says it stopped an app that was still running at the timeout`() {
+        exitAtMs = null
+
+        val result = run(listOf("quit", "--force", "--timeout", "2s"))
+
+        assertEquals("$appLabel was still running after 2s, so cdb stopped it.\n", result.stdout)
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+    }
+
+    @Test
+    fun `prints a forced stop at the timeout as json`() {
+        exitAtMs = null
+
+        val result = run(listOf("quit", "--force", "--timeout", "2s", "--json"))
+
+        val expected = """{"name":"SampleAppKt","pid":4812,"closedWindows":1,"keptRunning":false,"forced":true}"""
+        assertEquals(expected + "\n", result.stdout)
+        assertEquals(ExitCode.DONE.value, result.statusCode)
+    }
+
+    @Test
     fun `reports a quit when the app exits before the stop`() {
         keepRunningWithoutWindows()
         exitBeforeTheStop()

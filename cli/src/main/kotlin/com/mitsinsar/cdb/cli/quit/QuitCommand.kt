@@ -54,6 +54,7 @@ internal class QuitCommand(
         when (val outcome = quitOutcome()) {
             is QuitOutcome.Quit -> echo(render(outcome))
             is QuitOutcome.Forced -> echo(renderForced(outcome))
+            is QuitOutcome.ForcedAtTimeout -> echo(renderForcedAtTimeout(outcome))
             is QuitOutcome.NoWindow -> exitWith(QuitPrinter.noWindow(outcome, CLI_QUIT_NAMES))
             is QuitOutcome.StillRunning -> exitWith(QuitPrinter.stillRunning(outcome, CLI_QUIT_NAMES))
             is QuitOutcome.KeptRunning -> exitKeptRunning(outcome)
@@ -69,6 +70,11 @@ internal class QuitCommand(
     private fun renderForced(forced: QuitOutcome.Forced): String {
         if (options.json) return ForcedQuitPrinter.json(forced).toJsonText()
         return ForcedQuitPrinter.text(forced)
+    }
+
+    private fun renderForcedAtTimeout(forced: QuitOutcome.ForcedAtTimeout): String {
+        if (options.json) return ForcedQuitPrinter.timeoutJson(forced).toJsonText()
+        return ForcedQuitPrinter.timeoutText(forced)
     }
 
     private fun render(quit: QuitOutcome.Quit): String {

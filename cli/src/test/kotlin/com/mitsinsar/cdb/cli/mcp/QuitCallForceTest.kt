@@ -23,6 +23,16 @@ class QuitCallForceTest : QuitScenario() {
     }
 
     @Test
+    fun `answers that it stopped an app that was still running at the timeout`() {
+        exitAtMs = null
+
+        val answer = quit(FORCED_REQUEST) as ToolAnswer.Succeeded
+
+        assertEquals("${labelOf(app)} was still running after 5s, so cdb stopped it.", answer.text)
+        assertEquals(listOf(app), stopped)
+    }
+
+    @Test
     fun `fails without force when the app keeps running`() {
         keepRunningWithoutWindows()
 

@@ -68,7 +68,7 @@ class AppQuitterTest : QuitScenario() {
 
         val outcome = quitter().quitForced(null, TIMEOUT_MS)
 
-        assertEquals(QuitOutcome.Forced(app, closedWindows = 1), outcome)
+        assertEquals(QuitOutcome.ForcedAtTimeout(app, TIMEOUT_MS, closedWindows = 1), outcome)
         assertEquals(listOf(app), stopped)
     }
 
