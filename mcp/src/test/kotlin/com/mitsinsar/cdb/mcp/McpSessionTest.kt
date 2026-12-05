@@ -16,13 +16,20 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class McpSessionTest {
-    private val session = McpSession(testRegistry(), serverVersion = "9.9.9")
+    private val session = McpSession(testRegistry(), serverVersion = "9.9.9", instructions = TIPS)
 
     @Test
     fun `negotiates the protocol version`() {
         val result = resultOf(initialize(MCP_PROTOCOL_VERSION))
 
         assertEquals(JsonString(MCP_PROTOCOL_VERSION), result.fields["protocolVersion"])
+    }
+
+    @Test
+    fun `sends usage tips as mcp instructions`() {
+        val result = resultOf(initialize(MCP_PROTOCOL_VERSION))
+
+        assertEquals(JsonString(TIPS), result.fields["instructions"])
     }
 
     @Test
@@ -119,4 +126,8 @@ class McpSessionTest {
     private fun errorCodeOf(response: JsonValue?): Double = (errorOf(response).fields["code"] as JsonNumber).value
 
     private fun errorMessageOf(response: JsonValue?): String = (errorOf(response).fields["message"] as JsonString).value
+
+    private companion object {
+        const val TIPS = "Read with dump --compact."
+    }
 }

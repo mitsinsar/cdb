@@ -23,6 +23,7 @@ private const val SERVER_NAME = "cdb"
 class McpSession(
     private val tools: ToolRegistry,
     private val serverVersion: String,
+    private val instructions: String,
 ) {
     fun handle(message: RpcMessage): JsonValue? =
         when (message) {
@@ -44,6 +45,7 @@ class McpSession(
             "protocolVersion" to negotiatedVersion(params).toJson(),
             "capabilities" to jsonObject("tools" to emptyJsonObject),
             "serverInfo" to jsonObject("name" to SERVER_NAME.toJson(), "version" to serverVersion.toJson()),
+            "instructions" to instructions.toJson(),
         )
 
     private fun negotiatedVersion(params: JsonObject?): String {

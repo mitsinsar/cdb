@@ -30,7 +30,7 @@ internal class McpCommand(
                 System.err,
             )
         val started = session()
-        val server = McpServer(McpSession(cdbToolRegistry(started.tools), cliVersion()), streams)
+        val server = McpServer(McpSession(cdbToolRegistry(started.tools), cliVersion(), AGENT_TIPS), streams)
         onShutdown(MCP_HOOK_THREAD) { started.recorder.close() }.use {
             try {
                 server.run()

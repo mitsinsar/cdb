@@ -116,7 +116,7 @@ class McpServerTest {
     }
 
     private fun serve(vararg lines: String): List<JsonObject> {
-        val session = McpSession(testRegistry(), serverVersion = "1.0.0")
+        val session = McpSession(testRegistry(), serverVersion = "1.0.0", instructions = "")
         val input = StringReader(lines.joinToString("\n")).buffered()
         McpServer(session, McpStreams(input, output, PrintStream(diagnosticsBytes, true, Charsets.UTF_8))).run()
         return output
