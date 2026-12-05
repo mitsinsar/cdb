@@ -274,7 +274,7 @@ Exit 1. The app's close logic ran and did not exit: it may show a dialog, or hid
 ## `cdb quit` says the app keeps running
 
 ```
-All windows of SampleAppKt (pid 4812) closed; the app keeps running (it may live in the menu bar, or still be shutting down). Use cdb kill, or cdb quit --force.
+All windows of SampleAppKt (pid 4812) closed; the app keeps running (it may live in the menu bar, or still be shutting down). Use cdb kill -a 4812, or cdb quit --force -a 4812.
 ```
 
 Exit 1. Every window closed and the process stayed alive for a second. The app may live in the menu bar or the tray, keep a background service, or just be slow to shut down. Run `cdb quit` again to see whether it exits, stop it with `cdb quit --force` or `cdb kill`, or, over MCP, call `quit` with `force`. `--json` then shows `"keptRunning":true`.

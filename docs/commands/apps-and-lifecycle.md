@@ -419,9 +419,18 @@ Closed 1 window of SampleAppKt (pid 60038); it kept running, so cdb stopped it.
 
 `--json` prints `"keptRunning":true,"forced":true`.
 
+An app that was still running at the timeout and then stopped with `--force` gets its own line, because its windows were not necessarily gone.
+
+```
+$ cdb quit --force --timeout 2s
+SampleAppKt (pid 60038) was still running after 2s, so cdb stopped it.
+```
+
+`--json` prints `"keptRunning":false,"forced":true`.
+
 | Case | Message | Exit |
 | --- | --- | --- |
-| Windows closed, app keeps running | `All windows of SampleAppKt (pid 4812) closed; the app keeps running (it may live in the menu bar, or still be shutting down). Use cdb kill, or cdb quit --force.` | 1 |
+| Windows closed, app keeps running | `All windows of SampleAppKt (pid 4812) closed; the app keeps running (it may live in the menu bar, or still be shutting down). Use cdb kill -a 4812, or cdb quit --force -a 4812.` | 1 |
 | Still running at the timeout | `SampleAppKt (pid 4812) is still running 10s after its windows were asked to close. It may be asking something, such as whether to save: run cdb dump -a 4812 to see. cdb kill -a 4812 stops it, and so does cdb quit --force, even then.` | 1 |
 | No window to close | `SampleAppKt (pid 4812) has no open window to close, so it cannot be asked to quit the way a user would. Stop it with cdb kill -a 4812.` | 1 |
 
