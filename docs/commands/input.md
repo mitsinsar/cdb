@@ -17,12 +17,22 @@ Every command here selects its element with the shared selector described in [Co
 
 A command that names an element first waits up to 2 seconds for it to appear, then acts in the same request, so `cdb tap "Get started"` followed straight away by `cdb tap "Continue"` works while the next screen is still coming in. `--wait <duration>` changes how long (at most `60s`); `--wait 0` fails at once. The wait covers a missing element, a missing window named with `-w`, and no window showing yet. It does not cover a numbered element (`--mark`): a number points into a past screenshot, so waiting cannot bring it back. Waits longer than a second show a `waiting for …` line on stderr when stderr is a terminal.
 
-`--wait` takes effect only when there is an element to wait for. `type`, `key` and `paste` without a target, and `scroll` without `--in` or with `--until` (which has its own `--timeout`), refuse a wait above 0 with exit 2, naming the flag to add. `--wait 0` is accepted everywhere, since it asks for no wait:
+`--wait` takes effect only when there is an element to wait for. `type`, `key` and `paste` without a target, and `scroll` without `--in` or `--to`, or with `--until` (which has its own `--timeout`), refuse a wait above 0 with exit 2, naming the flag to add. `--wait 0` is accepted everywhere, since it asks for no wait:
 
 ```
 $ cdb type hello --wait 5s
 Error: --wait needs a target: add --into, --into-tag or --into-mark
 ```
+
+## Scrolling the target into view
+
+An element that sits in a scroll pane but is scrolled out of it is not showing. `tap`, `double-tap`, `right-click`, `hover`, `long-press`, `drag` (both ends), and `type`, `key` and `paste` with a target scroll the nearest scroll pane first, one wheel step at a time, until the element is fully inside the pane, then act on it in the same request. The result says so: `Tapped push button "Save" at 40,515 after scrolling 6 steps`, and `--json` gains `scrolledSteps` (written only when above 0). `--no-scroll` skips this and acts where the element is, which for an element that is not showing is a miss.
+
+- If the element is still scrolled out after up to 50 steps, or the pane stops moving, nothing is pressed and the command exits 1: `"Save" is scrolled out and 50 steps did not bring it into view`.
+- When no match is showing but some are scrolled out, `--index` counts among the scrolled-out matches, so `--index 1` is the second of them in tree order.
+- A numbered element (`--mark`) that has scrolled out is never scrolled for: the number points into a past screenshot. Take a new one, or use the element's text.
+- An element that is not in the tree at all, as in a lazy list far from the viewport, cannot be scrolled to this way. Use [`scroll --until`](#cdb-scroll).
+- An agent from before this feature ignores `--no-scroll` and does not scroll.
 
 ---
 
@@ -31,7 +41,7 @@ Error: --wait needs a target: add --into, --into-tag or --into-mark
 Tap an element by its text, its test tag or window coordinates.
 
 ```
-cdb tap <text> [--contains | --regex] [--role <role>] [--index <n>] [-w <window>] [--wait <duration>]
+cdb tap <text> [--contains | --regex] [--role <role>] [--index <n>] [-w <window>] [--wait <duration>] [--no-scroll]
 cdb tap --tag <tag> [--role <role>] [--index <n>] [-w <window>] [--wait <duration>]
 cdb tap --role <role> [--index <n>] [-w <window>] [--wait <duration>]
 cdb tap --at <x>,<y> [-w <window>] [--wait <duration>]
@@ -58,6 +68,7 @@ cdb tap --mark 12
 | `--mark <n>` | Number of the element to tap, from the last numbered screenshot ([`cdb screenshot --marks`](reading.md#numbered-screenshots)) |
 | `-w`, `--window` | Window to act on, by title or index. All windows by default |
 | `--wait <duration>` | Wait up to this long for the element to appear (default 2s; 0 to fail at once). At most `60s`. See [Waiting for the target](#waiting-for-the-target) |
+| `--no-scroll` | Do not scroll a scrolled-out element into view first. See [Scrolling the target into view](#scrolling-the-target-into-view) |
 
 Give exactly one of a text, `--tag`, `--role` alone, `--at`, or `--mark`. The tap lands at the centre of the element: a press, a release and a click, from one read of the tree, so the element cannot move in between.
 
@@ -123,7 +134,7 @@ Coordinates outside the window, or an `--index` out of range, are refused with e
 The other single-point gestures. Same selector and flags as `tap`, including `--mark` and `--wait`.
 
 ```
-cdb double-tap | right-click | hover <element, as for tap> [-w <window>] [--wait <duration>]
+cdb double-tap | right-click | hover <element, as for tap> [-w <window>] [--wait <duration>] [--no-scroll]
 ```
 
 ```bash
@@ -163,7 +174,7 @@ Hovered over unknown at 640,117
 Press and hold an element.
 
 ```
-cdb long-press <element, as for tap> [--hold <duration>] [-w <window>] [--wait <duration>]
+cdb long-press <element, as for tap> [--hold <duration>] [-w <window>] [--wait <duration>] [--no-scroll]
 ```
 
 ```bash
@@ -190,16 +201,20 @@ Long-pressed unknown at 640,60
 
 ## `cdb scroll`
 
-Scroll the window, or an element in it, by wheel steps, or until an element shows.
+Scroll the window, or an element in it, by wheel steps, until an element shows, or to bring one into view.
 
 ```
 cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>] [--steps <n>] [--wait <duration>]
+cdb scroll --to <text> | --to-tag <tag> | --to-role <role> | --to-mark <n> [--to-index <n>] [--max-steps <n>] [--wait <duration>]
 cdb scroll [direction] --until <text> | --until-tag <tag> [--max-steps <n>] [--timeout <duration>] [container flags]
 ```
 
 The container flags include `--in-mark <n>`, also with `--until`: `cdb scroll --until "Row 40" --in-mark 7` scrolls inside the element numbered 7 until `Row 40` shows. The element to scroll to takes no number: scrolling moves it, so after one step it would no longer be where the picture showed it.
 
+`--to` finds the element, finds the nearest scroll pane around it, and wheels that pane, vertically first and then horizontally, until the element is fully inside the pane. No container needs naming. It takes no direction, `--until`, `--in…`, `--steps` or `--timeout`; each exits 2 naming the flag. `--to-contains`, `--to-regex`, `--to-role` and `--to-index` narrow it as the `--in…` flags do. `--to-index` counts among the scrolled-out matches when none show. A scrolled-out `--to-mark` is refused with `Marked element <n> is scrolled out, and a mark can't be followed while scrolling. Use its text: cdb scroll --to "<name>"`.
+
 ```bash
+cdb scroll --to "Save"
 cdb scroll down --in-tag results --steps 5
 cdb scroll --until "Item 80" --in-tag results
 cdb scroll --until "^Item 8[0-9]$" --regex --in-role list
@@ -220,10 +235,11 @@ cdb scroll right --in-tag columns
 | `--contains`, `--regex` | How `--until` matches | |
 | `--until-tag <tag>` | Scroll until the element with this test tag shows | |
 | `--role <role>` | Role of the element to scroll to; narrows `--until`/`--until-tag` | |
-| `--max-steps <n>` | Most wheel steps with `--until`, 1 to 500 | `50` |
+| `--to <text>` | Scroll the element with this text into view: exact, unless `--to-contains`. Also `--to-tag`, `--to-role`, `--to-regex`, `--to-index`, `--to-mark` | |
+| `--max-steps <n>` | Most wheel steps with `--until` or `--to`, 1 to 500 | `50` |
 | `--timeout <duration>` | Give up `--until` after this long | `10s` |
 | `-w`, `--window` | Window to act on | all windows |
-| `--wait <duration>` | Wait up to this long for the `--in` element to appear; `0` fails at once. Above 0, needs a container and does not go with `--until` | `2s` |
+| `--wait <duration>` | Wait up to this long for the `--in` or `--to` element to appear; `0` fails at once. Above 0, needs a container or `--to` and does not go with `--until` | `2s` |
 
 - One step is one wheel event: 5 wheel notches on macOS, about 50 points, and 1 notch elsewhere (not measured off macOS). `left` and `right` are wheel events with Shift held, which Compose reads as horizontal.
 - With `--until`, cdb reads the tree, and scrolls one step at a time until the element is shown inside the container (or the window). "Shown" means its bounds lie inside the container's, give or take one point, so an element that exists but is off screen in a long column does not count. It stops at the first shown match; `--index` is not accepted.
@@ -235,6 +251,12 @@ cdb scroll right --in-tag columns
 $ cdb scroll down --in-tag rows --steps 2
 Scrolled down 2 steps in scroll pane "rows"
 
+$ cdb scroll --to "Save"
+Scrolled "Save" into view (6 steps)
+
+$ cdb scroll --to "Save"
+"Save" was already in view
+
 $ cdb scroll --until "Row 40" --in-tag rows
 Scrolled to label "Row 40" in 6 steps
 
@@ -244,11 +266,13 @@ Scrolled to the end of the element with tag "rows" in 4 steps without finding te
 
 A numbered container is named by its number: `Scrolled to the end of element 9 (list "Rows") in 3 steps without finding tag "save" in …`.
 
-`--json` result kinds: `scrolled` (`container` node when one was given, `steps`) and `scrolledTo` (`node`, `steps`):
+`--json` result kinds: `scrolled` (`container` node when one was given, `steps`) and `scrolledTo` (`node`, `steps`, also the answer to `--to`, with `steps` 0 when the element was already in view):
 
 ```json
 {"kind":"scrolledTo","node":{"role":"label","name":"Row 45","states":["enabled","showing"],"bounds":{"x":440,"y":174,"width":50,"height":17},"windowIndex":0,"children":[]},"steps":1}
 ```
+
+`scroll --to` with no such element exits 1 with the closest matches and a hint: `If it is in a lazy list, try cdb scroll --until "Save"`. With an element that stays scrolled out, it exits 1 with `"Save" is scrolled out and 50 steps did not bring it into view`.
 
 `scroll --until` that does not find the element, at the end of the list or at `--max-steps` or `--timeout`, exits 1 with the closest matches seen along the way.
 
@@ -261,7 +285,7 @@ A numbered container is named by its number: `Scrolled to the end of element 9 (
 Drag from an element or window coordinates to another, with the mouse button held down, optionally through points on the way.
 
 ```
-cdb drag <start, as for tap> <end: --to <text> | --to-tag <tag> | --to-role <role> | --to-at <x>,<y> | --to-mark <n>> [--via <x>,<y>]... [--steps <n>] [--duration <duration>] [-w <window>] [--wait <duration>]
+cdb drag <start, as for tap> <end: --to <text> | --to-tag <tag> | --to-role <role> | --to-at <x>,<y> | --to-mark <n>> [--via <x>,<y>]... [--steps <n>] [--duration <duration>] [-w <window>] [--wait <duration>] [--no-scroll]
 ```
 
 ```bash
@@ -316,7 +340,7 @@ When an end matches nothing, the message names both selectors, since the agent c
 Type text into the element that has keyboard focus, or into one you name.
 
 ```
-cdb type <text> [--into <text> [--contains | --regex] | --into-tag <tag> | --into-mark <n>] [--role <role>] [--index <n>] [--clear] [-w <window>] [--wait <duration>]
+cdb type <text> [--into <text> [--contains | --regex] | --into-tag <tag> | --into-mark <n>] [--role <role>] [--index <n>] [--clear] [-w <window>] [--wait <duration>] [--no-scroll]
 ```
 
 ```bash
@@ -378,7 +402,7 @@ Without `--into`, clearing says `Cleared the focused element`. `--json` is the s
 Press keys in order on the element that has keyboard focus, or on one you name.
 
 ```
-cdb key <keys>... [--on <text> [--contains | --regex] | --on-tag <tag> | --on-mark <n>] [--role <role>] [--index <n>] [-w <window>] [--wait <duration>]
+cdb key <keys>... [--on <text> [--contains | --regex] | --on-tag <tag> | --on-mark <n>] [--role <role>] [--index <n>] [-w <window>] [--wait <duration>] [--no-scroll]
 ```
 
 ```bash
@@ -494,7 +518,7 @@ A name below a menu cdb cannot read, one the app fills only when opened, is refu
 Paste text into the element that has keyboard focus, or into one you name, through the clipboard. The clipboard is put back afterwards.
 
 ```
-cdb paste <text> [--into <text> [--contains | --regex] | --into-tag <tag> | --into-mark <n>] [--role <role>] [--index <n>] [--no-restore] [-w <window>] [--wait <duration>]
+cdb paste <text> [--into <text> [--contains | --regex] | --into-tag <tag> | --into-mark <n>] [--role <role>] [--index <n>] [--no-restore] [-w <window>] [--wait <duration>] [--no-scroll]
 ```
 
 ```bash

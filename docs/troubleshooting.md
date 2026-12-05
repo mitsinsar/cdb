@@ -41,9 +41,18 @@ Exit 1. A text matches the element's whole name, exactly and with case, by defau
 - Run `cdb dump --compact` or `cdb find --contains <part>` to see what the app exposes.
 - An element with no name shows up as `unknown`. Give it a `contentDescription` or `Modifier.testTag("…")` in your app, and select it with `--tag`.
 - The element may not exist yet. Commands wait up to 2 s for it; see below for longer waits.
-- A row scrolled out of its list is not showing, and commands skip it; in a lazy list, rows far from the viewport do not exist in the tree at all. Use `cdb scroll --until "<text>"`.
+- A row scrolled out of its list is not showing. Element commands scroll it into view first (see [`--no-scroll`](commands/input.md#scrolling-the-target-into-view)), and `cdb scroll --to "<text>"` does it alone. In a lazy list, rows far from the viewport do not exist in the tree at all. Use `cdb scroll --until "<text>"`.
 
 When several elements match, cdb lists them with indexes. Add `--index <n>`, or narrow with `--role`.
+
+## An element is scrolled out
+
+`"Save" is scrolled out and 50 steps did not bring it into view` means the element is in the tree, inside a scroll pane, and wheeling the pane did not bring it fully into view: the pane stopped moving, or `--max-steps` ran out. Nothing was pressed.
+
+- Run `cdb dump` and check the element's scroll pane: a custom scroller that ignores the wheel cannot be driven.
+- Raise the limit with `cdb scroll --to "Save" --max-steps 200`, then act.
+- A numbered element (`--mark`) that has scrolled out is refused, since a number cannot follow scrolling. Use its text.
+- `--no-scroll` turns the scrolling off, for an app where the wheel does something else.
 
 ## "No element" right after a screen change
 
