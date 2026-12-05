@@ -205,11 +205,11 @@ Scroll the window, or an element in it, by wheel steps, until an element shows, 
 
 ```
 cdb scroll [up|down|left|right] [--in <text> | --in-tag <tag> | --in-role <role>] [--steps <n>] [--wait <duration>]
-cdb scroll --to <text> [--to-contains | --to-regex] | --to-tag <tag> | --to-role <role> | --to-mark <n> [--to-role <role>] [--to-index <n>] [--max-steps <n>] [-w <window>] [--wait <duration>]
+cdb scroll --to <text> [--to-contains | --to-regex] | --to-tag <tag> | --to-role <role> | --to-mark <n> [--to-index <n>] [--max-steps <n>] [-w <window>] [--wait <duration>]
 cdb scroll [direction] --until <text> | --until-tag <tag> [--max-steps <n>] [--timeout <duration>] [container flags]
 ```
 
-The container flags include `--in-mark <n>`, also with `--until`: `cdb scroll --until "Row 40" --in-mark 7` scrolls inside the element numbered 7 until `Row 40` shows. The element to scroll to takes no number: scrolling moves it, so after one step it would no longer be where the picture showed it.
+The container flags include `--in-mark <n>`, also with `--until`: `cdb scroll --until "Row 40" --in-mark 7` scrolls inside the element numbered 7 until `Row 40` shows. The element to scroll until takes no number: scrolling moves it, so after one step it would no longer be where the picture showed it.
 
 `--to` finds the element, finds the nearest scroll pane around it, and wheels that pane, vertically first and then horizontally, until the element is fully inside the pane. No container needs naming. It takes no direction, `--until`, `--until-tag`, `--in…`, `--steps` or `--timeout`; each exits 2 naming the flag as typed. The bare `--contains`, `--regex` and `--role` belong to `--until`, so with `--to` they exit 2 and point to the `--to-` form: `--role does not go with --to; use --to-role`. `--to-contains`, `--to-regex`, `--to-role` and `--to-index` narrow it as the `--in…` flags do. `--to-index` counts among the scrolled-out matches when none show. A `--to-mark` whose element is not fully in view is refused with `Marked element <n> is not fully in view, and a mark can't be followed while scrolling. Use its text instead: "<name>"`.
 
