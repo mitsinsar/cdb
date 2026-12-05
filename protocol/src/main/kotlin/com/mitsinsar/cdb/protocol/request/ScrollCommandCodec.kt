@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.protocol.codec.enumChoice
 import com.mitsinsar.cdb.protocol.codec.int
 import com.mitsinsar.cdb.protocol.codec.jsonObject
 import com.mitsinsar.cdb.protocol.codec.long
+import com.mitsinsar.cdb.protocol.codec.optionalChild
 import com.mitsinsar.cdb.protocol.codec.optionalInt
 import com.mitsinsar.cdb.protocol.codec.toJson
 import com.mitsinsar.cdb.protocol.codec.wireName
@@ -48,7 +49,7 @@ internal fun Command.ScrollUntil.toScrollUntilJson(): JsonObject =
 
 internal fun FieldReader.readScroll(): Command.Scroll =
     Command.Scroll(
-        container = readOptionalElementTarget(CONTAINER_FIELD),
+        container = optionalChild(CONTAINER_FIELD)?.readTapTarget(),
         window = readOptionalWindow(),
         direction = enumChoice(DIRECTION_FIELD, ScrollDirection.DOWN),
         steps = int(STEPS_FIELD),

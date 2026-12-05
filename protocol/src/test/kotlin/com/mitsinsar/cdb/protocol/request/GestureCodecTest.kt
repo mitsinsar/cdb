@@ -59,6 +59,13 @@ class GestureCodecTest {
     }
 
     @Test
+    fun `round-trips scroll at a point`() {
+        val scroll = Command.Scroll(TapTarget.At(1.0, 2.0), window = null, direction = ScrollDirection.DOWN, steps = 3)
+
+        assertRoundTrips(scroll)
+    }
+
+    @Test
     fun `round-trips scrollUntil`() {
         assertRoundTrips(Command.ScrollUntil(save, list, window, ScrollDirection.RIGHT, maxSteps = 50, timeoutMs = 9L))
         assertRoundTrips(Command.ScrollUntil(save, null, null, ScrollDirection.DOWN, maxSteps = 1, timeoutMs = 1L))
@@ -131,13 +138,6 @@ class GestureCodecTest {
             """$ENVELOPE"command":"scrollUntil","target":$POINT_TARGET,"direction":"down","maxSteps":5,"timeoutMs":9}"""
 
         assertTrue(rejectionOf(line).contains("target"))
-    }
-
-    @Test
-    fun `rejects a scroll whose container is a point`() {
-        val line = """$ENVELOPE"command":"scroll","container":$POINT_TARGET,"direction":"down","steps":3}"""
-
-        assertTrue(rejectionOf(line).contains("container"))
     }
 
     @Test
