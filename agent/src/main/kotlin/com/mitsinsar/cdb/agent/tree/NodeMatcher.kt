@@ -37,8 +37,7 @@ internal fun matchesAmong(
 ): List<UiNode> =
     when (target) {
         is TapTarget.ByText -> {
-            val hasText = textMatcherOf(target.text, target.match)
-            nodes.filter { node -> hasText(node.name) && hasRole(node, target.role) }
+            textMatchesAmong(nodes.filter { node -> hasRole(node, target.role) }, target.text, target.match)
         }
 
         is TapTarget.ByTag -> {

@@ -147,4 +147,49 @@ class NodeMatcherTest {
 
         assertEquals(emptyList<String>(), matches.map { node -> node.name })
     }
+
+    @Test
+    fun `matches the first segment of a merged name`() {
+        val merged = listOf(windowOf(namedNode("Save, Ctrl+S"), namedNode("Open")))
+
+        val matches = findMatches(merged, TapTarget.ByText("Save", TextMatch.EXACT, index = null))
+
+        assertEquals(listOf("Save, Ctrl+S"), matches.map { node -> node.name })
+    }
+
+    @Test
+    fun `does not match a first segment shared by two elements`() {
+        val merged = listOf(windowOf(namedNode("Save, Ctrl+S"), namedNode("Save, all")))
+
+        val matches = findMatches(merged, TapTarget.ByText("Save", TextMatch.EXACT, index = null))
+
+        assertEquals(emptyList<String>(), matches.map { node -> node.name })
+    }
+
+    @Test
+    fun `prefers an exact match over a first segment`() {
+        val merged = listOf(windowOf(namedNode("Save, Ctrl+S"), namedNode("Save")))
+
+        val matches = findMatches(merged, TapTarget.ByText("Save", TextMatch.EXACT, index = null))
+
+        assertEquals(listOf("Save"), matches.map { node -> node.name })
+    }
+
+    @Test
+    fun `does not match a first segment for contains or regex`() {
+        val merged = listOf(windowOf(namedNode("Save, Ctrl+S")))
+
+        val regex = findMatches(merged, TapTarget.ByText("^Save$", TextMatch.REGEX, index = null))
+
+        assertEquals(emptyList<String>(), regex.map { node -> node.name })
+    }
+
+    @Test
+    fun `does not match a first segment that is only part of the first segment`() {
+        val merged = listOf(windowOf(namedNode("Saved, today")))
+
+        val matches = findMatches(merged, TapTarget.ByText("Save", TextMatch.EXACT, index = null))
+
+        assertEquals(emptyList<String>(), matches.map { node -> node.name })
+    }
 }
