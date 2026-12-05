@@ -1,6 +1,9 @@
 package com.mitsinsar.cdb.cli.diagnosis
 
 import com.mitsinsar.cdb.cli.CliText
+import com.mitsinsar.cdb.cli.text.LINE_BREAK
+
+private const val ERROR_LINE_INDENT = "  "
 
 internal object NoAppDiagnosisText {
     const val NOTHING_RUNNING: String = "Start an app with cdb launch, or add the Gradle plugin."
@@ -8,7 +11,7 @@ internal object NoAppDiagnosisText {
     fun failedLaunch(launch: ExitedLaunch): String {
         val summary = "The last launch of ${launch.name} (${launch.startedTime}) exited: see its log ${launch.logFile}"
         val errorLine = launch.errorLine ?: return summary
-        return "$summary\n  $errorLine"
+        return "$summary$LINE_BREAK$ERROR_LINE_INDENT$errorLine"
     }
 
     fun withoutAgent(
