@@ -408,6 +408,8 @@ SampleAppKt (pid 60038) quit.
 
 `closedWindows` is `null` when the connection dropped before the agent answered (the app may already have been closing). `keptRunning` is true when the app was still running after its windows closed; `forced` is true when `--force` then stopped it.
 
+With `--json`, an app that kept running prints this JSON on stdout and exits 1; an app that is still running at the timeout, or has no window, prints only its failure message on stderr and exits 1.
+
 While it waits, cdb watches the app's windows. When every window has been gone for a second and the process is still alive, the app is not shutting down the way a window-closing app does: it may live in the menu bar or the tray. cdb stops waiting then, and says so, instead of waiting out the timeout. An app that is slow to exit also looks like this for a moment, so the message says that too.
 
 With `--force`, an app that keeps running after its windows closed, or that is still running at the timeout, is stopped with the same steps as `cdb kill`: it is asked to quit, then forced after `kill`'s default timeout. An app that quit on its own is left alone, and one that is waiting on an unsaved-changes prompt is stopped anyway, without saving. Without `--force`, nothing is ever stopped.
