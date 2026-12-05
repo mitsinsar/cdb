@@ -139,13 +139,10 @@ class ToggleStateTest {
     private val isNotCheckedCheck = ElementCheck.HasState(NodeState.CHECKED, isExpected = false)
 
     private fun awaitChecked(app: SampleAppProcess): ClientResult {
-        val check = Command.Assert(byText(CHECKBOX_LABEL), isCheckedCheck, window = null)
-        var result = app.client.send(check)
-        awaitCondition(TOGGLE_TIMEOUT_MS) {
-            result = app.client.send(check)
-            successOf(result) is CommandResult.Asserted
-        }
-        return result
+        val checkedCondition = WaitCondition.Holds(byText(CHECKBOX_LABEL), isCheckedCheck)
+        val waited = app.client.send(waitFor(checkedCondition, WaitOptions(timeoutMs = TOGGLE_TIMEOUT_MS)))
+        assertInstanceOf(WaitOutcome.Found::class.java, waitedOf(waited), "Wait answered $waited")
+        return app.client.send(Command.Assert(byText(CHECKBOX_LABEL), isCheckedCheck, window = null))
     }
 
     private fun specOf(node: UiNode): ToggleSpec {
