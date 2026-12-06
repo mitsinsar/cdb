@@ -1,11 +1,7 @@
 package com.mitsinsar.cdb.agent.input
 
-import com.mitsinsar.cdb.agent.agentErrorOf
-import com.mitsinsar.cdb.agent.edt.EdtOutcome
 import com.mitsinsar.cdb.agent.server.ClientLink
-import com.mitsinsar.cdb.agent.tree.EdtTreeReader
 import com.mitsinsar.cdb.protocol.request.Command
-import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 
 private const val STEPS_PER_SCROLL = 1
@@ -32,7 +28,7 @@ private data class ScrollHistory(
 }
 
 internal class ScrollUntilLoop(
-    private val edtTreeReader: EdtTreeReader,
+    private val sightReader: ScrollSightReader,
     private val wheelSteps: WheelSteps,
     private val nanoTime: () -> Long,
 ) {
@@ -50,22 +46,37 @@ internal class ScrollUntilLoop(
     private fun takeStep(
         run: ScrollRun,
         history: ScrollHistory,
+    ): ScrollStep =
+        when (val read = sightReader.read(run.request)) {
+            is ScrollSight.Seen -> stepWith(read, run, history)
+            is ScrollSight.Failed -> answered(Outcome.Failure(read.error))
+        }
+
+    private fun stepWith(
+        sight: ScrollSight.Seen,
+        run: ScrollRun,
+        history: ScrollHistory,
     ): ScrollStep {
-        val sight =
-            when (val read = readSight(run.request)) {
-                is ScrollSight.Seen -> read
-                is ScrollSight.Failed -> return answered(Outcome.Failure(read.error))
-            }
         val decision = decideScroll(sight.observation, history.observations)
+        if (decision == ScrollDecision.EndReached && sight.isComplete) return afterStop(sight, run, history)
         return stepAfter(decision, run, SeenHistory(history.seeing(sight), sight.isComplete))
     }
 
-    private fun readSight(request: Command.ScrollUntil): ScrollSight =
-        when (val outcome = edtTreeReader.read(request.window)) {
-            is EdtOutcome.Done -> sightOf(outcome.value, request)
-            EdtOutcome.TimedOut -> ScrollSight.Failed(AgentError.Timeout(edtTreeReader.timeoutMessage))
-            is EdtOutcome.Failed -> ScrollSight.Failed(agentErrorOf(outcome.error))
+    // Positions in the tree change only when the app next lays out, which a slow machine can do well after a step's
+    // wait. A column that only looks stopped is read again for a while before the end is reported.
+    private fun afterStop(
+        sight: ScrollSight.Seen,
+        run: ScrollRun,
+        history: ScrollHistory,
+    ): ScrollStep {
+        val stopped = StoppedSight(run.request, sight.observation, run.deadlineNanos)
+        val seenHistory = history.seeing(sight)
+        return when (val recheck = sightReader.readUntilMoved(stopped)) {
+            Recheck.StillStopped -> answered(endOfScrollAnswer(missOf(run, seenHistory)))
+            is Recheck.Moved -> stepWith(recheck.sight, run, seenHistory)
+            is Recheck.Failed -> answered(Outcome.Failure(recheck.error))
         }
+    }
 
     private fun stepAfter(
         decision: ScrollDecision,
@@ -76,7 +87,6 @@ internal class ScrollUntilLoop(
         return when {
             decision is ScrollDecision.Shown -> answered(scrolledToAnswer(decision.node, history.steps))
             !seen.isComplete -> answered(partialReadAnswer())
-            decision == ScrollDecision.EndReached -> answered(endOfScrollAnswer(missOf(run, history)))
             hasRunOut(run, history) -> answered(runOutAnswer(missOf(run, history)))
             else -> scrollOnce(run, history)
         }

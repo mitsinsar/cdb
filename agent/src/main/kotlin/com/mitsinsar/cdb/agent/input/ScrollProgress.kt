@@ -51,5 +51,10 @@ private fun hasStoppedMoving(
 ): Boolean {
     val lastObservations = previous.takeLast(UNCHANGED_STEPS_AT_END)
     if (lastObservations.size < UNCHANGED_STEPS_AT_END) return false
-    return lastObservations.all { observation -> observation.contentBounds == current.contentBounds }
+    return lastObservations.none { observation -> hasMoved(observation, current) }
 }
+
+internal fun hasMoved(
+    from: ScrollObservation,
+    to: ScrollObservation,
+): Boolean = from.contentBounds != to.contentBounds

@@ -12,6 +12,7 @@ import com.mitsinsar.cdb.agent.input.LongPressCommand
 import com.mitsinsar.cdb.agent.input.PointerEvents
 import com.mitsinsar.cdb.agent.input.RightClickCommand
 import com.mitsinsar.cdb.agent.input.ScrollCommand
+import com.mitsinsar.cdb.agent.input.ScrollSightReader
 import com.mitsinsar.cdb.agent.input.ScrollToCommand
 import com.mitsinsar.cdb.agent.input.ScrollUntilCommand
 import com.mitsinsar.cdb.agent.input.ScrollUntilLoop
@@ -62,9 +63,12 @@ private fun scrollCommand(input: GestureInput): ScrollCommand =
 private fun scrollUntilCommand(input: GestureInput): ScrollUntilCommand =
     ScrollUntilCommand(
         input.edtTargetPointer.value,
-        ScrollUntilLoop(input.edtTreeReader.value, wheelStepsOf(input), System::nanoTime),
+        ScrollUntilLoop(scrollSightReaderOf(input), wheelStepsOf(input), System::nanoTime),
         System::nanoTime,
     )
+
+private fun scrollSightReaderOf(input: GestureInput): ScrollSightReader =
+    ScrollSightReader(input.edtTreeReader.value, System::nanoTime, TimeUnit.NANOSECONDS::sleep)
 
 private fun scrollToCommand(input: GestureInput): ScrollToCommand =
     ScrollToCommand(input.scrollIntoView.value, systemTargetWait())
