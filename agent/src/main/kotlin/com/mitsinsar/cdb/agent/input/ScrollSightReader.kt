@@ -7,15 +7,11 @@ import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.response.AgentError
 import java.util.concurrent.TimeUnit
 
-private const val RECHECK_POLL_MS = 100L
 private const val RECHECK_MS = 2_000L
-private val recheckNanos = TimeUnit.MILLISECONDS.toNanos(RECHECK_MS)
-private val recheckPollNanos = TimeUnit.MILLISECONDS.toNanos(RECHECK_POLL_MS)
 
 internal data class StoppedSight(
-    val request: Command.ScrollUntil,
+    val run: ScrollRun,
     val observation: ScrollObservation,
-    val runDeadlineNanos: Long,
 )
 
 internal sealed interface Recheck {
@@ -32,8 +28,8 @@ internal sealed interface Recheck {
 
 internal class ScrollSightReader(
     private val edtTreeReader: EdtTreeReader,
+    private val targetWait: TargetWait,
     private val nanoTime: () -> Long,
-    private val sleepNanos: (Long) -> Unit,
 ) {
     fun read(request: Command.ScrollUntil): ScrollSight =
         when (val outcome = edtTreeReader.read(request.window)) {
@@ -42,25 +38,40 @@ internal class ScrollSightReader(
             is EdtOutcome.Failed -> ScrollSight.Failed(agentErrorOf(outcome.error))
         }
 
-    fun readUntilMoved(stopped: StoppedSight): Recheck = readUntilMoved(stopped, recheckDeadlineOf(stopped))
-
-    private fun recheckDeadlineOf(stopped: StoppedSight): Long {
-        val recheckEnd = nanoTime() + recheckNanos
-        return if (stopped.runDeadlineNanos - recheckEnd < 0) stopped.runDeadlineNanos else recheckEnd
-    }
-
-    private tailrec fun readUntilMoved(
-        stopped: StoppedSight,
-        deadlineNanos: Long,
-    ): Recheck {
-        if (nanoTime() - deadlineNanos >= 0) return Recheck.StillStopped
-        sleepNanos(recheckPollNanos)
+    fun readUntilMoved(stopped: StoppedSight): Recheck {
+        val run = stopped.run
+        val waitRequest = TargetWaitRequest(recheckMsOf(run), run.client)
         val sight =
-            when (val read = read(stopped.request)) {
-                is ScrollSight.Seen -> read
-                is ScrollSight.Failed -> return Recheck.Failed(read.error)
+            targetWait.readUntilFound(waitRequest, { read(run.request) }) { sight ->
+                isStill(sight, stopped.observation)
             }
-        if (hasMoved(stopped.observation, sight.observation)) return Recheck.Moved(sight)
-        return readUntilMoved(stopped, deadlineNanos)
+        return recheckOf(sight, stopped.observation)
     }
+
+    private fun recheckMsOf(run: ScrollRun): Long {
+        val msLeftInRun = TimeUnit.NANOSECONDS.toMillis(run.deadlineNanos - nanoTime())
+        return minOf(RECHECK_MS, msLeftInRun).coerceAtLeast(0L)
+    }
+}
+
+private fun isStill(
+    sight: ScrollSight,
+    stoppedAt: ScrollObservation,
+): Boolean = sight is ScrollSight.Seen && !hasMoved(stoppedAt, sight.observation)
+
+private fun recheckOf(
+    sight: ScrollSight,
+    stoppedAt: ScrollObservation,
+): Recheck =
+    when (sight) {
+        is ScrollSight.Failed -> Recheck.Failed(sight.error)
+        is ScrollSight.Seen -> seenRecheckOf(sight, stoppedAt)
+    }
+
+private fun seenRecheckOf(
+    sight: ScrollSight.Seen,
+    stoppedAt: ScrollObservation,
+): Recheck {
+    if (hasMoved(stoppedAt, sight.observation)) return Recheck.Moved(sight)
+    return Recheck.StillStopped
 }

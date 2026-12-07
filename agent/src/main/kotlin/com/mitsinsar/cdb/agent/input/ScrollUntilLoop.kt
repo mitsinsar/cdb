@@ -69,7 +69,7 @@ internal class ScrollUntilLoop(
         run: ScrollRun,
         history: ScrollHistory,
     ): ScrollStep {
-        val stopped = StoppedSight(run.request, sight.observation, run.deadlineNanos)
+        val stopped = StoppedSight(run, sight.observation)
         val seenHistory = history.seeing(sight)
         return when (val recheck = sightReader.readUntilMoved(stopped)) {
             Recheck.StillStopped -> answered(endOfScrollAnswer(missOf(run, seenHistory)))

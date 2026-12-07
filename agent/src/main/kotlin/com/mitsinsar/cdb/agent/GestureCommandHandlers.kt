@@ -68,7 +68,7 @@ private fun scrollUntilCommand(input: GestureInput): ScrollUntilCommand =
     )
 
 private fun scrollSightReaderOf(input: GestureInput): ScrollSightReader =
-    ScrollSightReader(input.edtTreeReader.value, System::nanoTime, TimeUnit.NANOSECONDS::sleep)
+    ScrollSightReader(input.edtTreeReader.value, systemTargetWait(), System::nanoTime)
 
 private fun scrollToCommand(input: GestureInput): ScrollToCommand =
     ScrollToCommand(input.scrollIntoView.value, systemTargetWait())
