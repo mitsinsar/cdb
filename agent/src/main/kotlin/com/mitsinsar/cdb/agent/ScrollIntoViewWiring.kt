@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.agent
 
 import com.mitsinsar.cdb.agent.input.EdtPaneAim
+import com.mitsinsar.cdb.agent.input.IntoViewSightReader
 import com.mitsinsar.cdb.agent.input.PointerEvents
 import com.mitsinsar.cdb.agent.input.RecompositionWait
 import com.mitsinsar.cdb.agent.input.ScrollIntoView
@@ -22,5 +23,6 @@ internal fun scrollIntoViewOf(
 ): ScrollIntoView {
     val paneAim = EdtPaneAim(sources.edtRunner, pointerEvents, ::findShowingWindow)
     val wheelSteps = systemWheelSteps(pointerEvents, sources.recomposition.recompositionWait.value)
-    return ScrollIntoView(edtTreeReader, paneAim, wheelSteps)
+    val sightReader = IntoViewSightReader(edtTreeReader, systemTargetWait(), System::nanoTime)
+    return ScrollIntoView(sightReader, paneAim, wheelSteps)
 }

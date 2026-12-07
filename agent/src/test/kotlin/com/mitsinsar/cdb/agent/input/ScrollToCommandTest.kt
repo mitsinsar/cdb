@@ -16,6 +16,7 @@ private const val BELOW_PANE_Y = 300.0
 private const val NEARER_BELOW_PANE_Y = 200.0
 private const val INSIDE_PANE_Y = 50.0
 private const val CLIPPED_BY_PANE_Y = 90.0
+private const val STAYING_READS_PAST_RECHECK = 30
 
 class ScrollToCommandTest {
     private val connected = ClientLink { false }
@@ -62,6 +63,36 @@ class ScrollToCommandTest {
         val command = commandOver(ScriptedTreeReader(listOf(paneReadWithSaveAt(BELOW_PANE_Y))))
 
         val outcome = command.handle(scrollTo(exactText("Save")), connected)
+
+        assertEquals(Outcome.Failure(stillScrolledOutError(1)), outcome)
+    }
+
+    @Test
+    fun `keeps going when the element moves after it seemed to stay put`() {
+        val reads = listOf(BELOW_PANE_Y, BELOW_PANE_Y, BELOW_PANE_Y, INSIDE_PANE_Y).map(::paneReadWithSaveAt)
+        val command = commandOver(ScriptedTreeReader(reads))
+
+        val outcome = command.handle(scrollTo(exactText("Save")), connected)
+
+        assertEquals(Outcome.Success(CommandResult.ScrolledTo(saveRowAt(INSIDE_PANE_Y), 1)), outcome)
+    }
+
+    @Test
+    fun `answers still scrolled out when the element moves only after the checks run out`() {
+        val stayingReads = List(STAYING_READS_PAST_RECHECK) { paneReadWithSaveAt(BELOW_PANE_Y) }
+        val command = commandOver(ScriptedTreeReader(stayingReads + paneReadWithSaveAt(INSIDE_PANE_Y)))
+
+        val outcome = command.handle(scrollTo(exactText("Save")), connected)
+
+        assertEquals(Outcome.Failure(stillScrolledOutError(1)), outcome)
+    }
+
+    @Test
+    fun `answers still scrolled out at the maximum steps`() {
+        val reads = listOf(BELOW_PANE_Y, NEARER_BELOW_PANE_Y, INSIDE_PANE_Y).map(::paneReadWithSaveAt)
+        val command = commandOver(ScriptedTreeReader(reads))
+
+        val outcome = command.handle(scrollTo(exactText("Save")).copy(maxSteps = 1), connected)
 
         assertEquals(Outcome.Failure(stillScrolledOutError(1)), outcome)
     }

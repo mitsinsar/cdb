@@ -7,6 +7,7 @@ import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.SCROLL_TO_DEFAULT_MAX_STEPS
+import com.mitsinsar.cdb.protocol.request.STOPPED_SCROLL_RECHECK_MS
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.request.StateSelection
 import com.mitsinsar.cdb.protocol.request.TapTarget
@@ -18,7 +19,8 @@ import org.junit.jupiter.api.Test
 private val point = TapTarget.At(10.0, 20.0)
 private val rows = TapTarget.ByTag("rows", index = null)
 private const val TARGET_WAIT_MS = 3_000L
-private const val SCROLL_ALLOWANCE_MS = SCROLL_TO_DEFAULT_MAX_STEPS * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
+private const val SCROLL_ALLOWANCE_MS =
+    SCROLL_TO_DEFAULT_MAX_STEPS * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS) + STOPPED_SCROLL_RECHECK_MS
 private val commandsWithTargetWait: List<(Long) -> Command> =
     listOf(
         { waitMs -> Command.Tap(point, window = null, waitMs) },
@@ -49,10 +51,11 @@ class AnswerReadTimeoutTest {
     }
 
     @Test
-    fun `allows scroll to its steps`() {
+    fun `allows scroll to its steps and a check again when it stays put`() {
         val scrollTo = Command.ScrollTo(rows, window = null, maxSteps = 9, targetWaitMs = NO_TARGET_WAIT_MS)
 
-        assertEquals(REQUEST_TIMEOUT_MS + 9 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS), readTimeoutOf(scrollTo))
+        val stepsMs = 9 * (LONGEST_STEP_SETTLE_MS + INPUT_STEP_SENDING_MS)
+        assertEquals(REQUEST_TIMEOUT_MS + stepsMs + STOPPED_SCROLL_RECHECK_MS, readTimeoutOf(scrollTo))
     }
 
     @Test

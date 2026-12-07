@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-private const val MAX_STEPS = 50
-
 private val viewport = Bounds(x = 100.0, y = 100.0, width = 200.0, height = 200.0)
 private val insideViewport = Bounds(x = 150.0, y = 150.0, width = 50.0, height = 20.0)
 
@@ -164,42 +162,32 @@ class ScrollIntoViewPlanTest {
     }
 
     @Test
-    fun `keeps scrolling when the node moved and steps remain`() {
+    fun `sees no stay when the node moved`() {
         val before = Bounds(x = 150.0, y = 400.0, width = 50.0, height = 20.0)
         val after = before.copy(y = 380.0)
 
-        assertTrue(shouldKeepScrolling(NodeMovement(before, after), steps = 3, maxSteps = MAX_STEPS))
+        assertFalse(hasStayedPut(NodeMovement(before, after)))
     }
 
     @Test
-    fun `keeps scrolling on the first read`() {
+    fun `sees no stay on the first read`() {
         val current = Bounds(x = 150.0, y = 400.0, width = 50.0, height = 20.0)
 
-        assertTrue(shouldKeepScrolling(NodeMovement(previous = null, current), steps = 0, maxSteps = MAX_STEPS))
+        assertFalse(hasStayedPut(NodeMovement(previous = null, current)))
     }
 
     @Test
-    fun `stops when the node did not move`() {
+    fun `sees a stay when the node did not move`() {
         val current = Bounds(x = 150.0, y = 400.0, width = 50.0, height = 20.0)
 
-        val movement = NodeMovement(previous = current, current = current)
-
-        assertFalse(shouldKeepScrolling(movement, steps = 3, maxSteps = MAX_STEPS))
+        assertTrue(hasStayedPut(NodeMovement(previous = current, current = current)))
     }
 
     @Test
-    fun `stops when the node only jittered by a sub point`() {
+    fun `sees a stay when the node only jittered by a sub point`() {
         val before = Bounds(x = 150.0, y = 400.0, width = 50.0, height = 20.0)
         val after = before.copy(y = 400.4)
 
-        assertFalse(shouldKeepScrolling(NodeMovement(before, after), steps = 3, maxSteps = MAX_STEPS))
-    }
-
-    @Test
-    fun `stops at the maximum steps`() {
-        val before = Bounds(x = 150.0, y = 400.0, width = 50.0, height = 20.0)
-        val after = before.copy(y = 380.0)
-
-        assertFalse(shouldKeepScrolling(NodeMovement(before, after), steps = MAX_STEPS, maxSteps = MAX_STEPS))
+        assertTrue(hasStayedPut(NodeMovement(before, after)))
     }
 }

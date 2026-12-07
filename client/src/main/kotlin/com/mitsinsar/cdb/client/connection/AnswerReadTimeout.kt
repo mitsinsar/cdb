@@ -46,7 +46,7 @@ private fun answerReadTimeout(command: Command): Long =
         is Command.Paste -> pasteReadTimeout(command)
         is Command.LongPress -> cappedSum(REQUEST_TIMEOUT_MS, command.holdMs)
         is Command.Scroll -> inputReadTimeout(command.steps)
-        is Command.ScrollTo -> inputReadTimeout(command.maxSteps)
+        is Command.ScrollTo -> REQUEST_TIMEOUT_MS + scrollIntoViewTimeout(command.maxSteps)
         is Command.ScrollUntil -> cappedSum(command.timeoutMs, WAIT_ANSWER_MARGIN_MS)
         is Command.Drag -> cappedSum(REQUEST_TIMEOUT_MS, command.durationMs)
         is Command.ChangeWindow -> windowReadTimeout(command.change)

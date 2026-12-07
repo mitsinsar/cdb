@@ -51,7 +51,16 @@ internal fun scrollIntoViewOver(
 ): ScrollIntoView {
     val edtTreeReader = EdtTreeReader(edtRunner, treeReader, FocusAnnouncementRetry({ 0L }, { }))
     val recompositionWait = RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { })
-    return ScrollIntoView(edtTreeReader, paneAimAtComponent, WheelSteps(input.events, recompositionWait, 1))
+    return ScrollIntoView(
+        instantSightReader(edtTreeReader),
+        paneAimAtComponent,
+        WheelSteps(input.events, recompositionWait, 1),
+    )
+}
+
+private fun instantSightReader(edtTreeReader: EdtTreeReader): IntoViewSightReader {
+    var nowNanos = 0L
+    return IntoViewSightReader(edtTreeReader, TargetWait({ nowNanos }, { nanos -> nowNanos += nanos }), { nowNanos })
 }
 
 internal fun saveRowAt(rowY: Double): UiNode {

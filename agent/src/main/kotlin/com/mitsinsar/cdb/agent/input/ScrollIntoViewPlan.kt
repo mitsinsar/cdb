@@ -61,13 +61,7 @@ internal data class NodeMovement(
     val current: Bounds,
 )
 
-internal fun shouldKeepScrolling(
-    movement: NodeMovement,
-    steps: Int,
-    maxSteps: Int,
-): Boolean = steps < maxSteps && !hasStayedPut(movement)
-
-private fun hasStayedPut(movement: NodeMovement): Boolean {
+internal fun hasStayedPut(movement: NodeMovement): Boolean {
     val previous = movement.previous ?: return false
     return isSamePlace(previous, movement.current)
 }
