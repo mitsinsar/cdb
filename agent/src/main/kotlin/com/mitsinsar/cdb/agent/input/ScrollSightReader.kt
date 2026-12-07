@@ -4,10 +4,9 @@ import com.mitsinsar.cdb.agent.agentErrorOf
 import com.mitsinsar.cdb.agent.edt.EdtOutcome
 import com.mitsinsar.cdb.agent.tree.EdtTreeReader
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.STOPPED_SCROLL_RECHECK_MS
 import com.mitsinsar.cdb.protocol.response.AgentError
 import java.util.concurrent.TimeUnit
-
-private const val RECHECK_MS = 2_000L
 
 internal data class StoppedSight(
     val run: ScrollRun,
@@ -50,7 +49,7 @@ internal class ScrollSightReader(
 
     private fun recheckMsOf(run: ScrollRun): Long {
         val msLeftInRun = TimeUnit.NANOSECONDS.toMillis(run.deadlineNanos - nanoTime())
-        return minOf(RECHECK_MS, msLeftInRun).coerceAtLeast(0L)
+        return minOf(STOPPED_SCROLL_RECHECK_MS, msLeftInRun).coerceAtLeast(0L)
     }
 }
 
