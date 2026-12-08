@@ -37,7 +37,8 @@ fun runAndKillSample(
                     ?: fail("No app registered under $cdbHome. Gradle output:\n${build.output()}")
 
             assertTrue(awaitDumpContaining(cdbHome, INCREMENT_BUTTON_NAME), "No $INCREMENT_BUTTON_NAME in the dump")
-            assertEquals(0, runCli(cdbHome, listOf("kill", "-a", app.pid.toString())).statusCode)
+            val kill = runCli(cdbHome, listOf("kill", "-a", app.pid.toString(), "--json"))
+            assertEquals(0, kill.statusCode, "Stdout: ${kill.stdout}\nStderr: ${kill.stderr}")
         } finally {
             build.thread.join(STARTUP_TIMEOUT_MS)
         }
