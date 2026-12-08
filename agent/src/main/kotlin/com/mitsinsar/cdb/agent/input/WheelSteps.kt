@@ -5,12 +5,14 @@ import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import java.awt.Point
 import java.awt.event.InputEvent
 
-private const val TOWARD_START_ROTATION = -1
-private const val TOWARD_END_ROTATION = 1
+private const val TOWARD_START_ROTATION = -1.0
+private const val TOWARD_END_ROTATION = 1.0
+internal const val WHOLE_STEP = 1.0
 
 internal data class WheelScroll(
     val direction: ScrollDirection,
     val steps: Int,
+    val stepShare: Double = WHOLE_STEP,
 )
 
 internal sealed interface WheelResult {
@@ -30,7 +32,7 @@ internal fun wheelOf(
     whenMillis: Long,
 ): WheelEventSpec = WheelEventSpec(rotationOf(direction), modifiersOf(direction), location, whenMillis)
 
-private fun rotationOf(direction: ScrollDirection): Int =
+private fun rotationOf(direction: ScrollDirection): Double =
     when (direction) {
         ScrollDirection.UP, ScrollDirection.LEFT -> TOWARD_START_ROTATION
         ScrollDirection.DOWN, ScrollDirection.RIGHT -> TOWARD_END_ROTATION
@@ -54,18 +56,18 @@ internal class WheelSteps(
     ): WheelResult {
         repeat(wheel.steps) { stepsDone ->
             if (client.hasDisconnected()) return WheelResult.ClientLeft(stepsDone)
-            step(pointer, wheel.direction)
+            step(pointer, wheel)
         }
         return WheelResult.Scrolled(wheel.steps)
     }
 
     private fun step(
         pointer: PointerTarget,
-        direction: ScrollDirection,
+        wheel: WheelScroll,
     ) {
-        val notch = wheelOf(direction, pointer.location, events.nowMillis())
+        val notch = wheelOf(wheel.direction, pointer.location, events.nowMillis())
         val mark = recompositionWait.mark()
-        events.postWheel(pointer, notch.copy(rotation = notch.rotation * rotationPerStep))
+        events.postWheel(pointer, notch.copy(rotation = notch.rotation * rotationPerStep * wheel.stepShare))
         recompositionWait.awaitRecompositionSince(mark)
     }
 }

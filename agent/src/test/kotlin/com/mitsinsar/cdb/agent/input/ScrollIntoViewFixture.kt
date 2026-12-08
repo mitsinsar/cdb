@@ -39,9 +39,9 @@ internal class RecordedInput {
 
     val wheelCount: Int get() = posted.count { event -> event is MouseWheelEvent }
 
-    val wheelRotations: List<Int> get() =
+    val preciseWheelRotations: List<Double> get() =
         posted.filterIsInstance<MouseWheelEvent>().map(
-            MouseWheelEvent::getWheelRotation,
+            MouseWheelEvent::getPreciseWheelRotation,
         )
 
     val pressCount: Int get() = posted.count { event -> event.id == MouseEvent.MOUSE_PRESSED }

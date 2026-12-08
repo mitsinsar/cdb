@@ -14,6 +14,7 @@ internal const val NO_CLICKS = 0
 internal const val SINGLE_CLICK = 1
 private const val IS_POPUP_TRIGGER = false
 private const val WHEEL_SCROLL_AMOUNT = 1
+private const val UNKNOWN_SCREEN_COORDINATE = 0
 
 internal data class PointerTarget(
     val component: Component,
@@ -31,7 +32,7 @@ internal data class MouseEventSpec(
 )
 
 internal data class WheelEventSpec(
-    val rotation: Int,
+    val rotation: Double,
     val modifiers: Int,
     val location: AwtPoint,
     val whenMillis: Long,
@@ -101,10 +102,13 @@ internal class PointerEvents(
             wheel.modifiers,
             wheel.location.x,
             wheel.location.y,
+            UNKNOWN_SCREEN_COORDINATE,
+            UNKNOWN_SCREEN_COORDINATE,
             NO_CLICKS,
             IS_POPUP_TRIGGER,
             MouseWheelEvent.WHEEL_UNIT_SCROLL,
             WHEEL_SCROLL_AMOUNT,
+            wheel.rotation.toInt(),
             wheel.rotation,
         )
 }

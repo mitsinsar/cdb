@@ -46,10 +46,10 @@ class WheelStepsTest {
 
         val expected =
             mapOf(
-                ScrollDirection.DOWN to WheelEventSpec(1, NO_MODIFIERS, location, FIXED_TIME_MILLIS),
-                ScrollDirection.UP to WheelEventSpec(-1, NO_MODIFIERS, location, FIXED_TIME_MILLIS),
-                ScrollDirection.RIGHT to WheelEventSpec(1, InputEvent.SHIFT_DOWN_MASK, location, FIXED_TIME_MILLIS),
-                ScrollDirection.LEFT to WheelEventSpec(-1, InputEvent.SHIFT_DOWN_MASK, location, FIXED_TIME_MILLIS),
+                ScrollDirection.DOWN to WheelEventSpec(1.0, NO_MODIFIERS, location, FIXED_TIME_MILLIS),
+                ScrollDirection.UP to WheelEventSpec(-1.0, NO_MODIFIERS, location, FIXED_TIME_MILLIS),
+                ScrollDirection.RIGHT to WheelEventSpec(1.0, InputEvent.SHIFT_DOWN_MASK, location, FIXED_TIME_MILLIS),
+                ScrollDirection.LEFT to WheelEventSpec(-1.0, InputEvent.SHIFT_DOWN_MASK, location, FIXED_TIME_MILLIS),
             )
         assertEquals(expected, wheels)
     }

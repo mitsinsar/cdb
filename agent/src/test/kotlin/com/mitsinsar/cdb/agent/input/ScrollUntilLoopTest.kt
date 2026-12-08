@@ -28,6 +28,7 @@ private const val PANE_TEXT = "Pane"
 private const val OUT_OF_VIEW_Y = 200.0
 private const val IN_VIEW_Y = 40.0
 private const val PASSED_ABOVE_Y = -60.0
+private const val PASSED_BELOW_Y = 120.0
 private const val LINE_WIDTH = 50.0
 private const val LINE_HEIGHT = 20.0
 private const val STEPS_BEFORE_STOP = 2
@@ -55,8 +56,17 @@ class ScrollUntilLoopTest {
 
         val scrolledTo = (outcome as? Outcome.Success)?.result as? CommandResult.ScrolledTo
         assertEquals(TARGET_TEXT, scrolledTo?.node?.name, "Answered $outcome")
-        val (firstRotation, lastRotation) = input.wheelRotations.first() to input.wheelRotations.last()
-        assertTrue(firstRotation * lastRotation < 0, "Wheel rotations ${input.wheelRotations}")
+        val rotations = input.preciseWheelRotations
+        assertTrue(rotations.first() * rotations.last() < 0, "Wheel rotations $rotations")
+    }
+
+    @Test
+    fun `halves the step each time it turns around past the line`() {
+        val reads = listOf(OUT_OF_VIEW_Y, PASSED_ABOVE_Y, PASSED_BELOW_Y, IN_VIEW_Y).map(::paneReadWithLineAt)
+
+        scrollUntilOver(reads)
+
+        assertEquals(listOf(1.0, -0.5, 0.25), input.preciseWheelRotations)
     }
 
     @Test

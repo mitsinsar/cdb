@@ -6,6 +6,8 @@ import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 
 private const val STEPS_PER_SCROLL = 1
+private const val SMALLEST_STEP_SHARE = 0.25
+private const val SHARE_KEPT_ON_TURNING = 0.5
 
 internal data class ScrollRun(
     val request: Command.ScrollUntil,
@@ -18,6 +20,7 @@ private data class ScrollHistory(
     val steps: Int = 0,
     val observations: List<ScrollObservation> = emptyList(),
     val seenTexts: Set<String> = emptySet(),
+    val lastWheel: WheelScroll? = null,
 ) {
     fun seeing(sight: ScrollSight.Seen): ScrollHistory =
         copy(
@@ -25,7 +28,16 @@ private data class ScrollHistory(
             seenTexts = seenTexts + sight.candidateTexts,
         )
 
-    fun afterStep(): ScrollHistory = copy(steps = steps + 1)
+    fun after(wheel: WheelScroll): ScrollHistory = copy(steps = steps + 1, lastWheel = wheel)
+
+    // A step that carries the element from one side of the pane to the other is larger than the room where it shows
+    // whole. Each turn back halves the step, so the scrolling closes in on the element instead of bouncing past it.
+    fun wheelToward(direction: ScrollDirection): WheelScroll {
+        val previous = lastWheel ?: return WheelScroll(direction, STEPS_PER_SCROLL)
+        if (previous.direction == direction) return previous
+        val share = maxOf(previous.stepShare * SHARE_KEPT_ON_TURNING, SMALLEST_STEP_SHARE)
+        return WheelScroll(direction, STEPS_PER_SCROLL, share)
+    }
 }
 
 internal class ScrollUntilLoop(
@@ -108,9 +120,9 @@ internal class ScrollUntilLoop(
         history: ScrollHistory,
         direction: ScrollDirection,
     ): ScrollStep {
-        val wheel = WheelScroll(direction, STEPS_PER_SCROLL)
+        val wheel = history.wheelToward(direction)
         return when (wheelSteps.scroll(run.pointer, wheel, run.client)) {
-            is WheelResult.Scrolled -> ScrollStep.Continued(history.afterStep())
+            is WheelResult.Scrolled -> ScrollStep.Continued(history.after(wheel))
             is WheelResult.ClientLeft -> answered(clientLeftAnswer(history.steps))
         }
     }
