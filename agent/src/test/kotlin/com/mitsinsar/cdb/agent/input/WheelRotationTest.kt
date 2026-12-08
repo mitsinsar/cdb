@@ -19,9 +19,9 @@ class WheelRotationTest {
     }
 
     @Test
-    fun `turns one notch per step on linux`() {
+    fun `turns four notches per step on linux`() {
         val rotation = wheelRotationPerStep("Linux")
 
-        assertEquals(1, rotation)
+        assertEquals(4, rotation)
     }
 }
