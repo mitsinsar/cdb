@@ -121,6 +121,7 @@ internal class FocusOwner(
         node: UiNode,
     ): FocusLookup {
         if (isFocusedElement(windowRead.windows, node)) return receiverIn(click)
+        if (hasTakenSwingFocus(click.pointer.component, click.window.mostRecentFocusOwner)) return receiverIn(click)
         if (!windowRead.isComplete) return FocusLookup.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
         return FocusLookup.Refused(
             AgentError.BadRequest("The ${node.role} \"${describe(node)}\" did not take keyboard focus"),
