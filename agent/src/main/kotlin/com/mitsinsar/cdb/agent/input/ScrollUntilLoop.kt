@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 
 private const val STEPS_PER_SCROLL = 1
@@ -57,7 +58,7 @@ internal class ScrollUntilLoop(
         run: ScrollRun,
         history: ScrollHistory,
     ): ScrollStep {
-        val decision = decideScroll(sight.observation, history.observations)
+        val decision = decideScroll(sight.observation, history.observations, run.request.direction)
         if (decision == ScrollDecision.EndReached && sight.isComplete) return afterStop(sight, run, history)
         return stepAfter(decision, run, SeenHistory(history.seeing(sight), sight.isComplete))
     }
@@ -88,7 +89,7 @@ internal class ScrollUntilLoop(
             decision is ScrollDecision.Shown -> answered(scrolledToAnswer(decision.node, history.steps))
             !seen.isComplete -> answered(partialReadAnswer())
             hasRunOut(run, history) -> answered(runOutAnswer(missOf(run, history)))
-            else -> scrollOnce(run, history)
+            else -> scrollOnce(run, history, scrollDirectionAfter(decision, run.request.direction))
         }
     }
 
@@ -105,8 +106,9 @@ internal class ScrollUntilLoop(
     private fun scrollOnce(
         run: ScrollRun,
         history: ScrollHistory,
+        direction: ScrollDirection,
     ): ScrollStep {
-        val wheel = WheelScroll(run.request.direction, STEPS_PER_SCROLL)
+        val wheel = WheelScroll(direction, STEPS_PER_SCROLL)
         return when (wheelSteps.scroll(run.pointer, wheel, run.client)) {
             is WheelResult.Scrolled -> ScrollStep.Continued(history.afterStep())
             is WheelResult.ClientLeft -> answered(clientLeftAnswer(history.steps))

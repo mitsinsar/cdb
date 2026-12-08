@@ -17,6 +17,7 @@ import com.mitsinsar.cdb.protocol.response.NotFoundReason
 import com.mitsinsar.cdb.protocol.response.Response.Outcome
 import com.mitsinsar.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.awt.Component
 import java.awt.Point
@@ -26,6 +27,7 @@ private const val TARGET_TEXT = "Line 28"
 private const val PANE_TEXT = "Pane"
 private const val OUT_OF_VIEW_Y = 200.0
 private const val IN_VIEW_Y = 40.0
+private const val PASSED_ABOVE_Y = -60.0
 private const val LINE_WIDTH = 50.0
 private const val LINE_HEIGHT = 20.0
 private const val STEPS_BEFORE_STOP = 2
@@ -43,6 +45,18 @@ class ScrollUntilLoopTest {
 
         val scrolledTo = (outcome as? Outcome.Success)?.result as? CommandResult.ScrolledTo
         assertEquals(TARGET_TEXT, scrolledTo?.node?.name, "Answered $outcome")
+    }
+
+    @Test
+    fun `scrolls back when the line jumped past the pane in one step`() {
+        val reads = listOf(OUT_OF_VIEW_Y, PASSED_ABOVE_Y, IN_VIEW_Y).map(::paneReadWithLineAt)
+
+        val outcome = scrollUntilOver(reads)
+
+        val scrolledTo = (outcome as? Outcome.Success)?.result as? CommandResult.ScrolledTo
+        assertEquals(TARGET_TEXT, scrolledTo?.node?.name, "Answered $outcome")
+        val (firstRotation, lastRotation) = input.wheelRotations.first() to input.wheelRotations.last()
+        assertTrue(firstRotation * lastRotation < 0, "Wheel rotations ${input.wheelRotations}")
     }
 
     @Test

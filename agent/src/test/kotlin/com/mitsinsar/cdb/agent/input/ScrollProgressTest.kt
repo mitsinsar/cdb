@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.tree.namedNode
+import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.request.TextMatch
 import com.mitsinsar.cdb.protocol.tree.Bounds
@@ -17,7 +18,8 @@ class ScrollProgressTest {
     fun `reports shown when the node lies inside the viewport`() {
         val node = nodeAt(Bounds(x = 10.0, y = 10.0, width = 50.0, height = 20.0))
 
-        val decision = decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList())
+        val decision =
+            decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList(), ScrollDirection.DOWN)
 
         assertEquals(ScrollDecision.Shown(node), decision)
     }
@@ -26,7 +28,8 @@ class ScrollProgressTest {
     fun `scrolls when the node is in the tree but outside the viewport`() {
         val node = nodeAt(Bounds(x = 10.0, y = 150.0, width = 50.0, height = 20.0))
 
-        val decision = decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList())
+        val decision =
+            decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList(), ScrollDirection.DOWN)
 
         assertEquals(ScrollDecision.Scroll, decision)
     }
@@ -35,7 +38,8 @@ class ScrollProgressTest {
     fun `scrolls when the node is cut off by the edge of the viewport`() {
         val node = nodeAt(Bounds(x = 10.0, y = 90.0, width = 50.0, height = 20.0))
 
-        val decision = decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList())
+        val decision =
+            decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList(), ScrollDirection.DOWN)
 
         assertEquals(ScrollDecision.Scroll, decision)
     }
@@ -44,7 +48,8 @@ class ScrollProgressTest {
     fun `reports shown when the node overhangs the viewport by a rounded point`() {
         val node = nodeAt(Bounds(x = 10.0, y = 84.0, width = 50.0, height = 17.0))
 
-        val decision = decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList())
+        val decision =
+            decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList(), ScrollDirection.DOWN)
 
         assertEquals(ScrollDecision.Shown(node), decision)
     }
@@ -53,16 +58,27 @@ class ScrollProgressTest {
     fun `reports shown when a node taller than the viewport has its centre inside`() {
         val node = nodeAt(Bounds(x = 0.0, y = -50.0, width = 100.0, height = 180.0))
 
-        val decision = decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList())
+        val decision =
+            decideScroll(ScrollObservation(node, viewport, firstContent), previous = emptyList(), ScrollDirection.DOWN)
 
         assertEquals(ScrollDecision.Shown(node), decision)
+    }
+
+    @Test
+    fun `scrolls back when the node lies behind the scroll direction`() {
+        val node = nodeAt(Bounds(x = 10.0, y = -60.0, width = 50.0, height = 20.0))
+        val passed = ScrollObservation(node, viewport, firstContent)
+
+        val decision = decideScroll(passed, previous = listOf(passed, passed), ScrollDirection.DOWN)
+
+        assertEquals(ScrollDecision.ScrollBack, decision)
     }
 
     @Test
     fun `reports the end when two steps change nothing`() {
         val unchanged = ScrollObservation(target = null, viewport, firstContent)
 
-        val decision = decideScroll(unchanged, previous = listOf(unchanged, unchanged))
+        val decision = decideScroll(unchanged, previous = listOf(unchanged, unchanged), ScrollDirection.DOWN)
 
         assertEquals(ScrollDecision.EndReached, decision)
     }
@@ -72,7 +88,7 @@ class ScrollProgressTest {
         val before = ScrollObservation(target = null, viewport, scrolledContent)
         val unchanged = ScrollObservation(target = null, viewport, firstContent)
 
-        val decision = decideScroll(unchanged, previous = listOf(before, unchanged))
+        val decision = decideScroll(unchanged, previous = listOf(before, unchanged), ScrollDirection.DOWN)
 
         assertEquals(ScrollDecision.Scroll, decision)
     }
