@@ -161,6 +161,21 @@ class AppQuitterTest : QuitScenario() {
     }
 
     @Test
+    fun `ends at the timeout when the agent is slow to answer anything after the quit`() {
+        exitAtMs = null
+        isInfoSlowAfterQuit = true
+        windowsAnswer = { readTimeoutMs ->
+            nowMs += readTimeoutMs
+            ClientResult.Unreachable("no answer in ${readTimeoutMs}ms")
+        }
+
+        val outcome = quitter().quit(null, SHORT_TIMEOUT_MS)
+
+        assertEquals(QuitOutcome.StillRunning(app, SHORT_TIMEOUT_MS, closedWindows = 1), outcome)
+        assertEquals(SHORT_TIMEOUT_MS, nowMs)
+    }
+
+    @Test
     fun `counts a dropped connection as asked`() {
         quitAnswer = ClientResult.Unreachable("the agent closed the connection")
 

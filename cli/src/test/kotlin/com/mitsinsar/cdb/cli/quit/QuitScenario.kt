@@ -43,6 +43,8 @@ abstract class QuitScenario {
     protected var exitAtMs: Long? = 0L
     protected var windowsAnswer: (Long) -> ClientResult = { windowList(count = 1) }
     protected var isPortFileLeft = false
+    protected var isInfoSlowAfterQuit = false
+    private var hasAskedToQuit = false
 
     internal fun quitTools(): QuitTools {
         writePortFile(home, app)
@@ -101,9 +103,19 @@ abstract class QuitScenario {
         readTimeoutMs: Long,
     ): ClientResult =
         when (command) {
-            Command.Info -> answered(agentInfo)
-            Command.Quit -> quitAnswer
+            Command.Info -> infoAnswer(readTimeoutMs)
+            Command.Quit -> quitAnswerAfterAsking()
             Command.ListWindows -> windowsAnswer(readTimeoutMs)
             else -> error("Unexpected command $command")
         }
+
+    private fun infoAnswer(readTimeoutMs: Long): ClientResult {
+        if (isInfoSlowAfterQuit && hasAskedToQuit) nowMs += readTimeoutMs
+        return answered(agentInfo)
+    }
+
+    private fun quitAnswerAfterAsking(): ClientResult {
+        hasAskedToQuit = true
+        return quitAnswer
+    }
 }

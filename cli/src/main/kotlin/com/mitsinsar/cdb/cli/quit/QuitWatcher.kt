@@ -39,7 +39,7 @@ internal class QuitWatcher(
         app: PortFile,
         readTimeoutMs: Long,
     ): QuitSample {
-        val outcome = tools.runner.runIfSupportedWithin(app, Command.ListWindows, readTimeoutMs)
+        val outcome = tools.runner.runWithin(app, Command.ListWindows, readTimeoutMs)
         if (outcome !is RunOutcome.Succeeded) return QuitSample.AgentGone
         val list = outcome.result as? CommandResult.WindowList ?: return QuitSample.AgentGone
         return QuitSample.Windows(list.windows.size)
