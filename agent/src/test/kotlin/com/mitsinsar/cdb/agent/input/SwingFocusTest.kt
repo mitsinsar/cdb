@@ -1,8 +1,10 @@
 package com.mitsinsar.cdb.agent.input
 
+import org.jetbrains.skiko.SkiaLayer
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import javax.swing.JPanel
 import javax.swing.JTextField
 
 class SwingFocusTest {
@@ -26,5 +28,13 @@ class SwingFocusTest {
         val field = JTextField()
 
         assertFalse(hasTakenSwingFocus(field, null))
+    }
+
+    @Test
+    fun `does not count the component compose draws on as a focused swing field`() {
+        val canvas = JPanel()
+        SkiaLayer().add(canvas)
+
+        assertFalse(hasTakenSwingFocus(canvas, canvas))
     }
 }
