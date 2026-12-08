@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
@@ -26,6 +27,8 @@ private const val LAYER_TYPE_PROPERTY = "compose.layers.type"
 private const val WINDOW_LAYER_TYPE = "WINDOW"
 private const val MAIN_WINDOW_INDEX = 0
 private const val OFF_SCREEN_LIMIT = -10_000.0
+private const val LINUX_OS_NAME_PREFIX = "Linux"
+private val isLinux = System.getProperty("os.name").startsWith(LINUX_OS_NAME_PREFIX)
 private val windowLayerOptions = SampleAppOptions(systemProperties = mapOf(LAYER_TYPE_PROPERTY to WINDOW_LAYER_TYPE))
 
 class PopupWindowTest {
@@ -47,18 +50,26 @@ class PopupWindowTest {
 
     @ParameterizedTest
     @MethodSource(LAYER_TYPE_SAMPLE_APPS_SOURCE)
-    fun `keeps the popup window off screen and unfocused`(
+    fun `keeps the popup window off screen`(
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val popupWindow =
-            SampleAppProcess.start(sample, cdbHome, windowLayerOptions).use { app ->
-                val rename = openActionsMenu(app)
-                listWindows(app).single { window -> window.index == rename.windowIndex }
-            }
+        val popupWindow = openPopupWindow(sample, cdbHome)
 
         val isOffScreen = popupWindow.bounds.x < OFF_SCREEN_LIMIT && popupWindow.bounds.y < OFF_SCREEN_LIMIT
         assertTrue(isOffScreen, "Window: $popupWindow")
+    }
+
+    @ParameterizedTest
+    @MethodSource(LAYER_TYPE_SAMPLE_APPS_SOURCE)
+    fun `leaves the popup window unfocused`(
+        sample: SampleAppBuild,
+        @TempDir cdbHome: Path,
+    ) {
+        assumeFalse(isLinux, "Under X without a window manager, as in CI, any window that can take focus gets it")
+
+        val popupWindow = openPopupWindow(sample, cdbHome)
+
         assertFalse(WindowState.FOCUSED in popupWindow.states, "Window: $popupWindow")
     }
 
@@ -78,6 +89,15 @@ class PopupWindowTest {
 
         assertInstanceOf(WaitOutcome.Found::class.java, outcome, "Outcome: $outcome")
     }
+
+    private fun openPopupWindow(
+        sample: SampleAppBuild,
+        cdbHome: Path,
+    ): WindowInfo =
+        SampleAppProcess.start(sample, cdbHome, windowLayerOptions).use { app ->
+            val rename = openActionsMenu(app)
+            listWindows(app).single { window -> window.index == rename.windowIndex }
+        }
 
     private fun listWindows(app: SampleAppProcess): List<WindowInfo> {
         val result = successOf(app.client.send(Command.ListWindows))
