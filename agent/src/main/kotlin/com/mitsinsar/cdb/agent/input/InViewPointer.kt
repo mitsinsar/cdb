@@ -3,11 +3,10 @@ package com.mitsinsar.cdb.agent.input
 import com.mitsinsar.cdb.agent.agentErrorOf
 import com.mitsinsar.cdb.agent.edt.EdtOutcome
 import com.mitsinsar.cdb.agent.server.ClientLink
+import com.mitsinsar.cdb.protocol.request.DRAG_ENDS
 import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.request.SCROLL_TO_DEFAULT_MAX_STEPS
 import com.mitsinsar.cdb.protocol.request.WindowSelector
-
-private const val ENDS_OF_A_PAIR = 2
 
 internal class InViewPointer(
     private val edtTargetPointer: EdtTargetPointer,
@@ -77,7 +76,7 @@ internal class InViewPointer(
         scrolledOut: PairPointing.NeedsScroll,
         scrolling: PairScrolling,
     ): TargetPair {
-        if (scrolling.scrolledEnds == ENDS_OF_A_PAIR) return stillScrolledOutPair(scrolling.steps)
+        if (scrolling.scrolledEnds == DRAG_ENDS) return stillScrolledOutPair(scrolling.steps)
         val scrolled =
             when (val result = scrollEnd(request, scrolledOut.end)) {
                 is IntoViewResult.InView -> result

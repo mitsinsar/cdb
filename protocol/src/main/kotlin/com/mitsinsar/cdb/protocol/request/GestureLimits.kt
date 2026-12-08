@@ -21,3 +21,4 @@ const val DRAG_DEFAULT_DURATION_MS = 300L
 const val DRAG_MAX_STEPS = 200
 const val DRAG_MAX_DURATION_MS = 30_000L
 const val DRAG_MAX_VIA_POINTS = 20
+const val DRAG_ENDS = 2
