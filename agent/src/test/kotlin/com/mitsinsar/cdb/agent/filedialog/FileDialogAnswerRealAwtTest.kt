@@ -13,6 +13,8 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 
+private val chosenDirectory = "${File.separator}tmp${File.separator}"
+
 @Tag("real-awt")
 class FileDialogAnswerRealAwtTest {
     private val owner = Frame()
@@ -30,7 +32,7 @@ class FileDialogAnswerRealAwtTest {
         answerOnEventThread(FileDialogAnswer.Chosen(listOf(File("/tmp/spike.txt"))))
 
         assertEquals("spike.txt", dialog.file)
-        assertEquals("/tmp/", dialog.directory)
+        assertEquals(chosenDirectory, dialog.directory)
         assertFalse(dialog.isDisplayable)
     }
 
@@ -42,7 +44,7 @@ class FileDialogAnswerRealAwtTest {
 
         assertEquals(FilesUpdate.NOT_SET, update)
         assertEquals("a.txt", dialog.file)
-        assertEquals("/tmp/", dialog.directory)
+        assertEquals(chosenDirectory, dialog.directory)
     }
 
     @Test
