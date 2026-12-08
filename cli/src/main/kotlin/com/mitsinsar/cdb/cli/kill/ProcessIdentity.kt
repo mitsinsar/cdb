@@ -27,12 +27,18 @@ internal fun verifyIdentity(
 ): Identity {
     val agentStart = parseInstant(portFile.startedAt)
     if (processStart == null || agentStart == null) return identityByAgent(agentProof)
-    if (processStart.isAfter(agentStart.plus(CLOCK_SKEW_TOLERANCE))) return Identity.NotTheApp
+    if (processStart.isAfter(agentStart.plus(CLOCK_SKEW_TOLERANCE))) return identityAgainstStartTime(agentProof)
     // A wall clock set forward after the app started can make its start time read later than startedAt.
     if (processStart.isAfter(agentStart)) return identityByAgent(agentProof)
-    if (startedTooLongBeforeAgent(portFile, processStart, agentStart)) return Identity.NotTheApp
+    if (startedTooLongBeforeAgent(portFile, processStart, agentStart)) return identityAgainstStartTime(agentProof)
     return Identity.Verified
 }
+
+// On Linux the JDK reads the boot time once per JVM and adds it to the kernel's start ticks, so in a
+// long-running process (the MCP server) start times drift with the wall clock. Only the agent, which
+// answers with this app's token, can overrule them.
+private fun identityAgainstStartTime(agentProof: () -> Boolean): Identity =
+    if (agentProof()) Identity.Verified else Identity.NotTheApp
 
 private fun startedTooLongBeforeAgent(
     portFile: PortFile,

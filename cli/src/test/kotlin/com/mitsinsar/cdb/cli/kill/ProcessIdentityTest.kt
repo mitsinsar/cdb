@@ -2,7 +2,6 @@ package com.mitsinsar.cdb.cli.kill
 
 import com.mitsinsar.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import java.time.Duration
 import java.time.Instant
@@ -33,7 +32,7 @@ class ProcessIdentityTest {
     fun `rejects a process that started after the port file beyond the clock skew tolerance`() {
         val processStart = agentStart.plus(CLOCK_SKEW_TOLERANCE).plusMillis(1)
 
-        val identity = verifyIdentity(portFile, processStart) { true }
+        val identity = verifyIdentity(portFile, processStart, agentNeverAnswers)
 
         assertEquals(Identity.NotTheApp, identity)
     }
@@ -48,15 +47,17 @@ class ProcessIdentityTest {
     }
 
     @Test
-    fun `does not ask the agent when the start time decides`() {
-        var isAgentAsked = false
+    fun `verifies a process that reads as started after the port file when the agent answers`() {
+        val identity = verifyIdentity(portFile, agentStart.plus(CLOCK_SKEW_TOLERANCE).plusSeconds(1)) { true }
 
-        verifyIdentity(portFile, agentStart.plus(CLOCK_SKEW_TOLERANCE).plusSeconds(1)) {
-            isAgentAsked = true
-            true
-        }
+        assertEquals(Identity.Verified, identity)
+    }
 
-        assertFalse(isAgentAsked)
+    @Test
+    fun `verifies a launched app that reads as started long before its agent when the agent answers`() {
+        val identity = verifyIdentity(portFile, agentStart.minus(Duration.ofHours(3))) { true }
+
+        assertEquals(Identity.Verified, identity)
     }
 
     @Test
