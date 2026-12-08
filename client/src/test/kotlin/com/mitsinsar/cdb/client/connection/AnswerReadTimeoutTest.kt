@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.client.connection
 
 import com.mitsinsar.cdb.protocol.request.CLIPBOARD_TIMEOUT_MS
 import com.mitsinsar.cdb.protocol.request.Command
+import com.mitsinsar.cdb.protocol.request.DRAG_ENDS
 import com.mitsinsar.cdb.protocol.request.KeyName
 import com.mitsinsar.cdb.protocol.request.KeyPress
 import com.mitsinsar.cdb.protocol.request.LONGEST_STEP_SETTLE_MS
@@ -90,7 +91,7 @@ class AnswerReadTimeoutTest {
     fun `adds the target wait to a drag's read timeout`() {
         val drag = Command.Drag(point, rows, window = null, steps = 10, durationMs = 1_200L, targetWaitMs = 3_000L)
 
-        assertEquals(REQUEST_TIMEOUT_MS + 1_200L + 3_000L + SCROLL_ALLOWANCE_MS, readTimeoutOf(drag))
+        assertEquals(REQUEST_TIMEOUT_MS + 1_200L + 3_000L + DRAG_ENDS * SCROLL_ALLOWANCE_MS, readTimeoutOf(drag))
     }
 
     @Test
@@ -114,10 +115,10 @@ class AnswerReadTimeoutTest {
     }
 
     @Test
-    fun `waits the duration longer than a request for a drag`() {
+    fun `waits the duration and a scroll allowance for each end of a drag`() {
         val drag = Command.Drag(point, rows, window = null, steps = 10, durationMs = 1_200L)
 
-        assertEquals(REQUEST_TIMEOUT_MS + 1_200L + SCROLL_ALLOWANCE_MS, readTimeoutOf(drag))
+        assertEquals(REQUEST_TIMEOUT_MS + 1_200L + DRAG_ENDS * SCROLL_ALLOWANCE_MS, readTimeoutOf(drag))
     }
 
     @Test
