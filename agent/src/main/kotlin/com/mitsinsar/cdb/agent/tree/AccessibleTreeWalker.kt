@@ -90,7 +90,7 @@ internal class AccessibleTreeWalker(
                 name = nameOf(semantics, context.accessibleName, role),
                 description = context.accessibleDescription,
                 states =
-                    withCheckStates(nodeStatesOf(context.accessibleStateSet), composeCheckStates) +
+                    withCheckStates(componentStatesOf(accessible, context.accessibleStateSet), composeCheckStates) +
                         menuBarStatesOf(position),
                 value = readValue(context, role),
                 bounds = readBounds(context, target.windowOrigin),
