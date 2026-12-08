@@ -1,0 +1,13 @@
+buildscript {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
+    }
+}
+apply plugin: 'org.jetbrains.kotlin.jvm'
+repositories {
+    mavenCentral()
+}

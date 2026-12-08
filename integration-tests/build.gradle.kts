@@ -18,6 +18,8 @@ val distributableProperty = "cdbTestDistributable"
 val distributableAppsPath = "distributable/build/compose/binaries/main/app"
 val distributableApps = sampleAppsDirectory.dir("$distributableSampleName/$distributableAppsPath")
 val cliStartScript = rootProject.layout.projectDirectory.file("cli/build/install/cdb/bin/cdb")
+val consumerCacheProject = layout.projectDirectory.dir("consumer-cache")
+val consumerKotlinTwoVersion = "2.1.21"
 
 val agentJar =
     configurations.create("agentJar") {
@@ -45,15 +47,41 @@ dependencies {
     pluginJar(project(":gradle-plugin"))
 }
 
-fun composeVersionOf(sampleName: String): String {
+fun samplePropertyOf(
+    sampleName: String,
+    propertyName: String,
+): String {
     val properties = Properties()
     sampleAppsDirectory
         .file("$sampleName/gradle.properties")
         .asFile
         .reader()
         .use(properties::load)
-    return properties.getProperty(composeVersionProperty)
+    return properties.getProperty(propertyName)
 }
+
+fun composeVersionOf(sampleName: String): String = samplePropertyOf(sampleName, composeVersionProperty)
+
+val consumerKotlinFloorVersion = samplePropertyOf("floor", "kotlinVersion")
+
+// The consumer builds run offline against this build's dependency cache, so each Kotlin version they use is built
+// once here, online, to put its plugin and compiler in that cache.
+val cacheConsumerKotlin =
+    listOf(consumerKotlinFloorVersion, consumerKotlinTwoVersion).map { kotlinVersion ->
+        tasks.register<Exec>("cacheConsumerKotlin${kotlinVersion.replace(".", "")}") {
+            inputs.dir(consumerCacheProject.dir("src"))
+            inputs.files(consumerCacheProject.file("build.gradle"), consumerCacheProject.file("settings.gradle"))
+            workingDir(rootProject.layout.projectDirectory)
+            commandLine(
+                "./gradlew",
+                "--quiet",
+                "-p",
+                consumerCacheProject.asFile.absolutePath,
+                "-PkotlinVersion=$kotlinVersion",
+                "compileKotlin",
+            )
+        }
+    }
 
 val installSampleApps =
     sampleAppNames.map { sampleName ->
@@ -118,6 +146,7 @@ tasks.test {
     inputs.property(nativePanelTestsProperty, runsNativePanelTests)
     val runsConsumerTests = project.hasProperty(consumerTestsProperty)
     inputs.property(consumerTestsProperty, runsConsumerTests)
+    if (runsConsumerTests) dependsOn(cacheConsumerKotlin)
     jvmArgumentProviders.add {
         listOfNotNull(
             "-Dcdb.agentJar=${agentJar.singleFile.absolutePath}",
@@ -131,6 +160,8 @@ tasks.test {
             "-Dcdb.$windowStateTestsProperty=true".takeIf { runsWindowStateTests },
             "-Dcdb.$nativePanelTestsProperty=true".takeIf { runsNativePanelTests },
             "-Dcdb.$consumerTestsProperty=true".takeIf { runsConsumerTests },
+            "-Dcdb.consumerKotlinFloorVersion=$consumerKotlinFloorVersion",
+            "-Dcdb.consumerKotlinTwoVersion=$consumerKotlinTwoVersion",
             "-Dcdb.stagingRepository=${stagingRepository.get().asFile.absolutePath}",
         )
     }

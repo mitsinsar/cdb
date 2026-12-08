@@ -9,8 +9,6 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import java.nio.file.Path
 
-private const val KOTLIN_FLOOR_CONSUMER = "1.9.22"
-private const val KOTLIN_TWO_CONSUMER = "2.1.21"
 private const val COMPILE_KOTLIN_TASK = "compileKotlin"
 private const val RUN_TASK_NAME = "run"
 private const val READ_ONLY_CACHE_VARIABLE = "GRADLE_RO_DEP_CACHE"
@@ -20,11 +18,14 @@ private const val GRADLE_USER_HOME_VARIABLE = "GRADLE_USER_HOME"
 // ./gradlew :integration-tests:test -PconsumerTests --tests '*ConsumerBuildTest*'
 @EnabledIfSystemProperty(named = "cdb.consumerTests", matches = "true")
 class ConsumerBuildTest {
+    private val kotlinFloorVersion = System.getProperty("cdb.consumerKotlinFloorVersion")
+    private val kotlinTwoVersion = System.getProperty("cdb.consumerKotlinTwoVersion")
+
     @Test
     fun `compiles a kotlin one point nine test against the client`(
         @TempDir projectDirectory: Path,
     ) {
-        ConsumerBuild.writeKotlinClientProject(projectDirectory, KOTLIN_FLOOR_CONSUMER, stagedCoordinates())
+        ConsumerBuild.writeKotlinClientProject(projectDirectory, kotlinFloorVersion, stagedCoordinates())
 
         offlineBuild(projectDirectory, COMPILE_KOTLIN_TASK).build()
     }
@@ -33,7 +34,7 @@ class ConsumerBuildTest {
     fun `compiles a kotlin two point one test against the client`(
         @TempDir projectDirectory: Path,
     ) {
-        ConsumerBuild.writeKotlinClientProject(projectDirectory, KOTLIN_TWO_CONSUMER, stagedCoordinates())
+        ConsumerBuild.writeKotlinClientProject(projectDirectory, kotlinTwoVersion, stagedCoordinates())
 
         offlineBuild(projectDirectory, COMPILE_KOTLIN_TASK).build()
     }

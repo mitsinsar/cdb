@@ -38,7 +38,7 @@ The modules are `protocol`, `agent`, `client`, `inspector`, `cli`, `mcp`, `hooks
 ./gradlew -p build-logic check                                               # the publishing plugins
 ```
 
-The consumer builds compile a Kotlin 1.9 and a Kotlin 2.1 project against the staged `cdb-client`, a Java app against `cdb-hooks`, and run an app through the staged Gradle plugin. Each starts a Gradle build of its own, offline, with your Gradle dependency cache offered read-only (`GRADLE_RO_DEP_CACHE`), so they run only when asked, before a release:
+The consumer builds compile a Kotlin 1.9 and a Kotlin 2.1 project against the staged `cdb-client`, a Java app against `cdb-hooks`, and run an app through the staged Gradle plugin. Each starts a Gradle build of its own, offline, with your Gradle dependency cache offered read-only (`GRADLE_RO_DEP_CACHE`), so they run only when asked, before a release. Before they start, the build compiles a small project with each of those Kotlin versions, online, to put their plugin and compiler in that cache:
 
 ```bash
 ./gradlew :integration-tests:test -PconsumerTests --tests '*ConsumerBuildTest*'
