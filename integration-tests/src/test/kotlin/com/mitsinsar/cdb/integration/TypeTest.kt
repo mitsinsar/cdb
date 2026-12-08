@@ -49,14 +49,14 @@ class TypeTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
-        val value =
+        val (typed, value) =
             withSearchField(sample, cdbHome) { app ->
                 app.client.send(tapText(SEARCH_FIELD_NAME))
-                app.client.send(typeInto(TYPED_TEXT, target = null))
-                awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
+                val typed = app.client.send(typeInto(TYPED_TEXT, target = null))
+                typed to awaitFieldValue(app, SEARCH_FIELD_NAME, TYPED_TEXT)
             }
 
-        assertEquals(TYPED_TEXT, value)
+        assertEquals(TYPED_TEXT, value, "Type answered $typed")
     }
 
     @ParameterizedTest
