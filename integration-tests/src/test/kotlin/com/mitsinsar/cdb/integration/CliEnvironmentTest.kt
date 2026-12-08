@@ -14,6 +14,7 @@ private const val SCALED_HEIGHT = 1_200L
 private val tokyoInGerman = listOf("--locale", "de-DE", "--time-zone", "Asia/Tokyo")
 private val printingEnvironment = listOf("--jvm-arg", PRINT_ENVIRONMENT)
 private val atScaleThree = listOf("--scale", "3")
+private val scaleThreeColumn = Regex("""\bscale 3(\s|$)""")
 
 class CliEnvironmentTest {
     @ParameterizedTest
@@ -89,5 +90,5 @@ class CliEnvironmentTest {
         }
 
     private fun awaitScaleThree(cdbHome: Path): Boolean =
-        awaitCondition(STARTUP_TIMEOUT_MS) { windowLinesOf(cdbHome).firstOrNull()?.endsWith("scale 3") == true }
+        awaitCondition(STARTUP_TIMEOUT_MS) { windowLinesOf(cdbHome).firstOrNull()?.contains(scaleThreeColumn) == true }
 }
