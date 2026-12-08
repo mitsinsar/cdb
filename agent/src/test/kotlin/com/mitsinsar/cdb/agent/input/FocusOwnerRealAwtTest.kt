@@ -41,7 +41,8 @@ class FocusOwnerRealAwtTest {
         val treeReader = ScriptedTreeReader(reads + completeReadOf(scrollPane(paneViewport, focusedRow)))
         val settledClick =
             SettledClick(inViewPointerOn(frame, treeReader, input), recompositionWait, instantTargetWait())
-        val focusOwner = FocusOwner(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), treeReader, settledClick)
+        val sources = FocusSources(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), treeReader, instantTargetWait())
+        val focusOwner = FocusOwner(sources, settledClick)
 
         val lookup = focusOwner.find(focusRequest())
 

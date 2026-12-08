@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.protocol.request.NO_TARGET_WAIT_MS
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.NotFoundReason
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class FocusOwnerTest {
@@ -60,6 +61,15 @@ class FocusOwnerTest {
         focusOwnerOver(treeReader).find(request)
 
         assertEquals(1, treeReader.readCount)
+    }
+
+    @Test
+    fun `reads the tree again when nothing has focus yet`() {
+        val treeReader = ScriptedTreeReader(listOf(completeReadOf(namedNode("Search"))))
+
+        focusOwnerOver(treeReader).find(focusRequestWithoutTarget(NO_FOCUS_TO_TYPE_MESSAGE))
+
+        assertTrue(treeReader.readCount > 1, "Reads: ${treeReader.readCount}")
     }
 
     private fun focusRequestWithoutTarget(noFocusMessage: String) =

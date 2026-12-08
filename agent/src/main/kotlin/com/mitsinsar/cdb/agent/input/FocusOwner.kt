@@ -40,6 +40,14 @@ internal sealed interface FocusLookup {
     ) : FocusLookup
 }
 
+private const val FOCUS_SETTLE_MS = 1_000L
+
+internal data class FocusSources(
+    val edtRunner: EdtRunner,
+    val treeReader: TreeReader,
+    val targetWait: TargetWait,
+)
+
 internal fun interface FocusFinder {
     fun find(request: FocusRequest): FocusLookup
 }
@@ -48,12 +56,14 @@ internal fun interface FocusFinder {
 // owner. The app is usually not the active application while cdb drives it, so AWT's own focus owner is null.
 // Whether an element has focus is Compose's own focus, which shows as the focused state in the tree.
 internal class FocusOwner(
-    private val edtRunner: EdtRunner,
-    private val treeReader: TreeReader,
+    private val sources: FocusSources,
     private val settledClick: SettledClick,
 ) : FocusFinder {
+    private val edtRunner = sources.edtRunner
+    private val treeReader = sources.treeReader
+
     override fun find(request: FocusRequest): FocusLookup {
-        val target = request.target ?: return onEdt { run -> findFocusedElement(request, run) }
+        val target = request.target ?: return findFocusedElementOnceShown(request)
         val click = PointerRequest(target, request.window, TAP_GESTURE, request.targetWait, request.scrollIntoView)
         return when (val clicked = settledClick.click(click)) {
             is TargetPoint.Pointed -> onEdt { run -> receiverAfterClick(clicked, run) }
@@ -61,6 +71,18 @@ internal class FocusOwner(
             TargetPoint.Abandoned -> timedOut()
             TargetPoint.FocusBeingAnnounced -> FocusLookup.Refused(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
         }
+    }
+
+    // Compose can show the focus a click moved in its tree a moment after the click was handled (seen on Compose 1.5
+    // right after a tap), so a lookup without a target reads again for a short while before saying nothing has focus.
+    private fun findFocusedElementOnceShown(request: FocusRequest): FocusLookup {
+        val settle = TargetWaitRequest(FOCUS_SETTLE_MS, request.targetWait.client)
+        val noFocus = FocusLookup.Refused(AgentError.BadRequest(request.noFocusMessage))
+        return sources.targetWait.readUntilFound(
+            settle,
+            read = { onEdt { run -> findFocusedElement(request, run) } },
+            isWaitableMiss = { lookup -> lookup == noFocus },
+        )
     }
 
     private fun findFocusedElement(
@@ -143,10 +165,10 @@ internal class FocusOwner(
         }
 
     private fun timedOut(): FocusLookup = FocusLookup.Refused(AgentError.Timeout(edtRunner.timeoutMessage))
-
-    private fun windowMissing(closestTitles: List<String>): FocusLookup =
-        FocusLookup.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
 }
+
+private fun windowMissing(closestTitles: List<String>): FocusLookup =
+    FocusLookup.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
 
 private fun hasFocusedElement(windowTree: WindowTree): Boolean =
     allNodes(listOf(windowTree)).any { node -> NodeState.FOCUSED in node.states }

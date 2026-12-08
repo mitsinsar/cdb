@@ -17,7 +17,7 @@ Every command here selects its element with the shared selector described in [Co
 
 A command that names an element first waits up to 2 seconds for it to appear, then acts in the same request, so `cdb tap "Get started"` followed straight away by `cdb tap "Continue"` works while the next screen is still coming in. `--wait <duration>` changes how long (at most `60s`); `--wait 0` fails at once. The wait covers a missing element, a missing window named with `-w`, and no window showing yet. It does not cover a numbered element (`--mark`): a number points into a past screenshot, so waiting cannot bring it back. Waits longer than a second show a `waiting for …` line on stderr when stderr is a terminal.
 
-`--wait` takes effect only when there is an element to wait for. `type`, `key` and `paste` without a target, and `scroll` without `--in` or `--to`, or with `--until` (which has its own `--timeout`), refuse a wait above 0 with exit 2, naming the flag to add. `--wait 0` is accepted everywhere, since it asks for no wait:
+`--wait` takes effect only when there is an element to wait for. `type`, `key` and `paste` without a target, and `scroll` without `--in` or `--to`, or with `--until` (which has its own `--timeout`), refuse a wait above 0 with exit 2, naming the flag to add. Without a target, `type`, `key` and `paste` still look for the focused element for up to a second before saying nothing has focus, since Compose can show the focus a tap moved a moment after the tap. `--wait 0` is accepted everywhere, since it asks for no wait:
 
 ```
 $ cdb type hello --wait 5s

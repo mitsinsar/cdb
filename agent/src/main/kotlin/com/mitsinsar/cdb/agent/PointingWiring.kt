@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.agent
 
 import com.mitsinsar.cdb.agent.input.FocusOwner
+import com.mitsinsar.cdb.agent.input.FocusSources
 import com.mitsinsar.cdb.agent.input.InViewPointer
 import com.mitsinsar.cdb.agent.input.SettledClick
 import com.mitsinsar.cdb.agent.input.TargetWait
@@ -14,6 +15,7 @@ internal fun focusOwnerOf(
     treeReader: TreeReader,
     inViewPointer: InViewPointer,
 ): FocusOwner {
-    val settledClick = SettledClick(inViewPointer, sources.recomposition.recompositionWait.value, systemTargetWait())
-    return FocusOwner(sources.edtRunner, treeReader, settledClick)
+    val targetWait = systemTargetWait()
+    val settledClick = SettledClick(inViewPointer, sources.recomposition.recompositionWait.value, targetWait)
+    return FocusOwner(FocusSources(sources.edtRunner, treeReader, targetWait), settledClick)
 }

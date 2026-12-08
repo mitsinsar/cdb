@@ -69,8 +69,7 @@ internal fun settledClickOver(
 internal fun focusOwnerOver(treeReader: TreeReader): FocusOwner {
     val recompositionWait = RecompositionWait({ RecomposerRead.Unavailable }, System::nanoTime, sleepNanos = {})
     return FocusOwner(
-        EdtRunner(EDT_TIMEOUT_MS, System::nanoTime),
-        treeReader,
+        FocusSources(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), treeReader, instantTargetWait()),
         settledClickOver(treeReader, recompositionWait),
     )
 }
