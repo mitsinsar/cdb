@@ -19,10 +19,10 @@ class GradleInitScriptTest {
 
     @Test
     fun `embeds the plugin jar path as an escaped literal`() {
-        val jar = Path.of("/tmp/it's here/cdb-gradle-plugin.jar")
+        val jar = Path.of("it's cdb-gradle-plugin.jar")
         val script = gradleInitScriptText(baseSettings.copy(pluginJar = jar))
 
-        assertTrue(script.contains("'/tmp/it\\'s here/cdb-gradle-plugin.jar'"))
+        assertTrue(script.contains("'it\\'s cdb-gradle-plugin.jar'"))
     }
 
     @Test

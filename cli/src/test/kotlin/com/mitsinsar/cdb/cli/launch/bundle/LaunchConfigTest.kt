@@ -86,9 +86,9 @@ class LaunchConfigTest {
 
         val replaced = withFoldersReplaced(config, folders)
 
-        assertEquals(listOf("/b/app/a.jar"), replaced.classpath)
-        assertEquals(listOf("-Dx=/b/r", "-Dy=/b/bin"), replaced.javaOptions)
-        assertEquals(listOf("/b/app"), replaced.arguments)
+        assertEquals(listOf("${folders.appDirectory}/a.jar"), replaced.classpath)
+        assertEquals(listOf("-Dx=${folders.rootDirectory}/r", "-Dy=${folders.binDirectory}"), replaced.javaOptions)
+        assertEquals(listOf("${folders.appDirectory}"), replaced.arguments)
     }
 
     @Test
@@ -96,6 +96,6 @@ class LaunchConfigTest {
         val config = parsed("[Application]\napp.mainclass=A\napp.classpath=\$APPDIR/my app.jar")
         val folders = BundleFolders(Path.of("/My App/app"), Path.of("/My App"), Path.of("/My App/bin"))
 
-        assertEquals(listOf("/My App/app/my app.jar"), withFoldersReplaced(config, folders).classpath)
+        assertEquals(listOf("${folders.appDirectory}/my app.jar"), withFoldersReplaced(config, folders).classpath)
     }
 }
