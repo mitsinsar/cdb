@@ -135,6 +135,10 @@ docs: explain the launch log
 - Checks pass before every commit. Do not mix a refactor with a behaviour change.
 - A refactor never renames anything stored or sent: protocol fields, `--json` fields, port-file fields, CLI flags, MCP tool names.
 
+## Remaking the README pictures
+
+`bash docs/images/make-images.sh`, run from the repository root, rebuilds the pictures in `docs/images/`. It works on macOS only and needs `ffmpeg`, `perl` and a JDK. It takes a few minutes and runs two Gradle builds. It opens the demo app's window on your screen while it drives it with cdb, and it overwrites the pictures in `docs/images/`. Without Google Chrome it skips `inspector.png`, and the script removes the old one first, so a skipped picture is missing, not stale.
+
 ## Where to start reading
 
 - [Architecture](architecture.md) for the modules and the protocol.
