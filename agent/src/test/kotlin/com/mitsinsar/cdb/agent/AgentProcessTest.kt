@@ -142,7 +142,7 @@ class AgentProcessTest {
         startHost(workDirectory).use { host ->
             host.awaitPortFile()
 
-            val hasExited = host.stop()
+            val hasExited = host.exitNormally()
 
             assertTrue(hasExited)
             assertFalse(Files.exists(host.portFilePath))

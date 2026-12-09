@@ -61,8 +61,10 @@ class HostProcess private constructor(
 
     fun awaitAliveFor(milliseconds: Long): Boolean = !process.waitFor(milliseconds, TimeUnit.MILLISECONDS)
 
-    fun stop(): Boolean {
-        process.destroy()
+    // Destroying a process on Windows ends it without running its shutdown hooks, so a sleeping host is asked to
+    // exit the way an app quits.
+    fun exitNormally(): Boolean {
+        send(SleepingHost.EXIT_LINE)
         return process.waitFor(AWAIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
     }
 
