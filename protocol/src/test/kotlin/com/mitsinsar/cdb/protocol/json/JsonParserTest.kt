@@ -3,6 +3,9 @@ package com.mitsinsar.cdb.protocol.json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.util.concurrent.atomic.AtomicReference
+
+private const val SMALL_THREAD_STACK_BYTES = 256L * 1_024
 
 class JsonParserTest {
     @Test
@@ -56,5 +59,26 @@ class JsonParserTest {
         val text = "[".repeat(MAX_NESTING_DEPTH) + "]".repeat(MAX_NESTING_DEPTH)
 
         assertTrue(parseJson(text) is JsonParseResult.Parsed)
+    }
+
+    @Test
+    fun `parses nesting at the limit on a small thread stack`() {
+        val text = "[".repeat(MAX_NESTING_DEPTH) + "]".repeat(MAX_NESTING_DEPTH)
+
+        val result = parseOnThread(text, SMALL_THREAD_STACK_BYTES)
+
+        assertTrue(result is JsonParseResult.Parsed, "Result: $result")
+    }
+
+    private fun parseOnThread(
+        text: String,
+        stackBytes: Long,
+    ): Any? {
+        val result = AtomicReference<Any?>()
+        val parse = { result.set(runCatching { parseJson(text) }.getOrElse { error -> error }) }
+        val thread = Thread(null, parse, "parser", stackBytes)
+        thread.start()
+        thread.join()
+        return result.get()
     }
 }

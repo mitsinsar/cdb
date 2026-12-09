@@ -7,7 +7,7 @@ internal class JsonReader(
 ) {
     private val stringReader = JsonStringReader(cursor)
     private val scalarReader = JsonScalarReader(cursor)
-    private var depth = 0
+    private val openContainers = ArrayDeque<OpenContainer>()
 
     fun readDocument(): ReadOutcome<JsonValue> {
         val value = readValue().valueOrElse { return it }
@@ -16,73 +16,84 @@ internal class JsonReader(
         return ReadOutcome.Read(value)
     }
 
+    // Open containers live on a heap stack, not the call stack: recursing costs about 1 KB of thread stack per
+    // level, so the nesting limit would overflow the 1 MB threads of x86_64 JVMs.
     private fun readValue(): ReadOutcome<JsonValue> {
+        while (true) {
+            val start = startValue().valueOrElse { return it }
+            if (start !is ValueStart.Complete) continue
+            val placement = placeValue(start.value).valueOrElse { return it }
+            if (placement is Placement.Document) return ReadOutcome.Read(placement.value)
+        }
+    }
+
+    private fun startValue(): ReadOutcome<ValueStart> {
         cursor.skipWhitespace()
         return when (cursor.peek()) {
-            '{' -> nested { readObject() }
-            '[' -> nested { readArray() }
-            '"' -> stringReader.readString().mapRead { JsonString(it) }
-            't' -> scalarReader.readLiteral("true", JsonBoolean(true))
-            'f' -> scalarReader.readLiteral("false", JsonBoolean(false))
-            'n' -> scalarReader.readLiteral("null", JsonNull)
-            else -> scalarReader.readNumber()
+            '{' -> openContainer(OpenContainer.OpenObject())
+            '[' -> openContainer(OpenContainer.OpenArray())
+            '"' -> stringReader.readString().completeWith { JsonString(it) }
+            't' -> scalarReader.readLiteral("true", JsonBoolean(true)).completeWith { it }
+            'f' -> scalarReader.readLiteral("false", JsonBoolean(false)).completeWith { it }
+            'n' -> scalarReader.readLiteral("null", JsonNull).completeWith { it }
+            else -> scalarReader.readNumber().completeWith { it }
         }
     }
 
-    private fun nested(readContainer: () -> ReadOutcome<JsonValue>): ReadOutcome<JsonValue> {
-        if (depth >= MAX_NESTING_DEPTH) return cursor.failure("Nesting is deeper than $MAX_NESTING_DEPTH levels")
-        depth++
-        val outcome = readContainer()
-        depth--
-        return outcome
-    }
-
-    private fun readObject(): ReadOutcome<JsonObject> {
-        val fields = linkedMapOf<String, JsonValue>()
-        cursor.expect('{')?.let { return it }
-        readSequence('}') { readMember(fields) }?.let { return it }
-        return ReadOutcome.Read(JsonObject(fields))
-    }
-
-    private fun readMember(fields: MutableMap<String, JsonValue>): ReadOutcome.Failed? {
+    private fun openContainer(container: OpenContainer): ReadOutcome<ValueStart> {
+        if (openContainers.size >= MAX_NESTING_DEPTH) {
+            return cursor.failure("Nesting is deeper than $MAX_NESTING_DEPTH levels")
+        }
+        cursor.index++
         cursor.skipWhitespace()
-        val key = stringReader.readString().valueOrElse { return it }
-        cursor.skipWhitespace()
-        cursor.expect(':')?.let { return it }
-        fields[key] = readValue().valueOrElse { return it }
-        return null
-    }
-
-    private fun readArray(): ReadOutcome<JsonArray> {
-        val items = mutableListOf<JsonValue>()
-        cursor.expect('[')?.let { return it }
-        readSequence(']') { readItem(items) }?.let { return it }
-        return ReadOutcome.Read(JsonArray(items))
-    }
-
-    private fun readItem(items: MutableList<JsonValue>): ReadOutcome.Failed? {
-        items.add(readValue().valueOrElse { return it })
-        return null
-    }
-
-    private fun readSequence(
-        close: Char,
-        readEntry: () -> ReadOutcome.Failed?,
-    ): ReadOutcome.Failed? {
-        cursor.skipWhitespace()
-        if (cursor.peek() == close) {
+        if (cursor.peek() == container.close) {
             cursor.index++
-            return null
+            return ReadOutcome.Read(ValueStart.Complete(container.toValue()))
         }
+        openContainers.addLast(container)
+        return startEntry(container) ?: ReadOutcome.Read(ValueStart.Opened)
+    }
+
+    private fun placeValue(value: JsonValue): ReadOutcome<Placement> {
+        var completed = value
         while (true) {
-            readEntry()?.let { return it }
+            val container = openContainers.lastOrNull() ?: return ReadOutcome.Read(Placement.Document(completed))
+            container.add(completed)
             cursor.skipWhitespace()
             val separator = cursor.next().valueOrElse { return it }
-            if (separator == close) return null
-            if (separator != ',') return cursor.failure("Expected ',' or '$close'", cursor.index - 1)
+            if (separator == ',') return startEntry(container) ?: ReadOutcome.Read(Placement.AwaitingEntry)
+            if (separator != container.close) {
+                return cursor.failure("Expected ',' or '${container.close}'", cursor.index - 1)
+            }
+            openContainers.removeLast()
+            completed = container.toValue()
         }
     }
 
-    private fun <T, R> ReadOutcome<T>.mapRead(transform: (T) -> R): ReadOutcome<R> =
-        ReadOutcome.Read(transform(valueOrElse { return it }))
+    private fun startEntry(container: OpenContainer): ReadOutcome.Failed? {
+        if (container !is OpenContainer.OpenObject) return null
+        cursor.skipWhitespace()
+        container.pendingKey = stringReader.readString().valueOrElse { return it }
+        cursor.skipWhitespace()
+        return cursor.expect(':')
+    }
+
+    private fun <T> ReadOutcome<T>.completeWith(toValue: (T) -> JsonValue): ReadOutcome<ValueStart> =
+        ReadOutcome.Read(ValueStart.Complete(toValue(valueOrElse { return it })))
+
+    private sealed interface ValueStart {
+        data object Opened : ValueStart
+
+        data class Complete(
+            val value: JsonValue,
+        ) : ValueStart
+    }
+
+    private sealed interface Placement {
+        data object AwaitingEntry : Placement
+
+        data class Document(
+            val value: JsonValue,
+        ) : Placement
+    }
 }
