@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.assumePathsCanHoldDoubleQuotes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -36,6 +37,7 @@ class AgentJarLocatorTest {
 
     @Test
     fun `reports a problem when the agent path holds a double quote`() {
+        assumePathsCanHoldDoubleQuotes()
         val problem = agentPathProblem(Path.of("/opt/my \"agent\"/cdb-agent.jar"))
 
         assertEquals(LaunchText.agentPathHasQuote("/opt/my \"agent\"/cdb-agent.jar"), problem)

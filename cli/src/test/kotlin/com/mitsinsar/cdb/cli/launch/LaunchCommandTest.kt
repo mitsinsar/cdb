@@ -6,6 +6,8 @@ import com.github.ajalt.clikt.testing.test
 import com.mitsinsar.cdb.cli.CdbCommand
 import com.mitsinsar.cdb.cli.CommandFailure
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.assumePathsCanHoldDoubleQuotes
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import com.mitsinsar.cdb.cli.environment.CLI_ENVIRONMENT_NAMES
 import com.mitsinsar.cdb.cli.environment.EnvironmentText
 import com.mitsinsar.cdb.cli.environment.MAC_OS
@@ -183,6 +185,7 @@ class LaunchCommandTest {
 
     @Test
     fun `refuses an agent path with a double quote`() {
+        assumePathsCanHoldDoubleQuotes()
         val quotedAgent = Files.createFile(home.resolve("cdb\"agent.jar"))
 
         val result = run(listOf("launch", "--jar", "app.jar"), bundledAgent = quotedAgent)
@@ -209,6 +212,7 @@ class LaunchCommandTest {
 
     @Test
     fun `refuses a data dir with a double quote when java options carry it`() {
+        assumePathsCanHoldDoubleQuotes()
         val result =
             run(listOf("launch", "--data-dir", "/data/\"x\"", "--inject", "env", "--", "java", "-jar", "a.jar"))
 
@@ -394,6 +398,7 @@ class LaunchCommandTest {
     }
 
     private fun bundleLaunching(script: String): String {
+        assumePosixFileSystem()
         val bundle = writeSampleBundle(home, appJavaVersion = "21")
         val launcher = Files.writeString(bundle.resolve("Contents/MacOS/$SAMPLE_BUNDLE_NAME"), script)
         Files.setPosixFilePermissions(launcher, PosixFilePermissions.fromString(OWNER_ALL))
@@ -401,6 +406,7 @@ class LaunchCommandTest {
     }
 
     private fun runWithUnreadableApps(arguments: List<String>): CliktCommandTestResult {
+        assumePosixFileSystem()
         val apps = Files.createDirectories(PortFileLocation.appsDirectory(home))
         Files.setPosixFilePermissions(apps, emptySet())
         try {
@@ -417,6 +423,7 @@ class LaunchCommandTest {
     }
 
     private fun projectWithWrapper(script: String): Path {
+        assumePosixFileSystem()
         val project = Files.createDirectories(home.resolve("project"))
         val wrapper = Files.writeString(project.resolve("gradlew"), script)
         Files.setPosixFilePermissions(wrapper, PosixFilePermissions.fromString(OWNER_ALL))

@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.cli.devices
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.testing.test
 import com.mitsinsar.cdb.cli.CdbCommand
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import com.mitsinsar.cdb.cli.discovery.AppInfo
 import com.mitsinsar.cdb.cli.discovery.LiveApp
 import com.mitsinsar.cdb.cli.selection.DiagnoseNoApp
@@ -153,6 +154,7 @@ class DevicesCommandTest {
 
     @Test
     fun `exits 3 and names the cdb home when the apps folder cannot be listed`() {
+        assumePosixFileSystem()
         writePortFile(home, notes)
         val appsDirectory = PortFileLocation.appsDirectory(home)
         Files.setPosixFilePermissions(appsDirectory, emptySet())

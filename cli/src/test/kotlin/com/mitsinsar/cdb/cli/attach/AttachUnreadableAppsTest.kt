@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.attach
 
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.samplePortFile
@@ -30,6 +31,7 @@ internal class AttachUnreadableAppsTest {
 
     @Test
     fun `fails with the apps folder named when it becomes unreadable after the load`() {
+        assumePosixFileSystem()
         Files.createDirectories(apps)
         val jvmAttach =
             FakeJvmAttach(listOf(attachableJvmOf(NOTES_PID, "com.example.Notes"))) {
@@ -44,6 +46,7 @@ internal class AttachUnreadableAppsTest {
 
     @Test
     fun `fails with the apps folder named when it becomes unreadable while waiting for the agent`() {
+        assumePosixFileSystem()
         Files.createDirectories(apps)
         val jvmAttach =
             FakeJvmAttach(listOf(attachableJvmOf(NOTES_PID, "com.example.Notes"))) {

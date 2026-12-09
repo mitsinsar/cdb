@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.screenshot
 
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import com.mitsinsar.cdb.cli.marks.StoredMarks
 import com.mitsinsar.cdb.cli.marks.sampleMarkSet
 import com.mitsinsar.cdb.client.writePortFile
@@ -80,6 +81,7 @@ class MarkedScreenshotCommandTest {
 
     @Test
     fun `keeps the previous numbers when the picture cannot be written`() {
+        assumePosixFileSystem()
         writePortFile(home, NOTES)
         harness.marks.save(NOTES, sampleMarkSet())
         val readOnlyFolder = Files.createDirectory(outputFolder.resolve("read-only"))

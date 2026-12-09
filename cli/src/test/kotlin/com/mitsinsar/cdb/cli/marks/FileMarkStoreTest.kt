@@ -1,13 +1,12 @@
 package com.mitsinsar.cdb.cli.marks
 
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import com.mitsinsar.cdb.client.samplePortFile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
@@ -26,7 +25,7 @@ class FileMarkStoreTest {
 
     @Test
     fun `writes a file only its owner can read`() {
-        assumeTrue("posix" in FileSystems.getDefault().supportedFileAttributeViews())
+        assumePosixFileSystem()
 
         store().save(app, sampleMarkSet())
 

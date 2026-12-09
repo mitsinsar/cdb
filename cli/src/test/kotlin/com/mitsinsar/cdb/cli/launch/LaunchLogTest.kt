@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -20,6 +21,7 @@ class LaunchLogTest {
 
     @Test
     fun `creates the log file for the owner only`() {
+        assumePosixFileSystem()
         val logFile = defaultLogFile(home, "launch-1")
 
         createLogFile(logFile)

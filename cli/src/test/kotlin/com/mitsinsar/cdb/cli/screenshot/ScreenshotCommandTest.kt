@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.cli.screenshot
 
 import com.mitsinsar.cdb.cli.ExitCode
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.json.JsonNumber
 import com.mitsinsar.cdb.protocol.json.JsonObject
@@ -147,6 +148,7 @@ class ScreenshotCommandTest {
 
     @Test
     fun `exits two naming the path and the cause when the file cannot be written`() {
+        assumePosixFileSystem()
         writePortFile(home, NOTES)
         val readOnlyFolder = Files.createDirectory(outputFolder.resolve("read-only"))
         Files.setPosixFilePermissions(readOnlyFolder, PosixFilePermissions.fromString("r-xr-xr-x"))
@@ -165,6 +167,7 @@ class ScreenshotCommandTest {
 
     @Test
     fun `names the absolute path when a relative output cannot be written`() {
+        assumePosixFileSystem()
         writePortFile(home, NOTES)
         val readOnlyFolder = Files.createDirectory(outputFolder.resolve("read-only"))
         Files.setPosixFilePermissions(readOnlyFolder, PosixFilePermissions.fromString("r-xr-xr-x"))

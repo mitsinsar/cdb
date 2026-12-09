@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.screenshot
 
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
@@ -30,6 +31,7 @@ class ScreenshotWriterTest {
 
     @Test
     fun `gives a new file the permissions any new file in the folder gets`() {
+        assumePosixFileSystem()
         val reference = Files.createFile(folder.resolve("reference.png"))
         val output = folder.resolve("shot.png")
 
@@ -40,6 +42,7 @@ class ScreenshotWriterTest {
 
     @Test
     fun `keeps the permissions of the file it replaces`() {
+        assumePosixFileSystem()
         val output = Files.write(folder.resolve("shot.png"), byteArrayOf(9))
         Files.setPosixFilePermissions(output, PosixFilePermissions.fromString("rw-rw----"))
 

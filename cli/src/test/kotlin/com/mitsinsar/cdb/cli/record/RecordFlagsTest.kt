@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.record
 
+import com.mitsinsar.cdb.cli.assumePosixFileSystem
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -65,6 +66,7 @@ class RecordFlagsTest {
 
     @Test
     fun `refuses a frames folder it cannot read`() {
+        assumePosixFileSystem()
         val frames = Files.createDirectory(folder.resolve("frames"))
         Files.setPosixFilePermissions(frames, PosixFilePermissions.fromString("---------"))
 
