@@ -379,7 +379,7 @@ Readers and handlers run on the app's UI thread with the agent's 5 s timeout. A 
 
 ## Known limits
 
-- Tested on macOS only. Linux and Windows are untested; scroll step sizes there are not measured.
+- Tested on macOS. On Linux the test suite passes under Xvfb, but cdb has not been tried on a Linux desktop. Windows is untested, and its scroll step size is not measured.
 - Apps that use two Compose versions in separate class loaders: test tags are read only for the windows of the first.
 
 Next: [Architecture](architecture.md)
