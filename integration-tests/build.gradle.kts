@@ -17,7 +17,16 @@ val distributableSampleName = "newest"
 val distributableProperty = "cdbTestDistributable"
 val distributableAppsPath = "distributable/build/compose/binaries/main/app"
 val distributableApps = sampleAppsDirectory.dir("$distributableSampleName/$distributableAppsPath")
-val cliStartScript = rootProject.layout.projectDirectory.file("cli/build/install/cdb/bin/cdb")
+val isWindows = System.getProperty("os.name").startsWith("Windows")
+val cliStartScriptName = if (isWindows) "cdb.bat" else "cdb"
+val cliStartScript = rootProject.layout.projectDirectory.file("cli/build/install/cdb/bin/$cliStartScriptName")
+val gradleWrapperName = if (isWindows) "gradlew.bat" else "gradlew"
+
+// Windows looks for a relative program in the folder Gradle runs in, not in the task's working folder.
+val gradleWrapper: String =
+    rootProject.layout.projectDirectory
+        .file(gradleWrapperName)
+        .asFile.absolutePath
 val consumerCacheProject = layout.projectDirectory.dir("consumer-cache")
 val consumerKotlinTwoVersion = "2.1.21"
 
@@ -73,7 +82,7 @@ val cacheConsumerKotlin =
             inputs.files(consumerCacheProject.file("build.gradle"), consumerCacheProject.file("settings.gradle"))
             workingDir(rootProject.layout.projectDirectory)
             commandLine(
-                "./gradlew",
+                gradleWrapper,
                 "--quiet",
                 "-p",
                 consumerCacheProject.asFile.absolutePath,
@@ -94,7 +103,7 @@ val installSampleApps =
             inputs.file(rootProject.layout.projectDirectory.file("hooks/build/libs/cdb-hooks.jar"))
             outputs.dir(sampleDirectory.dir(sampleInstallPath))
             workingDir(rootProject.layout.projectDirectory)
-            commandLine("./gradlew", "--quiet", "-p", sampleDirectory.asFile.absolutePath, "installDist")
+            commandLine(gradleWrapper, "--quiet", "-p", sampleDirectory.asFile.absolutePath, "installDist")
         }
     }
 
@@ -109,7 +118,7 @@ val createSampleDistributable =
         outputs.dir(distributableApps)
         workingDir(rootProject.layout.projectDirectory)
         commandLine(
-            "./gradlew",
+            gradleWrapper,
             "--quiet",
             "-p",
             sampleDirectory.asFile.absolutePath,
