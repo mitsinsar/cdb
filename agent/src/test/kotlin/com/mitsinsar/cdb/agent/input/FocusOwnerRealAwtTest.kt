@@ -16,6 +16,7 @@ import javax.swing.JTextField
 private const val BELOW_PANE_Y = 300.0
 private const val INSIDE_PANE_Y = 50.0
 private const val FRAME_SIZE = 200
+private const val UNFOCUSED_READS_AFTER_CLICK = 4
 
 @Tag("real-awt")
 class FocusOwnerRealAwtTest {
@@ -47,6 +48,21 @@ class FocusOwnerRealAwtTest {
         val lookup = focusOwner.find(focusRequest())
 
         assertEquals(FocusLookup.Found(field, saveRowAt(INSIDE_PANE_Y), 1), lookup)
+    }
+
+    @Test
+    fun `takes a clicked element that shows its focus a moment after the click`() {
+        val focusedRow = saveRowAt(INSIDE_PANE_Y).let { row -> row.copy(states = row.states + NodeState.FOCUSED) }
+        val unfocusedReads = List(UNFOCUSED_READS_AFTER_CLICK) { paneReadWithSaveAt(INSIDE_PANE_Y) }
+        val treeReader = ScriptedTreeReader(unfocusedReads + completeReadOf(scrollPane(paneViewport, focusedRow)))
+        val settledClick =
+            SettledClick(inViewPointerOn(frame, treeReader, input), recompositionWait, instantTargetWait())
+        val sources = FocusSources(EdtRunner(EDT_TIMEOUT_MS, System::nanoTime), treeReader, instantTargetWait())
+        val focusOwner = FocusOwner(sources, settledClick)
+
+        val lookup = focusOwner.find(focusRequest())
+
+        assertEquals(FocusLookup.Found(field, saveRowAt(INSIDE_PANE_Y), 0), lookup)
     }
 
     private fun focusRequest(): FocusRequest =

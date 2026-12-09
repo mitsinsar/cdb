@@ -4,6 +4,7 @@ import com.mitsinsar.cdb.agent.agentErrorOf
 import com.mitsinsar.cdb.agent.edt.EdtOutcome
 import com.mitsinsar.cdb.agent.edt.EdtRun
 import com.mitsinsar.cdb.agent.edt.EdtRunner
+import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.tree.FOCUS_ANNOUNCEMENT_MESSAGE
 import com.mitsinsar.cdb.agent.tree.TreeReader
 import com.mitsinsar.cdb.agent.tree.WindowRead
@@ -66,7 +67,7 @@ internal class FocusOwner(
         val target = request.target ?: return findFocusedElementOnceShown(request)
         val click = PointerRequest(target, request.window, TAP_GESTURE, request.targetWait, request.scrollIntoView)
         return when (val clicked = settledClick.click(click)) {
-            is TargetPoint.Pointed -> onEdt { run -> receiverAfterClick(clicked, run) }
+            is TargetPoint.Pointed -> receiverOnceFocused(clicked, request)
             is TargetPoint.Refused -> FocusLookup.Refused(clicked.error)
             TargetPoint.Abandoned -> timedOut()
             TargetPoint.FocusBeingAnnounced -> FocusLookup.Refused(AgentError.Timeout(FOCUS_ANNOUNCEMENT_MESSAGE))
@@ -74,15 +75,23 @@ internal class FocusOwner(
     }
 
     // Compose can show the focus a click moved in its tree a moment after the click was handled (seen on Compose 1.5
-    // right after a tap), so a lookup without a target reads again for a short while before saying nothing has focus.
+    // right after a tap, and on Compose 1.12 on a slow Mac), so a lookup reads again for a short while before saying
+    // nothing has focus or the clicked element did not take it.
     private fun findFocusedElementOnceShown(request: FocusRequest): FocusLookup {
-        val settle = TargetWaitRequest(FOCUS_SETTLE_MS, request.targetWait.client)
         val noFocus = FocusLookup.Refused(AgentError.BadRequest(request.noFocusMessage))
-        return sources.targetWait.readUntilFound(
-            settle,
-            read = { onEdt { run -> findFocusedElement(request, run) } },
-            isWaitableMiss = { lookup -> lookup == noFocus },
-        )
+        return sources.targetWait.readUntilFocusShows(request.targetWait.client, noFocus) {
+            onEdt { run -> findFocusedElement(request, run) }
+        }
+    }
+
+    private fun receiverOnceFocused(
+        click: TargetPoint.Pointed,
+        request: FocusRequest,
+    ): FocusLookup {
+        val notFocused = click.node?.let { node -> FocusLookup.Refused(notFocusedError(node)) }
+        return sources.targetWait.readUntilFocusShows(request.targetWait.client, notFocused) {
+            onEdt { run -> receiverAfterClick(click, run) }
+        }
     }
 
     private fun findFocusedElement(
@@ -145,16 +154,7 @@ internal class FocusOwner(
         if (isFocusedElement(windowRead.windows, node)) return receiverIn(click)
         if (hasTakenSwingFocus(click.pointer.component, click.window.mostRecentFocusOwner)) return receiverIn(click)
         if (!windowRead.isComplete) return FocusLookup.Refused(AgentError.Timeout(PARTIAL_TREE_MESSAGE))
-        return FocusLookup.Refused(
-            AgentError.BadRequest("The ${node.role} \"${describe(node)}\" did not take keyboard focus"),
-        )
-    }
-
-    private fun receiverIn(click: TargetPoint.Pointed): FocusLookup {
-        val receiver =
-            click.window.mostRecentFocusOwner
-                ?: return FocusLookup.Refused(AgentError.BadRequest("The window has no component that takes keys"))
-        return FocusLookup.Found(receiver, click.node, click.scrolledSteps)
+        return FocusLookup.Refused(notFocusedError(node))
     }
 
     private fun onEdt(block: (EdtRun) -> FocusLookup): FocusLookup =
@@ -167,10 +167,31 @@ internal class FocusOwner(
     private fun timedOut(): FocusLookup = FocusLookup.Refused(AgentError.Timeout(edtRunner.timeoutMessage))
 }
 
+private fun TargetWait.readUntilFocusShows(
+    client: ClientLink,
+    focusNotShown: FocusLookup?,
+    read: () -> FocusLookup,
+): FocusLookup =
+    readUntilFound(
+        TargetWaitRequest(FOCUS_SETTLE_MS, client),
+        read = read,
+        isWaitableMiss = { lookup -> lookup == focusNotShown },
+    )
+
+private fun receiverIn(click: TargetPoint.Pointed): FocusLookup {
+    val receiver =
+        click.window.mostRecentFocusOwner
+            ?: return FocusLookup.Refused(AgentError.BadRequest("The window has no component that takes keys"))
+    return FocusLookup.Found(receiver, click.node, click.scrolledSteps)
+}
+
 private fun windowMissing(closestTitles: List<String>): FocusLookup =
     FocusLookup.Refused(AgentError.NotFound(closestTitles, MissingSubject.WINDOW))
 
 private fun hasFocusedElement(windowTree: WindowTree): Boolean =
     allNodes(listOf(windowTree)).any { node -> NodeState.FOCUSED in node.states }
+
+private fun notFocusedError(node: UiNode): AgentError =
+    AgentError.BadRequest("The ${node.role} \"${describe(node)}\" did not take keyboard focus")
 
 private fun describe(node: UiNode): String = node.name ?: node.testTag.orEmpty()
