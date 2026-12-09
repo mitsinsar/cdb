@@ -91,7 +91,9 @@ class StateJsonTest {
 
     @Test
     fun `sends a path as its text`() {
-        assertEquals(json(JsonString("/tmp/notes")), converted(Paths.get("/tmp/notes")))
+        val path = Paths.get("/tmp/notes")
+
+        assertEquals(json(JsonString(path.toString())), converted(path))
     }
 
     @Test

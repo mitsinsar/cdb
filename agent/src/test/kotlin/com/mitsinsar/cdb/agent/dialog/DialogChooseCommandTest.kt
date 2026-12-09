@@ -19,11 +19,12 @@ import org.junit.jupiter.api.Test
 import java.awt.EventQueue
 import java.io.File
 
-private const val CHOSEN_PATH = "/work/a.txt"
+private val chosenPath = absoluteTestPath("work", "a.txt")
+private val missingPath = absoluteTestPath("work", "missing.txt")
 
 class DialogChooseCommandTest {
     private val connectedClient = ClientLink { false }
-    private val facts = FakePathFacts(files = setOf(CHOSEN_PATH), folders = setOf("/work"))
+    private val facts = FakePathFacts(files = setOf(chosenPath), folders = setOf(absoluteTestPath("work")))
     private val info = FileDialogInfo(FileDialogMode.OPEN, directory = null, file = null, allowsSeveral = false)
     private val owner = FakeWindowHandle(FakeWindowState(title = "cdb sample"))
     private val dialog =
@@ -31,12 +32,12 @@ class DialogChooseCommandTest {
 
     @Test
     fun `answers the dialog and focuses its owner`() {
-        val outcome = choose(listOf(owner, dialog), listOf(CHOSEN_PATH))
+        val outcome = choose(listOf(owner, dialog), listOf(chosenPath))
 
         val chosen = (outcome as Outcome.Success).result as CommandResult.FileDialogChosen
-        assertEquals(listOf(CHOSEN_PATH), chosen.paths)
+        assertEquals(listOf(chosenPath), chosen.paths)
         assertEquals(
-            listOf<FileDialogAnswer>(FileDialogAnswer.Chosen(listOf(File(CHOSEN_PATH)))),
+            listOf<FileDialogAnswer>(FileDialogAnswer.Chosen(listOf(File(chosenPath)))),
             dialog.fileDialogAnswers,
         )
         assertEquals(listOf("bringToFrontAndFocus"), owner.calls)
@@ -44,7 +45,7 @@ class DialogChooseCommandTest {
 
     @Test
     fun `reports whether the dialog's files were set`() {
-        val outcome = choose(listOf(owner, dialog), listOf(CHOSEN_PATH))
+        val outcome = choose(listOf(owner, dialog), listOf(chosenPath))
 
         val chosen = (outcome as Outcome.Success).result as CommandResult.FileDialogChosen
         assertEquals(true, chosen.areFilesSet)
@@ -52,9 +53,9 @@ class DialogChooseCommandTest {
 
     @Test
     fun `changes nothing when a path is refused`() {
-        val outcome = choose(listOf(owner, dialog), listOf("/work/missing.txt"))
+        val outcome = choose(listOf(owner, dialog), listOf(missingPath))
 
-        assertEquals(Outcome.Failure(AgentError.BadRequest("No file at /work/missing.txt")), outcome)
+        assertEquals(Outcome.Failure(AgentError.BadRequest("No file at $missingPath")), outcome)
         assertEquals(emptyList<FileDialogAnswer>(), dialog.fileDialogAnswers)
         assertEquals(emptyList<String>(), owner.calls)
     }
@@ -63,7 +64,7 @@ class DialogChooseCommandTest {
     fun `reports no file dialog when the dialog was closed before the command`() {
         dialog.state = dialog.state.copy(isShowing = false)
 
-        val outcome = choose(listOf(owner, dialog), listOf(CHOSEN_PATH))
+        val outcome = choose(listOf(owner, dialog), listOf(chosenPath))
 
         val expected = AgentError.NotFound(listOf("cdb sample"), MissingSubject.FILE_DIALOG)
         assertEquals(Outcome.Failure(expected), outcome)
@@ -87,7 +88,7 @@ class DialogChooseCommandTest {
                     }
             }
 
-        choose(listOf(owner, dialog), listOf(CHOSEN_PATH), recordingFacts)
+        choose(listOf(owner, dialog), listOf(chosenPath), recordingFacts)
 
         assertEquals(listOf(false, false), readOnDispatchThread)
     }
