@@ -53,7 +53,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.attribute.PosixFilePermissions
 
 private const val ALIVE_CHECKS = 3
 private const val ALIVE_CHECK_INTERVAL_MS = 200L
@@ -211,10 +210,9 @@ class AgentProcessTest {
     fun `keeps the app running when cdb home is not writable`(
         @TempDir workDirectory: Path,
     ) {
-        val readOnlyHome = Files.createDirectory(workDirectory.resolve("read-only-home"))
-        Files.setPosixFilePermissions(readOnlyHome, PosixFilePermissions.fromString("r-x------"))
+        val fileInPlaceOfHome = Files.createFile(workDirectory.resolve("cdb-home"))
 
-        HostProcess.start(readOnlyHome, workDirectory.resolve("stderr.txt")).use { host ->
+        HostProcess.start(fileInPlaceOfHome, workDirectory.resolve("stderr.txt")).use { host ->
             val hasReported = host.awaitStderrContaining("cdb:")
             val aliveChecks = List(ALIVE_CHECKS) { host.awaitAliveFor(ALIVE_CHECK_INTERVAL_MS) }
 
