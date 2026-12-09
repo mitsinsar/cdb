@@ -4,11 +4,15 @@ import com.mitsinsar.cdb.protocol.DecodeResult
 import com.mitsinsar.cdb.protocol.discovery.PortFile
 import com.mitsinsar.cdb.protocol.discovery.PortFileCodec
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
+
+private const val POSIX_ATTRIBUTE_VIEW = "posix"
+private const val POSIX_ONLY_REASON = "File permissions exist only on POSIX file systems"
 
 class PortFileWriterTest {
     private val portFile =
@@ -36,6 +40,7 @@ class PortFileWriterTest {
     fun `writes the port file readable only by its owner`(
         @TempDir cdbHome: Path,
     ) {
+        assumeTrue(POSIX_ATTRIBUTE_VIEW in cdbHome.fileSystem.supportedFileAttributeViews(), POSIX_ONLY_REASON)
         val writer = PortFileWriter(cdbHome)
         writer.write(portFile)
 
