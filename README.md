@@ -8,7 +8,7 @@ cdb has three parts:
 - **CLI:** the `cdb` command, which talks to the agent over a localhost socket.
 - **MCP server:** `cdb mcp`, which offers the same commands as tools to Claude Code and other AI agents.
 
-> **macOS only for now.** cdb is tested on macOS. Linux and Windows are experimental: nothing there has been tested yet, so expect rough edges, and please open an issue with what you find. See [Status](#status).
+> **macOS first.** cdb is tested on macOS. Linux and Windows are experimental: the test suite passes on Linux without a desktop, but cdb has not been tried on a Linux desktop, and Windows is untested. Expect rough edges, and please open an issue with what you find. See [Status](#status).
 
 ## Quick start
 
@@ -77,7 +77,8 @@ The agent is a careful guest: it listens only on `127.0.0.1` with a per-app toke
 cdb is early and unreleased: nothing is published yet, so build it from source.
 
 - Tested on **macOS**, with Compose Desktop **1.5.12 to 1.12.2**, on **JDK 21**.
-- Linux and Windows are experimental and untested.
+- Linux is experimental: the full test suite passes on Ubuntu under Xvfb, without a desktop.
+- Windows is experimental and untested.
 - The app needs a full JDK with `java.instrument`. Packaged apps usually ship without it, so `cdb launch MyApp.app` runs the app's own jars on your JDK.
 
 ## Documentation
