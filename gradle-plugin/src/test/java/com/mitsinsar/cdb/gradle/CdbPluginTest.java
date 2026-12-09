@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mitsinsar.cdb.protocol.DecodeResult;
 import com.mitsinsar.cdb.protocol.discovery.PortFile;
 import com.mitsinsar.cdb.protocol.discovery.PortFileCodec;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,6 +23,7 @@ class CdbPluginTest {
     private static final String DEMO_TASK = "runDemo";
     private static final String TASK_NAMES_PROPERTY = "-Pcdb.taskNames=runDemo";
     private static final String LISTING_DEMO = "cdb {\n    taskNames = ['run', 'runDemo']\n}\n";
+    private static final String AGENT_JAR_IN_PROJECT = String.join(File.separator, "build", "cdb", "cdb-agent.jar");
 
     @TempDir
     Path projectDirectory;
@@ -40,7 +42,7 @@ class CdbPluginTest {
 
         List<String> agentArguments = linesWithPrefix(result, "arg: " + AGENT_ARGUMENT);
         assertEquals(1, agentArguments.size());
-        assertTrue(agentArguments.get(0).endsWith("build/cdb/cdb-agent.jar"), agentArguments.get(0));
+        assertTrue(agentArguments.get(0).endsWith(AGENT_JAR_IN_PROJECT), agentArguments.get(0));
         assertTrue(hasLine(result, "arg: -Dcdb.home=" + cdbHome));
         assertEquals("Probe", portFileOf(result).getName());
     }
@@ -192,7 +194,7 @@ class CdbPluginTest {
     @Test
     @DisplayName("leaves out cdb.home when CDB_HOME is not set")
     void leavesOutCdbHomeWhenCdbHomeIsNotSet() {
-        String isolatedHome = "tasks.named('run') {\n    jvmArgs('-Duser.home=" + cdbHome + "')\n}\n";
+        String isolatedHome = "tasks.named('run') {\n    jvmArgs('-Duser.home=" + groovyStringContent(cdbHome) + "')\n}\n";
 
         BuildResult result = build().writeGroovyBuild(isolatedHome).runWithoutCdbHome("run");
 
@@ -243,7 +245,7 @@ class CdbPluginTest {
 
         BuildResult result = new ThrowawayBuild(equalsDirectory, cdbHome).writeGroovyBuild("").runAndFail("run");
 
-        assertTrue(result.getOutput().contains("The agent jar path ") && result.getOutput().contains("with=equals/build"), result.getOutput());
+        assertTrue(result.getOutput().contains("The agent jar path ") && result.getOutput().contains("with=equals" + File.separator + "build"), result.getOutput());
         assertTrue(result.getOutput().contains("enabled = false"), result.getOutput());
     }
 
@@ -255,6 +257,11 @@ class CdbPluginTest {
         BuildResult result = new ThrowawayBuild(projectDirectory, equalsHome).writeGroovyBuild("").runAndFail("run");
 
         assertTrue(result.getOutput().contains("The CDB_HOME path ") && result.getOutput().contains("with=equals"), result.getOutput());
+    }
+
+    // A Windows path's backslashes start escape sequences inside a Groovy string.
+    private static String groovyStringContent(Path path) {
+        return path.toString().replace("\\", "\\\\");
     }
 
     private static void assertHasNoAgent(BuildResult result) {
