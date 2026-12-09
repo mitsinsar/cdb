@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.launch
 
+import com.mitsinsar.cdb.cli.jsonTextOf
 import com.mitsinsar.cdb.cli.launch.gradle.GradleTask
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.protocol.discovery.PortFile
@@ -21,7 +22,7 @@ class LaunchPrinterTest {
     fun `prints the launched app with its log`() {
         val text = LaunchPrinter.text(launched)
 
-        assertEquals("Launched Notes (pid 4812). Log: /home/me/.cdb/logs/launch-1.log", text)
+        assertEquals("Launched Notes (pid 4812). Log: $logFile", text)
     }
 
     @Test
@@ -30,7 +31,7 @@ class LaunchPrinterTest {
 
         val expected =
             "{\"name\":\"Notes\",\"pid\":4812,\"launchId\":\"launch-1\"," +
-                "\"logFile\":\"/home/me/.cdb/logs/launch-1.log\",\"agentVersion\":\"0.1.0\"}"
+                "\"logFile\":${jsonTextOf(logFile)},\"agentVersion\":\"0.1.0\"}"
         assertEquals(expected, json)
     }
 
@@ -42,7 +43,7 @@ class LaunchPrinterTest {
 
         val expected =
             "The app exited with code 1 before it was ready.\n" +
-                "Last lines of the app's output (/home/me/.cdb/logs/launch-1.log):\n" +
+                "Last lines of the app's output ($logFile):\n" +
                 "Error: Could not find or load main class NoSuchMain"
         assertEquals(expected, text)
     }

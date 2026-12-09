@@ -13,8 +13,8 @@ private const val TIMEOUT_MS = 15_000L
 private const val LONG_NAME_LENGTH = 2_000
 
 class AttachSpecTest {
-    private val agent = Path.of("/opt/cdb/cdb-agent.jar")
-    private val home = Path.of("/home/me/.cdb")
+    private val agent = Path.of("/opt/cdb/cdb-agent.jar").toAbsolutePath()
+    private val home = Path.of("/home/me/.cdb").toAbsolutePath()
 
     @Test
     fun `refuses an attach without an app`() {
@@ -32,7 +32,7 @@ class AttachSpecTest {
 
     @Test
     fun `refuses an agent path with an equals sign`() {
-        val odd = Path.of("/opt/a=b/cdb-agent.jar")
+        val odd = Path.of("/opt/a=b/cdb-agent.jar").toAbsolutePath()
 
         val choice = chooseAttachSpec(requested(agent = odd), bundledAgent = agent, cdbHome = home)
 
@@ -53,7 +53,7 @@ class AttachSpecTest {
 
         val spec = (choice as AttachSpecChoice.Built).spec
         val decoded = AgentArgumentsCodec.decode(spec.options)
-        assertEquals(DecodeResult.Decoded(AgentArguments("/home/me/.cdb", "Notes")), decoded)
+        assertEquals(DecodeResult.Decoded(AgentArguments(home.toString(), "Notes")), decoded)
         assertEquals(agent, spec.agentJar)
     }
 

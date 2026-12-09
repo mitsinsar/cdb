@@ -45,7 +45,8 @@ class RecordLaunchTest {
             until = Until.WINDOW,
             log = null,
         )
-    private val app = LaunchedApp(samplePortFile(pid = 4812, name = "Notes"), "launch-1", Path.of("/logs/launch-1.log"))
+    private val logFile = Path.of("/logs/launch-1.log")
+    private val app = LaunchedApp(samplePortFile(pid = 4812, name = "Notes"), "launch-1", logFile)
 
     @Test
     fun `writes a record for a ready launch`() {
@@ -57,7 +58,7 @@ class RecordLaunchTest {
         val record = store.list().singleOrNull()
         assertEquals("Notes", record?.name)
         assertEquals(4812L, record?.pid)
-        assertEquals("/logs/launch-1.log", record?.logFile)
+        assertEquals(logFile.toString(), record?.logFile)
     }
 
     @Test

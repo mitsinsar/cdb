@@ -9,13 +9,15 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 class LaunchRecordMappingTest {
+    private val relativeJar = Path.of("build/app.jar")
+
     private val everything =
         LaunchInputs(
             requested =
                 RequestedLaunch(
                     target =
                         TargetFlags(
-                            Path.of("build/app.jar"),
+                            relativeJar,
                             "lib/*",
                             "app.Main",
                             listOf("--fast"),
@@ -123,7 +125,7 @@ class LaunchRecordMappingTest {
     fun `keeps relative paths as given`() {
         val recorded = recordedArgumentsOf(everything)
 
-        assertEquals("build/app.jar", recorded.jar)
+        assertEquals(relativeJar.toString(), recorded.jar)
         assertEquals("work", recorded.cwd)
         assertEquals("data", recorded.dataDir)
         assertEquals("agent.jar", recorded.agent)

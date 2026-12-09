@@ -28,7 +28,13 @@ class DialogChooseCommandTest {
     fun `sends absolute paths resolved against the working directory`() {
         val run = harness.run(listOf("dialog", "choose", "notes/a b.txt", "../x/ü.txt", "/abs/c.txt")) { chosen() }
 
-        val expected = Command.DialogChoose(null, listOf("/work/project/notes/a b.txt", "/work/x/ü.txt", "/abs/c.txt"))
+        val absolutePaths =
+            listOf(
+                "/work/project/notes/a b.txt",
+                "/work/x/ü.txt",
+                "/abs/c.txt",
+            ).map { path -> Path.of(path).toString() }
+        val expected = Command.DialogChoose(null, absolutePaths)
         assertEquals(listOf<Command>(expected), run.sent)
     }
 

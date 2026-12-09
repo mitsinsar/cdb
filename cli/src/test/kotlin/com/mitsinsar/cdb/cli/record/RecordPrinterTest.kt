@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.record
 
+import com.mitsinsar.cdb.cli.jsonTextOf
 import com.mitsinsar.cdb.protocol.json.JsonString
 import com.mitsinsar.cdb.protocol.json.toJsonText
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,7 +14,7 @@ class RecordPrinterTest {
     fun `says frames duration and rate`() {
         val text = recordedText(recordedWith(StopReason.TIMEOUT))
 
-        assertEquals("/abs/demo.gif: 84 frames over 9.6s (8.8 a second).", text)
+        assertEquals("$path: 84 frames over 9.6s (8.8 a second).", text)
     }
 
     @Test
@@ -21,7 +22,7 @@ class RecordPrinterTest {
         val json = recordedJson(recordedWith(StopReason.TIMEOUT)).toJsonText()
 
         val expected =
-            """{"path":"/abs/demo.gif","format":"gif","frames":84,"durationMs":9600,"width":900,"height":400,""" +
+            """{"path":${jsonTextOf(path)},"format":"gif","frames":84,"durationMs":9600,"width":900,"height":400,""" +
                 """"scale":2,"stoppedBy":"timeout","failedFrames":0}"""
         assertEquals(expected, json)
     }

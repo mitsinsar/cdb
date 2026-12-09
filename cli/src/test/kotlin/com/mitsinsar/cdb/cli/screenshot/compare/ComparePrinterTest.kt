@@ -28,8 +28,8 @@ class ComparePrinterTest {
         val text = comparedText(comparedWith(CompareOutcome.Differed(comparison, diff, ByteArray(0))))
 
         val expected =
-            "/abs/cdb-screenshot.png differs from /abs/baseline.png: 3822 of 1438000 pixels differ (0.27%), " +
-                "more than the tolerance of 0%. Difference: /abs/cdb-screenshot-diff.png"
+            "$shot differs from $baseline: 3822 of 1438000 pixels differ (0.27%), " +
+                "more than the tolerance of 0%. Difference: $diff"
         assertEquals(expected, text)
     }
 
@@ -54,7 +54,7 @@ class ComparePrinterTest {
         val text = comparedText(comparedWith(CompareOutcome.SizeMismatch(PixelComparison.SizeMismatch(900, 400))))
 
         val expected =
-            "/abs/cdb-screenshot.png is 1800x800 pixels and /abs/baseline.png is 900x400, " +
+            "$shot is 1800x800 pixels and $baseline is 900x400, " +
                 "so they cannot be compared. This screenshot is at scale 2: " +
                 "take the baseline with the same window size on a display of the same scale."
         assertEquals(expected, text)
@@ -67,7 +67,7 @@ class ComparePrinterTest {
         val expected =
             JsonObject(
                 mapOf(
-                    "baseline" to JsonString("/abs/baseline.png"),
+                    "baseline" to JsonString(baseline.toString()),
                     "matches" to JsonBoolean(false),
                     "baselineWidth" to JsonNumber(1800.0),
                     "baselineHeight" to JsonNumber(800.0),
@@ -77,11 +77,11 @@ class ComparePrinterTest {
                     "differentRatio" to JsonNumber(3_822.0 / 1_438_000),
                     "threshold" to JsonNumber(8.0),
                     "tolerance" to JsonNumber(0.0),
-                    "diffPath" to JsonString("/abs/cdb-screenshot-diff.png"),
+                    "diffPath" to JsonString(diff.toString()),
                 ),
             )
         assertEquals(expected.toJsonText(), (json.fields["compare"] as JsonObject).toJsonText())
-        assertEquals(JsonString("/abs/cdb-screenshot.png"), json.fields["path"])
+        assertEquals(JsonString(shot.toString()), json.fields["path"])
     }
 
     @Test

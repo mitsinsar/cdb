@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.screenshot
 
+import com.mitsinsar.cdb.cli.jsonTextOf
 import com.mitsinsar.cdb.protocol.json.toJsonText
 import com.mitsinsar.cdb.protocol.response.CaptureMethod
 import com.mitsinsar.cdb.protocol.response.CommandResult
@@ -12,9 +13,10 @@ class ScreenshotPrinterTest {
     fun `prints the path, size, scale and method as json without the image`() {
         val result = CommandResult.ScreenshotResult("aGVsbG8=", 1600, 1200, 2.0, CaptureMethod.SCREEN_CAPTURE)
 
-        val json = savedScreenshotJson(Path.of("/tmp/shot.png"), result).toJsonText()
+        val path = Path.of("/tmp/shot.png")
+        val json = savedScreenshotJson(path, result).toJsonText()
 
-        val expected = """{"path":"/tmp/shot.png","width":1600,"height":1200,"scale":2,"method":"screen_capture"}"""
+        val expected = """{"path":${jsonTextOf(path)},"width":1600,"height":1200,"scale":2,"method":"screen_capture"}"""
         assertEquals(expected, json)
     }
 }

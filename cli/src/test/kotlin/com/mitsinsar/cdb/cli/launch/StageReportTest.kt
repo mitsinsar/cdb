@@ -21,7 +21,7 @@ class StageReportTest {
     fun `says gradle is building with the log while a gradle launch starts`() {
         val message = stageMessage(StageReport(LaunchStage.PROCESS_STARTED, gradleTarget, logFile))
 
-        assertEquals("Building and starting the app with Gradle… Log: /home/me/.cdb/logs/abc123.log", message)
+        assertEquals("Building and starting the app with Gradle… Log: $logFile", message)
     }
 
     @Test

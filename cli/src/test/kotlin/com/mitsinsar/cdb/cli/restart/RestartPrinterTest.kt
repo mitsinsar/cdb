@@ -1,5 +1,6 @@
 package com.mitsinsar.cdb.cli.restart
 
+import com.mitsinsar.cdb.cli.jsonTextOf
 import com.mitsinsar.cdb.cli.launch.LaunchedApp
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.protocol.json.toJsonText
@@ -9,14 +10,15 @@ import java.nio.file.Path
 
 class RestartPrinterTest {
     private val newApp = samplePortFile(pid = 4901L, name = "SampleAppKt")
-    private val launched = LaunchedApp(newApp, "launch-2", Path.of("/home/me/.cdb/logs/launch-2.log"))
+    private val logFile = Path.of("/home/me/.cdb/logs/launch-2.log")
+    private val launched = LaunchedApp(newApp, "launch-2", logFile)
 
     @Test
     fun `prints both pids and the log`() {
         val restarted = RestartOutcome.Restarted(launched, previousPid = 4812L, stopped = PreviousStop.GRACEFUL)
 
         val expected =
-            "Restarted SampleAppKt: pid 4812 stopped, pid 4901 started. Log: /home/me/.cdb/logs/launch-2.log"
+            "Restarted SampleAppKt: pid 4812 stopped, pid 4901 started. Log: $logFile"
         assertEquals(expected, RestartPrinter.text(restarted))
     }
 
@@ -33,7 +35,7 @@ class RestartPrinterTest {
         val restarted = RestartOutcome.Restarted(launched, previousPid = 4812L, stopped = PreviousStop.NOT_RUNNING)
 
         val expected =
-            """{"name":"SampleAppKt","pid":4901,"launchId":"launch-2","logFile":"/home/me/.cdb/logs/launch-2.log",""" +
+            """{"name":"SampleAppKt","pid":4901,"launchId":"launch-2","logFile":${jsonTextOf(logFile)},""" +
                 """"agentVersion":"0.1.0","previousPid":4812,"stopped":"not_running"}"""
         assertEquals(expected, RestartPrinter.json(restarted).toJsonText())
     }

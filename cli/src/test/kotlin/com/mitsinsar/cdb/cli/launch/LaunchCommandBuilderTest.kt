@@ -15,9 +15,13 @@ import java.nio.file.Path
 
 class LaunchCommandBuilderTest {
     private val agentJar = Path.of("/opt/cdb/agent/cdb-agent.jar")
-    private val agentOption = "-javaagent:/opt/cdb/agent/cdb-agent.jar"
+    private val agentOption = "-javaagent:$agentJar"
     private val launchIdOption = "-Dcdb.launchId=abc123"
-    private val homeOption = "-Dcdb.home=/home/me/.cdb"
+    private val cdbHome = Path.of("/home/me/.cdb")
+    private val homeOption = "-Dcdb.home=$cdbHome"
+    private val dataDir = Path.of("/data")
+    private val bundleRoot = Path.of("/apps/My App.app")
+    private val bundleApp = bundleRoot.resolve("Contents/app")
 
     @Test
     fun `builds a jar launch with the agent and launch id before -jar`() {
@@ -35,7 +39,7 @@ class LaunchCommandBuilderTest {
         val spec =
             specOf(
                 LaunchTarget.MainClass("lib/*", "com.example.MainKt", listOf("one")),
-                baseOptions.copy(name = "My App", dataDir = Path.of("/data")),
+                baseOptions.copy(name = "My App", dataDir = dataDir),
             )
 
         val built = buildProcess(spec)
@@ -47,7 +51,7 @@ class LaunchCommandBuilderTest {
                 launchIdOption,
                 homeOption,
                 "-Dcdb.name=My App",
-                "-Dcdb.dataDir=/data",
+                "-Dcdb.dataDir=$dataDir",
                 "-cp",
                 "lib/*",
                 "com.example.MainKt",
@@ -115,9 +119,9 @@ class LaunchCommandBuilderTest {
         val jarBuilt = buildProcess(specOf(LaunchTarget.Jar(Path.of("a.jar"), emptyList()), options))
         val scriptBuilt = buildProcess(specOf(LaunchTarget.Command(listOf("./run")), options))
 
-        assertEquals("-javaagent:/opt/my cdb/cdb-agent.jar", jarBuilt.command[1])
+        assertEquals("-javaagent:$spacedAgent", jarBuilt.command[1])
         assertEquals(
-            "\"-javaagent:/opt/my cdb/cdb-agent.jar\" $launchIdOption $homeOption",
+            "\"-javaagent:$spacedAgent\" $launchIdOption $homeOption",
             scriptBuilt.environment["JDK_JAVA_OPTIONS"],
         )
     }
@@ -197,12 +201,12 @@ class LaunchCommandBuilderTest {
 
         val expected =
             listOf(
-                "/work/gradlew",
+                gradleTarget.wrapper.toString(),
                 "-p",
-                "/work/app",
+                gradleTarget.projectFolder.toString(),
                 ":app:runDemo",
                 "--init-script",
-                "/home/me/.cdb/gradle/abc123.gradle",
+                cdbHome.resolve("gradle").resolve("abc123.gradle").toString(),
                 "-Pcdb.taskNames=runDemo",
                 "-Pcdb.enabled=true",
                 "--offline",
@@ -249,13 +253,13 @@ class LaunchCommandBuilderTest {
         val expected =
             listOf(
                 "java",
-                "-Dskiko.library.path=/apps/My App.app/Contents/app",
+                "-Dskiko.library.path=$bundleApp",
                 agentOption,
                 launchIdOption,
                 homeOption,
                 "-Dcdb.name=My App",
                 "-cp",
-                "/apps/My App.app/Contents/app/app.jar${File.pathSeparator}/apps/My App.app/Contents/app/ui.jar",
+                "$bundleApp/app.jar${File.pathSeparator}$bundleApp/ui.jar",
                 "com.example.MainKt",
                 "--from-config",
                 "--extra",
@@ -270,14 +274,14 @@ class LaunchCommandBuilderTest {
 
         val command = buildProcess(spec).command
 
-        val configOption = command.indexOf("-Dskiko.library.path=/apps/My App.app/Contents/app")
+        val configOption = command.indexOf("-Dskiko.library.path=$bundleApp")
         assertTrue(configOption in 1 until command.indexOf(override), "Command: $command")
     }
 
     private val bundleTarget: LaunchTarget.Bundle
         get() {
-            val root = Path.of("/apps/My App.app")
-            val app = root.resolve("Contents/app")
+            val root = bundleRoot
+            val app = bundleApp
             val folders = BundleFolders(app, root.resolve("Contents"), root.resolve("Contents/MacOS"))
             val bundle =
                 AppBundle(
@@ -325,7 +329,7 @@ class LaunchCommandBuilderTest {
             agentJar = agentJar,
             inject = null,
             launchId = "abc123",
-            cdbHome = Path.of("/home/me/.cdb"),
+            cdbHome = cdbHome,
             environment = EnvironmentSettings.NONE,
         )
 

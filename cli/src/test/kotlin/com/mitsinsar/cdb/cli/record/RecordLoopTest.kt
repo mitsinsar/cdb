@@ -143,7 +143,7 @@ class RecordLoopTest {
 
         val failure = (outcome as LoopOutcome.Failed).failure
         assertEquals(ExitCode.BAD_USAGE, failure.exitCode)
-        assertEquals("Could not write the recording to /abs/demo.gif: No space left on device", failure.message)
+        assertEquals("Could not write the recording to ${sink.path}: No space left on device", failure.message)
     }
 
     private fun record(source: FrameSource): LoopOutcome {
