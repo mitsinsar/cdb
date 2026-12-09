@@ -1,6 +1,7 @@
 package com.mitsinsar.cdb.agent.process
 
 import com.mitsinsar.cdb.protocol.process.ComposeVersions
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -16,6 +17,14 @@ private const val SKIKO_RESOURCE = "org/jetbrains/skiko/Version.class"
 class ComposeVersionReaderTest {
     @TempDir
     lateinit var folder: Path
+
+    private val loaders = mutableListOf<URLClassLoader>()
+
+    // An open loader keeps its jars open, and Windows cannot delete an open file from the temporary folder.
+    @AfterEach
+    fun closeLoaders() {
+        loaders.forEach(URLClassLoader::close)
+    }
 
     @Test
     fun `reads compose and skiko versions from the jar names`() {
@@ -63,5 +72,5 @@ class ComposeVersionReaderTest {
     }
 
     private fun loaderOver(vararg jars: Path): ClassLoader =
-        URLClassLoader(jars.map { jar -> jar.toUri().toURL() }.toTypedArray(), null)
+        URLClassLoader(jars.map { jar -> jar.toUri().toURL() }.toTypedArray(), null).also(loaders::add)
 }
