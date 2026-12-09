@@ -9,6 +9,7 @@ import com.mitsinsar.cdb.cli.marks.MemoryMarkStore
 import com.mitsinsar.cdb.cli.record.RECORD_FINISH_WAIT_MS
 import com.mitsinsar.cdb.cli.record.RecordOutput
 import com.mitsinsar.cdb.cli.record.RecordSettings
+import com.mitsinsar.cdb.cli.record.gifFrameCountOf
 import com.mitsinsar.cdb.cli.record.solidPng
 import com.mitsinsar.cdb.client.allAliveAppDirectory
 import com.mitsinsar.cdb.client.connection.ClientResult
@@ -31,7 +32,6 @@ import java.util.Base64
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
-import javax.imageio.ImageIO
 
 private const val REQUEST_MS = 10L
 private const val FPS = 10
@@ -140,9 +140,7 @@ class McpRecorderTest {
         recorder.close()
 
         assertFalse(threads.single().isAlive, "The recording thread still runs")
-        val reader = ImageIO.getImageReadersByFormatName("gif").next()
-        reader.input = ImageIO.createImageInputStream(gif.toFile())
-        assertTrue(reader.getNumImages(true) >= 1)
+        assertTrue(gifFrameCountOf(gif) >= 1)
     }
 
     @Test

@@ -28,7 +28,6 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
-import javax.imageio.ImageIO
 
 private const val REQUEST_MS = 10L
 
@@ -55,9 +54,7 @@ class RecordCommandTest {
 
         assertEquals(ExitCode.DONE.value, result.statusCode)
         assertEquals("$gif: 10 frames over 1s (10 a second).\n", result.stdout)
-        val reader = ImageIO.getImageReadersByFormatName("gif").next()
-        reader.input = ImageIO.createImageInputStream(gif.toFile())
-        assertEquals(10, reader.getNumImages(true))
+        assertEquals(10, gifFrameCountOf(gif))
     }
 
     @Test
@@ -93,9 +90,7 @@ class RecordCommandTest {
         hookThread?.join()
         assertEquals(ExitCode.DONE.value, result.statusCode)
         assertTrue(result.stdout.contains("\"stoppedBy\":\"signal\""), "Stdout: ${result.stdout}")
-        val reader = ImageIO.getImageReadersByFormatName("gif").next()
-        reader.input = ImageIO.createImageInputStream(gif.toFile())
-        assertEquals(2, reader.getNumImages(true))
+        assertEquals(2, gifFrameCountOf(gif))
     }
 
     @Test

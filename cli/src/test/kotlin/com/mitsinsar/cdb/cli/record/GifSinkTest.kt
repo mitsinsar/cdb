@@ -9,7 +9,6 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
-import javax.imageio.ImageIO
 import javax.imageio.ImageReader
 import javax.imageio.metadata.IIOMetadataNode
 
@@ -26,15 +25,13 @@ class GifSinkTest {
             .forEach { (durationMs, colour) -> sink.write(KeptFrame(solidPng(20, 10, colour), 2.0, durationMs)) }
         sink.finish()
 
-        val reader = gifReaderOf(target)
-        assertEquals(3, reader.getNumImages(true))
-        assertEquals(
-            listOf("10", "25", "3"),
-            (0 until 3).map { index ->
-                controlOf(reader, index).getAttribute("delayTime")
-            },
-        )
-        val loop = extensionOf(reader, "ApplicationExtension")
+        val delays =
+            readGif(
+                target,
+            ) { reader -> (0 until 3).map { index -> controlOf(reader, index).getAttribute("delayTime") } }
+        val loop = readGif(target) { reader -> extensionOf(reader, "ApplicationExtension") }
+        assertEquals(3, gifFrameCountOf(target))
+        assertEquals(listOf("10", "25", "3"), delays)
         assertEquals("NETSCAPE", loop.getAttribute("applicationID"))
         assertArrayEquals(byteArrayOf(1, 0, 0), loop.userObject as ByteArray)
         assertEquals(10 to 5, sink.frameWidth to sink.frameHeight)
@@ -49,7 +46,7 @@ class GifSinkTest {
 
         assertArrayEquals(byteArrayOf(1, 2, 3), Files.readAllBytes(target))
         sink.finish()
-        assertEquals(1, gifReaderOf(target).getNumImages(true))
+        assertEquals(1, gifFrameCountOf(target))
     }
 
     @Test
@@ -73,12 +70,6 @@ class GifSinkTest {
         assertThrows<IOException> { sink.write(KeptFrame(solidPng(20, 10, 0xFFFF0000.toInt()), 2.0, 100)) }
 
         assertEquals(0L, Files.list(folder).use { paths -> paths.count() })
-    }
-
-    private fun gifReaderOf(path: Path): ImageReader {
-        val reader = ImageIO.getImageReadersByFormatName("gif").next()
-        reader.input = ImageIO.createImageInputStream(path.toFile())
-        return reader
     }
 
     private fun controlOf(
