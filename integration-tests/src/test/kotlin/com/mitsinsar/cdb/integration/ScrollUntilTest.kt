@@ -29,8 +29,9 @@ private const val LAST_ROW_TEXT = "Row 50"
 private const val MISSING_ROW_TEXT = "Row 99"
 private const val LATER_LINE_TEXT = "Line 28"
 
-// Ranked by edit distance to "Row 99", the closest are "Row 19", "Row 29" and "Row 39", so "Row 50" never is.
-private const val ROW_SEEN_ONLY_AFTER_SCROLLING = "Row 39"
+// Ranked by edit distance to "Row 99", the closest are three of "Row 19", "Row 29", "Row 39" and "Row 49", so "Row 50"
+// never is. A step of several wheel notches can carry one of them past without a read in between.
+private val rowsSeenOnlyAfterScrolling = setOf("Row 39", "Row 49")
 
 class ScrollUntilTest {
     @ParameterizedTest
@@ -97,7 +98,7 @@ class ScrollUntilTest {
         val notFound = error as? AgentError.NotFound
         assertEquals(NotFoundReason.END_OF_SCROLL, notFound?.reason, "Answered ${sight.answer}")
         assertEquals(MissingSubject.ELEMENT, notFound?.subject)
-        assertTrue(notFound?.closest.orEmpty().contains(ROW_SEEN_ONLY_AFTER_SCROLLING), "Answered ${sight.answer}")
+        assertTrue(notFound?.closest.orEmpty().any(rowsSeenOnlyAfterScrolling::contains), "Answered ${sight.answer}")
         assertTrue(sight.isShownInContainer(LAST_ROW_TEXT), "The list stopped before \"$LAST_ROW_TEXT\"")
     }
 
