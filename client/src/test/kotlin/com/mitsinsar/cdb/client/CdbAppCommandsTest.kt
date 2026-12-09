@@ -250,10 +250,13 @@ class CdbAppCommandsTest {
     fun `returns the chosen result`() {
         val answer = CommandResult.FileDialogChosen(window, listOf("/tmp/notes.txt"), areFilesSet = true)
 
-        val chosen = appAnswering(answer).chooseFile(listOf(Path.of("/tmp/notes.txt")), firstWindow)
+        val path = Path.of("/tmp/notes.txt")
 
+        val chosen = appAnswering(answer).chooseFile(listOf(path), firstWindow)
+
+        val expected = path.toAbsolutePath().normalize().toString()
         assertEquals(answer, chosen)
-        assertEquals(listOf(Command.DialogChoose(firstWindow, listOf("/tmp/notes.txt"))), sent)
+        assertEquals(listOf(Command.DialogChoose(firstWindow, listOf(expected))), sent)
     }
 
     @Test
