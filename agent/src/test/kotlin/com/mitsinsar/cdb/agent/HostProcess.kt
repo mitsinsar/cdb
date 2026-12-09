@@ -8,6 +8,7 @@ import com.mitsinsar.cdb.protocol.discovery.PortFileLocation
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 private const val SLEEPING_HOST_MAIN_CLASS = "com.mitsinsar.cdb.agent.SleepingHost"
@@ -105,10 +106,20 @@ class HostProcess private constructor(
         ): HostProcess {
             val process =
                 ProcessBuilder(listOf(javaPath()) + hostWords(SLEEPING_HOST_MAIN_CLASS))
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                     .redirectError(stderrFile.toFile())
                     .start()
-            return HostProcess(process, cdbHome, HostOutputs(stderrFile, stdoutFile = null))
+            val host = HostProcess(process, cdbHome, HostOutputs(stderrFile, stdoutFile = null))
+            runCatching { awaitReady(process) }.onFailure { host.close() }.getOrThrow()
+            return host
+        }
+
+        // A JVM answers attach only once it is up, which on a slow machine is well after start(); attaching earlier
+        // fails on Windows with "jvm.dll not loaded by target process".
+        private fun awaitReady(process: Process) {
+            val reader = process.inputStream.bufferedReader(StandardCharsets.UTF_8)
+            val firstLine = CompletableFuture.supplyAsync { reader.readLine() }
+            val line = firstLine.get(AWAIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            check(line == SleepingHost.READY_LINE) { "The sleeping host printed \"$line\" instead of being ready" }
         }
 
         private fun agentWords(cdbHome: Path): List<String> =
