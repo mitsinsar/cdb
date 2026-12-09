@@ -9,6 +9,7 @@ private const val DAEMON_HEAP = "-Xmx512m"
 private const val DAEMON_ERROR_FILE = "daemon-error.log"
 private const val WARM_UP_TIMEOUT_MS = 120_000L
 private val warmUpTask = listOf("--offline", "help")
+private val wrapperScript = if (System.getProperty("os.name").startsWith("Windows")) "gradlew.bat" else "gradlew"
 
 // The project's own daemon JVM arguments keep Gradle from reusing a daemon of the person running the tests. Gradle
 // keeps -D daemon arguments off the daemon's command line, so an -XX option naming the project marks the daemon,
@@ -28,7 +29,7 @@ fun <T> withRunningGradleDaemon(
 }
 
 private fun startGradleDaemon(project: Path) {
-    val command = listOf(project.resolve("gradlew").toString(), "-p", project.toString()) + warmUpTask
+    val command = listOf(project.resolve(wrapperScript).toString(), "-p", project.toString()) + warmUpTask
     val builder = ProcessBuilder(command).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD)
     builder.environment()["JAVA_HOME"] = System.getProperty("java.home")
     val warmUp = builder.start()
