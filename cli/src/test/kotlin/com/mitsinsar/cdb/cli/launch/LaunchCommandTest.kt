@@ -35,8 +35,12 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
+import java.util.concurrent.TimeUnit
 
 private const val SLEEP_SECONDS = "60"
+private const val SLEEP_PROGRAM = "sleep"
+private const val WINDOWS_PROGRAM_SUFFIX = ".exe"
+private const val CHILD_EXIT_TIMEOUT_MS = 10_000L
 private const val OWNER_ALL = "rwx------"
 private const val SLEEPING_WRAPPER = "#!/bin/sh\nexec /bin/sleep $SLEEP_SECONDS\n"
 private const val FAILING_WRAPPER = "#!/bin/sh\nexit 1\n"
@@ -274,7 +278,7 @@ class LaunchCommandTest {
     fun `keeps the app with keep on failure when the apps folder cannot be read`() {
         val result = runWithUnreadableApps(listOf("launch", "--keep-on-failure", "--", "sleep", SLEEP_SECONDS))
         val kept = sleepingChildren()
-        kept.forEach(ProcessHandle::destroyForcibly)
+        stopAndAwait(kept)
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
         assertEquals(1, kept.size)
@@ -315,7 +319,7 @@ class LaunchCommandTest {
         writePortFile(home, samplePortFile(pid = 4812L, name = "Notes").copy(launchId = "launch-1"))
 
         val result = run(listOf("launch", "--gradle", "--cwd", project.toString(), "--until", "agent"))
-        sleepingChildren().forEach(ProcessHandle::destroyForcibly)
+        stopAndAwait(sleepingChildren())
 
         assertEquals(ExitCode.DONE.value, result.statusCode, "Stderr: ${result.stderr}")
         assertFalse(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
@@ -337,7 +341,7 @@ class LaunchCommandTest {
 
         val result =
             runWithUnreadableApps(listOf("launch", "--gradle", "--cwd", project.toString(), "--keep-on-failure"))
-        sleepingChildren().forEach(ProcessHandle::destroyForcibly)
+        stopAndAwait(sleepingChildren())
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
         assertTrue(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
@@ -361,7 +365,7 @@ class LaunchCommandTest {
         writePortFile(home, samplePortFile(pid = 4812L, name = "Notes").copy(launchId = "launch-1"))
 
         val result = run(listOf("launch", "--until", "agent", "--", "sleep", SLEEP_SECONDS))
-        sleepingChildren().forEach(ProcessHandle::destroyForcibly)
+        stopAndAwait(sleepingChildren())
 
         assertEquals(ExitCode.DONE.value, result.statusCode, "Stderr: ${result.stderr}")
         val record = records.list().singleOrNull()
@@ -435,13 +439,24 @@ class LaunchCommandTest {
             .current()
             .children()
             .filter { child ->
-                child.isAlive &&
-                    child
-                        .info()
-                        .command()
-                        .orElse("")
-                        .endsWith("/sleep")
+                child.isAlive && programNameOf(child) == SLEEP_PROGRAM
             }.toList()
+
+    private fun programNameOf(child: ProcessHandle): String {
+        val command = child.info().command().orElse("")
+        return Path
+            .of(command)
+            .fileName
+            ?.toString()
+            .orEmpty()
+            .removeSuffix(WINDOWS_PROGRAM_SUFFIX)
+    }
+
+    // A child still exiting keeps its log open, and Windows cannot delete an open file from the temporary folder.
+    private fun stopAndAwait(children: List<ProcessHandle>) {
+        children.forEach(ProcessHandle::destroyForcibly)
+        children.forEach { child -> child.onExit().get(CHILD_EXIT_TIMEOUT_MS, TimeUnit.MILLISECONDS) }
+    }
 
     private fun run(
         arguments: List<String>,
