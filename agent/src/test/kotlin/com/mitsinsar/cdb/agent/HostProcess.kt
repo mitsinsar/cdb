@@ -71,6 +71,13 @@ class HostProcess private constructor(
     override fun close() {
         process.destroyForcibly()
         process.waitFor(AWAIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        listOfNotNull(outputs.stderrFile, outputs.stdoutFile).forEach(::deleteOnceReleased)
+    }
+
+    // Windows can keep a file open for a moment after the process writing it has exited, and the test's temporary
+    // folder cannot be removed while a file in it is open.
+    private fun deleteOnceReleased(file: Path) {
+        awaitCondition { runCatching { Files.deleteIfExists(file) }.isSuccess }
     }
 
     private fun readStderr(): String =
