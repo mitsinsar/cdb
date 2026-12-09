@@ -48,11 +48,14 @@ internal class GifSink(
         return absolutePathOf(target)
     }
 
-    // The shutdown hook abandons while a frame may be opening the temporary file on another thread.
+    // The shutdown hook abandons while a frame may be opening or writing the temporary file on another thread. Only
+    // the stream is closed, so a frame being written fails with an IOException; Windows deletes no open file.
     override fun abandon() {
         synchronized(openingLock) {
             isAbandoned = true
             val opened = recording ?: return
+            recording = null
+            opened.output.close()
             Files.deleteIfExists(opened.temporary)
         }
     }
