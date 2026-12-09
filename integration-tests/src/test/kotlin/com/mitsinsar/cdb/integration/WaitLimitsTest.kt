@@ -25,6 +25,7 @@ import java.net.Socket
 import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 private const val SLOTS_FULL_MESSAGE = "The agent is already serving 2 waits"
@@ -89,18 +90,22 @@ class WaitLimitsTest {
     }
 
     // Whichever of the three waits reaches the agent last is refused at once; the other two hold their slots until
-    // the sockets close, so the first answer is the refusal.
+    // the sockets close, so the first answer is the refusal. Each socket gets its own reader thread: on a shared pool
+    // with fewer threads (two on a three-core machine), the readers of the held waits can block the refusal's.
     private class LongWaits(
         private val sockets: List<Socket>,
     ) : AutoCloseable {
+        private val readers = Executors.newFixedThreadPool(sockets.size)
+
         fun awaitFirstAnswer(): ClientResult {
-            val answers = sockets.map { socket -> CompletableFuture.supplyAsync { readAnswer(socket) } }
+            val answers = sockets.map { socket -> CompletableFuture.supplyAsync({ readAnswer(socket) }, readers) }
             val firstAnswer = CompletableFuture.anyOf(*answers.toTypedArray())
             return firstAnswer.get(WAIT_TIMEOUT_MS, TimeUnit.MILLISECONDS) as ClientResult
         }
 
         override fun close() {
             sockets.forEach(Socket::close)
+            readers.shutdownNow()
         }
 
         private fun readAnswer(socket: Socket): ClientResult {
