@@ -7,12 +7,14 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketException
 
 private const val LOOPBACK_ADDRESS = "127.0.0.1"
 
 // A socket timeout of 0 means waiting forever, so the shortest one is 1 ms.
 private const val SHORTEST_SOCKET_TIMEOUT_MS = 1L
 private const val NO_LINGER_SECONDS = 0
+private const val CONNECTION_RESET_MESSAGE = "Connection reset"
 
 internal class AgentConnection private constructor(
     private val socket: Socket,
@@ -28,8 +30,18 @@ internal class AgentConnection private constructor(
         writer.newLine()
         writer.flush()
         socket.soTimeout = socketTimeoutOf(readTimeoutMs)
-        return reader.readLine()
+        return readAnswerLine()
     }
+
+    // An app that exits with the connection open makes Windows reset it where other systems close it, and the JDK tells
+    // a reset apart only by its message. Either way the agent is gone.
+    private fun readAnswerLine(): String? =
+        try {
+            reader.readLine()
+        } catch (error: SocketException) {
+            if (error.message?.startsWith(CONNECTION_RESET_MESSAGE) != true) throw error
+            null
+        }
 
     override fun close() {
         socket.close()
