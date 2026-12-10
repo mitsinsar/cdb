@@ -50,7 +50,7 @@ class FileChooserTest {
                 app.awaitOutputLine(ANSWER_LINE_START)
             }
 
-        assertEquals("$ANSWER_LINE_START $chosenFile", answer)
+        assertAnsweredFile(chosenFile, answer)
     }
 
     @ParameterizedTest
@@ -88,7 +88,7 @@ class FileChooserTest {
                 app.awaitOutputLine(ANSWER_LINE_START)
             }
 
-        assertEquals("$ANSWER_LINE_START ${folder.resolve(TYPED_FILE_NAME)}", answer)
+        assertAnsweredFile(folder.resolve(TYPED_FILE_NAME), answer)
     }
 
     private fun nameField(app: SampleAppProcess): TapTarget {
@@ -109,6 +109,18 @@ class FileChooserTest {
 
     private fun assertTapped(result: ClientResult) {
         assertTrue(successOf(result) is CommandResult.Tapped, "Tap answered $result")
+    }
+
+    // Windows may name the temporary folder by its short name (RUNNER~1) on one side and its long name on the other.
+    private fun assertAnsweredFile(
+        expected: Path,
+        answer: String?,
+    ) {
+        val answered = Path.of(answer.orEmpty().removePrefix("$ANSWER_LINE_START "))
+        assertEquals(
+            expected.parent.toRealPath().resolve(expected.fileName),
+            answered.parent.toRealPath().resolve(answered.fileName),
+        )
     }
 
     private fun chooserFolderIn(cdbHome: Path): Path = Files.createDirectories(cdbHome.resolve(CHOOSER_FOLDER_NAME))
