@@ -187,6 +187,7 @@ class CliLaunchTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
+        assumeTerminationRunsShutdownHooks()
         withLaunchCleanup(cdbHome) {
             val arguments =
                 listOf("--agent", agentJar, "--timeout", "60s") + jarArguments(sample, NEVER_SHOWN_UI_PROPERTY)
