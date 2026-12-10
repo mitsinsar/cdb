@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeFalse
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
@@ -30,6 +31,13 @@ private val isLinux = System.getProperty("os.name").startsWith(LINUX_OS_NAME_PRE
 private val windowLayerOptions = SampleAppOptions(systemProperties = mapOf(LAYER_TYPE_PROPERTY to WINDOW_LAYER_TYPE))
 
 class PopupWindowTest {
+    // On GitHub's Windows runners the sample crashes inside Compose's renderer (skiko-windows-x64.dll, an access
+    // violation) as soon as a popup opens in its own window, so there is nothing for cdb to read.
+    @BeforeEach
+    fun skipWhereThePopupWindowCrashesTheApp() {
+        assumeFalse(isWindowsHost, "Compose's renderer crashes when a popup opens in its own window on Windows")
+    }
+
     @ParameterizedTest
     @MethodSource(LAYER_TYPE_SAMPLE_APPS_SOURCE)
     fun `lists the popup as a window of its own`(
