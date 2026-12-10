@@ -38,7 +38,10 @@ internal fun launcherFor(
     val environment = setup.environment
     val tools =
         LaunchTools(
-            AppProcessStarter(findNohup(environment.variables, Files::isExecutable), setup.warn),
+            AppProcessStarter(
+                hangupGuardFor(environment.osName, environment.variables, Files::isExecutable),
+                setup.warn,
+            ),
             ReadinessWatch(setup.directory, setup.askInfo, environment.pause),
             LaunchStopper(setup.directory, AppStopper(environment.clock, setup.directory::removeStale), setup.warn),
             RunningLaunches(setup.directory, ::liveCommandLines),

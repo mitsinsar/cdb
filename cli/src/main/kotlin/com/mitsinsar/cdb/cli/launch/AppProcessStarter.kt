@@ -27,7 +27,7 @@ internal data class StartedProcess(
 )
 
 internal class AppProcessStarter(
-    private val nohup: Path?,
+    private val hangupGuard: HangupGuard,
     private val warn: (String) -> Unit,
 ) {
     fun start(
@@ -44,8 +44,8 @@ internal class AppProcessStarter(
         start: ProcessStart,
         logFile: Path,
     ): Process {
-        if (nohup == null) warn(LaunchText.NO_NOHUP)
-        val builder = processBuilder(start, detachedCommand(start.built.command, nohup))
+        if (hangupGuard == HangupGuard.Missing) warn(LaunchText.NO_NOHUP)
+        val builder = processBuilder(start, detachedCommand(start.built.command, hangupGuard))
         builder.redirectErrorStream(true).redirectOutput(Redirect.appendTo(logFile.toFile()))
         val process = builder.start()
         closeInputOrStop(process)
