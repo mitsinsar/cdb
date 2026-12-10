@@ -42,7 +42,7 @@ class CliRunTest {
             )
         val script = SampleScript(sample, "ScriptedFlow", steps).writeTo(scriptFolder)
 
-        withAppKilled(cdbHome, "ScriptedFlow") {
+        withLaunchCleanup(cdbHome) {
             val result = runScript(cdbHome, listOf(script.toString()))
 
             assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
@@ -61,7 +61,7 @@ class CliRunTest {
     ) {
         val script = SampleScript(sample, "MisspelledFlow", listOf("tap Incremnt", "quit")).writeTo(scriptFolder)
 
-        withAppKilled(cdbHome, "MisspelledFlow") {
+        withLaunchCleanup(cdbHome) {
             val result = runScript(cdbHome, listOf(script.toString()))
 
             assertEquals(CHECK_FAILED_EXIT_CODE, result.statusCode, "Stderr: ${result.stderr}")
@@ -80,7 +80,7 @@ class CliRunTest {
     ) {
         val script = SampleScript(sample, "JsonFlow", listOf("windows")).writeTo(scriptFolder)
 
-        withAppKilled(cdbHome, "JsonFlow") {
+        withLaunchCleanup(cdbHome) {
             val result = runScript(cdbHome, listOf(script.toString(), "--json"))
 
             assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
@@ -101,7 +101,7 @@ class CliRunTest {
         val script = SampleScript(sample, "VariableFlow", steps).writeTo(scriptFolder)
         val arguments = listOf("run", script.toString(), "--var", "BUTTON=Increment", "--secret", SECRET_NAME)
 
-        withAppKilled(cdbHome, "VariableFlow") {
+        withLaunchCleanup(cdbHome) {
             val text = runWithSecret(cdbHome, arguments)
             val json = runWithSecret(cdbHome, arguments + "--json")
 
@@ -122,25 +122,6 @@ class CliRunTest {
         cdbHome: Path,
         arguments: List<String>,
     ): CliktCommandTestResult = runCli(cdbHome, listOf("run") + arguments)
-
-    private fun withAppKilled(
-        cdbHome: Path,
-        appName: String,
-        test: () -> Unit,
-    ) {
-        try {
-            test()
-        } finally {
-            killIfRunning(cdbHome, appName)
-        }
-    }
-
-    private fun killIfRunning(
-        cdbHome: Path,
-        appName: String,
-    ) {
-        if (isRunning(cdbHome, appName)) runCli(cdbHome, listOf("kill", "-a", appName, "--force"))
-    }
 
     private fun isRunning(
         cdbHome: Path,
