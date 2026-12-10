@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 
 class JdkReleaseTest {
@@ -22,6 +23,14 @@ class JdkReleaseTest {
         val java = writeSampleJdk(temp, javaVersion = "21")
 
         assertEquals(21, readJdkJavaMajor("java", mapOf("PATH" to java.parent.toString())))
+    }
+
+    @Test
+    fun `reads the java version of a given java whose file ends in exe`() {
+        val java = writeSampleJdk(temp, javaVersion = "21")
+        Files.move(java, java.resolveSibling("java.exe"))
+
+        assertEquals(21, readJdkJavaMajor(java.toString(), emptyMap()))
     }
 
     @Test

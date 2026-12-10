@@ -24,7 +24,7 @@ private fun locateJava(
     variables: Map<String, String>,
 ): Path? {
     val path = pathOfWord(java) ?: return null
-    if (path.nameCount > 1 || path.isAbsolute) return path.takeIf { file -> Files.isRegularFile(file) }
+    if (path.nameCount > 1 || path.isAbsolute) return existingExecutable(path.parent, path.fileName.toString())
     return searchPath(java, variables[PATH_VARIABLE].orEmpty())
 }
 
@@ -36,7 +36,14 @@ private fun searchPath(
         .split(File.pathSeparator)
         .filter { folder -> folder.isNotEmpty() }
         .mapNotNull(::pathOfWord)
-        .flatMap { folder -> listOf(java, java + WINDOWS_EXECUTABLE_SUFFIX).map(folder::resolve) }
+        .firstNotNullOfOrNull { folder -> existingExecutable(folder, java) }
+
+private fun existingExecutable(
+    folder: Path?,
+    name: String,
+): Path? =
+    listOf(name, name + WINDOWS_EXECUTABLE_SUFFIX)
+        .map { fileName -> folder?.resolve(fileName) ?: Path.of(fileName) }
         .firstOrNull { candidate -> Files.isRegularFile(candidate) }
 
 private fun realPathOf(path: Path): Path? =
