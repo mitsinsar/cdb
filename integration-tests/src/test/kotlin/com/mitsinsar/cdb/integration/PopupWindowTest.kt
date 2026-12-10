@@ -3,10 +3,8 @@
 package com.mitsinsar.cdb.integration
 
 import com.mitsinsar.cdb.client.InternalCdbApi
-import com.mitsinsar.cdb.protocol.request.Command
 import com.mitsinsar.cdb.protocol.request.WaitCondition
 import com.mitsinsar.cdb.protocol.request.WindowSelector
-import com.mitsinsar.cdb.protocol.response.CommandResult
 import com.mitsinsar.cdb.protocol.response.WaitOutcome
 import com.mitsinsar.cdb.protocol.tree.LayerKind
 import com.mitsinsar.cdb.protocol.tree.NodeLayer
@@ -98,9 +96,4 @@ class PopupWindowTest {
             val rename = openActionsMenu(app)
             listWindows(app).single { window -> window.index == rename.windowIndex }
         }
-
-    private fun listWindows(app: SampleAppProcess): List<WindowInfo> {
-        val result = successOf(app.client.send(Command.ListWindows))
-        return checkNotNull(result as? CommandResult.WindowList) { "List windows answered $result" }.windows
-    }
 }

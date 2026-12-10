@@ -165,8 +165,5 @@ class FileDialogTest {
             ?: fail("No file dialog \"$title\" listed within $FILE_DIALOG_TIMEOUT_MS ms; windows: ${listWindows(app)}")
     }
 
-    private fun listWindows(app: SampleAppProcess): List<WindowInfo> =
-        (successOf(app.client.send(Command.ListWindows)) as? CommandResult.WindowList)?.windows.orEmpty()
-
     private fun directoryOf(file: Path): String = file.parent.toString() + File.separator
 }
