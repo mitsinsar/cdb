@@ -9,7 +9,10 @@ private const val VERSION_SEPARATOR = "="
 
 private const val SAMPLE_JAR_PREFIX = "sample-app-"
 private const val START_SCRIPT_NAME = "sample-app"
+private const val WINDOWS_START_SCRIPT_NAME = "sample-app.bat"
 private const val START_SCRIPT_FOLDER = "bin"
+
+private val startScriptName = if (isWindowsHost) WINDOWS_START_SCRIPT_NAME else START_SCRIPT_NAME
 
 const val SAMPLE_APPS_SOURCE = "com.mitsinsar.cdb.integration.SampleAppsKt#availableSampleApps"
 const val LAYER_TYPE_SAMPLE_APPS_SOURCE = "com.mitsinsar.cdb.integration.SampleAppsKt#layerTypeSampleApps"
@@ -27,7 +30,7 @@ data class SampleAppBuild(
                 .first { jar -> jar.fileName.toString().startsWith(SAMPLE_JAR_PREFIX) }
 
     val startScript: Path
-        get() = appJar.parent.resolveSibling(START_SCRIPT_FOLDER).resolve(START_SCRIPT_NAME)
+        get() = appJar.parent.resolveSibling(START_SCRIPT_FOLDER).resolve(startScriptName)
 
     override fun toString(): String = "Compose $composeVersion"
 }
