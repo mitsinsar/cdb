@@ -27,7 +27,7 @@ import java.nio.file.Path
 
 private val quitCommands = SLICE_ONE_COMMANDS + COMMAND_QUIT + COMMAND_WINDOWS
 
-abstract class QuitScenario {
+open class QuitScenario {
     @TempDir
     lateinit var home: Path
 
