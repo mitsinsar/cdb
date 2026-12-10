@@ -5,6 +5,7 @@ import com.mitsinsar.cdb.protocol.json.JsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
@@ -70,6 +71,10 @@ class McpRecordTest {
         @TempDir cdbHome: Path,
         @TempDir outputFolder: Path,
     ) {
+        assumeTrue(
+            ProcessHandle.current().supportsNormalTermination(),
+            "This system cannot ask a process to stop, so no shutdown hook runs",
+        )
         val gif = outputFolder.resolve("flow.gif")
 
         withSearchField(sample, cdbHome) {
