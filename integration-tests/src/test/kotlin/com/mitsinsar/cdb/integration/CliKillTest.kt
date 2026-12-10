@@ -46,7 +46,7 @@ class CliKillTest {
             val result = runCli(cdbHome, listOf("kill"))
 
             assertEquals(0, result.statusCode, "Stderr: ${result.stderr}")
-            assertEquals("Stopped ${app.portFile.name} (pid ${app.portFile.pid})\n", result.stdout)
+            assertEquals(expectedStoppedLines(app.portFile), result.stdout)
             assertFalse(isProcessAlive(app.portFile.pid))
         }
     }
@@ -178,7 +178,13 @@ class CliKillTest {
     }
 
     private fun expectedStoppedLines(vararg apps: PortFile): String =
-        apps.sortedBy(PortFile::pid).joinToString("") { app -> "Stopped ${app.name} (pid ${app.pid})\n" }
+        apps.sortedBy(PortFile::pid).joinToString("") { app -> stoppedLineOf("${app.name} (pid ${app.pid})") }
+
+    // Windows cannot ask a process to quit, so kill forces it at once there.
+    private fun stoppedLineOf(appLabel: String): String {
+        if (ProcessHandle.current().supportsNormalTermination()) return "Stopped $appLabel\n"
+        return "Forced $appLabel to stop\n"
+    }
 
     private fun writeReusedPidPortFile(
         cdbHome: Path,

@@ -71,8 +71,10 @@ internal class AppKiller(
         val identityCheck = IdentityCheck(tools.findProcess, tools.askInfo)
         val checked = apps.map(identityCheck::check)
         checked.mapNotNull(::stalePortFileOf).forEach(directory::removeStale)
-        val stopped = tools.stopper.stopVerified(verifiedAppsOf(checked), plan)
-        return KillReport(checked, stopped, plan)
+        val verified = verifiedAppsOf(checked)
+        val chosenPlan = planFor(verified.map(VerifiedApp::process), plan)
+        val stopped = tools.stopper.stopVerified(verified, chosenPlan)
+        return KillReport(checked, stopped, chosenPlan)
     }
 }
 
