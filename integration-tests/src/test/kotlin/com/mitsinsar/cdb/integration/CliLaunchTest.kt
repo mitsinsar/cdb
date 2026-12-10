@@ -32,9 +32,12 @@ private const val CDB_OUTPUT_FILE = "cdb.out"
 private const val LAUNCHED_LINE_START = "Launched "
 private const val CDB_EXIT_TIMEOUT_MS = 30_000L
 private const val NEVER_SHOWN_UI_PROPERTY = "-Dcdb.sample.uiDelayMs=60000"
+
+// Git's sh on Windows numbers its own processes, and keeps the Windows pid of each in /proc/<pid>/winpid.
 private const val BACKGROUND_JVM_SCRIPT = """
 "${'$'}1" ${'$'}5 $NEVER_SHOWN_UI_PROPERTY -cp "${'$'}2" $SAMPLE_MAIN_CLASS &
-echo ${'$'}! > "${'$'}3"
+background=${'$'}!
+if [ -r /proc/${'$'}background/winpid ]; then cat /proc/${'$'}background/winpid; else echo ${'$'}background; fi > "${'$'}3"
 while [ -z "${'$'}(ls "${'$'}4" 2>/dev/null)" ]; do sleep 0.1; done
 exit 1
 """
