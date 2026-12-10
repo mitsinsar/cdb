@@ -142,7 +142,7 @@ class CommandResultCodecTest {
     }
 
     private fun treeLineWithLayer(layerJson: String?): String {
-        val layerField = layerJson?.let { json -> ""","layer":$json""" } ?: ""
+        val layerField = layerJson?.let { json -> ""","layer":$json""" }.orEmpty()
         val node =
             """{"role":"label","states":[],"bounds":{"x":0,"y":0,"width":0,"height":0},"windowIndex":0""" +
                 """$layerField,"children":[]}"""
