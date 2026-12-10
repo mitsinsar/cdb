@@ -20,11 +20,13 @@ import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.net.InetAddress
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
 
 private const val SHORT_IDLE_TIMEOUT_MS = 100
 private const val SHORT_WORKER_IDLE_TIMEOUT_MS = 100L
 private const val CLIENT_READ_TIMEOUT_MS = 10_000
+private const val SHORT_CLIENT_READ_TIMEOUT_MS = 300
 private const val END_OF_STREAM = -1
 private const val TOKEN = "token"
 
@@ -65,6 +67,7 @@ class AgentServerTest {
         val server = startServer(ConnectionHandler(dispatcher))
         repeat(WORKER_POOL_SIZE + PENDING_CONNECTION_LIMIT) { connect(server) }
         val extraClient = connect(server)
+        extraClient.getOutputStream().write(infoRequestLine())
 
         val reader = extraClient.getInputStream().bufferedReader(StandardCharsets.UTF_8)
         val answer = reader.readLine()
@@ -72,6 +75,17 @@ class AgentServerTest {
         val busy = Response(UNKNOWN_REQUEST_ID, Outcome.Failure(AgentError.Busy))
         assertEquals(DecodeResult.Decoded(busy), ResponseCodec.decode(answer.orEmpty()))
         assertEquals(END_OF_STREAM, reader.read())
+    }
+
+    @Test
+    fun `waits for the request before answering busy`() {
+        val server = startServer(ConnectionHandler(dispatcher))
+        repeat(WORKER_POOL_SIZE + PENDING_CONNECTION_LIMIT) { connect(server) }
+        val extraClient = connect(server).apply { soTimeout = SHORT_CLIENT_READ_TIMEOUT_MS }
+
+        val earlyRead = runCatching { extraClient.getInputStream().read() }
+
+        assertTrue(earlyRead.exceptionOrNull() is SocketTimeoutException, "Read before the request: $earlyRead")
     }
 
     @Test

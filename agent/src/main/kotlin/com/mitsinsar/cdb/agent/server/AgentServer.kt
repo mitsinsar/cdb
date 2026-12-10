@@ -1,14 +1,8 @@
 package com.mitsinsar.cdb.agent.server
 
-import com.mitsinsar.cdb.protocol.response.AgentError
-import com.mitsinsar.cdb.protocol.response.Response
-import com.mitsinsar.cdb.protocol.response.Response.Outcome
-import com.mitsinsar.cdb.protocol.response.ResponseCodec
-import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
-import java.nio.charset.StandardCharsets
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -20,15 +14,14 @@ private const val ANY_FREE_PORT = 0
 private const val ACCEPT_BACKLOG = 50
 private const val ACCEPT_THREAD_NAME = "cdb-agent-accept"
 private const val WORKER_THREAD_NAME = "cdb-agent-worker"
-private val busyAnswer =
-    (ResponseCodec.encode(Response(UNKNOWN_REQUEST_ID, Outcome.Failure(AgentError.Busy))) + "\n")
-        .toByteArray(StandardCharsets.UTF_8)
 
 internal class AgentServer private constructor(
     private val serverSocket: ServerSocket,
     private val connectionHandler: ConnectionHandler,
     workerIdleTimeoutMs: Long,
 ) : AutoCloseable {
+    private val busyRefuser = BusyRefuser(workerIdleTimeoutMs)
+
     private val workers =
         ThreadPoolExecutor(
             WORKER_POOL_SIZE,
@@ -37,7 +30,7 @@ internal class AgentServer private constructor(
             TimeUnit.MILLISECONDS,
             ArrayBlockingQueue(PENDING_CONNECTION_LIMIT),
             { task -> daemonThread(WORKER_THREAD_NAME, task) },
-            { rejected, _ -> (rejected as? ServeConnection)?.socket?.let(::refuseAsBusy) },
+            { rejected, _ -> (rejected as? ServeConnection)?.socket?.let(busyRefuser::refuse) },
         ).apply { allowCoreThreadTimeOut(true) }
 
     val port: Int get() = serverSocket.localPort
@@ -51,6 +44,7 @@ internal class AgentServer private constructor(
     override fun close() {
         serverSocket.close()
         workers.shutdownNow().filterIsInstance<ServeConnection>().forEach { pending -> pending.socket.close() }
+        busyRefuser.close()
     }
 
     private fun acceptConnections() {
@@ -86,23 +80,7 @@ internal class AgentServer private constructor(
     }
 }
 
-// Runs on the accept thread, so it never waits: the answer fits in an empty send buffer, and it skips only the
-// request bytes already received, so closing sends a plain end of stream instead of a reset that could drop the answer.
-private fun refuseAsBusy(socket: Socket) {
-    try {
-        socket.use(::answerBusy)
-    } catch (ignoredClientGone: IOException) {
-        return
-    }
-}
-
-private fun answerBusy(socket: Socket) {
-    socket.getOutputStream().write(busyAnswer)
-    val input = socket.getInputStream()
-    input.skip(input.available().toLong())
-}
-
-private fun daemonThread(
+internal fun daemonThread(
     name: String,
     task: Runnable,
 ): Thread = Thread(task, name).apply { isDaemon = true }
