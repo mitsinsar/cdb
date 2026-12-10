@@ -33,6 +33,10 @@ subprojects {
         config.setFrom(rootProject.file("config/detekt/detekt.yml"))
     }
 
+    tasks.matching { task -> task.name == "check" }.configureEach {
+        dependsOn(tasks.matching { task -> task.name == "detektTest" })
+    }
+
     tasks.withType<Test>().configureEach {
         val needsRealAwt = project.name in modulesNeedingRealAwt || name == realAwtTestTaskName
         val (propertyName, propertyValue) = if (needsRealAwt) hiddenTestProperty else headlessTestProperty
