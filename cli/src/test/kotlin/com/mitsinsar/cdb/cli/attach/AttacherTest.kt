@@ -132,6 +132,16 @@ internal class AttacherTest {
     }
 
     @Test
+    fun `attaches to a JVM whose user carries the computer or domain`() {
+        val jvmAttach = FakeJvmAttach(listOf(notesJvm)) { writeAndLoaded(notes) }
+        val tools = toolsOf(jvmAttach).copy(lookUpProcess = { ProcessLookup.Running("WORKSTATION\\$FAKE_USER") })
+
+        val result = attacher(tools).attach(spec)
+
+        assertEquals(AttachResult.Attached(notes), result)
+    }
+
+    @Test
     fun `reports a JVM of another user`() {
         val tools = toolsOf(FakeJvmAttach(listOf(notesJvm))).copy(lookUpProcess = { ProcessLookup.Running(OTHER_USER) })
 
