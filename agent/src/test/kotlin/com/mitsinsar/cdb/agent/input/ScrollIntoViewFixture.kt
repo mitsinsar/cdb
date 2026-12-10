@@ -59,7 +59,7 @@ internal fun scrollIntoViewOver(
     return ScrollIntoView(
         instantSightReader(edtTreeReader),
         paneAimAtComponent,
-        WheelSteps(input.events, recompositionWait, 1),
+        WheelSteps(input.events, recompositionWait, { 1.0 }),
     )
 }
 

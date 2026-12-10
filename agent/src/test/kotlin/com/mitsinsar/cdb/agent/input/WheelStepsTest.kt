@@ -3,6 +3,7 @@ package com.mitsinsar.cdb.agent.input
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.agent.wait.RecomposerRead
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
+import com.mitsinsar.cdb.protocol.tree.Bounds
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.awt.AWTEvent
@@ -16,6 +17,9 @@ private const val FIXED_TIME_MILLIS = 1_000L
 private const val STEPS = 3
 private const val STEPS_BEFORE_DISCONNECT = 2
 private const val ROTATION_PER_STEP = 5
+private const val PANE_WIDTH = 300.0
+private const val PANE_HEIGHT = 700.0
+private const val POINTS_PER_NOTCH = 100.0
 
 class WheelStepsTest {
     private val posted = mutableListOf<AWTEvent>()
@@ -29,7 +33,8 @@ class WheelStepsTest {
     private val component = object : Component() {}
     private val pointer = PointerTarget(component, AwtPoint(4, 5))
     private val unreadableRecomposer = RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { })
-    private val wheelSteps = WheelSteps(events, unreadableRecomposer, ROTATION_PER_STEP)
+    private val pane = ScrolledPane(pointer, Bounds(0.0, 0.0, PANE_WIDTH, PANE_HEIGHT))
+    private val wheelSteps = WheelSteps(events, unreadableRecomposer, { ROTATION_PER_STEP.toDouble() })
 
     @Test
     fun `turns each direction into its wheel rotation and mask`() {
@@ -56,7 +61,7 @@ class WheelStepsTest {
 
     @Test
     fun `posts one wheel event turning the rotation per step at the pointer for each step`() {
-        val result = wheelSteps.scroll(pointer, WheelScroll(ScrollDirection.RIGHT, STEPS), ClientLink { false })
+        val result = wheelSteps.scroll(pane, WheelScroll(ScrollDirection.RIGHT, STEPS), ClientLink { false })
 
         val wheels = posted.filterIsInstance<MouseWheelEvent>().map(::describe)
         val expected = WheelDescription(component, pointer.location, ROTATION_PER_STEP, InputEvent.SHIFT_DOWN_MASK)
@@ -68,10 +73,21 @@ class WheelStepsTest {
     fun `stops scrolling when the client disconnects`() {
         val leavingClient = ClientLink { posted.size >= STEPS_BEFORE_DISCONNECT }
 
-        val result = wheelSteps.scroll(pointer, WheelScroll(ScrollDirection.DOWN, STEPS), leavingClient)
+        val result = wheelSteps.scroll(pane, WheelScroll(ScrollDirection.DOWN, STEPS), leavingClient)
 
         assertEquals(WheelResult.ClientLeft(STEPS_BEFORE_DISCONNECT), result)
         assertEquals(STEPS_BEFORE_DISCONNECT, posted.size)
+    }
+
+    @Test
+    fun `sizes the notches from the pane's extent along the scroll direction`() {
+        val paneSized = WheelSteps(events, unreadableRecomposer, { extent -> extent / POINTS_PER_NOTCH })
+
+        paneSized.scroll(pane, WheelScroll(ScrollDirection.RIGHT, 1), ClientLink { false })
+        paneSized.scroll(pane, WheelScroll(ScrollDirection.DOWN, 1), ClientLink { false })
+
+        val rotations = posted.filterIsInstance<MouseWheelEvent>().map(MouseWheelEvent::getPreciseWheelRotation)
+        assertEquals(listOf(PANE_WIDTH / POINTS_PER_NOTCH, PANE_HEIGHT / POINTS_PER_NOTCH), rotations)
     }
 
     private data class WheelDescription(

@@ -11,7 +11,7 @@ private const val SHARE_KEPT_ON_TURNING = 0.5
 
 internal data class ScrollRun(
     val request: Command.ScrollUntil,
-    val pointer: PointerTarget,
+    val pane: ScrolledPane,
     val client: ClientLink,
     val deadlineNanos: Long,
 )
@@ -121,7 +121,7 @@ internal class ScrollUntilLoop(
         direction: ScrollDirection,
     ): ScrollStep {
         val wheel = history.wheelToward(direction)
-        return when (wheelSteps.scroll(run.pointer, wheel, run.client)) {
+        return when (wheelSteps.scroll(run.pane, wheel, run.client)) {
             is WheelResult.Scrolled -> ScrollStep.Continued(history.after(wheel))
             is WheelResult.ClientLeft -> answered(clientLeftAnswer(history.steps))
         }

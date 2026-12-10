@@ -42,7 +42,7 @@ internal class ScrollCommand(
         scroll: Command.Scroll,
         client: ClientLink,
     ): Outcome {
-        val result = wheelSteps.scroll(point.pointer, WheelScroll(scroll.direction, scroll.steps), client)
+        val result = wheelSteps.scroll(scrolledPaneOf(point), WheelScroll(scroll.direction, scroll.steps), client)
         return when (result) {
             is WheelResult.Scrolled -> Outcome.Success(CommandResult.Scrolled(point.node, result.steps))
             is WheelResult.ClientLeft -> Outcome.Failure(AgentError.Timeout(clientLeftMessage(result.steps, scroll)))

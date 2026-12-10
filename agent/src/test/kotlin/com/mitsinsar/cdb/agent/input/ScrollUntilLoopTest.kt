@@ -88,9 +88,9 @@ class ScrollUntilLoopTest {
         val recompositionWait = RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { })
         val targetWait = TargetWait({ nowNanos }, { nanos -> nowNanos += nanos })
         val sightReader = ScrollSightReader(edtTreeReader, targetWait, { nowNanos })
-        val loop = ScrollUntilLoop(sightReader, WheelSteps(input.events, recompositionWait, 1), { nowNanos })
-        val pointer = PointerTarget(object : Component() {}, Point(0, 0))
-        return loop.scroll(ScrollRun(scrollUntilLine(), pointer, ClientLink { false }, nowNanos + runTimeoutNanos))
+        val loop = ScrollUntilLoop(sightReader, WheelSteps(input.events, recompositionWait, { 1.0 }), { nowNanos })
+        val pane = ScrolledPane(PointerTarget(object : Component() {}, Point(0, 0)), Bounds(0.0, 0.0, 100.0, 100.0))
+        return loop.scroll(ScrollRun(scrollUntilLine(), pane, ClientLink { false }, nowNanos + runTimeoutNanos))
     }
 
     private fun scrollUntilLine(): Command.ScrollUntil =

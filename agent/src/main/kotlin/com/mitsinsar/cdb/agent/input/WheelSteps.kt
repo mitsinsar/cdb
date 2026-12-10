@@ -2,6 +2,7 @@ package com.mitsinsar.cdb.agent.input
 
 import com.mitsinsar.cdb.agent.server.ClientLink
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
+import com.mitsinsar.cdb.protocol.tree.Bounds
 import java.awt.Point
 import java.awt.event.InputEvent
 
@@ -14,6 +15,17 @@ internal data class WheelScroll(
     val steps: Int,
     val stepShare: Double = WHOLE_STEP,
 )
+
+internal data class ScrolledPane(
+    val pointer: PointerTarget,
+    val bounds: Bounds,
+)
+
+// Without a container the pointer sits at the window's centre, and the window is the best guess at the pane there.
+internal fun scrolledPaneOf(point: TargetPoint.Pointed): ScrolledPane {
+    val bounds = point.node?.bounds ?: Bounds(0.0, 0.0, point.window.width.toDouble(), point.window.height.toDouble())
+    return ScrolledPane(point.pointer, bounds)
+}
 
 internal sealed interface WheelResult {
     data class Scrolled(
@@ -47,27 +59,37 @@ private fun modifiersOf(direction: ScrollDirection): Int =
 internal class WheelSteps(
     private val events: PointerEvents,
     private val recompositionWait: RecompositionWait,
-    private val rotationPerStep: Int,
+    private val stepRotation: StepRotation,
 ) {
     fun scroll(
-        pointer: PointerTarget,
+        pane: ScrolledPane,
         wheel: WheelScroll,
         client: ClientLink,
     ): WheelResult {
         repeat(wheel.steps) { stepsDone ->
             if (client.hasDisconnected()) return WheelResult.ClientLeft(stepsDone)
-            step(pointer, wheel)
+            step(pane, wheel)
         }
         return WheelResult.Scrolled(wheel.steps)
     }
 
     private fun step(
-        pointer: PointerTarget,
+        pane: ScrolledPane,
         wheel: WheelScroll,
     ) {
-        val notch = wheelOf(wheel.direction, pointer.location, events.nowMillis())
+        val notch = wheelOf(wheel.direction, pane.pointer.location, events.nowMillis())
+        val notches = stepRotation.notchesFor(extentAlong(pane.bounds, wheel.direction))
         val mark = recompositionWait.mark()
-        events.postWheel(pointer, notch.copy(rotation = notch.rotation * rotationPerStep * wheel.stepShare))
+        events.postWheel(pane.pointer, notch.copy(rotation = notch.rotation * notches * wheel.stepShare))
         recompositionWait.awaitRecompositionSince(mark)
     }
 }
+
+private fun extentAlong(
+    bounds: Bounds,
+    direction: ScrollDirection,
+): Double =
+    when (direction) {
+        ScrollDirection.UP, ScrollDirection.DOWN -> bounds.height
+        ScrollDirection.LEFT, ScrollDirection.RIGHT -> bounds.width
+    }

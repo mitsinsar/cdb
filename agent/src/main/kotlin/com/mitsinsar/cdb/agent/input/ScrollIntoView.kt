@@ -136,7 +136,8 @@ internal class ScrollIntoView(
     ): IntoViewStep {
         val steps = turn.taken.steps
         if (pointer == null) return answered(IntoViewResult.StillScrolledOut(steps))
-        return when (wheelSteps.scroll(pointer, WheelScroll(sight.direction, STEPS_PER_WHEEL), turn.client)) {
+        val pane = ScrolledPane(pointer, sight.panePoint.viewport)
+        return when (wheelSteps.scroll(pane, WheelScroll(sight.direction, STEPS_PER_WHEEL), turn.client)) {
             is WheelResult.Scrolled -> {
                 IntoViewStep.Continued(
                     turn.taken.copy(previous = sight.node.bounds, steps = steps + STEPS_PER_WHEEL),

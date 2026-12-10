@@ -31,7 +31,7 @@ internal class ScrollUntilCommand(
             )
         return point.toOutcome(timeoutMessage) { containerPoint ->
             answerAfterPointing(containerPoint, timeoutMessage) { pointed ->
-                scrollUntilLoop.scroll(ScrollRun(scrollUntil, pointed.pointer, client, deadlineNanos))
+                scrollUntilLoop.scroll(ScrollRun(scrollUntil, scrolledPaneOf(pointed), client, deadlineNanos))
             }
         }
     }

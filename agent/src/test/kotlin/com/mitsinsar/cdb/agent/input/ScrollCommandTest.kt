@@ -24,7 +24,7 @@ class ScrollCommandTest {
         }
     private val events = PointerEvents({ EventQueue() }, { 0L })
     private val wheelSteps =
-        WheelSteps(events, RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { }), rotationPerStep = 1)
+        WheelSteps(events, RecompositionWait({ RecomposerRead.Unavailable }, { 0L }, { }), stepRotation = { 1.0 })
     private val command = ScrollCommand(edtTargetPointerOver(treeReader), wheelSteps)
 
     @Test

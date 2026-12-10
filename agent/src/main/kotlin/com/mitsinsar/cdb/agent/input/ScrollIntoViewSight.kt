@@ -14,14 +14,14 @@ import com.mitsinsar.cdb.protocol.request.TapTarget
 import com.mitsinsar.cdb.protocol.response.AgentError
 import com.mitsinsar.cdb.protocol.response.MissingSubject
 import com.mitsinsar.cdb.protocol.response.isWaitableMiss
+import com.mitsinsar.cdb.protocol.tree.Bounds
 import com.mitsinsar.cdb.protocol.tree.NodeState
-import com.mitsinsar.cdb.protocol.tree.Point
 import com.mitsinsar.cdb.protocol.tree.UiNode
 import com.mitsinsar.cdb.protocol.tree.WindowTree
 
 internal data class PanePoint(
     val windowIndex: Int,
-    val point: Point,
+    val viewport: Bounds,
 )
 
 internal sealed interface IntoViewSight {
@@ -111,7 +111,7 @@ private fun sightOfNode(
     val pane = nearestClippingPane(windowTree, node) ?: return sightWithoutPane(node, pick)
     val viewport = paneViewport(windowTree, pane) ?: return IntoViewSight.Stuck
     val direction = scrollDirectionToward(node.bounds, viewport) ?: return IntoViewSight.InView(node, pick)
-    return IntoViewSight.OutOfView(node, direction, PanePoint(windowTree.index, viewport.center), pick)
+    return IntoViewSight.OutOfView(node, direction, PanePoint(windowTree.index, viewport), pick)
 }
 
 private fun sightWithoutPane(

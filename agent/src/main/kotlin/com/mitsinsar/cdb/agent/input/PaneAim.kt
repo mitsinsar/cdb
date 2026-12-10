@@ -16,6 +16,6 @@ internal class EdtPaneAim(
 
     private fun aimOnEdt(panePoint: PanePoint): PointerTarget? {
         val window = showingWindows.showingWindow(panePoint.windowIndex) ?: return null
-        return events.resolve(window, panePoint.point)
+        return events.resolve(window, panePoint.viewport.center)
     }
 }

@@ -3,7 +3,6 @@ package com.mitsinsar.cdb.agent.input
 import com.mitsinsar.cdb.agent.tree.namedNode
 import com.mitsinsar.cdb.protocol.request.ScrollDirection
 import com.mitsinsar.cdb.protocol.response.AgentError
-import com.mitsinsar.cdb.protocol.tree.Point
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -19,7 +18,7 @@ class ScrollIntoViewSightTest {
     fun `sees a scrolled out element below the pane as out of view downward`() {
         val sight = intoViewSightOf(paneReadWithSaveAt(BELOW_PANE_Y), request)
 
-        val panePoint = PanePoint(windowIndex = 0, Point(x = 50.0, y = 50.0))
+        val panePoint = PanePoint(windowIndex = 0, paneViewport)
         assertEquals(
             IntoViewSight.OutOfView(saveRowAt(BELOW_PANE_Y), ScrollDirection.DOWN, panePoint, firstMatch),
             sight,
