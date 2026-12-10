@@ -155,8 +155,9 @@ class ScrollIntoViewPlanTest {
     fun `scrolls toward a node the tree reports as showing but the pane only partly shows`() {
         val row = namedNode("Row").withBounds(Bounds(x = 150.0, y = 250.0, width = 50.0, height = 60.0))
         val pane = scrollPane(viewport, row)
+        val visibleArea = checkNotNull(paneViewport(windowOf(pane), pane)) { "The pane has no viewport" }
 
-        val direction = scrollDirectionToward(row.bounds, paneViewport(windowOf(pane), pane) ?: viewport)
+        val direction = scrollDirectionToward(row.bounds, visibleArea)
 
         assertEquals(ScrollDirection.DOWN, direction)
     }
