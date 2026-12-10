@@ -34,7 +34,9 @@ private fun wmiCommandLines(): Map<Long, String> {
 private fun encodedScript(): String =
     Base64.getEncoder().encodeToString(WMI_COMMAND_LINES_SCRIPT.toByteArray(Charsets.UTF_16LE))
 
-private fun pidAndCommandLineOf(line: String): Pair<Long, String>? {
-    val pid = line.substringBefore(PID_SEPARATOR).trim().toLongOrNull() ?: return null
-    return pid to line.substringAfter(PID_SEPARATOR, "")
-}
+private fun pidAndCommandLineOf(line: String): Pair<Long, String>? =
+    line
+        .substringBefore(PID_SEPARATOR)
+        .trim()
+        .toLongOrNull()
+        ?.let { pid -> pid to line.substringAfter(PID_SEPARATOR, "") }

@@ -39,10 +39,10 @@ private fun readableCopiesOf(contents: Transferable): Map<DataFlavor, FlavorData
 private fun copyOfFlavor(
     contents: Transferable,
     flavor: DataFlavor,
-): FlavorData? {
-    val data = runCatching { contents.getTransferData(flavor) }.getOrNull() ?: return null
-    return runCatching { copyOfData(data) }.getOrNull()
-}
+): FlavorData? =
+    runCatching { contents.getTransferData(flavor) }
+        .getOrNull()
+        ?.let { data -> runCatching { copyOfData(data) }.getOrNull() }
 
 private fun copyOfData(data: Any): FlavorData =
     when (data) {
