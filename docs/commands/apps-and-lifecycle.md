@@ -466,7 +466,7 @@ cdb kill --all
 
 `--force` with `--no-force`, `--force` with `--timeout`, and `--all` with `-a` are refused (exit 2).
 
-The first step is SIGTERM on macOS and Linux, so the JVM's shutdown hooks run; on Windows the first step is already forceful. `kill` only stops apps it found through a port file, and first checks that the pid still belongs to the app that wrote it, so a reused pid is never signalled. A port file that fails that check is removed as stale. After a forced stop, cdb removes the app's port file.
+The first step is SIGTERM on macOS and Linux, so the JVM's shutdown hooks run. Windows has no way to ask a process to quit, so there `kill` forces the app at once, and `--no-force` leaves it running (exit 1); `cdb quit` asks the app itself instead. `kill` only stops apps it found through a port file, and first checks that the pid still belongs to the app that wrote it, so a reused pid is never signalled. A port file that fails that check is removed as stale. After a forced stop, cdb removes the app's port file.
 
 ```
 $ cdb kill

@@ -81,8 +81,10 @@ internal class AppStopper(
         processes: List<ProcessHandle>,
         graceMs: Long,
     ): Map<Long, StopResult> {
-        processes.forEach(ProcessHandle::destroy)
-        awaitExits(processes, graceMs)
+        // On Windows a process cannot be asked to quit: destroy() terminates it as destroyForcibly() does.
+        val askable = processes.filter(ProcessHandle::supportsNormalTermination)
+        askable.forEach(ProcessHandle::destroy)
+        awaitExits(askable, graceMs)
         return resultsOf(processes, StopResult.Graceful)
     }
 

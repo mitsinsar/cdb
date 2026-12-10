@@ -65,6 +65,34 @@ class AppStopperTest {
     }
 
     @Test
+    fun `forces at once a process that cannot be asked to quit`() {
+        val process = FakeProcess(pid = 1, quitsOn = Signal.FORCE, clock)
+
+        val results =
+            stopper.stopStarted(
+                startedOf(TerminateOnlyProcess(process)),
+                StopPlan(StopMode.GRACEFUL_THEN_FORCED, TIMEOUT_MS),
+            )
+
+        assertEquals(listOf(StopResult.Forced), results)
+        assertEquals(listOf(FORCED_EXIT_GRACE_MS), process.waitsMs)
+    }
+
+    @Test
+    fun `leaves running a process that cannot be asked to quit when forcing is not allowed`() {
+        val process = FakeProcess(pid = 1, quitsOn = Signal.FORCE, clock)
+
+        val results =
+            stopper.stopStarted(
+                startedOf(TerminateOnlyProcess(process)),
+                StopPlan(StopMode.GRACEFUL_ONLY, TIMEOUT_MS),
+            )
+
+        assertEquals(listOf(StopResult.StillRunning), results)
+        assertEquals(emptyList<Signal>(), process.signals)
+    }
+
+    @Test
     fun `skips the graceful step when forcing at once`() {
         val process = FakeProcess(pid = 1, quitsOn = Signal.FORCE, clock)
 
