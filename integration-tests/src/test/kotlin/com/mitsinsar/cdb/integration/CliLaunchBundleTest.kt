@@ -144,10 +144,7 @@ class CliLaunchBundleTest {
         Files.writeString(record, moved)
     }
 
-    private fun commandLineOf(app: PortFile): String {
-        val info = ProcessHandle.of(app.pid).orElseThrow().info()
-        return info.arguments().map { arguments -> arguments.joinToString(" ") }.orElse("")
-    }
+    private fun commandLineOf(app: PortFile): String = commandLineOf(ProcessHandle.of(app.pid).orElseThrow())
 
     private fun launchBundle(
         cdbHome: Path,

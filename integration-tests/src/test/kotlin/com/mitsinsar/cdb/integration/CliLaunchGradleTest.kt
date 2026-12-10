@@ -235,9 +235,3 @@ private fun launchLogsOf(cdbHome: Path): String {
     val logFiles = Files.list(cdbHome.resolve(LOGS_FOLDER)).use { logs -> logs.toList() }
     return logFiles.joinToString("\n", transform = Files::readString)
 }
-
-private fun commandLineOf(process: ProcessHandle): String =
-    process
-        .info()
-        .commandLine()
-        .orElse("")

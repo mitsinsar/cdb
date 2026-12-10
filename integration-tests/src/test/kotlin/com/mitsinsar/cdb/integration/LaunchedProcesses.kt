@@ -47,15 +47,10 @@ private fun canBeRenamed(file: Path): Boolean {
 fun processesUsing(cdbHome: Path): List<ProcessHandle> = processesMentioning(cdbHome.toString())
 
 fun processesMentioning(text: String): List<ProcessHandle> =
-    ProcessHandle
-        .allProcesses()
-        .filter { process ->
-            process
-                .info()
-                .commandLine()
-                .orElse("")
-                .contains(text)
-        }.toList()
+    commandLinesByPid()
+        .filterValues { commandLine -> commandLine.contains(text) }
+        .keys
+        .mapNotNull { pid -> ProcessHandle.of(pid).orElse(null) }
 
 fun stopProcesses(processes: List<ProcessHandle>) {
     processes.forEach(ProcessHandle::destroy)
