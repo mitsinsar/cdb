@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -107,11 +108,12 @@ class CliLaunchBundleTest {
         @TempDir cdbHome: Path,
         @TempDir elsewhere: Path,
     ) {
+        assumeTrue(apps.root == here.root, "The temporary folder is on another drive, so no relative path reaches it")
         val bundle = TestBundle.write(apps, sample)
         val config = bundle.resolve("Contents/app/$TEST_BUNDLE_NAME.cfg")
 
         withLaunchCleanup(cdbHome) {
-            val first = launchBundle(cdbHome, relativeToHere(bundle))
+            val first = launchBundle(cdbHome, here.relativize(bundle))
             val firstApp = liveApps(cdbHome).single()
             val firstCommandLine = commandLineOf(firstApp)
             Files.writeString(config, Files.readString(config) + "java-options=$RESTART_MARKER\n")
@@ -128,7 +130,7 @@ class CliLaunchBundleTest {
         }
     }
 
-    private fun relativeToHere(path: Path): Path = Path.of("").toAbsolutePath().relativize(path)
+    private val here: Path = Path.of("").toAbsolutePath()
 
     private fun moveRecordTo(
         cdbHome: Path,
