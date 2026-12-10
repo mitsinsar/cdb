@@ -14,6 +14,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 private const val OUTPUT_LINE_TIMEOUT_MS = 10_000L
+private const val SHOWN_OUTPUT_CHARACTERS = 4_000
 
 data class SampleAppOptions(
     val systemProperties: Map<String, String> = emptyMap(),
@@ -38,8 +39,16 @@ class SampleAppProcess private constructor(
         awaitValue(OUTPUT_LINE_TIMEOUT_MS, keepWaiting = process::isAlive) { readOutputLine(lineStart) }
 
     fun describeState(): String {
-        if (!process.isAlive) return "The sample exited with ${process.exitValue()}."
+        if (!process.isAlive) {
+            return "The sample exited with ${process.exitValue()}. Its output ends with:\n${outputTail()}"
+        }
         return "The sample's event dispatch thread:\n${eventThreadStackOf(process.pid())}"
+    }
+
+    // A JVM that crashes prints its fatal error report to standard output.
+    private fun outputTail(): String {
+        if (!Files.exists(stdoutFile)) return ""
+        return Files.readString(stdoutFile).takeLast(SHOWN_OUTPUT_CHARACTERS)
     }
 
     fun errorOutput(): String {
