@@ -26,7 +26,8 @@ fun awaitNamedNode(
     val node = awaitValue(STARTUP_TIMEOUT_MS) { dumpNodes(app).firstOrNull { node -> node.name == name } }
     return checkNotNull(node) {
         "The sample window showed no \"$name\" within $STARTUP_TIMEOUT_MS ms. Windows: ${listWindows(app)}. " +
-            "Its error output ends with:\n${app.errorOutput().takeLast(SHOWN_ERROR_OUTPUT_CHARACTERS)}"
+            "Its error output ends with:\n${app.errorOutput().takeLast(SHOWN_ERROR_OUTPUT_CHARACTERS)}\n" +
+            app.describeState()
     }
 }
 

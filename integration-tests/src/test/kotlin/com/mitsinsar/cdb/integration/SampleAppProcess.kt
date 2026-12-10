@@ -37,6 +37,11 @@ class SampleAppProcess private constructor(
     fun awaitOutputLine(lineStart: String): String? =
         awaitValue(OUTPUT_LINE_TIMEOUT_MS, keepWaiting = process::isAlive) { readOutputLine(lineStart) }
 
+    fun describeState(): String {
+        if (!process.isAlive) return "The sample exited with ${process.exitValue()}."
+        return "The sample's event dispatch thread:\n${eventThreadStackOf(process.pid())}"
+    }
+
     fun errorOutput(): String {
         val stderrFile = cdbHome.resolve(SAMPLE_STDERR_FILE_NAME)
         if (!Files.exists(stderrFile)) return ""
