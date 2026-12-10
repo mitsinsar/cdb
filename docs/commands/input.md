@@ -244,7 +244,7 @@ cdb scroll right --in-tag columns
 | `-w`, `--window` | Window to act on | all windows |
 | `--wait <duration>` | Wait up to this long for the `--in` or `--to` element to appear; `0` fails at once. Above 0, needs a container, `--at` or `--to` and does not go with `--until` | `2s` |
 
-- One step is one wheel event that moves about 50 points: 5 wheel notches on macOS and 4 on Linux. On Windows it is 1 notch (not measured there). `left` and `right` are wheel events with Shift held, which Compose reads as horizontal.
+- One step is one wheel event: 5 wheel notches on macOS and 4 on Linux, about 50 points, and 5 on Windows, where Compose scrolls a quarter of the pane's height for them. `left` and `right` are wheel events with Shift held, which Compose reads as horizontal.
 - With `--until`, cdb reads the tree, and scrolls one step at a time until the element is shown inside the container (or the window). "Shown" means its bounds lie inside the container's, give or take one point, so an element that exists but is off screen in a long column does not count. It stops at the first shown match; `--index` is not accepted.
 - When two steps in a row change nothing inside the container, it has reached the end.
 

@@ -12,10 +12,10 @@ class WheelRotationTest {
     }
 
     @Test
-    fun `turns one notch per step on windows`() {
+    fun `turns five notches per step on windows`() {
         val rotation = wheelRotationPerStep("Windows 11")
 
-        assertEquals(1, rotation)
+        assertEquals(5, rotation)
     }
 
     @Test
