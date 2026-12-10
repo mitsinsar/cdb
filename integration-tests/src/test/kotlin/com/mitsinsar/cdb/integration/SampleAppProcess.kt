@@ -37,6 +37,12 @@ class SampleAppProcess private constructor(
     fun awaitOutputLine(lineStart: String): String? =
         awaitValue(OUTPUT_LINE_TIMEOUT_MS, keepWaiting = process::isAlive) { readOutputLine(lineStart) }
 
+    fun errorOutput(): String {
+        val stderrFile = cdbHome.resolve(SAMPLE_STDERR_FILE_NAME)
+        if (!Files.exists(stderrFile)) return ""
+        return Files.readString(stderrFile)
+    }
+
     private fun readOutputLine(lineStart: String): String? {
         if (!Files.exists(stdoutFile)) return null
         return Files.readAllLines(stdoutFile).firstOrNull { line -> line.startsWith(lineStart) }

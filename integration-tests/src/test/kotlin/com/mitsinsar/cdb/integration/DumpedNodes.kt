@@ -11,6 +11,7 @@ import com.mitsinsar.cdb.protocol.tree.UiNode
 
 const val COUNTER_TIMEOUT_MS = 10_000L
 const val DROPPED_TIMEOUT_MS = 10_000L
+private const val SHOWN_ERROR_OUTPUT_CHARACTERS = 4_000
 
 fun dumpNodes(app: SampleAppProcess): List<UiNode> {
     val outcome = (app.client.send(Command.Dump(window = null)) as? ClientResult.Answered)?.outcome
@@ -23,7 +24,10 @@ fun awaitNamedNode(
     name: String,
 ): UiNode {
     val node = awaitValue(STARTUP_TIMEOUT_MS) { dumpNodes(app).firstOrNull { node -> node.name == name } }
-    return checkNotNull(node) { "The sample window showed no \"$name\" within $STARTUP_TIMEOUT_MS ms" }
+    return checkNotNull(node) {
+        "The sample window showed no \"$name\" within $STARTUP_TIMEOUT_MS ms. " +
+            "Its error output ends with:\n${app.errorOutput().takeLast(SHOWN_ERROR_OUTPUT_CHARACTERS)}"
+    }
 }
 
 fun hasNodeNamedWithin(
