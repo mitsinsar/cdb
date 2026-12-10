@@ -87,8 +87,8 @@ class CliAccessibilityTest {
 
     // Positions depend on the fonts and display of the machine, so a found node is checked against the dump instead.
     private fun assertFoundNodesAreDumped(audit: Audit) {
-        val dumpedNodes = audit.dumpedNodes.map(::placedNodeOf).toSet()
-        val foundNodes = audit.findings.map { finding -> placedNodeOf(finding.fields["node"] as JsonObject) }
+        val dumpedNodes = audit.dumpedNodes.map(::dumpedNodeOf).toSet()
+        val foundNodes = audit.findings.map { finding -> foundNodeOf(finding.fields["node"] as JsonObject) }
         val undumpedNodes = foundNodes.filterNot { node -> node in dumpedNodes }
         assertEquals(emptyList<PlacedNode>(), undumpedNodes, "Found nodes the dump does not have")
     }
@@ -99,19 +99,19 @@ class CliAccessibilityTest {
 
     private fun reportedFindingsOf(findings: List<JsonObject>): List<ReportedFinding> =
         findings.map { finding ->
-            val node = placedNodeOf(finding.fields["node"] as JsonObject)
+            val node = foundNodeOf(finding.fields["node"] as JsonObject)
             val problem = (finding.fields["problem"] as JsonString).value
             ReportedFinding(problem, node.role, node.testTag, sizeOf(node.bounds))
         }
 
-    private fun placedNodeOf(node: JsonObject): PlacedNode =
+    private fun foundNodeOf(node: JsonObject): PlacedNode =
         PlacedNode(
             role = (node.fields["role"] as JsonString).value,
             testTag = (node.fields["testTag"] as? JsonString)?.value,
             bounds = boundsOf(node.fields["bounds"] as JsonObject),
         )
 
-    private fun placedNodeOf(node: UiNode): PlacedNode = PlacedNode(node.role, node.testTag, node.bounds)
+    private fun dumpedNodeOf(node: UiNode): PlacedNode = PlacedNode(node.role, node.testTag, node.bounds)
 
     private fun boundsOf(bounds: JsonObject): Bounds =
         Bounds(pointsOf(bounds, "x"), pointsOf(bounds, "y"), pointsOf(bounds, "width"), pointsOf(bounds, "height"))
