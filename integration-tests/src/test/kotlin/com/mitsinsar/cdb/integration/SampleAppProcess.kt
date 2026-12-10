@@ -45,6 +45,7 @@ class SampleAppProcess private constructor(
     override fun close() {
         client.close()
         stopSampleProcess(process)
+        deleteSampleOutputsOnceReleased(cdbHome)
     }
 
     companion object {

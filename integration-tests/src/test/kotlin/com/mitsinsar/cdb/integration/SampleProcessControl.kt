@@ -31,6 +31,14 @@ internal fun stopSampleProcess(process: Process) {
     process.destroyForcibly().waitFor(EXIT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
 }
 
+// Windows can keep a file open for a moment after the process writing it has exited, and the test's temporary
+// folder cannot be removed while a file in it is open.
+internal fun deleteSampleOutputsOnceReleased(folder: Path) {
+    listOf(SAMPLE_STDOUT_FILE_NAME, SAMPLE_STDERR_FILE_NAME).map(folder::resolve).forEach { file ->
+        awaitCondition(EXIT_TIMEOUT_MS) { runCatching { Files.deleteIfExists(file) }.isSuccess }
+    }
+}
+
 internal fun readTail(file: Path): String {
     if (!Files.exists(file)) return ""
     return Files.readAllLines(file).takeLast(STDERR_TAIL_LINES).joinToString("\n")

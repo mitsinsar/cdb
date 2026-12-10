@@ -19,6 +19,7 @@ class PlainSampleApp private constructor(
 
     override fun close() {
         stopSampleProcess(process)
+        deleteSampleOutputsOnceReleased(folder)
     }
 
     companion object {
