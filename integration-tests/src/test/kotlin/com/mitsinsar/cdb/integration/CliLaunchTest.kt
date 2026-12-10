@@ -8,10 +8,12 @@ import com.mitsinsar.cdb.client.discovery.isProcessAlive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
+import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
@@ -100,6 +102,10 @@ class CliLaunchTest {
         sample: SampleAppBuild,
         @TempDir cdbHome: Path,
     ) {
+        assumeTrue(
+            FileSystems.getDefault().supportedFileAttributeViews().contains("posix"),
+            "No POSIX permissions here",
+        )
         withLaunchCleanup(cdbHome) {
             val launched = launch(cdbHome, listOf("--json") + jarArguments(sample))
             val logFile = Path.of(launched.stdout.substringAfter(LOG_FILE_FIELD).substringBefore('"'))
