@@ -92,7 +92,12 @@ class McpLifecycleTest {
                 mcp.request("initialize", INITIALIZE_PARAMS)
 
                 val launched =
-                    succeeded(mcp.callTool("launch", """{"bundle":"$bundle","env":{"JAVA_HOME":"$javaHome"}}"""))
+                    succeeded(
+                        mcp.callTool(
+                            "launch",
+                            """{"bundle":${jsonTextOf(bundle)},"env":{"JAVA_HOME":${jsonTextOf(javaHome)}}}""",
+                        ),
+                    )
 
                 val structured = launched.fields["structuredContent"] as JsonObject
                 assertEquals(JsonString(TEST_BUNDLE_NAME), structured.fields["name"])
@@ -104,7 +109,7 @@ class McpLifecycleTest {
     private fun gradleLaunchArguments(): String {
         val jvmArgs = hiddenSampleJvmArguments.joinToString(",") { argument -> "\"$argument\"" }
         val folder = repositoryRoot.resolve(NEWEST_SAMPLE_FOLDER)
-        return """{"gradle":true,"cwd":"$folder","gradleArgs":["--offline","--no-daemon"],""" +
+        return """{"gradle":true,"cwd":${jsonTextOf(folder)},"gradleArgs":["--offline","--no-daemon"],""" +
             """"jvmArgs":[$jvmArgs],"timeoutMs":$GRADLE_READY_TIMEOUT_MS}"""
     }
 

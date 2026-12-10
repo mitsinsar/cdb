@@ -28,7 +28,7 @@ class McpRecordTest {
             withSearchField(sample, cdbHome) {
                 McpProcess.start(cdbHome).use { mcp ->
                     mcp.request("initialize", INITIALIZE_PARAMS)
-                    succeeded(mcp.callTool("record", """{"action":"start","frames":"$frames"}"""))
+                    succeeded(mcp.callTool("record", """{"action":"start","frames":${jsonTextOf(frames)}}"""))
                     succeeded(mcp.callTool("tap", """{"text":"Increment"}"""))
                     succeeded(mcp.callTool("wait", """{"text":"Count: 1"}"""))
                     assertTrue(awaitCondition(MCP_ANSWER_TIMEOUT_MS) { hasAFrame(frames) }, "No frame in $frames")
@@ -53,7 +53,7 @@ class McpRecordTest {
             withSearchField(sample, cdbHome) {
                 McpProcess.start(cdbHome).use { mcp ->
                     mcp.request("initialize", INITIALIZE_PARAMS)
-                    succeeded(mcp.callTool("record", """{"action":"start","output":"$gif"}"""))
+                    succeeded(mcp.callTool("record", """{"action":"start","output":${jsonTextOf(gif)}}"""))
                     mcp.closeInput()
                     mcp.awaitExitCode()
                 }
@@ -75,7 +75,7 @@ class McpRecordTest {
         withSearchField(sample, cdbHome) {
             McpProcess.start(cdbHome).use { mcp ->
                 mcp.request("initialize", INITIALIZE_PARAMS)
-                succeeded(mcp.callTool("record", """{"action":"start","output":"$gif"}"""))
+                succeeded(mcp.callTool("record", """{"action":"start","output":${jsonTextOf(gif)}}"""))
                 mcp.terminate()
                 mcp.awaitExitCode()
             }

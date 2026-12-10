@@ -47,8 +47,13 @@ class McpScreenshotTest {
             withSearchField(sample, cdbHome) {
                 McpProcess.start(cdbHome).use { mcp ->
                     mcp.request("initialize", INITIALIZE_PARAMS)
-                    succeeded(mcp.callTool("screenshot", """{"output":"$baseline"}"""))
-                    succeeded(mcp.callTool("screenshot", """{"output":"$current","compare":"$baseline"}"""))
+                    succeeded(mcp.callTool("screenshot", """{"output":${jsonTextOf(baseline)}}"""))
+                    succeeded(
+                        mcp.callTool(
+                            "screenshot",
+                            """{"output":${jsonTextOf(current)},"compare":${jsonTextOf(baseline)}}""",
+                        ),
+                    )
                 }
             }
 

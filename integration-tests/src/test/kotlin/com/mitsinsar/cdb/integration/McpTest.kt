@@ -177,7 +177,9 @@ class McpTest {
     }
 
     private fun launchArguments(sample: SampleAppBuild): String =
-        """{"classpath":"${sample.classpath}","main":"$SAMPLE_MAIN_CLASS","jvmArgs":[$hiddenJvmArgumentsJson]}"""
+        """{"classpath":${jsonTextOf(
+            sample.classpath,
+        )},"main":"$SAMPLE_MAIN_CLASS","jvmArgs":[$hiddenJvmArgumentsJson]}"""
 
     private val hiddenJvmArgumentsJson: String =
         hiddenSampleJvmArguments.joinToString(",") { argument -> "\"$argument\"" }
