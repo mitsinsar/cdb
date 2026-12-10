@@ -97,7 +97,8 @@ class CliLaunchBundleTest {
 
             val copyFolder = Files.list(cdbHome.resolve("copies")).use { folders -> folders.toList().single() }
             assertEquals(0, launched.statusCode, "Stderr: ${launched.stderr}")
-            assertTrue(commandLineOf(liveApps(cdbHome).single()).contains(copyFolder.toString()))
+            val commandLine = commandLineOf(liveApps(cdbHome).single())
+            assertTrue(commandLine.contains(copyFolder.toString()), "$copyFolder is not in $commandLine")
             assertTrue(Files.isRegularFile(copyFolder.resolve("$TEST_BUNDLE_NAME.cfg")))
         }
     }
