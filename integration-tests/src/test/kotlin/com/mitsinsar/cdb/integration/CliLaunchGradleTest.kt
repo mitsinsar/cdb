@@ -179,6 +179,7 @@ class CliLaunchGradleTest {
             assertEquals(0, launched.exitCode, "Stderr: ${launched.stderr}")
             assertEquals(listOf(launchId), liveApps(cdbHome).map { app -> app.launchId })
         }
+        awaitFilesReleased(project)
     }
 
     private fun restartRequest(
