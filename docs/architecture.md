@@ -76,6 +76,6 @@ The agent runs in an app someone else wrote. It must never be the reason that ap
 
 ## Not built yet
 
-Trying cdb by hand on a Linux and a Windows desktop. The first release: the build stages everything for Maven Central, the Gradle Plugin Portal, a GitHub release and the Homebrew tap, but nothing has been uploaded yet ([Releasing](releasing.md)).
+Trying cdb by hand on a Linux and a Windows desktop. Publishing to Maven Central and the Gradle Plugin Portal: the build stages both, but only the GitHub release and the Homebrew tap are uploaded so far ([Releasing](releasing.md)).
 
 Next: [Contributing](contributing.md)

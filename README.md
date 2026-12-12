@@ -96,18 +96,13 @@ The agent is a careful guest: it listens only on `127.0.0.1` with a per-app toke
 
 ## Quick start
 
-cdb is not released yet. Once it is, install the CLI with Homebrew from its tap (Homebrew core's `cdb` is a different tool):
+Install the CLI with Homebrew, from cdb's tap (Homebrew core's `cdb` is a different tool):
 
 ```bash
 brew install mitsinsar/tap/cdb
 ```
 
-Until then, build the CLI (needs JDK 21) and put it on your `PATH`:
-
-```bash
-./gradlew :cli:installDist
-export PATH="$PWD/cli/build/install/cdb/bin:$PATH"
-```
+Not on a Mac with Homebrew? Download `cdb-<version>.tar.gz` or `.zip` from the [latest release](https://github.com/mitsinsar/cdb/releases/latest), unpack it, and put its `bin` folder on your `PATH`. It needs JDK 17 or newer.
 
 Start your app through cdb, which loads the agent. Your app's code doesn't change:
 
@@ -132,7 +127,7 @@ Other ways to load the agent: the Gradle plugin `com.mitsinsar.cdb` for `./gradl
 
 ## Status
 
-cdb is early and unreleased: nothing is published yet, so build it from source.
+cdb is early. Version 0.1.0 is out: the CLI installs with Homebrew or from the [GitHub release](https://github.com/mitsinsar/cdb/releases/latest). The Gradle plugin and the libraries (`cdb-hooks`, `cdb-client`) are not published yet, so build those from source.
 
 - Tested on **macOS**, with Compose Desktop **1.5.12 to 1.12.2**, on **JDK 21**.
 - Linux is experimental: the full test suite passes on Ubuntu under Xvfb, without a desktop.

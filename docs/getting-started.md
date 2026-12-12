@@ -14,13 +14,15 @@ cdb is tested on macOS with Compose 1.5.12 and 1.12.2 on JDK 21. Its full test s
 
 ## Build and install the CLI
 
-Once cdb is released, install it with Homebrew from its tap; Homebrew core has an unrelated formula named `cdb`, so name the tap:
+Install it with Homebrew from its tap; Homebrew core has an unrelated formula named `cdb`, so name the tap:
 
 ```bash
 brew install mitsinsar/tap/cdb
 ```
 
-cdb is not released yet. Until it is, build it from source:
+Without Homebrew, download `cdb-<version>.tar.gz` or `.zip` from the [latest release](https://github.com/mitsinsar/cdb/releases/latest), unpack it, and add its `bin` folder to your `PATH`. The unpacked folder has the same layout as the build below.
+
+To build it from source instead:
 
 ```bash
 git clone <this repository> cdb
