@@ -143,7 +143,7 @@ Other ways to load the agent: the Gradle plugin `com.mitsinsar.cdb` for `./gradl
 
 ## Status
 
-cdb is early. Version 0.1.0 is out: the CLI installs with Homebrew or from the [GitHub release](https://github.com/mitsinsar/cdb/releases/latest). The libraries (`cdb-hooks`, `cdb-client`, `cdb-agent`, `cdb-protocol`) are on Maven Central as `0.1.0`. The Gradle plugin is waiting for the Gradle Plugin Portal's review; until it is approved, include this repository's build, as [Gradle plugin](docs/gradle-plugin.md) shows.
+cdb is early. Version 0.1.0 is out: the CLI installs with Homebrew or from the [GitHub release](https://github.com/mitsinsar/cdb/releases/latest). The Gradle plugin is on the Gradle Plugin Portal, and the libraries (`cdb-hooks`, `cdb-client`, `cdb-agent`, `cdb-protocol`) are on Maven Central, all as `0.1.0`.
 
 - Tested on **macOS**, with Compose Desktop **1.5.12 to 1.12.2**, on **JDK 21**.
 - Linux is experimental: the full test suite passes on Ubuntu under Xvfb, without a desktop.

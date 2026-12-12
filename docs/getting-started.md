@@ -81,19 +81,11 @@ The app runs detached: it keeps running when the terminal closes, and its output
 
 ### B. The Gradle plugin
 
-The plugin `com.mitsinsar.cdb` adds the agent to your app's `run` task. It is built in this repository and not published yet, so include this repository's build in your app's `settings.gradle.kts`:
-
-```kotlin
-pluginManagement {
-    includeBuild("/path/to/cdb")
-}
-```
-
-Then apply it in the app's `build.gradle.kts`:
+The plugin `com.mitsinsar.cdb` adds the agent to your app's `run` task. Apply it in the app's `build.gradle.kts`; it comes from the Gradle Plugin Portal:
 
 ```kotlin
 plugins {
-    id("com.mitsinsar.cdb")
+    id("com.mitsinsar.cdb") version "0.1.0"
 }
 ```
 

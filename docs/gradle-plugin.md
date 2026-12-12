@@ -10,11 +10,13 @@ The plugin lives in this repository, in the `gradle-plugin` module. It will be p
 
 ```kotlin
 plugins {
-    id("com.mitsinsar.cdb") version "<version>"
+    id("com.mitsinsar.cdb") version "0.1.0"
 }
 ```
 
-It is not published yet. Until then, include this repository's build in your app's `settings.gradle.kts`:
+It is on the Gradle Plugin Portal, where Gradle looks by default, so no repository entry is needed. It works from Gradle 8.9 (see [Compatibility](#compatibility)).
+
+To try an unreleased version, include a checkout of this repository in your app's `settings.gradle.kts` instead, and apply the plugin without a version:
 
 ```kotlin
 pluginManagement {
@@ -22,15 +24,7 @@ pluginManagement {
 }
 ```
 
-This needs Gradle 9.3 or newer in the app's build: `includeBuild` makes the app's Gradle configure cdb's whole build, and cdb's build uses the Shadow plugin 9.6.1, which fails to configure on Gradle 9.0 and older (9.1 and 9.2 were not tried). The plugin itself works from Gradle 8.9 once it is published (see [Compatibility](#compatibility)).
-
-Then apply the plugin in the app's `build.gradle.kts`:
-
-```kotlin
-plugins {
-    id("com.mitsinsar.cdb")
-}
-```
+This needs Gradle 9.3 or newer in the app's build: `includeBuild` makes the app's Gradle configure cdb's whole build, and cdb's build uses the Shadow plugin 9.6.1, which fails to configure on Gradle 9.0 and older (9.1 and 9.2 were not tried).
 
 That is all. Run the app as usual and check that cdb sees it:
 

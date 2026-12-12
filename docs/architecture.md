@@ -76,6 +76,6 @@ The agent runs in an app someone else wrote. It must never be the reason that ap
 
 ## Not built yet
 
-Trying cdb by hand on a Linux and a Windows desktop. The Gradle plugin is uploaded to the Gradle Plugin Portal and waits for its review ([Releasing](releasing.md)).
+Trying cdb by hand on a Linux and a Windows desktop.
 
 Next: [Contributing](contributing.md)
