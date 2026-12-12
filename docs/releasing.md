@@ -106,14 +106,14 @@ Anyone can run this, offline, with no secret. It stages everything a release wou
 6. **Update the tap:** copy `build/release/homebrew/cdb.rb` into a clone of `mitsinsar/homebrew-tap` as `Formula/cdb.rb`. Before the first push, run Homebrew's checks on it, which were never run during the build (they need RuboCop, which Homebrew downloads): `brew audit --strict --formula mitsinsar/tap/cdb` and `brew style mitsinsar/tap/cdb` with the tap clone in place. Homebrew 7 loads a tap's formulae for `audit` only once you trust it: `brew trust mitsinsar/tap`, once. Commit and push, then check it with `brew install mitsinsar/tap/cdb && brew test cdb`.
 7. **Start the next version:** set `version` to the next `-SNAPSHOT` in `gradle.properties` and commit.
 
-## After the first release
+## After each release
 
-The user docs say each artifact is "not published yet" and keep the from-source recipes. After the first release, change them to the coordinates:
+The user docs name the released version. Change it to the new one in:
 
 - [App hooks](hooks.md): `implementation("com.mitsinsar:cdb-hooks:<version>")`.
 - [Client library](client-library.md): `testImplementation("com.mitsinsar:cdb-client:<version>")`.
-- [Gradle plugin](gradle-plugin.md) and [Getting started](getting-started.md): `id("com.mitsinsar.cdb") version "<version>"`, from the Gradle Plugin Portal. Users need no `pluginManagement` repository entry, since Gradle looks there by default.
-- [Getting started](getting-started.md) and the [README](../README.md): `brew install mitsinsar/tap/cdb`.
+- [Gradle plugin](gradle-plugin.md) and [Getting started](getting-started.md): `id("com.mitsinsar.cdb") version "<version>"`.
+- The [README](../README.md)'s Status.
 
 ## What the build uses
 

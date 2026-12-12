@@ -10,31 +10,23 @@ app.tap(Select.text("Sign in"))
 app.waitFor(Select.text("Welcome, Ada"))
 ```
 
-**It is not published yet.** Its coordinates will be `com.mitsinsar:cdb-client`; until the first release there is no Maven artifact, so use it from a checkout of cdb, as below. The API may still change before the first release.
+The API may still change while cdb is below 1.0.
 
 ## Adding it
 
-Inside the cdb build, depend on the module:
+The library is `com.mitsinsar:cdb-client`, on Maven Central:
+
+```kotlin
+dependencies {
+    testImplementation("com.mitsinsar:cdb-client:0.1.0")
+}
+```
+
+Inside the cdb build, depend on the module instead:
 
 ```kotlin
 dependencies {
     testImplementation(project(":client"))
-}
-```
-
-From another Gradle build, include a cdb checkout as a composite build and substitute the module (not tried yet; a published release will replace this with a normal dependency):
-
-```kotlin
-// settings.gradle.kts
-includeBuild("../cdb") {
-    dependencySubstitution {
-        substitute(module("com.mitsinsar:cdb-client")).using(project(":client"))
-    }
-}
-
-// build.gradle.kts
-dependencies {
-    testImplementation("com.mitsinsar:cdb-client")
 }
 ```
 

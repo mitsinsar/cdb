@@ -20,23 +20,11 @@ The hooks are optional. Every other cdb command works on an app without them.
 
 ## Adding it
 
-The library is `com.mitsinsar:cdb-hooks`. **It is not published yet;** until it is, build the jar from a checkout of cdb and add it as a file:
-
-```bash
-./gradlew :hooks:jar    # writes hooks/build/libs/cdb-hooks.jar
-```
+The library is `com.mitsinsar:cdb-hooks`, on Maven Central:
 
 ```kotlin
 dependencies {
-    implementation(files("/path/to/cdb/hooks/build/libs/cdb-hooks.jar"))
-}
-```
-
-Once it is published:
-
-```kotlin
-dependencies {
-    implementation("com.mitsinsar:cdb-hooks:<version>")
+    implementation("com.mitsinsar:cdb-hooks:0.1.0")
 }
 ```
 
