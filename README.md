@@ -8,7 +8,7 @@ Drive any Compose Desktop app from your terminal, your tests, or an AI agent.
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![JDK 17+ for the CLI](https://img.shields.io/badge/CLI-JDK%2017%2B-e76f00)
 ![Compose 1.5.12+](https://img.shields.io/badge/Compose-1.5.12%2B-4285f4)
-![Platform: macOS, Linux experimental](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Linux%20experimental-lightgrey)
+![Platform: macOS; Linux and Windows experimental](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Linux%2C%20Windows%20experimental-lightgrey)
 
 <img src="docs/images/hero.gif" alt="A terminal runs cdb tap, type, key, wait and state while a small Tasks app ticks off a task and adds a new one" width="100%"/>
 
@@ -22,7 +22,7 @@ cdb reads a running Compose Desktop app's UI tree and sends input into it: tap, 
 
 It has three parts: a **Java agent** loaded into your app's process, which reads the windows' accessibility trees and sends input into them, so your real mouse and keyboard are never touched; the **`cdb` CLI**, which talks to the agent over a localhost socket; and **`cdb mcp`**, which offers the same commands as tools to Claude Code and other AI agents.
 
-> **macOS first.** cdb is tested on macOS. Linux and Windows are experimental: the test suite passes on Linux without a desktop, but cdb has not been tried on a Linux desktop, and Windows is untested. Expect rough edges, and please open an issue with what you find. See [Status](#status).
+> **macOS first.** cdb is tested on macOS. Linux and Windows are experimental: the test suite passes on both in CI, but cdb has not been tried by hand on a Linux or Windows desktop. Expect rough edges, and please open an issue with what you find. See [Status](#status).
 
 ## Why
 
@@ -136,7 +136,7 @@ cdb is early and unreleased: nothing is published yet, so build it from source.
 
 - Tested on **macOS**, with Compose Desktop **1.5.12 to 1.12.2**, on **JDK 21**.
 - Linux is experimental: the full test suite passes on Ubuntu under Xvfb, without a desktop.
-- Windows is experimental and untested.
+- Windows is experimental: the full test suite passes on Windows in CI, but cdb has not been tried by hand on a Windows desktop. Tests that open a popup in its own window are skipped there, because Compose's renderer crashes on the CI machine when one opens.
 - The app needs a full JDK with `java.instrument`. Packaged apps usually ship without it, so `cdb launch MyApp.app` runs the app's own jars on your JDK.
 
 ## Documentation
