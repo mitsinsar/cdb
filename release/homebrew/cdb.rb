@@ -1,5 +1,5 @@
 class Cdb < Formula
-  desc "Inspect and drive Compose Desktop apps from the command line"
+  desc "Inspect and drive Compose Desktop apps from a terminal"
   homepage "https://github.com/mitsinsar/cdb"
   url "https://github.com/mitsinsar/cdb/releases/download/v@VERSION@/cdb-@VERSION@.tar.gz"
   sha256 "@SHA256@"
