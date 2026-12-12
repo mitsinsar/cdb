@@ -103,7 +103,7 @@ Anyone can run this, offline, with no secret. It stages everything a release wou
    ```
 
    The formula's `url` points at `https://github.com/mitsinsar/cdb/releases/download/v<version>/cdb-<version>.tar.gz`, so the tag and the file name must match.
-6. **Update the tap:** copy `build/release/homebrew/cdb.rb` into a clone of `mitsinsar/homebrew-tap` as `Formula/cdb.rb`. Before the first push, run Homebrew's checks on it, which were never run during the build (they need RuboCop, which Homebrew downloads): `brew audit --strict --formula mitsinsar/tap/cdb` and `brew style mitsinsar/tap/cdb` with the tap clone in place. Commit and push, then check it with `brew install mitsinsar/tap/cdb && brew test cdb`.
+6. **Update the tap:** copy `build/release/homebrew/cdb.rb` into a clone of `mitsinsar/homebrew-tap` as `Formula/cdb.rb`. Before the first push, run Homebrew's checks on it, which were never run during the build (they need RuboCop, which Homebrew downloads): `brew audit --strict --formula mitsinsar/tap/cdb` and `brew style mitsinsar/tap/cdb` with the tap clone in place. Homebrew 7 loads a tap's formulae for `audit` only once you trust it: `brew trust mitsinsar/tap`, once. Commit and push, then check it with `brew install mitsinsar/tap/cdb && brew test cdb`.
 7. **Start the next version:** set `version` to the next `-SNAPSHOT` in `gradle.properties` and commit.
 
 ## After the first release
