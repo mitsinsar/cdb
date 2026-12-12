@@ -94,6 +94,22 @@ Every command has `--help` with an example, `--json` for scripts, and the same [
 
 The agent is a careful guest: it listens only on `127.0.0.1` with a per-app token, does nothing until asked, never blocks the UI thread, and brings no dependency that could clash with your app's.
 
+## How it works
+
+```
+ your Compose app                                outside
+┌──────────────────────────────┐
+│  your UI                     │
+│    ▲ reads tree  ▲ input     │
+│  cdb agent (-javaagent)      │◄── localhost + token ── cdb CLI / cdb mcp
+└──────────────────────────────┘
+```
+
+1. **The agent joins your app** as a `-javaagent`, added by the Gradle plugin or `cdb launch`. It opens a localhost socket and writes its port and token to `~/.cdb/apps/`, where the CLI finds it.
+2. **It reads the screen** from the accessibility tree Compose builds for screen readers, with each node's text, test tag, role and state.
+3. **It acts like a user** by posting real mouse and key events into the window. Your own mouse never moves, so it works in the background and on CI.
+4. **It waits for the UI to settle** after each action, so scripts don't need `sleep`.
+
 ## Quick start
 
 Install the CLI with Homebrew, from cdb's tap (Homebrew core's `cdb` is a different tool):
