@@ -25,6 +25,7 @@ import com.mitsinsar.cdb.client.connection.ClientResult
 import com.mitsinsar.cdb.client.samplePortFile
 import com.mitsinsar.cdb.client.writePortFile
 import com.mitsinsar.cdb.protocol.discovery.PortFileLocation
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -38,8 +39,6 @@ import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.TimeUnit
 
 private const val SLEEP_SECONDS = "60"
-private const val SLEEP_PROGRAM = "sleep"
-private const val WINDOWS_PROGRAM_SUFFIX = ".exe"
 private const val CHILD_EXIT_TIMEOUT_MS = 10_000L
 private const val OWNER_ALL = "rwx------"
 private const val SLEEPING_WRAPPER = "#!/bin/sh\nexec /bin/sleep $SLEEP_SECONDS\n"
@@ -55,6 +54,13 @@ class LaunchCommandTest {
     private val agentJar by lazy { Files.createFile(home.resolve("cdb-agent.jar")) }
     private val pluginJar by lazy { Files.createFile(home.resolve("cdb-gradle-plugin.jar")) }
     private var launchedJvmAttach: LaunchedJvmAttach = StubLaunchedJvmAttach(JvmPids.Listed(emptySet()))
+    private val childrenBeforeTest = aliveChildren().map(ProcessHandle::pid).toSet()
+
+    // A shell wrapper is not yet the program it execs when the launch returns, so children are told apart by pid.
+    @AfterEach
+    fun stopLaunchedChildren() {
+        stopAndAwait(launchedChildren())
+    }
 
     @Test
     fun `shows the packaged app form in help`() {
@@ -263,7 +269,7 @@ class LaunchCommandTest {
         val result = runWithUnreadableApps(listOf("launch", "--", "sleep", SLEEP_SECONDS))
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
-        assertEquals(emptyList<ProcessHandle>(), sleepingChildren())
+        assertEquals(emptyList<ProcessHandle>(), launchedChildren())
     }
 
     @Test
@@ -277,8 +283,7 @@ class LaunchCommandTest {
     @Test
     fun `keeps the app with keep on failure when the apps folder cannot be read`() {
         val result = runWithUnreadableApps(listOf("launch", "--keep-on-failure", "--", "sleep", SLEEP_SECONDS))
-        val kept = sleepingChildren()
-        stopAndAwait(kept)
+        val kept = launchedChildren()
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
         assertEquals(1, kept.size)
@@ -319,7 +324,6 @@ class LaunchCommandTest {
         writePortFile(home, samplePortFile(pid = 4812L, name = "Notes").copy(launchId = "launch-1"))
 
         val result = run(listOf("launch", "--gradle", "--cwd", project.toString(), "--until", "agent"))
-        stopAndAwait(sleepingChildren())
 
         assertEquals(ExitCode.DONE.value, result.statusCode, "Stderr: ${result.stderr}")
         assertFalse(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
@@ -341,7 +345,6 @@ class LaunchCommandTest {
 
         val result =
             runWithUnreadableApps(listOf("launch", "--gradle", "--cwd", project.toString(), "--keep-on-failure"))
-        stopAndAwait(sleepingChildren())
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
         assertTrue(Files.exists(gradleInitScriptFile(home, "launch-1")), "Stderr: ${result.stderr}")
@@ -365,7 +368,6 @@ class LaunchCommandTest {
         writePortFile(home, samplePortFile(pid = 4812L, name = "Notes").copy(launchId = "launch-1"))
 
         val result = run(listOf("launch", "--until", "agent", "--", "sleep", SLEEP_SECONDS))
-        stopAndAwait(sleepingChildren())
 
         assertEquals(ExitCode.DONE.value, result.statusCode, "Stderr: ${result.stderr}")
         val record = records.list().singleOrNull()
@@ -389,7 +391,7 @@ class LaunchCommandTest {
 
         assertEquals(ExitCode.NO_APP.value, result.statusCode, "Stderr: ${result.stderr}")
         assertTrue(result.stderr.contains("no jdk.attach"), "Stderr: ${result.stderr}")
-        assertEquals(emptyList<ProcessHandle>(), sleepingChildren())
+        assertEquals(emptyList<ProcessHandle>(), launchedChildren())
     }
 
     @Test
@@ -434,23 +436,15 @@ class LaunchCommandTest {
         return project
     }
 
-    private fun sleepingChildren(): List<ProcessHandle> =
+    private fun launchedChildren(): List<ProcessHandle> =
+        aliveChildren().filter { child -> child.pid() !in childrenBeforeTest }
+
+    private fun aliveChildren(): List<ProcessHandle> =
         ProcessHandle
             .current()
             .children()
-            .filter { child ->
-                child.isAlive && programNameOf(child) == SLEEP_PROGRAM
-            }.toList()
-
-    private fun programNameOf(child: ProcessHandle): String {
-        val command = child.info().command().orElse("")
-        return Path
-            .of(command)
-            .fileName
-            ?.toString()
-            .orEmpty()
-            .removeSuffix(WINDOWS_PROGRAM_SUFFIX)
-    }
+            .filter(ProcessHandle::isAlive)
+            .toList()
 
     // A child still exiting keeps its log open, and Windows cannot delete an open file from the temporary folder.
     private fun stopAndAwait(children: List<ProcessHandle>) {
