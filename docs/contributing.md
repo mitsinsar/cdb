@@ -50,6 +50,16 @@ The inspector's page has no JavaScript test runner. Its files are checked as tex
 
 To fix formatting, run `./gradlew ktlintFormat`. The Gradle plugin, `hooks` and `build-logic` are Java, which ktlint and detekt do not check; they compile with `-Xlint:all -Werror`.
 
+## Linux
+
+Gradle needs JDK 21 and does not download a toolchain. On distributions whose package repositories ship a newer JDK (such as Fedora 45 with JDK 25), install a separate JDK 21 (for example Eclipse Temurin 21) and point `JAVA_HOME` at it.
+
+Run local checks under Xvfb so desktop environments such as KWin on Wayland do not pull the off-screen test windows (`-20000,-20000`) back onto the visible display:
+
+```bash
+xvfb-run --auto-servernum ./gradlew check
+```
+
 ## Tests stay invisible
 
 Test runs must not get in the way of the person running them:
