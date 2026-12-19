@@ -10,6 +10,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import javax.swing.RootPaneContainer
 
 internal const val SCREEN_CAPTURE_TIMEOUT_MS = 3_000L
@@ -57,32 +58,98 @@ private fun capturedOrBlank(
 }
 
 // On Linux Wayland, Robot screen capture can hang indefinitely while holding JDK's internal ScreencastHelper lock,
-// blocking every later capture too. Run each grab on a daemon thread with a timeout and fail fast after the first hang.
+// blocking every later capture too. Run each grab on a daemon thread with a timeout; fail fast while a timed-out grab
+// is still running, and allow a new capture once it finishes.
 internal class ScreenCapture(
     private val timeoutMs: Long = SCREEN_CAPTURE_TIMEOUT_MS,
     private val grabber: ScreenGrabber = ScreenGrabber(::grabWithRobot),
 ) : ScreenGrabber {
-    private val hasTimedOut = AtomicBoolean(false)
+    private val inFlight = AtomicReference<InFlightGrab?>()
 
     override fun grab(bounds: Rectangle): ScreenGrab {
-        if (hasTimedOut.get()) return ScreenGrab.TimedOut
-        val outcome = CompletableFuture<Result<ScreenGrab>>()
-        Thread({ outcome.complete(runCatching { grabber.grab(bounds) }) }, SCREEN_CAPTURE_THREAD_NAME)
-            .apply { isDaemon = true }
-            .start()
-        return awaitGrab(outcome)
+        val deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        while (true) {
+            val existing = inFlight.get()
+            if (existing != null && !waitForInFlight(existing, deadlineNanos)) return ScreenGrab.TimedOut
+            if (existing != null) continue
+            val current = InFlightGrab()
+            if (inFlight.compareAndSet(null, current)) return runGrab(bounds, current, deadlineNanos)
+        }
     }
 
-    private fun awaitGrab(outcome: CompletableFuture<Result<ScreenGrab>>): ScreenGrab =
+    private fun runGrab(
+        bounds: Rectangle,
+        grab: InFlightGrab,
+        deadlineNanos: Long,
+    ): ScreenGrab {
+        runCatching { startGrabThread(bounds, grab) }
+            .onFailure { failure ->
+                inFlight.compareAndSet(grab, null)
+                grab.outcome.complete(Result.failure(failure))
+            }.getOrThrow()
+        return awaitGrab(grab, deadlineNanos)
+    }
+
+    private fun startGrabThread(
+        bounds: Rectangle,
+        grab: InFlightGrab,
+    ) {
+        Thread(
+            {
+                val result =
+                    try {
+                        runCatching { grabber.grab(bounds) }
+                    } finally {
+                        inFlight.compareAndSet(grab, null)
+                    }
+                grab.outcome.complete(result)
+            },
+            SCREEN_CAPTURE_THREAD_NAME,
+        ).apply { isDaemon = true }.start()
+    }
+
+    private fun awaitGrab(
+        grab: InFlightGrab,
+        deadlineNanos: Long,
+    ): ScreenGrab =
         try {
-            outcome.get(timeoutMs, TimeUnit.MILLISECONDS).getOrThrow()
+            grab.outcome.get(remainingNanos(deadlineNanos), TimeUnit.NANOSECONDS).getOrThrow()
         } catch (ignoredTimedOut: TimeoutException) {
-            hasTimedOut.set(true)
+            grab.markTimedOut()
             ScreenGrab.TimedOut
         } catch (interrupted: InterruptedException) {
             Thread.currentThread().interrupt()
             throw interrupted
         }
+
+    private fun waitForInFlight(
+        existing: InFlightGrab,
+        deadlineNanos: Long,
+    ): Boolean {
+        if (existing.isTimedOut.get()) return false
+        return try {
+            existing.outcome.get(remainingNanos(deadlineNanos), TimeUnit.NANOSECONDS)
+            inFlight.get() !== existing && deadlineNanos - System.nanoTime() > 0L
+        } catch (ignoredTimedOut: TimeoutException) {
+            existing.markTimedOut()
+            false
+        } catch (interrupted: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw interrupted
+        }
+    }
+
+    private fun remainingNanos(deadlineNanos: Long): Long = (deadlineNanos - System.nanoTime()).coerceAtLeast(0L)
+
+    private class InFlightGrab {
+        val isTimedOut = AtomicBoolean(false)
+        val outcome = CompletableFuture<Result<ScreenGrab>>()
+
+        fun markTimedOut() {
+            isTimedOut.set(true)
+            outcome.complete(Result.success(ScreenGrab.TimedOut))
+        }
+    }
 }
 
 private fun grabWithRobot(bounds: Rectangle): ScreenGrab {

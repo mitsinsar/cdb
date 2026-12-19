@@ -2,12 +2,14 @@ package com.mitsinsar.cdb.agent.screenshot
 
 import com.mitsinsar.cdb.protocol.response.CaptureMethod
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.awt.Rectangle
 import java.awt.image.BufferedImage
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -92,8 +94,10 @@ class ScreenCaptureTest {
     @Test
     fun `times out when the underlying grab blocks`() {
         val release = CountDownLatch(1)
+        val stuckThread = AtomicReference<Thread>()
         val capture =
             ScreenCapture(SHORT_TIMEOUT_MS) {
+                stuckThread.set(Thread.currentThread())
                 release.await()
                 ScreenGrab.Unavailable
             }
@@ -103,33 +107,121 @@ class ScreenCaptureTest {
                 capture.grab(area.bounds)
             } finally {
                 release.countDown()
+                stuckThread.get()?.join(LONG_TIMEOUT_MS)
             }
 
         assertEquals(ScreenGrab.TimedOut, grab)
     }
 
     @Test
-    fun `fails fast without calling the grabber again after the first timeout`() {
+    fun `fails fast while a timed out grab is still running and allows a new capture once it finishes`() {
         val started = CountDownLatch(1)
         val release = CountDownLatch(1)
+        val stuckThread = AtomicReference<Thread>()
         val calls = AtomicInteger(0)
+        val image = nonBlankImage()
         val capture =
             ScreenCapture(SHORT_TIMEOUT_MS) {
-                calls.incrementAndGet()
-                started.countDown()
-                release.await()
-                ScreenGrab.Unavailable
+                if (calls.incrementAndGet() == 1) {
+                    stuckThread.set(Thread.currentThread())
+                    started.countDown()
+                    release.await()
+                    return@ScreenCapture ScreenGrab.Unavailable
+                }
+                ScreenGrab.Captured(image)
             }
 
         try {
             assertEquals(ScreenGrab.TimedOut, capture.grab(area.bounds))
-            assertEquals(ScreenGrab.TimedOut, capture.grab(area.bounds))
             assertTrue(started.await(LONG_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+            assertEquals(ScreenGrab.TimedOut, capture.grab(area.bounds))
+            assertEquals(1, calls.get())
         } finally {
             release.countDown()
         }
 
-        assertEquals(1, calls.get())
+        awaitThreadFinish(stuckThread)
+        assertEquals(ScreenGrab.Captured(image), capture.grab(area.bounds))
+        assertEquals(2, calls.get())
+    }
+
+    @Test
+    fun `allows a new capture after a timed out grab finishes with an error`() {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val stuckThread = AtomicReference<Thread>()
+        val calls = AtomicInteger(0)
+        val image = nonBlankImage()
+        val capture =
+            ScreenCapture(SHORT_TIMEOUT_MS) {
+                if (calls.incrementAndGet() == 1) {
+                    stuckThread.set(Thread.currentThread())
+                    started.countDown()
+                    release.await()
+                    error("portal cancelled")
+                }
+                ScreenGrab.Captured(image)
+            }
+
+        try {
+            assertEquals(ScreenGrab.TimedOut, capture.grab(area.bounds))
+            assertTrue(started.await(LONG_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+            assertEquals(ScreenGrab.TimedOut, capture.grab(area.bounds))
+            assertEquals(1, calls.get())
+        } finally {
+            release.countDown()
+        }
+
+        awaitThreadFinish(stuckThread)
+        assertEquals(ScreenGrab.Captured(image), capture.grab(area.bounds))
+        assertEquals(2, calls.get())
+    }
+
+    @Test
+    fun `waits for an active grab that has not timed out instead of failing fast`() {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val calls = AtomicInteger(0)
+        val image = nonBlankImage()
+        val capture =
+            ScreenCapture(LONG_TIMEOUT_MS) {
+                if (calls.incrementAndGet() == 1) {
+                    started.countDown()
+                    release.await()
+                }
+                ScreenGrab.Captured(image)
+            }
+        val firstGrab = CompletableFuture.supplyAsync { capture.grab(area.bounds) }
+        val secondGrab = CompletableFuture<ScreenGrab>()
+
+        try {
+            assertTrue(started.await(LONG_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+            val secondCaller =
+                Thread { secondGrab.complete(capture.grab(area.bounds)) }.apply {
+                    isDaemon = true
+                    start()
+                }
+            awaitThreadWaiting(secondCaller)
+            assertEquals(1, calls.get())
+            assertFalse(secondGrab.isDone)
+            release.countDown()
+            assertEquals(ScreenGrab.Captured(image), firstGrab.get(LONG_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+            assertEquals(ScreenGrab.Captured(image), secondGrab.get(LONG_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+            secondCaller.join(LONG_TIMEOUT_MS)
+        } finally {
+            release.countDown()
+        }
+
+        assertEquals(2, calls.get())
+    }
+
+    @Test
+    fun `timeout message explains the wayland portal hang without mentioning macos`() {
+        assertTrue(SCREEN_CAPTURE_TIMEOUT_MESSAGE.contains("$SCREEN_CAPTURE_TIMEOUT_MS ms"))
+        assertTrue(SCREEN_CAPTURE_TIMEOUT_MESSAGE.contains("Wayland"))
+        assertTrue(SCREEN_CAPTURE_TIMEOUT_MESSAGE.contains("portal"))
+        assertFalse(SCREEN_CAPTURE_TIMEOUT_MESSAGE.contains("macOS", ignoreCase = true))
+        assertFalse(SCREEN_CAPTURE_TIMEOUT_MESSAGE.contains("Screen Recording", ignoreCase = true))
     }
 
     @Test
@@ -172,6 +264,20 @@ class ScreenCaptureTest {
 
         assertTrue(wasInterrupted)
         assertEquals(ScreenGrab.Captured(image), capture.grab(area.bounds))
+    }
+
+    private fun awaitThreadFinish(threadReference: AtomicReference<Thread>) {
+        val thread = requireNotNull(threadReference.get())
+        thread.join(LONG_TIMEOUT_MS)
+        assertFalse(thread.isAlive)
+    }
+
+    private fun awaitThreadWaiting(thread: Thread) {
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(LONG_TIMEOUT_MS)
+        while (thread.state != Thread.State.TIMED_WAITING && System.nanoTime() < deadline) {
+            Thread.onSpinWait()
+        }
+        assertEquals(Thread.State.TIMED_WAITING, thread.state)
     }
 
     private fun nonBlankImage(): BufferedImage = imageFilledWith(GREY).apply { setRGB(0, 0, RED) }

@@ -27,7 +27,7 @@ internal const val PLAIN_WINDOW_BLANK_MESSAGE =
 
 internal const val SCREEN_CAPTURE_TIMEOUT_MESSAGE =
     "Screen capture did not answer within $SCREEN_CAPTURE_TIMEOUT_MS ms. On Linux Wayland, AWT Robot screen " +
-        "capture can block in the desktop portal; on macOS, grant Screen Recording to the app's process"
+        "capture can block in the desktop portal"
 
 internal class ScreenshotCommand(
     private val treeCapture: TreeCapture,
@@ -90,7 +90,7 @@ internal class ScreenshotCommand(
         return WindowShot.OnScreen(screenAreaOf(window))
     }
 
-    internal fun answer(
+    private fun answer(
         shot: WindowShot,
         selector: WindowSelector?,
     ): Outcome =
