@@ -25,6 +25,10 @@ internal const val PLAIN_WINDOW_BLANK_MESSAGE =
         "sits came back blank. Capture it while it is on screen and uncovered; on macOS, grant Screen Recording to " +
         "the app's process"
 
+internal const val SCREEN_CAPTURE_TIMEOUT_MESSAGE =
+    "Screen capture did not answer within $SCREEN_CAPTURE_TIMEOUT_MS ms. On Linux Wayland, AWT Robot screen " +
+        "capture can block in the desktop portal"
+
 internal class ScreenshotCommand(
     private val treeCapture: TreeCapture,
     private val captureSteps: List<CaptureStep>,
@@ -95,6 +99,7 @@ internal class ScreenshotCommand(
             is WindowShot.OnScreen -> answer(captureScreenArea(shot.area, screenGrabber).withTree(shot.tree), selector)
             is WindowShot.NoWindowMatches -> notFound(closestWindowTitles(shot.showingTitles, selector))
             is WindowShot.Blank -> blankFailure(shot)
+            WindowShot.ScreenCaptureTimedOut -> Outcome.Failure(AgentError.Timeout(SCREEN_CAPTURE_TIMEOUT_MESSAGE))
             WindowShot.Abandoned -> Outcome.Failure(AgentError.Timeout(treeCapture.timeoutMessage))
         }
 
